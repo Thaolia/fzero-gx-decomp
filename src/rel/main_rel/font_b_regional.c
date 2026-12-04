@@ -152,7 +152,7 @@ extern f32 fn_1_A6FE8(void);
 extern void C_MTXPerspective(f32 *out, f32 a1, f32 a2, f32 a3, f32 a4);
 extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 extern void fn_800737E4(void *, s32);
-extern void fn_1_50190(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
+extern void fn_1_50190(void *arg0, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 extern void fn_1_52BF8(void *arg0, u32 arg1, s16 arg2);
 extern u32 lbl_801A66B4;
 extern s8 fn_1_A5DC4(void);
@@ -708,8 +708,8 @@ s32 fn_1_4EC74(const FontDrawPacket *packet) {
 /* fzgx:end fn_1_4EC74 */
 
 /* fzgx:begin fn_1_50164 */
-void fn_1_50164(f32 a, f32 b, f32 c, f32 d) {
-    fn_1_50190(a, b, c, c, d, d);
+void fn_1_50164(void *packet, f32 a, f32 b, f32 c, f32 d) {
+    fn_1_50190(packet, a, b, c, c, d, d);
 }
 /* fzgx:end fn_1_50164 */
 

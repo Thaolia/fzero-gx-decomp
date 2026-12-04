@@ -20,10 +20,7 @@
 #include "dolphin/hw_regs.h"
 #include "mathutil_mtxA_translate_col.h"
 #include "rel/main_rel/game_mode.h"
-
-typedef struct FontColor {
-    u8 r, g, b, a;
-} FontColor;
+#include "rel/main_rel/font_state.h"
 
 /* flags holds the colour as the number 0xRRGGBBAA, which retail stores as its four bytes in that order. */
 #ifdef __MWERKS__
@@ -47,8 +44,6 @@ typedef FontColor FontColorRef;
 #define FONT_COLOR_ARG(c) (c)
 #define FONT_COLOR_VALUE(v) (v)
 #endif
-
-typedef void (*FontVertexCallback)(const FontDrawPacket *packet, FontVertex *vertices);
 
 /* fn_1_487EC */
 typedef struct { u32 dummy[8]; } GXTexObj;
@@ -121,41 +116,7 @@ typedef struct FontKern {
     s8 width;
 } FontKern;
 
-/* fn_1_4A0D8 */
-typedef struct FontState {
-    f32 home_x;
-    f32 x;
-    f32 y;
-    s16 font;
-    s16 rotation;
-    FontColor color;
-    FontColor color_add;
-    f32 z;
-    f32 scale_x;
-    f32 scale_y;
-    f32 space_scale;
-    f32 alpha;
-    u32 flags;
-    s16 width;
-    s16 shadow_x;
-    s16 shadow_y;
-    u8 align;
-    s8 page;
-    f32 shadow_alpha;
-    f32 spacing;
-    f32 line_spacing;
-    u8 unk_44;
-    u8 unk_45;
-    u8 unk_46;
-    u8 unk_47;
-    s16 unk_48;
-    s16 unk_4A;
-    s16 unk_4C;
-    s16 unk_4E;
-    f32 unk_50;
-    FontVertexCallback unk_54;
-    u32 unk_58;
-} FontState;
+/* FontState: rel/main_rel/font_state.h */
 
 /* fn_1_4A0D8 */
 typedef struct FontPacket {

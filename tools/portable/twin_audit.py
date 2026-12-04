@@ -1,0 +1,668 @@
+#!/usr/bin/env python3
+"""Compare every function of a PAL/JP regional copy with its USA twin for host-adaptation markers.
+
+  python3 tools/portable/twin_audit.py [--only SUBSTR] [--rev REV] [--json OUT] [--md OUT] [--min LEVEL]
+
+The *_regional.c files (config/GFZE01/regional_fragments.json) keep PAL/JP copies of functions that
+also exist in the USA TU. Portability fixes (big-endian reads, typed records instead of byte-offset
+views, uptr slots, layout offsets) are made on the USA text; when the copy is not updated the PAL/JP
+host build later reads the wrong bytes. Twins are paired by fzgx block name (regional blocks keep the
+USA symbol names; the twin may live in a different USA file, e.g. font_b_regional.c -> sprite.c).
+
+Both sides are reduced to their host view (`__MWERKS__` undefined, `FZGX_RETAIL_LAYOUT` 0, comments
+removed). For each function the declarations it reaches (typedefs, structs, #defines, externs of the
+file prologue and of the block itself, followed transitively) are collected, and then:
+
+  HIGH    the USA twin uses a host marker the regional copy does not (or fewer times): FZGX_* helpers
+          (BE loads/stores, MMU_ADDR/HANDLE, OWNER, RUN), GCMF_*, LAYOUT_OFFSETOF/SIZEOF, CHECK_*,
+          uptr/sptr, a header type (Car, DriverModel, FontInfo...) or a `#if FZGX_RETAIL_LAYOUT` /
+          `#ifdef __MWERKS__` conditional in the function text.
+  MEDIUM  the same identifier is declared with a different type text on the two sides (extern or
+          #define retypes such as `u32 x[2]` vs `uptr x[2]`, record fields, typedef bodies).
+  LOW     (--min low) the regional copy carries a marker the USA twin lacks.
+
+A function whose logic differs between regions shows up as a false positive: triage by reading both.
+`--rev REV` audits the tree of a git revision (extracted to a scratch directory) instead of the work tree.
+`--help` does not scan anything.
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+BEGIN_RE = re.compile(r"^/\* fzgx:begin (\w+)((?: [a-z]+)*) \*/\s*$")
+END_RE = re.compile(r"^/\* fzgx:end (\w+) \*/\s*$")
+IDENT_RE = re.compile(r"[A-Za-z_]\w*")
+
+KNOWN_MACROS = {"__MWERKS__": 0, "FZGX_RETAIL_LAYOUT": 0, "NDEBUG": 1}
+DEFINED = {"FZGX_RETAIL_LAYOUT", "NDEBUG"}      # __MWERKS__ is not defined on the host
+MARKER_PATTERNS = [
+    re.compile(r"\bFZGX_\w+"),
+    re.compile(r"\bGCMF_\w+"),
+    re.compile(r"\bLAYOUT_(?:OFFSETOF|SIZEOF)\b"),
+    re.compile(r"\bCHECK_(?:SIZE|OFFSET\w*)\b"),
+    re.compile(r"\b(?:uptr|sptr)\b"),
+    re.compile(r"\b\w+__fzgx_(?:obj|offset)_\w+"),
+]
+# the retail-layout switch itself is counted as a conditional below, not as a marker
+MARKER_SKIP = {"FZGX_RETAIL_LAYOUT"}
+COND_RE = re.compile(r"^\s*#\s*(?:if|ifdef|ifndef|elif)\b.*\b(?:__MWERKS__|FZGX_RETAIL_LAYOUT)\b", re.M)
+LEVELS = {"high": 3, "medium": 2, "low": 1}
+
+
+# ---------------------------------------------------------------- sources
+
+class Tree:
+    """The files of the work tree, or of a git revision extracted into a scratch directory."""
+
+    def __init__(self, rev):
+        self.tmp = None
+        if rev:
+            self.tmp = tempfile.TemporaryDirectory(prefix="twin_audit_")
+            p = subprocess.run(f"git archive {rev} src include | tar -x -C {self.tmp.name}",
+                               shell=True, cwd=ROOT, capture_output=True, text=True)
+            if p.returncode:
+                sys.exit(f"git archive {rev} failed: {p.stderr.strip()}")
+            self.root = Path(self.tmp.name)
+        else:
+            self.root = ROOT
+
+    def files(self, sub, suffix):
+        return sorted((self.root / sub).rglob("*" + suffix))
+
+    def rel(self, p):
+        return str(p.relative_to(self.root))
+
+
+COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
+
+
+def strip_comments(text):
+    def repl(m):
+        t = m.group(0)
+        return t if t[0] in "\"'" else " " + "\n" * t.count("\n")
+    return COMMENT_RE.sub(repl, text)
+
+
+def eval_cond(expr, macros):
+    e = re.sub(r"defined\s*\(\s*(\w+)\s*\)|defined\s+(\w+)",
+               lambda m: "1" if (m.group(1) or m.group(2)) in DEFINED else "0", expr)
+
+    def sub(m):
+        w = m.group(0)
+        if w in macros:
+            return str(macros[w])
+        return w if w[0].isdigit() else "1"
+
+    e = re.sub(r"\b\w+\b", sub, e)
+    e = e.replace("&&", " and ").replace("||", " or ")
+    e = re.sub(r"!(?!=)", " not ", e)
+    try:
+        return bool(eval(e, {"__builtins__": {}}, {}))
+    except Exception:
+        return True
+
+
+def host_view(text):
+    """Resolve #if/#ifdef/#ifndef/#else/#elif for the host (KNOWN_MACROS); other directives are kept."""
+    defined = DEFINED
+    macros = dict(KNOWN_MACROS)
+    stack, out = [], []                       # stack entries: [active, taken]
+    for ln in text.split("\n"):
+        m = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", ln)
+        if not m:
+            out.append(ln if all(s[0] for s in stack) else "")
+            continue
+        d, rest = m.group(1), m.group(2)
+        if d == "ifdef":
+            c = rest.strip() in defined
+            stack.append([c, c])
+        elif d == "ifndef":
+            c = rest.strip() not in defined
+            stack.append([c, c])
+        elif d == "if":
+            c = eval_cond(rest, macros)
+            stack.append([c, c])
+        elif d == "elif" and stack:
+            c = (not stack[-1][1]) and eval_cond(rest, macros)
+            stack[-1] = [c, stack[-1][1] or c]
+        elif d == "else" and stack:
+            stack[-1] = [not stack[-1][1], True]
+        elif d == "endif" and stack:
+            stack.pop()
+        out.append("")
+    return "\n".join(out)
+
+
+def is_function_head(head):
+    return (")" in head and "=" not in head
+            and not re.match(r"\s*(typedef|struct|union|enum)\b", head))
+
+
+TOKEN_RE = re.compile(r"[{};]|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'")
+SPACE_RE = re.compile(r"\s*")
+PP_RE = re.compile(r"(?:[^\n]*\\\n)*[^\n]*")
+
+
+def top_level(text):
+    """Split into top-level units: preprocessor lines, declarations ending in ';', function definitions."""
+    units, i, n = [], 0, len(text)
+    while True:
+        i = SPACE_RE.match(text, i).end()
+        if i >= n:
+            break
+        if text[i] == "#":
+            k = PP_RE.match(text, i).end()
+            units.append(text[i:k])
+            i = k
+            continue
+        j, depth, head = i, 0, None
+        while True:
+            m = TOKEN_RE.search(text, j)
+            if not m:
+                j = n
+                break
+            c = m.group(0)
+            j = m.end()
+            if c == "{":
+                if depth == 0:
+                    head = text[i:m.start()]
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0 and head is not None and is_function_head(head):
+                    break
+            elif c == ";" and depth == 0:
+                break
+        units.append(text[i:j])
+        i = j
+    return units
+
+
+def is_function_def(unit):
+    if unit.startswith("#") or "{" not in unit:
+        return False
+    return is_function_head(unit[:unit.index("{")])
+
+
+def decl_names(unit):
+    """Names a non-function top-level unit declares."""
+    u = unit.strip()
+    m = re.match(r"#\s*define\s+(\w+)", u)
+    if m:
+        return [m.group(1)]
+    if u.startswith("#"):
+        return []
+    names = [t.group(1) for t in re.finditer(r"\b(?:struct|union|enum)\s+(\w+)\s*\{", u)]
+    head = u
+    if "{" in u:
+        depth, k = 0, 0
+        for k, c in enumerate(u):
+            if c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+        head = u[:u.index("{")] + " " + u[k + 1:]
+    head = head.split("=")[0]
+    if re.match(r"\s*typedef\b", head):
+        t = re.sub(r"\[[^\]]*\]", " ", head).rstrip("; \n")
+        t = re.sub(r"\(\s*\*\s*(\w+)\s*\)\s*\(.*", r" \1 ", t, flags=re.S)
+        ids = IDENT_RE.findall(t)
+        if ids:
+            names.append(ids[-1])
+        return names
+    m = re.search(r"(\w+)\s*\(", head)
+    if m and not re.search(r"\(\s*\*", head[m.start():m.end() + 3]):
+        names.append(m.group(1))
+        return names
+    t = re.sub(r"\[[^\]]*\]", " ", head).rstrip("; \n")
+    t = re.sub(r"\(\s*\*\s*(\w+)\s*\)", r" \1 ", t)
+    ids = IDENT_RE.findall(t)
+    if ids:
+        names.append(ids[-1])
+    return names
+
+
+def norm(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+# ---------------------------------------------------------------- parsing of TU files
+
+def index_units(units):
+    idx = {}
+    for u in units:
+        if is_function_def(u):
+            continue
+        for nm in decl_names(u):
+            idx.setdefault(nm, []).append(norm(u))
+    return idx
+
+
+class Block:
+    def __init__(self, name, text):
+        self.name = name
+        self.raw = text
+        self.units = top_level(host_view(strip_comments(text)))
+        self.body = [u for u in self.units if is_function_def(u)]
+        self.decls = index_units(self.units)
+
+
+class TuFile:
+    """A TU file split into prologue and fzgx blocks; blocks and the prologue index are parsed on demand."""
+
+    def __init__(self, path, text):
+        self.path = path
+        pro, self.raw, cur, buf = [], {}, None, []
+        self.noprologue = set()
+        for ln in text.split("\n"):
+            m = BEGIN_RE.match(ln)
+            if m and cur is None:
+                cur, buf = m.group(1), []
+                if "noprologue" in m.group(2).split():
+                    self.noprologue.add(cur)
+                continue
+            m = END_RE.match(ln)
+            if m and cur == m.group(1):
+                self.raw[cur] = "\n".join(buf)
+                cur = None
+                continue
+            (buf if cur else pro).append(ln)
+        self.pro = "\n".join(pro)
+        self._index, self._blocks = None, {}
+
+    @property
+    def index(self):
+        if self._index is None:
+            self._index = index_units(top_level(host_view(strip_comments(self.pro))))
+        return self._index
+
+    def block(self, name):
+        if name not in self._blocks:
+            self._blocks[name] = Block(name, self.raw[name])
+        return self._blocks[name]
+
+
+# ---------------------------------------------------------------- header types
+
+PRIMITIVES = {"s8", "s16", "s32", "s64", "u8", "u16", "u32", "u64", "f32", "f64", "vu8", "vu16", "vu32", "BOOL",
+              "bool", "size_t", "va_list", "uptr", "sptr"}
+
+
+def header_types(tree):
+    """Record/typedef names the headers define at top level (the types a host fix names)."""
+    names = set()
+    for p in tree.files("include", ".h"):
+        t = strip_comments(p.read_text(errors="replace"))
+        if "typedef" not in t and "struct" not in t:
+            continue
+        for u in top_level(t):
+            u = u.lstrip()
+            if re.match(r"typedef\s+char\s+\w+\s*\[", u):         # static assertion
+                continue
+            if u.startswith("typedef") and "{" in u:
+                tag = re.match(r"typedef\s+(?:struct|union|enum)\s+(\w+)\s*\{", u)
+                end = re.search(r"\}\s*(\w+)\s*(?:\[[^\]]*\])?\s*;?\s*$", u)
+                names.update(m.group(1) for m in (tag, end) if m)
+            elif u.startswith("typedef"):
+                names.update(decl_names(u))
+            elif u.startswith(("struct", "union", "enum")):       # tags only: a trailing name is a variable
+                names.update(re.findall(r"^(?:struct|union|enum)\s+(\w+)\s*\{", u))
+    return names - PRIMITIVES
+
+
+# ---------------------------------------------------------------- headers reached by a unit
+
+INCLUDE_RE = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
+DEFINE_RE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(\w+)(?!\()[ \t]+(\S[^\n]*)", re.M)
+
+
+class Headers:
+    """Parsed-once headers: includes and object-like #define aliases of their host view."""
+
+    def __init__(self, tree):
+        self.tree, self.cache = tree, {}
+
+    def resolve(self, name, here):
+        for base in (here.parent if here else None, self.tree.root / "include", self.tree.root / "src"):
+            if base and (base / name).is_file():
+                return base / name
+        return None
+
+    def parse(self, path):
+        if path not in self.cache:
+            view = host_view(strip_comments(path.read_text(errors="replace")))
+            self.cache[path] = (INCLUDE_RE.findall(view), {m.group(1): m.group(2).strip() for m in DEFINE_RE.finditer(view)})
+        return self.cache[path]
+
+    def defines(self, text, here):
+        """Object-like macros visible through the includes of text (transitively, host view)."""
+        out, seen = {}, set()
+        work = [(n, here) for n in INCLUDE_RE.findall(host_view(strip_comments(text)))]
+        while work:
+            name, where = work.pop()
+            path = self.resolve(name, where)
+            if path is None or path in seen:
+                continue
+            seen.add(path)
+            inc, defs = self.parse(path)
+            for k, v in defs.items():
+                out.setdefault(k, v)
+            work.extend((n, path) for n in inc)
+        for m in DEFINE_RE.finditer(host_view(strip_comments(text))):
+            out.setdefault(m.group(1), m.group(2).strip())
+        return out
+
+
+def visible_defines(headers, tf, name, root):
+    """Macros visible in block `name` of TuFile tf: its own includes and, unless noprologue, the prologue's."""
+    here = root / tf.path
+    text = tf.raw[name] + ("" if name in tf.noprologue else "\n" + tf.pro)
+    return headers.defines(text, here)
+
+
+# ---------------------------------------------------------------- closure and markers
+
+def closure(tf, blk, limit=8):
+    """Declarations reached from the function body: ({name: [text]}, [(origin, text)]).
+
+    origin is "body", "block:NAME" (declared inside the fzgx block) or "file:NAME" (file prologue)."""
+    seen, items, work = {}, [("body", u) for u in blk.body], []
+    for u in blk.body:
+        work.extend(IDENT_RE.findall(u))
+    depth = 0
+    while work and depth < limit:
+        nxt = []
+        for w in work:
+            if w in seen:
+                continue
+            if blk.decls.get(w):
+                decl, org = blk.decls[w], "block:" + w
+            elif tf.index.get(w) and blk.name not in tf.noprologue:
+                decl, org = tf.index[w], "file:" + w
+            else:
+                continue
+            seen[w] = decl
+            for d in decl:
+                items.append((org, d))
+                nxt.extend(IDENT_RE.findall(d))
+        work = nxt
+        depth += 1
+    return seen, items
+
+
+def markers(items, htypes):
+    """{marker: [count, set of origins]}"""
+    found = {}
+
+    def add(w, org):
+        e = found.setdefault(w, [0, set()])
+        e[0] += 1
+        e[1].add(org)
+
+    for org, text in items:
+        for pat in MARKER_PATTERNS:
+            for m in pat.finditer(text):
+                if m.group(0) not in MARKER_SKIP:
+                    add(m.group(0), org)
+        for w in IDENT_RE.findall(text):
+            if w in htypes:
+                add(w, org)
+    return found
+
+
+def cond_names(raw):
+    """Names declared inside `#if`/`#ifdef` regions that test __MWERKS__ or FZGX_RETAIL_LAYOUT."""
+    stack, region = [], []
+    for ln in strip_comments(raw).split("\n"):
+        m = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", ln)
+        if m and m.group(1) in ("if", "ifdef", "ifndef"):
+            stack.append(bool(re.search(r"__MWERKS__|FZGX_RETAIL_LAYOUT", m.group(2))))
+        elif m and m.group(1) == "endif":
+            if stack:
+                stack.pop()
+        elif any(stack) and not (m and m.group(1) in ("else", "elif")):
+            region.append(ln)
+    names = set()
+    for u in top_level("\n".join(region)):
+        names.update(decl_names(u))
+    return names
+
+
+# Type classes by width on the two targets: only a change of class (an address held in a 32-bit
+# word, a word read as a halfword...) is a defect; s32/u32 or struct tags are not.
+CLASS_MAP = [
+    (r"\b(?:unsigned|signed)\s+long\s+long\b|\blong\s+long\b|\b[su]64\b", "T_L"),
+    (r"\b(?:unsigned|signed)\s+int\b|\b(?:unsigned|signed)\s+long\b|\blong\b|\bint\b|\b[su]32\b|\bBOOL\b|\bsize_t\b", "T_W"),
+    (r"\b(?:unsigned|signed)\s+short\b|\bshort\b|\b[su]16\b", "T_H"),
+    (r"\b(?:unsigned|signed)\s+char\b|\bchar\b|\b[su]8\b|\bbool\b", "T_B"),
+    (r"\b(?:unsigned|signed)\b", "T_W"),
+    (r"\buptr\b|\bsptr\b", "T_A"),
+    (r"\bf32\b|\bfloat\b", "T_F"),
+    (r"\bf64\b|\bdouble\b", "T_D"),
+]
+CLASS_RES = [(re.compile(p), c) for p, c in CLASS_MAP]
+QUAL_RE = re.compile(r"\b(?:const|extern|static|volatile|register)\b")
+TAG_RE = re.compile(r"\b(?:struct|union|enum)\s+")
+PTR_RE = re.compile(r"\b\w+\s*\*+")
+FIELDNAME_RE = re.compile(r"\b(?:unk|pad|arr)_[0-9A-Fa-f]+\b")
+
+
+def classify(text):
+    t = QUAL_RE.sub(" ", text)
+    for rx, c in CLASS_RES:
+        t = rx.sub(c, t)
+    t = TAG_RE.sub("", t)
+    t = PTR_RE.sub("T_P ", t)
+    return norm(t)
+
+
+def coarse(text):
+    """Calls pass or return the same register for small integers and for address-sized values."""
+    return re.sub(r"\bT_[WHB]\b", "T_I", re.sub(r"\bT_[PA]\b", "T_8", text))
+
+
+def struct_fields(decl):
+    """{field name: class text} of a `typedef struct {...} X;` body, or None."""
+    if "{" not in decl or not re.match(r"typedef\s+(?:struct|union)\b", decl):
+        return None
+    body = decl[decl.index("{") + 1:decl.rindex("}")]
+    fields, depth, cur = {}, 0, []
+    for ch in body:
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+        if ch == ";" and depth == 0:
+            m = re.match(r"(.*?)(\w+)\s*((?:\[[^\]]*\]\s*)*)$", "".join(cur).strip(), re.S)
+            if m and "(" not in m.group(1):
+                fields[m.group(2)] = classify(m.group(1)) + m.group(3).replace(" ", "")
+            cur = []
+        else:
+            cur.append(ch)
+    return fields
+
+
+def proto_classes(decl):
+    """Class text of a function prototype (return type and parameter types, names dropped), or None."""
+    if decl.startswith("#") or decl.startswith("typedef") or "{" in decl:
+        return None
+    m = re.match(r"(.*?)\b(\w+)\s*\((.*)\)\s*;?$", decl, re.S)
+    if not m or "=" in m.group(1) or "(*" in m.group(1):
+        return None
+    params = []
+    for p in m.group(3).split(","):
+        toks = classify(p).split()
+        if len(toks) >= 2 and toks[-1] not in ("T_P",) and not toks[-1].startswith(("T_", "*")) and toks[-2] != "struct":
+            toks = toks[:-1]
+        params.append(" ".join(toks))
+    ret = classify(m.group(1)).replace("extern ", "")
+    return coarse(ret) + "(" + ",".join(coarse(p) for p in params) + ")"
+
+
+FORWARD_RE = re.compile(r"typedef (?:struct |union |enum )?(\w+) (\w+);")
+
+
+def type_rows(name, a_list, b_list):
+    """MEDIUM rows for one identifier declared on both sides."""
+    # `typedef struct X X;` only forwards the record: the body is the other declaration of the name
+    a_list = [d for d in a_list if not (FORWARD_RE.fullmatch(d) and FORWARD_RE.fullmatch(d).group(1) == name)]
+    b_list = [d for d in b_list if not (FORWARD_RE.fullmatch(d) and FORWARD_RE.fullmatch(d).group(1) == name)]
+    out = []
+    for a in a_list:
+        fa = struct_fields(a)
+        pa = proto_classes(a)
+        for b in b_list:
+            if fa is not None and (fb := struct_fields(b)) is not None:
+                for f in sorted(set(fa) & set(fb)):
+                    if fa[f] != fb[f] and not FIELDNAME_RE.fullmatch(f) or fa[f] != fb[f] and fa[f].split("[")[0] != fb[f].split("[")[0]:
+                        out.append(("field-type", f"{name}.{f}", f"USA `{fa[f]}` vs regional `{fb[f]}`"))
+            elif pa is not None and (pb := proto_classes(b)) is not None:
+                if pa != pb:
+                    out.append(("proto-differs", name, f"USA `{pa}` vs regional `{pb}`"))
+            elif fa is None and pa is None and struct_fields(b) is None and proto_classes(b) is None:
+                ca, cb = classify(a), classify(b)
+                if ca != cb:
+                    out.append(("type-differs", name, f"USA `{ca[:200]}` vs regional `{cb[:200]}`"))
+    seen, uniq = set(), []
+    for r in out:
+        if r[:2] not in seen:
+            seen.add(r[:2])
+            uniq.append(r)
+    return uniq
+
+
+def via(origins):
+    o = sorted(origins)
+    return "body" if o == ["body"] else ", ".join(x.replace("file:", "prologue ").replace("block:", "block ") for x in o[:3])
+
+
+def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None):
+    rows = []
+    udecl, uitems = closure(usa_tf, usa_b)
+    rdecl, ritems = closure(reg_tf, reg_b)
+    if hdr is not None:
+        udef = visible_defines(hdr, usa_tf, usa_b.name, root)
+        rdef = visible_defines(hdr, reg_tf, reg_b.name, root)
+        # a name the regional body uses that the USA twin sees as a header alias of another object
+        # (retail objects folded into one host object) but the regional unit does not include that header
+        used = {w for _, t in ritems for w in IDENT_RE.findall(t)} & {w for _, t in uitems for w in IDENT_RE.findall(t)}
+        for w in sorted(used):
+            alias = udef.get(w)
+            if alias and w not in rdef and not w.startswith("FZGX_") and w != alias \
+                    and re.search(r"[A-Za-z_]\w*", alias) and re.search(r"[.&*\[>]|->", alias):
+                rows.append(("HIGH", "alias-missing", w,
+                             f"USA header macro `{alias[:90]}`; regional unit does not see it"
+                             + (f" (declares `{' | '.join(rdecl[w])[:80]}`)" if w in rdecl else "")))
+    um, rm = markers(uitems, htypes), markers(ritems, htypes)
+    for k in sorted(um):
+        n, org = um[k]
+        if k not in rm:
+            rows.append(("HIGH", "marker-missing", k, f"x{n} in USA (via {via(org)}), absent in regional"))
+        elif n > rm[k][0] and (k.startswith(("FZGX_", "GCMF_", "LAYOUT_", "CHECK_")) or k in ("uptr", "sptr")):
+            rows.append(("HIGH", "marker-fewer", k, f"USA {n}x (via {via(org)}), regional {rm[k][0]}x"))
+    lost = cond_names(usa_b.raw) - cond_names(reg_b.raw) - cond_names(reg_tf.pro)
+    if lost:
+        rows.append(("HIGH", "host-conditional", "#if __MWERKS__/FZGX_RETAIL_LAYOUT",
+                     "USA guards " + ", ".join(sorted(lost)[:6]) + " in the block; regional has no such guard"))
+    for k in sorted(rm):
+        if k not in um:
+            rows.append(("LOW", "marker-extra", k, f"x{rm[k][0]} (via {via(rm[k][1])}) in regional only"))
+    for name in sorted(set(udecl) & set(rdecl)):
+        for kind, item, detail in type_rows(name, udecl[name], rdecl[name]):
+            rows.append(("MEDIUM", kind, item, detail))
+    return rows
+
+
+# ---------------------------------------------------------------- driver
+
+def is_regional(rel):
+    return rel.endswith("_regional.c") or "/regional/" in rel
+
+
+def usa_index(tree):
+    idx = {}
+    for p in tree.files("src", ".c"):
+        s = tree.rel(p)
+        if is_regional(s):
+            continue
+        text = p.read_text(errors="replace")
+        if "fzgx:begin" not in text:
+            continue
+        tf = TuFile(s, text)
+        for nm in tf.raw:
+            idx.setdefault(nm, []).append(tf)
+    return idx
+
+
+def pick_twin(twins, regional):
+    """The USA file of the same module (and of the closest name) when a block name is defined in several."""
+    here = str(Path(regional).parent).replace("/regional", "")
+    same = [t for t in twins if str(Path(t.path).parent) == here] or twins
+    stem = Path(regional).name.replace("_regional", "")
+    return next((t for t in same if Path(t.path).name == stem), same[0])
+
+
+def run(args):
+    tree = Tree(args.rev)
+    htypes = header_types(tree)
+    usa = usa_index(tree)
+    hdr = Headers(tree)
+    results = []
+    for p in tree.files("src/rel", ".c"):
+        rel = tree.rel(p)
+        if not is_regional(rel) or (args.only and args.only not in rel):
+            continue
+        reg = TuFile(rel, p.read_text(errors="replace"))
+        for nm in reg.raw:
+            rb = reg.block(nm)
+            twins = usa.get(nm)
+            if not twins:
+                results.append({"file": rel, "function": nm, "level": "INFO", "kind": "no-twin",
+                                "item": "", "detail": "no USA block of that name"})
+                continue
+            tf = pick_twin(twins, rel)
+            for lvl, kind, item, detail in compare(tf, tf.block(nm), reg, rb, htypes, hdr, tree.root):
+                results.append({"file": rel, "function": nm, "twin": tf.path, "level": lvl,
+                                "kind": kind, "item": item, "detail": detail})
+    if tree.tmp:
+        tree.tmp.cleanup()
+    return results
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--only", help="substring of the regional file path")
+    ap.add_argument("--rev", help="audit this git revision instead of the work tree")
+    ap.add_argument("--json", help="write rows as JSON")
+    ap.add_argument("--md", help="write a Markdown table")
+    ap.add_argument("--min", default="medium", choices=sorted(LEVELS), help="lowest level reported (default medium)")
+    args = ap.parse_args()
+    rows = [r for r in run(args) if r["level"] != "INFO" and LEVELS[r["level"].lower()] >= LEVELS[args.min]]
+    rows.sort(key=lambda r: (-LEVELS[r["level"].lower()], r["file"], r["function"], r["item"]))
+    for r in rows:
+        print(f'{r["level"]:6} {r["file"]} {r["function"]} [{r["kind"]}] {r["item"]}: {r["detail"]}')
+    n = {lv: sum(1 for r in rows if r["level"] == lv) for lv in ("HIGH", "MEDIUM", "LOW")}
+    funcs = len({(r["file"], r["function"]) for r in rows})
+    print(f'twin_audit: {n["HIGH"]} high, {n["MEDIUM"]} medium, {n["LOW"]} low rows in {funcs} functions')
+    if args.json:
+        Path(args.json).write_text(json.dumps(rows, indent=1))
+    if args.md:
+        with open(args.md, "w") as f:
+            f.write("| level | regional file | function | kind | item | detail |\n|---|---|---|---|---|---|\n")
+            for r in rows:
+                d = r["detail"].replace("|", "\\|")
+                f.write(f'| {r["level"]} | {r["file"]} | {r["function"]} | {r["kind"]} | `{r["item"]}` | {d} |\n')
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -383,7 +383,7 @@ typedef struct {
 u32 unk_0;
 u32 unk_4;
 u32 unk_8;
-u32 unk_C;
+uptr unk_C;
 Obj_1_bss_85250_At10 *unk_10;
 u32 unk_14;
 Obj_1_bss_85250_At18 *unk_18;
@@ -451,7 +451,7 @@ typedef struct {
 u32 unk_0;
 u32 unk_4;
 u32 unk_8;
-u32 unk_C;
+uptr unk_C;
 CasTable *unk_10;
 s32 unk_14;
 fn_1_10161C_CasEntry *unk_18;

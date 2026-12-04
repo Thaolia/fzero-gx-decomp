@@ -102,26 +102,79 @@ extern u32 fn_1_54320(void);
 extern void fn_1_54668(fn_1_54668_node *node, s32 count, u32 reverse);
 extern void fn_1_547F8(fn_1_547F8_node *node);
 extern u32 fn_1_5448C();
+#ifdef __MWERKS__
 extern void *fn_1_541A8(void *arg, s32 column);
+#else
+/* the number is a plain value and the suffix table (sprite.c) holds pointers */
+extern char *fn_1_541A8(u32 number, s32 column);
+extern char *font_ordinal_suffix[4][6];
+#endif
 extern u32 lbl_801A66B4;
 extern void fn_1_9FA18(void);
 extern void fn_1_58248(void);
 extern void fn_1_54848(void);
 
 /* fzgx:begin fn_1_5415C */
+#ifdef __MWERKS__
 void fn_1_5415C(void *arg, s32 value) {
     fn_1_541A8(arg, value);
 }
+#else
+char *fn_1_5415C(u32 number, s32 column) {
+    return fn_1_541A8(number, column);
+}
+#endif
 /* fzgx:end fn_1_5415C */
 
 /* fzgx:begin fn_1_5417C */
+#ifdef __MWERKS__
 void fn_1_5417C(void *arg) {
     fn_1_541A8(arg, lbl_801A66B4);
 }
+#else
+char *fn_1_5417C(u32 number) {
+    return fn_1_541A8(number, lbl_801A66B4);
+}
+#endif
 /* fzgx:end fn_1_5417C */
 
 /* fzgx:begin fn_1_541A8 */
 // Select the localized form for a number and column, including the special 10–20 range.
+#ifndef __MWERKS__
+char *fn_1_541A8(u32 number, s32 column) {
+    s32 is_special;
+    u32 remainder;
+    s32 row_index;
+    char **row;
+
+    if (number == 0) {
+        return "";
+    }
+
+    remainder = number - (number / 100) * 100;
+    is_special = 0;
+    if (remainder >= 10 && remainder <= 20) {
+        is_special = 1;
+    }
+
+    if (is_special != 0) {
+        row_index = 3;
+    } else {
+        number = remainder - (remainder / 10) * 10;
+        is_special = 0;
+        if (number >= 4 || number == 0) {
+            is_special = 1;
+        }
+        row_index = 3;
+        if (is_special == 0) {
+            row_index = number - 1;
+        }
+    }
+
+    row = font_ordinal_suffix[row_index];
+    return row[column < 0 ? 0 : (column > 5 ? 5 : column)];
+}
+#else
 void *fn_1_541A8(void *arg, s32 column) {
     s32 is_special;
     u32 remainder;
@@ -156,6 +209,7 @@ void *fn_1_541A8(void *arg, s32 column) {
     row = (u32 *)(lbl_1_data_1C5EC + row_index * 24);
     return (void *)row[column < 0 ? 0 : (column > 5 ? 5 : column)];
 }
+#endif
 /* fzgx:end fn_1_541A8 */
 
 /* fzgx:begin fn_1_54278 */

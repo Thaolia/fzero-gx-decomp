@@ -31,8 +31,8 @@ extern void OSPanic(void *arg0, u32 arg1, ...);
 extern void fn_1_F79C8(void);
 extern u32 lbl_801A6410;
 extern void strncpy(void *arg0, void *arg1, int arg2);
-extern u32 lbl_1_bss_77310[28];
-extern u32 lbl_1_bss_7730C;
+extern s32 lbl_1_bss_77310;
+extern uptr lbl_1_bss_7730C;
 extern u8 lbl_1_bss_772C8[66];
 extern u32 fn_1_4630(void *heap, u32 size, void *file, s32 line);
 extern s32 fn_8002FC14(s32 chan, void *fileName);
@@ -265,7 +265,7 @@ extern void fn_1_A6840(u8 value);
 extern void OSPanic(void *arg0, u32 arg1, ...);
 extern void fn_1_F79C8(void);
 extern void strncpy(void *arg0, void *arg1, int arg2);
-extern u32 lbl_1_bss_7730C;
+extern uptr lbl_1_bss_7730C;
 
 extern void *fn_8002C0A0(u8 id);
 
@@ -331,7 +331,7 @@ void fn_1_AEC34(MemcardRequest *request, fn_1_AAB98_Entry *operation) {
                     request->unk_C, operation->unk_24->unk_E4);
     }
     operation->unk_3 = 3;
-    lbl_1_bss_77310[0] = 1;
+    lbl_1_bss_77310 = 1;
     lbl_1_bss_7730C = 0;
 }
 /* fzgx:end fn_1_AEC34 */
@@ -625,10 +625,11 @@ extern f32 lbl_1_rodata_5080;
 
 
 #include "font.h"
+#include "font_packet_tail.h"
 extern const FontDrawPacket lbl_1_rodata_26F8;
-extern void fn_1_50164(f32, f32, f32, f32, void *);
+extern void fn_1_50164(void *, f32, f32, f32, f32);
 
-struct FzgxCopy_88 { u32 words[22]; };
+struct FzgxCopy_88 { u32 words[22]; FONT_PACKET_HOST_TAIL };
 void fn_1_BF520(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 *arg4) {
     struct FzgxCopy_88 loc_8;
 
@@ -638,23 +639,27 @@ void fn_1_BF520(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 *arg4) {
     (*(f32 *)((u8 *)(&loc_8) + 12)) = lbl_1_rodata_5080;
     (*(f32 *)((u8 *)(&loc_8) + 4)) = arg0;
     (*(f32 *)((u8 *)(&loc_8) + 8)) = arg1;
-    fn_1_50164(arg2, arg3, (*(f32 *)(&lbl_1_rodata_4D18)), (*(f32 *)(&lbl_1_rodata_4D18)), &loc_8);
+    fn_1_50164((void *)&loc_8, arg2, arg3, (*(f32 *)(&lbl_1_rodata_4D18)), (*(f32 *)(&lbl_1_rodata_4D18)));
 }
 /* fzgx:end fn_1_BF520 */
 
 /* fzgx:begin fn_1_C132C */
+#include "rel/main_rel/card_request.h"
+/* the request fn_1_C0510 dispatches (first is at 0x16 on the console; the buffer widens on LP64) */
 typedef struct {
-    u8 unk0[0x16];
-    s16 unk16;
+    u8 pad_0[8];
+    CardRequestBuf buf;
+    s8 type;
+    s16 first;
 } Fn1C132CObject;
 
-void fn_1_C132C(Fn1C132CObject *object, u8 *data) {
+void fn_1_C132C(Fn1C132CObject *object, u8 *data, void *unused2) {
     MemcardRequest local;
 
     fn_80008BEC(&local, 0, sizeof(local));
     local.unk_0 = data[1];
     local.unk_14 = (char *)(data + 2);
-    fn_1_AA6D8(5, (u8)object->unk16, &local);
+    fn_1_AA6D8(5, (u8)object->first, &local);
 }
 /* fzgx:end fn_1_C132C */
 

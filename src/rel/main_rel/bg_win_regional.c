@@ -253,7 +253,7 @@ void fn_1_15C0AC(void) {
 /* fzgx:end fn_1_15C0AC */
 
 /* fzgx:begin fn_1_15C35C */
-s32 fn_1_15C35C(s32 a, s32 b, s32 c, s32 d) {
+sptr fn_1_15C35C(s32 a, s32 b, s32 c, s32 d) {
     return a * b - c + d;
 }
 /* fzgx:end fn_1_15C35C */

@@ -159,7 +159,11 @@ extern void lbl_8006D758(void);
 extern void lbl_8006E13C(void *);
 extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *, void *, u32);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_851E0[36];
+#else
+#include "rel/main_rel/bg_cas_state.h"
+#endif
 extern void fn_1_7F230(void *, s32, f32);
 extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
 extern void fn_1_FEC7C(void *object);
@@ -242,13 +246,19 @@ extern void lbl_8006D758(void);
 extern void lbl_8006E13C(void *);
 extern void lbl_8006E0A4(void *);
 extern void fn_80008BA8(void *, void *, u32);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_851E0[36];
+#else
+#include "rel/main_rel/bg_cas_state.h"
+#endif
 extern void fn_1_7F230(void *, s32, f32);
 extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
 extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_850E0[256];
+#endif
 
 
 extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
@@ -683,7 +693,7 @@ extern void fn_1_7EB8C(void *, f32);
 extern void fn_1_7F20C(void *, s32, f32);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DBAC(void *);
-extern void fn_1_FD3A8(void);
+extern void fn_1_FD3A8(void *arg0, f32 arg1);
 extern void *memset(void *, int, size_t);
 extern void fn_1_FE7D8(u8 *, s32);
 extern void fn_1_FF420(u8 *);
@@ -720,8 +730,8 @@ extern void fn_1_FFC60(Obj_1_data_2A7E0_At3C *arg0);
 extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
-void fn_1_FD388(void) {
-    fn_1_FD3A8();
+void fn_1_FD388(void *arg0, f32 arg1) {
+    fn_1_FD3A8(arg0, arg1);
 }
 /* fzgx:end fn_1_FD388 */
 
@@ -729,8 +739,10 @@ void fn_1_FD388(void) {
 #include "types.h"
 #include "rel/customize/customize_slot.h"
 #include "layout_check.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_state.h"
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -987,12 +999,16 @@ extern const f64 lbl_1_rodata_760C;
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void lbl_8006E13C(void *);
 extern void fn_80008BA8(u32 arg0, u32 arg1, u32 arg2);
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_851E0[36];
+#endif
 extern void fn_1_FFC60(CasSparkSet *state);
 extern void fn_1_FEC7C(void *object);
 extern f32 lbl_1_rodata_7590[2];
 extern const f32 lbl_1_rodata_7598;
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_850E0[256];
+#endif
 extern const f32 lbl_1_rodata_76A8;
 extern u32 fn_1_904(void);
 extern u32 fn_1_914(void);
@@ -1032,12 +1048,20 @@ typedef struct {
     FD844_Tex tex;          /* 0x20 */
 } FD844_Src;                /* 0x2060 bytes */
 
+/* The slot's trailing fields spill into the first 0x20 bytes of the next slot, which hold nothing
+   else (its Texture starts at +0x20). With 8-byte pointers they must still end before that. */
+#if FZGX_RETAIL_LAYOUT
+#define FD844_SLOT_FIELDS 0x4104
+#else
+#define FD844_SLOT_FIELDS 0x4100
+#endif
+
 typedef struct {
     u8 pad_0[0x40];
     u8 texobj[0x20];        /* 0x40 */
     u8 pad_60[0x60];
     u8 mtx[0x30];           /* 0xC0 */
-    u8 pad_F0[0x4104 - 0xF0];
+    u8 pad_F0[FD844_SLOT_FIELDS - 0xF0];
     f32 unk_4104;
     f32 unk_4108;
     FD844_Obj *obj;         /* 0x410C */
@@ -1130,7 +1154,7 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
             lbl_1_bss_850D4 = 2.0f;
             lbl_1_bss_850D8 = 8.0f;
             FD844_SLOT(ctx, i)->tex = &src[i].tex;
-            FD844_SLOT(ctx, i)->sel = (void *)((u32)src + (src[i].tex.unk_0 << 3) + 0x81A4);
+            FD844_SLOT(ctx, i)->sel = (void *)((uptr)src + (src[i].tex.unk_0 << 3) + 0x81A4);
             FD844_SLOT(ctx, i)->unk_4104 = FD844_SLOT(ctx, i)->tex->unk_40;
             FD844_SLOT(ctx, i)->unk_4108 = FD844_SLOT(ctx, i)->tex->unk_44;
             fn_8006F1F0(&eye, &up, &target);
@@ -1500,7 +1524,11 @@ u8 pad_0[0x4];
 u8 unk_4;
 u8 unk_5;
 } Obj_1_bss_850C0;
+#ifdef __MWERKS__
 extern Obj_1_bss_850C0 lbl_1_bss_850C0;
+#else
+#include "rel/main_rel/bg_cas_state.h"
+#endif
 
 
 extern void fn_80072558(void);
@@ -1676,11 +1704,12 @@ extern void fn_1_FEC7C(void *object);
 extern const f32 lbl_1_rodata_76A8;
 
 #include "rel/main_rel/bg_cas.h"
+#include "rel/main_rel/bg_cas_state.h"
 
-void fn_1_FE5C4(u8 arg0, u32 arg1, u32 arg2, u8 arg3) {
+void fn_1_FE5C4(u8 arg0, uptr arg1, uptr arg2, u8 arg3) {
     lbl_1_bss_850C0.unk_4 = arg3;
     lbl_1_bss_850C0.unk_5 = arg0;
-    *(u32 *)((u8 *)&lbl_1_bss_850C0 + 0x8) = arg2;
-    *(u32 *)((u8 *)&lbl_1_bss_850C0 + 0xc) = arg1;
+    BG_CAS_STATE.unk_8 = (void *)arg2;
+    BG_CAS_STATE.unk_C = (u8 *)arg1;
 }
 /* fzgx:end fn_1_FE5C4 */

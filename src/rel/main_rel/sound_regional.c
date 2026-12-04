@@ -99,7 +99,17 @@ typedef struct {
     s16 unk_6C0;
 } SoundData;
 
+#ifdef __MWERKS__
 extern SoundState lbl_1_bss_6EA98;
+#else
+/* sound_state.h: the slots, the slot count and the mix counters are separate typed objects */
+#include "rel/main_rel/globals.h"
+#include "rel/main_rel/sound.h"
+#include "rel/main_rel/sound_state.h"
+extern SoundSlots lbl_1_bss_6F1E4;
+#define SND_SLOTS lbl_1_bss_6F1E4
+extern s8 lbl_1_bss_6F2C4;
+#endif
 
 extern s32 fn_1_3F864(void);
 extern s8 fn_1_86690(s8 arg0);
@@ -111,6 +121,7 @@ extern void fn_80067898(u32 arg0);
 extern u32 lbl_1_rodata_451C[5];
 extern u32 lbl_1_rodata_4478[41];
 
+#ifdef __MWERKS__
 void fn_1_A2E5C(s32 arg0, s32 arg1) {
     SoundState *state = &lbl_1_bss_6EA98;
     s16 local[8];
@@ -150,6 +161,46 @@ void fn_1_A2E5C(s32 arg0, s32 arg1) {
         }
     }
 }
+#else
+void fn_1_A2E5C(s32 arg0, s32 arg1) {
+    s16 local[8];
+    SoundSlot *entry;
+    s8 i;
+
+    if (fn_1_3F864() != 0) {
+        entry = SND_SLOTS.slot;
+        i = 0;
+        while (i < lbl_1_bss_6F2C4) {
+            if (arg0 == entry->id && entry->unk_2 != 0) {
+                fn_80067344(1, 0x10, 0xB0270000, entry->unk_2);
+                if (arg1 != 0) {
+                    if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
+                        fn_80067898(0xA9090B00);
+                    }
+                } else if (fn_1_86690(arg0) > 0x28) {
+                    SoundData *data;
+                    u32 snd;
+                    s16 half;
+                    data = (SoundData *)fn_1_86854(fn_1_86690(arg0))->unk_3A0;
+                    fn_1_14E9E4(data->unk_6C0, local);
+                    half = (local[4] >> 1);
+                    snd = lbl_1_rodata_451C[half];
+                    if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
+                        fn_80067898(snd);
+                    }
+                } else {
+                    u32 snd = lbl_1_rodata_4478[fn_1_86690(arg0)];
+                    if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
+                        fn_80067898(snd);
+                    }
+                }
+            }
+            entry++;
+            i++;
+        }
+    }
+}
+#endif
 /* fzgx:end fn_1_A2E5C */
 
 /* fzgx:begin fn_1_A31E4 noprologue */
@@ -195,7 +246,18 @@ typedef struct {
     u8 b5 : 3;
 } BssCC0;
 
+#ifdef __MWERKS__
 extern SoundState lbl_1_bss_6EA98;
+#else
+/* sound_state.h: the slots, the control flags and the race counters are separate typed objects */
+#include "rel/main_rel/globals.h"
+#include "rel/main_rel/sound.h"
+#include "rel/main_rel/sound_state.h"
+extern SoundSlots lbl_1_bss_6F1E4;
+#define SND_SLOTS lbl_1_bss_6F1E4
+#define SND_CONTROL (*(SoundControl *)&lbl_1_bss_6EAB4)
+extern SoundRaceState lbl_1_bss_6F23C;
+#endif
 extern BssA88 lbl_1_bss_A88[4];
 extern BssCC0 lbl_1_bss_CC0[152];
 
@@ -208,6 +270,7 @@ extern s16 fn_1_3F0C8(void);
 extern void fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_80067898(u32 arg0);
 
+#ifdef __MWERKS__
 void fn_1_A31E4(void) {
     SoundState *state = &lbl_1_bss_6EA98;
     SoundEntry *tbl;
@@ -263,6 +326,62 @@ void fn_1_A31E4(void) {
         state->unk_7A9 = count2;
     }
 }
+#else
+void fn_1_A31E4(void) {
+    SoundEntry *tbl;
+    s32 n;
+    s32 count = 0;
+    u8 count2;
+    s32 id;
+    u32 flags;
+    f32 f;
+    s32 i;
+    count2 = 0;
+
+    if (fn_1_3F864() != 0) {
+        n = fn_1_3F854();
+        tbl = (SoundEntry *)SND_SLOTS.slot;
+        for (i = 0; i < n; i++) {
+            id = tbl[i].unk_1;
+            flags = fn_1_864E8(id);
+            if (id != 0xFF && !(flags & 0x280)) {
+                if ((fn_1_86514(id) >> 27) & 1) {
+                    if (!(SND_CONTROL.flags & 0x20)) {
+                        fn_80067344(1, 7, 0xB0070000, tbl[i].unk_A);
+                    }
+                    count++;
+                }
+                if (lbl_1_bss_A88[i].b4) {
+                    count2++;
+                }
+                f = fn_1_8652C(id);
+                if (lbl_1_bss_CC0[i].b4 && f > lbl_1_rodata_4540.unk_0 && fn_1_3F0C8() != 0x28) {
+                    fn_80067344(1, 0x10, 0xB0270000, tbl[i].unk_2);
+                    if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
+                        fn_80067898(0xA9091500);
+                    }
+                }
+            }
+        }
+        if (lbl_1_bss_6F23C.unk_4 < (u8)count) {
+            if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
+                fn_80067898(0xA9090C00);
+            }
+        } else if (lbl_1_bss_6F23C.unk_4 > (u8)count && (u8)count == 0) {
+            if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
+                fn_80067898(0xA9090D00);
+            }
+        }
+        if (lbl_1_bss_6F23C.unk_5 > count2 && count2 == 0) {
+            if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
+                fn_80067898(0xA9091600);
+            }
+        }
+        lbl_1_bss_6F23C.unk_4 = count;
+        lbl_1_bss_6F23C.unk_5 = count2;
+    }
+}
+#endif
 /* fzgx:end fn_1_A31E4 */
 
 /* fzgx:begin fn_1_A358C noprologue */
@@ -331,6 +450,7 @@ extern u32 fn_1_864E8(s32 arg0);
 extern void fn_80067898(u32 arg0);
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 12 disassembly lines (sound/fn_1_A358C.c) */
 #pragma opt_propagation off
+#ifdef __MWERKS__
 void fn_1_A358C(s32 arg0) {
     u8* base = (u8*)&lbl_1_bss_6EA98;
     u8* entry;
@@ -352,6 +472,34 @@ void fn_1_A358C(s32 arg0) {
         }
     }
 }
+#else
+#include "rel/main_rel/sound_state.h"
+extern SoundSlots lbl_1_bss_6F1E4;
+#define SND_SLOTS lbl_1_bss_6F1E4
+extern s8 lbl_1_bss_6F2C4;
+extern u32 lbl_1_bss_6F2C8[4];
+
+void fn_1_A358C(s32 arg0) {
+    SoundSlot *entry;
+    u32 *flags;
+    s32 id = arg0;
+    s32 i;
+    if (fn_1_3F864() != 0) {
+        entry = SND_SLOTS.slot;
+        flags = lbl_1_bss_6F2C8;
+        i = 0;
+        while (i < lbl_1_bss_6F2C4) {
+            if (id == entry->id && entry->unk_2 != 0 && (fn_1_864E8(id) & 0x400) != 0 &&
+                (*flags & 0x400) == 0 && lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
+                fn_80067898(0xA9091000);
+            }
+            entry++;
+            flags++;
+            i++;
+        }
+    }
+}
+#endif
 /* fzgx:end fn_1_A358C */
 
 /* fzgx:begin fn_1_A3D5C noprologue */
@@ -363,10 +511,19 @@ typedef struct {
 } SndVec;
 
 extern s16 camera_get_mode(void);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: both definitions take an int car index, but declaring
+ * them so renumbers this unit's float literals and changes the index setup; MWCC keeps pointer prototypes */
 extern void fn_1_862D4(void *, SndVec *);
+extern f32 fn_1_8652C(void *);
+#define SND_CAR_INDEX(x) ((void *)(x))
+#else
+extern void fn_1_862D4(int index, SndVec *out);
+extern f32 fn_1_8652C(int index);
+#define SND_CAR_INDEX(x) ((int)(uptr)(x))
+#endif
 extern s32 fn_1_5910(void);
 extern void fn_1_681C(u32, SndVec *);
-extern f32 fn_1_8652C(void *);
 extern s32 fn_1_58C4(void);
 extern u32 lbl_8006DCA4(void);
 extern void lbl_8006E1B0(SndVec *, SndVec *);
@@ -389,7 +546,7 @@ static inline f32 CLAMP(f32 x, f32 lo, f32 hi) {
 }
 
 u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
-    s32 other;
+    sptr other;
     f32 distSq;
     f32 fade;
     f32 level;
@@ -403,7 +560,7 @@ u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
     s16 yaw;
 
     other = camera_get_mode();
-    fn_1_862D4(obj, &pos);
+    fn_1_862D4(SND_CAR_INDEX(obj), &pos);
     fn_1_681C((u8)fn_1_5910(), &cam);
     {
         f32 dz, dy, dx;
@@ -429,9 +586,9 @@ u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
     lbl_8006E1B0(&pos, &local);
     fn_8006EF10(&local, &pitch, &yaw);
 
-    balance = fn_1_8652C(obj);
+    balance = fn_1_8652C(SND_CAR_INDEX(obj));
     if (other != -1) {
-        t = 0.001f * (balance - fn_1_8652C((void *)other));
+        t = 0.001f * (balance - fn_1_8652C(SND_CAR_INDEX(other)));
         t = (t < -1.0f) ? -1.0f : ((t > 1.0f) ? 1.0f : t);
         if (t < 0.0f) {
             balance = 1.0f - lbl_8006D188((s16)(0.5f * (32768.0f * -t)));
@@ -649,9 +806,19 @@ extern u32 lbl_1_rodata_47A8[];
 extern u8 lbl_1_bss_6F41C[260];
 extern s32 fn_1_86690(s32 value);
 extern const u32 lbl_1_rodata_4820[41];
+#ifdef __MWERKS__
 extern int fn_8004C658(u32 obj);
 extern int fn_8004BBCC(u32 obj);
 extern void ADXT_Pause(u32 obj, int arg);
+#else
+/* the handles are pointers: sound_system.h's SoundStreams holds them */
+#include "rel/main_rel/sound_state.h"
+extern int fn_8004C658(struct ADXTHandle *obj);
+extern int fn_8004BBCC(struct ADXTHandle *obj);
+extern void ADXT_Pause(struct ADXTHandle *obj, int arg);
+#define SND_CONTROL (*(SoundControl *)&lbl_1_bss_6EAB4)
+#define SND_SYSTEM (*(SoundSystem *)&lbl_1_bss_6EAD0)
+#endif
 extern int fn_1_3FC38(void);
 
 extern void fn_1_A2DF4(s32, void *, s32);
@@ -671,6 +838,7 @@ extern void fn_80063094(s32 arg0, void *arg1, s32 arg2);
 extern void fn_80065D70(int);
 
 // Updates active sound handles and emits the sound-system notification when enabled.
+#ifdef __MWERKS__
 void fn_1_A59AC(void) {
     u8 *sound = (u8 *)&lbl_1_bss_6EA98;
 
@@ -694,6 +862,27 @@ void fn_1_A59AC(void) {
         }
     }
 }
+#else
+void fn_1_A59AC(void) {
+    SoundStreams *streams = SND_SYSTEM.unk_0;
+
+    if (streams != NULL) {
+        if (streams->unk_0 != NULL && fn_8004C658(streams->unk_0) == 3 && fn_8004BBCC(streams->unk_0) != 0) {
+            ADXT_Pause(streams->unk_0, 0);
+        }
+
+        if (fn_1_3FC38() == 0 || lbl_1_bss_6F1E1 == 0) {
+            if (streams->unk_4 != NULL && fn_8004C658(streams->unk_4) == 3 && fn_8004BBCC(streams->unk_4) != 0) {
+                ADXT_Pause(streams->unk_4, 0);
+            }
+        }
+
+        if (fn_1_3FC38() != 0 && SND_CONTROL.started != 0) {
+            fn_800674FC(0, 0xA0030000, 0);
+        }
+    }
+}
+#endif
 /* fzgx:end fn_1_A59AC */
 
 /* fzgx:begin fn_1_A5AA0 noprologue */
@@ -706,14 +895,14 @@ void fn_1_A59AC(void) {
 
 extern u32 lbl_1_bss_6F5C0;
 extern u8 lbl_1_bss_6F5C4[44];
-extern u8 *lbl_801A6410;
+extern u32 lbl_801A6410;
 
-extern s32 fn_1_45D0(void *, u32, const char *, u32);
+extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern s32 fn_80006B70(const char *, AvFile *);
 extern u32 fn_80006DE8(AvFile *);
 extern s32 fn_80006D1C(AvFile *, void *, s32, s32);
 extern s32 fn_80006CE4(AvFile *);
-extern s32 fn_80009CD4(void *, u32, const char *, u32);
+extern long fn_80009CD4(void *ptr, u32 arg1, const char *file, int line);
 extern void OSReport(const char *, ...);
 extern void OSPanic(const char *, int, const char *, ...);
 extern void OSLink(void *, void *);
@@ -754,7 +943,7 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
     u32 count;
     s32 flag;
     u32 avail;
-    u32 link;
+    uptr link;
     Fn1A5AA0Section *s;
     u32 sz;
     void *b;
@@ -766,7 +955,12 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
 
     count = lbl_1_bss_6F5C0;
     lbl_1_bss_6F5C0 = count + 1;
-    *(u32 *)((u8 *)&lbl_1_bss_6F5C4 + (count << 2)) = (u32)arg1;
+#ifdef __MWERKS__
+    *(u32 *)((u8 *)&lbl_1_bss_6F5C4 + (count << 2)) = (uptr)arg1;
+#else
+    /* The stack of loaded modules holds full pointers (lbl_1_bss_6F5C0.c). */
+    ((void **)lbl_1_bss_6F5C4)[count] = arg1;
+#endif
     arg1->unk0 = 0;
     arg1->unk4 = 0;
 
@@ -780,15 +974,15 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
         if (flag != 0) {
             s = (Fn1A5AA0Section *)arg1->unk0;
             /* The REL header is big-endian disc data until OSLink. */
-            link = ((((0x1f) + ((u32)s)) + FZGX_BE32_LOAD(&s->unk48))) & ~0x1f;
-            sz = (link + FZGX_BE32_LOAD(&s->unk20)) - (u32)s;
+            link = ((((0x1f) + ((uptr)s)) + FZGX_BE32_LOAD(&s->unk48))) & ~0x1f;
+            sz = (u32)((link + FZGX_BE32_LOAD(&s->unk20)) - (uptr)s);
 
             if (sz > avail) {
-                flag = fn_80009CD4(s, sz, (const char *)SOUND_LINK_STR(p, 0x150), 0x55);
+                flag = ((s32)fn_80009CD4(s, sz, (const char *)SOUND_LINK_STR(p, 0x150), 0x55));
                 if (flag == 0) {
                     b = (void *)fn_1_45D0(lbl_801A6410, FZGX_BE32_LOAD(&((Fn1A5AA0Section *)arg1->unk0)->unk20), (const char *)SOUND_LINK_STR(p, 0x150), 0x58);
                     arg1->unk4 = b;
-                    link = (u32)b;
+                    link = (uptr)b;
                 }
             }
 

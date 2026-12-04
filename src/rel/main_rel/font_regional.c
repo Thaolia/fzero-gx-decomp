@@ -6,6 +6,7 @@
 #include "rel/main_rel/font.h"
 #undef lbl_1_data_1AEA8
 #include "rel/main_rel/font_info.h"
+#include "rel/main_rel/font_state.h"
 #include "runtime/va_list.h"
 #include "font.h"
 
@@ -108,7 +109,14 @@ extern void fn_1_4E500(void);
 extern void fn_1_48D80(void *value);
 extern void fn_1_4E6F4(void);
 extern s32 fn_1_4E724(FontParams *arg);
-extern s32 fn_1_4B16C(s32 value);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: a pointer-typed string parameter changes the JP
+ * object of fn_1_4AF10..fn_1_4B1D4, so MWCC keeps the integer one */
+typedef s32 FontText;
+#else
+typedef const char *FontText;
+#endif
+extern s32 fn_1_4B16C(FontText value);
 extern void mathutil_mtxA_rotate_z(s16 arg0);
 extern u32 GXLoadTexMtxImm(u32, u32, u32);
 extern const f32 lbl_1_rodata_10D4;
@@ -201,7 +209,11 @@ void fn_1_49410(void) {
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_40 = q->unk_F0;
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_44 = 1;
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_45 = 0;
+#ifdef __MWERKS__
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_54 = 0;
+#else
+    ((FontState *)&lbl_1_bss_4B9CC)->unk_54 = NULL;  /* the callback is a pointer: it sits at 0x58 on LP64 */
+#endif
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_50 = q->unk_F0;
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_46 = 0;
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_47 = 0;
@@ -209,7 +221,11 @@ void fn_1_49410(void) {
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_4A = 0;
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_4C = 640;
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_4E = 480;
+#ifdef __MWERKS__
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_58 = 5;
+#else
+    ((FontState *)&lbl_1_bss_4B9CC)->unk_58 = 5;
+#endif
 }
 /* fzgx:end fn_1_49410 */
 
@@ -377,8 +393,12 @@ void fn_1_49728(u8 value) {
 
 /* fzgx:begin fn_1_49738 */
  // Store the supplied value in the font state used by subsequent rendering.
-void fn_1_49738(u32 value) {
-    lbl_1_bss_4B9CC.unk_54 = value;
+void fn_1_49738(FontVertexCallback value) {
+#ifdef __MWERKS__
+    lbl_1_bss_4B9CC.unk_54 = (u32)value;
+#else
+    ((FontState *)&lbl_1_bss_4B9CC)->unk_54 = value;
+#endif
 }
 /* fzgx:end fn_1_49738 */
 
@@ -568,13 +588,13 @@ void fn_1_4B040(s32 value) {
 /* fzgx:end fn_1_4B040 */
 
 /* fzgx:begin fn_1_4B068 */
-void fn_1_4B068(s32 value) {
+void fn_1_4B068(FontText value) {
     fn_1_4B1D4(1, (u8 *)value);
 }
 /* fzgx:end fn_1_4B068 */
 
 /* fzgx:begin fn_1_4B090 */
-f32 fn_1_4B090(s32 value) {
+f32 fn_1_4B090(FontText value) {
     s32 count;
     s32 index;
     FontInfo *entry;
@@ -597,13 +617,13 @@ f32 fn_1_4B090(s32 value) {
 /* fzgx:end fn_1_4B090 */
 
 /* fzgx:begin fn_1_4B16C */
-s32 fn_1_4B16C(s32 value) {
+s32 fn_1_4B16C(FontText value) {
     return fn_1_4B1D4(2, (u8 *)value);
 }
 /* fzgx:end fn_1_4B16C */
 
 /* fzgx:begin fn_1_4B1A0 */
-s32 fn_1_4B1A0(s32 value) {
+s32 fn_1_4B1A0(FontText value) {
     return fn_1_4B1D4(3, (u8 *)value);
 }
 /* fzgx:end fn_1_4B1A0 */

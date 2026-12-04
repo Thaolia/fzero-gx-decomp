@@ -336,7 +336,7 @@ typedef struct {
     f32 z;
 } Vec3;
 
-extern void fn_1_681C(u8);
+extern void fn_1_681C(u8, void *);
 extern void fn_1_6914(u8, u32 *);
 extern void fn_1_6990(u8, u32 *);
 extern s32 camera_get_state(void);
@@ -348,7 +348,7 @@ static inline f32 fn_1_105BD8_operand(f32 right, f32 left) { left *= right; retu
 #pragma opt_common_subs off
 void fn_1_105BD8(u32 id, u32 *a, u32 *b, u32 *c, u32 *d) {
     f64 one;
-    fn_1_681C(id);
+    fn_1_681C(id, a);
     fn_1_6914(id, c);
     fn_1_6990(id, b);
     if ((s8)camera_get_state() == 9) {

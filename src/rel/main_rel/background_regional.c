@@ -52,6 +52,7 @@ extern const f32 lbl_1_rodata_91BC;
 extern void fn_1_4E724(void *);
 
 /* fzgx:begin fn_1_9A958 noprologue */
+#ifdef __MWERKS__
 #include "types.h"
 
 struct fn_1_9A958_data {
@@ -97,4 +98,47 @@ void fn_1_9A958(int index, int flag) {
         }
     }
 }
+#else
+/* same host form as background.c: the retail view runs past the 0x10-byte string lbl_1_data_2A0C0 */
+#include "types.h"
+#include "rel/main_rel/globals.h"
+#include "rel/main_rel/burner.h"
+#include "rel/main_rel/background.h"
+#include "rel/main_rel/data/lbl_1_data_2AF68.h"
+
+extern int sprintf(char *, const char *, ...);
+extern s32 fn_1_465D0(char *, s32);
+
+/* Name of background i: lbl_1_data_2AF68.at_C (0: none) for i == 0, then at_10, at_14, ... */
+static const char *fn_1_9A958_name(u8 i) {
+    if (i == 0) {
+        return (const char *)(uptr)lbl_1_data_2AF68.at_C;
+    }
+    return *(const char **)((u8 *)&lbl_1_data_2AF68 + __builtin_offsetof(Data_lbl_1_data_2AF68, at_10) +
+                            (i - 1) * sizeof(u8 *));
+}
+
+void fn_1_9A958(int index, int flag) {
+    const char *strings = (const char *)lbl_1_data_2CB60;
+    int idx = ((const u8 *)&lbl_1_data_2B0D4)[index];
+    u8 buffer_a[0x20];
+    u8 buffer_b[0x20];
+    const char *entry;
+
+    if (lbl_1_data_2A7E0.unk_0 != idx) {
+        entry = fn_1_9A958_name(idx);
+        if (entry != 0) {
+            sprintf((char *)buffer_a, strings + 0x10, strings + 0x1C, entry);
+            sprintf((char *)buffer_b, strings + 0x20, strings + 0x1C, entry);
+            if (flag != 0) {
+                fn_1_465D0((char *)buffer_a, 2);
+                fn_1_465D0((char *)buffer_b, 2);
+            } else {
+                fn_1_465D0((char *)buffer_a, 1);
+                fn_1_465D0((char *)buffer_b, 1);
+            }
+        }
+    }
+}
+#endif
 /* fzgx:end fn_1_9A958 */

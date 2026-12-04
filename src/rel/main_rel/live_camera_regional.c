@@ -138,8 +138,8 @@ typedef struct {
 } fn_1_11C08_Camera;
 
 extern void fn_1_862D4(s16, fn_1_11C08_Vec *);
-extern u32 fn_1_20A5C(fn_1_11C08_Vec *, u32 *);
-extern void fn_1_15578(fn_1_11C08_Vec *, fn_1_11C08_Vec *, u32 *, fn_1_11C08_Vec *, s32, u32 *, s32, s32, s32, s32);
+extern s32 fn_1_20A5C(fn_1_11C08_Vec *, u32 *);
+extern s32 fn_1_15578(fn_1_11C08_Vec *, fn_1_11C08_Vec *, u32 *, fn_1_11C08_Vec *, u32, u32 *, s32, sptr, sptr, void *);
 extern void lbl_8006DAEC(void);
 extern void lbl_8006DB30(void);
 
@@ -211,8 +211,8 @@ extern void fn_1_8636C(s16, void *);
 extern void fn_1_862A8(s16, void *);
 extern const f64 lbl_1_rodata_540;
 extern const f32 lbl_1_rodata_604;
-extern void *fn_1_20A5C(void *, void *);
-extern void fn_1_15578(void *, void *, void *, void *, s32, void *, s32, s32, s32, s32);
+extern s32 fn_1_20A5C(void *, void *);
+extern s32 fn_1_15578(void *, void *, void *, void *, u32, void *, s32, sptr, sptr, void *);
 extern void lbl_8006DC6C(void *);
 extern void lbl_8006E1B0(void *, void *);
 extern void lbl_8006DAEC(void);
@@ -246,7 +246,7 @@ void fn_1_11544(LiveCam *cam) {
     Vec3f sp_30;
     Vec3f sp_24;
     Vec3f sp_18;
-    void *sp_14;
+    s32 sp_14;
     u32 sp_10;
     f32 rate;
     f32 factor;

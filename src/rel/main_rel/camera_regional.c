@@ -2,6 +2,7 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
+#include "fzgx_run.h"
 
 extern void fn_1_BD54(void);
 extern void fn_1_B870(void);
@@ -92,7 +93,7 @@ extern f32 lbl_1_rodata_49C;
 extern f32 lbl_1_bss_10C0[6];
 
 
-extern void lbl_8006DD14(u32, void *);
+extern void lbl_8006DD14(void *, void *);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
 extern u32 *lbl_801A6D00;
 extern void *lbl_801A66CC;
@@ -123,22 +124,22 @@ void fn_1_6DD0(u8 index) {
     F6DD0Bss *bss = (F6DD0Bss *)&lbl_1_bss_F68;
     s8 mode;
 
-    lbl_8006DD14((u32)((u8 *)lbl_801A6D00 + 0x30), lbl_801A66CC);
-    if (bss->state == 0) {
+    lbl_8006DD14((u8 *)lbl_801A6D00 + 0x30, lbl_801A66CC);
+    if (FZGX_RUN(bss->state, lbl_1_bss_F68) == 0) {
         OSPanic(lbl_1_data_3318, 0x564, (u8 *)&lbl_1_data_35B0);
     }
-    if ((bss->state->unk_0 & ((u32)1 << 31)) != 0) {
+    if ((FZGX_RUN(bss->state, lbl_1_bss_F68)->unk_0 & ((u32)1 << 31)) != 0) {
         *(u32 *)camera_get_state_object() |= ((u32)1 << 31);
     }
-    mode = bss->state->unk_48;
+    mode = FZGX_RUN(bss->state, lbl_1_bss_F68)->unk_48;
     switch (mode) {
     case 9:
     case 10:
-        bss->other->unk_C |= ((u32)1 << 31);
+        FZGX_RUN(bss->other, live_camera)->unk_C |= ((u32)1 << 31);
         break;
     default: {
         /* volatile: retail preserves this byte read/modify/write for a zero mask. */
-        F6DD0SetFlag((F6DD0Entry *)(bss->entries + index * 0x1FC), 0);
+        F6DD0SetFlag((F6DD0Entry *)(FZGX_RUN(bss->entries, game_camera_entries) + index * 0x1FC), 0);
         break;
     }
     }
@@ -241,9 +242,15 @@ typedef struct {
 } fn_1_707C_Flag;
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 Obj_1_bss_F68_Target *fzgx_obj_lbl_1_bss_F68;
 u8 *fzgx_obj_game_camera_entries;
 u8 *fzgx_obj_live_camera;
+#else
+#define fzgx_obj_lbl_1_bss_F68 lbl_1_bss_F68
+#define fzgx_obj_game_camera_entries game_camera_entries
+#define fzgx_obj_live_camera live_camera
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
@@ -346,6 +353,12 @@ s16 camera_get_entry_field_0xa4(u32 index) {
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
+#include "layout_check.h"
+
+typedef struct {
+    u8 pad_0[LAYOUT_OFFSETOF(Obj_1_bss_F68_Target, unk_58)];
+    f32 values[2][2];
+} fn_1_8708_View;
 #include "psvec.h"
 #include "dolphin/os/OSFastCast.h"
 
@@ -408,7 +421,7 @@ extern f32 lbl_1_rodata_188;
 extern s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern f32 fn_1_A6FE8(void);
-extern void fn_1_8D08(GameCameraEntry *value);
+extern void fn_1_8D08(GameCameraEntry *value, f32 arg1);
 extern f32 lbl_1_bss_1040;
 extern f32 lbl_1_bss_1044;
 extern void OSReport(const char *msg, ...);
@@ -481,8 +494,8 @@ s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1) {
         *value1 = lbl_1_rodata_194;
         return 1;
     }
-    *value0 = ((f32 (*)[2])((u8 *)obj + 0x58))[mode][0];
-    *value1 = ((f32 (*)[2])((u8 *)*pp + 0x58))[mode][1];
+    *value0 = ((f32 (*)[2])((fn_1_8708_View *)obj)->values)[mode][0];
+    *value1 = ((f32 (*)[2])((fn_1_8708_View *)*pp)->values)[mode][1];
     return 1;
 }
 /* fzgx:end fn_1_8708 */
@@ -776,7 +789,7 @@ extern f32 lbl_1_rodata_188;
 extern s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1);
 extern void fn_1_8A0C(s16 index);
 extern f32 fn_1_A6FE8(void);
-extern void fn_1_8D08(GameCameraEntry *value);
+extern void fn_1_8D08(GameCameraEntry *value, f32 arg1);
 extern f32 lbl_1_bss_1040;
 extern f32 lbl_1_bss_1044;
 extern void OSReport(const char *msg, ...);
@@ -837,8 +850,7 @@ extern void fn_1_DCED0(void);
 
 // Initialize camera state before passing the shared camera object onward.
 void camera_init(void) {
-    fn_1_A6FE8();
-    fn_1_8D08(game_camera_entries);
+    fn_1_8D08(game_camera_entries, fn_1_A6FE8());
 }
 /* fzgx:end camera_init */
 
