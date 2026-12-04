@@ -116,7 +116,10 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
   includer (transitively), runs `unitcheck.py` once on all of them, `regcheck.py` on the affected TUs of
   `regional_fragments.json`, `gccone.sh --warn` (only warnings absent from the HEAD text fail) and the
   PPC32 clang probe (a failure the HEAD text already has does not count); `--lint` adds lint, `--dry-run`
-  lists the affected files, `--skip unit,reg,gcc,ppc`. One summary table, exit 1 on any failure.
+  lists the affected files, `--skip unit,reg,frag,gcc,ppc`. One summary table, exit 1 on any failure. When a `*_regional.c` file
+  (or a `compile_source` file such as `regional/objput.c`) is touched it also compiles each fragment for GFZP01 and GFZJ01 with
+  `gccone.sh`, runs the PPC32 probe on every fragment unit, and (`regfrag`) compiles the HEAD text with HEAD's `include/` and the
+  current text with the current `include/` with MWCC for both versions and compares the objects (r225).
 - **Crash-class audits** (each finds its reference request on the text before the fix, and not on HEAD):
   - `stack_audit.py` (M-103): `&local` handed to a callee that writes (S-write) or reads (S-read) more
     bytes than the local holds; the callee's extent comes from its body, followed through pass-through
@@ -187,6 +190,13 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
     it; B-padword, 16/32-bit reads of a byte-initialised array (the M-117 shape: words stored as disc-order bytes).
   - `gccone.sh`/`gccall.sh --version GFZE01|GFZP01|GFZJ01`: version defines as configure.py sets them; a `*_regional.c` file is
     compiled fragment by fragment (`regunits.py`), for PAL and JP when no version is given.
+  - `GCC_WARN=1 gccone.sh|gccall.sh` (r230): replaces `-w` by the port's flags (`-fno-strict-aliasing`, as `compile_game.py`) plus
+    `-Waggressive-loop-optimizations -Wstringop-overflow=2 -Warray-bounds=2 -Wuninitialized -Wmaybe-uninitialized -Wreturn-type
+    -Wsequence-point -Wrestrict -Wshift-count-overflow -Wint-in-bool-context -Wmemset-elt-size -Wsizeof-pointer-memaccess -Wformat
+    -Wnonnull` and prints warning plus notes; `GCC_WARN=alias` keeps GCC's strict aliasing; `gccall` ends with `N files, F failing,
+    K with warnings`. The default (`-w`) is unchanged, so `portcheck`'s `--warn` comparison is too. The sweep that found
+    `bg_win.c:1699`, `cri_cvfs.c:293` and `mwsfdfrm.c`'s `msg + 0x34` also showed that `-w` hid `-Waggressive-loop-optimizations`
+    (GCC dropping the last iteration of a loop that reads one element past its array).
   - `blobword_audit.py` (M-117, M-118): a fast textual scan (about a minute, no libclang) for objects initialised with byte values
     (a `u8`/`char` array of numbers, or a struct with `0x..U` byte leaves such as a generated `pad_*`) that code reads as wider
     values: a cast to a pointer to a 16/32/64-bit or float type governing the object (W-cast; a local pointer is followed and the
@@ -244,7 +254,28 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
     member compared; macros are expanded as each target compiles them, so `FZGX_S16_PAIR`, `FZGX_BE32_WORD`, `FZGX_U8_QUAD`,
     `FZGX_U8_PAIR(S)` are clean. HIGH: a differing member is read or written by name, or the cast is dereferenced in place.
     Finds `sel_b.c` `loc_C4` on its pre-fix text, rob.c's 284 byte lists, interview.c's camera tables. Whole tree: 9 min at 6 jobs.
-    `auditall.py` runs localinit, padptr and twin since r215 (baseline 1464 keys).
+    `auditall.py` runs localinit, padptr, numconv and twin (baseline: see Pending).
+  - `numconv_audit.py` (r225, from the 0 km/h report): operations C leaves open that PowerPC (MWCC) and AArch64 (GCC) settle
+    differently, with the table measured here: float to s32/s64 differs only for NaN (0x80000000 against 0); float to u8/u16 wraps a
+    negative value on PowerPC (-1.0f gives 255) and saturates to 0 on AArch64; float to u32, s8, s16 never differ; shifts differ only for
+    a count of 32 or more or negative; a signed division by 0 of a negative dividend. Classes N-f2i, N-shift, N-div, N-ovf, N-abs,
+    N-const (`--libm` adds N-libm); ranks HIGH / MEDIUM / LOW, and SAME for what the measurements prove equal (counted, never listed).
+    Float stores that reach a printed number, an index or a narrow unsigned value are linked across files by the member's hex suffix
+    (`unk_17C` / `f17C`). Finds the speed readout's `(s32)fn_1_8652C()` (`fn_1_CADC4`, `fn_1_CAEBC`, live_camera.c `fn_1_F3D0`) and
+    sel_static_disp_b.c's colour bytes (`255.0f * sin`, negative). The neutral spelling is `FZGX_F2S32(x)` (`include/fzgx_numconv.h`:
+    `((s32)(x))` under MWCC, a `fctiwz` reproduction elsewhere); `(u8)FZGX_F2S32(x)` for stores. Whole tree: 3,205 findings, 2 HIGH,
+    336 MEDIUM, 1,881 LOW, 986 SAME; the default output is HIGH plus MEDIUM.
+  - `mktrace.py SPEC.json --out PATCH` (r225) with `include/fzgx_trace.h`: writes a trace patch for the port from a JSON spec (file,
+    function, anchor `entry|top|end|before-return|function-before|function-after|file-top|file-end|"text"`, `fmt`/`args` with `bits:`
+    `f:` `u:` `i:` `p:` prefixes or raw `code`, `cap`, `every`, `epoch`, `cond`, `bump`). Everything inserted is under `#ifndef __MWERKS__`
+    and prints through `OSReport` (declared with an `__asm__("OSReport")` alias so a one-argument `extern` in the file does not clash).
+    Checks: `git apply --check` on an export of `--base` and on the current tree, gcc on the patched file, `mwcc-neutral` (the
+    `-D__MWERKS__` preprocessor output must equal the original's), `--ppc` probe. Sources are read with `git show`, the tree is never
+    touched; the sites are listed in `PATCH.sites.txt`. Not for `*_regional.c`, headers or a returned value.
+  - `stride_audit.py` R-elem (r235): a record type walked element by element (`p[i]`, `p++`, `p +/- n`) whose PowerPC size is the size of
+    another, larger record on the host, with at least 3 members at the same retail offsets (`direct`) or the function naming the other
+    type (`strong`): a partial view must never index an array of the full records (it found `game.c`'s `Racer` stride on its text before
+    `bb9bc97`). Whole tree: 16 rows, all triaged (camera, disc and ghost records).
   - Scan cache (r165): `tools/portable/_clang.py` caches each file's libclang result under `.fzgx/portable/scan_cache/` (keyed by
     the file, all its includes, `tools/portable`, flags and libclang); handle, trunc, byteorder, rodata, race, evalorder, stack,
     fnptr, decl, hdr, copy, lp64, view and overlay use it (a warm full audit takes seconds to about two minutes instead of 5-33
@@ -304,6 +335,7 @@ is the first one checked that way. Units built only for JP still need the GFZJ01
 | `ea29f1e` | four parallel passes over the probe's sites, 45 files: local prototypes follow their definitions, integers carried as pointers become integers, address-holding locals and views read `uptr` |
 | `ca9997c`, `9a35cdc` | pointer-holding fields typed in file-local views and generated headers (`lbl_3_data_4648`, `lbl_1_data_414D8`, `lbl_1_bss_38460`, `lbl_3_data_318C`, `lbl_1_data_212A8`, `lbl_1_bss_6D82C`, `lbl_1_bss_3BE4` take their real shape); regional copies follow |
 | `7820bc83` | Round r175 (3 `port-fixer` lots, plus the M-123/M-126 work above). Raw offsets over widened records (new `rawoff_audit.py`, the M-124 shape): dvd.c `DVDGetDriveStatus` read `prev` at +12 instead of `state` (host +0x14); interview.c `fn_17_3A28` `obj[0x98]` and `+ 0x88` (`unk_98`, `unk_88` at the host offsets); ghost_regional.c `fn_1_F1B94` read the best-lap min/sec/ms at 0x1E0.. (`LAYOUT_OFFSETOF(CarProgress, unk_1D8.*)`, the USA twin ghost.c was already right); font_b_regional.c `fn_1_51990` stored at +0x4C instead of `secondary` (`lbl_1_bss_4C678` is now `uptr` in `typedefs.json`, `font.h` regenerated). Disc-order tables read natively on the race path: **`lbl_1_rodata_8180` (probable cause of M-125, every pilot loaded "gazelle")** is `const s32[41]`, not `const u8[164]` (archive.c `fn_1_12C930`/`fn_1_12E468`/`fn_1_12D404` read it as `s32`: `n << 24`, `(s16)` = 0); `lbl_1_data_3A2C`/`lbl_1_data_3BD0` (camera transition presets, `camera_preset.h`: `CamPresetTable5`/`CamPresetTable14`), `lbl_1_data_3E184` (`f32[3]`, the lander normal), `lbl_1_rodata_43B4` (`SoundCueEntry[46]`, `fn_1_A2210` read `.se` natively), `lbl_1_rodata_6E38` (`const s16[220]`, spline.c/burner.c/background.c) and driver.c `lbl_1_data_343C4` (`f32[132]`) / `lbl_1_data_345D4` (`DriverPoseTable`, 44 x 0x5C bytes, `driver_pose.h`: every pilot reads them through `fn_1_A7B5C`) are typed so MWCC emits the same bytes; phys.c `fn_1_E252C` stores `1 << kind` at +320, which on LP64 is half of `PhysElem.hit_car`, under `#if FZGX_RETAIL_LAYOUT`. Private views over widened objects: camera_b_regional.c `fn_1_8B10` (the M-120 shape, as camera_b.c), font_regional.c `lbl_1_data_1AEA8` (`FontInfo[44]`, 0x38 on the console and 0x50 on LP64, 10 sites indexed `* 0x38`). Triaged: sel_static_disp_c.c `fn_1_14E2DC` `handle[0]` is the model table `fn_80078DA8_out` (pointer at +8 on both sides), not a TexFile: false positive. Open: cloth.c `fn_1_1030D4` (needs stcoli.c to keep `ColiSub54Anim`'s `start`/`end`/`keys`). No device (836). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
+| `b0e2e118` | Rounds r220-r235 (9 `port-fixer` lots plus the story fix). **Story black screen** (cause proven from retail asm): retail's `fn_12_34FA8` takes only the stream and leaves r4/r5 as `fn_12_3A384` passed them, which `fn_8004A550` stores as the stream's minimum and read size; the host passed 0, 0, so `adx_stmc` always took the 'buffer full enough' exit and no DVD read of story00.sfd was ever requested. **Menus**: SELECT/garage button-code tables (`u8[]` in disc order read as `u32` words by `fn_1_15BCDC`) through `FZGX_U8_QUAD`; SELECT MACHINE offsets 0x100/0x110 after the widened 0xA4 pointer (host 0x108/0x118); the cup bar's seventh segment dropped by GCC (`steps[6]` read at index 6: `-Waggressive-loop-optimizations`); ranking.c's state test read half a heap pointer. **Regional/memcard**: eight `static` objects shared off MWCC (`MEMCARD_SHARED`), the option save image (0x59E8) overflowing onto `lbl_1_bss_772C0`, the seal icon's RGB5A3 texels read as little endian; `twin_audit.py` 227 -> 151 rows. **AX/DOL**: `fn_800224EC` read `itdBuffer` (a `u32` handle) as an 8-byte pointer on every 3D sound; four functions without their `return`. **`GCC_WARN=1` sweep** (new, whole tree): `bg_win.c:1699`, `cri_cvfs.c:293`, return values read by `mwsfdsfx.c`, `mwsfdfrm.c`'s `msg + 0x34` across the retail string pool, a dozen undersized `extern`s, `mdlload.c elems[4]`, `profile.c cars[3]`. **PAL sound**: 13 of 25 functions follow the PAL retail. **Input/speed**: the pad chain is read end to end (no host defect), a CPU-driven car and a body-stride mismatch are excluded. New tools: `numconv_audit.py` + `include/fzgx_numconv.h` (`FZGX_F2S32`), `mktrace.py` + `include/fzgx_trace.h`, `stride_audit.py` R-elem, `portcheck.py` regional fragments, `GCC_WARN`; auditall 27 audits, 1702 keys. Devices: two markers removed (`SET_TEV_COLOR`, the cup `steps[]`: the MWCC branch is the original), the count stays 840. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `ca022ea9` | Rounds r205-r215 (story, localinit, regfont, speedhud and sky lots, plus the M-127/SELECT MODE follow-ups). **Byte lists read as words** (`localinit_audit.py`): rob.c's 284 `u32 lbl_1_data_xxxxx[N]` lists read byte by byte by `Part92554.unk_C` (`fn_1_92554`) came out reversed on little-endian, so the car's part indices were wrong (`BEW` = `FZGX_BE32_WORD`); screen_effect.c `lbl_1_data_1D960` (texture formats read as `u32`), interview.c camera tables `lbl_17_data_63BD0/63D20/62A48` (`FZGX_U8_QUAD`, `FZGX_U8_PAIRS`, `FZGX_S16_PAIR`), customize/_prolog.c `lbl_3_data_1814/1698` (`FZGX_U8_PAIR`: `MenuEntry.unk_2` read 0x6C00 instead of 0x6C); new fzgx_endian.h macros `FZGX_S16_PAIR`, `FZGX_U8_QUAD`, `FZGX_U8_PAIRS`, `FZGX_U8_PAIR`. **Story mode and the intro movie** (nothing of it reaches the port's tests yet): the Sofdec handle memory was 0x4000 bytes against `sizeof(SfdMovie)` 0x4628 (`SFD_HANDLE_MEMORY_SIZE`, the movie creation always failed); `fn_12_CAE4` wrote `conditions[9]` over the high half of the decoder callback pointer (`callback_argument`: a certain crash through `mpv_dec.c`); the movie frame's vtable, `sFrame` overflow and a frame pointer in a 32-bit word (`movie_frame.h`, `MOVIE_FRAME_TAIL`); the chroma interleave of `fn_12_3C17C` used big-endian lanes (`FZGX_BE32_WORD`); `fn_12_A374.c` MPEG stream words (`FZGX_BE32_LOAD`), `fn_12_D42C.c`/`fn_12_D948` (`FZGX_BE32_WORD` spelling, no device); story_mode_b.c `StoryPlayer` = `CarProgress` and 64-bit flag words; sfd_lib.c `fn_12_24A88_MovieObject` (`callback_data` at 0x98C on the host: the error was written over the first word of the 0x190-byte table) with the private views of sfd_mps.c/sfd_trn.c aligned; interview.c `fn_17_4E54` read a `Car` through retail offsets (`kind` 0x328, `flags` 0x390, `lod` 0x3BA: 0x3F4/0x410/0x432 on the host). **Regional copies** (r210/regfont, `twin_audit` rows 57 -> 38 in font_b, 23 -> 2 in font_c, 43 -> 23 in font_d): `Sprite[64]` at the 0x80 retail stride, `FontState`, `OrdTblNode`/`OrdTblWork`, GCMF big-endian reads (`objput_gcmf.h`), `FontText`, memcard_regional `fn_1_C2454`. **HUD speed 0 km/h and the sky** (port tests, not fixed here): the speed chain (`fn_1_CADC4` -> `fn_1_8652C` -> `unk_17C` written by `fn_1_289B4`) shows no host defect by reading; the sky models (`MUT_STARS_A`, `MUT_GROUND_A`) are named, culled correctly, drawn and decoded (port tests with a flat red shader, depth state and cull forced), the black sky is the night scene's star panels; the reference's cloud dome and signs are not among the 74 models of this course's `bg_mut`. Open: the owner's reference screenshot course/mode. One device is added (840): fn_12_1EF80.c, the 16x16 motion-compensation kernels (about 100 word accesses with `__dcbt`; the byte-by-byte host versions replace the big-endian lane C of MWCC). `auditall.py` registers blobword, wordrec, padview, ptralloc, rawoff, blobstruct, libembed, localinit, padptr and twin (1464 keys, 0 untriaged; `--check` OK). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `4f643895` | Rounds r190-r200 on M-123 (the machine still falls through the floor on Ryujinx: the start cell has no polygon list on the disc, the floor is the segment path `fn_1_15578` -> `fn_1_17098` -> `fn_1_16BA0` -> `lbl_1_data_5548` shape handlers) and on the audio banks. Collision query with a context (`fn_1_2A8D0`/`fn_1_2A694` pass a `TrackQuery *`, every other caller 0): coli.c `ColiResult` kept `values` as `u32[4]` at 0x1C and `fn_1_192E8_Node.links` at 0x3C, but `TrackQueryHit.nodes[4]` is 8 bytes wide on the host, so `coli_skip` (`times = 1.0f`, `masks = 0`, `ids = -1`) overwrote the node pointers and set the flags word to `0xFFFFFFFF`, and the post-processing (`masks & 0x2200000`, `& 0xF0000000`, `masks[contact_ids[i]] &= 0xFFFFFFF`, `contact->link`) read and wrote the wrong words: both views now carry `void *nodes[4]` / `links` at the host offsets (retail offsets unchanged, `CHECK_OFFSET_FIXED` against `TrackQueryHit` on four targets); `fn_1_1B010` takes `uptr` arguments. stcoli.c: the 11 animation tracks of `ColiSub54Anim` are all converted (only 3-5 were), the `ColiSub54Ptrs` targets (`coli_build_pair`: pairs of words read by `bg_aur.c` `fn_1_15176C`), `ColiExtra.pos` is copied (`screen_effect_b.c` `fn_1_7A9B8` read (0,0,0), the disc has (-158.65, 12.78, 795.47)); phys.c `fn_1_E8938`: `E8938Render.field24` is the model's `buf` handle (`u32`, read through `FZGX_MMU_ADDR`) and `E8938Phys.render` a 32-bit handle (a pointer field shifted every later field by 4). background.c (sky chain): the `fzgx_pool_init_fzgx_obj_burner_types` static copy of `{name, count, index list}` records read as 12-byte `BurnerTypeEntry` is now a view on `lbl_1_data_2C824.at_C` on the host, and `fn_1_9BBE4`'s skinned-model branch (GCMF word +4 & 0xC) reads its owner, `MotaBone` entries and mtx through typed members instead of five raw PowerPC offsets (the objects were all skipped); the sky itself (`bg_mut`) is still unproven. Sound (audio banks): PCM16 samples of a sound bank reach ARAM big-endian while the port reads ARAM PCM16 in host order: `fzgx_snd_pcm16_prepare` swaps each range once when a PCM16 voice starts (`fn_8005DCEC`, `fn_80060C54`), logging `sasnd: PCM16 bank wave ... converted to host order` (inert if no bank holds PCM16); `fn_80065390` returns on a NULL bank (retail reads the low address); `fn_80064FDC` (64 slots busy) and `fn_8006953C` (16 `seq[]` busy) no longer write `slot[64]`/`slot[255]`/`seq[127]` into `voice[]` on the host; `fn_80068BFC` copies `sizeof` instead of 0x20E0 from a 0x20D0 object. No device (839). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0 |
 | `c6a7f433` | Round r185/twin: the regional copies get the host adaptations their USA twins already had (`twin_audit.py`, 289 HIGH / 133 MEDIUM before r175, 279 / 138 at the start of the round, 190 / 97 after). 15 regional files: background_regional `fn_1_9A958`; bg_cas_c_regional (`FD844_SLOT_FIELDS`, `bg_cas_state` members, `fn_1_FD388` passes both arguments again); bg_common_regional `fn_1_105BD8` (two arguments); camera_regional (`camera_init`, `fn_1_6DD0`, `fn_1_707C` aliases, `fn_1_8708` `LAYOUT_OFFSETOF`); live_camera_regional prototypes; load_regional `fn_1_46A8C`; bg_cas_d_regional / bg_win_regional / memcard_regional types; font_b_regional `fn_1_50164`/`fn_1_50190` pass the packet pointer; font_regional (`FontState`, `FontText`); font_c_regional ordinal suffixes (`font_ordinal_suffix`); _prolog_b_regional task-pool manager on full pointers (the M-127 family); regional/objput.c; sound_regional (slots, handles, module stack). New header font_state.h (moved out of font.c). Devices: three, two mirror devices the USA twin already carries (`SND_CAR_INDEX`, the `load.c` warning), one is new (`typedef s32 FontText` in font_regional.c: a pointer type changes the JP object of `fn_1_4AF10`); the project count goes from 836 to 839. Left (`twin_audit` rows, a dedicated round): font_b_regional (`Sprite[64]` indexed with the retail stride 0x80, `words[22]` packet copies, 57 rows), font_c_regional (`OrdTblNode`/`OrdTblWork` raw, 13 functions), font_d_regional (ObjPut nodes, GCMF big-endian reads, 43 rows), memcard_regional `fn_1_B7C6C` (the USA TU's `static` objects). The Pending note about `load_regional` copies of `fn_1_46144`/`fn_1_464BC` was stale (only `extern`s). MWCC unchanged (4,554 objects, 163 regional objects compared), 16/16 GFZE01 and GFZP01, lint 0 |
@@ -476,19 +508,28 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 
 **Pending:**
 
-- Audits: `auditall.py` runs 26 audits against a 1464-key baseline with 0 untriaged. `padview_audit.py`'s `P-unknown` rows (154 info) are
+- Audits: `auditall.py` runs 27 audits (numconv since r225) against a 1702-key baseline with 0 untriaged; the 336 numconv MEDIUM rows are seeded `harmless` (shifts, divisions) or `unproven` (36 float-to-int keys with an opaque source). `padview_audit.py`'s `P-unknown` rows (154 info) are
   mostly triaged false positives (the real view of a member is the canonical type); `blobword_audit.py`'s 25 high rows are triaged
   false positives (strings declared `u32[]` but only addressed, stage state written at run time). sel_static_disp_c.c `fn_1_14E2DC`'s
   `handle[0]` is the model table `fn_80078DA8_out` (pointer at +8 on both sides): closed.
-- Port tests still to come: the speed readout stays at 0 km/h (no host defect found by reading: `fn_1_CADC4` -> `fn_1_8652C` -> `unk_17C`
-  from `fn_1_289B4`; `speed_trace.patch` kept in the scratchpad), story mode with its intro movie (swept by r210/story, never run on
-  the port), and the sky: the reference screenshot's cloud dome, yellow line and 'WELCOME MUTE CITY' signs are not among the 74
-  models of this course's `bg_mut` (`MUT_STARS_A` star panels and `MUT_GROUND_A` city lights are drawn); which course/mode/region the
-  reference was taken on is unknown.
-- Regional copies (PAL/JP, not the port's target yet): `twin_audit.py` still reports font_b_regional (38 rows), font_d_regional
-  (23), font_regional (44, mostly typedef-chain noise) and memcard_regional (11: `fn_1_B7C6C`, `fn_1_BB974`, `fn_1_B8170`, which need memcard.c's
-  `static` objects made non-static off MWCC); font_b_regional `fn_1_5233C` still passes a `FontColor` by pointer to `fn_800371F8` (the
-  by-value call renumbers the pool's `@N` and needs a device: not added).
+- Port tests still to come: the speed readout stays at 0 km/h. The port's runs exclude a CPU-driven car (A held moves the machine,
+  A pulsed does not) and r235 exclude a stride mismatch (`fn_1_289B4`'s write and the HUD's `lbl_1_bss_6D838[index].unk_17C` read both land on
+  `base + k*0x640 + 0x17C`; `Body` is never indexed). Left: the 0x8000 frozen flag (`fn_1_81778`/`fn_1_817C0`; `stcoli_update_speed` sets
+  `speed = 0` on it), `vel` (0x94) or `mass` (0x8) giving `f17C = 216*|vel|/mass` zero, NaN or infinite, and the HUD reading another
+  index than the player's (`arg->unk_6`, live_camera.c). The port runs capture points (1)-(5) from a `mktrace.py` patch. Story mode:
+  the black screen was `fn_12_34FA8` passing 0, 0 as `fn_8004A550`'s minimum and read size (every `adx_stmc` call took the 'buffer full
+  enough' exit, no DVD read of story00.sfd); fixed, awaiting a port run. The sky: the reference screenshot's cloud dome, yellow line and
+  'WELCOME MUTE CITY' signs are not among the 74 models of this course's `bg_mut` (`MUT_STARS_A` star panels and `MUT_GROUND_A` city
+  lights are drawn); which course/mode/region the reference was taken on is unknown. TEV/XF shader keys: the port will not touch
+  `fzgx_tev_spec_key` without the owner's OK.
+- Regional copies (PAL/JP, not the port's target yet): `twin_audit.py` (which now follows the headers a copy includes) reports 151 rows
+  (90 high, 61 medium; 227 before r220): font_regional 37 (mostly typedef-chain noise), font_b_regional 8, font_d_regional 6,
+  memcard_regional 3. memcard.c's `static` objects the fragments read are `MEMCARD_SHARED` (`static` under MWCC only);
+  the PAL `.data` labels of `lbl_1_data_3C7C4`/`3C89C` and the pool words `4CA8`, `4CD0`, `4D18`, `5080` have no host definition (the port's PAL
+  data layer). font_b_regional `fn_1_5233C` passes `&(c)` under MWCC (the PAL object) and the colour by value elsewhere (`SET_TEV_COLOR`);
+  `fn_1_49514`/`fn_1_49528` keep the pointer ABI in the regional copies while the USA host passes `FontColor` by value: the callers in
+  `sel_static_disp_b_regional.c` and `driver_regional.c` must pass bytes in memory order. sel_static_disp_c_regional reads format strings
+  past `lbl_1_data_43E78` (18 warnings; the USA copy uses `FZGX_DATA_STR`) and 28 truncating pointer casts remain in regional fragments.
 - Title lightning scene: 130k-212k vertices and up to 60 copies per frame on the port. The r145 GCMF culling fixes left frame 600
   unchanged (916/916/923 draws, 129,441-129,663 vertices before and after), so that load is what the game submits, not a culling
   miss; nothing points to a decomp defect there.
@@ -496,14 +537,15 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   reboot path never runs on the Switch); memcard.c `fn_1_AD264` reads back what it just wrote.
 - `race_audit.py` (r155): no R-order row left; the sasnd `busy` flag (`fn_80067344`, written outside the lock, also set by
   `QueuePush`) stays a MED row, retail semantics.
-- PAL sound: only sasnd_mix.c and fn_80088578.c are compiled for GFZP01; the other sasnd units, axfx chorus/delay and mix.c link
-  retail objects for PAL (`matching_for` GFZE01/GFZJ01), so a PAL host build runs USA logic with the PAL layouts. Functions whose
-  PAL logic differs (r160, USA sizes): sasnd_voice.c `fn_8005C5C8`, `fn_8005C7C0`, `fn_8005C9D8`, `fn_8005D258`, `fn_8005DB68`,
-  `fn_8005DCEC`, `fn_8005FDE0`; sasnd_track.c `fn_8006060C`, `fn_80060C54`, `fn_80062360`, `fn_80062654`; sasnd_ctrl.c
-  `fn_800643F4`, `fn_80064A30`; sasnd_fx.c `fn_8006331C`; sasnd_core.c `fn_80065B08`, `fn_80065D70`, `fn_80065F34`, `fn_80066C14`,
-  `fn_80067974`, `fn_80067DE4`, `fn_80067F68`, `fn_8006953C`; chorus/delay `fn_800251F0`, `fn_80025C70` (about 41 KB; matched by
-  similarity, low-similarity pairs unconfirmed). Layout-only differences: sasnd_ctrl.c `fn_80064E84`..`fn_800658A8`, sasnd_track.c
-  `fn_80060724`, `fn_80060950`, sasnd_core.c `fn_80065AC4`.
+- PAL sound (r230): 13 of the 25 listed functions now follow the PAL retail (masked token ratio 1.000 for `fn_80062360`, `fn_80062654`,
+  `fn_8006060C`, `fn_800643F4`, `fn_80064A30`, `fn_8006953C`, delay `fn_80025C70`; the voice curve index, loop ends, source type, LPF and
+  event 0xB00B; chorus/delay parameter validation), all under `VERSION == VERSION_PAL`, and `fn_80062360` read `base + 0x2c` raw
+  (now `SND_BANK_OFS`). The layout-only functions were already at 100%. Left: `SND_AUX_LEVEL` stays `(x)` (PAL stores the aux sends
+  as 16.16 and its `AXARTServiceSound` shifts them back; the host's `axart.c` is the USA's, so the pair changes together: shift in
+  axart for PAL, then `((x) << 16)` here); `fn_8002424C` (`AXSetVoiceLpf`) is a new PAL symbol the port must map; the core
+  bank loaders `fn_80065B08`, `fn_80065D70`, `fn_80065F34`, `fn_80066C14` (PAL indexes banks per channel and opens two files);
+  `fn_8006331C`, `fn_80067DE4` (a type-4 effect through new AXFX functions `fn_800278AC`, `fn_80027918`); `fn_80067974` is the USA
+  text with the dispatcher inlined.
 - M-105: the race heap corruption after files 1961/1962 (a skeleton's `.skl`/`.mta`) is not reproduced. r160 read the whole
   skeleton/motion path (background.c `fn_1_9D420`/`fn_1_9D77C`, motasglist_b.c, game_b.c, heap.c) and bounded every `.mta`
   conversion; the `.skl` bone count is still trusted. If it recurs, the port should capture `OSCheckHeap` (`fn_800090A4`) after
@@ -515,12 +557,18 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   `*_regional.c` fragment builds for GFZP01 and GFZJ01.
 - lg.c `fn_8006C7E8`: retail's own 40-byte overread of an 8-byte local (the host now reads a 40-byte zeroed local).
 - heap.c `fn_80009CD4`: retail's cell-merge bug kept as is; a host-only fix would need a device.
-- `auditall.py`'s baseline (state/portable/audit_baseline.json) holds 1,093 triaged keys; 10 stride rows are still `untriaged`
-  (`auditall.py --list-untriaged`). motasglist.c `fn_1_41BDC` returns the list itself as a `MotaTrack *` in retail's error case.
+- motasglist.c `fn_1_41BDC` returns the list itself as a `MotaTrack *` in retail's error case.
 - AIFF/AU PCM keep retail's value (the byte-swapped big-endian sample); if the port hears them wrong, that is retail's
   behaviour carried over.
 - sfx_cnv.c, mpv_lib.c, accessory.c `fn_1_1091D4`: cleared as false positives or MWCC-bound.
 - K&R kept for MWCC: profile.c `fn_16_6834`, sel_b.c `fn_10_1D314`.
+- `GCC_WARN=1` leftovers (r230, files other lots owned): sel_b.c declares `lbl_1_rodata_26F8` as `extern char` (169 `-Warray-bounds`;
+  `extern char lbl_1_rodata_26F8[sizeof(FontDrawPacket)]` as in the other TUs) and reads `lbl_1_bss_718E0`, `lbl_10_bss_51788`,
+  `lbl_10_bss_5197C` past their declarations; sel.c:6077 and `lbl_10_bss_5565C`/`lbl_10_data_2B4`; memcard.c `lbl_1_bss_718B9`,
+  `772C8`, `7733C`, `7AB90`; customize/_prolog.c `lbl_3_bss_2C7C0`; `_prolog_b.c` `lbl_1_bss_D7C` (20 bytes over a `u32`; the
+  regional twin must follow) and 28 redefinitions of `...__fzgx_offset_*`; dvdqueue.c views a `DVDCommandBlock` on a 64-byte queue.
+  game.c:13470 `fn_1_408E8` reads `width`/`height` unassigned on one path (retail leaves a register value; initialising it moves MWCC).
+  Declaring `OSPanic` noreturn in a host compat header would silence about a hundred `-Wmaybe-uninitialized`.
 
 ## Platform hooks the port implements
 
