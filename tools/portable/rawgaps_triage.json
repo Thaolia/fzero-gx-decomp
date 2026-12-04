@@ -1,0 +1,6 @@
+[
+  {"file": "src/rel/main_rel/ghost.c", "fn": "fn_1_EB8F4", "check": "G-win",
+   "why": "r285: DRAW_PACKET_FROM_TEMPLATE's host branch copies the 22-word retail template into the packet and then clears pixels, secondary, vertex_callback and unk_54 itself: the retail-sized window is compensated (the retail branch is a whole-packet copy)"},
+  {"file": "src/dol/lg/lg.c", "fn": "fn_8006BCF8", "check": "G-win",
+   "why": "r285: ClearAligned(arg0, 0x40) clears retail's LGEffect (0x40 bytes); the host branch right after it zeroes unk_38 and unk_3C, which sit behind the widened `owner` pointer (record 0x48 bytes on the host)"}
+]

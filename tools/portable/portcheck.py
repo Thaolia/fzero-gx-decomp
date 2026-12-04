@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Per-change portability check: every check a lot runs by hand, on every file the change reaches.
 
-  python3 tools/portable/portcheck.py [FILE ...] [--dry-run] [--lint] [--audits] [--jobs N] [--skip unit,reg,gcc,ppc]
+  python3 tools/portable/portcheck.py [FILE ...] [--dry-run] [--lint] [--audits [all]] [--audits-new-only]
+                                      [--audit-timeout SECONDS] [--audit-tools a,b] [--jobs N] [--skip unit,reg,gcc,ppc]
 
 Run from the repository root. Without FILE the changed files are `git diff --name-only HEAD` plus the
 untracked ones, under src/ include/ state/ config/. Headers (and any file another one includes) are
@@ -28,6 +29,24 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
          given files (stride_audit, evalorder_audit, gccall) against state/portable/audit_baseline.json; a finding
          of severity med or higher missing from the baseline fails. The whole-tree audits are not run here
          (`python3 tools/portable/auditall.py` runs all of them, ~30 min niced).
+  audits all   (`--audits all`) the audits that bit the port, on the change and against the baseline: stride evalorder
+         localinit libembed numconv byteorder extsize padptr rawoff blobstruct gccall (twin with a *_regional.c) are
+         compared with state/portable/audit_baseline.json by auditall.py's keys (`tool|class|file|function|message`,
+         no line numbers); stream (stream_audit.py) and ctxview (ctxview_audit.py), which have no baseline, are
+         compared with their own triage files. FAIL only for a NEW key of severity med or higher; known keys pass.
+         stream/ctxview: a `proved` row not in the audit's triage file, or a `likely` row not in
+         tools/portable/portcheck_known.json (`portaudits.py --write-known`; without that file `likely` is only
+         listed). Each audit runs as
+         auditall.py runs it (whole tree, warm scan cache .fzgx/portable/scan_cache) and its rows are filtered to the
+         changed files and their includers; stride/evalorder/localinit/gccall scan only those files. The time of each
+         audit is printed with its row and the totals as `audits: N nouveaux (K high), M connus`. At most 4 jobs
+         (parser processes) in all, niced. See tools/portable/portaudits.py.
+  --audits-new-only  the quick form: only the audits that can be pointed at files, on the change alone (stream and
+         ctxview on the change and the .c files of its module directory); the whole-tree audits (extsize padptr
+         rawoff blobstruct twin) are skipped and named in the summary. Less cross-file evidence than `--audits all`.
+  --audit-timeout N  budget in seconds of each audit (default 240): over it the audit is killed (process group) and
+         the row is WARN (not checked), not FAIL. An audit that crashes is FAIL. --audit-tools a,b runs only those.
+         (`--audits` alone keeps its old meaning: auditall.py --files, i.e. stride, evalorder and gccall.)
 
 --dry-run lists the changed files, the affected .c and the checks that would run. Files that are not regional
 pay nothing for the regional steps. unitcheck/regcheck take
@@ -303,7 +322,15 @@ def main():
     lint = "--lint" in args
     jobs = int(args[args.index("--jobs") + 1]) if "--jobs" in args else (os.cpu_count() or 4)
     skip = set(args[args.index("--skip") + 1].split(",")) if "--skip" in args else set()
-    drop = {args.index(o) + 1 for o in ("--jobs", "--skip") if o in args}
+    drop = {args.index(o) + 1 for o in ("--jobs", "--skip", "--audit-timeout", "--audit-tools") if o in args}
+    # `--audits all` (the word is not a file name) and `--audits-new-only` select the extended audits
+    ext_audits = "--audits=all" in args or "--audits-new-only" in args or (
+        "--audits" in args and args.index("--audits") + 1 < len(args) and args[args.index("--audits") + 1] == "all")
+    if "--audits" in args and args.index("--audits") + 1 < len(args) and args[args.index("--audits") + 1] == "all":
+        drop.add(args.index("--audits") + 1)
+    quick_audits = "--audits-new-only" in args
+    audit_timeout = int(args[args.index("--audit-timeout") + 1]) if "--audit-timeout" in args else 240
+    audit_tools = set(args[args.index("--audit-tools") + 1].split(",")) if "--audit-tools" in args else None
     files = [os.path.relpath(a, ROOT) if os.path.isabs(a) else a for i, a in enumerate(args)
              if not a.startswith("--") and i not in drop]
     if not files:
@@ -321,6 +348,9 @@ def main():
             print("  ", f)
         print("regional TUs:", ", ".join(regional_tus(cs)) or "-")
         print("fragment files (compile_source):", ", ".join(frag_units(cs)) or "-")
+        if ext_audits:
+            print("audits:", "quick (files, module scope)" if quick_audits else "all (whole tree, rows filtered)",
+                  "; budget", audit_timeout, "s", "; only " + ",".join(sorted(audit_tools)) if audit_tools else "")
         return 0
     port = os.path.realpath(os.environ.get("FZGX_PORT") or ".fzgx/portable/port")
     rows, bad = [], 0
@@ -328,7 +358,7 @@ def main():
     def add(name, status, detail=""):
         nonlocal bad
         rows.append((name, status, detail))
-        if status not in ("OK", "skipped", "fail (also HEAD)"):
+        if status not in ("OK", "skipped", "fail (also HEAD)", "WARN", "NOTE"):
             bad += 1
 
     if not cs:
@@ -388,7 +418,13 @@ def main():
         n = sum(1 for _, (st, _) in zip(pjobs, res) if st == "OK")
         extra = f" + {len(rf)} regional x2" if rf else ""
         rows.append((f"ppc32 probe ({len(cc)} files{extra})", "OK" if n == len(pjobs) else f"{len(pjobs) - n} bad", ""))
-    if "--audits" in args and cs:
+    audit_line = ""
+    if ext_audits and cs:
+        import portaudits    # the audits that bit the port, against the baseline (imports auditall: needs the repo root)
+        arows, audit_line = portaudits.run(cs, files, quick_audits, jobs, audit_timeout, audit_tools)
+        for n, s, d in arows:
+            add(n, s, d)
+    elif "--audits" in args and cs:
         p = sh([sys.executable, "tools/portable/auditall.py", "--files", *cs, "--jobs", str(min(jobs, 4))])
         last = (p.stdout.strip().splitlines() or [""])[-1]
         add("auditall (fast)", "OK" if p.returncode == 0 else "FAIL",
@@ -405,6 +441,8 @@ def main():
     for n, s, d in rows:
         if s not in ("OK", "skipped") and len(d.splitlines()) > 1:
             print(f"\n--- {n}\n{d}")
+    if audit_line:
+        print(f"\n{audit_line}")
     print(f"\nportcheck: {'FAIL' if bad else 'OK'} ({bad} failing check(s))")
     return 1 if bad else 0
 

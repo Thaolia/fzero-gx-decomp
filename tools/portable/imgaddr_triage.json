@@ -1,1 +1,8 @@
-[]
+[
+  {"file": "src/rel/main_rel/archive.c", "fn": "fn_1_12D404",
+   "why": "r265: the cut u32 is `priority`, the fourth parameter of fn_1_3F8C (`u32 priority`, a task slot index); `__ArenaLo` is attributed through the shared `arg6` register variable, no pointer reaches it"},
+  {"file": "src/rel/main_rel/archive.c", "fn": "fn_1_12D404_children",
+   "why": "r265: same `arg6` is fn_1_3F8C's `priority` argument (an integer); the `__ArenaLo` origin is the register variable's other use"},
+  {"file": "src/rel/movie_module/mpv_dec.c", "fn": "fn_12_8BD8",
+   "why": "r265: `n` is the byte count handed to fn_800589BC as its length (`header_chunk.len - n`); the register variable also carries pointer differences, the length is not read back as a pointer"}
+]

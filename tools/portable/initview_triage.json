@@ -1,0 +1,34 @@
+[
+  {
+    "file": "src/rel/customize/_prolog.c",
+    "var": "lbl_3_data_1814",
+    "why": "r260: fn_3_3AE8 walks a list of three 0x24-byte MenuEntry records written with FZGX_U8_PAIR (records 0-2 read the same on both targets) ended by an 0xFFFF word at +0x6E; the reported record at +0x90 lies past the list, in the path strings of the next objects"
+  },
+  {
+    "file": "src/rel/main_rel/driver.c",
+    "var": "lbl_1_data_345D4",
+    "why": "r260: typed DriverPoseTable (s16/f32 leaves, 0x5C-byte records, fn_1_A7F84 adds type * 0x5c); the reads at +0..+0xA (s16) and +0x1C/+0x20 (f32) are initialised leaves of the same width; the flagged positions are alignment guesses of the variable record offset"
+  },
+  {
+    "file": "src/rel/main_rel/memcard.c",
+    "var": "lbl_1_rodata_4AE0",
+    "why": "r260: need()/need_large() are called with off = 0x4C * k + 0x1C (memcard.c lines 11114-11118): *(u32 *)(r + off + 0x24) is MemcardKind.unk_40 and r[off + 3] is MemcardKind.index, an initialised u32 and an initialised u8 leaf; the flagged positions are alignment guesses of the variable offset"
+  },
+  {
+    "file": "src/rel/main_rel/memcard.c",
+    "var": "tab_on",
+    "why": "r260: fn_1_BF198 copies the Color's four bytes as one word into BF198_Pkt.flag (+0x3C), which is FontDrawPacket.color_add[4] (bytes); host word 0x32 stores 32 00 00 00 as retail's bytes do: the byte image is preserved"
+  },
+  {
+    "file": "src/rel/main_rel/memcard.c",
+    "var": "tab_off",
+    "why": "r260: same copy as tab_on (a4->value into BF198_Pkt.flag = FontDrawPacket.color_add[4]): the byte image is preserved"
+  },
+  {
+    "file": "src/rel/main_rel/data/lbl_1_data_4568.c",
+    "var": "lbl_1_data_4754",
+    "fn": "lbl_8006E1B0",
+    "view": "float",
+    "why": "r295: the table is six typed 16-byte entries (Vec3, s16 angle, u8[2]); lbl_8006E1B0 reads v[0..2] of entry unk_4 * 16 (unk_4 = r % 6) and the s16 is read as a short by fn_1_1138C. The remaining flagged positions (+0xC, +0x1C, +0x2C) are the angle/flag slot, never read as a float: guesses of the variable byte offset"
+  }
+]
