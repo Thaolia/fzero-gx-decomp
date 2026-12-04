@@ -9,6 +9,43 @@
 #include "fzgx_endian.h"
 #pragma use_lmw_stmw on
 
+#ifndef __MWERKS__
+#include "dolphin/axart.h"
+
+/* The articulators a voice embeds are the AXART library's own types (M-126): every payload word and
+ * the end of the last one lie where the library puts them, on retail's 32-bit layout and on the host's. */
+#define SND_ART_AT(T, art, member, field) \
+    typedef char LAYOUT_CHECK_JOIN(snd_art_, __LINE__) \
+        [(LAYOUT_OFFSETOF(SndVoice, member) - LAYOUT_OFFSETOF(SndVoice, art) == LAYOUT_OFFSETOF(T, field)) ? 1 : -1]
+SND_ART_AT(AXART_PITCH, unk_70, unk_78, cents);
+SND_ART_AT(AXART_VOLUME, unk_7C, volDelta, attenuation);
+SND_ART_AT(AXART_PANNING, unk_88, unk_90, pan);
+SND_ART_AT(AXART_PANNING, unk_88, unk_91, span);
+SND_ART_AT(AXART_AUXA_VOLUME, unk_94, unk_9C, attenuation);
+SND_ART_AT(AXART_AUXB_VOLUME, unk_A0, unk_A8, attenuation);
+SND_ART_AT(AXART_VOLUME_ENV, unk_AC, unk_B4, delta);
+SND_ART_AT(AXART_VOLUME_ENV, unk_AC, unk_B8, target);
+SND_ART_AT(AXART_VOLUME_ENV, unk_AC, unk_BC, attenuation);
+SND_ART_AT(AXART_PITCH_MOD, unk_C0, unk_C8, lfo);
+SND_ART_AT(AXART_PITCH_MOD, unk_C0, unk_E8, cents);
+SND_ART_AT(AXART_VOLUME_MOD, unk_EC, unk_F4, lfo);
+SND_ART_AT(AXART_VOLUME_MOD, unk_EC, volEnv, attenuation);
+typedef char snd_art_slots[(sizeof(((SndVoice *)0)->unk_70) == sizeof(AXART_ART) &&
+                            sizeof(((SndVoice *)0)->unk_C8) == sizeof(AXART_LFO) &&
+                            sizeof(((SndVoice *)0)->env) >= sizeof(AXART_SOUND)) ? 1 : -1];
+#define SND_ART_END(T, art, next) \
+    typedef char LAYOUT_CHECK_JOIN(snd_art_end_, __LINE__) \
+        [(LAYOUT_OFFSETOF(SndVoice, art) + sizeof(T) <= LAYOUT_OFFSETOF(SndVoice, next)) ? 1 : -1]
+SND_ART_END(AXART_PITCH, unk_70, unk_7C);
+SND_ART_END(AXART_VOLUME, unk_7C, unk_88);
+SND_ART_END(AXART_PANNING, unk_88, unk_94);
+SND_ART_END(AXART_AUXA_VOLUME, unk_94, unk_A0);
+SND_ART_END(AXART_AUXB_VOLUME, unk_A0, unk_AC);
+SND_ART_END(AXART_VOLUME_ENV, unk_AC, unk_C0);
+SND_ART_END(AXART_PITCH_MOD, unk_C0, unk_EC);
+typedef char snd_art_last[(LAYOUT_OFFSETOF(SndVoice, unk_EC) + sizeof(AXART_VOLUME_MOD) <= sizeof(SndVoice)) ? 1 : -1];
+#endif
+
 /* the AX voice block read by the sequencer tick */
 typedef struct SndAxVoice {
     u8 pad_0[0x146];

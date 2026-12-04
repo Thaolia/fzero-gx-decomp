@@ -271,6 +271,22 @@ typedef struct SndAdpcm {
     u16 yn2;
 } SndAdpcm;
 
+/* A voice embeds its AXART articulators (axart.h) in place: each is a header slot (`AXART_ART`: next
+ * pointer + type), the payload words the sasnd code names, and the two LFO-carrying ones an
+ * `AXART_LFO`. With 8-byte pointers `AXART_ART` is 16 bytes and `AXART_LFO` 40, and the articulators
+ * start 8-byte aligned; retail's 8-byte slots would let each library call write over the next
+ * articulator, and the last one (`unk_EC`) over the following voice's state, flags and track. The
+ * checks that tie these offsets to the AXART types are in sasnd_core.c. */
+#if FZGX_RETAIL_LAYOUT
+#define SND_ART_SLOT 8
+#define SND_LFO_SLOT 0x20
+#define SND_ART_ALIGN
+#else
+#define SND_ART_SLOT 16
+#define SND_LFO_SLOT 40
+#define SND_ART_ALIGN __attribute__((aligned(8)))
+#endif
+
 typedef struct SndVoice {
     u8 state;
     u8 active;
@@ -294,28 +310,28 @@ typedef struct SndVoice {
     u32 unk_24;
     u32 unk_28;
     void *obj;
-    u8 env[0x40];
-    u8 unk_70[8];
+    u8 env[0x40] SND_ART_ALIGN;
+    u8 unk_70[SND_ART_SLOT] SND_ART_ALIGN;
     s32 unk_78;
-    u8 unk_7C[8];
+    u8 unk_7C[SND_ART_SLOT] SND_ART_ALIGN;
     s32 volDelta;
-    u8 unk_88[8];
+    u8 unk_88[SND_ART_SLOT] SND_ART_ALIGN;
     u8 unk_90;
     u8 unk_91;
     u8 pad_92[2];
-    u8 unk_94[8];
+    u8 unk_94[SND_ART_SLOT] SND_ART_ALIGN;
     s32 unk_9C;
-    u8 unk_A0[8];
+    u8 unk_A0[SND_ART_SLOT] SND_ART_ALIGN;
     s32 unk_A8;
-    u8 unk_AC[8];
+    u8 unk_AC[SND_ART_SLOT] SND_ART_ALIGN;
     s32 unk_B4;
     s32 unk_B8;
     s32 unk_BC;
-    u8 unk_C0[8];
-    u8 unk_C8[0x20];
+    u8 unk_C0[SND_ART_SLOT] SND_ART_ALIGN;
+    u8 unk_C8[SND_LFO_SLOT] SND_ART_ALIGN;
     s32 unk_E8;
-    u8 unk_EC[8];
-    u8 unk_F4[0x20];
+    u8 unk_EC[SND_ART_SLOT] SND_ART_ALIGN;
+    u8 unk_F4[SND_LFO_SLOT] SND_ART_ALIGN;
     s32 volEnv;
 } SndVoice;
 
