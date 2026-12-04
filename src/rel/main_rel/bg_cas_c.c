@@ -890,28 +890,20 @@ void fn_1_FD27C(fn_1_FD27C_Fn1FD27CArg0 *arg0, fn_1_FD27C_Fn1FD27CArg1 *arg1) {
 
 /* fzgx:begin fn_1_FD324 */
 
-typedef struct {
-	u8 pad390[0x390];
-	u32 a;
-	u8 pad3a0[0xC];
-	u32 b;
-	u32 c;
-} Obj_fd324;
-
 int fn_1_FD324(void *arg0) {
-	Obj_fd324 *p;
+	Car *p;
 
 	if (arg0 == 0) {
 		return 0;
 	}
-	p = *(Obj_fd324 **)arg0;
+	p = *(Car **)arg0;
 	if (p == 0) {
 		return 0;
 	}
-	if ((__rlwnm(p->a, 6, 31, 31) != 0 && p->b == 0)) {
+	if ((__rlwnm(p->unk_390, 6, 31, 31) != 0 && p->unk_3A0 == 0)) {
 		return 0;
 	}
-	if (p->c == 0) {
+	if (p->unk_3A4 == 0) {
 		return 0;
 	}
 	return 1;
@@ -926,6 +918,15 @@ void fn_1_FD388(void *arg0, f32 arg1) {
 /* fzgx:end fn_1_FD388 */
 
 /* fzgx:begin fn_1_FD3A8 */
+#ifdef __MWERKS__
+#define FD3A8_TEXOBJ ((void *)(lbl_1_data_3EFA8+0x20))
+#else
+/* Retail reuses the texture object of the part fn_1_FCFA4 drew last (lbl_1_data_3EFA8 + 0x20), a
+ * stale or never-set pointer when no part was drawn; the host has an object of its own. fn_1_FD844
+ * rebuilds each part's object every frame, so nothing reads what this one writes there. */
+static u8 fd3a8_texobj[0x20] __attribute__((aligned(32)));
+#define FD3A8_TEXOBJ ((void *)fd3a8_texobj)
+#endif
 #pragma opt_lifetimes off
 void fn_1_FD3A8(void *arg0, f32 arg1) {
     f32 r2;
@@ -985,12 +986,12 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  mathutilData->mtxA[1][3]=r1;
  mathutilData->mtxA[2][3]=r2;
  }
- GXInitTexObj((void *)(lbl_1_data_3EFA8+0x20),(u8 *)arg0+0x60,64,64,5,0,0,0);
- {f32 z=p_pool->unk_C; GXInitTexObjLOD((void *)(lbl_1_data_3EFA8+0x20),1,1,z,z,z,0,0,0);}
+ GXInitTexObj(FD3A8_TEXOBJ,(u8 *)arg0+0x60,64,64,5,0,0,0);
+ {f32 z=p_pool->unk_C; GXInitTexObjLOD(FD3A8_TEXOBJ,1,1,z,z,z,0,0,0);}
  fn_800724C8(); fn_8007245C(0x2200); loc_10[0]=p_pool->unk_48;
  fn_80074788(1); fn_800747D0(4,0,0,0,0,2,2); loc_10[1]=loc_10[0]; lab_t1=&loc_10[1]; fn_800371F8(1,FONT_COLOR_WORD_AT(lab_t1));
  fn_80074918(1,7,0); fn_800728A8(1,4,5,0); fn_800720B0(0); fn_80072864(2);
- fn_80073778((void *)(lbl_1_data_3EFA8+0x20),0);
+ fn_80073778(FD3A8_TEXOBJ,0);
  GXLoadTexMtxImm((void *)lbl_801A6D00.unk_0,30,0);
  fn_80074660(1); fn_800745A4(0,0,0,30,0,125); fn_80073678(1); fn_80073898(0); fn_80073C6C(0);
  fn_80072AB0(0,0,0); fn_800734A8(0,0,0,4); fn_80072C24(0,2,8,3,15);
@@ -1007,6 +1008,7 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  }
 }
 #pragma opt_lifetimes reset
+#undef FD3A8_TEXOBJ
 /* fzgx:end fn_1_FD3A8 */
 
 /* fzgx:begin fn_1_FD844 */
