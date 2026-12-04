@@ -34,11 +34,13 @@ Ranks (one row per group; `names` are the identifiers it declares):
 
 --fix (needs --backup-dir DIR; every original is written there before the edit, never `git checkout`):
 for each file with SAFE rows that `git status` reports unmodified (modified files are listed and skipped,
-and so are *_regional.c files and files whose unmodified text already fails the checks) the SAFE groups
-are deleted by whole lines, then `unitcheck.py` (MWCC objects byte-identical, at least one unit),
-`regcheck.py` (when the TU is in regional_fragments.json), for a file of fzgx blocks `fzgx tu-check` (same
-status, compiler text and object hash as before) and `gccone.sh` must pass; otherwise the groups
-are bisected and the failing ones restored from the backup text. `--own LIST` names the files an earlier pass
+and so are files whose unmodified text already fails the checks, and data units (`src/**/data/*.c`, lint D1)
+that state/dataimports/hand_owned.json does not list) the SAFE groups are deleted by whole lines, then
+`unitcheck.py` (MWCC objects byte-identical, at least one unit), for a file of fzgx blocks `fzgx tu-check`
+(same status, compiler text and object hash as before) and `gccone.sh` must pass; otherwise the groups
+are bisected and the failing ones restored from the backup text. A *_regional.c file (PAL/JP only: no
+GFZE01 unit, no whole-file compile) is judged by `regcheck.py` (the GFZP01/GFZJ01 fragment objects
+byte-identical with HEAD's, at least one) and `gccone.sh` (every fragment, both regions) instead. `--own LIST` names the files an earlier pass
 edited (a second pass finds the declarations that only the first cut made dead).
 """
 import argparse
@@ -239,46 +241,59 @@ def per_file(tu, path):
             occ.setdefault(n, []).append(o)
     for v in occ.values():
         v.sort()
-    alive = [g for g in groups if g["cand"]]
-    why = {}
-    changed = True
-    while changed:
-        changed = False
-        starts = [g["s"] for g in alive]
-        for g in alive:
-            for n in g["names"]:
-                for o in occ.get(n, ()):
-                    i = bisect.bisect_right(starts, o) - 1
-                    if not (i >= 0 and alive[i]["s"] <= o < alive[i]["e"]):
-                        why[id(g)] = f"{n} used"
-                        break
-                else:
-                    continue
-                break
-            if id(g) in why:
-                alive.remove(g)
-                changed = True
-                break
-    live = {id(g) for g in alive}
-    ends = sorted((g["s"], g["e"]) for g in alive)
+    pinned = {}             # dead but not removable by whole lines: still in the file, so what they mention is used
 
-    def stale(ident):
-        """True when every code occurrence of `ident` lies inside a group that is dead."""
-        if b"_" not in ident or not re.search(rb"\d", ident):
-            return False                # `Note:`, `FIXME:`: prose, not the name of a symbol
-        for m in re.finditer(rb"\b" + re.escape(ident) + rb"\b", clean):
-            k = bisect.bisect_right(ends, (m.start(), len(src))) - 1
-            if not (k >= 0 and ends[k][0] <= m.start() < ends[k][1]):
-                return False
-        return True
-    rows = []
-    for g in groups:
-        if not g["cand"]:
-            continue
-        r, cs = _removable(g, src, cd, stale) if id(g) in live else (None, g["s"])
-        cls = "SAFE" if id(g) in live and not r else "KEEP"
-        rows.append({"cls": cls, "kind": g["kind"], "names": g["names"], "reason": why.get(id(g)) or r or "unreferenced",
-                     "s": g["s"], "e": g["e"], "cs": cs, "line": src.count(b"\n", 0, g["s"]) + 1})
+    def solve():
+        """Greatest fixpoint: the candidate groups that no text outside the still-dead groups mentions."""
+        alive = [g for g in groups if g["cand"] and id(g) not in pinned]
+        why = {}
+        changed = True
+        while changed:
+            changed = False
+            starts = [g["s"] for g in alive]
+            for g in alive:
+                for n in g["names"]:
+                    for o in occ.get(n, ()):
+                        i = bisect.bisect_right(starts, o) - 1
+                        if not (i >= 0 and alive[i]["s"] <= o < alive[i]["e"]):
+                            why[id(g)] = f"{n} used"
+                            break
+                    else:
+                        continue
+                    break
+                if id(g) in why:
+                    alive.remove(g)
+                    changed = True
+                    break
+        return alive, why
+
+    while True:
+        alive, why = solve()
+        live = {id(g) for g in alive}
+        ends = sorted((g["s"], g["e"]) for g in alive)
+
+        def stale(ident):
+            """True when every code occurrence of `ident` lies inside a group that is dead."""
+            if b"_" not in ident or not re.search(rb"\d", ident):
+                return False                # `Note:`, `FIXME:`: prose, not the name of a symbol
+            for m in re.finditer(rb"\b" + re.escape(ident) + rb"\b", clean):
+                k = bisect.bisect_right(ends, (m.start(), len(src))) - 1
+                if not (k >= 0 and ends[k][0] <= m.start() < ends[k][1]):
+                    return False
+            return True
+        rows, stuck = [], False
+        for g in groups:
+            if not g["cand"]:
+                continue
+            r, cs = _removable(g, src, cd, stale) if id(g) in live else (None, g["s"])
+            if id(g) in live and r and id(g) not in pinned:
+                pinned[id(g)] = r
+                stuck = True
+            cls = "SAFE" if id(g) in live and not r else "KEEP"
+            rows.append({"cls": cls, "kind": g["kind"], "names": g["names"], "reason": why.get(id(g)) or r or pinned.get(id(g)) or "unreferenced",
+                         "s": g["s"], "e": g["e"], "cs": cs, "line": src.count(b"\n", 0, g["s"]) + 1})
+        if not stuck:
+            break
     hrows = []
     by = {}
     for r in heads:
@@ -355,32 +370,49 @@ def tail(out):
 
 def tu_state(f):
     """(exit status, object hash) of `fzgx tu-check` for a TU file made of fzgx blocks, else None."""
-    if b"fzgx:begin" not in (ROOT / f).read_bytes():
+    if is_regional(f) or b"fzgx:begin" not in (ROOT / f).read_bytes():
         return None
     rc, _ = run(["python3", "tools/fzgx.py", "tu-check", f.removeprefix("src/")])
     o = ROOT / "build/GFZE01/gen/tu_check" / (Path(f).stem + ".o")
     return rc, hashlib.sha1(o.read_bytes()).hexdigest() if rc == 0 and o.exists() else None
 
 
-def has_unit(f, units):
-    """Same selection as unitcheck.py: does a GFZE01 MWCC unit compile this file?"""
+def is_regional(f, regional_tus=None):
+    """A PAL/JP fragment file: *_regional.c, or a TU that regional_fragments.json names."""
+    return f.endswith("_regional.c") or f.removeprefix("src/") in (regional_tus or ())
+
+
+def has_unit(f, units, frags=()):
+    """Same selection as unitcheck.py: does a GFZE01 MWCC unit compile this file? (a regional file: a fragment)"""
     f = f.removeprefix("src/")
+    if is_regional(f, {x.get("tu") for x in frags}):
+        return any(x.get("tu") == f for x in frags)
     return any(not u.get("asm") and u.get("status") == "matching" and "GFZE01" in u.get("matching_for", ["GFZE01"])
                and ((u.get("tu") or u.get("compile_source") or u["source"]) == f
                     or u["source"].startswith(f[:-2] + "/") or u["source"] == f) for u in units)
 
 
 def unit_check(files):
-    rc, out = run(["python3", "tools/portable/unitcheck.py"] + files)
-    m = re.search(r"(\d+) units checked, (\d+) differ or fail", out)
-    if rc or not m or m.group(2) != "0" or int(m.group(1)) == 0:
-        return False, "unitcheck: " + tail(out)
+    """The MWCC objects are byte-identical: unitcheck for GFZE01 units, regcheck for the PAL/JP fragments of
+    the *_regional.c files (HEAD against the working tree; the file must be unmodified before the cut)."""
+    reg = [f for f in files if is_regional(f)]
+    rest = [f for f in files if f not in reg]
+    if rest:
+        rc, out = run(["python3", "tools/portable/unitcheck.py"] + rest)
+        m = re.search(r"(\d+) units checked, (\d+) differ or fail", out)
+        if rc or not m or m.group(2) != "0" or int(m.group(1)) == 0:
+            return False, "unitcheck: " + tail(out)
+    if reg:
+        rc, out = run(["python3", "tools/portable/regcheck.py"] + reg)
+        m = re.search(r"(\d+) regional objects compared, (\d+) differ or fail", out)
+        if rc or not m or m.group(2) != "0" or int(m.group(1)) == 0:
+            return False, "regcheck: " + tail(out)
     return True, ""
 
 
 def gcc_check(files, version=None):
     rc, out = run(["tools/portable/gccone.sh"] + (["--version", version] if version else []) + files)
-    if rc or len(re.findall(r"^OK ", out, re.M)) != len(files):
+    if rc or re.search(r"^FAIL ", out, re.M) or len(re.findall(r"^OK ", out, re.M)) < len(files):
         return False, "gccone: " + out[:200]
     return True, ""
 
@@ -390,7 +422,7 @@ def extras(f, tu0):
     is judged by its block units alone), the other regions' GCC build of a file that selects on the version."""
     if tu0 is not None and tu0[0] == 0 and tu_state(f) != tu0:
         return False, "tu-check: the whole-file object changed"
-    if re.search(rb"VERSION_GFZ|BUILD_VERSION", (ROOT / f).read_bytes()):
+    if not is_regional(f) and re.search(rb"VERSION_GFZ|BUILD_VERSION", (ROOT / f).read_bytes()):
         for v in ("GFZP01", "GFZJ01"):
             ok, why = gcc_check([f], v)
             if not ok:
@@ -437,7 +469,7 @@ def restore(path, mine, orig):
 
 def fix_single(f, rows, orig, tu0, log):
     path = ROOT / f
-    st = {"applied": [], "disk": orig, "stop": False}
+    st = {"applied": [], "disk": orig, "stop": False, "failed": []}
 
     def attempt(rs):
         if path.read_bytes() != st["disk"]:
@@ -465,18 +497,30 @@ def fix_single(f, rows, orig, tu0, log):
                 st["stop"] = True
                 return log("skip", f, "the unmodified text fails the checks: " + w)
         if len(rs) == 1:
-            return log("restored", f, f"{' '.join(rs[0]['names'])}: {r}")
+            st["failed"].append((rs[0], r))
+            return
         h = len(rs) // 2
         go(rs[:h])
         go(rs[h:])
     go(rows, True)
+    # A bisection halves the list blindly: a typedef whose only user (another dead group) sits in the other
+    # half fails alone and is restored although the pair is removable. Retry the restored groups while that
+    # makes progress; what still fails is the real culprit.
+    while st["failed"] and not st["stop"]:
+        retry, st["failed"], n = [r for r, _ in st["failed"]], [], len(st["applied"])
+        go(retry)
+        if len(st["applied"]) == n:
+            break
+    for r, why in st["failed"]:
+        log("restored", f, f"{' '.join(r['names'])}: {why}")
     if st["applied"]:
         log("fixed", f, f"{len(st['applied'])} of {len(rows)} groups")
     return st["applied"]
 
 
-def fix_all(per, backup, skip, regional_tus, log, own=(), chunk=25):
+def fix_all(per, backup, skip, frags, log, own=(), chunk=25):
     units = [u for u in json.loads((ROOT / "config/GFZE01/units.json").read_text())]
+    owned = set(json.loads((ROOT / "state/dataimports/hand_owned.json").read_text()).get("sources", []))
     backup.mkdir(parents=True, exist_ok=True)
     todo = []
     for r in per:
@@ -486,10 +530,10 @@ def fix_all(per, backup, skip, regional_tus, log, own=(), chunk=25):
             continue
         if any(s in f for s in skip):
             log("skip", f, "--skip")
-        elif f.endswith("_regional.c") or f.removeprefix("src/") in regional_tus:
-            log("skip", f, "regional file (PAL/JP only)")
-        elif not has_unit(f, units):
-            log("skip", f, "no GFZE01 MWCC unit: the object cannot be proven")
+        elif "/data/" in f and f.removeprefix("src/") not in owned:
+            log("skip", f, "data unit not in hand_owned.json (lint D1)")
+        elif not has_unit(f, units, frags):
+            log("skip", f, "no GFZE01 MWCC unit (regional file: no PAL/JP fragment): the object cannot be proven")
         else:
             todo.append((f, safe))
     for i in range(0, len(todo), chunk):
@@ -578,7 +622,7 @@ def main():
 
     def log(kind, f, msg):
         print(f"{kind.upper():9} {f}: {msg}", flush=True)
-    fix_all(per, Path(a.backup_dir), a.skip, {x["tu"] for x in frags if x.get("tu")}, log,
+    fix_all(per, Path(a.backup_dir), a.skip, frags, log,
             set(Path(a.own).read_text().split()) if a.own else ())
     return 0
 

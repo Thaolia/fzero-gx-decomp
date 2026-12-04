@@ -1,0 +1,60 @@
+[
+ {
+  "file": "src/dol/trk/*",
+  "callee": "MWTRACE",
+  "check": "TYPE",
+  "why": "r310: MWTRACE is an empty function in retail (a single blr); the TRK trace arguments (%ld of a 32-bit value, %x of a pointer) are never formatted"
+ },
+ {
+  "file": "src/dol/OS.c",
+  "fn": "OSInit",
+  "check": "TYPE",
+  "why": "r310: boot banner printing the arena bounds with %x: the host prints the low 32 bits of a host address, debug text only"
+ },
+ {
+  "file": "src/dol/OSError.c",
+  "fn": "OSPanic",
+  "check": "TYPE",
+  "why": "r310: stack dump of OSPanic prints addresses with %x (debug text only)"
+ },
+ {
+  "file": "src/dol/os/OSContext.c",
+  "fn": "OSDumpContext",
+  "check": "TYPE",
+  "why": "r310: context dump prints addresses with %x (debug text only)"
+ },
+ {
+  "file": "src/dol/dsp/dsp_task.c",
+  "fn": "__DSP_boot_task",
+  "check": "TYPE",
+  "why": "r310: DSP trace prints the task address with %X (debug text only)"
+ },
+ {
+  "file": "src/rel/movie_module/fn_12_2FE60.c",
+  "fn": "fn_12_2FE60",
+  "check": "TYPE",
+  "why": "r310: the first %08X of the Sofdec statistics line prints the state address (low 32 bits on the host); a text field of a debug dump, nothing reads it back"
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "check": "TYPE",
+  "why": "r310: the %s argument is typed sptr/uptr (pointer-wide on the host) and carries a real host pointer (a lookup function's result or an address expression): the conversion reads the string; the audit asks for no type only, nothing is cut"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "check": "TYPE",
+  "why": "r310: the %s argument is typed sptr/uptr (pointer-wide on the host) and carries a real host pointer (a lookup function's result or an address expression): the conversion reads the string; the audit asks for no type only, nothing is cut"
+ },
+ {
+  "file": "src/rel/profile/profile.c",
+  "fn": "fn_16_3BCC",
+  "check": "TYPE",
+  "why": "r310: the %s argument is typed sptr/uptr (pointer-wide on the host) and carries a real host pointer (a lookup function's result or an address expression): the conversion reads the string; the audit asks for no type only, nothing is cut"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "fn": "fn_10_22998",
+  "check": "TYPE",
+  "why": "r310: the %s argument is typed sptr/uptr (pointer-wide on the host) and carries a real host pointer (a lookup function's result or an address expression): the conversion reads the string; the audit asks for no type only, nothing is cut"
+ }
+]
