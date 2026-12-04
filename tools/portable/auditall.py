@@ -6,8 +6,15 @@
   python3 tools/portable/auditall.py --write-baseline [--only ...]      (rewrites state/portable/audit_baseline.json)
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
-decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr twin (the `*_audit.py` scripts, each started with `--json`) and gccall
-(`gccall.sh`: the port's GCC on every source). Nothing is edited. The subprocesses run at `nice 15`.
+decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs initview textword textobj imgaddr stream ctxview (the `*_audit.py`
+scripts, each started with `--json`), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
+its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
+source). textword is textword_audit.py's source mode (W/A rows), textobj its `--objects --from-source` mode (O rows:
+a string of the MWCC baseline reversed in a host object). deadcopy keeps one key per file for its SAFE rows (the
+dead groups are thousands). stream and ctxview are judged by their own triage files too (portcheck --audits all
+reads them through tools/portable/portaudits.py, with portcheck_known.json for their `likely` rows); their adapters
+live here. Nothing is edited. The subprocesses run at `nice 15`.
 
 Every row of every audit becomes a finding with a stable key
 `tool|class|file|function|message`, the message without line numbers (`file.c:123` -> `file.c`, `line 12`
@@ -69,7 +76,7 @@ GATE = SEV["med"]
 
 
 def norm_msg(s):
-    s = str(s)
+    s = str(s).replace(str(ROOT) + "/", "")     # clang spells `anonymous at /abs/path/file.c`: keys must not hold a checkout path
     s = re.sub(r"(\.(?:c|h)):\d+(?::\d+)?", r"\1", s)
     s = re.sub(r"\b(?:line|L)\s*\d+\b", "", s)
     s = re.sub(r"\(\d+ sites?\)", "", s)
@@ -294,6 +301,100 @@ def ad_extsize(d):
               {"bad": "high", "medium": "med", "info": "info"}[r["verdict"]], r.get("line")) for r in d]
 
 
+def ad_linkcheck(d):
+    """linkcheck.py --json: one row per (class, symbol, file); no line numbers, `cause`/`note` say what the symbol is"""
+    sev = {"HIGH": "high", "MEDIUM": "med", "INFO": "info"}
+    # the tool names a source relative to src/ (`dol/av/mmu.c`): the other audits' keys say `src/dol/av/mmu.c`
+    # L-size is seeded for `common_sizes` (commons merged at the largest size); another cause (a common larger than its
+    # strong definition: an overflow) gets its own class and is not covered by that seed
+    return [F(r["cls"] + (":" + r["cause"] if r["cls"] == "L-size" and r["cause"] != "common_sizes" else ""),
+              "src/" + r["file"] if r["file"].startswith(("dol/", "rel/")) else r["file"], r["sym"],
+              f"{r['cause']} {r['note']}", sev[r["rank"]]) for r in d]
+
+
+def ad_deadcopy(d):
+    """deadcopy_audit.py --json. A SAFE row is one dead declaration group among thousands (one per extern of the
+    retail layouts): one key per FILE, not per group, or the baseline would list every declaration. KEEP and HEADER
+    rows are few and keep one key per group."""
+    out, seen = [], set()
+    for r in d:
+        if r["class"] == "SAFE":
+            if r["file"] not in seen:
+                seen.add(r["file"])
+                out.append(F("DC-SAFE", r["file"], "", "unreferenced file-scope declarations (deadcopy_audit --show)", "low"))
+        else:
+            out.append(F("DC-" + r["class"], r["file"], "", f"{r['kind']} {' '.join(r['names'])}: {r['reason']}", "info"))
+    return out
+
+
+def ad_protomatch(d):
+    # key = file|function|check|param|declared signature|occurrence; severity defect/info (--defects-only: defects)
+    return [F(r["check"], r["file"], r["function"], r["key"].split("|", 3)[3],
+              {"defect": "high"}.get(r["severity"], "info")) for r in d]
+
+
+def ad_rawgaps(d):
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"proved": "high", "likely": "med", "triaged": "info", "coincidence": "low"}
+    # key = check|file|fn|detail: the detail (form, record, window, argument) is the stable part
+    return [F(r["check"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line")) for r in rows]
+
+
+def ad_initview(d):
+    return [F("L-flow", r["file"], r.get("fn"), f"{r['var']} via {r['sink']} view {r['view']}",
+              sevmap(r.get("rank"), {"high": "high", "medium": "med", "low": "low", "triaged": "info"}), r.get("line"))
+            for r in d]
+
+
+def ad_ptrwalk(d):
+    """ptrwalk_audit.py (M-135): key = check|form|file|fn|base|access|stride, no line numbers"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"proved": "high", "likely": "med", "triaged": "info", "coincidence": "low"}
+    return [F("%s-%s" % (r["check"], r["form"].split(":")[0]), r["file"], r["fn"], r["key"].split("|", 4)[4], sev[r["rank"]],
+              r.get("line")) for r in rows]
+
+
+def ad_fmtargs(d):
+    """fmtargs_audit.py (M-136): key = file|fn|check|fmt (+ argN, #n), no line numbers"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"proved": "high", "likely": "med", "triaged": "info", "coincidence": "low"}
+    return [F(r["check"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line")) for r in rows]
+
+
+def ad_textword(d):
+    """textword_audit.py source mode: W (text words in a u32 initialiser), A (text array read through a word view);
+    key = KIND|file|symbol|24 first characters of the text"""
+    return [F(r["kind"], r["file"], r["symbol"], r["text"], "med") for r in d]
+
+
+def ad_textobj(d):
+    """textword_audit.py --objects: a baseline string present in the host object only reversed per 4 bytes; `live` = a
+    relocation reaches the data (a defect), `dead` = nothing references it"""
+    return [F(r["kind"], r["file"], r["symbol"], r["text"], {"dead": "low"}.get(r.get("live"), "high")) for r in d]
+
+
+def ad_imgaddr(d):
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"proved": "high", "likely": "med", "triaged": "info", "coincidence": "low"}
+    # an I row is told by its sink and origin (its message carries read counts and hop numbers), an H/T row by its message
+    return [F(r["check"], r["file"], r.get("fn"), f"{r['sink']} {r['origin']}" if r["check"].startswith("I-")
+              else r["msg"].split(" | triaged:")[0], sev[r["rank"]], r.get("line")) for r in rows]
+
+
+def ad_stream(d):
+    rows = d["findings"] if isinstance(d, dict) else d
+    # n/a (already host-correct) and triaged rows (tools/portable/stream_triage.json) are not findings
+    sev = {"proved": "high", "likely": "med"}
+    return [F("S-" + r["rank"], r["file"], r.get("symbol"), r["msg"], sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
+def ad_ctxview(d):
+    sev = {"proved": "high", "likely": "med"}     # coincidence and triaged rows only come with --all
+    return [F("C-" + r["rank"], r["file"], r.get("fn"), f"{r['view']} vs {r['other']} ({r['other_file']}): "
+              f"{' '.join(r.get('members', []))}", sev[r["rank"]], r.get("line")) for r in d if r["rank"] in sev]
+
+
 TOOLS = {
     "stack": ("stack_audit.py", [], ad_stack, None),
     "stride": ("stride_audit.py", [], ad_stride, "pos"),
@@ -322,16 +423,36 @@ TOOLS = {
     "numconv": ("numconv_audit.py", [], ad_numconv, None),
     "extsize": ("extsize_audit.py", [], ad_extsize, None),
     "twin": ("twin_audit.py", [], ad_twin, None),
+    "linkcheck": ("linkcheck.py", [], ad_linkcheck, None),
+    "deadcopy": ("deadcopy_audit.py", [], ad_deadcopy, "pos"),
+    "protomatch": ("protomatch_audit.py", ["--defects-only"], ad_protomatch, None),
+    "rawgaps": ("rawgaps_audit.py", ["--no-known"], ad_rawgaps, None),
+    "initview": ("initview_audit.py", [], ad_initview, None),
+    "ptrwalk": ("ptrwalk_audit.py", [], ad_ptrwalk, None),
+    "fmtargs": ("fmtargs_audit.py", [], ad_fmtargs, None),
+    "textword": ("textword_audit.py", [], ad_textword, None),
+    "textobj": ("textword_audit.py", ["--objects", "--from-source"], ad_textobj, None),
+    "imgaddr": ("imgaddr_audit.py", [], ad_imgaddr, None),
+    "stream": ("stream_audit.py", [], ad_stream, None),
+    "ctxview": ("ctxview_audit.py", [], ad_ctxview, None),
     "gccall": ("gccall.sh", [], ad_gccall, "pos"),
 }
-# scripts a tool imports besides _clang.py: part of its cache fingerprint
-DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.py"], "blobstruct": ["blobword_audit.py"], "padptr": ["padview_audit.py"]}
+# scripts a tool imports besides _clang.py: part of its cache fingerprint (a triage file the audit reads counts too)
+DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.py"], "blobstruct": ["blobword_audit.py"],
+        "padptr": ["padview_audit.py"], "rawgaps": ["rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "rawgaps_triage.json"],
+        "initview": ["localinit_audit.py", "initview_triage.json"], "fmtargs": ["fmtargs_triage.json"],
+        "ptrwalk": ["ptrwalk_scan.py", "rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "stride_audit.py", "ptrwalk_triage.json"], "imgaddr": ["trunc_audit.py", "imgaddr_triage.json"],
+        "stream": ["stream_triage.json"], "ctxview": ["ctxview_scan.py", "ctxview_triage.json"],
+        "linkcheck": ["mwcc_objs.py", "extsize_audit.py"]}
 # audits whose own command line has no --jobs (argparse would reject it)
 NO_JOBS = {"twin"}
+# exit statuses that are a report, not a crash (textword_audit exits 1 while a finding remains)
+OK_RC = {"textword": (0, 1), "textobj": (0, 1)}
 # slowest first so that the pool stays full
-ORDER = ["libembed", "localinit", "lp64", "byteorder", "padview", "rawoff", "view", "trunc", "race", "blobstruct", "overlay",
-         "blobword", "handle", "stride", "evalorder", "fnptr", "hdr", "decl", "copy", "stack", "wordrec", "ptralloc",
-         "rodata", "padptr", "numconv", "extsize", "twin", "gccall"]
+ORDER = ["ctxview", "libembed", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "fmtargs", "view",
+         "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
+         "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
+         "textword", "deadcopy", "textobj", "gccall"]
 
 # --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
 # (tool, class regex, file regex, severity or None, verdict, reason)
@@ -357,7 +478,7 @@ SEEDS = [
     ("extsize", r"^E-ptr$", ".", None, "harmless", "r240: extsize_audit E-ptr rows are base registers (a pointer formed past the "
      "declared size, no access seen)"),
     ("extsize", r"^E-widen$", ".", None, "harmless", "r240: extsize_audit E-widen rows are retail-exact views over a widened "
-     "table, accessed within the declared size (ghost.c f32[22] copies stay under Pending)"),
+     "table, accessed within the declared size"),
     ("extsize", ".", ".", None, "known", "r240: extsize_audit remaining rows"),
     ("numconv", r"^N-(shift|div)$", ".", None, "harmless", "r225/r230: numconv_audit shifts and divisions read by hand: "
      "bit-index idioms bounded by the data, divisors never zero on valid data (a zero divisor with a negative "
@@ -366,6 +487,35 @@ SEEDS = [
      "(u8 from a colour float, (s32) of a quotient): they differ from PowerPC only for NaN or a negative value; "
      "FZGX_F2S32 (include/fzgx_numconv.h) is the neutral spelling when a site is proven to see one"),
     ("numconv", ".", ".", None, "harmless", "r225/r230: numconv_audit remaining classes, bounded by the data"),
+    ("linkcheck", r"^L-compile$", r"src/dol/av/mmu\.c$", None, "known", "r300: linkcheck: a source the port's GCC cannot compile (dol/av/mmu.c, "
+     "line 92: the file is replaced by the port's own mmu, a known gap of the port side)"),
+    ("linkcheck", r"^L-size$", ".", None, "known", "r300: linkcheck: -fcommon tentative definitions of different sizes (a code TU "
+     "declares the retail slice, a data unit the whole object): ld keeps the largest, so no view reaches past the merged "
+     "object; listed with the extsize rows until the declarations are unified"),
+    ("deadcopy", r"^DC-SAFE$", ".", None, "known", "r300: deadcopy_audit SAFE: file-scope declarations nothing in the file "
+     "references (dead copies of retail layouts), no effect on any object; removed by `deadcopy_audit.py --fix`"),
+    ("rawgaps", r"^G-", ".", "low", "harmless", "r285: rawgaps_audit coincidence rows: a constant that is a DMA length, a "
+     "coordinate or an id next to a record pointer, not a window over the record"),
+    ("imgaddr", r"^I-", ".", "low", "harmless", "r265: imgaddr_audit coincidence rows (hardware sinks, mixed registers, a "
+     "narrow store with no read-back as a pointer): no image address is read back through the narrow slot"),
+    ("imgaddr", r"^[HT]-", ".", "low", "known", "r265: imgaddr_audit census rows (FZGX_MMU_HANDLE of statics in loops or "
+     "indexed, OSCreateThread sites): a lower bound on the 64-entry handle table, reported for the port, not a defect "
+     "of the game code"),
+    ("ptrwalk", r"^B-memop$", r"src/rel/sel/sel\.c$", None, "known", "r300: ptrwalk_audit `likely`: sel.c fn_10_924C clears a "
+     "`uptr buf[8]` with a literal 0x20 (4-byte entries); stays until the buffer becomes `u32 buf[8]` (M-135 lot)"),
+    ("ptrwalk", r"^A-", ".", "low", "harmless", "r300: ptrwalk_audit coincidence rows (a cursor stepped by 4 over a word "
+     "table, spelled through an FZGX_* accessor or a weak view): the table holds 32-bit words, not pointers"),
+    ("fmtargs", r"^EXCESS$", ".", None, "harmless", "r310: fmtargs_audit EXCESS: more arguments than conversions, harmless "
+     "(the extra arguments are never read)"),
+    ("textword", r"^[WA]$", r"_regional\.c$", None, "known", "r300: textword_audit source rows of a PAL/JP fragment: retail "
+     "pool byte tables (`fzgx-allow: A1 retail pool bytes`); the fragment is not a host object (textobj skips "
+     "*_regional.c), the USA twin's rows are the harmless ones"),
+    ("textword", r"^[WA]$", ".", None, "harmless", "r300: textword_audit source rows read by hand: W = retail pool byte "
+     "tables (fzgx_pool_* primers under .fzgxpool, `fzgx-allow: A1 retail pool bytes`) or a table compared numerically "
+     "(dvd.c), A = a name heuristic on a packet word array; `textword_audit.py --objects --from-source` finds no "
+     "reversed baseline string in any host object of the flagged files"),
+    ("textobj", r"^O$", ".", "low", "known", "r300: textword_audit --objects: a `dead` reversed text table (no "
+     "relocation reaches it): harmless today, one table rewire away from showing up"),
     ("gccall", ".", ".", None, "known", "cae9ebf7 (r155): files failing under the port's GCC flags are "
      "port-replaced, a disc asset or PAL/JP-only"),
     ("padptr", "^P-mismatch$", r"font_regional\.c$", None, "harmless",
@@ -466,7 +616,7 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
         data = text
         (cache_dir / f"{name}.{tag}.log").write_text(text)
     else:
-        if p.returncode != 0 or "Traceback (most recent call last)" in (p.stderr or ""):
+        if p.returncode not in OK_RC.get(name, (0,)) or "Traceback (most recent call last)" in (p.stderr or ""):
             res["error"] = f"exit status {p.returncode}\n{tail}"
             return res
         try:
@@ -563,13 +713,16 @@ def main(argv):
     if use_cache and not files:
         base = stamp(("src", "include", "config"))
         for t in names:
-            extra = [PORT / TOOLS[t][0], PORT / "_clang.py"] + [PORT / x for x in DEPS.get(t, [])]
+            extra = [PORT / TOOLS[t][0], PORT / "_clang.py", PORT / "auditall.py"] + [PORT / x for x in DEPS.get(t, [])]
             if t == "gccall":
                 extra += [PORT / "gccone.sh", PORT / "regunits.py"]
             pstamp = ""
+            port = os.environ.get("FZGX_PORT") or str(ROOT / ".fzgx/portable/port")
             if t == "libembed":   # parses with the port checkout's compat headers: they are part of its input
-                port = os.environ.get("FZGX_PORT") or str(ROOT / ".fzgx/portable/port")
                 pstamp = stamp((f"{port}/src/compat", f"{port}/build/probe/include"))
+            elif t == "linkcheck":   # its own cache is keyed by the files the compile read: not by the port's sources
+                mk = Path(port) / "Makefile"     # (the NX_SRC lists build the whitelist of what the port provides)
+                pstamp = stamp((f"{port}/src",)) + (f"{mk.stat().st_mtime_ns}{mk.stat().st_size}" if mk.exists() else "")
             fp[t] = hashlib.sha1((base + pstamp + "".join(f"{e.stat().st_mtime_ns}{e.stat().st_size}" for e in extra
                                                  if e.exists())).encode()).hexdigest()
     t0 = time.time()

@@ -1,0 +1,172 @@
+# Portable bug classes: what the port found, and which audit catches each
+
+Branch `port/portable-types`. Every defect the Switch port (AArch64 LP64, little-endian, GCC) reported since the
+first request, grouped by class, with the audit in `tools/portable/` that catches the class today and a real output
+line. `M-xxx` are the requests of the port's `docs/DECOMP_REQUESTS.md`; the commit-by-commit history is the Status
+table of `docs/PORTABLE_TYPES.md`. Classes with no audit are listed in "Gaps": read that section before
+assuming that a clean audit run means a clean port.
+
+Every audit row has a key `tool|class|file|function|message` (no line numbers); `auditall.py` compares the keys
+with `state/portable/audit_baseline.json`, `portcheck.py --audits all` does the same for the files of a change.
+The class in the tables below is the second field of that key.
+
+## 1. Catalogue
+
+Under MWCC none of these exist: the sources are retail-sized and big-endian. A fix must leave the MWCC bytes alone
+(`unitcheck.py`, `gate.py`).
+
+| # | Class | Requests | Symptom on Ryujinx / console | Audit (script: class keys) |
+|---|---|---|---|---|
+| 1 | Pointer kept in a 32-bit integer (field, global, parameter, return, cast) | M-001 M-002 M-009 M-012 M-019 M-022 M-025..M-028 M-033 M-034 M-035 M-057 M-078 M-094 M-096 M-099 M-100 | fault at an address like `0x009xxxxx`, loader reading a truncated buffer, order-table nodes carved from unmapped memory | `lp64_audit.py`: B:pointer, B:uptr, B-widen, P-trunc; `trunc_audit.py`: T-narrow, T-roundtrip; `handle_audit.py`: H-narrow; the codemods `ptrcast/ptrglobals/ptrbases/ptrreturns/ptrfields.py` |
+| 2 | Image address (static object, function, literal) in a slot narrower than 64 bits: console only | M-116, r265 findings | works on Ryujinx (image at 0x8500000), data abort on the console (image above 4 GiB) | `imgaddr_audit.py`: I-narrow, I-roundtrip, H-loop, H-indexed, T-thread; `trunc_audit.py`; `fnptr_audit.py`: F-arg |
+| 3 | 32-bit MMU handle used as a pointer, or pointer stored in a handle slot | M-013 M-014 M-061 M-104 M-107 (#3) M-108 (run 1) M-109 | NULL or garbage model/texture, `cloth.c` reads `0x009xxxxx`, two handles read as one pointer | `handle_audit.py`: H-narrow, H-widen, H-hook; `handle_viewptr.py`: H-viewptr |
+| 4 | Unprototyped or wrong prototype, value used from a `void` definition | M-003 M-005..M-007 M-015 M-031 M-032 M-036 M-049 M-055 | argument or result cut or read from the wrong register class | `lp64_audit.py`: P-decl, P-trunc, P-widen, P-float, P-struct, P-count, P-ret; `protomatch_audit.py`: P-int, P-class, R-int, R-void; `gccall.sh` |
+| 5 | Retail relies on a register the caller left (arguments the callee reads but nobody passes) | M-129 (stream min/read size), M-136 | `%d` prints garbage, a stream never fills | `lp64_audit.py`: P-count; `fmtargs_audit.py`: MISSING (printf family only) |
+| 6 | Objects relying on link adjacency, per-function copies that are storage of their own | M-016..M-018 M-021 M-024 M-043 M-050 M-056 M-063 M-076 M-079 M-083 M-085 | a copy nobody writes stays zero (stage index 0, empty name table); a view runs into the next object | `lp64_audit.py`: X-retail, X-copy, X-def, X-lp64; `scaffold_audit.py`: X-scaffold; `linkcheck.py`: L-dup, L-size, L-undef |
+| 7 | Object defined smaller than its users declare, SDK/library type placed in retail-sized storage | M-037 M-038 M-046 M-047 M-048 M-091 M-106 M-126 | writes into the neighbour (`LGFFData` 0x310 bytes past the table), call through a slot past the vtable, AXART removal on a NULL `prev` | `decl_audit.py`: D-size, D-shape; `extsize_audit.py`: E-access, E-ptr, E-widen; `hdr_audit.py`: H-small; `libembed_audit.py`: E-embed, E-slot, E-tail; `linkcheck.py`: L-size |
+| 8 | Struct view or raw offset at a PowerPC offset over a record that widens | M-040 M-051 M-053 M-060 M-062 M-064 M-067 M-069 M-071 M-072 M-075 M-080 M-082 M-086 M-088 M-089 M-092 M-093 M-095 M-120 M-122 M-123 M-124 M-130 | reads a count as a pointer, `racer++` slips 0x18 per machine, callback at `0x100000000`, track not drawn | `lp64_audit.py`: A, A-view, I; `view_audit.py`: V-cast, V-param, V-hole; `padview_audit.py`: P-pad, P-stride; `padptr_audit.py`: P-unresolved; `rawoff_audit.py`: R-raw; `ctxview_audit.py`: proved / likely; `namedoff_audit.py`: classes a, b |
+| 9 | Several views laid over one shared work block | M-098 M-099 M-101 | collision query faults at 0, order-table head overwritten every frame | `overlay_audit.py`: O-overlap, O-shift |
+| 10 | Sizes, strides and copy lengths written as the PowerPC `sizeof` | M-042 M-054 M-066 M-068 M-074 M-077 M-097 M-108 (run 2) M-110 M-127 | heap corruption, `memcpy(..., 0xE8)` cuts a pointer, next node's `next` overwritten | `stride_audit.py`: R-alloc, R-stride, R-elem, R-buffer; `lp64_audit.py`: C, C-infer, A-stride; `copy_audit.py`: C-mismatch; `rawgaps_audit.py`: G-win |
+| 11 | Pointer array allocated, indexed or walked with 4 bytes per entry | M-065 M-121 M-135 | garbage DMA destination, `free` of a forged pointer leaving `Apply Emblem` | `ptralloc_audit.py`: A-ptrarray; `ptrwalk_audit.py`: A-step, A-view32, A-viewpp, B-memop |
+| 12 | Big-endian disc / stream / save data read natively | M-039 M-044 M-045 M-052 M-059 M-070 M-087 M-111 M-123 (GMA centre, radius) M-132 | panics (`ctgr is wrong`), -1.0 terminator never found, bank offset `0xF0000000`, save judged corrupted | `byteorder_audit.py`: D-file, D-model; `stream_audit.py`: S-proved, S-likely; `lp64_audit.py`: D |
+| 13 | Byte-initialised tables (disc order) read as words or records | M-117 M-118 M-125 M-128 M-119 | byte-swapped ids (`0xB500` for 0xB5), SELECT MODE shows only GRAND PRIX, all racers load one pilot | `blobword_audit.py`: W-cast, W-extern; `blobstruct_audit.py`: S-cast, S-copy, S-extern; `localinit_audit.py`: L-init; `initview_audit.py`: L-flow; `wordrec_audit.py`: R-cast, R-assign, R-call, R-store |
+| 14 | Numbers that stand for bytes (colours, packed halves, doubles) read through another width | M-081 M-084 M-090 | red fade (`0x000000FF` read as RGBA bytes), strings read as `s%s%lpt..zl.` | `pool_order_audit.py`; `byteorder_audit.py`: B-bytes, B-word, B-int-view, B-f64split |
+| 15 | Text kept as 32-bit words or read through a `u32` view | M-133 | CUSTOMIZE text reversed in groups of 4 | `textword_audit.py`: W, A, O (objects against the MWCC baseline); `byteorder_audit.py`: B-text-def |
+| 16 | printf-family call whose arguments do not match the format; destination = source | M-136 | `darks_cv1918985263.tpl` not found, null model, crash at the race start | `fmtargs_audit.py`: MISSING, TYPE, DST=SRC, EXCESS; `gccsweep.py` (`-Wformat`, `-Wrestrict`) |
+| 17 | Unspecified evaluation order (MWCC and GCC pick different ones) | M-102 and a1646b47 | wrong camera, two draws of one generator swapped | `evalorder_audit.py`: E-arg-assign, E-arg-calls, E-unseq |
+| 18 | Callee writes past a small stack local | M-103 | stack overwritten by a 3-angle result in an `s16` | `stack_audit.py`: S-write, S-read, S-cast, S-proto |
+| 19 | State shared between the audio callback thread and the game thread, unlocked | M-112 M-113 M-114 | NULL `obj` / `hdr` / voice dereferenced on the audio thread | `race_audit.py`: R-unlocked, R-order |
+| 20 | Write into a string literal or `const` object | M-115 | permission fault 0.9 s after `main` on the console | `rodata_audit.py`: R-literal, R-const, R-castconst |
+| 21 | Address of a local returned or kept | M-041 | the LZSS size read after return | `gccsweep.py`: return-local-addr, `gccall.sh` |
+| 22 | Numeric semantics that differ (float to int of NaN, shift count >= 32, division by 0, unsigned conversion) | no M number (0 km/h report) | speed readout stays 0 | `numconv_audit.py`: N-f2i, N-shift, N-div |
+| 23 | Does not compile, or compiles with another meaning on GCC (varargs, `offsetof`, macros taking member names, fixed hardware / low-memory addresses, FIFO writes) | M-004 M-008 M-010 M-011 M-020 M-023 M-029 M-030 M-073 | compile errors, immediate fault at a literal address | `gccall.sh` (G-gcc), `linkcheck.py`: L-compile; `uv run tools/fzgx.py lint` (hardcoded addresses); the PowerPC clang probe of `portcheck.py` (ppc step) |
+| 24 | PAL / JP copy without the adaptation its USA twin received | r185 and later (no request) | regional build crashes where USA does not | `twin_audit.py`: T-marker-missing, T-type-differs, T-proto-differs, T-alias-missing, T-host-conditional; `regcheck.py` (MWCC bytes of fragments) |
+| 25 | A committed file references a symbol no committed file defines | r270 (`fzgx_skl_block_size`) | `ld: undefined reference` at the port's link | `linkcheck.py --staged`: L-staged, L-undef |
+| 26 | Layout-dependent pad inside a record that moves later members off their retail offset | M-135 (`FD844_Slot`: `pad_F0[FD844_SLOT_FIELDS - 0xF0]`) | emblem invisible | `namedoff_audit.py`: class a (the name says `unk_4104`, the host offset is 0x4100) |
+
+M-137 is not a defect (retail strings, a disc without the file). M-129..M-131 (story movie) mixed classes 5, 8
+and the port's own Sofdec code; M-134 is class 8 plus the gap "stale object" below.
+
+### Example rows
+
+Real rows of `state/portable/audit_baseline.json` (the triaged leftovers; the key is `tool|class|file|function|message`),
+truncated, with the class number of the table above. A class with no row left today says so.
+
+```
+1  lp64|B:pointer|src/dol/adx/adx_dcd5.c|fn_8004F26C|implicit conversion loses integer precision: 'sptr' to 'int': cast from pointer `short *`
+1  trunc|T-roundtrip|src/dol/adx/mfci.c|fn_8005A060|heap u32 <- v0 mfci_alloc via R:fn_80054870 > M:ADXStream.request_sectors > ... integer conv
+2  imgaddr|I-narrow|src/dol/adx/lsc.c|fn_800567AC|table lbl_80092188
+2  imgaddr|T-thread|src/dol/adx/adx_mgc.c|fn_8004E59C|OSCreateThread entry function:fn_8004E7D4 arg ptr: stack image:lbl_8017E984__fzgx_offset_CAC size ?
+3  handle|H-viewptr|src/dol/mix/mix.c||view MIXChannel declares pointer `voice` at retail +0x0; the record holds a 32-bit handle there
+4  lp64|P-*, protomatch|*   no row in the baseline (all fixed or proved harmless)
+5  fmtargs|MISSING        no row in the baseline (M-136 fixed); fmtargs|TYPE|src/dol/OS.c|OSInit|Arena : 0x%x - 0x%x\n arg1 is the nearest
+6  lp64|X-*, scaffold|*   no row in the baseline (X findings 233 -> 0 at fca87d1); linkcheck|L-size|src/dol/adx/adx_bsc.c|lbl_8017A288|commons of 4/20 bytes
+7  decl|D-size|src/dol/ai/ai.c|lbl_801A69AC|declared u8 * (8) defined u8[4] (4) declared, never used in the TU
+7  hdr|H-small|include/rel/customize/toolkit.h|lbl_3_bss_18|declared s16 (2) defined u8[8] (8) declared 2 bytes on LP64, defined 8
+7  libembed|E-embed|include/rel/main_rel/bg_common.h||Obj_1_bss_854B8.unk_35C ARQRequest
+8  lp64|A|src/dol/ahx/ahx_decode.c|fn_800510D8|base `AhxDecoder *`: 0xab8 bytes PowerPC, 0xac8 LP64; 0x4 is `pad_4[0]` on PowerPC, at 0x8 on LP64
+8  view|V-param|src/rel/main_rel/burner.c|fn_1_983CC|argument 0 of `fn_1_983CC` is `GObj` (0x620/0x620) viewed as `CarBody` (0x620/0x640)
+8  padview|P-stride|src/rel/main_rel/bg_cas_d.c|fn_1_10161C|fn_1_10161C_Obj_1_bss_85250 over Obj_1_bss_85250 field unk_10 pointee ... vs Obj_1_bss_85250_At10
+8  rawoff|R-raw|src/rel/movie_module/sfd_ply.c|fn_12_2B6B0|v5 +0x1AB4 -> struct Sig_fn_12_2F210_fn_12_2F210_Arg0.unk_1A90[0].pad_20[4]
+9  overlay|O-overlap|src/dol/fn_80070AC0.c|lbl_801A6D00|fn_80070AC0_State@0x0 vs src/rel/main_rel/sprite.c SpriteAvState@0x0, 1 member pair(s) overlap on LP64 only
+10 stride|R-elem|src/rel/main_rel/alloc.c|fn_1_56B8|direct 508 step GameCameraEntry (host 0x1fc) stepped by element, retail 0x1fc like Actor (host 0x208)
+10 copy|C-mismatch|src/rel/replay/replay_mode.c|menu_panel|fn_1_4F734 N=104 struct PanelTemplate -> struct FontDrawPacket pointer-like leaves differ at relative +0x48, +0x50, +0x60
+11 ptrwalk|A-step|src/rel/option/name_entry.c|fn_4_B528|&lbl_801A63D0|ptr|v += 4
+11 ptralloc|A-ptrarray|src/rel/main_rel/background.c|fn_1_9AABC|fn_1_45D0 -> fzgx_pool_init_fzgx_burner_state.v.buffer -> buffer literal
+12 byteorder|D-file|src/dol/CARDCheck.c|__CARDCheckSum|2-byte u16 read through untyped byte pointer parameter of __CARDCheckSum ... without FZGX_BE*/swap
+12 stream|S-likely|src/dol/av/mathutil.c|lbl_8006D7DC|4-byte const f32 read through a buffer from fn_1_F1A24_read src/rel/main_rel/ghost.c ...
+13 blobword|W-cast|src/dol/ahx/ahx_synthobj.c|fn_80053BFC|lbl_8012B938 cast f32
+13 blobstruct|S-cast|src/dol/adx/sj_mem.c|fn_80057B9C|lbl_800922E0 view SJMemoryUuid
+13 localinit|L-init|src/dol/sasnd/sasnd_voice.c|fn_8005C7C0|lbl_800929D8 view unsigned char
+14 byteorder|B-bytes|src/rel/customize/_prolog.c|data|initialised 1-byte data read through unsigned char -> short (load)
+15 textword|W|src/dol/dvd/dvd.c|lbl_80124058_tbl|DVDChangeDiskAsync(): Yo
+16 fmtargs|EXCESS|src/dol/OSError.c|__OSUnhandledException|\nProgram exception : Possible illegal instruction/operation at or around 0x%x (read from SRR0)\n
+17 evalorder|E-arg-calls|src/rel/main_rel/sel_static_disp.c|fn_1_133E04|callee writes G:c:@lbl_801A6DE0 also used by the other operand
+18 stack|S-write|src/dol/fn_80087E80.c|fn_80087E80|__ieee754_rem_pio2 arg1 local parts avail 16 ext 24 __kernel_rem_pio2
+19 race|R-unlocked|src/dol/__ieee754_log.c||lbl_801A6DE0
+20 rodata|*               no row in the baseline (M-115 fixed)
+21 gccsweep|return-local-addr   no row in the baseline (M-041 fixed)
+22 numconv|N-f2i|src/dol/lg/lg.c|fn_8006B99C|unsigned u8 from an opaque float (var:v1): a negative value wraps on PPC, gives 0 on AArch64
+23 gccall|G-gcc|src/dol/av/mmu.c||error: expected '(' before '{' token
+23 linkcheck|L-compile|src/dol/av/mmu.c||gcc_fail src/dol/av/mmu.c: error: expected '(' before '{' token
+24 twin|T-marker-missing|src/rel/main_rel/bg_cas_c_regional.c|fn_1_FD324|Car
+25 linkcheck|L-staged, L-undef   no row in the baseline (a property of the commit under test)
+26 namedoff|*             no row in the baseline (FD844_Slot fixed in r315); extsize|E-ptr|include/rel/interview/interview.h|lbl_17_data_6437C|declared u8[220] ... a pointer to +328 of 220 declared bytes is formed
+```
+
+`stream_audit.py` and `ctxview_audit.py` have their own triage files (`stream_triage.json`, `ctxview_triage.json`);
+`imgaddr`, `fmtargs`, `ptrwalk`, `rawgaps`, `initview`, `namedoff`, `twin` and `gccsweep` likewise (`tools/portable/<tool>_triage.json`). A `proved` row not in the triage fails
+`portcheck.py --audits all`; a `likely` row not in `tools/portable/portcheck_known.json` is listed.
+
+## 2. Gaps: bugs no audit catches
+
+Found by running the port, by reading retail assembly, or by luck. Do not rely on a clean audit for these.
+
+- **Port-side GX emulation.** Emblem invisible at `Apply Emblem` after the M-135 fix: the 128x128 texture is a Z8
+  depth copy (a shadow map of the machine from the projector) compared with a 16x16 I8 ramp in TEV stage 1 (alpha op
+  `A8_GT`), then multiplied by the emblem alpha and an 8x4 mask. No decomp defect is provable (every view checked
+  with `offsetof`); suspects are the Z8 copy read back as I8, the ramp decode, z-equal on a coplanar redraw and the
+  texgen matrices. Same family: TEV/XF shader keys, texture decoders, `__dcbz` alignment on host frame buffers.
+- **Threads and timing.** `fn_1_106D30` (ARQ callback of the starting gantry) sets a flag before `OSCreateThread` and
+  only the thread resets it; the port made one detached pthread per call (ENOMEM after ~60), which froze the countdown
+  digits. `imgaddr_audit.py` T-thread lists the `OSCreateThread` sites, nothing models their lifetime or count.
+- **Memory budget.** Heaps keep retail sizes while the host records are bigger or the port adds host copies (M-105
+  race heap, M-124 face heap full, M-127 task free list empty after several races). `stride_audit.py` R-alloc sees the
+  literal sizes, not the sum over a whole course or a whole session.
+- **Stale or uninitialised objects.** M-134: retail reused the texture object of the part drawn last (a stale pointer
+  when none was drawn); the host had another object. No audit follows an object's lifetime.
+- **Value-dependent index arithmetic.** M-058: `(a - 1) * 6 + b` with `a == 0` lands 24 bytes before the table on
+  PowerPC (valid retail data) and 16 GiB away on AArch64. `numconv_audit.py` does not cover unsigned index underflow.
+- **Registers the callee reads without declaring them** (K&R or `asm` entry points, a value left in r3/r4/f1 by an
+  earlier call): `lp64_audit.py` P-count and `fmtargs_audit.py` MISSING see only calls whose callee declares the
+  parameter or is a printf-family function. The value itself (M-136's `(u8)to` in r6) needs the retail disassembly.
+- **Game logic that depends on a host-visible difference nobody can see in the source.** 0 km/h (frozen flag, respawn
+  loop, never-grounded body), the sky of Mute City (per-lap visibility bits), story movie frame queue (M-131, one
+  open lead: a callback writing a frame address into a 4-byte slot). Only a port run with a trace patch
+  (`mktrace.py`) tells.
+- **Optimizer exploiting undefined behaviour.** Views past their object are undefined; GCC `-O2` may drop the access
+  or the last loop iteration. Only the warnings of `gccsweep.py` (`-Warray-bounds`, `-Wstringop-overflow`) show it;
+  silent cases do not exist in any report. Left open in `docs/PORTABLE_TYPES.md` (array bounds in emb_memcard.c,
+  emb_paste_editor.c, bitmap.c).
+- **Regional builds.** PAL is verified only for MWCC bytes and by `twin_audit.py` heuristics; JP is assumed equal to USA
+  (no disc image). A host adaptation made to a USA function silently missing in its `*_regional.c` twin is the one thing
+  `twin_audit.py` was written for; runtime behaviour of PAL/JP on the port is untested.
+- **Fixed hardware addresses and the hand-written platform layer** (M-010, M-011, M-030) are caught by lint and by the
+  fault they cause, not by a class audit; `lint` finds only literal addresses it knows.
+
+## 3. Which audit for which change
+
+| Change | Run | Why |
+|---|---|---|
+| any `src/` or `include/` edit | `portcheck.py --audits-new-only` | MWCC bytes, GCC, PowerPC probe, link on the touched files plus the quick audits (under a minute warm) |
+| generated header (`include/rel/<module>/*.h`, `typedefs.json`) | `unitcheck.py` on every includer, `regcheck.py` for PAL/JP TUs, `portcheck.py --audits all`; then `hdr_audit.py`, `extsize_audit.py` | a generated declaration with the wrong size or layout (classes 7, 8) |
+| struct, union or view definition (a pad, a member's type, a size) | `view_audit.py`, `padview_audit.py`, `padptr_audit.py`, `rawoff_audit.py`, `overlay_audit.py`, `ctxview_audit.py`, `namedoff_audit.py`, `libembed_audit.py`; `lp64_audit.py` A/A-view | classes 7-9, 26; every other view of the same object must agree |
+| allocation size, `memset`/`memcpy` length, array stride | `stride_audit.py`, `copy_audit.py`, `ptralloc_audit.py`, `rawgaps_audit.py`, `lp64_audit.py` C/C-infer | classes 10, 11 |
+| loop over a pointer array, `off += 4` | `ptrwalk_audit.py` | class 11 |
+| data table (data unit, initialiser words, byte lists) | `blobword_audit.py`, `blobstruct_audit.py`, `localinit_audit.py`, `initview_audit.py`, `wordrec_audit.py`, `pool_order_audit.py`, `byteorder_audit.py`, `textword_audit.py` | classes 13-15: the same bytes are read by another width on a little-endian host |
+| anything read from a disc file, a stream, a memory card | `byteorder_audit.py`, `stream_audit.py`, `lp64_audit.py` D | class 12 |
+| `sprintf` / `printf` / `OSReport` call or format string | `fmtargs_audit.py`, `gccsweep.py` | class 16 (`DST=SRC`, missing argument) |
+| integer holding an address, callback, function pointer cast | `trunc_audit.py`, `imgaddr_audit.py`, `fnptr_audit.py`, `handle_audit.py`, `lp64_audit.py` B | classes 1-3 |
+| prototype, `extern`, a call that drops or adds an argument | `protomatch_audit.py`, `lp64_audit.py` P, `gccone.sh --warn` | classes 4, 5 |
+| per-function scaffolding copy, object split, `FZGX_OWNER` | `scaffold_audit.py`, `lp64_audit.py` X, `decl_audit.py`, `linkcheck.py` | classes 6, 7 |
+| audio, threads, interrupt regions | `race_audit.py` | class 19 |
+| float to int, shift, division, comparison of converted values | `numconv_audit.py` | class 22 |
+| expression with several calls or assignments in one statement | `evalorder_audit.py` | class 17 |
+| edit of a USA function that has a PAL/JP copy | `twin_audit.py`, `regcheck.py` | class 24 |
+| a file added, moved or left out of a commit | `linkcheck.py --staged` | class 25 |
+
+`portcheck.py --audits all` runs stride, evalorder, localinit, libembed, numconv, byteorder, extsize, padptr, rawoff,
+blobstruct, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword, gccall, stream and ctxview on the change, and
+twin when the change touches a `*_regional.c` file. The other audits are whole-tree and run in
+`python3 tools/portable/auditall.py` (about 30 minutes niced, per-file caches in `.fzgx/portable/`): lp64, overlay, view,
+copy, decl, hdr, handle (with `handle_viewptr.py`), trunc, race, rodata, fnptr, imgaddr, blobword, wordrec, padview,
+ptralloc, stack, deadcopy, linkcheck. `pool_order_audit.py`, `scaffold_audit.py`, `namedoff_audit.py` and `gccsweep.py`
+are run by hand (check `auditall.py`'s docstring: one may have been integrated since this was written).
+
+## 4. Order of use
+
+1. While editing: `portcheck.py --audits-new-only` after every change (add `--skip` for steps that do not apply).
+2. Before handing a lot over: `portcheck.py --audits all`; a new `high`/`med` key either gets fixed or a triage entry with its reason.
+3. Whole-tree changes (header regeneration, codemods, a new class of audit): `auditall.py`, then `--write-baseline` only for rows read by a person.
+4. Before the commit: `python3 tools/portable/gate.py` (all MWCC objects against the baseline, lint, `ninja` and `dtk shasum` for GFZE01 and GFZP01, portcheck, device count, and a watch that the tree did not change under it). `gate.py --quick` for a lot in progress; `gate.py --accept` only after a deliberate MWCC change.
+5. With files staged: `linkcheck.py --staged` (the gate runs it when the index is not empty).

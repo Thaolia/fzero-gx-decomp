@@ -2,7 +2,7 @@
 """Per-change portability check: every check a lot runs by hand, on every file the change reaches.
 
   python3 tools/portable/portcheck.py [FILE ...] [--dry-run] [--lint] [--audits [all]] [--audits-new-only]
-                                      [--audit-timeout SECONDS] [--audit-tools a,b] [--jobs N] [--skip unit,reg,gcc,ppc]
+                                      [--audit-timeout SECONDS] [--audit-tools a,b] [--jobs N] [--skip unit,reg,frag,gcc,ppc,link]
 
 Run from the repository root. Without FILE the changed files are `git diff --name-only HEAD` plus the
 untracked ones, under src/ include/ state/ config/. Headers (and any file another one includes) are
@@ -24,13 +24,19 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
   ppc    the 32-bit PowerPC clang probe (retail layout), command of docs/PORTABLE_TYPES.md; a probe that
          already fails on HEAD's text is reported as "fail (also HEAD)" and does not fail the run. A
          *_regional.c file is probed unit by unit for GFZP01 and GFZJ01 (units written by regunits.py)
+  link   tools/portable/linkcheck.py --files <changed src/ and include/ files>: the host link as the port does it, without
+         linking (every source GCC-compiled with the port's flags, `nm` graph + the archive link): a symbol a committed
+         file references that no committed file defines (the r270 `fzgx_skl_block_size` class), a source GCC cannot
+         compile, a symbol defined twice. FAIL on a HIGH row. The first run compiles the whole tree (minutes, cached
+         in .fzgx/portable/linkcheck_cache). Skipped when no src/ or include/ file changed.
   lint   `uv run tools/fzgx.py lint` with --lint
   audits tools/portable/auditall.py --files <affected .c> with --audits: the portability audits that scan only the
-         given files (stride_audit, evalorder_audit, gccall) against state/portable/audit_baseline.json; a finding
+         given files (stride_audit, evalorder_audit, localinit_audit, deadcopy_audit, gccall) against state/portable/audit_baseline.json; a finding
          of severity med or higher missing from the baseline fails. The whole-tree audits are not run here
          (`python3 tools/portable/auditall.py` runs all of them, ~30 min niced).
   audits all   (`--audits all`) the audits that bit the port, on the change and against the baseline: stride evalorder
-         localinit libembed numconv byteorder extsize padptr rawoff blobstruct gccall (twin with a *_regional.c) are
+         localinit libembed numconv byteorder extsize padptr rawoff blobstruct protomatch rawgaps ptrwalk fmtargs initview textword
+         gccall (twin with a *_regional.c) are
          compared with state/portable/audit_baseline.json by auditall.py's keys (`tool|class|file|function|message`,
          no line numbers); stream (stream_audit.py) and ctxview (ctxview_audit.py), which have no baseline, are
          compared with their own triage files. FAIL only for a NEW key of severity med or higher; known keys pass.
@@ -43,17 +49,18 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
          (parser processes) in all, niced. See tools/portable/portaudits.py.
   --audits-new-only  the quick form: only the audits that can be pointed at files, on the change alone (stream and
          ctxview on the change and the .c files of its module directory); the whole-tree audits (extsize padptr
-         rawoff blobstruct twin) are skipped and named in the summary. Less cross-file evidence than `--audits all`.
+         rawoff blobstruct twin protomatch rawgaps ptrwalk fmtargs initview textword) are skipped and named in the summary. Less cross-file evidence than `--audits all`.
   --audit-timeout N  budget in seconds of each audit (default 240): over it the audit is killed (process group) and
          the row is WARN (not checked), not FAIL. An audit that crashes is FAIL. --audit-tools a,b runs only those.
-         (`--audits` alone keeps its old meaning: auditall.py --files, i.e. stride, evalorder and gccall.)
+         (`--audits` alone keeps its old meaning: auditall.py --files, i.e. the audits of auditall.py that take files:
+         stride, evalorder, localinit, deadcopy and gccall.)
 
 --dry-run lists the changed files, the affected .c and the checks that would run. Files that are not regional
 pay nothing for the regional steps. unitcheck/regcheck take
 their own locks and are run one after the other. Prints one summary table; exit 1 on any failure.
 state/ and config/ changes are only listed (no include relation): run the matching tool by hand.
 *_regional.c files do not compile as one TU (each block carries its own prelude): their gcc/ppc steps work on the
-fragment units. --skip takes unit,reg,frag,gcc,ppc.
+fragment units. --skip takes unit,reg,frag,gcc,ppc,link.
 Known limits: an include chosen by a macro, or found only through -I order other than the three
 directories above, is missed; the PPC32 probe checks syntax only.
 """
@@ -429,6 +436,11 @@ def main():
         last = (p.stdout.strip().splitlines() or [""])[-1]
         add("auditall (fast)", "OK" if p.returncode == 0 else "FAIL",
             last if p.returncode == 0 else (p.stdout + p.stderr)[-1500:])
+    lf = [f for f in files if f.startswith(("src/", "include/"))]
+    if cs and lf and "link" not in skip:
+        p = sh([sys.executable, "tools/portable/linkcheck.py", "--jobs", str(min(jobs, 4)), "--files", *lf])
+        last = (p.stdout.strip().splitlines() or [""])[-1]
+        add("linkcheck", "OK" if p.returncode == 0 else "FAIL", last if p.returncode == 0 else (p.stdout + p.stderr)[-1500:])
     if lint:
         p = sh(["uv", "run", "tools/fzgx.py", "lint"])
         last = (p.stdout.strip().splitlines() or [""])[-1]

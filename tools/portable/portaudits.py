@@ -5,12 +5,12 @@ the current directory as the tree).
 
 Every audit that bit the port is run on the change and its rows are compared with what is already known:
 
-  baseline audits (stride evalorder localinit libembed numconv byteorder extsize padptr rawoff blobstruct gccall,
-  and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
+  baseline audits (stride evalorder localinit libembed numconv byteorder extsize padptr rawoff blobstruct gccall
+  protomatch rawgaps ptrwalk fmtargs initview textword, and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
   `tool|class|file|function|message` (its adapters, no line numbers) and compared with
   state/portable/audit_baseline.json. A key that is not in the baseline and has severity med or higher is NEW and
   fails; known keys pass. The baseline file is never written.
-  new audits without a baseline (stream = tools/portable/stream_audit.py, ctxview = ctxview_audit.py): a row ranked
+  audits judged by their own triage file (stream = tools/portable/stream_audit.py, ctxview = ctxview_audit.py): a row ranked
   `proved` that is not in the audit's own triage file (stream_triage.json, ctxview_triage.json; the audits apply
   them themselves) is NEW. A `likely` row is NEW unless its key is in tools/portable/portcheck_known.json, the
   snapshot of the likely rows accepted so far (`python3 tools/portable/portaudits.py --write-known`, whole tree,
@@ -26,8 +26,9 @@ Two granularities (`full` / `quick`, the columns of SPECS):
   --audits-new-only   only the audits that can be pointed at files, run on the change alone (stride, evalorder,
                       localinit, libembed, numconv, byteorder, gccall) and stream/ctxview on the change plus the
                       .c files of its module directory (their evidence is per module). The whole-tree audits
-                      (extsize, padptr, rawoff, blobstruct, twin) are skipped. Quicker, less evidence: numconv and
-                      byteorder see no other file, a baseline key that carries a cross-file note can read as new.
+                      (extsize, padptr, rawoff, blobstruct, twin, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword) are skipped.
+                      Quicker, less evidence: numconv and byteorder see no other file, a baseline key that carries a
+                      cross-file note can read as new.
 An audit that passes the budget (--audit-timeout, default 240 s) is killed with its process group: WARN, not FAIL.
 An audit that crashes (exit status, traceback, unreadable JSON) is FAIL: never silent.
 """
@@ -52,21 +53,6 @@ DEFAULT_TIMEOUT = 240
 KNOWN = HERE / "portcheck_known.json"     # `likely` rows of stream/ctxview read by a person (see --write-known)
 
 
-# --- adapters of the audits auditall does not know ---------------------------------------------------------------
-
-def ad_stream(d):
-    rows = d["findings"] if isinstance(d, dict) else d
-    sev = {"proved": "high", "likely": "med", "triaged": "info"}     # n/a: already host-correct, not a finding
-    return [A.F("S-" + r["rank"], r["file"], r.get("symbol"), r["msg"], sev[r["rank"]], r.get("line"))
-            for r in rows if r["rank"] in sev]
-
-
-def ad_ctxview(d):
-    sev = {"proved": "high", "likely": "med"}
-    return [A.F("C-" + r["rank"], r["file"], r.get("fn"), f"{r['view']} vs {r['other']} ({r['other_file']})",
-                sev.get(r["rank"], "info"), r.get("line")) for r in d if r["rank"] in sev]
-
-
 class Spec:
     def __init__(self, name, script, extra, adapter, full, quick, baseline=True, rowfile=None):
         # full/quick: "files" (the change as positional .c files), "tree" (no file: the audit's own whole-tree run,
@@ -84,10 +70,21 @@ def _extsize_files(r):
     return [r.get("file", ""), r.get("deffile", "")] + list(r.get("tus") or [])
 
 
+def _initview_files(r):
+    return [r.get("file", ""), r.get("read_file", "")]       # the table's file and the reader's
+
+
+def _protomatch_files(r):
+    return [r.get("file", ""), r.get("defined_in", "")]      # the declaration's file and the definition's
+
+
 SPECS = [
     # slowest first: the pool stays full
-    Spec("ctxview", "ctxview_audit.py", [], ad_ctxview, "module", "module", baseline=False),
-    Spec("stream", "stream_audit.py", [], ad_stream, "tree", "module", baseline=False),
+    # stream and ctxview: auditall.py runs them too (same adapters, same keys), but here a `proved` row of their own
+    # triage file and the `likely` snapshot portcheck_known.json decide, not audit_baseline.json
+    _spec("ctxview", "module", "module", baseline=False),
+    _spec("stream", "tree", "module", baseline=False),
+    _spec("initview", "tree", None, rowfile=_initview_files),
     _spec("byteorder", "tree", "files"),
     _spec("libembed", "tree", "files"),
     _spec("localinit", "files", "files"),
@@ -97,6 +94,11 @@ SPECS = [
     _spec("numconv", "tree", "files"),
     _spec("extsize", "tree", None, rowfile=_extsize_files),
     _spec("twin", "tree", None),
+    _spec("protomatch", "tree", None, rowfile=_protomatch_files),
+    _spec("rawgaps", "tree", None),
+    _spec("ptrwalk", "tree", None),
+    _spec("fmtargs", "tree", None),
+    _spec("textword", "tree", None),
     _spec("stride", "files", "files"),
     _spec("evalorder", "files", "files"),
     _spec("gccall", "files", "files"),
@@ -187,7 +189,7 @@ def run_spec(spec, mode, files, jobs, timeout, outdir):
             return res
         res.update(status="ok", raw=text)
         return res
-    if p.returncode != 0 or "Traceback (most recent call last)" in (se or ""):
+    if p.returncode not in A.OK_RC.get(spec.name, (0,)) or "Traceback (most recent call last)" in (se or ""):
         res["error"] = f"exit status {p.returncode}\n{tail}"
         return res
     try:
