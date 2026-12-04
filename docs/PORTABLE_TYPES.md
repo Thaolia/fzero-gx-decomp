@@ -335,6 +335,26 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
     files and `portcheck_known.json`, regenerated with `python3 tools/portable/portaudits.py --write-known` after each round). Use
     `--audits-new-only` on every change (under a minute warm) and `--audits all` before handing a lot over.
 
+  - `fmtargs_audit.py` (r310): printf-family calls (and every variadic game function whose last named parameter is a `char *`, `OSReport`,
+    `OSPanic`, `fn_1_4AE0C`...): resolves the format (a literal, a data symbol whose initialiser is a string or a list of big-endian
+    text words, a local initialised by a literal), counts the conversions and compares them with the arguments by register class:
+    MISSING (conversions > arguments: retail read a leftover register, the host reads garbage: M-136), TYPE (`%s` with an integer,
+    `%d` with a pointer, `%x` with a pointer truncated on LP64), DST=SRC (the destination is also a `%s` argument: undefined),
+    EXCESS (info). `fmtargs_triage.json`; a hit on HEAD at `5aa8e4b5` was 45 proved (8 MISSING, 33 DST=SRC, 4 TYPE).
+  - `ptrwalk_audit.py` (r310): a pointer array walked by a 4-byte step (`k * 4`, `k << 2`, `off += 4`, `((u32 *)ptrs)[k]`) or allocated,
+    cleared or copied with a hard-coded `N * 4` (check B), and two views of one object that disagree (a pointer member on one side, a
+    narrow integer at the same retail offset on the other: `fn_3_11FF0`). M-135's class; found `ahx_decode.c` and emb_memcard.c.
+  - `gccsweep.py` (r315): the GCC warning classes that matter (`-Wformat=2`, `-Wrestrict`, `-Warray-bounds=2`,
+    `-Wsizeof-pointer-memaccess`, `-Wtype-limits`, `-Wnull-dereference`, `-Wstringop-*`...) over every unit with the port's flags,
+    cached by content (`.fzgx/portable/gccsweep_cache/`: a full sweep 5-6 min cold, 10-15 s warm), rows keyed by
+    file|function|class|message; M-136 is found only when the format array is `const` (the tool compiles a copy with every string
+    `char[]` made `const`; `--no-const-strings` turns it off). `--analyzer` (`-fanalyzer`) is available but 5-15 times slower and found nothing
+    known.
+  - `namedoff_audit.py` (r315): a member whose name (`unk_4104`, `pad_410C`, `/* 0x4110 */`) encodes its retail offset, compared with
+    the PPC32 offset and the host offset: class a (a pad that depends on the layout moved it), b (only pointer widening precedes it:
+    a raw `+ K` access to a base that is the record is proved), c (checked), d (the name does not encode an offset);
+    `namedoff_triage.json`. Found rep_memcard.c and `FD844_Slot` (the invisible emblem).
+
 ## Verifying a change
 
 You can verify without a USA disc image:
@@ -563,6 +583,9 @@ read of a 4-byte object on LP64; tried and reverted in `4f3453d`).
 Views that now read `uptr` over data still laid out for 32 bits (`u8[]` bss objects, words of
 `u32` structs) remove the truncation warning but keep retail's layout: on LP64 such a view only
 matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typing the rest is R2.
+| `5aa8e4b5` | **M-135** (console crash leaving `Apply Emblem`: `fn_3_12B14` walked `pool->items` by `k * 4` over 8-byte entries and freed a straddling pointer; `POOL_ITEM` is `pool->items[k]` on the host, the original text under MWCC) and the heap overrun beside it (`fn_3_11FF0` allocated `banks[i].unk_8` at 0x200 bytes for 128 pointers). **Emblem invisible, first cause**: `FD844_Slot` kept its two scales (`unk_4104`/`unk_4108`, read through `Texture::unk_40E4/40E8`) at 0x4100/0x4104 on LP64 (a layout-dependent pad), so one of them was the low half of a pointer read as `f32` (about 1e-30, a degenerate frustum): the offsets are retail's on every target now (`obj` is not kept on the host: nothing reads it); same fix in the PAL/JP copy. |
+| `6c553de7` | **M-136** (console crash at the race start, cause proved in retail asm): `sprintf(buf, "%s_cv%d.tpl", buf)` in car.c passes one argument for two conversions; retail's `%d` is r6, never rewritten, `(u8)to` (`clrlwi. r6, r28, 24`); the 3 sites pass it on the host, the 30 `sprintf(buf, fmt, buf, ...)` (destination = source) go through a copy (`CAR_SELF_SRC`). Same class: lsc.c `fn_800565FC(fmt)` (`%d`, value in r4), memcard.c `OSReport("submode : %d")` (`arg0->unk_4`), profile.c text-pointer tables read as `u32`, sel_static_disp.c `Copy200` (pointers as `%s` arguments). Sofdec corruption: `callback_context` of `fn_12_24A88` (8 bytes) overlapped the error counters at 0x998/0x99C incremented on every decoded frame (now in the host part of `SfdMovie`), and `fn_12_2018C` read `request` at 0x2910 instead of 0x2908. ctxview proved/likely leftovers cleared (`StringTable`, `MovieRequest`, `Fn80294Item`), ahx_decode.c `memset(table, 0, 64)` over 16 pointers, emb_memcard.c `u32 *unk_8`. PAL: the expanded high reverb of type 4 (`fn_80026D0C`, `fn_80027788`, `fn_800278AC`, `fn_80027918`, `fn_80027964`, `fn_8006331C`, `fn_80067DE4`; `fn_8002727C` as original asm with its `original_assembly.json` entry, owner's OK 2026-12-04) and the core bank loaders (`fn_800677D8`, `fn_800678E4`, `fn_80067EC0`, `fn_800686C4`), 22,000 more lines of unreferenced declarations removed (`deadcopy_audit.py`, second pass). Verified on Ryujinx by the port: the Grand Prix starts and accelerates. |
+| `1e2291e4`, `910cb4e8` | sound.c PAL loader callers (13 PAL functions at 1.000 with registers; the data the PAL path needs is defined only for the host or the oracle `-DFZGX_PAL_ORACLE=1`, externs under the PAL build: the first version redefined retail data objects and broke the GFZP01 link), ghost.c `fn_1_EEB44` (`(sptr)` of a `u32` that is -1 when empty: always true on LP64, the ghost was saved anyway; found by `-Wtype-limits`), rep_memcard.c (`fn_1_155120` wrote the replay text buffer at retail's 0x34/0x35 where the host members are at 0x40/0x41: `LAYOUT_OFFSETOF`). New audits: `gccsweep.py`, `namedoff_audit.py`, `fmtargs_audit.py`, `ptrwalk_audit.py`. |
 
 **Pending:**
 
@@ -633,17 +656,38 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   memcard.c `fn_1_B6B28`: with both card slots holding a file retail reads `lbl_1_bss_716C8[2]`, one element past the table; the host indexes
   `[0]` then `[1]`. dvdfs.c `DVDGetTransferredSize` returns `transferredSize` for states 8 and 9 (retail returns what r3 holds: a pointer);
   the port defines it `s32 (DVDFileInfo *)`, the decomp `u32 (DVDCommandBlock *)` (same ABI; align the port).
-- Console findings of r295-r300 (port runs on a real Switch): **M-133** fixed in `b0a3ccf2`, to be tested (the CUSTOMIZE prompt). **M-134** (emblem
-  stamp preview) no longer crashes, but the emblem is not visible on the machine at `Apply Emblem`; the trace shows `fn_1_FD3A8` called with a
-  sane current part (`cur`, set by `fcfa4-set i=0`), the counter `lbl_1_data_3EFB0` at 0/0 (the value 4 of the first crash did not recur: H1,
-  an overflow from that counter into the preceding pointer when `Car.index >= 8`, stays unproven; `fn_1_FCF74` clears 4 counters only) and
-  `fcfa4-gate`/`fcfa4-ctr` never reached. Open: whether retail's preview goes through the part's own texture object (`cur + 0x20`), which the
-  host `fd3a8_texobj` replaced. **M-135** (crash leaving `Apply Emblem`: `fn_3_12B14` walks the `pool->items` pointer array by `k * 4`, 8-byte
-  entries on LP64, and frees a straddling pointer) is being fixed (r300). **M-131** (story, the owner's save at chapter 9): the run opens a
-  different movie (first read at disc offset 0x2ce98ea4, 7 MiB), then 0 draws per frame on a black screen: port side first. The countdown digits
-  and the 0 km/h were one port bug, not a truncation (`imgaddr_audit.py`: 0 proved): `fn_1_106D30`, the ARQ callback of every JPEG frame of the
-  starting gantry, sets `lbl_1_bss_854B8.unk_10 = 0` before `OSCreateThread` and only the thread sets it back; the port created one detached
-  pthread of 256 KiB per call (ENOMEM after about 60). The port now reuses at most 32 workers (`4b67233`); to retest.
+- Console findings of r295-r320 (port runs on a real Switch): **M-133** (CUSTOMIZE text backwards) fixed in `b0a3ccf2`, to be re-checked on the
+  console. **M-134** no longer crashes; **M-135** (crash leaving `Apply Emblem`) and **M-136** (crash at the race start) are fixed and the
+  port verified the race on Ryujinx (`6c553de7`). **M-137** (`/bmp/bmp_carname.arc`, `/bmp/bmp_stg.arc` not found) is not a defect: the strings
+  are retail's (`main.rel` US at 0x1b9dd0, PAL at 0x1c3db0), nothing composes them per language, the owner's disc has `bmp_e/` only and the game
+  falls back on the loose files (`bmp_e/cardt`, `carname`, `stg`, `sstg`), every later load succeeded. **Emblem still invisible at `Apply
+  Emblem`** after the `FD844_Slot` fix (the projection is sane: ndc 0.26-2.35): the 128x128 texture is a Z8 depth copy (`fn_80074438(128, 128, 17, 0)`,
+  `GXSetTexCopyDst(GX_TF_Z8)`, control 0x010813): the pass draws a shadow map of the machine from the projector, and the overlay (draws 227 and 228,
+  `tev108b768cd61be383`, the only ones with 4 texmaps) compares it with a 16x16 I8 ramp (`lbl_1_bss_85224`, `max(0, i - 10)`) in TEV stage 1 (alpha op 14,
+  `A8_GT`), multiplies by the emblem's alpha (map2, 64x64 RGB5A3) and by an 8x4 mask (`lbl_1_bss_85204`): alpha = shadow x emblem alpha x mask. No decomp
+  defect is provable (every view checked with `offsetof`); the port side to test: the Z8 copy read back as I8, the ramp decode, op 14, z-equal on a
+  coplanar redraw (`z1/3/1`, no `invariant gl_Position`), maps 1-3 binding (map1 = GX address 0x0215ac00), the texgen matrices 30/33/36/70. Patches
+  in the scratch of the lot: `emblem_trace.patch` and `emblem_ab.patch` (`FZGX_EMB_AB` 1 = z always, 2 = constant alpha in stage 1, 3 = both). The
+  countdown digits and the 0 km/h were one port bug, not a truncation (`imgaddr_audit.py`: 0 proved): `fn_1_106D30`, the ARQ callback of every JPEG
+  frame of the starting gantry, sets `lbl_1_bss_854B8.unk_10 = 0` before `OSCreateThread` and only the thread sets it back; the port created one detached
+  pthread of 256 KiB per call (ENOMEM after about 60), it now reuses at most 32 workers (`4b67233`). **M-131** (story, the owner's save at chapter 9):
+  the run opens a different movie (first read at disc offset 0x2ce98ea4, 7 MiB), then 0 draws on a black screen: port side first (the Sofdec
+  error-callback and `MovieRequest` corruptions of `6c553de7` may matter). The sky (Mute City): no procedural sky exists, the dome and the signs are
+  objects of `COLI_COURSE%02d`'s `sub54` list resolved by name in the stage `.gma`, the effects list and the bg (`bg_mut` has no code of its own: the
+  `MUT_*` names of `lbl_1_data_2A774` are the podium scene `bg_win_gx`'s); the most plausible cause is the per-lap visibility (`bits` 0x20/0x40/0x80
+  from the followed car's lap, `fn_1_9C724`); `sky_trace_r305.patch` (16 sites) is with the port.
+- PAL sound (r305-r315): the expanded high reverb of type 4 is written (all but `fn_80026D0C` exact with registers: 0.681 of 348 lines, the masked
+  ratio is 1.000; retail colours `ptr` and `d` lower than we do), `fn_8002727C` is original asm; the core bank loaders `fn_800677D8`, `fn_800678E4`,
+  `fn_80067EC0`, `fn_800686C4` and 13 of the PAL callers in `sound.c` are at 1.000. Left: `fn_1_A0D7C` (PAL `fn_1_A1710`, 0x6E8: 132 relocations equal,
+  0.657 with registers: callee-saved r27-r30 and scheduling; the `.tbl` path pointer is loaded before the first `DVDOpen`, the two rounded lengths before
+  the allocations), `fn_80068030` (0.996 masked, r28/r29 `ret`/`rem`, r16/r17 `tries`/`chunk`, copies r18-r21), `fn_800675D4`, the PAL `fn_80067974`; the
+  PAL switch is all or nothing (the PAL loader assigns the slot per channel, the USA by key). `config/GFZP01/symbols.txt` names 0x80067400
+  `fn_80065890`: it is the USA `fn_800658A8`. JP is assumed equal to USA (no `orig/GFZJ01`).
+- Left from the sweeps: car.c `fn_1_8B9B8_progress(0)->unk_FC` dereferences the NULL its host guard (`lbl_1_bss_6D838 != NULL`) can return
+  (retail dereferences `lbl_1_bss_6D838[seat].unk_49C` unconditionally: a race without the table crashes on retail too); `fn_1_41518`'s and
+  `fn_1_42044`'s downstream index checks; `deadcopy_audit.py`: about 1,400 SAFE groups remain (game.c, memcard.c, motasglist.c were being edited, the
+  `lbl_1_rodata_*` data units are not in `hand_owned.json`); `fn_80026D0C` exact registers; TEV/XF shader keys (802 TEV / 219 XF merged): the port will
+  not normalise `fzgx_tev_spec_key` without the owner's OK.
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
   216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 
