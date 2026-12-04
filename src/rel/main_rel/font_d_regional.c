@@ -2,11 +2,16 @@
 #include "types.h"
 #include "fzgx_rgba8.h"
 #include "dolphin/types.h"
+/* fn_1_55118 defines lbl_1_bss_6C7A4 with its real type (ObjPutState, objput.c's); the fragments that only
+ * use it declare globals.h's retail-layout view themselves (fn_1_5557C, fn_1_55EA0) */
+#define lbl_1_bss_6C7A4 globals_h_lbl_1_bss_6C7A4
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/font.h"
+#undef lbl_1_bss_6C7A4
 #include "runtime/va_list.h"
 #include "font.h"
 #include "rel/main_rel/objput_node.h"
+#include "rel/main_rel/objput_gcmf.h"
 #include "rel/main_rel/objput_file.h"
 
 typedef struct FontParams {
@@ -102,9 +107,9 @@ extern void fn_1_55C48(ObjPutNode *node);
 extern u16 fn_1_7BE94(void);
 extern void fn_1_5489C(void *entry, void *node);
 extern void fn_1_56530(void);
-extern void lbl_8006DB74(void *value);
+extern void lbl_8006DB74(ObjPutMtx mtx);
 extern void lbl_8006DD14(void *value, void *object);
-extern void *fn_1_5448C(void *pos);
+extern void *fn_1_5448C(ObjPutVec *pos);
 extern void fn_1_563E4(void *state);
 extern void fn_80074B40(u8 *arg0);
 extern void fn_80077B04(f32 value);
@@ -114,13 +119,13 @@ extern void fn_80074C74(u8 *arg0);
 extern void fn_80077BBC(s32 arg0);
 extern void fn_80037D40(u8 a, u8 b);
 extern void fn_800794F0(u8 *data, void *value, s32 size);
-extern s32 fn_1_54F5C(void *arg0, f32 arg1, f32 arg2);
-extern void fn_1_55210(void *value);
+extern s32 fn_1_54F5C(ObjPutVec *arg0, f32 arg1, f32 arg2);
+extern void fn_1_55210(ObjPutObject *value);
 extern const f32 lbl_1_rodata_28A8;
-extern void fn_1_557C4(void *value);
-extern void fn_1_556B8(void *value);
-extern void fn_80077E7C(void *value);
-extern void fn_80077F8C(void *value);
+extern void fn_1_557C4(ObjPutObject *value);
+extern void fn_1_556B8(ObjPutObject *value);
+extern void fn_80077E7C(ObjPutObject *value);
+extern void fn_80077F8C(ObjPutObject *value);
 extern void fn_800749B0(s32 arg0, void *arg1);
 extern const f32 lbl_1_rodata_28AC;
 extern u8 lbl_1_bss_6C7DC[OBJPUT_FILE_SIZE];
@@ -217,7 +222,7 @@ typedef struct {
 
 
 
-s32 fn_1_54F5C(void *arg0, f32 arg1, f32 arg2) {
+s32 fn_1_54F5C(ObjPutVec *arg0, f32 arg1, f32 arg2) {
     Fn154F5CData *data;
     f32 *p;
     f32 d4;
@@ -279,51 +284,38 @@ extern void *memset(void *, int, u32);
 extern void fn_1_566EC(int, int);
 extern void fn_800749B0(s32, void *);
 
-typedef struct {
-    u8 color[4];
-    u8 shadow[4];
-    f32 scale;
-    u8 flags[6];
-    u8 pad[0x16];
-} InitSettings;
-typedef struct {
-    u32 initial;
-    u32 count;
-    f32 scale;
-    InitSettings settings;
-    u32 last;
-} InitState;
-
-static inline void init_settings(InitSettings *settings) {
-    memset(settings, 0, 0x28);
-    settings->color[0] = 255;
-    settings->color[1] = 255;
-    settings->color[2] = 255;
-    settings->color[3] = 255;
-    settings->shadow[0] = 0;
-    settings->shadow[1] = 0;
-    settings->shadow[2] = 0;
-    settings->shadow[3] = 0;
+static inline void init_settings(ObjPutState *settings) {
+    memset(settings, 0, sizeof(ObjPutState));
+    settings->color.r = 255;
+    settings->color.g = 255;
+    settings->color.b = 255;
+    settings->color.a = 255;
+    settings->color2.r = 0;
+    settings->color2.g = 0;
+    settings->color2.b = 0;
+    settings->color2.a = 0;
     settings->scale = lbl_1_rodata_28A8;
-    settings->flags[0] = 1;
-    settings->flags[1] = 3;
-    settings->flags[2] = 1;
-    settings->flags[3] = 0;
-    settings->flags[4] = 0;
-    settings->flags[5] = 0;
+    settings->zCompareEnable = 1;
+    settings->zCompareFunc = 3;
+    settings->zUpdateEnable = 1;
+    settings->unk_F = 0;
+    settings->dstAlphaEnable = 0;
+    settings->dstAlpha = 0;
 }
 
-typedef struct lbl_1_bss_6C7CC_t {
-    u32 last;
-    u8 pad_4[0xc];
-} lbl_1_bss_6C7CC_t;
+#ifndef __MWERKS__
+/* outside MWCC the layout scaffolding below is the one object each retail name stands for */
+#define fzgx_obj_lbl_1_bss_6C7A0 lbl_1_bss_6C7A0
+#define fzgx_obj_lbl_1_bss_6C7A4 lbl_1_bss_6C7A4
+#define fzgx_obj_lbl_1_bss_6C7CC lbl_1_bss_6C7CC
+#endif
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 u32 lbl_1_bss_6C798;
 u32 lbl_1_bss_6C79C;
 f32 fzgx_obj_lbl_1_bss_6C7A0;
-InitSettings fzgx_obj_lbl_1_bss_6C7A4;
-lbl_1_bss_6C7CC_t fzgx_obj_lbl_1_bss_6C7CC;
+ObjPutState fzgx_obj_lbl_1_bss_6C7A4;
+Obj_1_bss_6C7CC fzgx_obj_lbl_1_bss_6C7CC;
 u8 lbl_1_bss_6C7DC[OBJPUT_FILE_SIZE] OBJPUT_FILE_ALIGN;
 
 #pragma section code_type ".fzgxpool"
@@ -340,7 +332,7 @@ static void fzgx_bss_layout(void) {
 
 void fn_1_55118(void) {
     
-    InitSettings *settings;
+    ObjPutState *settings;
     lbl_1_bss_6C798 = lbl_801A6410;
     fn_800777D4();
     fn_1_565F8();
@@ -352,7 +344,7 @@ void fn_1_55118(void) {
     init_settings(&fzgx_obj_lbl_1_bss_6C7A4);
     fn_1_566EC(0, 0);
     fn_800749B0(0, 0);
-    fzgx_obj_lbl_1_bss_6C7CC.last = 0;
+    fzgx_obj_lbl_1_bss_6C7CC.unk_0 = 0;
 }
 /* fzgx:end fn_1_55118 */
 
@@ -360,25 +352,26 @@ void fn_1_55118(void) {
 #include "types.h"
 #include "rel/main_rel/font.h"
 #include "rel/main_rel/objput_node.h"
+#include "rel/main_rel/objput_gcmf.h"
 
 extern const f32 lbl_1_rodata_28A8;
 extern u8 *lbl_801A66CC;
 extern void fn_1_563E4(void *state);
-extern void *fn_1_5448C(void *pos);
+extern void *fn_1_5448C(ObjPutVec *pos);
 extern void *fn_1_548AC(s32 size);
 extern void fn_1_55EA0(ObjPutNode *node);
 extern void fn_1_5489C(void *entry, void *node);
 
-extern void fn_1_556B8(void *value);
-extern void fn_800780A4(void *value);
-extern void lbl_8006DB74(void *value);
+extern void fn_1_556B8(ObjPutObject *value);
+extern void fn_800780A4(ObjPutObject *value);
+extern void lbl_8006DB74(ObjPutMtx mtx);
 extern u16 fn_1_7BE94(void);
 extern void lbl_8006DD14(void *value, void *data);
 extern void fn_1_56530(void);
-extern void fn_1_557C4(void *value);
+extern void fn_1_557C4(ObjPutObject *value);
 
 
-void fn_1_55210(void *value) {
+void fn_1_55210(ObjPutObject *value) {
     s32 offset;
     ObjPutNode *obj;
     void *result;
@@ -386,15 +379,15 @@ void fn_1_55210(void *value) {
     s32 i;
 
     if (lbl_1_rodata_28A8 == lbl_1_bss_6C7A4.unk_8) {
-        if (*(u16 *)((u8 *)value + 0x1c) == 0) {
+        if (OBJPUT_COUNT_1C(value) == 0) {
             fn_1_556B8(value);
             return;
         }
-        if ((0) != (*(u16 *)((u8 *)value + 0x1a))) {
+        if ((0) != (OBJPUT_COUNT_1A(value))) {
             fn_1_563E4(&lbl_1_bss_6C7A4);
             fn_800780A4(value);
         }
-        result = fn_1_5448C((u8 *)value + 8);
+        result = fn_1_5448C(OBJPUT_POS(value));
         obj = fn_1_548AC(sizeof(ObjPutNode));
         if (obj != 0) {
             obj->drawFunc = fn_1_55EA0;
@@ -430,6 +423,7 @@ void fn_1_55210(void *value) {
 #include "types.h"
 #include "rel/main_rel/font.h"
 #include "rel/main_rel/objput_node.h"
+#include "rel/main_rel/objput_gcmf.h"
 
 extern const f32 lbl_1_rodata_28A8;
 extern u8 *lbl_801A66CC;
@@ -439,16 +433,16 @@ extern void *fn_1_548AC(s32 size);
 extern void fn_1_55EA0(ObjPutNode *node);
 extern void fn_1_5489C(void *entry, void *node);
 
-extern void fn_1_556B8(void *value);
-extern void fn_800780A4(void *value);
-extern void lbl_8006DB74(void *value);
+extern void fn_1_556B8(ObjPutObject *value);
+extern void fn_800780A4(ObjPutObject *value);
+extern void lbl_8006DB74(ObjPutMtx mtx);
 extern u16 fn_1_7BE94(void);
 extern void lbl_8006DD14(void *value, void *data);
 extern void fn_1_56530(void);
-extern void fn_1_55924(void *value, s32 arg);
+extern void fn_1_55924(ObjPutObject *value, s32 arg);
 
 
-void fn_1_553C4(void *value, s32 arg) {
+void fn_1_553C4(ObjPutObject *value, s32 arg) {
     s32 offset;
     ObjPutNode *obj;
     void *result;
@@ -456,11 +450,11 @@ void fn_1_553C4(void *value, s32 arg) {
     s32 i;
 
     if (lbl_1_rodata_28A8 == lbl_1_bss_6C7A4.unk_8) {
-        if (*(u16 *)((u8 *)value + 0x1c) == 0) {
+        if (OBJPUT_COUNT_1C(value) == 0) {
             fn_1_556B8(value);
             return;
         }
-        if (((0) != (*(u16 *)((u8 *)value + 0x1a)))) {
+        if (((0) != (OBJPUT_COUNT_1A(value)))) {
             fn_1_563E4(&lbl_1_bss_6C7A4);
             fn_800780A4(value);
         }
@@ -497,16 +491,10 @@ void fn_1_553C4(void *value, s32 arg) {
 /* fzgx:end fn_1_553C4 */
 
 /* fzgx:begin fn_1_5557C */
-typedef struct {
-    u8 unk_00[8];
-    u32 unk_08;
-    u32 unk_0C;
-    u32 unk_10;
-    f32 unk_14;
-} Fn1_5557CObject;
+extern Obj_1_bss_6C7A4 lbl_1_bss_6C7A4;
 
-void fn_1_5557C(Fn1_5557CObject *value) {
-    if (fn_1_54F5C( &value->unk_08, value->unk_14, lbl_1_bss_6C7A0)) {
+void fn_1_5557C(ObjPutObject *value) {
+    if (fn_1_54F5C( OBJPUT_POS(value), OBJPUT_RADIUS(value), lbl_1_bss_6C7A0)) {
         fn_1_55210(value);
         return;
     }
@@ -516,16 +504,8 @@ void fn_1_5557C(Fn1_5557CObject *value) {
 /* fzgx:end fn_1_5557C */
 
 /* fzgx:begin fn_1_555D0 */
-typedef struct {
-    u8 unk_00[8];
-    u32 unk_08;
-    u32 unk_0C;
-    u32 unk_10;
-    f32 unk_14;
-} Fn1_555D0Object;
-
-void fn_1_555D0(Fn1_555D0Object *value) {
-    if (fn_1_54F5C( &value->unk_08, value->unk_14, lbl_1_bss_6C7A0)) {
+void fn_1_555D0(ObjPutObject *value) {
+    if (fn_1_54F5C( OBJPUT_POS(value), OBJPUT_RADIUS(value), lbl_1_bss_6C7A0)) {
         fn_80072558();
         fn_1_55210(value);
         return;
@@ -536,13 +516,8 @@ void fn_1_555D0(Fn1_555D0Object *value) {
 /* fzgx:end fn_1_555D0 */
 
 /* fzgx:begin fn_1_55628 */
-typedef struct {
-    u8 pad_00[0x1C];
-    u16 unk_1C;
-} Fn1_55628Object;
-
-void fn_1_55628(Fn1_55628Object *value) {
-    if (value->unk_1C != 0 || lbl_1_rodata_28A8 != lbl_1_bss_6C7A4.unk_8) {
+void fn_1_55628(ObjPutObject *value) {
+    if (OBJPUT_COUNT_1C(value) != 0 || lbl_1_rodata_28A8 != lbl_1_bss_6C7A4.unk_8) {
         fn_1_557C4(value);
     } else {
         fn_1_556B8(value);
@@ -551,7 +526,7 @@ void fn_1_55628(Fn1_55628Object *value) {
 /* fzgx:end fn_1_55628 */
 
 /* fzgx:begin fn_1_55678 */
-void fn_1_55678(void *value) {
+void fn_1_55678(ObjPutObject *value) {
     fn_1_563E4( (fn_1_563E4_FontState *)(&lbl_1_bss_6C7A4));
     fn_80077E7C(value);
     fn_1_56530();
@@ -560,7 +535,7 @@ void fn_1_55678(void *value) {
 
 /* fzgx:begin fn_1_556B8 */
 /* Completes the font operation for the supplied value. */
-void fn_1_556B8(void *value) {
+void fn_1_556B8(ObjPutObject *value) {
     fn_1_563E4( (fn_1_563E4_FontState *)(&lbl_1_bss_6C7A4));
     fn_80077F8C(value);
     fn_1_56530();
@@ -568,17 +543,9 @@ void fn_1_556B8(void *value) {
 /* fzgx:end fn_1_556B8 */
 
 /* fzgx:begin fn_1_556F8 */
-typedef struct {
-    u8 unk_00[8];
-    u32 unk_08;
-    u32 unk_0C;
-    u32 unk_10;
-    f32 unk_14;
-} Fn1_556F8Object;
-
 /* Finishes the current font operation after testing its scale threshold. */
-void fn_1_556F8(Fn1_556F8Object *value) {
-    if (fn_1_54F5C( &value->unk_08, value->unk_14, lbl_1_bss_6C7A0)) {
+void fn_1_556F8(ObjPutObject *value) {
+    if (fn_1_54F5C( OBJPUT_POS(value), OBJPUT_RADIUS(value), lbl_1_bss_6C7A0)) {
         fn_1_563E4( (fn_1_563E4_FontState *)(&lbl_1_bss_6C7A4));
         fn_80077F8C(value);
         fn_1_56530();
@@ -590,16 +557,8 @@ void fn_1_556F8(Fn1_556F8Object *value) {
 /* fzgx:end fn_1_556F8 */
 
 /* fzgx:begin fn_1_5575C */
-typedef struct {
-    u8 unk_00[8];
-    u32 unk_08;
-    u32 unk_0C;
-    u32 unk_10;
-    f32 unk_14;
-} Fn1_5575CObject;
-
-void fn_1_5575C(Fn1_5575CObject *value) {
-    if (fn_1_54F5C( &value->unk_08, value->unk_14, lbl_1_bss_6C7A0)) {
+void fn_1_5575C(ObjPutObject *value) {
+    if (fn_1_54F5C( OBJPUT_POS(value), OBJPUT_RADIUS(value), lbl_1_bss_6C7A0)) {
         fn_80072558();
         fn_1_563E4( (fn_1_563E4_FontState *)(&lbl_1_bss_6C7A4));
         fn_80077F8C(value);
@@ -625,7 +584,7 @@ typedef struct {
     u32 w24;
 } Words28;
 
-void fn_1_557C4(void *value) {
+void fn_1_557C4(ObjPutObject *value) {
     s32 offset;
     ObjPutNode *object;
     void *resource;
@@ -633,7 +592,7 @@ void fn_1_557C4(void *value) {
     s32 i;
     Obj_1_bss_6C7CC *bits;
 
-    resource = (void *)fn_1_5448C((u8 *)value + 8);
+    resource = (void *)fn_1_5448C(OBJPUT_POS(value));
     object = fn_1_548AC(sizeof(ObjPutNode));
     if (object != 0) {
         valid = 1;
@@ -664,7 +623,7 @@ void fn_1_557C4(void *value) {
 /* fzgx:end fn_1_557C4 */
 
 /* fzgx:begin fn_1_55924 */
-void fn_1_55924(void *value, s32 arg) {
+void fn_1_55924(ObjPutObject *value, s32 arg) {
     ObjPutNode *object;
     void *handle;
     s32 ok;
@@ -718,8 +677,8 @@ void fn_1_55A84(FontCallback callback, ObjPutObject *value, void *arg2, void *ar
     u32 shift;
     u32 *flags;
 
-    if (value->unk_1C != 0 || lbl_1_rodata_28A8 != lbl_1_bss_6C7A4.unk_8) {
-        data = (void *)fn_1_5448C((u8 *)value + 8);
+    if (OBJPUT_COUNT_1C(value) != 0 || lbl_1_rodata_28A8 != lbl_1_bss_6C7A4.unk_8) {
+        data = (void *)fn_1_5448C(OBJPUT_POS(value));
         object = (ObjPutCallbackNode *)fn_1_548AC(sizeof(ObjPutCallbackNode));
         if (object != 0) {
             ok = 1;
@@ -770,7 +729,7 @@ void fn_1_55A84(FontCallback callback, ObjPutObject *value, void *arg2, void *ar
 #include "rel/main_rel/font.h"
 #include "rel/main_rel/objput_node.h"
 
-extern void lbl_8006DBAC(void *value);
+extern void lbl_8006DBAC(ObjPutMtx mtx);
 #ifndef __MWERKS__
 /* WARNING: compiler-diff device, not original code: retail calls these without a declaration, and declaring
  * them moves their symbols in MWCC's object */
@@ -780,7 +739,7 @@ extern void fn_1_56554(void);
 #endif
 extern void fn_80072558(void);
 extern void fn_800749B0(s32 index, void *value);
-extern void fn_80077F8C(void *value);
+extern void fn_80077F8C(ObjPutObject *value);
 extern u8 *lbl_801A66CC;
 
 /* Walks the node's four light slots by stepping a pointer through the node (retail: +4 per slot). */
@@ -847,7 +806,7 @@ void fn_1_55C48(ObjPutNode *value) {
 #include "rel/main_rel/font.h"
 #include "rel/main_rel/objput_node.h"
 
-extern void lbl_8006DBAC(void *value);
+extern void lbl_8006DBAC(ObjPutMtx mtx);
 #ifndef __MWERKS__
 /* WARNING: compiler-diff device, not original code: retail calls these without a declaration, and declaring
  * them moves their symbols in MWCC's object */
@@ -919,8 +878,9 @@ void fn_1_55D6C(ObjPutCallbackNode *value) {
 /* fzgx:end fn_1_55D6C */
 
 /* fzgx:begin fn_1_55EA0 */
-extern void lbl_8006DBAC(void *value);
-extern void fn_800781B8(void *value);
+extern Obj_1_bss_6C7A4 lbl_1_bss_6C7A4;
+extern void lbl_8006DBAC(ObjPutMtx mtx);
+extern void fn_800781B8(ObjPutObject *value);
 
 /* Walks the node's four light slots by stepping a pointer through the node (retail: +4 per slot). */
 #define FONTD_LIGHT(cur) ((cur)[LAYOUT_OFFSETOF(ObjPutNode, lights) / sizeof(void *)])

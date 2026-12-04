@@ -278,8 +278,9 @@ s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
     s32 result;
     void (*default_callback)(void) = fn_12_CBC4;
 
-    /* Condition 8 is the decoder callback, a pointer wider than the 32-bit value; the library
-       defaults are uptr slots (lbl_12_bss_528C). */
+    /* Conditions 8 and 9 are the decoder callback and its argument, pointers wider than the 32-bit
+       value (together they cover conditions 8..11 here); the library defaults are uptr slots
+       (lbl_12_bss_528C). */
     if (movie == 0) {
         count = (s32)lbl_12_bss_528C[21];
         object = (MovieObject *)lbl_12_bss_528C[22];
@@ -287,6 +288,8 @@ s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
             if (object->state == 2) {
                 if (index == 8) {
                     object->condition_state.decoder.callback = (void (*)(void *))default_callback;
+                } else if (index == 9) {
+                    object->condition_state.decoder.callback_argument = (void *)(sptr)callback;
                 } else {
                     object->condition_state.conditions[index] = callback;
                 }
@@ -302,6 +305,8 @@ s32 fn_12_CAE4(MovieObject *movie, s32 index, MovieCallback callback) {
         }
         if (index == 8) {
             movie->condition_state.decoder.callback = (void (*)(void *))default_callback;
+        } else if (index == 9) {
+            movie->condition_state.decoder.callback_argument = (void *)(sptr)callback;
         } else {
             movie->condition_state.conditions[index] = callback;
         }
@@ -434,7 +439,7 @@ uptr fn_12_CCC4(uptr arg0) {
     ((DctFsriParams *)v7)->workspace = (float *)MPV_AT(field_CC0);
     ((DctFsriParams *)v7)->coefficients = (float *)MPV_AT(transform.coefficients[3]);
     ((DctFsriParams *)v7)->output_blocks = (DctFsriBlock **)MPV_AT(block_list);
-    MPV_CTX->condition_state.conditions[16] = 0;
+    MPV_CTX->condition_state.decoder.picture.width = 0;
     MPV_CTX->condition_state.decoder.picture.height = 0;
     MPV_CTX->condition_state.decoder.picture.macroblocks_per_row = 0;
     MPV_CTX->condition_state.decoder.picture.macroblock_rows = 0;

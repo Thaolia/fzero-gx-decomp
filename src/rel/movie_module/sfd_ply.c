@@ -325,12 +325,12 @@ void fn_12_2B1E8(struct fn_12_2B1E8_MovieModule *module, void *data) {
 
 /* fzgx:begin fn_12_2B25C */
 void fn_12_2B25C(struct fn_12_2B25C_MovieModule *module, void *data) {
-    *(u32 *)data = 0;
+    *(uptr *)data = 0;
     if (fn_12_24990((uptr)(struct fn_12_2B25C_MovieModule *)(module))) {
         fn_12_24A88(0, 0xff000136);
     } else {
         fn_12_2F210( (void *)(struct fn_12_2B25C_MovieModule *)(module), 6, 11, (uptr)(void *)(data), 0);
-        if (*(u32 *)data != 0) {
+        if (*(uptr *)data != 0) {
             module->value_960 = 1;
         }
     }

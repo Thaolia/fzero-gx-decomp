@@ -688,13 +688,21 @@ void fn_1_C23CC(void *base0, u32 stride0, u32 arg2, void *base1,
 /* fzgx:end fn_1_C23CC */
 
 /* fzgx:begin fn_1_C2454 */
+#include "fzgx_run.h"
+
+/* retail reaches these four objects as a run past lbl_1_bss_716C0 */
+extern u8 lbl_1_bss_7ABBC[8];
+extern u8 lbl_1_bss_7ABC4;
+extern u32 lbl_1_bss_7ABC8;
+extern u8 lbl_1_bss_7ABCC[84];
+
 void fn_1_C2454(void) {
     u8 *state = &lbl_1_bss_716C0 + 0x10000;
 
-    state[-0x6b04] = 0;
-    state[-0x6afc] = 0;
+    FZGX_RUN(state[-0x6b04], lbl_1_bss_7ABBC[0]) = 0;
+    FZGX_RUN(state[-0x6afc], lbl_1_bss_7ABC4) = 0;
     fn_1_C36EC();
-    *(u32 *)(state - 0x6af8) = 3;
-    state[-0x6af4] = 0;
+    FZGX_RUN(*(u32 *)(state - 0x6af8), lbl_1_bss_7ABC8) = 3;
+    FZGX_RUN(state[-0x6af4], lbl_1_bss_7ABCC[0]) = 0;
 }
 /* fzgx:end fn_1_C2454 */

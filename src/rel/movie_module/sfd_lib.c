@@ -13,9 +13,18 @@ typedef struct fn_12_24A88_MovieObject {
     u8 pad_0000[0x48];
     s32 state;
     u8 pad_004c[0x940];
+#if FZGX_RETAIL_LAYOUT
     fn_12_24A88_MovieCallback callback;
     void *callback_context;
     s32 callback_data;
+#else
+    /* fn_12_24B64 clears 0x14 bytes from +0x98C and fn_12_249BC stores the two pointers at +0x990/+0x998 (the
+       aligned slots); the error code takes the word before them. After the pointers it sat on +0x9A0, the
+       first word of the 0x190-byte condition table that follows the cleared area. */
+    s32 callback_data;
+    fn_12_24A88_MovieCallback callback;
+    void *callback_context;
+#endif
 } fn_12_24A88_MovieObject;
 extern void fn_8004EBB4(void);
 extern void fn_8004EBD4(void);

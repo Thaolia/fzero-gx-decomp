@@ -5,6 +5,7 @@
 #include "dolphin/arq.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/game_mode.h"
+#include "rel/movie/movie_frame.h"
 
 /* main_rel and DOL interfaces used by the movie module */
 typedef struct GXTexObj { u32 dummy[8]; } GXTexObj;
@@ -12,13 +13,16 @@ typedef struct GXColor { u8 r, g, b, a; } GXColor;
 typedef struct GXColorS10 { s16 r, g, b, a; } GXColorS10;
 
 typedef struct MoviePlayer MoviePlayer;
+/* The player's first word points at lbl_12_data_D38 (MwsPlayerInterfaceTable: three reserved slots,
+ * then pointer-sized function slots): the unused slots are pointers so the hooks sit where the table
+ * puts them on LP64 (0x28.. instead of 0x14..). */
 typedef struct MoviePlayerVtbl {
-    u8 pad_0[0x14];
+    void *pad_0[5];
     void (*stop)(MoviePlayer *);                /* 0x14 */
     void (*start)(MoviePlayer *, void *);       /* 0x18 */
     void (*close)(MoviePlayer *);               /* 0x1C */
     s32 (*getState)(MoviePlayer *);             /* 0x20 */
-    u8 pad_24[4];
+    void *pad_24;
     void (*setPause)(MoviePlayer *, s32);       /* 0x28 */
     void (*setVolume)(MoviePlayer *, s32);      /* 0x2C */
 } MoviePlayerVtbl;
@@ -33,7 +37,11 @@ typedef struct MovieFrame {
     u8 pad_20[0x10];
     s32 frame;
     u8 pad_34[0x18];
+    MOVIE_FRAME_TAIL
 } MovieFrame;
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(__builtin_offsetof(MovieFrame, tail) == MOVIE_FRAME_TAIL_OFFSET, "frame pointers where mwsfdfrm.c puts them");
+#endif
 
 typedef struct MovieCommand {
     s16 type;
@@ -1030,7 +1038,7 @@ void fn_5_169C(void) {
     config.unk_18 = fn_1_45D0(lbl_801A6410, config.unk_1C, "movie.c", 0x459);
     sPlayer = lbl_1_bss_188(&config);
     sWork = config.unk_18;
-    fn_80008BEC(&sFrame, 0, 0x4C);
+    fn_80008BEC(&sFrame, 0, sizeof(sFrame));
     sLineCount = 0;
     command = sCommands;
     while (strcmp(lbl_1_bss_198[sLineCount], "end") != 0) {

@@ -5,11 +5,17 @@
 #include "sofdec/sfd_media_info.h"
 #include "fzgx_interior.h"
 #include "fzgx_run.h"
+#include "rel/movie/movie_frame.h"
 
 /* The frame the caller hands in (retail: data at 0, format, width, height at 4..0xC, the colour
- * adjustment at 0x30). */
+ * adjustment at 0x30). On the host the first word is a flag and the pointer is MOVIE_FRAME_BUFFER
+ * (movie_frame.h). */
 typedef struct MovieData {
+#if FZGX_RETAIL_LAYOUT
     void *data;
+#else
+    u32 data;
+#endif
     s32 format;
     s32 width;
     s32 height;
@@ -411,7 +417,7 @@ void fn_12_357BC(MwsPlayer *self, void *arg, void *value) {
 
     if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1A30);
-    } else if (*(void **)arg == 0) {
+    } else if (MOVIE_FRAME_BUFFER(arg) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1A60);
     } else {
         movie = self->sfx;
@@ -429,7 +435,7 @@ void fn_12_35868(MwsPlayer *self, void *movie, void *arg) {
 
     if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1A90);
-    } else if (*(void **)movie == 0) {
+    } else if (MOVIE_FRAME_BUFFER(movie) == 0) {
         MWSFSVM_Error((const char *)lbl_12_rodata_1AC0);
     } else {
         SfxHandle *value = self->sfx;
@@ -452,7 +458,7 @@ void fn_12_35914(MwsPlayer *self, fn_12_35914_Movie *movie, u8 *arg2, u32 *arg3)
 
     if (!fn_12_3A36C(self)) {
         MWSFSVM_Error(lbl_12_rodata_1BC0);
-    } else if (movie->value == 0) {
+    } else if (MOVIE_FRAME_BUFFER(movie) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1BF4);
     } else {
         movie_data = self->sfx;
@@ -471,7 +477,7 @@ void fn_12_359B0(MwsPlayer *self, void *arg, void *extra) {
 
     if (fn_12_3A36C(self) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1C28);
-    } else if (*(void **)arg == 0) {
+    } else if (MOVIE_FRAME_BUFFER(arg) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1C5C);
     } else {
         value_a8 = self->sfx;
@@ -491,7 +497,7 @@ void fn_12_35A5C(MwsPlayer *context, MovieData* data, void* arg) {
 
     if (fn_12_3A36C(context) == 0) {
         MWSFSVM_Error(lbl_12_rodata_1C8C);
-    } else if (data->data == 0) {
+    } else if (MOVIE_FRAME_BUFFER(data) == 0) {
         MWSFSVM_Error((const char*)lbl_12_rodata_1CC0);
     } else {
         movie = context->sfx;
@@ -642,11 +648,11 @@ void fn_12_35B08(MwsPlayer *input0, MovieData *arg1, void *input2) {
     arg2->info.field_44 = width;
     arg2->info.field_48 = height;
     if (arg1->format != 3) {
-    arg2->info.y.pixels = arg1->data;
+    arg2->info.y.pixels = MOVIE_FRAME_BUFFER(arg1);
     arg2->info.y.width = width;
     arg2->info.y.height = height;
     } else {
-    fn_12_339B4(arg1->data, width, height, &planes);
+    fn_12_339B4(MOVIE_FRAME_BUFFER(arg1), width, height, &planes);
     width = planes.field_0C;
     arg2->info.y.pixels = planes.field_00;
     arg2->info.y.width = width;

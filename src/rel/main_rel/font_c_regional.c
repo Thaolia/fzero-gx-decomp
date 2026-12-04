@@ -5,6 +5,7 @@
 #include "rel/main_rel/font.h"
 #include "runtime/va_list.h"
 #include "font.h"
+#include "rel/main_rel/ord_tbl_work.h"
 
 typedef struct FontParams {
     u8 unk_00[0x30];
@@ -24,11 +25,7 @@ typedef struct fn_1_54668_node {
     void *data;
 } fn_1_54668_node;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
+#include "game/vec3.h"
 
 typedef struct fn_1_547F8_node {
     struct fn_1_547F8_node *next;
@@ -91,17 +88,17 @@ struct FzgxCopy_88 { u32 words[22]; };
 extern u32 fn_1_54298(void);
 extern u32 fn_1_542A8(void);
 extern f32 fn_1_542B8(void);
-extern u8 *lbl_801A66CC;
+extern OrdTblWork *lbl_801A66CC;
 extern const f32 lbl_1_rodata_2870;
 extern void lbl_8006E1B0(const void *src, void *dst);
 extern f32 lbl_8006D0B4(f32 value);
-extern void **fn_1_54448(s32 arg0);
+extern OrdTblNode *fn_1_54448(s32 arg0);
 extern void * fn_1_548AC(u32 amount);
-extern void fn_1_5489C(void **arg0, void **arg1);
-extern u32 fn_1_54320(void);
-extern void fn_1_54668(fn_1_54668_node *node, s32 count, u32 reverse);
-extern void fn_1_547F8(fn_1_547F8_node *node);
-extern u32 fn_1_5448C();
+extern void fn_1_5489C(OrdTblNode *tblEntry, OrdTblNode *newNode);
+extern void fn_1_54320(void);
+extern void fn_1_54668(OrdTblNode *ordTbl, s32 count, u32 order);
+extern void fn_1_547F8(OrdTblNode *node);
+extern OrdTblNode *fn_1_5448C();
 #ifdef __MWERKS__
 extern void *fn_1_541A8(void *arg, s32 column);
 #else
@@ -244,110 +241,84 @@ f32 fn_1_542B8(void) {
 /* fzgx:end fn_1_542B8 */
 
 /* fzgx:begin fn_1_542C4 */
-typedef struct fn_1_542C4_FontState {
-    u8 pad30[0x30];
-    void *unk_30;
-    void *unk_34;
-    f32 unk_38;
-    f32 unk_3C;
-    f32 unk_40;
-    u8 pad44[8];
-    f32 unk_4C;
-} fn_1_542C4_FontState;
-
-// Volatile preserves the repeated loads of the shared font state.
-#define FONT_STATE ((fn_1_542C4_FontState *)lbl_801A66CC)
-
 // Store the current font parameters and notify the font system.
-void fn_1_542C4(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
-    FONT_STATE->unk_30 = arg0;
-    FONT_STATE->unk_34 = arg1;
-    FONT_STATE->unk_38 = arg2;
-    FONT_STATE->unk_3C = arg3;
-    FONT_STATE->unk_40 = arg4;
-    FONT_STATE->unk_4C = arg4 - arg3;
+void fn_1_542C4(OrdTblNode *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+    lbl_801A66CC->entries = arg0;
+    lbl_801A66CC->maxEntries = arg1;
+    lbl_801A66CC->depthOffset = arg2;
+    lbl_801A66CC->minDepth = arg3;
+    lbl_801A66CC->maxDepth = arg4;
+    lbl_801A66CC->depthRange = arg4 - arg3;
     fn_1_54320();
 }
 /* fzgx:end fn_1_542C4 */
 
 /* fzgx:begin fn_1_54320 */
-struct fn_1_54320_lbl_801A66CC {
-    u32 unk_0;
-};
+/* Members of the shared work block reached by offset from its address: written as `->` accesses MWCC
+ * numbers more @N temporaries than retail has (the fragment's pool map keys on them). The offsets are
+ * retail's under the retail layout and the host type's elsewhere. */
+#if FZGX_RETAIL_LAYOUT
+#define ORD_OFFSET(field, retail) (retail)
+#else
+#define ORD_OFFSET(field, retail) LAYOUT_OFFSETOF(OrdTblWork, field)
+#endif
+#define ORD_UPTR(base, field, retail) (*(uptr *)((base) + ORD_OFFSET(field, retail)))
+#define ORD_S32(base, field, retail) (*(s32 *)((base) + ORD_OFFSET(field, retail)))
 
-u32 fn_1_54320(void) {
-    u32 v0;
-    u32 v1;
-    u32 v2;
-    v0 = (*(struct fn_1_54320_lbl_801A66CC *)&lbl_801A66CC).unk_0;
-    fn_1_54668( (fn_1_54668_node *)(*(u32 *)(v0 + 48)), *(u32 *)(v0 + 52), 1);
-    v1 = (*(struct fn_1_54320_lbl_801A66CC *)&lbl_801A66CC).unk_0;
-    *(u32 *)((u8 *)v1 + 68) = (*(u32 *)((u8 *)v1 + 48) + ((*(u32 *)((u8 *)v1 + 52) - 1) << 3));
-    v2 = (*(struct fn_1_54320_lbl_801A66CC *)&lbl_801A66CC).unk_0;
-    *(u32 *)((u8 *)v2 + 72) = *(u32 *)((u8 *)v2 + 48);
-    return v2;
+void fn_1_54320(void) {
+    uptr v0;
+    uptr v1;
+    uptr v2;
+    v0 = (uptr)lbl_801A66CC;
+    fn_1_54668((OrdTblNode *)ORD_UPTR(v0, entries, 0x30), ORD_S32(v0, maxEntries, 0x34), 1);
+    v1 = (uptr)lbl_801A66CC;
+    ORD_UPTR(v1, lastEntry, 0x44) = ORD_UPTR(v1, entries, 0x30) + (ORD_S32(v1, maxEntries, 0x34) - 1) * sizeof(OrdTblNode);
+    v2 = (uptr)lbl_801A66CC;
+    ORD_UPTR(v2, firstEntry, 0x48) = ORD_UPTR(v2, entries, 0x30);
 }
 /* fzgx:end fn_1_54320 */
 
 /* fzgx:begin fn_1_54384 */
-typedef struct fn_1_54384_FontState {
-    u8 pad_00[0x30];
-    u8 *glyphs;
-    s32 glyph_count;
-    f32 start;
-    f32 end;
-    u8 pad_40[4];
-    u8 *lower;
-    u8 *upper;
-    f32 step;
-} fn_1_54384_FontState;
-
-
-
-u8 *fn_1_54384(f32 value) {
-    fn_1_54384_FontState *state = (*(fn_1_54384_FontState * *)&lbl_801A66CC);
-    f32 pos = -value + state->start;
-    f32 adjusted = pos - state->end;
+OrdTblNode *fn_1_54384(f32 value) {
+    OrdTblWork *state = (*(OrdTblWork **)&lbl_801A66CC);
+    f32 pos = -value + state->depthOffset;
+    f32 adjusted = pos - state->minDepth;
     s32 index;
     s32 count;
-    u8 *entry;
+    OrdTblNode *entry;
 
     if (adjusted < lbl_1_rodata_2870) {
         index = 0;
     } else {
-        count = state->glyph_count;
+        count = state->maxEntries;
         index = (count * adjusted /
-                      (adjusted + state->step));
+                      (adjusted + state->depthRange));
         if (index >= count) {
             index = count - 1;
         }
     }
 
-    entry = state->glyphs + index * 8;
-    if (state->lower > entry) {
-        state->lower = entry;
+    entry = state->entries + index;
+    if (state->lastEntry > entry) {
+        state->lastEntry = entry;
     }
-    if ((*(fn_1_54384_FontState * *)&lbl_801A66CC)->upper < entry) {
-        (*(fn_1_54384_FontState * *)&lbl_801A66CC)->upper = entry;
+    if (lbl_801A66CC->firstEntry < entry) {
+        lbl_801A66CC->firstEntry = entry;
     }
     return entry;
 }
 /* fzgx:end fn_1_54384 */
 
 /* fzgx:begin fn_1_54448 */
-struct fn_1_54448_lbl_801A66CC {
-    u32 unk_0;
-};
+OrdTblNode *fn_1_54448(s32 arg0) {
+    OrdTblNode *temp_r3;
 
-void **fn_1_54448(s32 arg0) {
-    void **temp_r3;
-
-    temp_r3 = (void **)((*(s32 *)(((*(struct fn_1_54448_lbl_801A66CC *)&lbl_801A66CC).unk_0) + 48)) + (arg0 * 8));
-    if ((void **) (*(void ***)((u8 *)((*(struct fn_1_54448_lbl_801A66CC *)&lbl_801A66CC).unk_0) + 68)) > temp_r3) {
-        (*(void ***)((u8 *)((*(struct fn_1_54448_lbl_801A66CC *)&lbl_801A66CC).unk_0) + 68)) = (void **)(temp_r3);
+    temp_r3 = lbl_801A66CC->entries + arg0;
+    if (lbl_801A66CC->lastEntry > temp_r3) {
+        lbl_801A66CC->lastEntry = temp_r3;
     }
-    if ((void **) (*(void ***)(((*(struct fn_1_54448_lbl_801A66CC *)&lbl_801A66CC).unk_0) + 72)) < temp_r3) {
-        (*(void ***)(((*(struct fn_1_54448_lbl_801A66CC *)&lbl_801A66CC).unk_0) + 72)) = (void **)(temp_r3);
+    if (lbl_801A66CC->firstEntry < temp_r3) {
+        lbl_801A66CC->firstEntry = temp_r3;
         return temp_r3;
     }
     return temp_r3;
@@ -355,22 +326,8 @@ void **fn_1_54448(s32 arg0) {
 /* fzgx:end fn_1_54448 */
 
 /* fzgx:begin fn_1_5448C */
-typedef struct {
-    u8 pad_0[0x30];
-    u8 *table;
-    s32 count;
-    f32 value_38;
-    f32 clamp_3c;
-    u8 pad_40[4];
-    u8 *current;
-    u8 *maximum;
-    f32 value_4c;
-} FontGlobals;
-
-
-
-static inline f32 fn_1_5448C_read_pointer(FontGlobals * owner) { return owner->value_4c; }
-u32 fn_1_5448C(arg, lab_unused0, lab_unused1, lab_unused2)
+static inline f32 fn_1_5448C_read_pointer(OrdTblWork * owner) { return owner->depthRange; }
+OrdTblNode *fn_1_5448C(arg, lab_unused0, lab_unused1, lab_unused2)
 void *arg;
 u32 lab_unused0;
 u32 lab_unused1;
@@ -383,12 +340,12 @@ u32 lab_unused2;
     f32 sum;
     f32 distance;
     s32 index;
-    u8 *entry;
-    u8 *state;
+    OrdTblNode *entry;
+    OrdTblWork *state;
 
     lbl_8006E1B0(arg, &vec);
     state = lbl_801A66CC;
-    clamp = ((FontGlobals *)state)->clamp_3c;
+    clamp = state->minDepth;
     fzgx_live = vec.z;
     vec.z = -fzgx_live;
     if (vec.z < clamp) {
@@ -402,57 +359,48 @@ u32 lab_unused2;
     sum += fzgx_live * fzgx_live;
     distance = lbl_8006D0B4(sum);
     state = lbl_801A66CC;
-    distance = ((FontGlobals *)state)->value_38 + distance - clamp;
+    distance = state->depthOffset + distance - clamp;
 
     if (distance < (0.0f)) {
         index = 0;
     } else {
-        index = (((FontGlobals *)state)->count * distance / (distance + fn_1_5448C_read_pointer((FontGlobals *)state)));
-        if (index >= ((FontGlobals *)state)->count) {
-            index = ((FontGlobals *)state)->count - 1;
+        index = (state->maxEntries * distance / (distance + fn_1_5448C_read_pointer(state)));
+        if (index >= state->maxEntries) {
+            index = state->maxEntries - 1;
         }
     }
 
-    entry = ((FontGlobals *)state)->table + (index << 3);
-    if (((FontGlobals *)state)->current > entry) {
-        ((FontGlobals *)state)->current = entry;
+    entry = state->entries + index;
+    /* the (no-op) casts keep MWCC's @N temporary count at retail's (the fragment's pool map keys on it) */
+    if (((OrdTblWork *)state)->lastEntry > entry) {
+        ((OrdTblWork *)state)->lastEntry = entry;
     }
-    if (((FontGlobals *)lbl_801A66CC)->maximum < entry) {
-        ((FontGlobals *)lbl_801A66CC)->maximum = entry;
+    if (lbl_801A66CC->firstEntry < entry) {
+        lbl_801A66CC->firstEntry = entry;
     }
-    return (u32)entry;
+    return entry;
 }
 /* fzgx:end fn_1_5448C */
 
 /* fzgx:begin fn_1_545B8 */
-typedef struct fn_1_545B8_manager {
-    u8 unk_00[0x30];
-    void *unk_30;
-    u32 unk_34;
-    u8 unk_38[0x0C];
-    u32 *unk_44;
-    u32 *unk_48;
-} fn_1_545B8_manager;
-
-
 // Reset the font manager's node list and process any completed nodes.
 void fn_1_545B8(void) {
-    if (((fn_1_545B8_manager *)lbl_801A66CC)->unk_48 >=
-        ((fn_1_545B8_manager *)lbl_801A66CC)->unk_44) {
-        if (((fn_1_545B8_manager *)lbl_801A66CC)->unk_44 >
-            ((fn_1_545B8_manager *)lbl_801A66CC)->unk_30) {
-            *(((fn_1_545B8_manager *)lbl_801A66CC)->unk_44 - 2) = 0;
+    if (lbl_801A66CC->firstEntry >=
+        lbl_801A66CC->lastEntry) {
+        if (lbl_801A66CC->lastEntry >
+            lbl_801A66CC->entries) {
+            lbl_801A66CC->lastEntry[-1].next = 0;
         }
-        fn_1_547F8( (fn_1_547F8_node *)(((fn_1_545B8_manager *)lbl_801A66CC)->unk_48));
+        fn_1_547F8(lbl_801A66CC->firstEntry);
     }
 
-    fn_1_54668( (fn_1_54668_node *)(((fn_1_545B8_manager *)lbl_801A66CC)->unk_30),
-                ((fn_1_545B8_manager *)lbl_801A66CC)->unk_34, 1);
-    ((fn_1_545B8_manager *)lbl_801A66CC)->unk_44 =
-        (u32 *)((u8 *)((fn_1_545B8_manager *)lbl_801A66CC)->unk_30 +
-                (((fn_1_545B8_manager *)lbl_801A66CC)->unk_34 - 1) * 8);
-    ((fn_1_545B8_manager *)lbl_801A66CC)->unk_48 =
-        ((fn_1_545B8_manager *)lbl_801A66CC)->unk_30;
+    fn_1_54668(lbl_801A66CC->entries,
+                lbl_801A66CC->maxEntries, 1);
+    lbl_801A66CC->lastEntry =
+        lbl_801A66CC->entries +
+                (lbl_801A66CC->maxEntries - 1);
+    lbl_801A66CC->firstEntry =
+        lbl_801A66CC->entries;
     fn_1_9FA18();
     fn_1_58248();
 }
@@ -460,28 +408,28 @@ void fn_1_545B8(void) {
 
 /* fzgx:begin fn_1_54668 */
 // Initialize a forward- or reverse-linked list and notify the allocator.
-void fn_1_54668(fn_1_54668_node *node, s32 count, u32 reverse) {
+void fn_1_54668(OrdTblNode *node, s32 count, u32 reverse) {
     s32 i;
 
     if (reverse == 0) {
         i = count - 1;
         for (; i > 0; i--) {
             node->next = node + 1;
-            node->data = 0;
+            node->drawFunc = 0;
             node++;
         }
         node->next = 0;
-        node->data = 0;
+        node->drawFunc = 0;
     } else {
         i = count - 1;
         node += i;
         for (; i > 0; i--) {
             node->next = node - 1;
-            node->data = 0;
+            node->drawFunc = 0;
             node--;
         }
         node->next = 0;
-        node->data = 0;
+        node->drawFunc = 0;
     }
     fn_1_54848();
 }
@@ -489,10 +437,10 @@ void fn_1_54668(fn_1_54668_node *node, s32 count, u32 reverse) {
 
 /* fzgx:begin fn_1_547F8 */
 // Invoke each node callback while walking the linked list.
-void fn_1_547F8(fn_1_547F8_node *node) {
+void fn_1_547F8(OrdTblNode *node) {
     while (node != 0) {
-        if (node->callback != 0) {
-            node->callback(node);
+        if (node->drawFunc != 0) {
+            node->drawFunc(node);
         }
         node = node->next;
     }
@@ -500,116 +448,76 @@ void fn_1_547F8(fn_1_547F8_node *node) {
 /* fzgx:end fn_1_547F8 */
 
 /* fzgx:begin fn_1_54848 */
-typedef struct fn_1_54848_FontState {
-    u8 pad_1a0[0x1a0];
-    u32 unk_1a0;
-    u32 unk_1a4;
-    u32 unk_1a8;
-    u32 unk_1ac;
-} fn_1_54848_FontState;
-
-// Volatile forces each global-state access to retain the retail load ordering.
-typedef fn_1_54848_FontState fn_1_54848_VolatileFontState;
-
 // Synchronize the current and previous font-state values for the next update.
 void fn_1_54848(void) {
-    ((fn_1_54848_VolatileFontState *)lbl_801A66CC)->unk_1a0 =
-        ((fn_1_54848_VolatileFontState *)lbl_801A66CC)->unk_1a4;
-    ((fn_1_54848_VolatileFontState *)lbl_801A66CC)->unk_1ac =
-        ((fn_1_54848_VolatileFontState *)lbl_801A66CC)->unk_1a8;
+    lbl_801A66CC->currPtr =
+        lbl_801A66CC->initPtr;
+    lbl_801A66CC->currSize =
+        lbl_801A66CC->initSize;
 }
 /* fzgx:end fn_1_54848 */
 
 /* fzgx:begin fn_1_54868 */
-typedef struct fn_1_54868_FontState {
-    u8 pad_1a0[0x1a0];
-    u32 unk_1a0;
-    u32 unk_1a4;
-    u32 unk_1a8;
-    u32 unk_1ac;
-} fn_1_54868_FontState;
-
-
-
 // Copies the current font state's two counter values into its active fields.
-void fn_1_54868(u32 arg0, u32 arg1) {
+void fn_1_54868(void *arg0, u32 arg1) {
     // Volatile access preserves the first retail global-pointer load.
-    ((fn_1_54868_FontState *)lbl_801A66CC)->unk_1a4 = arg0;
+    lbl_801A66CC->initPtr = arg0;
     // Volatile access preserves the second retail global-pointer load.
-    ((fn_1_54868_FontState *)lbl_801A66CC)->unk_1a8 = arg1;
+    lbl_801A66CC->initSize = arg1;
     // Volatile access preserves the third retail global-pointer load.
-    ((fn_1_54868_FontState *)lbl_801A66CC)->unk_1a0 = ((fn_1_54868_FontState *)lbl_801A66CC)->unk_1a4;
+    lbl_801A66CC->currPtr = lbl_801A66CC->initPtr;
     // Volatile access preserves the fourth retail global-pointer load.
-    ((fn_1_54868_FontState *)lbl_801A66CC)->unk_1ac = ((fn_1_54868_FontState *)lbl_801A66CC)->unk_1a8;
+    lbl_801A66CC->currSize = lbl_801A66CC->initSize;
 }
 /* fzgx:end fn_1_54868 */
 
 /* fzgx:begin fn_1_5489C */
-void fn_1_5489C(void **arg0, void **arg1) {
-    void *value = *arg0;
-    *arg1 = value;
-    *arg0 = (void *)arg1;
+void fn_1_5489C(OrdTblNode *arg0, OrdTblNode *arg1) {
+    OrdTblNode *value = arg0->next;
+    arg1->next = value;
+    arg0->next = arg1;
 }
 /* fzgx:end fn_1_5489C */
 
 /* fzgx:begin fn_1_548AC */
-typedef struct FontCounterState {
-    u8 pad_1a0[0x1a0];
-    u32 unk_1a0;
-    u8 pad_1a4[8];
-    u32 unk_1ac;
-} FontCounterState;
-
-/* The shared declaration is opaque; this union gives it the recovered layout. */
-typedef union FontCounterStateView {
-    u8 *raw;
-    FontCounterState *typed;
-} FontCounterStateView;
-
 // Advances the font counter when enough capacity remains and returns its prior value.
 void * fn_1_548AC(u32 amount) {
-    FontCounterStateView view;
-    FontCounterState *state;
-    u32 previous;
+    OrdTblWork *state;
+    u8 *previous;
 
-    view.raw = lbl_801A66CC;
-    state = view.typed;
-    if (state->unk_1ac < amount) {
+#if !FZGX_RETAIL_LAYOUT
+    /* nodes hold 8-byte pointers: keep every allocation 8-aligned */
+    amount = (amount + 7) & ~7u;
+#endif
+    state = lbl_801A66CC;
+    if (state->currSize < amount) {
         return (0);
     }
 
-    previous = state->unk_1a0;
-    state->unk_1a0 = previous + amount;
-    view.raw = lbl_801A66CC;
-    state = view.typed;
-    state->unk_1ac -= amount;
+    previous = state->currPtr;
+    state->currPtr = previous + amount;
+    state = lbl_801A66CC;
+    state->currSize -= amount;
     return (void *)(previous);
 }
 /* fzgx:end fn_1_548AC */
 
 /* fzgx:begin fn_1_548EC */
-typedef struct fn_1_548EC_FontState {
-    u8 pad30[0x30];
-    u8 *field_30;
-} fn_1_548EC_FontState;
-
-
-
 s32 fn_1_548EC(void *arg0) {
-    u8 *base;
-    fn_1_548EC_FontState *fs;
+    OrdTblNode *base;
+    OrdTblWork *fs;
     s32 offset;
     s32 i;
 
     i = 0;
     offset = 0;
-    fs = (*(fn_1_548EC_FontState * *)&lbl_801A66CC);
+    fs = lbl_801A66CC;
     while (i < 0x1000) {
-        base = fs->field_30;
-        if (arg0 == base + offset) {
+        base = fs->entries;
+        if (arg0 == (u8 *)base + offset) {
             return i;
         }
-        offset += 8;
+        offset += sizeof(OrdTblNode);
         i++;
     }
     return -1;

@@ -13,9 +13,10 @@ __declspec(section ".data") u8 lbl_12_data_68[72] __attribute__((aligned(8))) = 
 
 /* --- rel/movie_module/fn_12_A374.c --- */
 extern u8 lbl_12_data_68[72];
-#define SKIP(n) do { bits += (n); if (bits >= 32) { bits -= 32; current = next << bits; next = *p++; } else current <<= (n); } while(0)
+/* the stream is big-endian: the words are read as such on every target */
+#define SKIP(n) do { bits += (n); if (bits >= 32) { bits -= 32; current = next << bits; next = FZGX_BE32_LOAD(p++); } else current <<= (n); } while(0)
 #define PEEK(n, dst) do { dst = current >> (32-(n)); if (bits > 32-(n)) dst |= next >> (64-(n)-bits); } while(0)
-#define ONE(dst) do { dst = current >> 31; if (bits == 31) { current = next; next = *p++; bits = 0; } else { current <<= 1; bits++; } } while(0)
+#define ONE(dst) do { dst = current >> 31; if (bits == 31) { current = next; next = FZGX_BE32_LOAD(p++); bits = 0; } else { current <<= 1; bits++; } } while(0)
 s32 fn_12_A374(sptr arg0, s32 length, s32 count) {
     s32 shift;
     s32 remaining;
@@ -30,19 +31,19 @@ s32 fn_12_A374(sptr arg0, s32 length, s32 count) {
     u32 *p;
     p = (u32 *)(arg0 & ~3);
     bits = (arg0 - (uptr)p) * 8;
-    next = p[1];
-    first = *p++;
+    next = FZGX_BE32_LOAD(p + 1);
+    first = FZGX_BE32_LOAD(p++);
     p++;
     first <<= bits;
     if (bits) { current = next << bits; value = first | (next >> (32-bits)); }
     else { value = first; current = next; }
-    next = *p++;
+    next = FZGX_BE32_LOAD(p++);
     if (((0x101) != (value))) return 0;
     if (bits >= 27) {
         bits -= 27;
         current = next;
         if (bits) current = next << bits;
-        next = *p++;
+        next = FZGX_BE32_LOAD(p++);
     } else { current <<= 5; bits += 5; }
     ONE(value);
     if (value != 0) return 0;
@@ -86,7 +87,7 @@ s32 fn_12_A374(sptr arg0, s32 length, s32 count) {
             value = remaining;
             current = next;
         }
-        next = *p++;
+        next = FZGX_BE32_LOAD(p++);
     } else {
         value = current >> shift;
         bits += width;

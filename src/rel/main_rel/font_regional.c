@@ -108,7 +108,7 @@ extern u8 *lbl_801A66CC;
 extern void fn_1_4E500(void);
 extern void fn_1_48D80(void *value);
 extern void fn_1_4E6F4(void);
-extern s32 fn_1_4E724(FontParams *arg);
+extern s32 fn_1_4E724(FontDrawPacket *arg);
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: a pointer-typed string parameter changes the JP
  * object of fn_1_4AF10..fn_1_4B1D4, so MWCC keeps the integer one */
@@ -430,28 +430,16 @@ void fn_1_49778(s16 value1, s16 value2, s16 value3, s16 value4) {
 /* fzgx:end fn_1_49778 */
 
 /* fzgx:begin fn_1_4AC20 */
-typedef struct {
-    u32 unk_0;
-    f32 x;
-    f32 y;
-    u8 pad_C[4];
-    f32 z;
-    f32 w;
-    u8 pad_20[0x18];
-    u32 flag;
-    u8 tail[0x24];
-} fn_1_4AC20_FontData;
-
-void fn_1_4AC20(fn_1_4AC20_FontData *value) {
-    fn_1_4AC20_FontData local = *value;
+void fn_1_4AC20(FontDrawPacket *value) {
+    FontDrawPacket local = *value;
     int x_ok;
     int y_ok;
 
     if (lbl_1_bss_4B9CC.unk_45 != 0) {
         local.x = fn_1_519FC(local.x);
         local.y = fn_1_51AC0(local.y);
-        local.z = fn_1_51B84(local.z);
-        local.w = fn_1_51BFC(local.w);
+        local.scale_x = fn_1_51B84(local.scale_x);
+        local.scale_y = fn_1_51BFC(local.scale_y);
     }
 
     if (lbl_1_bss_4B9CC.unk_47 != 0) {
@@ -467,8 +455,8 @@ void fn_1_4AC20(fn_1_4AC20_FontData *value) {
     }
 
     if (lbl_1_bss_4B9CC.unk_44 != 0) {
-        fn_1_4F734( (FontDrawPacket *)(&local));
-    } else if ((local.flag & 0x400000) != 0) {
+        fn_1_4F734(&local);
+    } else if ((local.flags & 0x400000) != 0) {
         if (lbl_1_bss_4B9CC.unk_46 == 0) {
             fn_1_4E500();
         }
@@ -477,7 +465,7 @@ void fn_1_4AC20(fn_1_4AC20_FontData *value) {
             fn_1_4E6F4();
         }
     } else {
-        fn_1_4E724( (FontParams *)(&local));
+        fn_1_4E724(&local);
     }
 }
 /* fzgx:end fn_1_4AC20 */
@@ -552,7 +540,7 @@ struct fn_1_4AF10_lbl_1_bss_3E058 {
 
 
 
-void fn_1_4AF10(u32 arg0) {
+void fn_1_4AF10(FontText arg0) {
     u32 v0;
     v0 = (*(struct fn_1_4AF10_lbl_1_bss_3E058 *)&lbl_1_bss_3E058).unk_0;
     lbl_1_bss_3E05C = (0.0f);
@@ -582,7 +570,7 @@ void fn_1_4AF64(const char *format, ...) {
 /* fzgx:end fn_1_4AF64 */
 
 /* fzgx:begin fn_1_4B040 */
-void fn_1_4B040(s32 value) {
+void fn_1_4B040(FontText value) {
     fn_1_4B1D4(0, (u8 *)value);
 }
 /* fzgx:end fn_1_4B040 */

@@ -54,8 +54,13 @@ typedef void (*Sig_fn_12_24A88_MovieCallback)(void *, s32);
 
 typedef struct Sig_fn_12_24A88_MovieObject {
     u8 pad_0000[0x48]; s32 state; u8 pad_004c[0x940];
+#if FZGX_RETAIL_LAYOUT
     Sig_fn_12_24A88_MovieCallback callback;
     void *callback_context; s32 callback_data;
+#else
+    s32 callback_data; Sig_fn_12_24A88_MovieCallback callback; /* same order as fn_12_24A88_MovieObject (sfd_lib.c) */
+    void *callback_context;
+#endif
 } Sig_fn_12_24A88_MovieObject;
 
 typedef struct Sig_fn_12_696C_MovieValues {

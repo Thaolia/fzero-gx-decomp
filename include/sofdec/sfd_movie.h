@@ -168,4 +168,10 @@ typedef struct SfdMovie {
 
 #define SFD_MOVIE_SIZEOF ((int)sizeof(SfdMovie))
 
+/* mwsfdcre.c builds the movie in SFD_HANDLE_MEMORY_SIZE bytes; fn_12_2BCF4 needs sizeof + 0x20 of them */
+#include "sofdec/sfd_handle_memory.h"
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(sizeof(SfdMovie) + 0x20 <= SFD_HANDLE_MEMORY_SIZE, "SFD_HANDLE_MEMORY_SIZE covers the movie object");
+#endif
+
 #endif

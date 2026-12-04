@@ -1,6 +1,19 @@
 #include "types.h"
 #include "sofdec/mws_player.h"
 #include "sofdec/sfd_transport.h"
+#include "rel/movie/movie_frame.h"
+
+#if FZGX_RETAIL_LAYOUT
+#define SFD_FRAME_BUFFER_WORD(hdr) ((hdr)->unk_20)
+#define SFD_INFO_SET_BUFFER(info, hdr)
+#define SFD_INFO_SET_USER(info, data) ((info)->unk_40 = (data))
+#else
+/* the frame record's word at 0x24 is an unused slot there: the buffer is a pointer member, and the
+ * caller's frame description (movie.c's sFrame) holds it past its words */
+#define SFD_FRAME_BUFFER_WORD(hdr) (SFD_VIDEO_FRAME_OF(hdr)->frame_buffer != 0)
+#define SFD_INFO_SET_BUFFER(info, hdr) (MOVIE_FRAME_BUFFER(info) = SFD_VIDEO_FRAME_OF(hdr)->frame_buffer)
+#define SFD_INFO_SET_USER(info, data) (MOVIE_FRAME_USER(info) = (data))
+#endif
 
 typedef struct Sig_fn_12_2D470_MovieModuleState {
     u8 pad_0[0x78];
@@ -86,7 +99,11 @@ typedef struct SfdInfo {
     s32 unk_34;
     s32 unk_38;
     s32 unk_3C;
+#if FZGX_RETAIL_LAYOUT
     u8 *unk_40;
+#else
+    u32 unk_40; /* retail's pointer slot; the host pointer is MOVIE_FRAME_USER */
+#endif
     s32 unk_44;
 } SfdInfo;
 extern s32 fn_12_2D470(Sig_fn_12_2D470_MovieModuleState *, void * *, u32 *);
@@ -288,7 +305,7 @@ void fn_12_33A44(MwsPlayer *obj, SfdHdr *hdr, SfdInfo *info) {
     s32 time;
 
     handle = (uptr)obj->sfd;
-    v20 = hdr->unk_20;
+    v20 = SFD_FRAME_BUFFER_WORD(hdr);
     switch (hdr->unk_1C) {
     case 1:
         kind.value = 1;
@@ -339,6 +356,7 @@ void fn_12_33A44(MwsPlayer *obj, SfdHdr *hdr, SfdInfo *info) {
         time = (s32)__div2i((s64)v34 * r, (s64)v18 * 1000);
     }
     info->unk_00 = v20;
+    SFD_INFO_SET_BUFFER(info, hdr);
     info->unk_04 = kind.value;
     info->unk_08 = v0;
     info->unk_0C = v4;
@@ -370,7 +388,7 @@ void fn_12_33A44(MwsPlayer *obj, SfdHdr *hdr, SfdInfo *info) {
             data += 4;
             size -= 4;
         }
-        info->unk_40 = data;
+        SFD_INFO_SET_USER(info, data);
         info->unk_44 = size;
     }
 }
@@ -386,7 +404,11 @@ struct fn_12_33C78_Out {
     u8 pad_04[0x28];
     s32 unk_2c;
     u8 pad_30[0x10];
+#if FZGX_RETAIL_LAYOUT
     u8 *unk_40; /* SfdInfo.unk_40: fn_12_33A44 fills this object as an SfdInfo */
+#else
+    u32 unk_40;
+#endif
     s32 unk_44;
     s32 unk_48;
 };

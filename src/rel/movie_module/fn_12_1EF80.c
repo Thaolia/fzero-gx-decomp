@@ -5,6 +5,12 @@
 /* --- rel/movie_module/fn_12_1EF80.c --- */
 typedef MPVMCContext_u1 MPVMCContext;
 
+/* The four 16x16 half-pel kernels below build pixel words in big-endian lanes (the byte at the
+   lowest address is the word's top byte): elsewhere the byte-wise versions after #else are used.
+   fn_12_D948 (fn_12_D42C.c) shows FZGX_BE32_WORD on each access keeps MWCC's bytes, but these kernels
+   have about a hundred word accesses and the __dcbt hints; the split is the smaller device. */
+/* WARNING: compiler-diff device, not original code */
+#ifdef __MWERKS__
 void fn_12_1EF80(MPVMCContext *context) {
     s32 a0, b0, a1, b1, a2, b2;
     u32 p0, p1, p2, p3, p4, p5, p6, p7;
@@ -584,6 +590,94 @@ void fn_12_1FADC(MPVMCContext *context) {
     }
     }
 }
+#else
+/* The 16x16 prediction goes into four 8x8 blocks of 64 bytes (top-left, top-right, bottom-left,
+   bottom-right), eight bytes per row, as the kernels above store it. */
+static u8 *mc16_out(u8 *base, s32 row, s32 col) {
+    return base + (row < 8 ? 0 : 128) + (row & 7) * 8 + (col < 8 ? 0 : 64) + (col & 7);
+}
+
+/* each pixel is (a + b + c + d + 2) >> 2 over the 2x2 neighbourhood of reference0 and reference1 */
+void fn_12_1EF80(MPVMCContext *context) {
+    s32 stride = context->reference_stride;
+    const u8 *reference0 = context->reference0;
+    const u8 *reference1 = context->reference1;
+    s32 row;
+    s32 col;
+
+    for (row = 0; row < 16; row++) {
+        for (col = 0; col < 16; col++) {
+            *mc16_out(context->destination, row, col) =
+                (u8)((reference0[col] + reference0[col + 1] + reference1[col] + reference1[col + 1] + 2) >> 2);
+        }
+        reference0 += stride;
+        reference1 += stride;
+    }
+}
+
+/* horizontal half-pel: (pixel + right neighbour + 1) >> 1 */
+void fn_12_1F1AC(MPVMCContext *context) {
+    s32 stride = context->reference_stride;
+    const u8 *s = context->reference0;
+    s32 row;
+    s32 col;
+
+    for (row = 0; row < 16; row++) {
+        for (col = 0; col < 16; col++) {
+            *mc16_out(context->destination, row, col) = (u8)((s[col] + s[col + 1] + 1) >> 1);
+        }
+        s += stride;
+    }
+}
+
+/* vertical half-pel: (reference0 + reference1 + 1) >> 1 */
+void fn_12_1F61C(MPVMCContext *context) {
+    s32 stride = context->reference_stride;
+    const u8 *reference0 = context->reference0;
+    const u8 *reference1 = context->reference1;
+    s32 row;
+    s32 col;
+
+    for (row = 0; row < 16; row++) {
+        for (col = 0; col < 16; col++) {
+            *mc16_out(context->destination, row, col) = (u8)((reference0[col] + reference1[col] + 1) >> 1);
+        }
+        reference0 += stride;
+        reference1 += stride;
+    }
+}
+
+/* full-pel copy; the kernels step by the stride rounded down by what their alignment case loads at once */
+void fn_12_1FADC(MPVMCContext *context) {
+    const u8 *s = context->reference0;
+    u32 stride = (u32)context->reference_stride;
+    u32 pitch;
+    s32 row;
+    s32 col;
+
+    switch ((uptr)s & 7) {
+    case 0:
+        pitch = stride & ~7;
+        break;
+    case 4:
+        pitch = stride & ~3;
+        break;
+    case 2:
+    case 6:
+        pitch = stride & ~1;
+        break;
+    default:
+        pitch = stride;
+        break;
+    }
+    for (row = 0; row < 16; row++) {
+        for (col = 0; col < 16; col++) {
+            *mc16_out(context->destination, row, col) = s[col];
+        }
+        s += pitch;
+    }
+}
+#endif
 
 /* --- rel/movie_module/fn_12_2013C.c --- */
 /* --- rel/movie_module/fn_12_2013C.c --- */

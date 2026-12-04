@@ -112,4 +112,30 @@ static inline void fzgx_be_f32_store(void *p, f32 v) {
 #define FZGX_S16_PAIR(first, second) ((((u32)(second) & 0xFFFF) << 16) | ((u32)(first) & 0xFFFF))
 #endif
 
+/* Four bytes `a b c d` of an initialiser (`u8` list, `pad` leaves) that the code reads back as ONE u32/f32 (the
+ * big-endian word 0xAABBCCDD): the same four values under MWCC and on a big-endian target, reversed on a
+ * little-endian host so the native word read gives retail's number. For a table read both as words and as
+ * bytes use FZGX_BE32_WORD on a u32 initialiser instead (it keeps the bytes in retail order). */
+#if defined(__MWERKS__) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+#define FZGX_U8_QUAD(a, b, c, d) a, b, c, d
+#else
+#define FZGX_U8_QUAD(a, b, c, d) d, c, b, a
+#endif
+
+/* Four bytes `a b c d` read back as TWO halfwords (a b) and (c d): each halfword's bytes swap on a little-endian
+ * host (the byte-list counterpart of FZGX_S16_PAIR). */
+#if defined(__MWERKS__) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+#define FZGX_U8_PAIRS(a, b, c, d) a, b, c, d
+#else
+#define FZGX_U8_PAIRS(a, b, c, d) b, a, d, c
+#endif
+
+/* Two bytes `a b` read back as ONE halfword (the single-halfword counterpart of FZGX_U8_PAIRS, for a record whose
+ * leading u8 fields stay bytes). */
+#if defined(__MWERKS__) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+#define FZGX_U8_PAIR(a, b) a, b
+#else
+#define FZGX_U8_PAIR(a, b) b, a
+#endif
+
 #endif  // FZGX_ENDIAN_H

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/mpv_context.h"
+#include "fzgx_endian.h"
 #ifdef __MWERKS__
 #include "sofdec/mpvmc_ppc_h2.h"
 #include "sofdec/mpvmc_ppc.h"
@@ -98,10 +99,10 @@ void fn_12_D42C(MPVMCContext *context) {
         top2 = reference0[8];
         bottom2 = reference1[8];
         sum7 = (u32)top1 + (u32)top2 + (u32)bottom1 + (u32)bottom2 + 2;
-        destination[0] = (((sum0 << 22) & 0xFF000000) | ((sum1 << 14) & 0x00FF0000) |
-                          ((sum2 << 6) & 0x0000FF00) | ((sum3 >> 2) & 0x000000FF));
-        destination[1] = (((sum4 << 22) & 0xFF000000) | ((sum5 << 14) & 0x00FF0000) |
-                          ((sum6 << 6) & 0x0000FF00) | ((sum7 >> 2) & 0x000000FF));
+        FZGX_BE32_STORE(destination, (((sum0 << 22) & 0xFF000000) | ((sum1 << 14) & 0x00FF0000) |
+                          ((sum2 << 6) & 0x0000FF00) | ((sum3 >> 2) & 0x000000FF)));
+        FZGX_BE32_STORE(destination + 1, (((sum4 << 22) & 0xFF000000) | ((sum5 << 14) & 0x00FF0000) |
+                          ((sum6 << 6) & 0x0000FF00) | ((sum7 >> 2) & 0x000000FF)));
         reference0 += stride;
         reference1 += stride;
         destination += 2;
@@ -163,6 +164,8 @@ static inline u32 mpvmc_avg_masked(u32 w, u32 a, u32 m1, u32 m2) {
     return (w & a) + ((x & m1) >> 1) + (x & m2);
 }
 
+/* The words are big-endian lanes (the byte at the lowest address is the top byte): FZGX_BE32_WORD
+   makes a little-endian host see the same lanes and store the same bytes. */
 void fn_12_D948(MPVMCContext *context) {
     s32 row;
     u32 *destination;
@@ -179,12 +182,12 @@ void fn_12_D948(MPVMCContext *context) {
     switch ((uptr)reference0 & 3) {
     case 0:
         for (row = 0; row < 8; row++) {
-            w0 = ((const u32 *)reference0)[0];
-            a0 = ((const u32 *)reference1)[0];
-            w1 = ((const u32 *)reference0)[1];
-            a1 = ((const u32 *)reference1)[1];
-            destination[0] = mpvmc_avg_masked(w0, a0, m1, m2);
-            destination[1] = mpvmc_avg_masked(w1, a1, m1, m2);
+            w0 = FZGX_BE32_WORD(((const u32 *)reference0)[0]);
+            a0 = FZGX_BE32_WORD(((const u32 *)reference1)[0]);
+            w1 = FZGX_BE32_WORD(((const u32 *)reference0)[1]);
+            a1 = FZGX_BE32_WORD(((const u32 *)reference1)[1]);
+            destination[0] = FZGX_BE32_WORD(mpvmc_avg_masked(w0, a0, m1, m2));
+            destination[1] = FZGX_BE32_WORD(mpvmc_avg_masked(w1, a1, m1, m2));
             reference0 += stride;
             reference1 += stride;
             destination += 2;
@@ -194,20 +197,20 @@ void fn_12_D948(MPVMCContext *context) {
         reference0 -= 1;
         reference1 -= 1;
         for (row = 0; row < 8; row++) {
-            w1 = ((const u32 *)reference0)[1];
-            a1 = ((const u32 *)reference1)[1];
-            w0 = ((const u32 *)reference0)[0];
+            w1 = FZGX_BE32_WORD(((const u32 *)reference0)[1]);
+            a1 = FZGX_BE32_WORD(((const u32 *)reference1)[1]);
+            w0 = FZGX_BE32_WORD(((const u32 *)reference0)[0]);
             w2 = reference0[8];
             reference0 += stride;
-            a0 = ((const u32 *)reference1)[0];
+            a0 = FZGX_BE32_WORD(((const u32 *)reference1)[0]);
             a2 = reference1[8];
             reference1 += stride;
             w0 = (w0 << 8) | (w1 >> 24);
             a0 = (a0 << 8) | (a1 >> 24);
             w2 = (w1 << 8) | w2;
             a2 = (a1 << 8) | a2;
-            destination[0] = mpvmc_avg_masked(w0, a0, m1, m2);
-            destination[1] = mpvmc_avg_masked(w2, a2, m1, m2);
+            destination[0] = FZGX_BE32_WORD(mpvmc_avg_masked(w0, a0, m1, m2));
+            destination[1] = FZGX_BE32_WORD(mpvmc_avg_masked(w2, a2, m1, m2));
             destination += 2;
         }
         break;
@@ -215,20 +218,20 @@ void fn_12_D948(MPVMCContext *context) {
         reference0 -= 2;
         reference1 -= 2;
         for (row = 0; row < 8; row++) {
-            w1 = ((const u32 *)reference0)[1];
-            a1 = ((const u32 *)reference1)[1];
-            w0 = ((const u32 *)reference0)[0];
-            w2 = *(const u16 *)(reference0 + 8);
+            w1 = FZGX_BE32_WORD(((const u32 *)reference0)[1]);
+            a1 = FZGX_BE32_WORD(((const u32 *)reference1)[1]);
+            w0 = FZGX_BE32_WORD(((const u32 *)reference0)[0]);
+            w2 = FZGX_BE16_LOAD(reference0 + 8);
             reference0 += stride;
-            a0 = ((const u32 *)reference1)[0];
-            a2 = *(const u16 *)(reference1 + 8);
+            a0 = FZGX_BE32_WORD(((const u32 *)reference1)[0]);
+            a2 = FZGX_BE16_LOAD(reference1 + 8);
             reference1 += stride;
             w0 = (w0 << 16) | (w1 >> 16);
             a0 = (a0 << 16) | (a1 >> 16);
             w2 = (w1 << 16) | w2;
             a2 = (a1 << 16) | a2;
-            destination[0] = mpvmc_avg_masked(w0, a0, m1, m2);
-            destination[1] = mpvmc_avg_masked(w2, a2, m1, m2);
+            destination[0] = FZGX_BE32_WORD(mpvmc_avg_masked(w0, a0, m1, m2));
+            destination[1] = FZGX_BE32_WORD(mpvmc_avg_masked(w2, a2, m1, m2));
             destination += 2;
         }
         break;
@@ -236,20 +239,20 @@ void fn_12_D948(MPVMCContext *context) {
         reference0 -= 3;
         reference1 -= 3;
         for (row = 0; row < 8; row++) {
-            w1 = ((const u32 *)reference0)[1];
-            a1 = ((const u32 *)reference1)[1];
-            w0 = ((const u32 *)reference0)[0];
-            w2 = ((const u32 *)reference0)[2];
+            w1 = FZGX_BE32_WORD(((const u32 *)reference0)[1]);
+            a1 = FZGX_BE32_WORD(((const u32 *)reference1)[1]);
+            w0 = FZGX_BE32_WORD(((const u32 *)reference0)[0]);
+            w2 = FZGX_BE32_WORD(((const u32 *)reference0)[2]);
             reference0 += stride;
-            a0 = ((const u32 *)reference1)[0];
-            a2 = ((const u32 *)reference1)[2];
+            a0 = FZGX_BE32_WORD(((const u32 *)reference1)[0]);
+            a2 = FZGX_BE32_WORD(((const u32 *)reference1)[2]);
             reference1 += stride;
             w0 = (w0 << 24) | (w1 >> 8);
             a0 = (a0 << 24) | (a1 >> 8);
             w2 = (w1 << 24) | (w2 >> 8);
             a2 = (a1 << 24) | (a2 >> 8);
-            destination[0] = mpvmc_avg_masked(w0, a0, m1, m2);
-            destination[1] = mpvmc_avg_masked(w2, a2, m1, m2);
+            destination[0] = FZGX_BE32_WORD(mpvmc_avg_masked(w0, a0, m1, m2));
+            destination[1] = FZGX_BE32_WORD(mpvmc_avg_masked(w2, a2, m1, m2));
             destination += 2;
         }
         break;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "sofdec/mwsst.h"
 #include "sofdec/sj.h"
 #ifdef __MWERKS__
@@ -393,12 +394,12 @@ void fn_12_3C17C(const CFTYcc420Planar *src, u8 *dst_y, register u32 *c_output, 
         for (tile_x = 0; tile_x < count; tile_x++) {
             CFT_CACHE_ZERO(c_output, next);
 #define STORE_CHROMA_ROW(offset)                                         \
-    cr = cr_row[offset];                                                 \
-    cb = cb_row[offset];                                                 \
-    *++c_output = (cb & 0xff000000) | ((cr >> 8) & 0x00ff0000) |         \
-                  ((cb >> 8) & 0x0000ff00) | ((cr >> 16) & 0x000000ff);  \
-    *++c_output = ((cb << 16) & 0xff000000) | ((cr << 8) & 0x00ff0000) | \
-                  ((cb << 8) & 0x0000ff00) | (cr & 0x000000ff)
+    cr = FZGX_BE32_WORD(cr_row[offset]);                                 \
+    cb = FZGX_BE32_WORD(cb_row[offset]);                                 \
+    *++c_output = FZGX_BE32_WORD((cb & 0xff000000) | ((cr >> 8) & 0x00ff0000) | \
+                  ((cb >> 8) & 0x0000ff00) | ((cr >> 16) & 0x000000ff));  \
+    *++c_output = FZGX_BE32_WORD(((cb << 16) & 0xff000000) | ((cr << 8) & 0x00ff0000) | \
+                  ((cb << 8) & 0x0000ff00) | (cr & 0x000000ff))
             STORE_CHROMA_ROW(0);
             STORE_CHROMA_ROW(stride);
             STORE_CHROMA_ROW(stride2);

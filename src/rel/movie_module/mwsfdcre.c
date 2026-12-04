@@ -8,6 +8,7 @@
 #include "sofdec/mws_library_work.h"
 #include "sofdec/sfd_media_info.h"
 #include "sofdec/mws_create.h"
+#include "sofdec/sfd_handle_memory.h"
 
 /* The supply fn_12_2B188 hands to fn_12_226D0 (SfdSupply in sfd_transport.h, which this TU's own
  * declarations cannot include). */
@@ -1056,7 +1057,7 @@ SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params) {
     allocation_size = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4;
     audio_decoder_work = mwsfcre_Alloc(player, allocation_size);
     picture_user_work = mwsfcre_MallocX(player, sizeof(*picture_user_work));
-    decoder_work = mwsfcre_MallocWk(player, 0x4000);
+    decoder_work = mwsfcre_MallocWk(player, SFD_HANDLE_MEMORY_SIZE);
     video_work = mwsfcre_MallocWk(player, 0x700);
     filename_work = mwsfcre_MallocX(player, 0x100);
     if (shared_work == 0 || stream_work == 0 || rfb_result != 0 ||
@@ -1118,7 +1119,7 @@ SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params) {
     create.maximum_height = height;
     create.video_output_format = output_format;
     create.handle_memory = decoder_work;
-    create.handle_memory_size = 0x4000;
+    create.handle_memory_size = SFD_HANDLE_MEMORY_SIZE;
     fn_12_2A6FC(&fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110, (uptr *)references.buffers, (uptr *)frame_buffers);
     switch (file_type) {
     case 1:
@@ -1331,7 +1332,7 @@ MwsCreateParams *params;
     frame_size = mwsfcre_CalcFrameSize(width, height);
     work_0C = frame_size * 2;
     work_08 = frame_count * frame_size;
-    return work_18 + work_14 + work_10 + 0x20 + work_1C + 0x40 + 0x800 + work_0C + work_08 + work_00 + work_04 + 0x4000 +
+    return work_18 + work_14 + work_10 + 0x20 + work_1C + 0x40 + 0x800 + work_0C + work_08 + work_00 + work_04 + SFD_HANDLE_MEMORY_SIZE +
            0x700 + 0x100;
 }
 #pragma opt_propagation reset

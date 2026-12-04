@@ -6,7 +6,7 @@
   python3 tools/portable/auditall.py --write-baseline [--only ...]      (rewrites state/portable/audit_baseline.json)
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
-decl hdr race rodata fnptr trunc lp64 (the `*_audit.py` scripts, each started with `--json`) and gccall
+decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr twin (the `*_audit.py` scripts, each started with `--json`) and gccall
 (`gccall.sh`: the port's GCC on every source). Nothing is edited. The subprocesses run at `nice 15`.
 
 Every row of every audit becomes a finding with a stable key
@@ -191,6 +191,83 @@ def ad_lp64(d):
     return out
 
 
+def med_up(adapter):
+    """The audits added after M-117 report hundreds of info/low rows (P-unknown, E-var templates...): only
+    med and high rows are findings, so the baseline stays the list of what was judged."""
+    def run(d):
+        return [f for f in adapter(d) if SEV[f["sev"]] >= GATE]
+    return run
+
+
+@med_up
+def ad_blobword(d):
+    return [F(r["check"], r["file"], r.get("func"), f"{r['object']}" + (f" cast {r['cast']}" if r.get("cast") else ""),
+              sevmap(r.get("sev"), {"high": "high", "info": "info"}), r.get("line")) for r in d]
+
+
+@med_up
+def ad_wordrec(d):
+    return [F(r["check"], r["file"], r.get("func"), f"{r['array']} as {r['rec']}",
+              sevmap(r.get("sev"), {"high": "high", "info": "info"}), r.get("line")) for r in d]
+
+
+@med_up
+def ad_padview(d):
+    out = []
+    for r in d:
+        callee = (r.get("expr") or "").split(" <-")[0] if r["cls"] == "P-param" else ""
+        out.append(F(r["cls"], r["file"], r.get("func"), f"{r.get('view')} over {r.get('real')} field {r.get('field')} "
+                     f"{r.get('how')} {callee}", sevmap(r.get("rank"), {"high": "high", "medium": "med", "low": "low",
+                                                                         "info": "info"}), r.get("line")))
+    return out
+
+
+@med_up
+def ad_ptralloc(d):
+    return [F(r["check"], r["file"], r.get("func"), f"{r.get('alloc')} -> {r.get('dest')} {r.get('factor')}",
+              sevmap(r.get("sev"), {"high": "high", "medium": "med", "low": "low"}), r.get("line")) for r in d]
+
+
+@med_up
+def ad_rawoff(d):
+    return [F(r["cls"], r["file"], r.get("func"), f"{r.get('base')} +0x{r.get('K', 0):X} -> {r.get('record')}."
+              f"{r.get('leaf')}", sevmap(r.get("rank"), {"high": "high", "medium": "med", "low": "low"}),
+              r.get("line")) for r in d]
+
+
+@med_up
+def ad_blobstruct(d):
+    return [F(r["check"], r["file"], r.get("func"), f"{r['object']} view {r.get('view')}",
+              sevmap(r.get("sev"), {"high": "high", "medium": "med", "low": "low", "info": "info"}), r.get("line"))
+            for r in d]
+
+
+@med_up
+def ad_libembed(d):
+    return [F(r["cls"], r["file"], r.get("fn"), f"{r.get('sym')} {r.get('type')}",
+              sevmap(r.get("rank"), {"high": "high", "medium": "med", "low": "low", "info": "info"}), r.get("line"))
+            for r in d]
+
+
+@med_up
+def ad_localinit(d):
+    return [F("L-init", r["file"], r.get("fn"), f"{r['var']} view {r['view']}",
+              sevmap(r.get("rank"), {"high": "high", "medium": "med", "low": "low"}), r.get("line")) for r in d]
+
+
+@med_up
+def ad_padptr(d):
+    return [F("P-" + r["kind"], r["file"], r.get("func"), f"{r.get('view')}.{r.get('field')} over {r.get('real')}",
+              sevmap(r.get("rank"), {"high": "high", "medium": "med", "low": "low"}), r.get("line")) for r in d]
+
+
+@med_up
+def ad_twin(d):
+    # the rows carry no line; the item (marker or identifier) and the kind keep one key per difference
+    return [F("T-" + r["kind"], r["file"], r.get("function"), r["item"],
+              sevmap(r.get("level"), {"high": "high", "medium": "med", "low": "low"})) for r in d]
+
+
 def ad_gccall(text):
     out, cur = [], None
     for ln in text.splitlines():
@@ -221,11 +298,26 @@ TOOLS = {
     "fnptr": ("fnptr_audit.py", [], ad_fnptr, None),
     "trunc": ("trunc_audit.py", [], ad_trunc, None),
     "lp64": ("lp64_audit.py", ["--defects-only"], ad_lp64, None),
+    "blobword": ("blobword_audit.py", [], ad_blobword, None),
+    "wordrec": ("wordrec_audit.py", [], ad_wordrec, None),
+    "padview": ("padview_audit.py", [], ad_padview, None),
+    "ptralloc": ("ptralloc_audit.py", [], ad_ptralloc, None),
+    "rawoff": ("rawoff_audit.py", [], ad_rawoff, None),
+    "blobstruct": ("blobstruct_audit.py", [], ad_blobstruct, None),
+    "libembed": ("libembed_audit.py", [], ad_libembed, None),
+    "localinit": ("localinit_audit.py", [], ad_localinit, "pos"),
+    "padptr": ("padptr_audit.py", [], ad_padptr, None),
+    "twin": ("twin_audit.py", [], ad_twin, None),
     "gccall": ("gccall.sh", [], ad_gccall, "pos"),
 }
+# scripts a tool imports besides _clang.py: part of its cache fingerprint
+DEPS = {"rawoff": ["padview_audit.py"], "blobstruct": ["blobword_audit.py"], "padptr": ["padview_audit.py"]}
+# audits whose own command line has no --jobs (argparse would reject it)
+NO_JOBS = {"twin"}
 # slowest first so that the pool stays full
-ORDER = ["lp64", "byteorder", "view", "trunc", "race", "overlay", "handle", "stride", "evalorder", "fnptr", "hdr",
-         "decl", "copy", "stack", "rodata", "gccall"]
+ORDER = ["libembed", "localinit", "lp64", "byteorder", "padview", "rawoff", "view", "trunc", "race", "blobstruct", "overlay",
+         "blobword", "handle", "stride", "evalorder", "fnptr", "hdr", "decl", "copy", "stack", "wordrec", "ptralloc",
+         "rodata", "padptr", "twin", "gccall"]
 
 # --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
 # (tool, class regex, file regex, severity or None, verdict, reason)
@@ -250,6 +342,22 @@ SEEDS = [
      "sweep (voice release/bank loads under OSDisableInterrupts, AX voice table and output ring cleared)"),
     ("gccall", ".", ".", None, "known", "cae9ebf7 (r155): files failing under the port's GCC flags are "
      "port-replaced, a disc asset or PAL/JP-only"),
+    ("padptr", "^P-mismatch$", r"font_regional\.c$", None, "harmless",
+     "r215: font.c defines lbl_1_bss_4B9CC as the FontState itself (host layout, unk_54 a pointer at 0x58); globals.h's "
+     "Obj_1_bss_4B9CC is only the retail-layout declaration the PAL/JP copy sees"),
+    ("padptr", ".", ".", None, "known", "r215: padptr_audit lead whose real record could not be resolved (a pointer "
+     "member behind a pad view, sampled: fn_12_24A88_MovieObject carries its host offsets, sfd_lib.c); not read "
+     "site by site"),
+    ("twin", r"^T-(marker-missing|marker-fewer|alias-missing|host-conditional)$", ".", None, "known",
+     "r215: twin_audit marker rows: the USA twin names a host adaptation or header type the PAL/JP copy spells "
+     "differently (header macros of the `#define X globals_h_X` form and alias macros are not followed) or "
+     "lacks; the left files are the dedicated PAL/JP round of the r185/twin row"),
+    ("twin", r"^T-proto-differs$", ".", None, "known",
+     "r215: twin_audit prototype rows: the regional copy keeps its own extern prototype (M-055 shape, "
+     "PAL/JP-only objects; same host layout), listed with the r185/twin leftovers"),
+    ("twin", r"^T-(type-differs|field-type)$", ".", None, "known",
+     "r215: twin_audit type rows: retail-shape declarations or `#define X globals_h_X` redirections of the PAL/JP "
+     "copy against the USA twin's host types; left with the r185/twin leftovers"),
 ]
 
 
@@ -309,7 +417,7 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
     if script.endswith(".sh"):
         cmd = ["bash", path, "-j", str(jobs)] + extra
     else:
-        cmd = [sys.executable, path, "--jobs", str(jobs), "--json", str(out)] + extra
+        cmd = [sys.executable, path] + ([] if name in NO_JOBS else ["--jobs", str(jobs)]) + ["--json", str(out)] + extra
     cmd += files
     try:
         env = dict(os.environ)
@@ -429,10 +537,14 @@ def main(argv):
     if use_cache and not files:
         base = stamp(("src", "include", "config"))
         for t in names:
-            extra = [PORT / TOOLS[t][0], PORT / "_clang.py"]
+            extra = [PORT / TOOLS[t][0], PORT / "_clang.py"] + [PORT / x for x in DEPS.get(t, [])]
             if t == "gccall":
                 extra += [PORT / "gccone.sh", PORT / "regunits.py"]
-            fp[t] = hashlib.sha1((base + "".join(f"{e.stat().st_mtime_ns}{e.stat().st_size}" for e in extra
+            pstamp = ""
+            if t == "libembed":   # parses with the port checkout's compat headers: they are part of its input
+                port = os.environ.get("FZGX_PORT") or str(ROOT / ".fzgx/portable/port")
+                pstamp = stamp((f"{port}/src/compat", f"{port}/build/probe/include"))
+            fp[t] = hashlib.sha1((base + pstamp + "".join(f"{e.stat().st_mtime_ns}{e.stat().st_size}" for e in extra
                                                  if e.exists())).encode()).hexdigest()
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=par) as ex:

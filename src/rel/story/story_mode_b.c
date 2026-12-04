@@ -72,19 +72,24 @@ typedef struct StoryEventObject {
     u8 pad_10[0x44];
     Vec pos;
     u8 pad_60[0xD8];
+    /* the u64 at 0x138 (phys.c, bg_for.c) as two words: flags138 is its high word, which a
+       little-endian host keeps second */
+#if defined(__MWERKS__) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
     u32 flags138;
     u32 flags13C;
+#define STORY_FLAGS64(o) (*(u64 *)&(o)->flags138)
+#else
+    u32 flags13C;
+    u32 flags138;
+#define STORY_FLAGS64(o) (*(u64 *)&(o)->flags13C)
+#endif
 } StoryEventObject;
 
 /* the race progress record: its unk_1E4 lap time sits at retail 0x1EC, past two pointers on LP64 */
 typedef CarProgress StoryTime;
 
-typedef struct StoryPlayer {
-    u8 pad_0[0x115];
-    u8 unk_115;
-    u8 pad_116[2];
-    s32 unk_118;
-} StoryPlayer;
+/* the race progress record a body's unk_49C points to (Obj3C30::unk_2C): unk_115 sits at 0x11D on LP64 */
+typedef CarProgress StoryPlayer;
 
 /* view of StoryInput starting at its button word */
 typedef struct StoryButtons {
@@ -499,12 +504,12 @@ s32 fn_7_4648(StoryContext *context, StoryTrigger *arg1) {
             }
             break;
         case 3: {
-            u64 flags = *(u64 *)&fn_1_E54A8(a, b)->flags138;
+            u64 flags = STORY_FLAGS64(fn_1_E54A8(a, b));
             if (flags & (s64)c) v1 = 1;
             break;
         }
         case 4: {
-            u64 flags = *(u64 *)&fn_1_E54A8(a, b)->flags138;
+            u64 flags = STORY_FLAGS64(fn_1_E54A8(a, b));
             if (flags & ((s64)c << 32)) v1 = 1;
             break;
         }
@@ -736,7 +741,7 @@ static inline void set_slot(u8 *a,u8 *b,u32 *c,s32 slot,u32 x,u32 y,u32 flags) {
     c[slot]=flags;
 }
 static inline void clear_object_flags(StoryEventObject *obj,u32 high,u32 low) {
-    *(u64 *)&obj->flags138 &= ~(((u64)high << 32) | low);
+    STORY_FLAGS64(obj) &= ~(((u64)high << 32) | low);
 }
 /* WARNING: compiler-diff device, not original code (opt_dead_assignments off) */
 #pragma opt_dead_assignments off
