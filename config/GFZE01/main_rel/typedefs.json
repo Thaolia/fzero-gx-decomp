@@ -149,6 +149,9 @@
  "lbl_1_bss_6F638": {
   "type": "uptr"
  },
+ "lbl_1_bss_4C678": {
+  "type": "uptr"
+ },
  "lbl_1_bss_38450": {
   "type": "uptr"
  },
@@ -714,5 +717,20 @@
  },
  "lbl_1_data_3F244": {
   "type": "u8[8 * 2 * sizeof(void *)]"
+ },
+ "lbl_1_data_3E184": {
+  "type": "f32[3]"
+ },
+ "lbl_1_data_3A2C": {
+  "type": "struct CamPresetTable5"
+ },
+ "lbl_1_data_3BD0": {
+  "type": "struct CamPresetTable14"
+ },
+ "lbl_1_data_343C4": {
+  "type": "f32[132]"
+ },
+ "lbl_1_data_345D4": {
+  "type": "struct DriverPoseTable"
  }
 }

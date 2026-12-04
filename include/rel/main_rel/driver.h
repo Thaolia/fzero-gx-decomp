@@ -81,25 +81,10 @@ extern u32 lbl_1_data_35990[3];
 extern u8 lbl_1_data_20D1C[45 * sizeof(void *)];
 
 // lbl_1_data_343C4: .data size 0x210, 1 refs from driver.c (own data block)
-typedef struct {
-    u32 unk_0;  // 1 loads, 0 stores
-    u32 unk_4;  // 1 loads, 0 stores
-    u32 unk_8;  // 1 loads, 0 stores
-    u8 pad_C[0x204];
-} Obj_1_data_343C4;
-extern Obj_1_data_343C4 lbl_1_data_343C4;
+extern f32 lbl_1_data_343C4[132];
 
 // lbl_1_data_345D4: .data size 0xFD0, 1 refs from driver.c (own data block)
-typedef struct {
-    u8 pad_0[0x48];
-    f32 unk_48;  // 2 loads, 0 stores
-    f32 unk_4C;  // 2 loads, 0 stores
-    f32 unk_50;  // 2 loads, 0 stores
-    f32 unk_54;  // 1 loads, 0 stores
-    f32 unk_58;  // 1 loads, 0 stores
-    u8 pad_5C[0xF74];
-} Obj_1_data_345D4;
-extern Obj_1_data_345D4 lbl_1_data_345D4;
+extern struct DriverPoseTable lbl_1_data_345D4;
 
 // lbl_1_data_35A70: .data size 0x48, 1 refs from driver.c (own data block)
 extern u8 lbl_1_data_35A70[0x48];

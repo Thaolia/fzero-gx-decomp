@@ -168,35 +168,11 @@ extern u8 camera_flag_0;
 // lbl_1_data_4198: .data size 0x220, 2 refs from camera.c (own data block)
 extern u8 lbl_1_data_4198[0x220];
 
-// lbl_1_data_3BD0: .data size 0x498, 2 refs from camera.c (own data block)
-extern u8 lbl_1_data_3BD0[0x498];
+// lbl_1_data_3BD0: .data size 0x498, 0 refs from camera.c
+extern struct CamPresetTable14 lbl_1_data_3BD0;
 
-// lbl_1_data_3A2C: .data size 0x1A4, 2 refs from camera.c (own data block)
-typedef struct {
-    u32 unk_0;  // 3 loads, 0 stores
-    f32 unk_4;  // 4 loads, 0 stores
-    u32 unk_8;  // 2 loads, 0 stores
-    u32 unk_C;  // 2 loads, 0 stores
-    u32 unk_10;  // 2 loads, 0 stores
-    u32 unk_14;  // 2 loads, 0 stores
-    u32 unk_18;  // 2 loads, 0 stores
-    u32 unk_1C;  // 2 loads, 0 stores
-    u32 unk_20;  // 2 loads, 0 stores
-    u32 unk_24;  // 2 loads, 0 stores
-    u32 unk_28;  // 2 loads, 0 stores
-    u32 unk_2C;  // 1 loads, 0 stores
-    u32 unk_30;  // 1 loads, 0 stores
-    u32 unk_34;  // 1 loads, 0 stores
-    u32 unk_38;  // 1 loads, 0 stores
-    u32 unk_3C;  // 1 loads, 0 stores
-    u32 unk_40;  // 1 loads, 0 stores
-    u32 unk_44;  // 1 loads, 0 stores
-    u32 unk_48;  // 1 loads, 0 stores
-    u32 unk_4C;  // 1 loads, 0 stores
-    s16 unk_50;  // 1 loads, 0 stores
-    u8 pad_52[0x152];
-} Obj_1_data_3A2C;
-extern Obj_1_data_3A2C lbl_1_data_3A2C;
+// lbl_1_data_3A2C: .data size 0x1A4, 0 refs from camera.c
+extern struct CamPresetTable5 lbl_1_data_3A2C;
 
 // lbl_1_data_3654: .data size 0x23, 2 refs from camera.c (own data block)
 extern u8 lbl_1_data_3654[0x23];

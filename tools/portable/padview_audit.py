@@ -668,6 +668,36 @@ def parse_unary(t, i):
     return i
 
 
+CALL_NOT = {"if", "while", "for", "switch", "return", "sizeof", "else", "case", "do"}
+
+
+def passthrough(t, s, end):
+    """A cast at t[s:end] that is only handed on, never dereferenced here: a direct call argument, or recast to
+    `void *` (a callee that really takes the view is P-param's business; a prototype that merely names it
+    is not a read)."""
+    post = t[end:end + 60].lstrip()
+    if not post or post[0] not in ",)":
+        return False
+    p = t[max(0, s - 400):s].rstrip()
+    if re.search(r"\(\s*(?:const\s+)?void\s*\*\s*\)\s*\(*$", p):
+        return not post.lstrip(") \t").startswith(("->", ".", "["))
+    if not p or p[-1] not in "(,":
+        return False
+    depth = 0
+    for i in range(len(p) - 1, -1, -1):
+        c = p[i]
+        if c == ")":
+            depth += 1
+        elif c == "(":
+            if depth == 0:
+                m = re.search(r"([A-Za-z_]\w*)\s*$", p[:i])
+                return bool(m) and m.group(1) not in CALL_NOT
+            depth -= 1
+        elif c in ";{}" and depth == 0:
+            return False
+    return False
+
+
 class Analyzer:
     def __init__(self, files, only):
         self.files = files
@@ -947,6 +977,8 @@ class Analyzer:
                     not (f and self.only in f["name"]):
                 continue
             t = texts[path]
+            if passthrough(t, s, m.end() + len(operand)):
+                continue
             line = t.count("\n", 0, s) + 1
             self.file_decls = self.file_decl_table(t, path)
             r = self.resolve(operand, ctx)
@@ -995,8 +1027,22 @@ class Analyzer:
                                     field=nm, retail_off=ro, view_host_off=ho, real_host_off=mp[0], leaf=mp[1],
                                     note=note))
             return out
+        # `&obj->member` of a scalar/array member: the view covers the tail of obj from that member
+        if r and r["rec"] is None and r["member"] and r["member"][0] is not None and \
+                operand.lstrip().startswith("&") and not str(r.get("mtype") or "").rstrip().endswith("*"):
+            owner, mname = r["member"]
+            bad = self.interior(owner, mname, fl)
+            if bad is not None:
+                if bad:
+                    nm, ro, ho, mp = bad[0]
+                    out.append(dict(base, cls="P-pad", rank="high", real=owner.names[0], how=f"interior from {mname}",
+                                    field=nm, retail_off=ro, view_host_off=ho, real_host_off=mp[0], leaf=mp[1],
+                                    note="view laid over the tail of a record"))
+                return out
         # unresolved
         if r and r["rec"] is not None:
+            return out
+        if view.key[0] == "":  # a shared header type: the canonical layout, not a private guess
             return out
         wide = [nm for nm, ty, ro, ho in fl if ty[0] == "p"]
         offs_differ = [nm for nm, ty, ro, ho in fl if ro != ho]
@@ -1044,6 +1090,27 @@ class Analyzer:
                                 field=nm, retail_off=off, view_host_off=sv[1], real_host_off=su[1], leaf="sizeof",
                                 note=f"entry size retail 0x{sv[0]:X}, host 0x{sv[1]:X} (view) vs 0x{su[1]:X}"))
         return out
+
+    def interior(self, owner, mname, fl):
+        """A view laid over `&owner->mname`: its fields (retail offset ro, host ho) against owner's own layout.
+        -> list of mismatches, or None when the layouts cannot be compared."""
+        try:
+            rl = self.retail.layout(self.retail.find(owner.key[1], owner.key[0]) or owner)[0][2]
+            hl = self.host.layout(owner)[1][2]
+        except Unknown:
+            return None
+        mo = [ro for nm, _, ro in rl if nm == mname]
+        mh = [ho for nm, _, ho in hl if nm == mname]
+        if not mo or not mh:
+            return None
+        bad = []
+        for nm, ty, ro, ho in fl:
+            mp = self.map_pair(owner, mo[0] + ro)
+            if mp is None:
+                return None
+            if mp[0] != mh[0] + ho:
+                bad.append((nm, ro, ho, mp))
+        return bad
 
     def map_pair(self, real, roff):
         """Retail offset roff of `real` -> host (offset, leaf)."""

@@ -1228,8 +1228,8 @@ void fn_1_517EC(FontDrawPacket *p, s16 x, s16 y, s16 width, s16 height, s16 text
 /* fzgx:begin fn_1_51990 */
 // Copy the font state value and enable the corresponding object flag.
 void fn_1_51990(void *obj) {
-    *(u32 *)((u8 *)obj + 0x4c) = lbl_1_bss_4C678;
-    *(u32 *)((u8 *)obj + 0x30) |= 0x01000000;
+    ((FontDrawPacket *)obj)->secondary = (FontDrawPacket *)lbl_1_bss_4C678;
+    ((FontDrawPacket *)obj)->flags |= 0x01000000;
 }
 /* fzgx:end fn_1_51990 */
 

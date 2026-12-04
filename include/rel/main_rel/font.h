@@ -49,8 +49,8 @@ extern Obj_1_data_1AEA8 lbl_1_data_1AEA8;
 // lbl_1_bss_6C7A0: .bss size 0x4, 6 refs from font.c
 extern f32 lbl_1_bss_6C7A0;
 
-// lbl_1_bss_4C678: .bss size 0x8, 6 refs from font.c
-extern u32 lbl_1_bss_4C678;
+// lbl_1_bss_4C678: .bss size 0x4, 0 refs from font.c
+extern uptr lbl_1_bss_4C678;
 
 // lbl_1_bss_646D2: .bss size 0xE, 5 refs from font.c
 typedef struct {

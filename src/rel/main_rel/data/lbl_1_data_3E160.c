@@ -3,7 +3,7 @@
 #include "rel/main_rel/phys.h"
 
 extern u8 lbl_1_data_3E160[0x24];
-extern Obj_1_data_3E184 lbl_1_data_3E184;
+extern f32 lbl_1_data_3E184[3];
 
 
 
@@ -16,8 +16,7 @@ __declspec(section ".data") u8 lbl_1_data_3E160[0x24] __attribute__((aligned(8))
 
 
 #pragma explicit_zero_data on
-__declspec(section ".data") Obj_1_data_3E184 lbl_1_data_3E184 __attribute__((aligned(4))) = {
-    {0x00U, 0x00U, 0x00U, 0x00U, 0xC1U, 0xA0U, 0x00U, 0x00U},
-    0.0f
+__declspec(section ".data") f32 lbl_1_data_3E184[3] __attribute__((aligned(4))) = {
+    0.0f, -20.0f, 0.0f
 };
 #pragma explicit_zero_data reset

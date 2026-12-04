@@ -1201,7 +1201,7 @@ s32 DVDGetDriveStatus(void) {
     } else {
     t1 = OSDisableInterrupts();
     v2 = t1;
-    v1 = *(u32 *)((u8 *)v1 + 12);
+    v1 = (u32)((DVDCommandBlock *)v1)->state;
     if ((s32)v1 == 3) {
     v1 = 1;
     }

@@ -3,6 +3,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ghost_state.h"
 #include "rel/main_rel/ghost.h"
+#include "game/main_rel/car_types.h"
 #ifndef __MWERKS__
 /* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
 #include "rel/main_rel/ghost_state.h"
@@ -369,7 +370,7 @@ if (*(s32 *)(base + GHOST_OFS(unk_16C8)) >= 0) {
 rec = fn_1_3F0D8(0, &a, &b);
 cur = *(u8 **)(base + GHOST_OFS(unk_16B4));
 result = 1;
-t0 = rec[0x1e0] * 60000 + rec[0x1e1] * 1000 + *(u16 *)(rec + 0x1e2);
+t0 = rec[LAYOUT_OFFSETOF(CarProgress, unk_1D8.min)] * 60000 + rec[LAYOUT_OFFSETOF(CarProgress, unk_1D8.sec)] * 1000 + *(u16 *)(rec + LAYOUT_OFFSETOF(CarProgress, unk_1D8.ms));
 t1 = cur[0x24] * 60000 + cur[0x25] * 1000 + *(u16 *)(cur + 0x26);
 if (t0 >= t1) {
 result = 3;

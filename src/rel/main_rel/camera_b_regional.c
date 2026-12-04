@@ -4,8 +4,10 @@
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
 #include "rel/main_rel/car.h"
+#include "rel/main_rel/driver_model.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
+#include "game/main_rel/car_types.h"
 
 
 
@@ -43,10 +45,7 @@ u8 pad_7A[0x2A];
 s16 unk_A4;
 } camera_update_transition_Camera;
 
-typedef struct CameraTarget {
-    u8 pad_000[0x394];
-    void *data;
-} CameraTarget;
+typedef Car CameraTarget;
 
 typedef struct LiveCameraPool {
     u8 pad_0[0x1E8];
@@ -105,10 +104,6 @@ typedef struct CameraOutput {
     f32 y2;
     s16 flags2;
 } CameraOutput;
-
-typedef struct Vec3f {
-f32 x, y, z;
-} Vec3f;
 
 typedef struct {
     u8 pad_0[0x214];
@@ -327,11 +322,7 @@ extern f32 lbl_8006D6FC(f32 *value, void *target);
 extern s32 fn_1_6514(s32 value);
 
 /* fzgx:begin fn_1_8B10 */
-typedef struct CameraData {
-    u8 pad_000[0x118];
-    f32 x;
-    f32 y;
-} CameraData;
+typedef DriverModel CameraData;  /* retail 0x118/0x11C are unk_114.y/.z: the pad view broke on LP64 (as M-120) */
 
 typedef struct fn_1_8B10_CameraEntry {
     f32 x;
@@ -357,15 +348,15 @@ void fn_1_8B10(fn_1_8B10_CameraObject *camera, CameraOutput *output) {
     CameraData *data;
 
     target = ((CameraTarget *)fn_1_868C0(camera->kind));
-    if (camera->index == 0 && target != 0 && (data = target->data) != 0) {
-        output->x0 = lbl_1_rodata_200 + data->x;
-        output->y0 = data->y;
+    if (camera->index == 0 && target != 0 && (data = (CameraData *)target->unk_394) != 0) {
+        output->x0 = lbl_1_rodata_200 + data->unk_114.y;
+        output->y0 = data->unk_114.z;
         output->flags0 = 0;
-        output->x1 = lbl_1_rodata_200 + data->x;
-        output->y1 = data->y;
+        output->x1 = lbl_1_rodata_200 + data->unk_114.y;
+        output->y1 = data->unk_114.z;
         output->flags1 = 0;
-        output->x2 = lbl_1_rodata_200 + data->x;
-        output->y2 = data->y;
+        output->x2 = lbl_1_rodata_200 + data->unk_114.y;
+        output->y2 = data->unk_114.z;
         output->flags2 = 0x1AAA;
     } else {
         output->x0 = (*(fn_1_8B10_CameraEntry (*)[])&lbl_1_data_36EC)[camera->index].x;
@@ -469,7 +460,7 @@ Vec position;
 s32 index = camera->unk_A4;
 if (lbl_1_bss_960 == 14) {
 camera_transition_count = 14;
-preset = &((TransitionPreset *)lbl_1_data_3BD0)[index];
+preset = &((TransitionPreset *)&lbl_1_data_3BD0)[index];
 } else {
 camera_transition_count = 5;
 preset = &((TransitionPreset *)&lbl_1_data_3A2C)[index];

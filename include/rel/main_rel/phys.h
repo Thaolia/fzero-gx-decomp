@@ -108,11 +108,7 @@ extern Obj_1_bss_7AEB8 lbl_1_bss_7AEB8;
 extern u32 lbl_1_data_3DC98;
 
 // lbl_1_data_3E184: .data size 0xC, 3 refs from phys.c (own data block)
-typedef struct {
-    u8 pad_0[0x8];
-    f32 unk_8;  // 1 loads, 0 stores
-} Obj_1_data_3E184;
-extern Obj_1_data_3E184 lbl_1_data_3E184;
+extern f32 lbl_1_data_3E184[3];
 
 // lbl_1_data_3DDB4: .data size 0x88, 3 refs from phys.c (own data block)
 extern u8 lbl_1_data_3DDB4[0x88];

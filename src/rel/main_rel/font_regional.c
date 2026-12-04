@@ -2,9 +2,16 @@
 #include "types.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
+#define lbl_1_data_1AEA8 globals_h_lbl_1_data_1AEA8
 #include "rel/main_rel/font.h"
+#undef lbl_1_data_1AEA8
+#include "rel/main_rel/font_info.h"
 #include "runtime/va_list.h"
 #include "font.h"
+
+/* the font table is one FontInfo[44] (font.c defines it): its entries are 0x50 bytes on LP64, so every access
+ * indexes it with sizeof(FontInfo) and names the member */
+extern FontInfo lbl_1_data_1AEA8[44];
 
 typedef struct FontParams {
     u8 unk_00[0x30];
@@ -246,8 +253,8 @@ void fn_1_4954C(f32 value) {
 /* fzgx:begin fn_1_4955C */
 void fn_1_4955C(f32 value1, f32 value2) {
     s16 index = lbl_1_bss_4B9CC.unk_C;
-    Obj_1_data_1AEA8 *font = (Obj_1_data_1AEA8 *)((u8 *)&lbl_1_data_1AEA8 + index * 0x38);
-    f32 scale = font->unk_34;
+    FontInfo *font = (FontInfo *)((u8 *)&lbl_1_data_1AEA8 + index * sizeof(FontInfo));
+    f32 scale = font->scale;
 
     // Scale both font dimensions using the active font's metrics.
     lbl_1_bss_4B9CC.unk_1C = value1 * scale;
@@ -330,15 +337,15 @@ void fn_1_4966C(f32 value1, f32 value2) {
 /* fzgx:begin fn_1_49680 */
 // Scale the active font entry's byte dimensions into the shared bounds.
 void fn_1_49680(f32 value1, f32 value2) {
-    Obj_1_data_1AEA8 *entry;
+    FontInfo *entry;
     s16 index;
     f32 result1;
     f32 result2;
 
     index = lbl_1_bss_4B9CC.unk_C;
-    entry = (Obj_1_data_1AEA8 *)((u8 *)&lbl_1_data_1AEA8 + index * 0x38);
-    result1 = entry->unk_34 * (value1 * entry->unk_4);
-    result2 = entry->unk_34 * (value2 * entry->unk_5);
+    entry = (FontInfo *)((u8 *)&lbl_1_data_1AEA8 + index * sizeof(FontInfo));
+    result1 = entry->scale * (value1 * entry->width);
+    result2 = entry->scale * (value2 * entry->height);
     lbl_1_bss_4B9CC.unk_4 = result1;
     lbl_1_bss_4B9CC.unk_0 = result1;
     lbl_1_bss_4B9CC.unk_8 = result2;
@@ -567,22 +574,15 @@ void fn_1_4B068(s32 value) {
 /* fzgx:end fn_1_4B068 */
 
 /* fzgx:begin fn_1_4B090 */
-typedef struct {
-    u8 pad_0[0x5];
-    u8 unk_5;
-    u8 pad_6[0x2e];
-    f32 unk_34;
-} FontEntry_38;
-
 f32 fn_1_4B090(s32 value) {
     s32 count;
     s32 index;
-    FontEntry_38 *entry;
+    FontInfo *entry;
     f32 a;
     f32 b;
 
     index = lbl_1_bss_4B9CC.unk_C;
-    entry = (FontEntry_38 *)((u8 *)&lbl_1_data_1AEA8 + index * 0x38);
+    entry = (FontInfo *)((u8 *)&lbl_1_data_1AEA8 + index * sizeof(FontInfo));
     count = fn_1_4B16C(value);
     if (count - 1 > 0) {
         count = fn_1_4B16C(value) - 1;
@@ -590,7 +590,7 @@ f32 fn_1_4B090(s32 value) {
         count = 0;
     }
     a = lbl_1_bss_4B9CC.unk_20 *
-        (entry->unk_34 * (entry->unk_5 * fn_1_4B16C(value)));
+        (entry->scale * (entry->height * fn_1_4B16C(value)));
     b = lbl_1_bss_4B9CC.unk_40 * count;
     return a + b;
 }
@@ -609,12 +609,6 @@ s32 fn_1_4B1A0(s32 value) {
 /* fzgx:end fn_1_4B1A0 */
 
 /* fzgx:begin fn_1_4B1D4 */
-typedef struct FontEntry_4B1D4 {
-    s32 unk_0;
-    u8 pad_4[0x30];
-    f32 unk_34;
-} FontEntry_4B1D4;
-
 extern s32 lbl_1_bss_4BA28[2];
 #ifndef __MWERKS__
 extern u32 fn_1_49794(u32 c);
@@ -627,7 +621,7 @@ f32 fn_1_4B1D4(s32 mode, u8 *str) {
     Obj_1_bss_4B9CC * p;
     s32 i;
     Obj_1_bss_4B9CC *state;
-    FontEntry_4B1D4 *font;
+    FontInfo *font;
     f32 width;
     f32 maxWidth;
     s32 adv;
@@ -685,7 +679,7 @@ f32 fn_1_4B1D4(s32 mode, u8 *str) {
     }
 
     i = 0;
-    font = (FontEntry_4B1D4 *)((u8 *)&lbl_1_data_1AEA8 + lbl_1_bss_4B9CC.unk_C * 0x38);
+    font = (FontInfo *)((u8 *)&lbl_1_data_1AEA8 + lbl_1_bss_4B9CC.unk_C * sizeof(FontInfo));
     /* `goto next` is the loop's continue: it skips the width accumulation */
     while ((ch = *(cp = s + i)) != 0) {
         state = &lbl_1_bss_4B9CC;
@@ -701,7 +695,7 @@ f32 fn_1_4B1D4(s32 mode, u8 *str) {
             adv = fn_1_49F08(c, state, font) & 0xFFFF;
         }
         if ((u16)c < 0x80) {
-            if (font->unk_0 == -1) {
+            if (font->image == -1) {
                 c = fn_1_499BC(cp);
                 if ((u16)c >= 0x80) {
                     i += 6;
@@ -777,7 +771,7 @@ f32 fn_1_4B1D4(s32 mode, u8 *str) {
             }
         }
         if (doWidth) {
-            width += p->unk_3C + (f32)(state->unk_1C * (adv * font->unk_34));
+            width += p->unk_3C + (f32)(state->unk_1C * (adv * font->scale));
         } else if (doCount) {
             count++;
         }
@@ -812,23 +806,7 @@ f32 fn_1_4B1D4(s32 mode, u8 *str) {
 
 /* fzgx:begin fn_1_4BD4C */
 #include "rel/main_rel/game_mode.h"
-typedef struct FontElement {
-    s32 unk_0;
-    u8 unk_4;
-    u8 unk_5;
-    u8 pad_6[0x2];
-    u32 unk_8;
-    s32 unk_C;
-    s8 unk_10;
-    s8 unk_11;
-    u8 pad_12[0x2];
-    f32 unk_14;
-    f32 unk_18;
-    u8 pad_1C[0x10];
-    u16 *unk_2C;
-    s16 *unk_30;
-    f32 unk_34;
-} FontElement;
+typedef FontInfo FontElement;
 
 typedef struct AppState {
     s8 unk_0;
@@ -873,12 +851,12 @@ void fn_1_4BD4C(u32 unused0, u32 unused1, u32 unused2) {
 
     lp.elem2 = 0; lp.p25 = 0; lp.i = 0; lp.idx = 0; lp.offset = 0;
     sp30 = (AppState *)&lbl_1_bss_4BB30;
-    if (((FontElement *)&lbl_1_data_1AEA8)[sp30->unk_0].unk_0 == -1) {
+    if (((FontElement *)&lbl_1_data_1AEA8)[sp30->unk_0].image == -1) {
         cols = 16;
         rows = 8;
     } else {
-        cols = ((FontElement *)&lbl_1_data_1AEA8)[sp30->unk_0].unk_10;
-        rows = ((FontElement *)&lbl_1_data_1AEA8)[sp30->unk_0].unk_11;
+        cols = ((FontElement *)&lbl_1_data_1AEA8)[sp30->unk_0].columns;
+        rows = ((FontElement *)&lbl_1_data_1AEA8)[sp30->unk_0].rows;
     }
 
     prev_unk_0 = *(s8 *)&sp30->unk_0;
@@ -898,23 +876,23 @@ void fn_1_4BD4C(u32 unused0, u32 unused1, u32 unused2) {
     elem = &((FontElement *)&lbl_1_data_1AEA8)[sp30->unk_0];
     if (prev_unk_0 != sp30->unk_0) {
         sp30->unk_4 = 0;
-        if (elem->unk_0 == -1) {
+        if (elem->image == -1) {
             fn_1_48C28(sp30->unk_1);
             lp.idx = sp30->unk_0;
             lp.elem2 = &((FontElement *)&lbl_1_data_1AEA8)[lp.idx];
-            if (lp.elem2->unk_0 == -1) {
-                for (lp.i = 0, lp.p25 = lp.elem2->unk_2C, lp.offset = 0; *lp.p25 != 0; lp.offset += 2, lp.i++, lp.p25++) {
-                    if (*(s16 *)((u8 *)lp.elem2->unk_30 + lp.offset) == -1) fn_1_48A0C(lp.i, lp.idx, lp.elem2, 0);
+            if (lp.elem2->image == -1) {
+                for (lp.i = 0, lp.p25 = lp.elem2->kana, lp.offset = 0; *lp.p25 != 0; lp.offset += 2, lp.i++, lp.p25++) {
+                    if (*(s16 *)((u8 *)lp.elem2->kana_image + lp.offset) == -1) fn_1_48A0C(lp.i, lp.idx, lp.elem2, 0);
                 }
             }
         } else {
-            fn_1_48140((((FontElement *)&lbl_1_data_1AEA8)[sp30->unk_1].unk_0 >> 8) & 0xFFFF);
-            fn_1_47F74((elem->unk_0 >> 8) & 0xFFFF);
+            fn_1_48140((((FontElement *)&lbl_1_data_1AEA8)[sp30->unk_1].image >> 8) & 0xFFFF);
+            fn_1_47F74((elem->image >> 8) & 0xFFFF);
         }
         sp30->unk_1 = sp30->unk_0;
     }
 
-    if (elem->unk_0 == -1) {
+    if (elem->image == -1) {
         page_size = cols * rows;
         prev_unk_4 = sp30->unk_4;
         max_page = ((s32 *)&lbl_1_bss_40BBC)[sp30->unk_0] / page_size;
@@ -936,10 +914,10 @@ void fn_1_4BD4C(u32 unused0, u32 unused1, u32 unused2) {
     }
 
     prev_unk_8 = sp30->unk_8;
-    if (elem->unk_0 == -1) {
+    if (elem->image == -1) {
         count = ((s32 *)&lbl_1_bss_40BBC)[sp30->unk_0];
     } else {
-        count = elem->unk_C + 1;
+        count = elem->last + 1;
     }
 
     if (((lbl_1_bss_D58[9] >> 5) & 1) != 0) {
@@ -974,7 +952,7 @@ void fn_1_4BD4C(u32 unused0, u32 unused1, u32 unused2) {
         }
     }
 
-    if (elem->unk_0 == -1) {
+    if (elem->image == -1) {
         if (((lbl_1_bss_D58[4] >> 10) & 1) != 0) {
             sp30->unk_2 ^= 1;
         }
