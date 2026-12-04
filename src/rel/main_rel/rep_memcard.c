@@ -1,4 +1,5 @@
 #include "types.h"
+#include "layout_check.h"
 #include "rel/main_rel/game_mode.h"
 
 /* replay data loaded from or saved to the memory card, 0x4C bytes */
@@ -478,13 +479,13 @@ void fn_1_155120(void) {
             if ((ch & 0x80) == 0) {
                 state->unk_10 = (RepMemcardChar *)((u8 *)state->unk_10 + 1);
                 state->unk_14++;
-                *((u8 *)state + 0x34 + state->unk_1C) = ch;
+                *((u8 *)state + LAYOUT_OFFSETOF(RepMemcardText, unk_34) + state->unk_1C) = ch;
             } else {
                 next = q->unk_1;
                 state->unk_10 = (RepMemcardChar *)((u8 *)state->unk_10 + 2);
                 state->unk_14 += 2;
-                *(((state->unk_1C) + (((u8 *)state) + (0x34)))) = ch;
-                *((u8 *)state + 0x35 + state->unk_1C) = next;
+                *(((state->unk_1C) + (((u8 *)state) + (LAYOUT_OFFSETOF(RepMemcardText, unk_34))))) = ch;
+                *((u8 *)state + LAYOUT_OFFSETOF(RepMemcardText, unk_35) + state->unk_1C) = next;
             }
             state->unk_1C = state->unk_14 + state->unk_18 * 30;
         }

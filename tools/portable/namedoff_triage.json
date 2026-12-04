@@ -1,0 +1,157 @@
+[
+ {
+  "file": "include/rel/main_rel/coli_work.h",
+  "struct": "ColiArea",
+  "why": "r315: COLI_AREA_MEMBERS is shared with ColiWork and its names are ColiWork offsets (+0x1B0); ColiArea itself starts at its first member (radius), so there is no retail offset to compare"
+ },
+ {
+  "file": "include/sasnd/sasnd.h",
+  "struct": "SndFx0",
+  "why": "r315: host-only view of the AXFX reverb object: the constant pad_0 is written for the LP64 object and snd_fx_host_sizes pins the sizes (sasnd lot); no raw retail-offset access to it is known"
+ },
+ {
+  "file": "include/sasnd/sasnd.h",
+  "struct": "SndFx1",
+  "why": "r315: same as SndFx0 (host-sized view, snd_fx_host_sizes)"
+ },
+ {
+  "file": "include/sasnd/sasnd.h",
+  "struct": "SndFx2",
+  "why": "r315: same as SndFx0 (host-sized view, snd_fx_host_sizes)"
+ },
+ {
+  "file": "include/sasnd/sasnd.h",
+  "struct": "SndFx3",
+  "why": "r315: same as SndFx0 (host-sized view, snd_fx_host_sizes)"
+ },
+ {
+  "file": "include/sasnd/sasnd.h",
+  "struct": "SndVoice",
+  "why": "r315: the embedded AXART articulators are 16/40-byte slots on LP64 (SND_ART_SLOT/SND_LFO_SLOT, documented above the type; the offsets are tied to the AXART types by checks in sasnd_core.c)"
+ },
+ {
+  "file": "include/sofdec/mws_library_work.h",
+  "struct": "MwsLibraryWork",
+  "why": "r315: the LP64 header layout is given by the MWS_WORK_* constants of mwsfdlib_state.h (borders moved behind the players, reserved_04C is the filler); players/error_code are CHECKed below the type"
+ },
+ {
+  "file": "include/sofdec/mws_player.h",
+  "struct": "MwsPlayer",
+  "why": "r315: reserved_204 is an unused filler behind widened pointer members; MwsPlayer's size is pinned by mws_player_size_check against MWS_PLAYER_SIZE"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "struct": "IvSlot",
+  "why": "r315: the host-only unk_4 pointer sits inside pad_2 on PowerPC (comment on the member), unk_8/unk_C follow it at host width; they are read through the type"
+ },
+ {
+  "file": "src/rel/main_rel/background.c",
+  "struct": "fn_1_9AF80_Sub",
+  "why": "r315: both layouts are spelled (#if FZGX_RETAIL_LAYOUT): the host view pads past the widened name pointer of ColiModelFrame (comment), unk_8 is the pointer slot"
+ },
+ {
+  "file": "src/rel/main_rel/custom_memcard.c",
+  "struct": "Sig_fn_1_FCFA4_CasObj",
+  "why": "r315: the host branch adds pad_10420 for CustomizeMachineSlot's callbacks behind its 4-byte-aligned pad on LP64 (comment); the callbacks are read through the type"
+ },
+ {
+  "file": "src/rel/main_rel/driver.c",
+  "struct": "Fn1A75dcResult",
+  "why": "r315: both layouts are spelled: the host pad is 0x10 because TexFile's header pointer widens (comment); unk_8 is the pointer slot read through the type"
+ },
+ {
+  "file": "src/rel/main_rel/driver.c",
+  "struct": "Resource",
+  "why": "r315: same as Fn1A75dcResult (host pad 0x10 for TexFile's widened header pointer)"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "struct": "Racer",
+  "why": "r315: both layouts of CarBody's pointer slots are spelled (comment: unk_49C is at 0x4B8 on the host) and racer_is_car_body_size ties the host size to CarBody"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "struct": "fn_1_2FDBC_arg",
+  "why": "r315: same as Racer (CarBody's pointer slots at host width, unk_49C at 0x4B8)"
+ },
+ {
+  "file": "src/rel/profile/profile.c",
+  "struct": "fn_16_18CC_Entry",
+  "why": "r315: PROFILE_CAR0_PAD places the Rob object at the host offset and fzgx_profile_car0_state_check asserts it against the real Struct_lbl_1_bss_8B614 / fn_16_14D4_State; obj is reached through the type"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "struct": "SelCarInit",
+  "why": "r315: the host branch replaces two u32 words of the packet by the pixels/secondary pointers (8 bytes more), which moves the member behind them; every access is by name"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "struct": "SelDesc",
+  "why": "r315: same as SelCarInit (two packet words become pointers on the host)"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "struct": "SelFontCar",
+  "why": "r315: same as SelCarInit (two packet words become pointers on the host)"
+ },
+ {
+  "file": "src/rel/story/story_mode_b.c",
+  "struct": "StoryEventObject",
+  "why": "r315: the u64 at 0x138 is kept as two words swapped on a little-endian host (comment); it is reached only through STORY_FLAGS64"
+ },
+ {
+  "file": "src/rel/winning/winning.c",
+  "struct": "WinRob",
+  "why": "r315: a view of Fn8E7D0Car placed by WIN_ROB_OFF = ROB_VIEW_OFF (rob_offsets.h host table, asserted per row by rob.c): unk_4C4 sits 8 bytes past unk_4BC as in retail (0x4C4 - 0x4BC), i.e. at ROB_HOST_unk_4BC 0x6F4 + 8 = 0x6FC"
+ },
+ {
+  "file": "src/rel/main_rel/background.c",
+  "struct": "Data2ABAC",
+  "why": "r315: lbl_1_data_2ABAC is the stage hook table of code addresses at the host (8-byte) stride (comment at its use, line 1745): word 0 is the pad of sizeof(uptr), then the slots; names keep the retail word offsets, every access is by name"
+ },
+ {
+  "file": "src/rel/main_rel/background.c",
+  "struct": "fn_1_9A5CC_Data2ABAC",
+  "why": "r315: same table as Data2ABAC (three address words as pad_0[3 * sizeof(uptr)], then the slots), accessed by name"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "struct": "S8B3A0",
+  "why": "r315: view of lbl_1_bss_8B3A0 whose pad adds 2 * (sizeof(void *) - 4) for the object's two widened pointers (comment at the pad); the member lands where the real Obj_1_bss_8B3A0 has it (checked with libclang: unk_E0 at 0xE8, unk_140 at 0x148, i.e. +8 over retail)"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "struct": "fn_10_8BB8_lbl_1_bss_8B3A0",
+  "why": "r315: view of lbl_1_bss_8B3A0 whose pad adds 2 * (sizeof(void *) - 4) for the object's two widened pointers (comment at the pad); the member lands where the real Obj_1_bss_8B3A0 has it (checked with libclang: unk_E0 at 0xE8, unk_140 at 0x148, i.e. +8 over retail)"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "struct": "SelBlinkState",
+  "why": "r315: view of lbl_1_bss_8B3A0 whose pad adds 2 * (sizeof(void *) - 4) for the object's two widened pointers (comment at the pad); the member lands where the real Obj_1_bss_8B3A0 has it (checked with libclang: unk_E0 at 0xE8, unk_140 at 0x148, i.e. +8 over retail)"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "struct": "SelCupState",
+  "why": "r315: view of lbl_1_bss_8B3A0 whose pad adds 2 * (sizeof(void *) - 4) for the object's two widened pointers (comment at the pad); the member lands where the real Obj_1_bss_8B3A0 has it (checked with libclang: unk_E0 at 0xE8, unk_140 at 0x148, i.e. +8 over retail)"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "struct": "SelDrawState",
+  "why": "r315: view of lbl_1_bss_8B3A0 with pad_94[0xAC + 2 * (sizeof(void *) - 4)] for the object's two widened pointers; flags lands at the real unk_140 (0x148)"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "struct": "Sig_fn_10_18A50_fn_10_18A50_Arg0",
+  "why": "r315: view of lbl_1_bss_8B3A0 whose pad adds 2 * (sizeof(void *) - 4) for the object's two widened pointers (comment at the pad); the member lands where the real Obj_1_bss_8B3A0 has it (checked with libclang: unk_E0 at 0xE8, unk_140 at 0x148, i.e. +8 over retail)"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "struct": "fn_10_18A50_Arg0",
+  "why": "r315: view of lbl_1_bss_8B3A0 whose pad adds 2 * (sizeof(void *) - 4) for the object's two widened pointers (comment at the pad); the member lands where the real Obj_1_bss_8B3A0 has it (checked with libclang: unk_E0 at 0xE8, unk_140 at 0x148, i.e. +8 over retail)"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "struct": "fn_10_D044_lbl_1_bss_8B3A0",
+  "why": "r315: view of lbl_1_bss_8B3A0 whose pad adds 2 * (sizeof(void *) - 4) for the object's two widened pointers (comment at the pad); the member lands where the real Obj_1_bss_8B3A0 has it (checked with libclang: unk_E0 at 0xE8, unk_140 at 0x148, i.e. +8 over retail)"
+ }
+]
