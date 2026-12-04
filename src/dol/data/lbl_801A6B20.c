@@ -2,11 +2,11 @@
 #include "types.h"
 
 extern uptr lbl_801A6B20;
-extern uptr lbl_801A6B24;
+extern volatile s32 lbl_801A6B24; /* volatile: as declared by fn_80021B20 and fn_80021BB0. */
 
 
 
-__declspec(section ".sdata") uptr lbl_801A6B24 __attribute__((aligned(4)));
+__declspec(section ".sdata") volatile s32 lbl_801A6B24 __attribute__((aligned(4))); /* volatile: as declared by fn_80021B20 and fn_80021BB0. */
 
 
 

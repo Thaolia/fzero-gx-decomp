@@ -165,6 +165,11 @@ struct fn_17_8D28_lbl_17_rodata_0 {
 
 typedef GameSlotTable PrologState; /* the race slot table (game_slot.h): its entries sit at host offsets */
 
+/* lbl_17_bss_10 points at the first entry of that table, whose record pointer widens on LP64: the views of its
+ * scalar members take their offsets from the table (retail's 4/5/6 and 0xE under MWCC). */
+#define IV_ENTRY0(m) LAYOUT_OFFSETOF(GameSlotTable, entries[0].m)
+#define IV_ENTRY1(m) LAYOUT_OFFSETOF(GameSlotTable, entries[1].m)
+
 typedef struct { u32 unk_0; } L801A6410;
 
 typedef struct CameraState {
@@ -308,7 +313,7 @@ typedef struct Interview {
     s16 value_58;
 } Interview;
 
-typedef struct {u8 pad[0x88];s32 index;} Model;
+typedef struct {u8 pad[IV_ROB_OFF(0x88, unk_88)];s32 index;} Model;
 
 typedef struct fn_17_7098_Interview {
     u32 unk_0;
@@ -351,9 +356,9 @@ typedef struct InterviewModel {
 } InterviewModel;
 
 struct fn_17_4214_Arg0 {
-    u8 pad_0[0x88];
+    u8 pad_0[IV_ROB_OFF(0x88, unk_88)];
     u32 unk_88;
-    u8 pad_8C[0x14];
+    u8 pad_8C[IV_ROB_OFF(0xA0, unk_A0) - IV_ROB_OFF(0x88, unk_88) - 4];
     u16 unk_A0;
 };
 
@@ -499,11 +504,11 @@ typedef struct Sig_fn_1_935E4_Fn935E4Car {
 typedef struct fn_17_6848_InterviewObject fn_17_6848_InterviewObject;
 
 struct fn_17_6848_InterviewObject {
-    u8 pad0[0x88];
-    void *field88;
-    u8 pad8C[0x1c];
+    u8 pad0[IV_ROB_OFF(0x88, unk_88)];
+    u32 field88;
+    u8 pad8C[IV_ROB_OFF(0xA8, unk_A8) - IV_ROB_OFF(0x88, unk_88) - 4];
     f32 values[3];
-    u8 padB4[0x94];
+    u8 padB4[IV_ROB_OFF(0x148, unk_148) - IV_ROB_OFF(0xA8, unk_A8) - 12];
     u8 field148[1];
 };
 
@@ -2914,7 +2919,7 @@ void fn_17_394(void) {
 /* fzgx:end fn_17_394 */
 
 /* fzgx:begin fn_17_3F0 */
-typedef struct { u8 pad_0[5]; u8 unk_5; } InterviewInfo;
+typedef struct { u8 pad_0[IV_ENTRY0(unk_5)]; u8 unk_5; } InterviewInfo;
 void fn_17_3F0(void) {
     const u8 *base;
     InterviewInfo *info;
@@ -3026,7 +3031,7 @@ typedef struct IvPair {
 } IvPair;
 
 typedef struct IvInfo {
-    u8 pad_0[0x190];
+    u8 pad_0[LAYOUT_OFFSETOF(GameSlotTable, unk_190)];
     u8 unk_190;
 } IvInfo;
 
@@ -3415,11 +3420,11 @@ void fn_17_C9C(void) {
 
 /* local view of the record lbl_17_bss_10 points to */
 typedef struct {
-    u8 pad_0[0x4];
+    u8 pad_0[IV_ENTRY0(unk_4)];
     u8 unk_4;
     u8 unk_5;
     u8 unk_6;
-    u8 pad_7[0x7];
+    u8 pad_7[IV_ENTRY1(unk_6) - IV_ENTRY0(unk_6) - 1];
     u8 unk_E;
 } fn_17_DB4_Mode;
 
@@ -3793,7 +3798,7 @@ void fn_17_1794(void) {
 /* fzgx:begin fn_17_1798 */
 /* local view of the record lbl_17_bss_D8 points to */
 typedef struct {
-    u8 pad_0[0x88];
+    u8 pad_0[IV_ROB_OFF(0x88, unk_88)];
     u32 unk_88;
 } fn_17_1798_Model;
 
@@ -4173,7 +4178,7 @@ typedef struct {
 
 /* local view of the record lbl_17_bss_10 points to */
 typedef struct {
-    u8 pad_0[0x4];
+    u8 pad_0[IV_ENTRY0(unk_4)];
     u8 unk_4;
 } fn_17_1DA4_Mode;
 
@@ -4436,7 +4441,7 @@ void fn_17_1DA4(void) {
 /* fzgx:begin fn_17_2414 */
 /* local view of the record lbl_17_bss_10 points to */
 typedef struct {
-    u8 pad_0[0x4];
+    u8 pad_0[IV_ENTRY0(unk_4)];
     u8 unk_4;
 } fn_17_2414_Mode;
 
@@ -4756,7 +4761,7 @@ typedef struct {
 
 /* local view of the record lbl_17_bss_10 points to */
 typedef struct {
-    u8 pad_0[0x4];
+    u8 pad_0[IV_ENTRY0(unk_4)];
     u8 unk_4;
 } fn_17_2938_Mode;
 
@@ -5344,7 +5349,7 @@ void fn_17_2D5C(uptr arg0, uptr arg1) {
     memset(&fn_17_2D24__fzgx_obj_lbl_17_bss_60, 0,
            LAYOUT_OFFSETOF(InterviewRig, pad_18) + sizeof(fn_17_2D24__fzgx_obj_lbl_17_bss_60.pad_18));
     fn_17_71C0( (fn_17_71C0_InterviewState *)(void *)(&fn_17_2D24__fzgx_obj_lbl_17_bss_60));
-    fn_17_2D24__fzgx_obj_lbl_17_bss_60.unk_8 = owner[5];
+    fn_17_2D24__fzgx_obj_lbl_17_bss_60.unk_8 = owner[IV_ENTRY0(unk_5)];
     fn_17_2D24__fzgx_obj_lbl_17_bss_60.unk_C = 0;
     fn_17_2D24__fzgx_obj_lbl_17_bss_60.unk_14 = fn_17_2D24__fzgx_obj_lbl_17_bss_60.unk_10 = fn_17_72C0(fn_17_2D24__fzgx_obj_lbl_17_bss_60.unk_8);
     fn_1_154E4C();
@@ -6139,7 +6144,7 @@ void fn_17_38C4(void) {
 
 /* fzgx:begin fn_17_3A28 */
 typedef struct {
-    u8 pad_0[6];
+    u8 pad_0[IV_ENTRY0(unk_6)];
     u8 flags;
     u8 pad_7;
 } fn_17_3A28_InterviewEntry;
@@ -19382,9 +19387,9 @@ void fn_17_3A28(s16 a, s16 b, s16 c) {
 
 /* fzgx:begin fn_17_3C5C */
 struct fn_17_3C5C_Obj {
-    u8 pad_0[5];
+    u8 pad_0[IV_ENTRY0(unk_5)];
     u8 unk_5;
-    u8 pad_6[8];
+    u8 pad_6[IV_ENTRY1(unk_6) - IV_ENTRY0(unk_5) - 1];
     u8 unk_E;
 };
 
@@ -19635,7 +19640,7 @@ struct fn_17_4214_Copy12 { u32 a[3]; };
 
 void fn_17_4214(struct fn_17_4214_Arg0 *arg0) {
     if ((s32)arg0->unk_88 != 4) { return; }
-    *(struct fn_17_4214_Copy12 *)((u8 *)(uptr)arg0 + 168) = *(struct fn_17_4214_Copy12 *)&lbl_17_rodata_1B8;
+    *(struct fn_17_4214_Copy12 *)((u8 *)(uptr)arg0 + IV_ROB_OFF(0xA8, unk_A8)) = *(struct fn_17_4214_Copy12 *)&lbl_17_rodata_1B8;
     arg0->unk_A0 = 12288;
 }
 #undef SLOTS
@@ -19656,14 +19661,14 @@ typedef struct {
 
 /* local view of the record lbl_17_bss_10 points to */
 typedef struct {
-    u8 pad_0[0x6];
+    u8 pad_0[IV_ENTRY0(unk_6)];
     u8 unk_6;
 } fn_17_424C_Mode;
 
 /* local view of lbl_17_bss_D8's first word; interview.h's Obj_17_bss_D8 pads to 0x24 bytes, past the 0x22-byte
  * object */
 typedef struct {
-    u8 pad_0[0x88];
+    u8 pad_0[IV_ROB_OFF(0x88, unk_88)];
     s32 unk_88;
 } fn_17_424C_Scene;
 
@@ -19876,7 +19881,7 @@ void fn_17_424C(void) {
 
 /* fzgx:begin fn_17_4540 */
 typedef struct {
-    u8 pad[0x88];
+    u8 pad[IV_ROB_OFF(0x88, unk_88)];
     // Hardware-style shared state must be read exactly as published.
     int value;
 } fn_17_4540_InterviewState;
@@ -19904,10 +19909,10 @@ void fn_17_4540(void) {
 
 /* fzgx:begin fn_17_456C */
 typedef struct {
-    u8 pad_0[0x88];
+    u8 pad_0[IV_ROB_OFF(0x88, unk_88)];
     s32 mode;
     s32 index;
-    u8 pad_90[0xe4 - 0x90];
+    u8 pad_90[IV_ROB_OFF(0xE4, unk_E4) - IV_ROB_OFF(0x88, unk_88) - 8];
     void *entries[1];
 } fn_17_456C_InterviewState;
 
@@ -19919,9 +19924,9 @@ typedef struct {
 } fn_17_456C_InterviewData;
 
 typedef struct {
-    u8 pad_0[0xa0];
+    u8 pad_0[IV_ROB_OFF(0xA0, unk_A0)];
     s16 unk_A0;
-    u8 pad_A2[6];
+    u8 pad_A2[IV_ROB_OFF(0xA8, unk_A8) - IV_ROB_OFF(0xA0, unk_A0) - 2];
     fn_17_456C_Vec3 pos;
 } fn_17_456C_InterviewObj;
 
@@ -117403,7 +117408,7 @@ typedef struct fn_17_5C24_InterviewObj {
 } fn_17_5C24_InterviewObj;
 
 typedef struct InterviewMode {
-    u8 pad[0x88];
+    u8 pad[IV_ROB_OFF(0x88, unk_88)];
     s32 mode;
 } InterviewMode;
 
@@ -130832,7 +130837,7 @@ void fn_17_602C(void) {
 
 /* fzgx:begin fn_17_6078 */
 typedef struct {
-    u8 pad[0x88];
+    u8 pad[IV_ROB_OFF(0x88, unk_88)];
     int state;
 } fn_17_6078_InterviewState;
 
@@ -131180,9 +131185,9 @@ typedef struct {
 } fn_17_65F4_Group;
 
 typedef struct {
-    u8 pad_0[0xA0];
+    u8 pad_0[IV_ROB_OFF(0xA0, unk_A0)];
     s16 unk_A0;
-    u8 pad_A2[0x6];
+    u8 pad_A2[IV_ROB_OFF(0xA8, unk_A8) - IV_ROB_OFF(0xA0, unk_A0) - 2];
     fn_17_65F4_Vec unk_A8;
 } fn_17_65F4_Object;
 
@@ -131277,7 +131282,7 @@ void fn_17_65F4(void) {
 
 /* fzgx:begin fn_17_66C0 */
 typedef struct fn_17_66C0_InterviewState {
-    u8 pad[0x88];
+    u8 pad[IV_ROB_OFF(0x88, unk_88)];
     s32 mode;
 } fn_17_66C0_InterviewState;
 
@@ -131300,7 +131305,7 @@ void fn_17_66C0(void *obj) {
     u8 *object = globals->object;
     s16 *modes = (s16 *)(IV_DATA(table, 0x2c34));
 
-    switch (modes[mode]) {
+    switch (FZGX_BE16S_LOAD(&modes[mode])) {
     case 2:
         fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + IV_ROB_OFF(0x148, unk_148)), (void *)((const char *)(IV_DATA(table, 0x4384))), lbl_17_rodata_1C);
         break;
@@ -131479,7 +131484,7 @@ void fn_17_6B2C(void *obj) {
     u32 mode = globals->unk_0->unk_88;
     u8 *object = (u8 *)globals->unk_4;
     s16 *modes = (s16 *)(IV_DATA(table, 0x2c34));
-    switch (modes[mode]) {
+    switch (FZGX_BE16S_LOAD(&modes[mode])) {
     case 2:
         fn_1_935E4( (void *)(u8 *)(object), (void *)(u8 *)(object + IV_ROB_OFF(0x148, unk_148)), (void *)((const char *)(IV_DATA(table, 0x43e8))), lbl_17_rodata_1C);
         break;
@@ -131526,7 +131531,7 @@ CHECK_SIZE(ADXTHandle, 0xC0);
 /* end sofdec/adxt.h */
 
 typedef struct fn_17_6C30_InterviewState {
-    u8 pad[0x88];
+    u8 pad[IV_ROB_OFF(0x88, unk_88)];
     s32 mode;
 } fn_17_6C30_InterviewState;
 
@@ -144774,7 +144779,7 @@ void fn_17_6D60(Event *event) {
  case 1:{Model *p;fn_1_97204( (void *)(Model*)(model), (void *)(const char*)(name));{s16 index=event->index;event=(Event*)(*(Model * (*)[])&lbl_17_bss_D8)[2];sprintf(name,IV_DATA(data, 0x4194),index+1);fn_1_97204( (void *)((Model*)event), (void *)(const char*)(name));}break;}
  case 0:fn_1_97204( (void *)(Model*)(model), (void *)(const char*)(name));break;
  }
- {s32 offset=type*2;const char *times=IV_DATA(data, 0x2c88);s16 delay=*(const s16*)(times+offset);
+ {s32 offset=type*2;const char *times=IV_DATA(data, 0x2c88);s16 delay=FZGX_BE16S_LOAD(times+offset);
  (*(s16 (*)[])&lbl_17_bss_D6)[0]=delay;(*((u32 *)&lbl_1_bss_6EAB4))&=~0x2c;
  fn_8004BF0C( (ADXTHandle *)(sptr)((*(Chain * (*)[])&lbl_1_bss_6EAD0)[0]->handle),delay);}
 }
@@ -145152,7 +145157,7 @@ typedef struct InterviewChild {
 } InterviewChild;
 
 typedef struct fn_17_74C0_InterviewState {
-    u8 pad_00[0x88];
+    u8 pad_00[IV_ROB_OFF(0x88, unk_88)];
     s32 value_88;
 } fn_17_74C0_InterviewState;
 

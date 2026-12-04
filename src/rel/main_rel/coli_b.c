@@ -15,6 +15,7 @@
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
 #include "rel/main_rel/coli_work.h"
+#include "font_packet_tail.h"
 #include "fzgx_layout.h"
 /* A CarBody offset at or past 0x4A0, written as retail's byte offset: the body's six pointer slots
    widen, which moves everything behind them. */
@@ -560,6 +561,7 @@ struct fn_1_2D038_Text {
     f32 unk_2C;
     u32 unk_30;
     u32 pad_34[9];
+    FONT_PACKET_HOST_TAIL
 };
 
 /* fn_1_17098 */
@@ -1299,28 +1301,6 @@ typedef struct {
     f32 tanIn;
     f32 tanOut;
 } Sig_fn_1_9DDA8_fn_1_9DDA8_CurveKey;
-
-/* fn_1_2221C */
-typedef struct {
-    u8 pad_0[0x4];
-    u32 unk_4;
-    u8 pad_8[0x10];
-    u32 unk_18;
-    u8 pad_1C[0xC];
-    Sig_fn_1_9DDA8_fn_1_9DDA8_CurveKey *unk_28;
-    u8 pad_2C[0x10];
-    Sig_fn_1_9DDA8_fn_1_9DDA8_CurveKey *unk_3C;
-} fn_1_2221C_Anim;
-
-/* fn_1_2221C */
-typedef struct {
-    u8 pad_0[0x4];
-    fn_1_2221C_Anim *anim;
-    u8 pad_8[0x10];
-    f32 unk_18;
-    u8 pad_1C[0x10];
-    f32 unk_2C;
-} fn_1_2221C_Obj;
 
 /* fn_1_2221C */
 typedef struct {
@@ -3176,8 +3156,8 @@ int fn_1_181CC(int a, int b, int c);
 int fn_1_181F0(int a, int b, int c);
 void fn_1_18214(ColiNode *arg0, f32 *arg1, ColiMotionStack *arg2, f32 t);
 void fn_1_18784(u32 arg0, ColiNode *a, Vec3 *b, void *c, f32 d);
-void fn_1_18B40(void * arg0, void * arg1, u32 arg2, struct fn_1_18B40_Obj *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, u32 arg9);
-void fn_1_18F28(Fn118F28Object *obj, int *args, void *arg2, float value);
+void fn_1_18B40(void * arg0, void * arg1, u32 arg2, ColiNode *arg3, struct fn_1_18B40_Vec *arg4, int arg5, void * arg6, void * arg7, f32 arg8, u32 arg9);
+void fn_1_18F28(ColiNode *node, StcoliVec *vec, void *arg3, f32 value);
 void fn_1_18FFC(void *, void *, u32, void *, void *, void *, void *, s32, f32);
 void fn_1_1902C(ColiNode *root, StcoliVec *vec, void *arg3, f32 value);
 int fn_1_192E8(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3, ColiNode *arg4, f32 *arg5, struct fn_1_192E8_Context *arg6, int arg7, u32 *arg9_input, int arg10_input, f32 arg8);
@@ -3203,14 +3183,14 @@ s32 fn_1_214C4(f32 *out, s32 start, f32 x);
 int fn_1_21644(void *arg0, f32 *arg1, int arg2);
 s32 fn_1_216C0(void *arg0, void *arg1, s32 arg2);
 s32 fn_1_216F0(Vec3 *pos, s32 idx, s32 sub);
-void fn_1_2192C(void *self, void *arg);
+void fn_1_2192C(void *self, void *arg, f32 t);
 void fn_1_21950(uptr arg0, f32 arg1, f32 arg2);
 void fn_1_21BE4(ColiNode *self, void *arg, f32 t);
-void fn_1_21C5C(void *self, void *arg);
+void fn_1_21C5C(void *self, void *arg, f32 t);
 void fn_1_21CA0(ColiNode *self, void *arg);
 void fn_1_21CFC(void *entity, Vec3 *scale, f32 t);
 void fn_1_21F18(ColiNode *entity, f32 *scale, f32 time);
-void fn_1_2221C(fn_1_2221C_Obj *obj, Vec3 *scale, f32 t);
+void fn_1_2221C(ColiNode *obj, Vec3 *scale, f32 t);
 s32 fn_1_224F8(Vec3 *start, Vec3 *end, u32 *mask);
 void fn_1_2277C(StcoliObj *obj, StcoliDesc *desc);
 void fn_1_229EC(fn_1_229EC_ctrl *ctrl, f32 *out_pos, f32 *out_mag);
@@ -4236,7 +4216,14 @@ static inline f64 fn_1_24A4C_read_pointer(struct fn_1_24A4C_lbl_1_rodata_840 * o
 
 void fn_1_24A4C(fn_1_24A4C_Car *car) {
     s32 i;
+#ifdef __MWERKS__
     s32 contact;
+#else
+    /* never set when fn_1_24F10 is skipped: retail leaves the caller's r30 in it. Its one caller, car.c's fn_1_850C4
+       (the call is in the loop after the machine-pair loop), has the pair loop's byte offset (n * 0x620, n >= 1) in
+       r30, so the 0x80 branch of stcoli_damage_timer always sees a contact */
+    s32 contact = 1;
+#endif
     s32 below;
     f32 speed;
     f32 y;

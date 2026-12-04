@@ -96,9 +96,11 @@ typedef struct E1408Object {
             u32 lo;
         } w;
     } f138;
-    u32 mask140;
-    void *other;
+    PHYS_KIND_HIT_FIELDS(void, mask140, other)
+    PHYS_HIT_TAIL(void, other, 0x180 - 0x148)
 } E1408Object;
+CHECK_OFFSET_FIXED(E1408Object, mask140, 0x140);
+PHYS_HIT_CHECK(E1408Object, other);
 
 typedef struct {
     f32 x;
@@ -2013,7 +2015,11 @@ typedef struct {
     u32 hit_mask;
     u8 pad_14C[0x24];
     Vec hit_vel;
+    PHYS_HIT_TAIL(DFBBCCar, hit_car, 0x180 - 0x17C)
 } DFBBCObj;
+CHECK_OFFSET_FIXED(DFBBCObj, hit_mask, 0x148);
+CHECK_OFFSET_FIXED(DFBBCObj, hit_vel, 0x170);
+PHYS_HIT_CHECK(DFBBCObj, hit_car);
 
 /* WARNING: compiler-diff device, not original code: opt_common_subs off; removal changes 64 disassembly lines (bg_for/fn_1_DFBBC.c) */
 #pragma opt_common_subs off

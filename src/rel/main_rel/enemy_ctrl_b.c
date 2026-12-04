@@ -1185,7 +1185,7 @@ extern f64 fn_80088598(f64, f64);
 extern u32 lbl_1_bss_523C[8];
 extern u32 lbl_1_bss_8B4EC[32];
 extern u32 lbl_1_bss_8B5CC[8];
-extern u8 lbl_1_data_2BD54[0xA68];
+extern u8 lbl_1_data_2BD54[0xA68 / 4 * sizeof(void *)]; /* the table holds pointers: 0xA68 bytes on retail */
 extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern const f64 lbl_1_rodata_5C00;
 extern f32 lbl_1_rodata_6078;
@@ -1233,7 +1233,7 @@ void fn_1_CC27C(s32 arg0, s32 arg1, s32 arg2);
 void fn_1_CC8E4(s32 arg0, s32 arg1, s32 arg2);
 void fn_1_CD36C(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_1_CD51C(int);
-extern void fn_1_CD6C0(fn_1_CD6C0_object *object);
+extern void fn_1_CD6C0(Sprite *object);
 extern void fn_1_CD7BC(int);
 extern void fn_1_CDC8C(void);
 extern void fn_1_CEB38(void);
@@ -3254,15 +3254,21 @@ void fn_1_CD51C(int object) {
     }
 
     state->unk_6 = 0;
+#ifdef __MWERKS__
     state->unk_78 = (void (*)())fn_1_CD6C0;
     state->unk_60 = object;
+#else
+    /* the callback and its user word lie past FontDrawPacket's pointers: on LP64 only Sprite knows where */
+    ((Sprite *)state)->func = (void (*)(void *))fn_1_CD6C0;
+    *(s32 *)((Sprite *)state)->pad_60 = object;
+#endif
     state->unk_c = fn_1_519FC(state->unk_c);
     state->unk_10 = fn_1_51AC0(state->unk_10);
 }
 /* fzgx:end fn_1_CD51C */
 
 /* fzgx:begin fn_1_CD6C0 */
-void fn_1_CD6C0(fn_1_CD6C0_object *object) {
+void fn_1_CD6C0(Sprite *object) {
     s32 state;
     int controller;
     fn_1_CD6C0_target *target;
@@ -3270,23 +3276,23 @@ void fn_1_CD6C0(fn_1_CD6C0_object *object) {
     state = object->state;
     object->state = (state + 1 > 59) ? 0 : ((++state < 0) ? 59 : state);
     if (object->state < 0x1e) {
-        object->value = 1.0f;
+        object->packet.alpha = 1.0f;
     } else {
-        object->value = 0.0f;
+        object->packet.alpha = 0.0f;
     }
-    if (fn_1_8664C(object->controller) != 0) {
-        object->value = 0.0f;
-        object->flags = 0;
+    if (fn_1_8664C((*(s32 *)object->pad_60)) != 0) {
+        object->packet.alpha = 0.0f;
+        object->used = 0;
     }
     if (object->state == 0x1e) {
-        controller = object->controller;
+        controller = (*(s32 *)object->pad_60);
         target = ((void *)fn_1_8627C(controller));
         if (target != 0) {
             if (target->unk_10C == 0) {
-                object->flags = 0;
+                object->used = 0;
             }
             if ((fn_1_864E8(controller) & 0x10010880) != 0) {
-                object->flags = 0;
+                object->used = 0;
             }
         }
     }

@@ -2130,7 +2130,7 @@ void fn_1_143F5C(s32 x, s32 y, s32 idx) {
     colorCopy = *(u32 *)color;
     fn_1_49514(FONT_COLOR_BYTES(colorCopy));
     fn_1_4955C(0.75f, 0.75f);
-    fn_1_4AE0C("%4d", (s32)lbl_1_bss_26304[idx]);
+    fn_1_4AE0C("%4d", FZGX_F2S32(lbl_1_bss_26304[idx]));
 
     packet = lbl_1_rodata_26F8;
     packet.image = 0x9904;

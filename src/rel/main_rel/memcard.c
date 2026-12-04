@@ -39,6 +39,7 @@
 #include "dolphin/dvd.h"
 #include "font_color.h"
 #include "fzgx_endian.h"
+#include "rel/main_rel/save_image.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/card.h"
 #include "dolphin/card/CARDPriv.h"
@@ -2051,6 +2052,8 @@ static s32 lbl_1_bss_772C0[2];
 /* retail lays lbl_1_bss_772C0 right behind lbl_1_bss_718E0 and the 0x59E8-byte option save image
  * (views of 718E0 below) covers both: one object here, 772C0 its last 8 bytes */
 u8 lbl_1_bss_718E0[23008 + 8] __attribute__((aligned(4)));
+/* the card holds the first SAVE_OPTION_SIZE bytes (lbl_1_rodata_4AE0[1].unk_40, SaveOptionImage) */
+typedef char fzgx_chk_718E0_size[(sizeof(lbl_1_bss_718E0) == SAVE_OPTION_SIZE + 8) ? 1 : -1];
 #define lbl_1_bss_772C0 ((s32 *)((u8 *)&lbl_1_bss_718E0 + 23008))
 #endif
 static char lbl_1_bss_772C8[0x40];
@@ -4775,6 +4778,10 @@ void fn_1_AD1E4(MemcardRequest *state, fn_1_AAB98_Entry *object) {
         }
         fn_80008BA8((u8 *)object->unk_24->unk_94 + 0x2060,
                     state->unk_C, object->unk_24->unk_B8);
+#ifndef __MWERKS__
+        /* the card image holds the payload as the console writes it: big-endian */
+        fzgx_save_pack_payload(object->unk_24->unk_0, (u8 *)object->unk_24->unk_94 + 0x2060, object->unk_24->unk_B8);
+#endif
     }
     object->unk_3 = 3;
 }
@@ -5036,17 +5043,17 @@ void fn_1_AD264(CardTask *a)
                 u8 *buf;
                 if (a->unk_24->unk_08 & 0x10000) {
                     buf = m->unk_94;
-                    *(u16 *)(buf + 0x2200) = m->unk_18;
+                    FZGX_BE16_STORE(buf + 0x2200, m->unk_18);
                     m = (*(CardMgr * *)&a->unk_24);
-                    *(u16 *)(buf + 0x7580) = m->unk_18 >> 16;
+                    FZGX_BE16_STORE(buf + 0x7580, m->unk_18 >> 16);
                     m = (*(CardMgr * *)&a->unk_24);
-                    *(u16 *)(buf + 0x2060) = m->unk_18 >> 32;
+                    FZGX_BE16_STORE(buf + 0x2060, m->unk_18 >> 32);
                     m = a->unk_24;
-                    *(u16 *)(buf + 0x2066) = m->unk_18 >> 48;
-                    lbl_1_bss_718E0.unk_1A0 = *(u16 *)(buf + 0x2200);
-                    lbl_1_bss_718E0.unk_5520 = *(u16 *)(buf + 0x7580);
-                    lbl_1_bss_718E0.unk_0 = *(u16 *)(buf + 0x2060);
-                    lbl_1_bss_718E0.unk_6 = *(u16 *)(buf + 0x2066);
+                    FZGX_BE16_STORE(buf + 0x2066, m->unk_18 >> 48);
+                    lbl_1_bss_718E0.unk_1A0 = FZGX_BE16_LOAD(buf + 0x2200);
+                    lbl_1_bss_718E0.unk_5520 = FZGX_BE16_LOAD(buf + 0x7580);
+                    lbl_1_bss_718E0.unk_0 = FZGX_BE16_LOAD(buf + 0x2060);
+                    lbl_1_bss_718E0.unk_6 = FZGX_BE16_LOAD(buf + 0x2066);
                     a->unk_50 = 1;
                     a->unk_48 = a->unk_24->unk_18;
                     lbl_1_bss_7730A = a->unk_00;
@@ -5416,7 +5423,7 @@ void fn_1_AD264(CardTask *a)
             a->unk_24->unk_56 = (a->unk_24->unk_56 & ~3) | 3;
             a->unk_24->unk_56 &= ~0xC;
             a->unk_24->unk_4E &= ~4;
-            *(u16 *)a->unk_24->unk_94 = (u16)fn_1_1563E8((u8 *)(a->unk_24->unk_94 + 2), a->unk_24->unk_0C - 2);
+            FZGX_BE16_STORE(a->unk_24->unk_94, (u16)fn_1_1563E8((u8 *)(a->unk_24->unk_94 + 2), a->unk_24->unk_0C - 2));
             a->unk_03 = 15;
             break;
         default:
@@ -6056,7 +6063,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                 case 0: {
                     u16 sum = (u32)fn_1_1563E8((u8 *)card->unk_94 + 2, card->unk_C - 2);
                     MemcardCard *card2 = arg0->unk_24;
-                    if (*(u16 *)card2->unk_94 != sum) {
+                    if (FZGX_BE16_LOAD((void *)card2->unk_94) != sum) {
                         card2->unk_4 = -0x7C;
                         arg0->unk_24->unk_8 |= 2;
                         arg0->unk_24->unk_8 |= 0x800;
@@ -6347,7 +6354,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     arg0->unk_24->unk_56 = (arg0->unk_24->unk_56 & ~3) | 3;
                     arg0->unk_24->unk_56 &= ~0xC;
                     arg0->unk_24->unk_4E &= ~0x4;
-                    *(u16 *)arg0->unk_24->unk_94 = fn_1_1563E8((u8 *)arg0->unk_24->unk_94 + 2, arg0->unk_24->unk_C - 2);
+                    FZGX_BE16_STORE((void *)arg0->unk_24->unk_94, fn_1_1563E8((u8 *)arg0->unk_24->unk_94 + 2, arg0->unk_24->unk_C - 2));
                     arg0->unk_3 = 0x24;
                     break;
                 case -2:
@@ -6985,7 +6992,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
             break;
         case 0: {
             u32 res = (u16)fn_1_1563E8((u8 *)(arg0->unk_24->unk_94 + 2), arg0->unk_24->unk_C - 2);
-            if (*(u16 *)arg0->unk_24->unk_94 != res) {
+            if (FZGX_BE16_LOAD(arg0->unk_24->unk_94) != res) {
                 arg0->unk_24->unk_4 = -124;
                 arg0->unk_24->unk_8 |= 2;
                 arg0->unk_24->unk_8 |= 0x800;
@@ -6997,10 +7004,10 @@ void fn_1_B03CC(B03CC_State *arg0) {
                 break;
             } else if ((arg0->unk_24->unk_8 & 0x20) == 0) {
                 if (arg0->unk_24->unk_0 == 1) {
-                    if ((s64)(s32) * (u16 *)(arg0->unk_24->unk_94 + 0x2200)
-                            + ((u64)*(u16 *)(arg0->unk_24->unk_94 + 0x7580) << 16)
-                            + ((u64)*(u16 *)(arg0->unk_24->unk_94 + 0x2060) << 32)
-                            + ((u64)*(u16 *)(arg0->unk_24->unk_94 + 0x2066) << 48)
+                    if ((s64)(s32) FZGX_BE16_LOAD(arg0->unk_24->unk_94 + 0x2200)
+                            + ((u64)FZGX_BE16_LOAD(arg0->unk_24->unk_94 + 0x7580) << 16)
+                            + ((u64)FZGX_BE16_LOAD(arg0->unk_24->unk_94 + 0x2060) << 32)
+                            + ((u64)FZGX_BE16_LOAD(arg0->unk_24->unk_94 + 0x2066) << 48)
                         != *(u64 *)((u8 *)arg0->unk_24 + 0x18)) {
                         arg0->unk_24->unk_4 = -124;
                         arg0->unk_24->unk_8 |= 2;
@@ -7011,6 +7018,10 @@ void fn_1_B03CC(B03CC_State *arg0) {
                 }
                 if (arg0->unk_24->unk_8C->unk_44 == -1) {
                     fn_80008BA8((void *)arg0->unk_24->unk_90, arg0->unk_24->unk_94 + 0x2060, arg0->unk_24->unk_B8);
+#ifndef __MWERKS__
+                    /* the destination gets the payload in host byte order; the image keeps the card's */
+                    fzgx_save_unpack_payload(arg0->unk_24->unk_0, (u8 *)arg0->unk_24->unk_90, arg0->unk_24->unk_B8);
+#endif
                     if (arg0->unk_24->unk_0 == 1) {
                         fn_80008BA8(arg0->unk_54, arg0->unk_24->unk_94 + 0x24, 0x20);
                     }
@@ -7982,7 +7993,7 @@ void fn_1_B277C(fn_1_AAB98_Entry *ctx) {
                 u16 r;
                 w = ctx->unk_24;
                 r = (u32)fn_1_1563E8((u8 *)w->unk_94 + 2, w->unk_C - 2);
-                if (*(u16 *)ctx->unk_24->unk_94 != r ||
+                if (FZGX_BE16_LOAD(ctx->unk_24->unk_94) != r ||
                     (((u8 *)ctx->unk_24->unk_94)[2] == 5 &&
                      ((u8 *)ctx->unk_24->unk_94)[3] != ((const u8 *)lbl_1_rodata_4AE0)[0x1ba])) {
                     ctx->unk_3 = 0x21;
@@ -8068,7 +8079,7 @@ rec = (McFile *)ctx->unk_24->unk_DC + ctx->unk_2D - 1;
                         hdr10.m1 = dc[0x2061];
                         hdr10.m2 = dc[0x2084];
                         hdr10.m3 = dc[0x2085];
-                        hdr10.m4 = *(u16 *)(dc + 0x2086);
+                        hdr10.m4 = FZGX_BE16_LOAD(dc + 0x2086);
                         hdr10.m5 = dc[0x2064];
                         hdr10.m6 = dc[0x2065];
                         hdr10.m7 = dc[0x2066];
@@ -8107,6 +8118,9 @@ rec = (McFile *)ctx->unk_24->unk_DC + ctx->unk_2D - 1;
                     }
                 } else {
                     fn_80008BA8(rec->info, (void *)((uptr)(dc + 0x2060)), ctx->unk_24->unk_B8);
+#ifndef __MWERKS__
+                    fzgx_save_unpack_payload(rec->type, (u8 *)rec->info, ctx->unk_24->unk_B8);
+#endif
                     if (ctx->unk_24->unk_DC != 0) {
                         fn_1_46B4(lbl_801A6410, (void *)ctx->unk_24->unk_DC, "memcard.c", 0x19d9);
                         ctx->unk_24->unk_DC = 0;
@@ -13720,6 +13734,9 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
     lbl_1_bss_7ABB4 = second->type;
     lbl_1_bss_7ABB8 = (size2 + 0x405F) & ~0x1FFF;
     fn_80008BA8(buf + 0x2060, req->unk_8, req->unk_C);
+#ifndef __MWERKS__
+    fzgx_save_pack_payload(req->unk_10, buf + 0x2060, req->unk_C);
+#endif
     fn_80008BEC((void *)&info, 0, sizeof(info));
     info.unk_0 = req->unk_10;
     info.unk_10 = size2;
@@ -13854,6 +13871,9 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
     if (second->info != 0) {
         OSReport((const char *)"mem_size: %d\n", size);
         fn_80008BA8(buf + 0x2060, second->info, size);
+#ifndef __MWERKS__
+        fzgx_save_pack_payload(second->type, buf + 0x2060, size);
+#endif
     }
     fn_80008BEC((void *)&info, 0, sizeof(info));
     info.unk_0 = second->type;

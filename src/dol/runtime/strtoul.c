@@ -50,6 +50,9 @@ unsigned long __strtoul(int base, int max_width, int (*read_proc)(void *, int, i
     unsigned long value = 0;
     unsigned long value_max = 0;
     int c;
+#ifndef __MWERKS__
+    c = -1; /* an invalid base leaves the first character unread, and the loop tests it */
+#endif
     *negative = *overflow = 0;
     if (base < 0 || base == 1 || base > 36 || max_width < 1) {
         scan_state = SCAN_FAILURE;
@@ -159,6 +162,9 @@ unsigned long long __strtoull(int base, int max_width, int (*read_proc)(void *, 
     unsigned long long value_max = 0;
     unsigned long long ullong_max = 0xFFFFFFFFFFFFFFFFULL;
     int c;
+#ifndef __MWERKS__
+    c = -1; /* an invalid base leaves the first character unread, and the loop tests it */
+#endif
     *negative = *overflow = 0;
     if (base < 0 || base == 1 || base > 36 || max_width < 1) {
         scan_state = SCAN_FAILURE;

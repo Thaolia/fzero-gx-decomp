@@ -9905,7 +9905,7 @@ struct fn_3_2C73C_State {
 
 
 typedef struct {
-    u8 pad_0[0x390];
+    u8 pad_0[RACER_PAD_FLAGS];
     u32 flags;
 } fn_3_2C73C_Obj;
 

@@ -7,6 +7,7 @@
 #include "rel/main_rel/sel_static_disp_bss.h"
 #include "rel/main_rel/game_mode.h"
 #endif
+#include "rel/main_rel/game_task.h"
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
 #endif
@@ -94,16 +95,6 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime9(void) {
 }
 #pragma section code_type ".text"
 
-struct Sig_fn_8_CF94_fn_8_CF94_Arg0 {
-    u32 unk_0;
-    u8 pad_4[0xA4];
-    u32 unk_A8;
-    u32 unk_AC;
-    u8 pad_B0[0x14];
-    u32 unk_C4;
-    u8 pad_C8[0x4];
-    u32 unk_CC;
-};
 struct fn_8_D034_lbl_8_bss_540 {
     u8 unk_0;
     u8 pad_1[3];
@@ -171,7 +162,7 @@ extern void fn_1_4D0D4(fn_8_D034_Color8 *, f32);
 extern int fn_1_3F038(void);
 extern void fn_8006CE1C(f32);
 extern void fn_1_3F894(void);
-extern void fn_8_CF94(struct Sig_fn_8_CF94_fn_8_CF94_Arg0 *);
+extern void fn_8_CF94(GameTaskHooks *);
 
 typedef union { struct { u16 pad : 7; u16 value : 9; } a; struct { u16 pad : 4; u16 value : 12; } b; } fn_8_D034_Bits;
 #pragma opt_propagation off

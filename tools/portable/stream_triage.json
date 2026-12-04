@@ -1,0 +1,247 @@
+[
+  {
+    "file": "src/dol/adx/adx_sje.c",
+    "fn": "adxsje_header_exec",
+    "why": "r250: the SJ chunk read is the input ring of the ADX encoder that ADXT_InsertHdrSfa feeds with two 0x20-byte static buffers (lbl_8017B160) to have a header written; those samples are dummy host data, not disc bytes (the chunk member is the only link to a disc source)"
+  },
+  {
+    "file": "src/dol/av/avfile.c",
+    "fn": "fn_80006CE4",
+    "why": "r250: load.c's fn_1_451E4 reuses `file` for the destination buffer and for the AvFile handle (the documented flow-insensitive variable reuse); the reads are of the AvFile handle's own host fields"
+  },
+  {
+    "file": "src/dol/av/avfile.c",
+    "fn": "fn_80006DAC",
+    "why": "r250: same `file` variable reuse in load.c (the handle, not the buffer); `file->kind` is a host field"
+  },
+  {
+    "file": "src/dol/av/avfile.c",
+    "fn": "fn_80006DE8",
+    "why": "r250: same `file` variable reuse in load.c; arg0->info.length is the host DVDFileInfo"
+  },
+  {
+    "file": "src/rel/main_rel/custom_memcard.c",
+    "fn": "fn_1_131C08",
+    "why": "r250: reads the game link record kept in lbl_1_bss_8B3A0 (RAM state in host order), not a stream"
+  },
+  {
+    "file": "src/rel/main_rel/memcard.c",
+    "fn": "fn_1_C3378",
+    "why": "r250: `*src` walks the static table lbl_1_data_3D11C (host data)"
+  },
+  {
+    "file": "src/rel/main_rel/sel_static_disp_c.c",
+    "fn": "fn_1_14F38C",
+    "why": "r250: `p[0x81a4]` reads the host table passed in; no stream"
+  },
+  {
+    "file": "src/rel/sel/sel.c",
+    "fn": "fn_10_AE14_option_input",
+    "why": "r250: PADW(pads, 18) is the live PAD state (host order), shifted for button bits"
+  },
+  {
+    "file": "src/dol/av/avdisp_tail.c",
+    "fn": "fn_80078DA8_load",
+    "why": "r260: the ARAM -> memory DMA (avload.c fn_80071044) only fills the raw file that fn_80078DA8 decodes with FZGX_BE32_LOAD; fn_80078DA8_load runs after the in-place relocation, so e->unk_0/unk_4 are host handles and the model's +0x18 count is read with FZGX_BE16_LOAD"
+  },
+  {
+    "file": "src/dol/av/avload.c",
+    "fn": "fn_800711A8",
+    "why": "r260: arg0 is the table fn_80078DA8 built (count/entries/field_10/field_14 are host words, field_10 |= 1 by fn_80071100); entry->field_24 is the host `buf` handle fn_80078F0C stores at model +0x24"
+  },
+  {
+    "file": "src/dol/av/avload.c",
+    "fn": "fn_80071268",
+    "why": "r260: arg0 is the host table of fn_80078DA8 (count, entries); the entry words are the relocated handles read through FZGX_MMU_ADDR"
+  },
+  {
+    "file": "src/dol/av/avload.c",
+    "fn": "fn_80071718",
+    "why": "r260: arg0 is the run-time TexFile handle the loaders allocate (unk_C is the host 'caller supplied the storage' flag fn_80071678/fn_80071484 store); the link to the file buffer is the flow-insensitive reuse of `aligned`/`entry` in the callers"
+  },
+  {
+    "file": "src/rel/main_rel/mdlload.c",
+    "fn": "fn_1_D3B6C",
+    "why": "r260: model comes from fn_80071100, i.e. the host table built by fn_80078DA8; count and entries[].resource are host words"
+  },
+  {
+    "file": "src/rel/main_rel/background.c",
+    "fn": "fn_1_9BBE4",
+    "why": "r260: line 5421 reads entry 32's first word of lbl_1_bss_38460[2]'s table (host handle after relocation); *(u32 *)v27 / *(u32 *)v13 are the flags of the host effect manager / burner object (EffectManager, fn_1_9AF80_Obj built at run time)"
+  },
+  {
+    "file": "src/rel/main_rel/background.c",
+    "fn": "fn_1_9CE1C",
+    "why": "r260: table is lbl_1_bss_384B4, a host table from fn_80071100 (count host, entries[].name relocated handle, read through FZGX_MMU_ADDR)"
+  },
+  {
+    "file": "src/rel/main_rel/bg_common.c",
+    "fn": "fn_1_10576C",
+    "why": "r260: slot 2 of lbl_1_bss_38460 is a host table (relocated entry handles, FZGX_MMU_ADDR); the u32 at model +0x24 is the host `buf` handle fn_80078F0C stores (Model.buf); the u32 stored at +8 of each texture record is the run-time value word; the model's texture count is read with FZGX_BE16_LOAD"
+  },
+  {
+    "file": "src/rel/main_rel/bg_common.c",
+    "fn": "fn_1_10688C",
+    "why": "r260: set[] is the host entry table of lbl_1_bss_38460[2] (relocated handles); tex->unk_8 is the run-time texture object handle written by fn_80078F0C (bind); the count at model +0x18 is read with FZGX_BE16_LOAD"
+  },
+  {
+    "file": "src/rel/main_rel/camera_c.c",
+    "fn": "fn_1_BFA0",
+    "why": "r260: reads entry 4's relocated handle of the host table lbl_1_bss_38454"
+  },
+  {
+    "file": "src/rel/main_rel/game.c",
+    "fn": "fn_1_3F8EC",
+    "why": "r260: reads entry 33's relocated handle of the host table lbl_1_bss_38460[2]"
+  },
+  {
+    "file": "src/rel/main_rel/car.c",
+    "fn": "fn_1_80294",
+    "why": "r260: model comes from fn_1_12ADC8 (fn_1_D358C/fn_1_D35B0 -> fn_80071100): host table, count and entries[].unk_0 relocated by fn_80078DA8"
+  },
+  {
+    "file": "src/rel/main_rel/car.c",
+    "fn": "fn_1_816E8",
+    "why": "r260: info is CarModelInfo, the host table of fn_80078DA8 (count at +0)"
+  },
+  {
+    "file": "src/rel/main_rel/car.c",
+    "fn": "fn_1_84860",
+    "why": "r260: lbl_1_bss_6D85C.unk_0 is a CarModelInfo from fn_1_12ADA0: host count, relocated entries[].unk_0"
+  },
+  {
+    "file": "src/rel/main_rel/car.c",
+    "fn": "fn_1_87448",
+    "why": "r260: tab is CarModelInfo (host table of fn_80078DA8); name handles go through FZGX_MMU_ADDR"
+  },
+  {
+    "file": "src/rel/main_rel/car.c",
+    "fn": "fn_1_8E244",
+    "why": "r260: lbl_1_bss_6E958.list is a CarModelInfo returned by fn_1_12ADA0: host count, relocated entries[].unk_0"
+  },
+  {
+    "file": "src/rel/main_rel/car_test.c",
+    "fn": "fn_1_7C7CC",
+    "why": "r260: info is CarModelInfo (host table of fn_80078DA8): count and relocated name handles"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_EB0D8",
+    "why": "r260: ghost data crosses ARAM only host -> ARAM (fn_1_F1960, sole caller fn_1_EC910 uploads the in-memory ghostRecords/ghostData, memory-card ghosts already in host order) -> host (fn_1_F1A24_read): a round trip without conversion; DVD ghosts (staff_ghost/story_ghost) are converted once by fn_1_F0508_host_order; lbl_1_bss_7B180 is the host state block, linked to the DMA only because it is passed as `bss` to read the completion flag"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_ECF88",
+    "why": "r260: ghost data crosses ARAM only host -> ARAM (fn_1_F1960, sole caller fn_1_EC910 uploads the in-memory ghostRecords/ghostData, memory-card ghosts already in host order) -> host (fn_1_F1A24_read): a round trip without conversion; DVD ghosts (staff_ghost/story_ghost) are converted once by fn_1_F0508_host_order; the u32 reads are fields of the host state block lbl_1_bss_7B180 (no ARAM data lands in it)"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_EE3F4",
+    "why": "r260: ghost data crosses ARAM only host -> ARAM (fn_1_F1960, sole caller fn_1_EC910 uploads the in-memory ghostRecords/ghostData, memory-card ghosts already in host order) -> host (fn_1_F1A24_read): a round trip without conversion; DVD ghosts (staff_ghost/story_ghost) are converted once by fn_1_F0508_host_order; unk_1800 is a host counter in lbl_1_bss_7B180"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_EE530",
+    "why": "r260: ghost data crosses ARAM only host -> ARAM (fn_1_F1960, sole caller fn_1_EC910 uploads the in-memory ghostRecords/ghostData, memory-card ghosts already in host order) -> host (fn_1_F1A24_read): a round trip without conversion; DVD ghosts (staff_ghost/story_ghost) are converted once by fn_1_F0508_host_order; fields of the host state block lbl_1_bss_7B180"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_EEB44",
+    "why": "r260: ghost data crosses ARAM only host -> ARAM (fn_1_F1960, sole caller fn_1_EC910 uploads the in-memory ghostRecords/ghostData, memory-card ghosts already in host order) -> host (fn_1_F1A24_read): a round trip without conversion; DVD ghosts (staff_ghost/story_ghost) are converted once by fn_1_F0508_host_order; fields of the host state block lbl_1_bss_7B180"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_F143C",
+    "why": "r260: ghost data crosses ARAM only host -> ARAM (fn_1_F1960, sole caller fn_1_EC910 uploads the in-memory ghostRecords/ghostData, memory-card ghosts already in host order) -> host (fn_1_F1A24_read): a round trip without conversion; DVD ghosts (staff_ghost/story_ghost) are converted once by fn_1_F0508_host_order; reads host vectors of the state block (and a local) passed as a/b"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_F18C0",
+    "why": "r260: in is a record's packed position pair: from fn_1_F0508_store_record after fn_1_F0508_host_order (FZGX_BE32_FIELD on unk_8[0..1]), or from the live in-memory host records written by the game (fn_1_EA314 and fn_1_EFA8C pass recs[i].unk_8 / rec->unk_8 of the recording buffers)"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_F1A24_read",
+    "why": "r260: the volatile s32 is the completion flag fn_1_F1950 sets from the ARQ callback (host word in lbl_1_bss_7B180), not DMA data"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_F1A24",
+    "why": "r260: ghost data crosses ARAM only host -> ARAM (fn_1_F1960, sole caller fn_1_EC910 uploads the in-memory ghostRecords/ghostData, memory-card ghosts already in host order) -> host (fn_1_F1A24_read): a round trip without conversion; DVD ghosts (staff_ghost/story_ghost) are converted once by fn_1_F0508_host_order; the u16 at +0x18 is the ghost header count in host order (debug OSReport)"
+  },
+  {
+    "file": "src/rel/main_rel/ghost.c",
+    "fn": "fn_1_F1B94",
+    "why": "r260: ghost data crosses ARAM only host -> ARAM (fn_1_F1960, sole caller fn_1_EC910 uploads the in-memory ghostRecords/ghostData, memory-card ghosts already in host order) -> host (fn_1_F1A24_read): a round trip without conversion; DVD ghosts (staff_ghost/story_ghost) are converted once by fn_1_F0508_host_order; reads host state fields and the ghost header's time bytes/halfword (+0x24..0x26: host order, converted by fn_1_F0508_host_order for DVD ghosts)"
+  },
+  {
+    "file": "src/rel/main_rel/bg_san.c",
+    "fn": "fn_1_D8878",
+    "why": "r260: src is LigObject.source, a pointer into the host stage object (fn_1_D8784's callback_data inside the BgSanWork); the link to ARStartDMA is the member name `source` shared with arq.c's DMA parameter"
+  },
+  {
+    "file": "src/rel/main_rel/bg_san_c.c",
+    "fn": "fn_1_DB198",
+    "why": "r260: BgSanTrailSource is the host burner object (same layout as fn_1_9AF80_Obj: flags, mask, pos, rot, scale) that fn_1_DC1C0 registers; the only link to ARStartDMA is the member name `source` shared with arq.c's DMA parameter"
+  },
+  {
+    "file": "src/rel/main_rel/bg_san_c.c",
+    "fn": "fn_1_DB268",
+    "why": "r260: BgSanTrailSource is the host burner object (same layout as fn_1_9AF80_Obj: flags, mask, pos, rot, scale) that fn_1_DC1C0 registers; the only link to ARStartDMA is the member name `source` shared with arq.c's DMA parameter"
+  },
+  {
+    "file": "src/rel/main_rel/bg_san_c.c",
+    "fn": "fn_1_DB53C",
+    "why": "r260: BgSanTrailSource is the host burner object (same layout as fn_1_9AF80_Obj: flags, mask, pos, rot, scale) that fn_1_DC1C0 registers; the only link to ARStartDMA is the member name `source` shared with arq.c's DMA parameter"
+  },
+  {
+    "file": "src/rel/main_rel/bg_san_c.c",
+    "fn": "fn_1_DB9B0",
+    "why": "r260: BgSanTrailSource is the host burner object (same layout as fn_1_9AF80_Obj: flags, mask, pos, rot, scale) that fn_1_DC1C0 registers; the only link to ARStartDMA is the member name `source` shared with arq.c's DMA parameter"
+  },
+  {
+    "file": "src/rel/main_rel/game_b.c",
+    "fn": "fn_1_41418",
+    "why": "r260: reads `strings` of the .mta name table after fn_1_41328 converted values[0..count] to native words in place (count stays big-endian and is read with FZGX_BE32_LOAD); every .mta reaches it through fn_1_426E4/fn_1_9617C, which call fn_1_41328 first (the heuristic link is the unk_C member name)"
+  },
+  {
+    "file": "src/rel/main_rel/game_b.c",
+    "fn": "fn_1_41488",
+    "why": "r260: same table as fn_1_41418: `strings` was converted in place by fn_1_41328, count is read big-endian"
+  },
+  {
+    "file": "src/rel/main_rel/motasglist_b.c",
+    "fn": "fn_1_4270C",
+    "why": "r260: offsets table at +8 and every animation field (counts, masks, keys) were converted to native order in place by fn_1_41328 (mota_native_anim); `->motion` is only assigned by fn_1_426E4, which converts first"
+  },
+  {
+    "file": "src/rel/main_rel/screen_effect_b.c",
+    "fn": "fn_1_79C88",
+    "why": "r260: `manager` is a ColiModelEntry (flags, count, frames as EffectNode) built by stcoli.c coli_build_model_entry/coli_build_frames from big-endian loads; the .skl link is the member name `effect`/`name`; the GCMF reads in it go through GCMF_CENTER/GCMF_RADIUS"
+  },
+  {
+    "file": "src/rel/main_rel/stcoli.c",
+    "fn": "coli_effect_entry_resolve",
+    "why": "r260: `entry` is a ColiModelEntry built by coli_build_model_entry (BE32 loads, host counts and frames); the model-file reads of `found` use FZGX_BE16_FIELD/FZGX_BE32_FIELD and byte reads; the .skl link is the member name `name`"
+  },
+  {
+    "file": "src/dol/av/mathutil.c",
+    "fn": "mathutil_mtxA_from_quat",
+    "why": "r260: a host function over host quaternions; the only file caller (motasglist_b.c fn_1_4247C) copies the big-endian .skl quaternion into a native MotaQuat (MOTA_FILE_QUAT) before the call; the other callers pass host values (the trace is flow-insensitive over `quat`)"
+  },
+  {
+    "file": "src/rel/main_rel/background_b.c",
+    "fn": "fn_1_9DFB8",
+    "why": "r260: the flagged read is `*cursor`, the per-slot key search start in host RAM, clamped to [0, count-2] before use; the keys themselves are ColiKey records converted to native order by stcoli.c"
+  },
+  {
+    "file": "src/rel/movie_module/mwsfdfrm.c",
+    "fn": "fn_12_33A44",
+    "why": "r260: the flagged read is SfdMpvPictureUserData.size/buffer, host fields written by sfd_mpv.c from the decoder's picture user-data queue; the user-data bytes themselves are only handed on (memcpy, byte parse in sud_lib.c fn_12_4D4)"
+  },
+  {
+    "file": "src/rel/movie_module/mwsfdfrm.c",
+    "fn": "fn_12_33C78",
+    "why": "r260: same SfdMpvPictureUserData record as fn_12_33A44 (host size/pointer); the stream bytes are only passed to fn_12_4D4, which parses them byte by byte"
+  }
+]

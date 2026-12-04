@@ -845,6 +845,12 @@ struct fn_1_15C4EC_Arg {
     void *callback;
     f32 unk_54;
 };
+#if !FZGX_RETAIL_LAYOUT
+/* the callback's argument is a FontDrawPacket; its members behind the pointers move on LP64 */
+_Static_assert(__builtin_offsetof(struct fn_1_15C4EC_Arg, pixels) == __builtin_offsetof(FontDrawPacket, pixels), "pixels");
+_Static_assert(__builtin_offsetof(struct fn_1_15C4EC_Arg, callback) == __builtin_offsetof(FontDrawPacket, vertex_callback), "callback");
+_Static_assert(__builtin_offsetof(struct fn_1_15C4EC_Arg, unk_54) == __builtin_offsetof(FontDrawPacket, unk_54), "unk_54");
+#endif
 
 extern u32 fn_80074188(u32, u32, u32, u32);
 
@@ -1831,6 +1837,11 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime30(void) {
 #pragma section code_type ".text"
 
 struct fn_1_15E7F4_Copy88 { u32 a[18]; void *pixels; void *secondary; void (*callback)(struct fn_1_15C4EC_Arg *); u32 unk_54; };
+#if !FZGX_RETAIL_LAYOUT
+_Static_assert(__builtin_offsetof(struct fn_1_15E7F4_Copy88, pixels) == __builtin_offsetof(FontDrawPacket, pixels), "Copy88.pixels");
+_Static_assert(__builtin_offsetof(struct fn_1_15E7F4_Copy88, callback) == __builtin_offsetof(FontDrawPacket, vertex_callback), "Copy88.callback");
+_Static_assert(__builtin_offsetof(struct fn_1_15E7F4_Copy88, unk_54) == __builtin_offsetof(FontDrawPacket, unk_54), "Copy88.unk_54");
+#endif
 
 void fn_1_15E7F4(void *arg0, s32 arg1) {
     struct fn_1_15E7F4_lbl_1_rodata_DD58 *p_lbl_1_rodata_DD58;

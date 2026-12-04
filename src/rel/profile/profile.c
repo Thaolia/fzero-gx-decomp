@@ -3310,7 +3310,11 @@ s16 fn_16_E20(void) {
     s16 idx;
     s16 v;
     s16 i;
+#ifdef __MWERKS__
     s16 found;
+#else
+    s16 found = 0; /* retail keeps whatever the register held when no entry matches */
+#endif
     s32 t;
     s32 max;
 
@@ -38653,7 +38657,11 @@ void fn_16_3BCC(s16 arg0, s16 x, s16 y) {
     f32 t;
     f32 half;
     f32 height;
+#ifdef __MWERKS__
     s16 grade;
+#else
+    s16 grade = 1; /* SET_GRADE leaves it as is for a part letter outside 0..5 */
+#endif
     s16 shift;
     s32 h;
 
@@ -39004,9 +39012,19 @@ void fn_16_4E90(void) {
     f32 sine;
     f32 position;
     f32 displacement;
+#ifdef __MWERKS__
     s16 selected;
+#else
+    /* retail leaves selected and index as the registers held on the paths that do not assign them
+     * (fn_16_1A24's 0x02000001 state sets none of the flag bits that load selected): the current entry is the intent */
+    s16 selected = lbl_1_bss_8B614.unk_0c;
+#endif
     s16 offset;
+#ifdef __MWERKS__
     s16 index;
+#else
+    s16 index = 0;
+#endif
     s16 neighbor;
     s16 i;
     s32 next;

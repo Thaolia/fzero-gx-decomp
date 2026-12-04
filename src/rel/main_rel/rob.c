@@ -4865,7 +4865,8 @@ Part92554 *lbl_1_data_269F8[45] = { lbl_1_data_25DE0, lbl_1_data_25A80, lbl_1_da
 u32 lbl_1_data_26AAC[45] = { 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1 };
 Part92554 *lbl_1_data_26B60[45] = { lbl_1_data_26434, lbl_1_data_260D4, lbl_1_data_260B0, lbl_1_data_26218, lbl_1_data_26068, lbl_1_data_2608C, lbl_1_data_26020, lbl_1_data_260F8, lbl_1_data_263EC, lbl_1_data_26314, lbl_1_data_26458, lbl_1_data_2623C, lbl_1_data_26410, lbl_1_data_26164, lbl_1_data_2647C, lbl_1_data_262A8, lbl_1_data_262F0, lbl_1_data_261D0, lbl_1_data_26260, lbl_1_data_26284, lbl_1_data_26380, lbl_1_data_263C8, lbl_1_data_26188, lbl_1_data_262CC, lbl_1_data_26338, lbl_1_data_261F4, lbl_1_data_26140, lbl_1_data_261AC, lbl_1_data_2611C, lbl_1_data_2635C, lbl_1_data_26044, lbl_1_data_26530, lbl_1_data_2650C, lbl_1_data_26578, lbl_1_data_26608, lbl_1_data_264C4, lbl_1_data_264A0, lbl_1_data_265E4, lbl_1_data_26554, lbl_1_data_264E8, lbl_1_data_2662C, lbl_1_data_263A4, lbl_1_data_2659C, lbl_1_data_265C0, lbl_1_data_26650 };
 u32 lbl_1_data_26C14[45] = { 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1 };
-u32 lbl_1_data_26CC8[34] = { 0x18000000, 0x0, 0x18000000, 0x10000, 0x18000000, 0x20000, 0x18000000, 0x30000, 0x18000000, 0x40000, 0x18000000, 0x50000, 0x18000000, 0x60000, 0x18000000, 0x70000, 0x18000000, 0x80000, 0x18000000, 0x90000, 0x18000000, 0xA0000, 0x18000000, 0xB0000, 0x18000000, 0xC0000, 0x18000000, 0xD0000, 0x18000000, 0xE0000, 0x18000000, 0xF0000, 0x18000000, 0x100000 };
+/* 17 MotaMirror records {u8 flags; u8 rot[3]; u16 index; u16 pad}: the flag bytes keep retail's order, the index is a native halfword */
+u32 lbl_1_data_26CC8[34] = { FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(0, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(1, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(2, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(3, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(4, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(5, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(6, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(7, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(8, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(9, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(10, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(11, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(12, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(13, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(14, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(15, 0), FZGX_BE32_WORD(0x18000000), FZGX_S16_PAIR(16, 0) };
 char lbl_1_data_26D50[] = "";
 char lbl_1_data_26D54[] = "_1000";
 char lbl_1_data_26D5C[] = "_500";
@@ -7589,6 +7590,14 @@ void fn_1_956EC(s32 id, u32 mask) {
 /* fzgx:end fn_1_956EC */
 
 /* fzgx:begin fn_1_95950 */
+#if FZGX_RETAIL_LAYOUT
+#define ROB_SKL_NOTE(file) ((void)0)
+#else
+extern u32 fzgx_skl_block_size;
+extern u32 fzgx_noted_block_size(const void *base);
+/* the loader just noted the size of the block it filled: it bounds fn_1_4247C's parse of the bones */
+#define ROB_SKL_NOTE(file) (fzgx_skl_block_size = fzgx_noted_block_size(file))
+#endif
 void fn_1_95950(Fn8E7D0Car *arg0) {
     Obj_1_bss_8B3A0 *p_lbl_1_bss_8B3A0;
     char **v0;
@@ -7611,6 +7620,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
     fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[0].unk_4);
     arg0->unk_148[0].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[0].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xae0);
     v3 = arg0->unk_148[0].unk_8;
+    ROB_SKL_NOTE(arg0->unk_148[0].unk_4);
     fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[0].unk_4);
     v4 = *(s32 *)&arg0->unk_88;
     special = isSpecial(v4);
@@ -7620,12 +7630,14 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[1].unk_4)) {
             arg0->unk_148[1].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[1].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xaef);
             v3 = arg0->unk_148[1].unk_8;
+            ROB_SKL_NOTE(arg0->unk_148[1].unk_4);
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[1].unk_4);
         }
         sprintf((char *)&loc_8, "%s_handl.skl", v2);
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[2].unk_4)) {
             arg0->unk_148[2].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[2].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xaf6);
             v3 = arg0->unk_148[2].unk_8;
+            ROB_SKL_NOTE(arg0->unk_148[2].unk_4);
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[2].unk_4);
             fn_1_426AC(arg0->unk_148[2].unk_8, lbl_1_data_26CC8);
             v3 = arg0->unk_148[2].unk_8;
@@ -7638,6 +7650,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[3].unk_4)) {
             arg0->unk_148[3].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[3].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb03);
             v3 = arg0->unk_148[3].unk_8;
+            ROB_SKL_NOTE(arg0->unk_148[3].unk_4);
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[3].unk_4);
         }
     }
@@ -7646,6 +7659,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[4].unk_4)) {
             arg0->unk_148[4].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[4].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb0d);
             v3 = arg0->unk_148[4].unk_8;
+            ROB_SKL_NOTE(arg0->unk_148[4].unk_4);
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[4].unk_4);
         }
     }
@@ -7654,6 +7668,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
         if (fn_1_12A8A4(&loc_8, (void *)&arg0->unk_148[5].unk_4)) {
             arg0->unk_148[5].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(arg0->unk_148[5].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb17);
             v3 = arg0->unk_148[5].unk_8;
+            ROB_SKL_NOTE(arg0->unk_148[5].unk_4);
             fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)arg0->unk_148[5].unk_4);
         }
     }
@@ -7672,7 +7687,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
             if (strcmp((char *)&loc_8, "san_board.skl") == 0 || strcmp((char *)&loc_8, "gen_board.skl") == 0 || strcmp((char *)&loc_8, "goma_board.skl") == 0) {
                 v16->unk_208[0].unk_8 = NULL;
             } else if (strcmp((char *)&loc_8, ".skl") != 0 && fn_1_12A9BC(&loc_8, (void *)&v16->unk_208[0].unk_4)) {
-                v16->unk_208[0].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, *v16->unk_208[0].unk_4 * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb30);
+                v16->unk_208[0].unk_8 = (MotaSkel *)fn_1_4630(lbl_801A6410, FZGX_BE16_LOAD(v16->unk_208[0].unk_4) * sizeof(MotaBone) + sizeof(MotaSkel), "rob.c", 0xb30);
                 v3 = v16->unk_208[0].unk_8;
                 fn_1_4247C((void *)v3, (u8 *)v3 + sizeof(MotaSkel), (u8 *)v16->unk_208[0].unk_4);
             }
@@ -8591,6 +8606,7 @@ s16 fn_1_97F1C(Fn8E7D0Car *object, s16 index) {
 
 /* fzgx:begin fn_1_97F80 */
 #ifndef __MWERKS__
+extern u32 fzgx_noted_block_size(const void *base);
 /* The .ltt entries are big-endian words (kind in the top 3 bits, volume below); the loader hands out a
    fresh buffer on every load, so they are converted once, in place, to this host's bitfield layout. */
 static void rob_track_to_host(RobLip *lip) {
@@ -8641,6 +8657,14 @@ u8 fn_1_97F80(Fn8E7D0Car *rob, const char *name) {
     rob->unk_488.trackCount = FZGX_BE32_LOAD(resource);
     rob->unk_488.track = (RobTrack *)((u8 *)resource + 4);
 #ifndef __MWERKS__
+    {
+        /* the entry count is the file's own word: keep it inside the block the loader filled */
+        u32 block = fzgx_noted_block_size(resource);
+
+        if (block != 0 && (u32)rob->unk_488.trackCount > (block < 4 ? 0 : (block - 4) / sizeof(RobTrack))) {
+            rob->unk_488.trackCount = block < 4 ? 0 : (block - 4) / sizeof(RobTrack);
+        }
+    }
     rob_track_to_host(&rob->unk_488);
 #endif
     rob->unk_488.name = fn_1_4630(lbl_801A6410,

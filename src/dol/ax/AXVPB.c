@@ -580,6 +580,14 @@ void fn_80023228(AXVPB *work, s16 field_178, s16 field_17a) {
     OSRestoreInterrupts(interrupts);
 }
 
+/* The ADPCM block's gain and predictor/scale halfwords as one word: gain in the high half on the
+   console; outside MWCC the halfwords are host-order members of the parameter block. */
+#ifdef __MWERKS__
+#define AXVPB_GAIN_PRED(p, gain) (*(u32 *)(p) = (u32)(gain) << 16)
+#else
+#define AXVPB_GAIN_PRED(p, gain) (*(u16 *)(p) = (gain), *(u16 *)((u8 *)(p) + 2) = 0)
+#endif
+
 void fn_80023284(AXVPB *work, u8 *src) {
     BOOL old;
     u8 *dst;
@@ -603,7 +611,7 @@ void fn_80023284(AXVPB *work, u8 *src) {
         *(u32 *)(dst + 0x24) = 0;
         *(u32 *)(dst + 0x28) = 0;
         *(u32 *)(dst + 0x2c) = 0;
-        *(u32 *)(dst + 0x30) = 0x08000000;
+        AXVPB_GAIN_PRED(dst + 0x30, 0x0800);
         *(u32 *)(dst + 0x34) = 0;
         break;
     case 25:
@@ -615,7 +623,7 @@ void fn_80023284(AXVPB *work, u8 *src) {
         *(u32 *)(dst + 0x24) = 0;
         *(u32 *)(dst + 0x28) = 0;
         *(u32 *)(dst + 0x2c) = 0;
-        *(u32 *)(dst + 0x30) = 0x01000000;
+        AXVPB_GAIN_PRED(dst + 0x30, 0x0100);
         *(u32 *)(dst + 0x34) = 0;
         break;
     }

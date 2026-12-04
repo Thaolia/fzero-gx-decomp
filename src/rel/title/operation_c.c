@@ -1261,7 +1261,7 @@ extern u16 lbl_4_bss_0;
 /* lbl_4_data_0: .data size 0xC, referenced by 17 functions, shape {'object': 49} */
 extern u8 lbl_4_data_0[0xC];
 /* lbl_4_bss_8: .bss size 0x4, referenced by 14 functions, shape {'object': 14} */
-extern u32 lbl_4_bss_8;
+extern uptr lbl_4_bss_8;
 /* lbl_4_bss_5680: .bss size 0x4, referenced by 8 functions, shape {'object': 112, 'pointer': 28} */
 typedef struct {
 u32 unk_0; /* 11 loads, 6 stores */
@@ -1309,7 +1309,7 @@ extern u32 lbl_4_data_2F1C;
 /* lbl_4_bss_5684: .bss size 0x1, referenced by 3 functions, shape {'object': 3} */
 extern u8 lbl_4_bss_5684;
 /* lbl_4_bss_4: .bss size 0x4, referenced by 2 functions, shape {'object': 2} */
-extern u32 lbl_4_bss_4;
+extern uptr lbl_4_bss_4;
 /* lbl_4_bss_10: .bss size 0xB4, referenced by 2 functions, shape {'object': 8} */
 typedef struct {
 u16 unk_0; /* 4 loads, 4 stores */

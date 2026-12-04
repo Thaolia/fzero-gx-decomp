@@ -26,7 +26,8 @@ extern u8 lbl_1_bss_7C850[0xc];
 #define lbl_1_bss_7C850 (*(u8 (*)[0xc])&GHOST_BSS.unk_16D0)
 #endif
 extern u8 lbl_1_bss_7EFD8[];
-extern u8 lbl_1_bss_8B3A0[0x14c];
+/* the real object holds a pointer at 0xA4 (0x158 bytes on LP64: pad and widened pointer); title reads only below it */
+extern u8 lbl_1_bss_8B3A0[0x14c + (sizeof(void *) > 4 ? 12 : 0)];
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
 extern s16 lbl_1_bss_968;
@@ -1017,28 +1018,28 @@ __declspec(section ".data") Data_lbl_8_data_318 lbl_8_data_318 __attribute__((al
     fn_8_5B44,
     fn_8_5C4C,
     fn_8_5C50,
-    0x2B200000U,
-    0x012C0006U,
-    0x4E494E54U,
-    0x454E444FU,
+    TITLE_HALF_WORDS(0x2B200000U),
+    TITLE_HALF_WORDS(0x012C0006U),
+    TITLE_TEXT_WORD(0x4E494E54U),
+    TITLE_TEXT_WORD(0x454E444FU),
     0x00000000U,
-    0x414D5553U,
-    0x454D454EU,
-    0x54205649U,
-    0x53494F4EU,
+    TITLE_TEXT_WORD(0x414D5553U),
+    TITLE_TEXT_WORD(0x454D454EU),
+    TITLE_TEXT_WORD(0x54205649U),
+    TITLE_TEXT_WORD(0x53494F4EU),
     0x00000000U,
-    0x462D5A45U,
-    0x524F2066U,
-    0x6F722047U,
-    0x43000000U,
-    0x57454C43U,
-    0x4F4D4520U,
-    0x544F0000U,
-    0x4F564552U,
-    0x20323030U,
-    0x306B6D2FU,
-    0x6820574FU,
-    0x524C4421U,
+    TITLE_TEXT_WORD(0x462D5A45U),
+    TITLE_TEXT_WORD(0x524F2066U),
+    TITLE_TEXT_WORD(0x6F722047U),
+    TITLE_TEXT_WORD(0x43000000U),
+    TITLE_TEXT_WORD(0x57454C43U),
+    TITLE_TEXT_WORD(0x4F4D4520U),
+    TITLE_TEXT_WORD(0x544F0000U),
+    TITLE_TEXT_WORD(0x4F564552U),
+    TITLE_TEXT_WORD(0x20323030U),
+    TITLE_TEXT_WORD(0x306B6D2FU),
+    TITLE_TEXT_WORD(0x6820574FU),
+    TITLE_TEXT_WORD(0x524C4421U),
     0x00000000U
 };
 #pragma explicit_zero_data reset
@@ -10010,6 +10011,7 @@ void fn_8_5C50(void) {
 
 /* fzgx:begin fn_8_5C54 */
 #include "rel/title/title.h"
+#include "rel/title/title_garage.h"
 
 struct fn_8_5C54_Sig_fn_1_F453C_fn_1_F453C_Arg0 {
     u8 unk_0[1];
@@ -10102,6 +10104,7 @@ void fn_8_5C54(s32 arg0) {
                     v = tmp_RD;
                     ((u8 *)&((Fn5C54Big *)fn_1_36AD0())[i])[j] = v;
                 }
+                TITLE_GARAGE_CONVERT(&((Fn5C54Big *)fn_1_36AD0())[i]);
                 src = ((Fn5C54Big *)fn_1_36AD0())[i].unk_4;
                 fn_80008BA8(&info[k], src, 12);
             } else {

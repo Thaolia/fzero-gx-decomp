@@ -3,6 +3,7 @@
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_for.h"
+#include "rel/main_rel/phys_elem.h"
 #include "psvec.h"
 #include "rel/main_rel/car_test.h"
 #include "game/vec3.h"
@@ -93,9 +94,11 @@ typedef struct E1408Object {
             u32 lo;
         } w;
     } f138;
-    u32 mask140;
-    void *other;
+    PHYS_KIND_HIT_FIELDS(void, mask140, other)
+    PHYS_HIT_TAIL(void, other, 0x180 - 0x148)
 } E1408Object;
+CHECK_OFFSET_FIXED(E1408Object, mask140, 0x140);
+PHYS_HIT_CHECK(E1408Object, other);
 
 typedef struct {
     f32 x;

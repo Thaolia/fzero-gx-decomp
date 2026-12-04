@@ -77,10 +77,10 @@ extern u8 lbl_8_bss_554;
 extern uptr lbl_8_bss_2B0;
 
 // lbl_8_data_9B8C: .data size 0x18, 1 refs from operation.c (own data block)
-extern u8 lbl_8_data_9B8C[0x18];
+extern u8 lbl_8_data_9B8C[6 * sizeof(void *)];
 
 // lbl_8_data_9AB8: .data size 0x18, 1 refs from operation.c (own data block)
-extern u8 lbl_8_data_9AB8[0x18];
+extern u8 lbl_8_data_9AB8[6 * sizeof(void *)];
 
 // lbl_8_data_99BC: .data size 0x18, 1 refs from operation.c (own data block)
 extern u8 lbl_8_data_99BC[6 * sizeof(void *)];

@@ -222,6 +222,12 @@ typedef struct LGFFData {
 #if !FZGX_RETAIL_LAYOUT
 _Static_assert(sizeof(LGFFData) == LG_FF_DATA_SIZE, "LGFFData fits its entry slot");
 _Static_assert(sizeof(Fn8006B048Entry) == 0x1558, "data/lbl_80199670.c holds four entries of this size");
+/* the raw reads of fn_8006AF94 and fn_8006B294 (entry + 0xc, + 0x14, + 0x18, + 0x4d) hold the retail offsets
+   because no member before data_50 widens */
+_Static_assert(__builtin_offsetof(Fn8006B048Entry, field_c) == 0xc, "pad report read at entry + 0xc");
+_Static_assert(__builtin_offsetof(Fn8006B048Entry, state) == 0x14, "report status read at entry + 0x14");
+_Static_assert(__builtin_offsetof(Fn8006B048Entry, status) + 9 == 0x4d, "status.unk_9 written at entry + 0x4d");
+_Static_assert(__builtin_offsetof(Fn8006B048Entry, data_50) == 0x50, "force-feedback data at entry + 0x50");
 #endif
 
 extern Fn8006B048Entry lbl_80199670[4];
@@ -1259,7 +1265,7 @@ s32 fn_8006C6E8(LGEffect *arg0, struct LGCondParam *arg1) {
     s32 delta;
 
     count = arg0->unk_38;
-    current = *(s32 *)((u8 *)arg0->owner + 0xc);
+    current = ((LGFFData *)arg0->owner)->unk_C;
     if (current < count) {
         delta = current - count;
         value = delta * arg1->unk_4 / 0x20000;
@@ -1293,7 +1299,7 @@ s32 fn_8006C788(LGEffect *arg0, struct LGCondParam *arg1) {
     s32 limit;
     s32 value;
 
-    current = *(s32 *)((u8 *)arg0->owner + 0x64);
+    current = ((LGFFData *)arg0->owner)->unk_64;
     if (current < 0) {
         scale = -arg1->unk_4;
         limit = arg1->unk_2;

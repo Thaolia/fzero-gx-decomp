@@ -85,7 +85,7 @@ extern uptr lbl_801A6DA8;
 extern f32 lbl_8019F130[4];
 extern f32 lbl_801A74A8;
 extern struct fn_80078D60_gx_T *gx;
-extern u32 lbl_801A6628[2];
+#include "dol/data/lbl_801A6628.h"
 extern uptr lbl_801A6DB0;
 extern s32 lbl_801A6DB8;
 extern u8 lbl_801A6DB4;
@@ -313,7 +313,7 @@ void fn_80078DA8(struct fn_80078DA8_out *out, struct fn_80078DA8_in *in, void *a
         u32 v = FZGX_BE32_LOAD(&en->unk_0);
         if (v + 0x10000 == 0xFFFF) {
             en->unk_0 = 0;
-            en->unk_4 = FZGX_MMU_HANDLE(((u8 **)lbl_801A6628)[0]);
+            en->unk_4 = FZGX_MMU_HANDLE(lbl_801A6628.at_0);
         } else {
             base = out->unk_4 + v;
             en->unk_0 = base;

@@ -37,7 +37,12 @@ extern void PPCHalt(void);
 void OSReport(const char *msg, ...);
 
 void __DBExceptionDestinationAux(void) {
+#ifdef __MWERKS__
     uptr context = *(u32 *)0xc0; /* fzgx-allow: A2 zero-page context pointer */
+#else
+    /* the exception runs with translation off: its zero-page word is the cached one of OS low memory */
+    uptr context = *(u32 *)(OS_LOWMEM(0x80000000) + 0xc0); /* fzgx-allow: A2 zero-page context pointer */
+#endif
     void *exception_context = (void *)(context + 0x80000000);
     u8 pad[1] __attribute__((aligned(8)));
 

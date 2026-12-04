@@ -1123,8 +1123,8 @@ extern f64 fn_80088598(f64, f64);
 extern u32 lbl_1_bss_523C[8];
 extern u32 lbl_1_bss_8B4EC[32];
 extern u32 lbl_1_bss_8B5CC[8];
-extern u8 lbl_1_data_2BD54[0xA68];
-extern f32 lbl_1_rodata_26F8[22];
+extern u8 lbl_1_data_2BD54[0xA68 / 4 * sizeof(void *)]; /* the table holds pointers: 0xA68 bytes on retail */
+extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern const f64 lbl_1_rodata_5C00;
 extern f32 lbl_1_rodata_6078;
 extern struct fn_1_D0E74_lbl_1_rodata_6080 lbl_1_rodata_6080;

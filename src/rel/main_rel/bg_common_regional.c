@@ -1,5 +1,6 @@
 /* Previously matched Japan/PAL units of bg_common.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
+#include "fzgx_numconv.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_common.h"
@@ -313,7 +314,7 @@ void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2) {
     offset = arg2;
     result = fn_1_5910();
 
-    value = (lbl_1_rodata_7960[0] * scale / offset + lbl_1_rodata_7A40[0]);
+    value = FZGX_F2S32(lbl_1_rodata_7960[0] * scale / offset + lbl_1_rodata_7A40[0]);
     count = fn_1_58C4();
     if (count <= 2) {
         lbl_8006DCA4();

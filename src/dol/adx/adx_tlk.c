@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_numconv.h"
 #include "fzgx_endian.h"
 #include "fzgx_interior.h"
 #include "sofdec/sj.h"
@@ -600,7 +601,7 @@ void fn_8004C164(ADXTHandle *handle, s32 *count, s32 *scale) {
         count2 = fn_800415F4(handle->decoder);
         scale2 = fn_80041684(handle->decoder);
         count2 = count2 * (16 / fn_8004163C(handle->decoder));
-        *count = (s32)((f32)lbl_8017E594 * ((f32)count2 / (f32)scale2));
+        *count = FZGX_F2S32((f32)lbl_8017E594 * ((f32)count2 / (f32)scale2));
         *count = ((*count) + ((handle->playback_time) + (1)));
     } else {
         *count = 0;

@@ -2004,7 +2004,9 @@ struct fn_3_1D338_sprite {
     u32 unk30;
     u8 pad34[4];
     u8 color[4];
-    u8 pad3C[0x14];
+    u8 pad3C[0xC];
+    void *pixels;
+    void *secondary;
     void (*draw)(void *, void *);
     u8 pad54[4];
 };

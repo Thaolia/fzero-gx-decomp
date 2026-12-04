@@ -89,7 +89,7 @@ extern void fn_1_A2D84(u32 arg0);
 extern CameraRacer *fn_1_86254(s32 index);
 extern void fn_1_A4BC8(u32, u8, SoundTarget *);
 extern s32 fn_80067344(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern u32 lbl_801A66C8[2];
+extern u32 lbl_801A66C8[1];
 extern s8 lbl_1_bss_6F2C4;
 extern u32 lbl_1_bss_6F2C8[4];
 extern u8 lbl_1_bss_6F520[4];
@@ -1818,6 +1818,12 @@ s32 camera_get_values(f32 *value0, f32 *value1) {
         mode = obj->unk_4A;
     }
 
+#ifndef __MWERKS__
+    /* fn_1_8708 returns -1 (nonzero) without writing when the state object is missing: retail then
+     * copies stack garbage; the host takes the fallback value */
+    result0 = lbl_1_rodata_188;
+    result1 = lbl_1_rodata_188;
+#endif
     if (fn_1_8708(mode, &result0, &result1) != 0) {
         *value0 = result0;
         *value1 = result1;

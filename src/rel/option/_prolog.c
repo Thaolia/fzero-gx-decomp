@@ -888,6 +888,16 @@ typedef struct {
     u8 rumble[4];
     u8 pad_555A[0x48E];
 } OptionSave;
+/* the card image of this block is SaveOptionImage (rel/main_rel/save_image.h): 0x59E0 bytes are saved,
+ * the last 8 of the 0x59E8 belong to lbl_1_bss_772C0 */
+CHECK_SIZE_FIXED(OptionSave, 0x59E8);
+CHECK_OFFSET_FIXED(OptionSave, cal_gate, 0x8);
+CHECK_OFFSET_FIXED(OptionSave, cal_center, 0x48);
+CHECK_OFFSET_FIXED(OptionSave, pad_cfg, 0x50);
+CHECK_OFFSET_FIXED(OptionSave, unk_5522, 0x5522);
+CHECK_OFFSET_FIXED(OptionSave, cal_max, 0x5542);
+CHECK_OFFSET_FIXED(OptionSave, cal_dead, 0x554A);
+CHECK_OFFSET_FIXED(OptionSave, rumble, 0x5556);
 extern OptionSave lbl_1_bss_718E0;
 extern u32 lbl_1_bss_7F0C0[0x14D8];
 extern u8 lbl_1_bss_8B3A0[];

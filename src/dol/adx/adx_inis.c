@@ -113,7 +113,7 @@ extern void fn_8004EF48(AdxErrorCallback callback, void *object);
 extern void fn_800566BC(AdxErrorCallback callback, void *object);
 extern int fn_8004E580(void);
 extern int lbl_8012B6E8;
-extern const f64 lbl_80090010;
+#include "dol/data/lbl_80090010.h"
 extern u32 fn_80047608(void);
 extern u32 fn_8004BDD8(void);
 extern u32 fn_80056C64(void);

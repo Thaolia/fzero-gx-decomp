@@ -4,6 +4,7 @@
 #define lbl_1_bss_7ACD8 _face_h_lbl_1_bss_7ACD8
 #include "rel/main_rel/face.h"
 #include "fzgx_interior.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/data_str_at.h"
 
@@ -181,7 +182,11 @@ extern void fn_1_49728(u32);
 extern void fn_1_4AE0C(void *, ...);
 extern const f32 lbl_1_rodata_5D5C;
 extern const f32 lbl_1_rodata_5D60;
+#if FZGX_RETAIL_LAYOUT
 extern f32 lbl_1_rodata_26F8[22];
+#else
+extern f32 lbl_1_rodata_26F8[26]; /* FontDrawPacket's pointers widen it to 0x68 bytes */
+#endif
 extern const f32 lbl_1_rodata_5D64;
 extern const f32 lbl_1_rodata_5D68;
 extern void fn_1_51E60(void *);

@@ -1445,6 +1445,13 @@ u8 pad_6[2];
 CasSelEntry *unk_8;
 u8 *unk_C;
 } CasBase;
+#if !FZGX_RETAIL_LAYOUT
+/* this view of lbl_1_bss_850C0 reads the state at its host offsets */
+_Static_assert(__builtin_offsetof(CasBase, unk_4) == __builtin_offsetof(BgCasState, unk_4), "CasBase.unk_4");
+_Static_assert(__builtin_offsetof(CasBase, unk_5) == __builtin_offsetof(BgCasState, unk_5), "CasBase.unk_5");
+_Static_assert(__builtin_offsetof(CasBase, unk_8) == __builtin_offsetof(BgCasState, unk_8), "CasBase.unk_8");
+_Static_assert(__builtin_offsetof(CasBase, unk_C) == __builtin_offsetof(BgCasState, unk_C), "CasBase.unk_C");
+#endif
 static inline void cas_draw_inner(CasObjectRef *ref, CasContext *ctx) {
 u8 inner[0x30];
 CasObject *obj;

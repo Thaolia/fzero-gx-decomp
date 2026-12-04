@@ -2654,7 +2654,11 @@ void fn_15_4578(void) {
     GamePlayer *course; /* Declaration order sets allocation priority: after count/fade_start, before result/image/anim. */
     GamePlayer *result;
     s32 image;
+#ifdef __MWERKS__
     s32 icon; /* Valid course IDs map to switch cases; retail has no default store. */
+#else
+    s32 icon = 0; /* Valid course IDs map to switch cases; retail has no default store. */
+#endif
     s16 racer;
     struct { s32 value; } frame;
     char *suffix;

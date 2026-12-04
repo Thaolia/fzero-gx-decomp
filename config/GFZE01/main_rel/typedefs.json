@@ -712,6 +712,9 @@
  "lbl_1_data_407BC": {
   "type": "u8[3 * sizeof(void *)]"
  },
+ "lbl_1_data_40D50": {
+  "type": "u8[8 * sizeof(void *)]"
+ },
  "lbl_1_data_4244C": {
   "type": "u8[11 * sizeof(void *)]"
  },

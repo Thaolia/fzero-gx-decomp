@@ -1346,6 +1346,10 @@ void *fn_1_729F8(ScreenEffectSlot *arg0)
         fn_1_75D84(v168, (const struct fn_1_75D84_Rect *)&arg0->unk_E8, (struct fn_1_75D84_Size *)&arg0->unk_F8);
         break;
     }
+#ifndef __MWERKS__
+    /* retail returns whatever r3 holds; the only callback fn_1_728B0 hands it to (bg_cas.c fn_1_FAB40) takes no argument */
+    return 0;
+#endif
 }
 
 #undef v168

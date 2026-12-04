@@ -27,6 +27,9 @@ u32 offset;
 s32 available;
 s32 required;
 u8 *resource;
+#ifndef __MWERKS__
+offset = 0; /* no effect on aux A: the aux B parameters follow the record word */
+#endif
 if (arg0 != 255 || (arg0 == 255 && arg1 == 127)) {
 if (arg1 != 255) {
 if (arg1 != 127) {

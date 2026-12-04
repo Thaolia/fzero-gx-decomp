@@ -1221,6 +1221,7 @@ void fn_1_143E7C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, voi
 
 /* fzgx:begin fn_1_143F5C noprologue */
 #include "types.h"
+#include "fzgx_numconv.h"
 #include "font_color.h"
 #include "font.h"
 #include "rel/main_rel/sel_static_disp.h"
@@ -1409,7 +1410,7 @@ void fn_1_143F5C(s32 x, s32 y, s32 idx) {
     colorCopy = *(u32 *)color;
     fn_1_49514(FONT_COLOR_BYTES_AT(&colorCopy));
     fn_1_4955C(0.75f, 0.75f);
-    fn_1_4AE0C((const char *)&lbl_1_data_424CC, (s32)lbl_1_bss_26304[idx]);
+    fn_1_4AE0C((const char *)&lbl_1_data_424CC, FZGX_F2S32(lbl_1_bss_26304[idx]));
 
     packet = lbl_1_rodata_26F8;
     packet.image = 0x9904;

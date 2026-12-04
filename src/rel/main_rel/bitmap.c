@@ -12,8 +12,14 @@ extern uptr lbl_1_bss_3E020;
 extern u8 lbl_1_bss_3E024[52];
 extern char lbl_1_data_1A364[4];
 extern char lbl_1_data_1A3AC[5];
+#ifdef __MWERKS__
 extern u8 lbl_1_data_19098[0x2F0];
 extern u8 lbl_1_data_19FC4[0x2F0];
+#else
+/* the tables are 188 pointers (0x5E0 bytes on the host): read through the definition's type */
+#include "rel/main_rel/data/lbl_1_data_19098.h"
+#include "rel/main_rel/data/lbl_1_data_19FC4.h"
+#endif
 extern f32 lbl_1_rodata_10C0[5];
 extern f32 lbl_1_bss_3E05C;
 
@@ -407,10 +413,10 @@ void fn_1_485C8(u32 arg0) {
 void *fn_1_485E8(s32 index, s32 value) {
     s32 entry = 0;
 
-    while (((s16 **)lbl_1_data_19FC4)[index][entry] != -1) {
-        if (((s16 **)lbl_1_data_19FC4)[index][entry] == value) {
+    while (((s16 **)&lbl_1_data_19FC4)[index][entry] != -1) {
+        if (((s16 **)&lbl_1_data_19FC4)[index][entry] == value) {
             strcpy(lbl_1_bss_3E024,
-                        ((void ***)lbl_1_data_19098)[index][entry]);
+                        ((void ***)&lbl_1_data_19098)[index][entry]);
             return lbl_1_bss_3E024;
         }
         entry++;

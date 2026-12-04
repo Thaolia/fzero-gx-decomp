@@ -22,7 +22,6 @@ extern void fn_1_3EF8C(u8);
 extern void fn_1_3EFF0(u32, u8);
 extern void fn_1_3F02C(u32);
 extern f32 lbl_8006D0B4(f32);
-extern u8 lbl_8_data_9AB8[0x18];
 extern void fn_8_C9A8(s32, s32, f32);
 extern void GXGetProjectionv(f32 *);
 extern void C_MTXOrtho(f32 (*)[4], f32, f32, f32, f32, f32, f32);

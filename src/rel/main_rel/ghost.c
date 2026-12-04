@@ -370,7 +370,7 @@ extern u8 lbl_1_bss_7C85C__fzgx_offset_72;
 #define lbl_1_bss_7C85C__fzgx_offset_72 (*(u8 *)&GHOST_BSS.unk_174E)
 #endif
 extern void fn_1_8D168(Sig_fn_1_8D168_Fn1_8D168State *);
-extern f32 lbl_1_rodata_26F8[22];
+extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern s32 fn_1_4E92C(const FontDrawPacket *arg0, u32 arg1, s16 arg2, s16 arg3, void *arg4);
 extern s16 fn_1_E573C(E573CObj *self);
 extern Camera *game_camera_get(void);
@@ -1162,7 +1162,7 @@ static s32 fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_pending[2] = {0xFFFFFFF
 #else
 /* the mode state the handlers and fn_1_EB080 write: lbl_1_data_3E52C (current) and lbl_1_data_3E530 */
 #define fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_current (*(s32 *)&lbl_1_data_3E52C)
-#define fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_pending (*(s32 (*)[2])&lbl_1_data_3E530)
+#define fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_pending (*(s32 (*)[2])lbl_1_data_3E530__fzgx_owner)
 #endif
 
 void fn_1_E9BA8(void) {
@@ -3013,7 +3013,7 @@ extern u32 lbl_1_rodata_6B88;
 extern u32 lbl_1_rodata_6B8C;
 extern u32 lbl_1_rodata_6B90;
 #define PANEL_COLOR(x) (*(const PanelColor *)&(x))
-extern f32 lbl_1_rodata_26F8[22];
+extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern const f32 lbl_1_rodata_6B60;
 extern const f64 lbl_1_rodata_6B68;
 extern const f32 lbl_1_rodata_6B94;

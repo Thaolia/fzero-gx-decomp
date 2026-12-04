@@ -158,8 +158,12 @@ typedef struct {
     u32 unk_150;
     u8 pad_154[0x4];
     u32 unk_158;
-    u8 pad_15C[0x4C];
+    u8 pad_15C[0x24];
+    PHYS_HIT_CAR_SLOT(void)
+    u8 pad_188[0x20];
 } E3C38Obj;
+CHECK_SIZE_FIXED(E3C38Obj, 0x1A8);
+PHYS_HIT_CHECK(E3C38Obj, hit_car);
 
 typedef struct {
     u8 pad_0[0x8];
@@ -195,10 +199,14 @@ typedef struct {
     u32 unk_150;
     u8 pad_154[0x4];
     u32 unk_158;
-    u8 pad_15C[0x44];
+    u8 pad_15C[0x24];
+    PHYS_HIT_CAR_SLOT(void)
+    u8 pad_188[0x18];
     f32 unk_1A0;
     f32 unk_1A4;
 } E5CC4Obj;
+CHECK_SIZE_FIXED(E5CC4Obj, 0x1A8);
+PHYS_HIT_CHECK(E5CC4Obj, hit_car);
 
 typedef struct {
     u8 pad_0[0x7C];
@@ -999,11 +1007,7 @@ void fn_1_E252C(s16 arg0, s16 arg1, Sig_fn_1_E1E9C_fn_1_E1E9C_PhysObj * arg2) {
     v0 = arg0;
     unk_1 = ((f32 *)loc_8.a)[arg2->kind];
     *(f32 *)((u8 *)arg2 + 132) = unk_1;
-#if FZGX_RETAIL_LAYOUT
     *(u32 *)((u8 *)arg2 + 320) = (1 << ((Sig_fn_1_E1E9C_fn_1_E1E9C_PhysObj *)(arg2))->kind);
-#endif
-    /* On the host +0x140 is the low half of PhysElem.hit_car (phys_elem.h): this retail word (a kind mask no code
-       reads) would leave a bogus car pointer behind. */
     switch (v0) {
     case 0: {
     *(u16 *)((u8 *)arg2 + 12) = 0;

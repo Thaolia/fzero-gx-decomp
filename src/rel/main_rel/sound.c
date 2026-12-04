@@ -271,7 +271,12 @@ extern void fn_1_6898(u32 index, u32 *output);
 extern s32 camera_get_state(void);
 extern f32 lbl_8006D0B4(f32);
 extern u32 lbl_1_bss_6F5C0;
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_6F5C4[44];
+#else
+/* the stack of loaded modules: pointer slots (lbl_1_bss_6F5C0.c) */
+extern void *lbl_1_bss_6F5C4[11];
+#endif
 extern s32 fn_80006B70(const char *, AvFile *);
 extern u32 fn_80006DE8(AvFile *);
 extern s32 fn_80006D1C(AvFile *, void *, s32, s32);

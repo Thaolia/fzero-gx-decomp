@@ -647,7 +647,7 @@ struct fn_8007698C_lbl_801A6D00_T {
     u8 pad_20[0xC]; f32 unk_2C;
 };
 extern f32 lbl_801A6D68, lbl_801A6D6C, lbl_801A6D70;
-extern u8 lbl_8019F200[16416];
+extern u8 lbl_8019F200[0x20]; /* the GXTexObj at the head of retail's 0x4020-byte object */
 extern void fn_80073778(void *, s32);
 void fn_8007698C(void *arg0, void *arg1) {
     AvDispMatState *p_lbl_801A3220;

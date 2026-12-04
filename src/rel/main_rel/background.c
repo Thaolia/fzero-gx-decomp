@@ -1767,8 +1767,9 @@ static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     lbl_1_data_2AB40__fzgx_offset_0, lbl_1_data_2AA7C__fzgx_offset_0}, {0x0}
 }};
 #else
-/* retail lbl_1_data_2A7E0 itself (index = unk_0, the current stage) */
-#define fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_720 (*(union { SelectionState v; } *)&lbl_1_data_2A7E0)
+/* retail lbl_1_data_2A7E0 itself (index = unk_0, the current stage): only the index is read, so the view
+   stops there (SelectionState is wider than the object) */
+#define fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_720 (*(union { struct { s16 index; } v; } *)&lbl_1_data_2A7E0)
 #endif
 #if FZGX_RETAIL_LAYOUT
 static union { struct { u32 w_0[9]; void *p_24[180]; u32 w_2F4[54]; void *p_3CC[20]; u32 w_41C[24]; void *p_47C[19]; } r; u32 w[306]; SelectionRow v[34]; } fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_AEC = {{  /* fzgx-allow: A1 retail data bytes and bindings */
@@ -6650,4 +6651,68 @@ BG_SAME_OFFSET(BurnerState, unk_64, unk_64);
 BG_SAME_OFFSET(BurnerState, unk_88, unk_88);
 BG_SAME_OFFSET(BurnerState, unk_90, unk_90);
 _Static_assert(__builtin_offsetof(Obj_1_data_2A7E0, unk_34) == __builtin_offsetof(Obj_1_data_2A7E0, unk_2C) + 2 * sizeof(uptr), "lights");
+/* fn_1_9A1E8 clears sizeof(view) bytes: that must stop where the stage parameter table (retail +0xA4) starts */
+_Static_assert(sizeof(fn_1_9A1E8_BurnerState) == __builtin_offsetof(Obj_1_data_2A7E0, pad_A2) + 2, "stage state clear");
+_Static_assert(__builtin_offsetof(fn_1_9A1E8_BurnerState, pad_A2) + 2 == __builtin_offsetof(Obj_1_data_2A7E0, pad_A2) + 2, "stage parameter tail");
+
+/* the placed-object views (fn_1_9AF80, fn_1_9BBE4, fn_1_9D420, fn_1_9D77C) against the canonical records of coli_course.h */
+#define BG_SAME_COLI(T, m, C, cm) _Static_assert(__builtin_offsetof(T, m) == __builtin_offsetof(C, cm), #T "." #m)
+_Static_assert(sizeof(fn_1_9AF80_Obj) == sizeof(ColiSub54), "placed object stride");
+BG_SAME_COLI(fn_1_9AF80_Obj, flags, ColiSub54, flags);
+BG_SAME_COLI(fn_1_9AF80_Obj, unk_4, ColiSub54, unk_4);
+BG_SAME_COLI(fn_1_9AF80_Obj, model, ColiSub54, unk_8);
+BG_SAME_COLI(fn_1_9AF80_Obj, pos, ColiSub54, pos);
+BG_SAME_COLI(fn_1_9AF80_Obj, rot, ColiSub54, rx);
+BG_SAME_COLI(fn_1_9AF80_Obj, mode, ColiSub54, mask);
+BG_SAME_COLI(fn_1_9AF80_Obj, scale, ColiSub54, scale);
+BG_SAME_COLI(fn_1_9AF80_Obj, alpha, ColiSub54, pad_2C);
+BG_SAME_COLI(fn_1_9AF80_Obj, anim, ColiSub54, unk_30);
+BG_SAME_COLI(fn_1_9AF80_Obj, dest, ColiSub54, unk_34);
+BG_SAME_COLI(fn_1_9AF80_Obj, list, ColiSub54, unk_38);
+BG_SAME_COLI(fn_1_9AF80_Obj, unk_3C, ColiSub54, unk_3C);
+BG_SAME_COLI(fn_1_9AF80_Model, sub, ColiModelEntry, frames);
+BG_SAME_COLI(fn_1_9AF80_Model, flags, ColiModelEntry, model);
+BG_SAME_COLI(fn_1_9AF80_Sub, unk_8, ColiModelFrame, object);
+BG_SAME_COLI(fn_1_9AF80_Dest, pos, ColiSub54Ptrs, pos);
+BG_SAME_COLI(fn_1_9AF80_Dest, rot, ColiSub54Ptrs, rx);
+BG_SAME_COLI(fn_1_9AF80_Dest, scale, ColiSub54Ptrs, scale);
+BG_SAME_COLI(fn_1_9AF80_List, owner, ColiSub54C, unk_4);
+BG_SAME_COLI(fn_1_9AF80_List, count, ColiSub54C, unk_8);
+BG_SAME_COLI(fn_1_9AF80_List, entries, ColiSub54C, unk_C);
+BG_SAME_COLI(Fn1_9D77C_Link, value, ColiSub54C, unk_4);
+/* selection by model name (fn_1_9D0EC over the placed objects, fn_1_9CF78 over the loaded model lists) */
+#include "rel/main_rel/bg_name_rule.h"
+_Static_assert(sizeof(NameEntry) == sizeof(ColiSub54), "NameEntry stride");
+BG_SAME_COLI(NameEntry, link, ColiSub54, unk_8);
+BG_SAME_COLI(NameLink, holder, ColiModelEntry, frames);
+BG_SAME_COLI(NameHolder, name, ColiModelFrame, name);
+_Static_assert(sizeof(NameRule) == sizeof(BgNameRule) && sizeof(TblEntry) == sizeof(BgNameRule), "name rule stride");
+_Static_assert(__builtin_offsetof(NameRule, str) == __builtin_offsetof(BgNameRule, str) &&
+               __builtin_offsetof(TblEntry, str) == __builtin_offsetof(BgNameRule, str) &&
+               __builtin_offsetof(NameRule, type) == __builtin_offsetof(BgNameRule, type), "name rule members");
+/* the model list header: count, a word, the entry table at +8 on both layouts (mdlload.c MdlModelTable) */
+_Static_assert(__builtin_offsetof(TblGroup, entries) == 8 && sizeof(TblObject) == 8, "model list view");
+/* fn_1_9ADCC reads a placed object's list (ColiSub54C) through the generic stage-object view */
+BG_SAME_COLI(Obj_1_data_2A7E0_At3C, unk_4, ColiSub54C, unk_4);
+BG_SAME_COLI(Obj_1_data_2A7E0_At3C, unk_8, ColiSub54C, unk_8);
+BG_SAME_COLI(Obj_1_data_2A7E0_At3C, unk_C, ColiSub54C, unk_C);
+BG_SAME_COLI(fn_1_9D420_Skeleton, unk_24, MotaSkel, motion);
+BG_SAME_COLI(fn_1_9AF80_Anim, mask, ColiSub54Anim, mask);
+BG_SAME_COLI(fn_1_9AF80_Anim, frame, ColiSub54Anim, frame);
+/* a track view holds the cursors of its own track in front of count/keys; the canonical track keeps those of the next one behind */
+#define BG_SAME_TRACK(m, i) _Static_assert(__builtin_offsetof(fn_1_9AF80_Anim, m) + __builtin_offsetof(fn_1_9AF80_Track, count) == \
+    __builtin_offsetof(ColiSub54Anim, tracks[i]) + __builtin_offsetof(ColiSub54Track, count) \
+    && __builtin_offsetof(fn_1_9AF80_Anim, m) + __builtin_offsetof(fn_1_9AF80_Track, keys) == \
+    __builtin_offsetof(ColiSub54Anim, tracks[i]) + __builtin_offsetof(ColiSub54Track, keys), "track " #m)
+BG_SAME_TRACK(scale[0], 0);
+BG_SAME_TRACK(scale[1], 1);
+BG_SAME_TRACK(scale[2], 2);
+BG_SAME_TRACK(rot[0], 3);
+BG_SAME_TRACK(rot[1], 4);
+BG_SAME_TRACK(rot[2], 5);
+BG_SAME_TRACK(pos[0], 6);
+BG_SAME_TRACK(pos[1], 7);
+BG_SAME_TRACK(pos[2], 8);
+BG_SAME_TRACK(visible, 9);
+BG_SAME_TRACK(alpha, 10);
 #endif

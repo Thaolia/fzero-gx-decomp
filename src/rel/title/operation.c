@@ -43,7 +43,6 @@ extern void fn_1_3EF8C(u8);
 extern void fn_1_3EFF0(void (*)(void *), u8);
 extern void fn_1_3F02C(void (*)(void *));
 extern f32 lbl_8006D0B4(f32);
-extern u8 lbl_8_data_9AB8[0x18];
 extern void fn_8_C9A8(s32, s32, f32);
 extern void GXGetProjectionv(f32 *);
 extern void C_MTXOrtho(f32 (*)[4], f32, f32, f32, f32, f32, f32);
@@ -6661,7 +6660,6 @@ static const u32 fn_8_B138_fzgx_pool_table16[1] = {TITLE_COLOR_BYTES(0xFFFFFF00)
 __declspec(section ".fzgxpool") static void fn_8_B138_fzgx_pool_keep16(void) { const u32 *volatile cp; cp = fn_8_B138_fzgx_pool_table16; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 
-extern u8 lbl_8_data_9B8C[0x18];
 
 
 static inline void fn_8_B138_set_layer(struct fn_8_B138_layer *layer, f32 a, f32 b, f32 c) {

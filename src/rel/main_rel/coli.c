@@ -16,6 +16,18 @@
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
 #include "rel/main_rel/coli_work.h"
+#include "font_packet_tail.h"
+#include "fzgx_layout.h"
+/* A CarBody offset at or past 0x4A0, written as retail's byte offset: the body's six pointer slots
+   widen, which moves everything behind them. */
+#if FZGX_RETAIL_LAYOUT
+#define BODY_TAIL(o) (o)
+#define BODY_SHIFT 0
+#else
+#define BODY_TAIL(o) ((o) - 0x4A0 + (int)LAYOUT_OFFSETOF(CarBody, unk_4A0))
+/* what the widened pointer slots add to a pad that spans 0x4A0 */
+#define BODY_SHIFT ((int)LAYOUT_OFFSETOF(CarBody, unk_4A0) - 0x4A0)
+#endif
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -526,6 +538,7 @@ struct fn_1_2D038_Text {
     f32 unk_2C;
     u32 unk_30;
     u32 pad_34[9];
+    FONT_PACKET_HOST_TAIL
 };
 
 /* fn_1_17098 */
@@ -970,28 +983,6 @@ typedef struct {
 
 /* fn_1_2221C */
 typedef struct {
-    u8 pad_0[0x4];
-    u32 unk_4;
-    u8 pad_8[0x10];
-    u32 unk_18;
-    u8 pad_1C[0xC];
-    Sig_fn_1_9DDA8_fn_1_9DDA8_CurveKey *unk_28;
-    u8 pad_2C[0x10];
-    Sig_fn_1_9DDA8_fn_1_9DDA8_CurveKey *unk_3C;
-} fn_1_2221C_Anim;
-
-/* fn_1_2221C */
-typedef struct {
-    u8 pad_0[0x4];
-    fn_1_2221C_Anim *anim;
-    u8 pad_8[0x10];
-    f32 unk_18;
-    u8 pad_1C[0x10];
-    f32 unk_2C;
-} fn_1_2221C_Obj;
-
-/* fn_1_2221C */
-typedef struct {
     u8 pad_0[0x8];
     f32 zero;
     u8 pad_C[0x10];
@@ -1051,7 +1042,7 @@ typedef struct StcoliObj {
     StcoliPoint points[4];  /* 0x3B4 */
     s8 s474;                /* 0x474 */
     s8 s475;                /* 0x475 */
-    u8 pad476[0x10E];
+    u8 pad476[0x10E + BODY_SHIFT];
     f32 maxLen;             /* 0x584 */
     f32 maxX;               /* 0x588 */
     u8 pad58C[4];
@@ -1287,7 +1278,9 @@ typedef struct {
 /* fn_1_239C4 */
 typedef struct {
     u8 pad_0[0x7c]; Vec3 pos;
-    u8 pad_88[0xec-0x88]; u8 mtx[0x4b4-0xec];
+    u8 pad_88[0xec-0x88]; u8 mtx[0x484-0xec];
+    CarBodyLinks links;
+    u8 pad_4A0_pad_88[0x14];
     Vec3 dir; u8 active, owner;
 } Sig_fn_1_2BBD0_Fn2BBD0_Self;
 
@@ -1658,7 +1651,7 @@ typedef struct Fn_1_25480_Obj {
     u32 f218;           /* 0x218 */
     u8 pad_21C[0x264];
     u8 b480;            /* 0x480 */
-    u8 pad_481[0x53];
+    u8 pad_481[0x53 + BODY_SHIFT];
     f32 f4D4;           /* 0x4D4 */
     u8 pad_4D8[0xB4];
     u32 f58C;           /* 0x58C */
@@ -1779,7 +1772,7 @@ typedef struct CollisionObject {
     s8 field_474;
     u8 pad475[0xC];
     u8 field_481;
-    u8 pad482[0x2A];
+    u8 pad482[0x2A + BODY_SHIFT];
     f32 field_4ac;
     u8 pad4B0[0x50];
     Vec3 field_500;
@@ -1897,16 +1890,8 @@ typedef struct {
 } CollisionObject_278B8;
 
 /* fn_1_27E34 */
-typedef struct {
-    u32 flag;
-    u8 pad_4[0x18];
-    u32 f_1c;
-    u8 pad_20[0x1c];
-    u32 m_3c;
-    u8 pad_40[0xc];
-    u32 f_4c;
-    u8 pad_50[0xc];
-} Agg;
+/* the list fn_1_1C0D0 reads (its pointer array widens on LP64: a private pad copy broke the offsets and the size) */
+typedef fn_1_1C0D0_List Agg;
 
 /* fn_1_27E34 */
 typedef struct {
@@ -1989,7 +1974,7 @@ typedef struct Racer28184 {
     u32 flags2;         /* 0x218 */
     u8 pad_21C[0x8];
     f32 unk_224;        /* 0x224 */
-    u8 pad_228[0x284];
+    u8 pad_228[0x284 + BODY_SHIFT];
     f32 unk_4AC;        /* 0x4AC */
     u8 pad_4B0[0xE3];
     u8 unk_593;         /* 0x593 */
@@ -2133,7 +2118,7 @@ typedef struct fn_1_294D0_Body {
     Vec3 normal;        /* 0x1BC */
     u8 pad_1C8[0x2B0];
     f32 drag;            /* 0x478 */
-    u8 pad_47C[0x64];
+    u8 pad_47C[0x64 + BODY_SHIFT];
     u16 boostTimer;      /* 0x4E0 */
 } fn_1_294D0_Body;
 
@@ -2279,7 +2264,7 @@ typedef struct {
     f32 unk_478;
     u8 pad_47C[0x5];
     u8 unk_481;
-    u8 pad_482[0x2E];
+    u8 pad_482[0x2E + BODY_SHIFT];
     s16 unk_4B0;
     u8 pad_4B2[0x22];
     f32 unk_4D4;
@@ -2373,12 +2358,22 @@ typedef struct fn_1_2ABD4_Body {
     s16 id;                 /* 0x004 */
     u8 pad_6[0x2];
     f32 mass;               /* 0x008 */
+#if FZGX_RETAIL_LAYOUT
     u8 pad_C[0x1BC];
     f32 f1C8;               /* 0x1C8 */
     u8 pad_1CC[0x2B5];
     u8 b481;                /* 0x481 */
     u8 pad_482[0x16];
     u32 f498;               /* 0x498 */
+#else
+    /* CarBody at its host offsets: unk_498 is a pointer after the widened link slots */
+    u8 pad_C[LAYOUT_OFFSETOF(CarBody, unk_1C8) - 0xC];
+    f32 f1C8;
+    u8 pad_1CC[LAYOUT_OFFSETOF(CarBody, unk_481) - LAYOUT_OFFSETOF(CarBody, unk_1C8) - sizeof(f32)];
+    u8 b481;
+    u8 pad_482[LAYOUT_OFFSETOF(CarBody, unk_498) - LAYOUT_OFFSETOF(CarBody, unk_481) - 1];
+    void *f498;
+#endif
 } fn_1_2ABD4_Body;
 
 /* fn_1_2ABD4 */
@@ -2550,7 +2545,7 @@ typedef struct Fn2B684Obj {
     f32 f17C;            /* 0x17C */
     u8 pad_180[0x3C];
     Vec3 dir1BC;        /* 0x1BC */
-    u8 pad_1C8[0x318];
+    u8 pad_1C8[0x318 + BODY_SHIFT];
     u16 timer;           /* 0x4E0 */
     u8 pad_4E2[0xE];
     Vec3 pos4F0;        /* 0x4F0 */
@@ -2908,7 +2903,7 @@ void fn_1_21C5C(void *self, void *arg, f32 t);
 void fn_1_21CA0(ColiNode *self, void *arg);
 void fn_1_21CFC(void *entity, Vec3 *scale, f32 t);
 void fn_1_21F18(ColiNode *entity, f32 *scale, f32 time);
-void fn_1_2221C(fn_1_2221C_Obj *obj, Vec3 *scale, f32 t);
+void fn_1_2221C(ColiNode *obj, Vec3 *scale, f32 t);
 s32 fn_1_224F8(Vec3 *start, Vec3 *end, u32 *mask);
 void fn_1_2277C(StcoliObj *obj, StcoliDesc *desc);
 void fn_1_229EC(fn_1_229EC_ctrl *ctrl, f32 *out_pos, f32 *out_mag);
@@ -2928,7 +2923,7 @@ void fn_1_25004(Fn_1_25004_Obj *self);
 void fn_1_250F8(Fn_1_250F8 *self);
 s32 fn_1_251F8(Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *d, f32 *out, s32 *flag, f32 p, f32 q);
 f32 fn_1_253A4(ColObj *p);
-void fn_1_25480(Fn_1_25480_Obj *p);
+void fn_1_25480(Fn_1_25480_Obj *p, void *vel, f32 speed);
 void fn_1_25870(Fn_1_25870 *self);
 s32 fn_1_25A14(fn_1_25A14_Machine *m);
 void fn_1_266A8(CollisionObject *obj);
@@ -2956,7 +2951,7 @@ s32 fn_1_2A500(void *self, Vec3 *out, Vec3 *pos, void *a, u32 b, f32 *outF);
 void fn_1_2A638(void *arg0, Fn_1_2A638 *self);
 void fn_1_2A678(Fn_1_2A678_Source *self, Fn_1_2A678_Dest *dest);
 int fn_1_2A694(O *self, void *arg1, Vec3 *swap, u32 mask, Vec3 *out0, Vec3 *out1);
-int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, uptr * arg2, u32 arg3, Vec3 * arg4, u32 * arg5, u32 * arg6, u32 arg7);
+int fn_1_2A8D0(Sig_fn_1_2A694_O_2A8D0 * arg0, u8 * arg1, uptr * arg2, u32 arg3, Vec3 * arg4, u32 ** arg5, u32 * arg6, u32 arg7);
 void fn_1_2ABD4(fn_1_2ABD4_Body *body, fn_1_2ABD4_Wheel *wheel);
 s32 fn_1_2AF0C(HoverMachine *racer, Vec3 *normal);
 f32 fn_1_2B478(void *arg0);
@@ -2965,7 +2960,7 @@ void fn_1_2B684(Fn2B684Obj *obj);
 void fn_1_2BA48(St *p);
 void fn_1_2BBD0(Fn_1_2BBD0 *self, Fn_1_2BBD0Arg *other, f32 threshold);
 f32 fn_1_2BD30(StcoliObj2BD30 *obj, StcoliOut2BD30 *out, Vec3 *src);
-s32 fn_1_2BF8C(uptr arg0, f32 arg1);
+s32 fn_1_2BF8C(uptr arg0);
 uptr fn_1_2C688(void *machine);
 
 /* ---- coli.c file-scope data */
@@ -9314,7 +9309,7 @@ static inline void fn_1_2221C_pos3(f32 x, f32 y, f32 z) {
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_propagation off
 
-void fn_1_2221C(fn_1_2221C_Obj *obj, Vec3 *scale, f32 t) {
+void fn_1_2221C(ColiNode *obj, Vec3 *scale, f32 t) {
     f32 tz;
     f32 ty;
     f32 tx;
@@ -9332,23 +9327,23 @@ void fn_1_2221C(fn_1_2221C_Obj *obj, Vec3 *scale, f32 t) {
     s32 output_i;
     s32 i;
     s32 j;
-    fn_1_2221C_Anim *anim;
+    ColiNodeCfg *anim;
     s32 angle;
     Vec3 buf[18];
     /* WARNING: compiler-diff device, not original code */
     struct { f32 (*value)[4]; } m;
 
-    anim = obj->anim;
-    if (anim->unk_3C != 0) {
-        value = fn_1_9E14C(anim->unk_18, (void *)anim->unk_3C, t);
+    anim = obj->cfg;
+    if (anim->keys[6] != 0) {
+        value = fn_1_9E14C(anim->counts[6], (void *)anim->keys[6], t);
     } else {
-        value = obj->unk_2C;
+        value = obj->sxv;
     }
     width = __fabs(value * (2.0f * scale->x));
-    if (anim->unk_28 != 0) {
-        value = fn_1_9E14C(anim->unk_4, (void *)anim->unk_28, t);
+    if (anim->keys[1] != 0) {
+        value = fn_1_9E14C(anim->counts[1], (void *)anim->keys[1], t);
     } else {
-        value = obj->unk_18;
+        value = obj->fy;
     }
     radius = __fabs(value * scale->y);
 

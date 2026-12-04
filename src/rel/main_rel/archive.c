@@ -4543,7 +4543,7 @@ typedef struct {
 #if !defined(ARCHIVE_C_PROLOGUE) && defined(__MWERKS__)
 extern MemcardState lbl_1_bss_8CA40;
 #endif
-extern u8 lbl_1_data_40D50[0x20];
+extern u8 lbl_1_data_40D50[8 * sizeof(void *)];
 extern int lbl_801A6410;
 
 #ifndef ARCHIVE_C_PROLOGUE

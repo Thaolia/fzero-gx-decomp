@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_numconv.h"
 #include "fzgx_interior.h"
 #include "rel/customize/globals.h"
 #include "dolphin/gx.h"
@@ -1738,7 +1739,13 @@ void fn_3_D9A0(void) {
             cd = clamp15(d);
             v40 = (numerator.value * (s32)v66) / (f32)d;
             loc_8.scale_y = (0.9375f * cn) / cd;
+#ifdef __MWERKS__
             *(u16 *)((u8 *)&loc_8 + 0x28) = (u16)v40;
+#else
+            /* a negative float wraps as the PowerPC's fctiwz does (AArch64's (u16) saturates it to 0); the
+               MWCC branch keeps the original cast because an (s32) step reorders the schedule */
+            *(u16 *)((u8 *)&loc_8 + 0x28) = (u16)FZGX_F2S32(v40);
+#endif
         }
         entry = &((struct fn_3_D9A0_lbl_3_bss_87000 *)&lbl_3_bss_87000)->unk_0[p_lbl_3_bss_7EDD8->unk_3C];
         if (entry->unk_8 == 0 || (image = *(void **)((u8 *)entry->unk_8 + index)) == 0 || entry->unk_4[v68] == 0) {

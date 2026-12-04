@@ -256,7 +256,7 @@ unsigned char *fn_80043D34(unsigned char *header, int *rate, int *channels, int 
     int have_ssnd;
     unsigned short exp;
     unsigned short mant;
-    unsigned long offset;
+    u32 offset;
     p = header + 12;
     have_comm = 0;
     have_ssnd = 0;

@@ -8306,7 +8306,7 @@ u32 fn_1_86514(int index) {
 f32 fn_1_8652C(int index) {
     u32 offset;
 
-    offset = index * 0x620;
+    offset = index * sizeof(CarBody);
     return lbl_1_bss_6D838[index].unk_17C;
 }
 /* fzgx:end fn_1_8652C */

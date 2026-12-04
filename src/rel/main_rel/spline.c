@@ -1385,7 +1385,11 @@ void fn_1_F75D8(LightDesc_F75D8 **lights, s32 useOverride, s32 mode, s32 arg3) {
     LightDesc_F75D8 *light;
     s32 idx;
     s32 lightId = 1;
+#ifdef __MWERKS__
     LightColor_F75D8 ambient;
+#else
+    LightColor_F75D8 ambient = {0, 0, 0, 0}; /* retail uses the stack as it was when the first light is NULL */
+#endif
     LightVec_F75D8 pos;
     LightVec_F75D8 dir;
     LightObj_F75D8 obj;

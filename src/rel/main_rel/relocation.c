@@ -13,7 +13,12 @@ extern void fn_1_A6870(u32 *);
 extern void fn_1_A5F44(void);
 extern s32 fn_1_A6480(void);
 extern u32 lbl_1_bss_6F5C0;
+#ifdef __MWERKS__
 extern u8 lbl_1_bss_6F5C4[44];
+#else
+/* the stack of loaded modules: pointer slots (lbl_1_bss_6F5C0.c) */
+extern void *lbl_1_bss_6F5C4[11];
+#endif
 extern int lbl_801A6410;
 extern void OSUnlink(void *);
 extern void OSPanic(void *, ...);

@@ -5733,13 +5733,23 @@ void fn_1_5C058(struct fn_1_5C058_Arg0 *arg0) {
     if (arg0->unk_AC > 4) {
         fn_1_57A70(arg0->unk_AC - 3, loc_98);
         loc_48[0] = loc_98[arg0->unk_AC - 4];
+#ifdef __MWERKS__
         v25 = (f32 *)&loc_98[-3];
+#else
+        /* the pointer is biased below the array and indexed back into it */
+        v25 = (f32 *)((uptr)loc_98 - 3 * sizeof(Fn5C058Vertex));
+#endif
         loc_48[1] = ((Fn5C058Vertex *)v25)[arg0->unk_AC];
         v42 *= 0.7;
         fn_1_57714(v42);
         fn_1_57A70(2, loc_48);
         loc_48[0] = ((Fn5C058Vertex *)v25)[arg0->unk_AC];
+#ifdef __MWERKS__
         cache = (f32 *)&loc_98[-2];
+#else
+        /* the pointer is biased below the array and indexed back into it */
+        cache = (f32 *)((uptr)loc_98 - 2 * sizeof(Fn5C058Vertex));
+#endif
         loc_48[1] = ((Fn5C058Vertex *)cache)[arg0->unk_AC];
         v42 *= 0.5;
         fn_1_57714(v42);
@@ -5891,6 +5901,10 @@ void fn_1_5CA00(struct fn_1_5CA00_Arg0 *arg0) {
  if(mode==1) COLORS((u8)d.r) else COLORS((u8)d.r)
  zero=0.0f; half=0.5f;
  draw_mtx=d.mtx;
+#ifndef __MWERKS__
+ /* length carries over from the previous segment; a degenerate first segment reads an unset register in retail */
+ length=0.0f;
+#endif
  for(i=mode;i!=0;i--) {
  t=FIELD(180);
  switch(i) {

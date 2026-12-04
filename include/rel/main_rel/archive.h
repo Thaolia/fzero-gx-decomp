@@ -53,7 +53,7 @@ typedef struct {
 extern Obj_1_bss_8B56C lbl_1_bss_8B56C;
 
 // lbl_1_data_40D50: .data size 0x20, 2 refs from archive.c (own data block)
-extern u8 lbl_1_data_40D50[0x20];
+extern u8 lbl_1_data_40D50[8 * sizeof(void *)];
 
 // lbl_1_data_407BC: .data size 0xC, 2 refs from archive.c (own data block)
 extern u8 lbl_1_data_407BC[3 * sizeof(void *)];

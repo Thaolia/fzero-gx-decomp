@@ -3,6 +3,8 @@
 #include "rel/main_rel/replay.h"
 #include "rel/main_rel/game_task.h"
 #include "fzgx_interior.h"
+#include "layout_check.h"
+#include "rel/title/title_garage.h"
 
 extern u32 OSGetTick(void);
 
@@ -628,6 +630,14 @@ u8 pad1[0x1E];
 u16 slots[30];
 ReplayEvent_F3574 events[1];
 } ReplayBuffer_F3574;
+#ifndef __MWERKS__
+/* the event records are stored through bitfields and read back by name (fn_1_F3BC0 views them as
+ * ReplayEntry_F3BC0): both views must keep retail's 0x80 bytes and field offsets */
+CHECK_SIZE_FIXED(ReplayEvent_F3574, 0x80);
+CHECK_OFFSET_FIXED(ReplayEvent_F3574, begin, 8);
+CHECK_OFFSET_FIXED(ReplayEvent_F3574, begin1, 0x68);
+CHECK_OFFSET_FIXED(ReplayBuffer_F3574, events, 0xFF4C);
+#endif
 typedef struct {
 u32 unk_0;
 u32 frame;
@@ -1058,6 +1068,14 @@ typedef struct {
     ReplayEntry_F3BC0 entries[1];
 } ReplayData_F3BC0;
 
+#ifndef __MWERKS__
+CHECK_SIZE_FIXED(ReplayGhost_F3BC0, 0x81C0);
+CHECK_SIZE_FIXED(ReplayEntry_F3BC0, 0x80);
+CHECK_OFFSET_FIXED(ReplayEntry_F3BC0, first, 8);
+CHECK_OFFSET_FIXED(ReplayEntry_F3BC0, tail, 0x68);
+CHECK_OFFSET_FIXED(ReplayData_F3BC0, entries, 0xFF4C);
+#endif
+
 typedef struct {
     u8 a;
     s8 b, c, d;
@@ -1121,11 +1139,15 @@ void fn_1_F3BC0(void) {
     fn_1_F43F0(v0, loc_8, v8, 1, (0x90000 - 16384));
     if (v8 != 0) {
     v9 = 0;
+    /* the .rep stream and the card file carry retail's big-endian record: swap the RAM record into
+     * that order for the byte loop and back (the swap is its own inverse) */
+    TITLE_GARAGE_CONVERT((u8 *)fn_1_36AD0() + v12);
     do {
     t20 = (u8 *)fn_1_36AD0();
     ghostOffset = v12 + v9;
     ReplayWriteGhostByte_F3BC0(t20[ghostOffset], v0, loc_8);
     } while (++v9 < 33216);
+    TITLE_GARAGE_CONVERT((u8 *)fn_1_36AD0() + v12);
     }
     v3++;
     }

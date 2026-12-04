@@ -4780,7 +4780,7 @@ extern void fn_1_4DE04(void);
 extern void fn_1_4E724(void *);
 extern void fn_1_50A90(void *, u32, u32, u32, u32);
 extern void fn_1_5124(uptr, uptr);
-extern void fn_1_5370(u32 arg0, u32 arg1);
+extern s8 fn_1_5370(s8 arg0, s32 arg1);
 extern void fn_1_545B8(void);
 extern void fn_1_556B8(void *);
 extern void fn_1_55A84(void (*callback)(void), void *arg0, void *arg1, void *arg2);
@@ -5479,6 +5479,12 @@ static inline u16 pad_word(u16 *field, s32 port) {
     return *field;
 }
 #define PAD(field) pad_word(&lbl_1_bss_9F8[0].field, lbl_1_bss_3C20)
+/* menu item bit: PowerPC's slw gives 0 for a count outside 0..31 (the -1 of "no item highlighted"), AArch64 wraps it */
+#ifdef __MWERKS__
+#define GAME_MENU_BIT(n) (1 << (n))
+#else
+#define GAME_MENU_BIT(n) ((u32)(n) < 32u ? (1 << (n)) : 0)
+#endif
 
 extern u8 lbl_1_data_644B;
 
@@ -7130,8 +7136,8 @@ s32 fn_1_2EE3C(void) {
         fn_1_A2DC4(0xA9011300);
     }
 
-    if (((PAD(unk_8) >> 8) & 1) && !(lbl_1_bss_25BE8 & (1 << lbl_1_bss_5104))) {
-        lbl_1_bss_25BEC = 1 << lbl_1_bss_5104;
+    if (((PAD(unk_8) >> 8) & 1) && !(lbl_1_bss_25BE8 & GAME_MENU_BIT(lbl_1_bss_5104))) {
+        lbl_1_bss_25BEC = GAME_MENU_BIT(lbl_1_bss_5104);
         decided = 1;
         if (lbl_1_bss_25BEC == 1) {
             fn_1_A2DC4(0xA9011000);
@@ -7434,7 +7440,7 @@ static inline s32 fn_1_2FAA0_input(void) {
     if ((pad_word(&lbl_1_bss_9F8[0].unk_8, lbl_1_bss_3C20) >> 8) & 1) {
         if (lbl_1_bss_25C38 == 0) {
             decided = 1;
-            lbl_1_bss_25BEC = 1 << lbl_1_bss_5104;
+            lbl_1_bss_25BEC = GAME_MENU_BIT(lbl_1_bss_5104);
             fn_1_A2DC4(0xA9011100);
         } else {
             lbl_1_bss_25BF4 = 0;
@@ -13417,8 +13423,14 @@ struct fn_1_408E8_lbl_1_rodata_BD8_408E8 {
 
 void fn_1_408E8(Fn40710Object *obj) {
     f32 scale;
+#ifdef __MWERKS__
     s32 width;
     s32 height;
+#else
+    /* state 1 with unk_20 set leaves both unassigned: retail passes whatever r6/r7 held */
+    s32 width = 0;
+    s32 height = 0;
+#endif
     s32 frameWidth;
     s32 frameHeight;
     FontDrawPacket packet;

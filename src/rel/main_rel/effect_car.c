@@ -2360,7 +2360,7 @@ static inline f32 fn_1_6BFB8_mag(Vec3 *v) {
     s = (f32)(z * z + s);
     return lbl_8006D0B4(s);
 }
-static inline f32 fn_1_6BFB8_min(f32 distance, u32 p, f32 *v) {
+static inline f32 fn_1_6BFB8_min(f32 distance, uptr p, f32 *v) {
     if (distance < fn_1_6BFB8_length(p, v)) return distance;
     distance = fn_1_6BFB8_length(p, v);
     return distance;

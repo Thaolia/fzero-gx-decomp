@@ -65,6 +65,11 @@ typedef struct {
     u32 unk_68;
     struct ProfileSub subs[3];
     u8 pad_F24[PROFILE_SLOT_SIZE]; /* the fourth slot: 0x140C bytes in all on PowerPC */
+#if !FZGX_RETAIL_LAYOUT
+    /* profile.c's slot view (fn_16_14D4_State) ends one slot head past the fourth slot; retail
+     * runs into the next object there, the host object keeps the bytes so the view fits. */
+    u8 pad_tail[PROFILE_SLOT_HEAD];
+#endif
 } Struct_lbl_1_bss_8B614;
 
 #endif  // REL_PROFILE_PROFILE_SLOT_H

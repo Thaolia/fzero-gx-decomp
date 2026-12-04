@@ -1,5 +1,6 @@
 #include "types.h"
 #include "font_packet_tail.h"
+#include "rel/title/title_garage.h"
 #include "rel/main_rel/task_pool.h"
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/game_task.h"
@@ -291,6 +292,7 @@ void fn_13_0(void) {
                     b.value = fn_1_F453C((void *)lbl_13_bss_0, &lbl_13_bss_4, 8);
                     ((u8 *)&fn_1_36AD0()[i])[j] = b.value;
                 }
+                TITLE_GARAGE_CONVERT(&fn_1_36AD0()[i]);
                 src = fn_1_36AD0()[i].unk_4;
                 fn_80008BA8(&lbl_13_bss_8[idx], src, 0xC);
                 fn_1_12F10C(fn_1_36AD0());
