@@ -2012,7 +2012,15 @@ void fn_1_C37A0(void);
 
 /* TU M data objects (mkdefs.py) */
 
-static const MemcardKind lbl_1_rodata_4AE0[6] = {
+/* The PAL/JP fragments of memcard_regional.c reach these objects by name: outside MWCC they are
+ * external, under MWCC they stay file-local (same text, same objects). */
+#ifdef __MWERKS__
+#define MEMCARD_SHARED static
+#else
+#define MEMCARD_SHARED
+#endif
+
+MEMCARD_SHARED const MemcardKind lbl_1_rodata_4AE0[6] = {
     { "f_zero_debug", 0, "sys_e.bin", 0, 0, 0x03, 0x50, 4, -1, -1 },
     { "f_zero", 1, "sys_e.bin", 0, 0, 0x0B, 0x4F, 0x59E0, -1, -1 },
     { "fzg", 2, "gho_e.bin", 0, 0, 0x01, 0x53, 0, -1, -1 },
@@ -2024,20 +2032,27 @@ static const MemcardKind lbl_1_rodata_4AE0[6] = {
 static u8 lbl_1_bss_716C0 = 0;
 /* Unknown retail object: 4 unread bytes */
 static u32 lbl_1_bss_716C4 = 0;
-static fn_1_AAB98_Entry lbl_1_bss_716C8[2];
+MEMCARD_SHARED fn_1_AAB98_Entry lbl_1_bss_716C8[2];
 static u32 lbl_1_bss_71808;
 s32 lbl_1_bss_7180C;
 static fn_1_AAB98_Entry lbl_1_bss_71810;
 static u8 lbl_1_bss_718B0;
-static u8 lbl_1_bss_718B1;
+MEMCARD_SHARED u8 lbl_1_bss_718B1;
 static u16 lbl_1_bss_718B2;
 static s32 lbl_1_bss_718B4;
 static u8 lbl_1_bss_718B8;
 static u8 lbl_1_bss_718B9;
 static s32 lbl_1_bss_718BC;
 u8 lbl_1_bss_718C0[sizeof(Obj_1_bss_718C0)]; /* 0x20 on retail; the view holds a host pointer */
+#ifdef __MWERKS__
 u8 lbl_1_bss_718E0[23008];
 static s32 lbl_1_bss_772C0[2];
+#else
+/* retail lays lbl_1_bss_772C0 right behind lbl_1_bss_718E0 and the 0x59E8-byte option save image
+ * (views of 718E0 below) covers both: one object here, 772C0 its last 8 bytes */
+u8 lbl_1_bss_718E0[23008 + 8] __attribute__((aligned(4)));
+#define lbl_1_bss_772C0 ((s32 *)((u8 *)&lbl_1_bss_718E0 + 23008))
+#endif
 static char lbl_1_bss_772C8[0x40];
 static u8 lbl_1_bss_77308;
 static u8 lbl_1_bss_77309;
@@ -2060,18 +2075,18 @@ McFile lbl_1_bss_77380[2][128] __attribute__((aligned(32)));
 static void * lbl_1_bss_7A380[2];
 static u64 lbl_1_bss_7A388[2];
 static u8 lbl_1_bss_7A398;
-static u8 lbl_1_bss_7A39C[2032];
+MEMCARD_SHARED u8 lbl_1_bss_7A39C[2032];
 static u8 lbl_1_bss_7AB8C;
 static u32 lbl_1_bss_7AB90;
 static char lbl_1_bss_7AB94[0x20];
 static u32 lbl_1_bss_7ABB4;
 static u32 lbl_1_bss_7ABB8;
 /* accepted shortcut: only byte 0 is read or written; the next object starts 8 bytes on (Unknown retail object) */
-static u8 lbl_1_bss_7ABBC[8];
-static u8 lbl_1_bss_7ABC4;
-static u32 lbl_1_bss_7ABC8;
+MEMCARD_SHARED u8 lbl_1_bss_7ABBC[8];
+MEMCARD_SHARED u8 lbl_1_bss_7ABC4;
+MEMCARD_SHARED u32 lbl_1_bss_7ABC8;
 /* accepted shortcut: only byte 0 is read or written; the rest of the extent to the TU end is unread (Unknown retail object) */
-static u8 lbl_1_bss_7ABCC[84];
+MEMCARD_SHARED u8 lbl_1_bss_7ABCC[84];
 static u32 lbl_1_data_35AC8 = 67371008;
 static char lbl_1_data_35ACC[12] = "OVERTAKE";
 static char lbl_1_data_35AD8[8] = "JUMP";
@@ -14127,7 +14142,7 @@ void *fn_1_C1CFC(void *src, u32 w, u32 h, f32 scale) {
             for (k = 0; k < 16; k++) {
                 memcpy(&px, p, 2);
                 p += 2;
-                c = px;
+                c = FZGX_BE16_FIELD(px);
                 if (c & 0x8000) {
                     row = by * 4 + k / 4;
                     idx = bx * 4 + k % 4 + row * h;
@@ -14170,7 +14185,7 @@ void *fn_1_C1CFC(void *src, u32 w, u32 h, f32 scale) {
             if (a >= 0xE0) {
                 c = (((r >> 3) & 0x1F) << 10) | (((g >> 3) & 0x1F) << 5) | ((b >> 3) & 0x1F) | 0x8000;
             }
-            px = c;
+            FZGX_BE16_STORE(&px, c);
             memcpy(dst, &px, 2);
             dst += 2;
         }

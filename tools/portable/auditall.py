@@ -282,6 +282,12 @@ def ad_gccall(text):
 
 # name -> (script, extra args, adapter, fast): fast "pos" = the script takes positional .c files and scans
 # only those (None: it always scans the whole tree)
+@med_up
+def ad_numconv(d):
+    return [F(r["cls"], r["file"], r.get("fn"), r["why"] + " | " + r["text"],
+              sevmap(r.get("rank"), {"high": "high", "medium": "med", "low": "low"}), r.get("line")) for r in d]
+
+
 TOOLS = {
     "stack": ("stack_audit.py", [], ad_stack, None),
     "stride": ("stride_audit.py", [], ad_stride, "pos"),
@@ -307,6 +313,7 @@ TOOLS = {
     "libembed": ("libembed_audit.py", [], ad_libembed, None),
     "localinit": ("localinit_audit.py", [], ad_localinit, "pos"),
     "padptr": ("padptr_audit.py", [], ad_padptr, None),
+    "numconv": ("numconv_audit.py", [], ad_numconv, None),
     "twin": ("twin_audit.py", [], ad_twin, None),
     "gccall": ("gccall.sh", [], ad_gccall, "pos"),
 }
@@ -317,7 +324,7 @@ NO_JOBS = {"twin"}
 # slowest first so that the pool stays full
 ORDER = ["libembed", "localinit", "lp64", "byteorder", "padview", "rawoff", "view", "trunc", "race", "blobstruct", "overlay",
          "blobword", "handle", "stride", "evalorder", "fnptr", "hdr", "decl", "copy", "stack", "wordrec", "ptralloc",
-         "rodata", "padptr", "twin", "gccall"]
+         "rodata", "padptr", "numconv", "twin", "gccall"]
 
 # --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
 # (tool, class regex, file regex, severity or None, verdict, reason)
@@ -340,6 +347,13 @@ SEEDS = [
      "listed under Pending"),
     ("race", ".", ".", None, "known", "cae9ebf7 (r155): the 57 R-unlocked rows are the post-fix report of the race "
      "sweep (voice release/bank loads under OSDisableInterrupts, AX voice table and output ring cleared)"),
+    ("numconv", r"^N-(shift|div)$", ".", None, "harmless", "r225/r230: numconv_audit shifts and divisions read by hand: "
+     "bit-index idioms bounded by the data, divisors never zero on valid data (a zero divisor with a negative "
+     "dividend differs only on invalid input)"),
+    ("numconv", r"^N-f2i$", ".", "med", "unproven", "r225/r230: numconv_audit float->int rows with an opaque source "
+     "(u8 from a colour float, (s32) of a quotient): they differ from PowerPC only for NaN or a negative value; "
+     "FZGX_F2S32 (include/fzgx_numconv.h) is the neutral spelling when a site is proven to see one"),
+    ("numconv", ".", ".", None, "harmless", "r225/r230: numconv_audit remaining classes, bounded by the data"),
     ("gccall", ".", ".", None, "known", "cae9ebf7 (r155): files failing under the port's GCC flags are "
      "port-replaced, a disc asset or PAL/JP-only"),
     ("padptr", "^P-mismatch$", r"font_regional\.c$", None, "harmless",

@@ -73,7 +73,7 @@ extern s32 lbl_801A66B4;
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A6410;
 extern u8 lbl_1_rodata_26F8[];
-extern u32 lbl_1_bss_9F8;
+extern u32 lbl_1_bss_9F8[20];
 extern u8 lbl_1_bss_A48[];
 extern uptr lbl_1_data_418D4[];
 

@@ -23,7 +23,7 @@ typedef struct MovieModule {
     u8 pad_1ccc[4];
     int movie_state;
 } MovieModule;
-extern void fn_12_24A88(void *, int);
+extern int fn_12_24A88(void *, int);
 extern void fn_12_2269C(u8 *, int, int, SfdUserChannel *);
 extern int fn_12_2F1D0(MovieModule *, int);
 extern int fn_12_21D30(MovieModule *, int);
@@ -211,7 +211,7 @@ int fn_12_2FA90(MovieModule_u1 *module, int index, void *arg1, void *arg2) {
 #endif
 
     if (fn_12_24990( (uptr)(MovieModule_u1 *)(module)) != 0) {
-        fn_12_24A88(0, 0xff000191);
+        return fn_12_24A88(0, 0xff000191);
     } else {
         count = module->count;
 #if FZGX_RETAIL_LAYOUT
@@ -220,7 +220,7 @@ int fn_12_2FA90(MovieModule_u1 *module, int index, void *arg1, void *arg2) {
         entries = (SfdUserChannel *)SFD_TRANSPORT_CONTEXT(module, 8);
 #endif
         if (count == 8) {
-            fn_12_24A88(module, 0xff000602);
+            return fn_12_24A88(module, 0xff000602);
         } else {
 #if FZGX_RETAIL_LAYOUT
             entries[index].unk04 = arg1;

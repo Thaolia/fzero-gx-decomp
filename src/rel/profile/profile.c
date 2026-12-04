@@ -89,7 +89,7 @@ struct fn_16_14D4_State {
     u32 arg60;
     u8 pad64[PROFILE_CAR0_PAD];
     ProfileObjSlot car0;
-    ProfileObjSlot cars[4];
+    ProfileObjSlot cars[3]; /* car0 and three more fill the four slots of lbl_1_bss_8B614 */
 };
 
 typedef struct fn_16_6508_ProfileState {
@@ -321,6 +321,9 @@ struct fn_16_607C_lbl_16_rodata_1DC {
     u32 unk_0;
     u32 unk_4;
     u32 unk_8;
+#ifndef __MWERKS__
+    u32 pool_tail[21]; /* the object is 24 words: PROFILE_POOL58_WORD reads the whole pool; MWCC schedules by declared size */
+#endif
 };
 
 typedef struct ProfileCar {
@@ -37428,7 +37431,8 @@ struct fn_16_18CC_ProfileHandles {
 #define FN_16_18CC_HANDLES ((u8 *)&lbl_16_data_0 + 0x80000)
 #define FN_16_18CC_TABLE(d) ((uptr)(d) + 0x2B54)
 #else
-#define FN_16_18CC_HANDLES ((u8 *)&lbl_16_data_82B00)
+FZGX_OWNER(lbl_16_data_82B00);
+#define FN_16_18CC_HANDLES (lbl_16_data_82B00__fzgx_owner)
 #define FN_16_18CC_TABLE(d) ((uptr)&lbl_16_data_82B54)
 #endif
 

@@ -555,7 +555,7 @@ extern Word8 lbl_1_rodata_86D8;
 extern const f64 lbl_1_rodata_8600;
 extern const f32 lbl_1_rodata_86F8;
 extern const f32 lbl_1_rodata_86FC;
-extern f32 lbl_1_rodata_26F8[22];
+extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u32 lbl_1_rodata_8700[16];
 extern const f32 lbl_1_rodata_8740;
@@ -1038,8 +1038,8 @@ extern const f32 lbl_1_rodata_8B6C;
 #ifdef __MWERKS__
 extern u32 lbl_1_rodata_8F40;
 #endif
-extern u8 lbl_1_rodata_9018[216];
-extern u8 lbl_1_rodata_90F0[96];
+extern u8 lbl_1_rodata_9018[54 * sizeof(char *)];
+extern u8 lbl_1_rodata_90F0[24 * sizeof(char *)];
 extern u32 lbl_801A66A8;
 extern u32 lbl_1_rodata_9150;
 extern u32 lbl_1_rodata_9154;

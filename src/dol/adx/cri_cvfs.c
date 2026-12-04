@@ -266,6 +266,14 @@ static inline void getDefaultDevice(char* name)
     }
 }
 
+/* splitPath stores a terminator at index 297 of both buffers when a path has no ':' for 297 characters;
+   retail has the stack padding for it, other compilers need the byte. */
+#ifdef __MWERKS__
+#define CVFS_PATH_BUFFER_SIZE 297
+#else
+#define CVFS_PATH_BUFFER_SIZE 298
+#endif
+
 static inline void splitPath(char* device, char* file, const char* path)
 {
     int device_index;
@@ -566,8 +574,8 @@ void fn_80054AB0(CvFsObject *handle) {
 CvFsObject* fn_80054B6C(const char* filename, void* parameter, int mode)
 {
     CvFsObject* handle;
-    char device[297];
-    char file[297];
+    char device[CVFS_PATH_BUFFER_SIZE];
+    char file[CVFS_PATH_BUFFER_SIZE];
     char* device_name;
 
     if (filename == NULL) {

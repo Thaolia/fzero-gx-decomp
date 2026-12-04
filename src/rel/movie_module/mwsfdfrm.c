@@ -2,6 +2,7 @@
 #include "sofdec/mws_player.h"
 #include "sofdec/sfd_transport.h"
 #include "rel/movie/movie_frame.h"
+#include "fzgx_run.h"
 
 #if FZGX_RETAIL_LAYOUT
 #define SFD_FRAME_BUFFER_WORD(hdr) ((hdr)->unk_20)
@@ -441,7 +442,7 @@ void fn_12_33C78(MwsPlayer *self, struct fn_12_33C78_Out *out) {
 
     msg = "E202231: mwPlyGetNumSkipDisp: handle is invalid.";
     if (fn_12_3A36C(self_local) == 0) {
-        MWSFSVM_Error(msg + 0x138);
+        MWSFSVM_Error(FZGX_RUN_ADDR(msg + 0x138, (const char *)lbl_12_rodata_1230 + 0x20));
         out_local->unk_00 = 0;
         return;
     }
@@ -452,7 +453,7 @@ void fn_12_33C78(MwsPlayer *self, struct fn_12_33C78_Out *out) {
         for (i = 0; i < n; i++) {
             s32 st;
             if (fn_12_3A36C(self_local) == 0) {
-                MWSFSVM_Error(msg + 0x34);
+                MWSFSVM_Error(FZGX_RUN_ADDR(msg + 0x34, lbl_12_rodata_114C));
                 st = 0;
             } else {
                 st = ((int)fn_12_2A508(fn_12_3A7D8(self_local)));
@@ -548,7 +549,7 @@ void fn_12_33C78(MwsPlayer *self, struct fn_12_33C78_Out *out) {
             break;
         case 0:
         default:
-            MWSFSVM_Error(msg + 0xbc);
+            MWSFSVM_Error(FZGX_RUN_ADDR(msg + 0xbc, (const char *)lbl_12_rodata_1180 + 0x54));
         }
         if (((s32)fn_12_38AE0()) == 1) {
             if (fn_12_35018((void *)self_local) == 1) {

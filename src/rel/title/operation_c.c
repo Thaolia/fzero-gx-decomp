@@ -1403,7 +1403,11 @@ struct fn_4_C768_Clr { u32 w; };
 union NativeColor {u32 w;s8 b[4];};
 
 extern s32 lbl_801A66B4;
+#ifdef __MWERKS__
 extern struct fn_4_C768_lbl_1_data_418D4 lbl_1_data_418D4;
+#else
+extern const char *lbl_1_data_418D4[6];
+#endif
 extern u8 lbl_1_rodata_26F8[];
 
 extern u32 lbl_801A66A0;

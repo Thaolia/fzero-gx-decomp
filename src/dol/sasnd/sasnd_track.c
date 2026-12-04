@@ -14,6 +14,30 @@ extern unsigned long lbl_801A664C[];
 #define NAN (*(float *)lbl_801A6648)
 #define INFINITY (*(float *)lbl_801A664C)
 
+/* GFZP01 differs in the track code below (retail: no error callback, the sample-rate converter type from the
+ * region, PCM loop ends, a non-zero step divisor). USA/JP expand to the original text. */
+#if VERSION == VERSION_PAL
+static inline u16 fzgx_pal_step_divisor(const SndRegion *region) {
+    u16 param = SND_REGION_VOICE_PARAM(region);
+
+    return param != 0 ? param : 1;
+}
+
+#define SND_LOOP_END(usa, pal) (pal)
+#define SND_PAN_OFFSET(offset) (((offset) - 64) << 1)
+#define SND_PCM_END_ADJ - 1
+#define SND_SRC_TYPE(region) ((region)->unk_C)
+#define SND_STEP_DIVISOR(region) fzgx_pal_step_divisor(region)
+#define SND_STEP_DIVISOR2(region, idx) (lbl_801A6C80->voice[idx].unk_E)
+#else
+#define SND_LOOP_END(usa, pal) (usa)
+#define SND_PAN_OFFSET(offset) ((offset) - 64)
+#define SND_PCM_END_ADJ
+#define SND_SRC_TYPE(region) 1
+#define SND_STEP_DIVISOR(region) SND_REGION_VOICE_PARAM(region)
+#define SND_STEP_DIVISOR2(region, idx) SND_REGION_VOICE_PARAM(region)
+#endif
+
 extern f64 __frsqrte(f64);
 extern f64 __fabs(f64);
 
@@ -104,10 +128,12 @@ void fn_8006060C(u32 arg0) {
                 }
                 entries[i].program = 0;
             } else {
+#if VERSION != VERSION_PAL
                 void (*callback)(s32, u32) = lbl_801A6C80->callback;
                 if (callback) {
                     callback(-5, lbl_801A6C80->command);
                 }
+#endif
             }
             entries[i].bank = 0xff;
             entries[i].active = 0;
@@ -271,7 +297,7 @@ static inline SndWave *GetBankWave(u8 track, u16 sample) {
 }
 
 static inline s16 GetPan(s16 v, u8 offset) {
-    v += offset - 64;
+    v += SND_PAN_OFFSET(offset);
 
     if (v < 0) {
         v = 0;
@@ -370,15 +396,15 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
         FZGX_BE32_STORE(&local_wave.loop_start, 0);
         if (n <= 42) {
             FZGX_BE32_STORE(&local_wave.offset2, 200);
-            FZGX_BE32_STORE(&local_wave.loop_end, 99);
+            FZGX_BE32_STORE(&local_wave.loop_end, SND_LOOP_END(99, 100));
             FZGX_BE32_STORE(&local_wave.offset, (n - 1) * 200);
         } else if (n <= 84) {
             FZGX_BE32_STORE(&local_wave.offset2, 400);
-            FZGX_BE32_STORE(&local_wave.loop_end, 199);
+            FZGX_BE32_STORE(&local_wave.loop_end, SND_LOOP_END(199, 200));
             FZGX_BE32_STORE(&local_wave.offset, (n - 43) * 200);
         } else {
             FZGX_BE32_STORE(&local_wave.offset2, 100);
-            FZGX_BE32_STORE(&local_wave.loop_end, 49);
+            FZGX_BE32_STORE(&local_wave.loop_end, SND_LOOP_END(49, 50));
             FZGX_BE32_STORE(&local_wave.offset, (n - 85) * 100);
         }
         wave = &local_wave;
@@ -425,7 +451,7 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
         lbl_801A6C80->voice[voice].unk_4 = 0;
         lbl_801A6C80->voice[voice].prio = 30;
         lbl_801A6C80->voice[voice].unk_5 = 0;
-        lbl_801A6C80->voice[voice].unk_E = SND_REGION_VOICE_PARAM(region);
+        lbl_801A6C80->voice[voice].unk_E = SND_STEP_DIVISOR(region);
         lbl_801A6C80->voice[voice].step = 0;
         lbl_801A6C80->voice[voice].track = track;
         lbl_801A6C80->voice[voice].index = index;
@@ -482,7 +508,7 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
             params.loop = 1;
             if (bps != 4) {
                 loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
-                loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
                 loop_ps[0] = 0;
                 loop_ps[1] = 0;
                 loop_ps[2] = 0;
@@ -498,7 +524,7 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
             params.loop = 0;
             if (bps != 4) {
                 loop_start = lbl_801A6C80->unk_1A4 / bps;
-                loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
             } else {
                 loop_start = lbl_801A6C80->unk_1A4 * 2 + 2;
                 loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
@@ -528,7 +554,7 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
         fn_80023438(lbl_801A6C80->voice[voice].obj, &src);
         fn_80023284(lbl_801A6C80->voice[voice].obj, &params);
         fn_80023394(lbl_801A6C80->voice[voice].obj, &adpcm);
-        fn_800230A4(lbl_801A6C80->voice[voice].obj, 1);
+        fn_800230A4(lbl_801A6C80->voice[voice].obj, SND_SRC_TYPE(region));
 
         if (wave->stereo == 1) {
             voice2 = fn_8006496C(lbl_80192D68[track].prio);
@@ -541,7 +567,7 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
                 lbl_801A6C80->voice[voice2].unk_4 = 0;
                 lbl_801A6C80->voice[voice2].prio = 30;
                 lbl_801A6C80->voice[voice2].unk_5 = 0;
-                lbl_801A6C80->voice[voice2].unk_E = SND_REGION_VOICE_PARAM(region);
+                lbl_801A6C80->voice[voice2].unk_E = SND_STEP_DIVISOR2(region, voice);
                 lbl_801A6C80->voice[voice2].step = 0;
                 lbl_801A6C80->voice[voice2].track = track;
                 lbl_801A6C80->voice[voice2].index = index;
@@ -567,20 +593,20 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
                     params2.loop = 1;
                     if (bps != 4) {
                         loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
-                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
                     } else {
                         loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
-                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
                     }
                     fn_80023568(lbl_801A6C80->voice[voice2].obj, loop_ps);
                 } else {
                     params2.loop = 0;
                     if (bps != 4) {
                         loop_start = lbl_801A6C80->unk_1A4 / bps;
-                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
                     } else {
                         loop_start = lbl_801A6C80->unk_1A4 * 2;
-                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                        loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
                     }
                 }
                 params2.loop_hi = loop_start >> 16;
@@ -598,7 +624,7 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
                 src2.last[3] = 0;
                 fn_80023284(lbl_801A6C80->voice[voice2].obj, &params2);
                 fn_80023394(lbl_801A6C80->voice[voice2].obj, &adpcm);
-                fn_800230A4(lbl_801A6C80->voice[voice2].obj, 1);
+                fn_800230A4(lbl_801A6C80->voice[voice2].obj, SND_SRC_TYPE(region));
                 fn_80023438(lbl_801A6C80->voice[voice2].obj, &src2);
                 fn_80023168(lbl_801A6C80->voice[voice2].obj, 1);
                 lbl_801A6C80->voice[voice2].active = 1;
@@ -635,7 +661,19 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
             fn_80026EE0(lbl_801A6C80->voice[voice].obj, pan);
             fn_80026F4C(lbl_801A6C80->voice[voice].obj, span);
         } else {
+#if VERSION == VERSION_PAL
+            /* PAL retail re-derives the pair's levels from the pan when the output is not surround and the wave is mono. */
+            pan = GetPan(GetZoneLevel(region, 1, key), lbl_80192D68[track].pan);
+            fn_8005DB68(pan, db, level, &left, &right);
+            if (lbl_801A6C80->unk_462 == 0 && wave->stereo != 1) {
+                x = (127 - (s16)pan) / 127;
+                left = -20.0 * fn_80088578(sqrt(x));
+                x = (s16)pan / 127;
+                right = 20.0 * fn_80088578(sqrt(x));
+            }
+#else
             fn_8005DB68(GetPan(GetZoneLevel(region, 1, key), lbl_80192D68[track].pan), db, level, &left, &right);
+#endif
             fn_80026D90(lbl_801A6C80->voice[voice].obj, left);
             fn_80026F4C(lbl_801A6C80->voice[voice].obj, span);
             voice2 = lbl_80192D68[track].voices[index][SND_STEP_VOICE2];
@@ -753,17 +791,19 @@ void fn_80062360(u32 slot, u32 sel) {
                 fn_80062360_release(slot);
                 lbl_80192D68[slot].program = 0;
             } else {
+#if VERSION != VERSION_PAL
                 void (*callback)(s32, u32) = lbl_801A6C80->callback;
                 if (callback) {
                     callback(-5, lbl_801A6C80->command);
                 }
+#endif
             }
         }
 
         obj = lbl_801A6C80;
         lbl_80192D68[slot].active = 1;
         base = fn_80062360_table(obj, found);
-        table = base + FZGX_BE32_LOAD(base + 0x2c);
+        table = base + FZGX_BE32_LOAD(base + SND_BANK_OFS(0x2c));
         rec = table + FZGX_BE32_LOAD(fn_80062360_skip((u32 *)table, sel));
         lbl_80192D68[slot].count = rec[0];
         lbl_80192D68[slot].unk_D = rec[1];
@@ -777,17 +817,21 @@ void fn_80062360(u32 slot, u32 sel) {
                 fn_80062360_apply(slot, level);
                 lbl_80192D68[slot].program = level;
             } else {
+#if VERSION != VERSION_PAL
                 void (*callback)(s32, u32) = obj->callback;
                 if (callback) {
                     callback(-5, obj->command);
                 }
+#endif
             }
         }
     } else {
+#if VERSION != VERSION_PAL
         void (*callback)(s32, u32) = lbl_801A6C80->callback;
         if (callback) {
             callback(-4, lbl_801A6C80->command);
         }
+#endif
     }
 }
 #pragma opt_propagation reset
@@ -813,9 +857,12 @@ static inline void set_program(u32 track, u32 program) {
             r = (SndRegion *)((u8 *)r + r->size);
         }
         lbl_80192D68[track].program = program;
-    } else if (lbl_801A6C80->callback != NULL) {
+    }
+#if VERSION != VERSION_PAL
+    else if (lbl_801A6C80->callback != NULL) {
         lbl_801A6C80->callback(-5, lbl_801A6C80->command);
     }
+#endif
 }
 
 static inline void refresh(u32 track) {

@@ -435,6 +435,7 @@ void fn_8006AF94(void) {
     Fn8006AF94Out *out;
 
     i = 0;
+    off = 0;
     base = (u8 *)lbl_80199670;
     do {
         entry = (Fn8006B048Entry *)(base + i * LG_ENTRY_SIZE);

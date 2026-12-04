@@ -92,7 +92,7 @@ s32 fn_1_1555B0(s32 value) {
     s32 j;
     u8 *dst;
 
-    if (*(u32 *)state == 0) {
+    if (*(uptr *)state == 0) {
         return 0;
     }
 

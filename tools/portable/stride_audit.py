@@ -19,6 +19,12 @@ this tool starts from the literal.
        R-alloc   a constant argument of an allocator / memset / memcpy / DC* call (other calls are not looked at; `--alloc NAME` adds an allocator);
        R-buffer  a u8/u16/u32 array (variable, member, data unit) whose byte size is k * size.
      Constant operands that contain `sizeof` are skipped (the author already used the host size).
+     R-elem    a record type stepped by element (`p[i]`, `p++`, `p + n`, `p -= n`) whose PowerPC size is also the size of
+               a record that is larger on the host (the smaller one walks into its neighbour; M-092 `Racer` 0x628 over `CarBody` 0x640; the machine-body
+               array of car.c, whose partial views must never be an array element with another sizeof than the
+               canonical type: retail strides can only agree through equal PowerPC sizes). Evidence: direct = the
+               two types share 3 or more named members at the same retail offset; strong = the function names the
+               other type; weak (`--all`) = same retail size only. The report names the sibling types and sizes.
   3. Evidence: direct = the candidate type is the type of the expression, its operands or its enclosing cast /
      assignment / pointer sum (for a buffer: a cast to it reaches the buffer's name somewhere in the scanned files);
      strong = named elsewhere in the same function; medium = the name occurs in the file text; rare = a value of
@@ -71,6 +77,8 @@ GENERIC = {"data", "value", "buffer", "bytes", "words", "state", "entry", "entri
 RANK = {"direct": 4, "strong": 3, "medium": 2, "rare": 1, "weak": 0}
 MIN_SIZE = 8
 KMAX = 8
+ELEM_MIN = 0x100  # R-elem: smaller records are too common (a same-size coincidence says nothing)
+ELEM = set()      # record keys whose PowerPC size is shared with a record of another host size, set before phase 2 forks
 
 
 EXTRA_DIRS = []
@@ -170,7 +178,7 @@ def types_file(tu, path):
         pt = idx.parse(path, args=PPC_ARGS, options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
     except Exception:
         pt = None
-    lp, names, ppc, fields = {}, {}, {}, defaultdict(list)
+    lp, names, ppc, fields, members = {}, {}, {}, defaultdict(list), {}
     mainrel = relx(path) or path
     cur = set()
     for d in tu.cursor.get_children():
@@ -206,8 +214,10 @@ def types_file(tu, path):
                     ab = array_bytes(fd.type)
                     if ab:
                         fields[rk].append((fd.spelling, fd.get_field_offsetof() // 8, ab[0], ab[1]))
+                    if ppc[rk] >= ELEM_MIN and fd.spelling and not fd.spelling.startswith(("pad", "unused", "_")):
+                        members.setdefault(rk, []).append((fd.spelling, fd.get_field_offsetof() // 8))
         _DONE.update(("ppc", r) for r in cur)
-    return {"lp": lp, "ppc": ppc, "names": names, "fields": dict(fields)}
+    return {"lp": lp, "ppc": ppc, "names": names, "fields": dict(fields), "members": members}
 
 
 VALUES = set()  # every k * size of the type table, set before phase 2 forks its workers
@@ -215,9 +225,9 @@ VALUES = set()  # every k * size of the type table, set before phase 2 forks its
 
 def sites_file(tu, path):
     """Worker, phase 2 (aarch64, bodies parsed): constant operands equal to a table value."""
-    sites, casts, objs = [], [], []
-    walk_top(tu.cursor, relx(path) or path, sites, casts, objs)
-    return {"sites": sites, "casts": casts, "objs": objs}
+    sites, casts, objs, elems = [], [], [], []
+    walk_top(tu.cursor, relx(path) or path, sites, casts, objs, elems)
+    return {"sites": sites, "casts": casts, "objs": objs, "elems": elems}
 
 
 def mentions(fn):
@@ -236,7 +246,7 @@ def mentions(fn):
     return out
 
 
-def walk_top(top, mainrel, sites, casts, objs):
+def walk_top(top, mainrel, sites, casts, objs, elems):
     cur = set()
     for d in top.get_children():
         f = d.location.file
@@ -252,7 +262,7 @@ def walk_top(top, mainrel, sites, casts, objs):
                 if fd.kind == K.FIELD_DECL:
                     note_array(fd, rf, d.spelling or "", sites, objs)
         elif d.kind == K.FUNCTION_DECL and d.is_definition() and rf == mainrel:
-            walk_fn(d, rf, sites, casts)
+            walk_fn(d, rf, sites, casts, elems)
         if d.kind in (K.VAR_DECL,) and rf == mainrel:
             t = rec_key(d.type)
             if t:
@@ -302,8 +312,27 @@ def near_keys(c, chain):
     return sorted(out)
 
 
-def walk_fn(fn, rf, sites, casts):
+def elem_key(t):
+    """Record key of what a pointer or array type points to, when that is a record of a PowerPC-size family (ELEM)."""
+    try:
+        t = t.get_canonical()
+        if t.kind == ci.TypeKind.POINTER:
+            t = t.get_pointee().get_canonical()
+        elif t.kind in (ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETEARRAY):
+            t = t.element_type.get_canonical()
+        else:
+            return None
+        if t.kind != ci.TypeKind.RECORD:
+            return None
+        k = key_of(t.get_declaration())
+    except Exception:
+        return None
+    return k if k in ELEM else None
+
+
+def walk_fn(fn, rf, sites, casts, elems):
     raw = []
+    elem_raw = []
     stack = [(fn, None)]
     while stack:
         c, up = stack.pop()
@@ -314,6 +343,10 @@ def walk_fn(fn, rf, sites, casts):
             if len(ops) == 2:
                 op = c.binary_operator.name
                 a, b = C.strip(ops[0]), C.strip(ops[1])
+                if ELEM and op in ("Add", "Sub", "AddAssign", "SubAssign"):
+                    ek = elem_key(a.type) or elem_key(b.type)
+                    if ek:
+                        elem_raw.append((ek, "step", c))
                 if op in WATCHED_OPS:
                     va = cvalue(a) if a.kind in CONST_KINDS else None
                     vb = cvalue(b) if b.kind in CONST_KINDS else None
@@ -336,6 +369,18 @@ def walk_fn(fn, rf, sites, casts):
                 v = cvalue(aa)
                 if v is not None and not has_sizeof(aa):
                     raw.append(("R-alloc", c, v, name or "?", aa, None, up))
+        elif k == K.ARRAY_SUBSCRIPT_EXPR and ELEM:
+            ops = list(c.get_children())
+            ek = elem_key(ops[0].type) if ops else None
+            if ek:
+                elem_raw.append((ek, "index", c))
+        elif k == K.UNARY_OPERATOR and ELEM:
+            ops = list(c.get_children())
+            ek = elem_key(ops[0].type) if len(ops) == 1 else None
+            if ek:
+                toks = [t.spelling for t in c.get_tokens()]
+                if toks and ("++" in (toks[0], toks[-1]) or "--" in (toks[0], toks[-1])):
+                    elem_raw.append((ek, "step", c))
         elif k == K.CSTYLE_CAST_EXPR:
             tk = rec_key(c.type)
             if tk:
@@ -347,6 +392,14 @@ def walk_fn(fn, rf, sites, casts):
         for ch in c.get_children():
             stack.append((ch, (c, up)))
     raw = [r for r in raw if r[2] in VALUES]
+    if elem_raw:
+        em = sorted(mentions(fn))
+        seen_e = set()
+        for ek, kind, c in elem_raw:
+            if (ek, c.location.line) in seen_e:
+                continue
+            seen_e.add((ek, c.location.line))
+            elems.append({"key": ek, "kind": kind, "file": rf, "line": c.location.line, "fn": fn.spelling, "mset": em})
     if not raw:
         return
     mset = sorted(mentions(fn))
@@ -383,7 +436,7 @@ def main():
     EXTRA_DIRS.extend(str(Path(f).resolve().parent) + "/" for f in files if not Path(f).resolve().is_relative_to(ROOT))
     res = list(C.scan(files, types_file, options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES, label="files (types)"))
 
-    sizes, names, fields = {}, defaultdict(set), defaultdict(list)
+    sizes, names, fields, members = {}, defaultdict(set), defaultdict(list), {}
     for r in res:
         for k, (s, tag, rf, line) in r["lp"].items():
             sizes.setdefault(k, {"lp": s, "tag": tag, "file": rf, "line": line})
@@ -394,6 +447,8 @@ def main():
         for k, fl in r["fields"].items():
             if k not in fields:
                 fields[k] = fl
+        for k, ml in r["members"].items():
+            members.setdefault(k, ml)
 
     def dname(k):
         n = sorted(names.get(k, ()))
@@ -420,6 +475,13 @@ def main():
         for kk in range(1, KMAX + 1):
             if kk == 1 and p_ >= 0x10 or kk > 1 and p_ >= 0x20:
                 VALUES.add(p_ * kk)
+    fam = defaultdict(list)   # PowerPC size -> records (R-elem: a family with more than one host size)
+    for k, s_ in sizes.items():
+        if s_.get("ppc") and s_.get("lp") and s_["ppc"] >= ELEM_MIN:
+            fam[s_["ppc"]].append(k)
+    for p_, ks in fam.items():
+        if len({sizes[k]["lp"] for k in ks}) > 1:
+            ELEM.update(ks)
     res = list(C.scan(files, sites_file, label="files (sites)"))
     cast_by_name = defaultdict(set)
     for r in res:
@@ -511,6 +573,37 @@ def main():
                              "owner": s["owner"],
                              "candidates": [f"{'' if kk == 1 else str(kk) + ' x '}{d} [{lvl}]"
                                             for lvl, kk, d in shown[:4]]})
+    seen_e = set()
+    for r in res:
+        for e in sorted(r["elems"], key=lambda e: (e["file"], e["line"])):
+            k = e["key"]
+            ppc_size, host = sizes[k]["ppc"], sizes[k]["lp"]
+            mine = {(n, o) for n, o in members.get(k, ())}
+            sib = []
+            for t in fam[ppc_size]:
+                if sizes[t]["lp"] <= host:
+                    continue    # only a type smaller on the host than a sibling of its retail size can walk into a neighbour
+                shared = len(mine & {(n, o) for n, o in members.get(t, ())})
+                lvl = "direct" if shared >= 3 else "strong" if t in e["mset"] else "weak"
+                sib.append((lvl, t, shared))
+            if not sib:
+                continue
+            sib.sort(key=lambda x: (-RANK[x[0]], -x[2]))
+            ev = sib[0][0]
+            if ev == "weak" and not show_all:
+                continue
+            key = (e["file"], e["fn"], k)   # one row per function and type, at its first site
+            if key in seen_e:
+                continue
+            seen_e.add(key)
+            src = text_of(e["file"]).split("\n")
+            snip = src[e["line"] - 1].strip()[:110] if 0 < e["line"] <= len(src) else ""
+            shown = [x for x in sib if x[0] == ev][:2]
+            findings.append({"class": "R-elem", "src": snip, "file": None, "rawfile": e["file"], "line": e["line"],
+                             "value": ppc_size, "evidence": ev, "fn": e["fn"], "op": e["kind"], "name": "", "owner": "",
+                             "candidates": [f"{dname(k)} (host {host:#x}) stepped by element, retail {ppc_size:#x} like "
+                                            f"{dname(t)} (host {sizes[t]['lp']:#x}) [{lv}, {sh} shared members]"
+                                            for lv, t, sh in shown]})
     only = opt("--only")
     out = []
     for f in findings:
@@ -534,7 +627,7 @@ def main():
         what = (f["fn"] and f"in {f['fn']}") or (f["owner"] and f"{f['owner']}.{f['name']}") or f["name"]
         extra = f" {f['op']}" if f["op"] else ""
         print(f"{where}: [{f['class']}] [{f['evidence']}] {f['value']:#x}{extra} {what}: " + "; ".join(f["candidates"]) + f"  | {f['src']}")
-    for cls in ("R-stride", "R-alloc", "R-buffer"):
+    for cls in ("R-stride", "R-alloc", "R-buffer", "R-elem"):
         n = sum(counts[cls].values())
         det = ", ".join(f"{e} {c}" for e, c in sorted(counts[cls].items()))
         print(f"{cls}: {n} finding(s)" + (f" ({det})" if det else ""))

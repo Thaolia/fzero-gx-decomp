@@ -1176,7 +1176,7 @@ struct fn_1_D59A8_elem {
 };
 struct fn_1_D59A8_obj {
     u8 pad_0[0xC07C];
-    struct fn_1_D59A8_elem elems[3];
+    struct fn_1_D59A8_elem elems[4]; /* four live (fn_1_D5958 initialises four); fn_1_D59A8 writes the last after its loop over three */
 };
 static inline f32 distance_squared(f32 *a, f32 *b) {
     f32 dx = a[0];

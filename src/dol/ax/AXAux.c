@@ -123,6 +123,8 @@ u32 fn_80020E4C(struct fn_80020E4C_Arg0 *arg0) {
     return FZGX_MMU_HANDLE(arg0);
     }
     arg0->unk_0 = 0;
+    /* retail leaves its argument in r3 for the caller */
+    return FZGX_MMU_HANDLE(arg0);
 }
 
 
@@ -177,6 +179,8 @@ u32 fn_80020F1C(struct fn_80020F1C_Arg0 *arg0) {
     return FZGX_MMU_HANDLE(arg0);
     }
     arg0->unk_0 = 0;
+    /* retail leaves its argument in r3 for the caller */
+    return FZGX_MMU_HANDLE(arg0);
 }
 
 struct fn_80020F50_Arg0 {

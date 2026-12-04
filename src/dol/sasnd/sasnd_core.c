@@ -1850,9 +1850,11 @@ void fn_8006953C(u32 cmd) {
      * still 0x7F and the stores below land in seq[127], inside the voice array. The request is refused the way
      * an unknown command is. */
     if (idx == 0x7F) {
+#if VERSION != VERSION_PAL
         if (lbl_801A6C80->callback != NULL) {
             lbl_801A6C80->callback(-3, cmd);
         }
+#endif
         return;
     }
 #endif
@@ -1885,9 +1887,12 @@ void fn_8006953C(u32 cmd) {
         lbl_801A6C80->seq[idx].cur = rec_2 + 1;
     }
     fn_80068EB4();
-    } else if (lbl_801A6C80->callback != NULL) {
+    }
+#if VERSION != VERSION_PAL
+    else if (lbl_801A6C80->callback != NULL) {
         lbl_801A6C80->callback(-3, cmd);
     }
+#endif
 }
 
 void fn_80069AE0(void) {

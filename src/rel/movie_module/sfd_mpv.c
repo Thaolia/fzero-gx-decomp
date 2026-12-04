@@ -2579,7 +2579,7 @@ s32 fn_12_2A34C(void) {
 
     err = fn_12_D0B8(8, lbl_12_bss_9710);
     if (err != 0) {
-        fn_12_24A88(0, err == 0xff03ff05 ? 0xff000f13 : 0xff000f01);
+        return fn_12_24A88(0, err == 0xff03ff05 ? 0xff000f13 : 0xff000f01);
     } else {
         memset(SFDMPV_DEF_INFO(state), 0, sizeof(SfdMpvInfo));
         memset(SFDMPV_DEF_PAIR(state), 0, sizeof(uptr[2]));

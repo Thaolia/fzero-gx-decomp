@@ -71,15 +71,19 @@ void *fn_12_34F84(void *sj) {
 /* fzgx:begin fn_12_34FA8 */
 /* --- rel/movie_module/fn_12_34FA8.c --- */
 
-void fn_12_34FA8(void *arg) {
-    if (arg != 0) {
+/* Retail's fn_12_34FA8 takes only the stream and leaves r4/r5 as its caller (fn_12_3A384) passed them,
+   which fn_8004A550 reads as the stream's minimum size and read size (0, 0 there stops every read). */
 #ifdef __MWERKS__
-        /* WARNING: compiler-diff device, not original code */
-        fn_8004A550(arg);
+/* WARNING: compiler-diff device, not original code */
+#define MWSTM_BUFFER_PARAMS
+#define MWSTM_BUFFER_ARGS
 #else
-        /* Retail leaves r4/r5 as this function's caller passed them; 0 stands in. */
-        fn_8004A550(arg, 0, 0);
+#define MWSTM_BUFFER_PARAMS , s32 minimum_size, s32 read_size
+#define MWSTM_BUFFER_ARGS , minimum_size, read_size
 #endif
+void fn_12_34FA8(void *arg MWSTM_BUFFER_PARAMS) {
+    if (arg != 0) {
+        fn_8004A550(arg MWSTM_BUFFER_ARGS);
     }
 }
 /* fzgx:end fn_12_34FA8 */

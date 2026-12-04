@@ -163,9 +163,16 @@ typedef struct SndNote {
     u16 unk_28;
     u16 unk_2A;
     u8 unk_2C;
-    u8 pad_2D[3];
 #if VERSION == VERSION_PAL
-    u8 pad_30[0x10]; /* PAL's records are 0x40 bytes (stride 0x30 -> 0x40 at PAL 0x8005FC84, slwi 6 at 0x8005FCE0) */
+    /* PAL's records are 0x40 bytes (stride 0x30 -> 0x40 at PAL 0x8005FC84, slwi 6 at 0x8005FCE0). PAL's fn_8005FBCC
+     * (note start) reads the voice's sample-rate converter type at 0x2F and passes the four halfwords at 0x30
+     * (an AXPBLPF: on, yn1, a0, b0, big-endian) to fn_8002424C (AXSetVoiceLpf). */
+    u8 pad_2D[2];
+    u8 unk_2F;
+    u16 lpf[4];
+    u8 pad_38[8];
+#else
+    u8 pad_2D[3];
 #endif
 } SndNote;
 
@@ -543,6 +550,8 @@ CHECK_SIZE(SndSeq, 0x28);
 CHECK_SIZE(SndState, 0x5B28);
 #if VERSION == VERSION_PAL
 CHECK_SIZE(SndNote, 0x40);
+CHECK_OFFSET(SndNote, unk_2F, 0x2F);
+CHECK_OFFSET(SndNote, lpf, 0x30);
 CHECK_SIZE(SndRegion, 0x1C);
 #else
 CHECK_SIZE(SndNote, 0x30);

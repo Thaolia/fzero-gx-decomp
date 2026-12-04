@@ -17,6 +17,55 @@ extern unsigned long lbl_801A664C[];
 #define SND_HOST_VOICE_LIVE(i) && lbl_801A6C80->voice[i].obj != NULL
 #endif
 
+/* GFZP01 differs from USA/JP in the voice code below (PAL retail: auxiliary levels in 16.16 fixed point, the pan
+ * curve index, the sample-rate converter type and low-pass filter of a note, PCM loop ends, link reset of mono voices).
+ * USA/JP expand to the original text. */
+#if VERSION == VERSION_PAL
+extern void fn_8002424C(void *voice, const u16 *lpf); /* AXSetVoiceLpf (PAL only) */
+
+/* Index into the left/right curve tables: level / 4, minus one only above 15 (USA: level / 4 - 1). */
+static inline u32 fzgx_pal_curve_idx(s16 level) {
+    u8 idx = level / 4;
+
+    if (idx > 15) {
+        idx--;
+    }
+    return idx;
+}
+
+static inline void fzgx_pal_set_lpf(void *voice, const SndNote *note) {
+    u16 lpf[4];
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        lpf[i] = FZGX_BE16_LOAD(&note->lpf[i]);
+    }
+    fn_8002424C(voice, lpf);
+}
+
+#define SND_CURVE_IDX(level) fzgx_pal_curve_idx(level)
+/* PAL retail stores the auxiliary sends in 16.16 fixed point (`slwi 16` before the voice+0x9C/0xA8 stores in PAL's fn_8005DF28)
+ * and its AXARTServiceSound shifts them back (`srawi 16` -> MIXSetAuxA/B). The AXART the host builds for PAL is the USA
+ * one (no shift), so the shift stays off until axart.c has its PAL branch: replace this by ((x) << 16) together with it. */
+#define SND_AUX_LEVEL(x) (x)
+#define SND_SRC_TYPE(note) ((note)->unk_2F)
+#define SND_SET_LPF(voice, note) fzgx_pal_set_lpf(voice, note)
+#define SND_LOOP_END(usa, pal) (pal)
+#define SND_PCM_END_ADJ - 1
+#define SND_MONO_UNLINK(wave, v) if ((wave)->stereo != 1) { (v)->link0 = 0xFF; (v)->link1 = 0xFF; }
+/* Leaving surround with the effect bank loaded stops the effects first (PAL fn_8005EC20). */
+#define SND_FX_SURROUND_OFF() if (fn_80021928() == 2 && lbl_801A6C80->unk_470 == 4) { fn_8006331C(0, 0x7f); }
+#else
+#define SND_CURVE_IDX(level) (((level) / 4 - 1) & 0xFF)
+#define SND_AUX_LEVEL(x) (x)
+#define SND_SRC_TYPE(note) 1
+#define SND_SET_LPF(voice, note)
+#define SND_LOOP_END(usa, pal) (usa)
+#define SND_PCM_END_ADJ
+#define SND_MONO_UNLINK(wave, v)
+#define SND_FX_SURROUND_OFF()
+#endif
+
 extern f64 __frsqrte(f64);
 extern f64 __fabs(f64);
 
@@ -264,12 +313,12 @@ void fn_8005C5C8(s32 arg0) {
         LEVEL(left, info->unk_17);
         LEVEL(right, info->unk_18);
     }
-    lbl_801A6C80->voice[arg0].unk_9C = left;
-    lbl_801A6C80->voice[arg0].unk_A8 = right;
+    lbl_801A6C80->voice[arg0].unk_9C = SND_AUX_LEVEL(left);
+    lbl_801A6C80->voice[arg0].unk_A8 = SND_AUX_LEVEL(right);
 }
 
 static inline void fn_8005C7C0_levels(u8 *tbl, s16 arg0, f32 arg1, s16 arg2, s32 *arg3, s32 *arg4) {
-    u32 idx = (arg0 / 4 - 1) & 0xFF;
+    u32 idx = SND_CURVE_IDX(arg0);
     f32 a;
     f32 b;
 
@@ -331,7 +380,7 @@ void fn_8005C7C0(u32 arg0) {
 }
 
 static inline void fn_8005C9D8_levels(u8 *tbl, s16 arg0, f32 arg1, s16 arg2, s32 *arg3, s32 *arg4) {
-    u32 idx = (arg0 / 4 - 1) & 0xFF;
+    u32 idx = SND_CURVE_IDX(arg0);
     f32 a;
     f32 b;
 
@@ -388,6 +437,19 @@ void fn_8005C9D8(u32 arg0) {
     lbl_801A6C80->voice[arg0].volDelta = (result - (lbl_801A6C80->voice[arg0].volEnv >> 16)) << 16;
     lbl_801A6C80->voice[arg0].vol = result;
 }
+
+#if VERSION == VERSION_PAL
+/* PAL only: a note's surround pan follows the track's value when the note has none (event 0xB00B, fn_80064A30). */
+void fn_8005E128(u32 voice) {
+    u8 slot = lbl_801A6C80->voice[voice].slot;
+    u8 p = lbl_801A6C80->voice[voice].note->unk_7;
+
+    if (p & 0x80) {
+        p = lbl_801A6C80->slot[slot].unk_9;
+    }
+    lbl_801A6C80->voice[voice].unk_91 = lbl_80092A38[p];
+}
+#endif
 
 void fn_8005CBF4(u32 arg0) {
     u32 v1;
@@ -766,7 +828,7 @@ end:
 }
 
 void fn_8005DB68(s16 arg0, f32 arg1, s16 arg2, s16 *arg3, s16 *arg4) {
-    u32 idx = (arg0 / 4 - 1) & 0xFF;
+    u32 idx = SND_CURVE_IDX(arg0);
     f32 a;
     f32 b;
 
@@ -785,7 +847,7 @@ void fn_8005DB68(s16 arg0, f32 arg1, s16 arg2, s16 *arg3, s16 *arg4) {
 }
 
 static inline void StereoLevels(s16 arg0, f32 arg1, s16 arg2, s16 *arg3, s16 *arg4) {
-    u32 idx = (arg0 / 4 - 1) & 0xFF;
+    u32 idx = SND_CURVE_IDX(arg0);
     f32 a;
     f32 b;
 
@@ -1059,15 +1121,15 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         FZGX_BE32_STORE(&local_wave.loop_start, 0);
         if (n <= 42) {
             FZGX_BE32_STORE(&local_wave.offset2, 200);
-            FZGX_BE32_STORE(&local_wave.loop_end, 99);
+            FZGX_BE32_STORE(&local_wave.loop_end, SND_LOOP_END(99, 100));
             FZGX_BE32_STORE(&local_wave.offset, (n - 1) * 200);
         } else if (n <= 84) {
             FZGX_BE32_STORE(&local_wave.offset2, 400);
-            FZGX_BE32_STORE(&local_wave.loop_end, 199);
+            FZGX_BE32_STORE(&local_wave.loop_end, SND_LOOP_END(199, 200));
             FZGX_BE32_STORE(&local_wave.offset, (n - 43) * 200);
         } else {
             FZGX_BE32_STORE(&local_wave.offset2, 100);
-            FZGX_BE32_STORE(&local_wave.loop_end, 49);
+            FZGX_BE32_STORE(&local_wave.loop_end, SND_LOOP_END(49, 50));
             FZGX_BE32_STORE(&local_wave.offset, (n - 85) * 100);
         }
         wave = &local_wave;
@@ -1191,7 +1253,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         params.loop = 1;
         if (bps != 4) {
             loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
-            loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+            loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
             loop_ps[0] = 0;
             loop_ps[1] = 0;
             loop_ps[2] = 0;
@@ -1207,7 +1269,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
         params.loop = 0;
         if (bps != 4) {
             loop_start = lbl_801A6C80->unk_1A4 / bps;
-            loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+            loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
         } else {
             loop_start = lbl_801A6C80->unk_1A4 * 2 + 2;
             loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
@@ -1221,7 +1283,8 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     params.cur_lo = cur;
     fn_80023284(lbl_801A6C80->voice[voice].obj, &params);
     fn_80023394(lbl_801A6C80->voice[voice].obj, &adpcm);
-    fn_800230A4(lbl_801A6C80->voice[voice].obj, 1);
+    fn_800230A4(lbl_801A6C80->voice[voice].obj, SND_SRC_TYPE(note));
+    SND_SET_LPF(lbl_801A6C80->voice[voice].obj, note);
     AXARTInitArtPanning(lbl_801A6C80->voice[voice].unk_88);
     AXARTInitArtPitch(lbl_801A6C80->voice[voice].unk_70);
     AXARTInitArtVolume(lbl_801A6C80->voice[voice].unk_7C);
@@ -1297,8 +1360,8 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     lbl_801A6C80->voice[voice].unk_90 = pan;
     lbl_801A6C80->voice[voice].unk_91 = pan2;
     lbl_801A6C80->voice[voice].unk_78 = pitch;
-    lbl_801A6C80->voice[voice].unk_9C = rev;
-    lbl_801A6C80->voice[voice].unk_A8 = cho;
+    lbl_801A6C80->voice[voice].unk_9C = SND_AUX_LEVEL(rev);
+    lbl_801A6C80->voice[voice].unk_A8 = SND_AUX_LEVEL(cho);
     if (FZGX_BE16S_FIELD(note->unk_C)!= 0) {
         lbl_801A6C80->voice[voice].unk_B4 = FZGX_BE16S_FIELD(note->unk_C)<< 16;
         lbl_801A6C80->voice[voice].unk_B8 = 0;
@@ -1369,20 +1432,20 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
                 params2.loop = 1;
                 if (bps != 4) {
                     loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
-                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
                 } else {
                     loop_start = start + FZGX_BE32_FIELD(wave->loop_start);
-                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
                 }
                 fn_80023568(lbl_801A6C80->voice[voice2].obj, loop_ps);
             } else {
                 params2.loop = 0;
                 if (bps != 4) {
                     loop_start = lbl_801A6C80->unk_1A4 / bps;
-                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
                 } else {
                     loop_start = lbl_801A6C80->unk_1A4 * 2;
-                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end);
+                    loop_end = start + FZGX_BE32_FIELD(wave->loop_end) SND_PCM_END_ADJ;
                 }
             }
             params2.loop_hi = loop_start >> 16;
@@ -1433,8 +1496,8 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
             lbl_801A6C80->voice[voice2].unk_90 = pan;
             lbl_801A6C80->voice[voice2].unk_91 = pan2;
             lbl_801A6C80->voice[voice2].unk_78 = pitch;
-            lbl_801A6C80->voice[voice2].unk_9C = rev;
-            lbl_801A6C80->voice[voice2].unk_A8 = cho;
+            lbl_801A6C80->voice[voice2].unk_9C = SND_AUX_LEVEL(rev);
+            lbl_801A6C80->voice[voice2].unk_A8 = SND_AUX_LEVEL(cho);
             if (FZGX_BE16S_FIELD(note->unk_C)!= 0) {
                 lbl_801A6C80->voice[voice2].unk_B4 = FZGX_BE16S_FIELD(note->unk_C)<< 16;
                 lbl_801A6C80->voice[voice2].unk_B8 = 0;
@@ -1464,9 +1527,10 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
                 fn_80026E54(lbl_801A6C80->voice[voice2].obj);
             }
             fn_80026FB8(lbl_801A6C80->voice[voice2].obj, (s32)bend);
+            SND_SET_LPF(lbl_801A6C80->voice[voice2].obj, note);
             fn_80023284(lbl_801A6C80->voice[voice2].obj, &params2);
             fn_80023394(lbl_801A6C80->voice[voice2].obj, &adpcm);
-            fn_800230A4(lbl_801A6C80->voice[voice2].obj, 1);
+            fn_800230A4(lbl_801A6C80->voice[voice2].obj, SND_SRC_TYPE(note));
             fn_80023168(lbl_801A6C80->voice[voice2].obj, 1);
             lbl_801A6C80->voice[voice2].active = 1;
             if (lbl_801A6C80->voice[voice2].prio >= 2 && !(lbl_801A6C80->voice[voice2].prio & 0x80)) {
@@ -1481,6 +1545,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
             ok = 0;
         }
     }
+    SND_MONO_UNLINK(wave, &lbl_801A6C80->voice[voice]);
 
     if (ok SND_HOST_VOICE_LIVE(voice)) {
         fn_80023168(lbl_801A6C80->voice[voice].obj, 1);
@@ -1594,12 +1659,14 @@ void fn_8005FDE0(u32 arg0) {
                         fn_800622B0();
                         break;
                     case 8:
+                        SND_FX_SURROUND_OFF();
                         lbl_801A6C80->unk_462 = 1;
                         lbl_801A6C80->unk_463 = 1;
                         if (fn_80021928() != 0) fn_80021914(0);
                         if (fn_80025EEC() != 1) fn_80025EE4(1);
                         break;
                     case 9:
+                        SND_FX_SURROUND_OFF();
                         lbl_801A6C80->unk_462 = 0;
                         lbl_801A6C80->unk_463 = 0;
                         if (fn_80021928() != 0) fn_80021914(0);
@@ -1619,6 +1686,7 @@ void fn_8005FDE0(u32 arg0) {
                         if (!(arg0 & 0x40)) fn_8006953C(arg0);
                         break;
                     case 0x28:
+                        SND_FX_SURROUND_OFF();
                         lbl_801A6C80->unk_462 = 1;
                         lbl_801A6C80->unk_463 = 2;
                         if (fn_80021928() != 1) fn_80021914(1);
@@ -1757,6 +1825,10 @@ void fn_8005FDE0(u32 arg0) {
                 fn_80064A30(0xb00a, 0x0f00000f);
                 break;
             case 11:
+#if VERSION == VERSION_PAL
+                fn_800643F4(0xb00b);
+                fn_80064A30(0xb00b, 0x0f00000f);
+#endif
                 break;
             case 13:
                 fn_800643F4(0xb00d);
@@ -1773,6 +1845,9 @@ void fn_8005FDE0(u32 arg0) {
                 fn_800643F4(0xb00a);
                 break;
             case 0x2b:
+#if VERSION == VERSION_PAL
+                fn_800643F4(0xb00b);
+#endif
                 break;
             case 0x2d:
                 fn_800643F4(0xb00d);

@@ -14,6 +14,9 @@ extern void fn_8005FBDC(u32);
 extern void fn_8005FCD8(u32);
 extern void fn_80060BDC(u32);
 extern void fn_8006331C(u8, u8);
+#if VERSION == VERSION_PAL
+extern void fn_8005E128(u32);
+#endif
 
 void fn_80064A30(u16 event, u32 mask);
 void fn_80064FDC(u8 channel, u8 *list);
@@ -301,6 +304,11 @@ void fn_800643F4(u16 cmd) {
         case 0xB00A:
             lbl_801A6C80->slot[ch].unk_8 = value.data;
             break;
+#if VERSION == VERSION_PAL
+        case 0xB00B:
+            lbl_801A6C80->slot[ch].unk_9 = value.data;
+            break;
+#endif
         case 0xB00D:
             lbl_801A6C80->slot[ch].unk_B = value.data;
             break;
@@ -460,6 +468,13 @@ void fn_80064A30(u16 event, u32 mask) {
                 fn_8005C7C0(i);
             }
             break;
+#if VERSION == VERSION_PAL
+        case 0xB00B:
+            if (lbl_801A6C80->voice[i].note->unk_7 & 0x80) {
+                fn_8005E128(i);
+            }
+            break;
+#endif
         case 0xB00D:
             if (lbl_801A6C80->voice[i].note->unk_15 != 0) {
                 fn_8005C5C8(i);

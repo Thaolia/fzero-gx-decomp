@@ -74,7 +74,11 @@ extern const char lbl_12_rodata_2AF8[47];
 extern const char lbl_12_rodata_2B28[38];
 extern s32 fn_12_2DA6C(void *module);
 extern char lbl_12_rodata_2B50[48];
+#ifdef __MWERKS__
 extern void fn_12_34FA8(void *arg);
+#else
+extern void fn_12_34FA8(void *arg, s32 minimum_size, s32 read_size);
+#endif
 extern void fn_12_3428C(MwsPlayer *object, u32 value);
 extern char lbl_12_rodata_2B80[48];
 extern int fn_12_2D664(u8 *base, u8 *out);
@@ -494,8 +498,14 @@ s32 fn_12_3A36C(MwsPlayer *object) {
 /* --- rel/movie_module/fn_12_3A384.c --- */
 
 
+/* `unused` is the stream's read size: retail's fn_12_34FA8 reads it from r5, still the caller's. */
+#ifdef __MWERKS__
+#define MWSSET_STREAM_BUFFER_ARGS
+#else
+#define MWSSET_STREAM_BUFFER_ARGS , value, unused
+#endif
 void fn_12_3A384(MwsPlayer *object, u32 value, u32 unused) {
-    fn_12_34FA8( (void *)(uptr)(object->stream));
+    fn_12_34FA8( (void *)(uptr)(object->stream) MWSSET_STREAM_BUFFER_ARGS);
     fn_12_3428C(object, value);
 }
 /* fzgx:end fn_12_3A384 */

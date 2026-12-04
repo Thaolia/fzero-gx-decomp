@@ -498,6 +498,22 @@ typedef struct Body {
     u8 pad_594[0x46];
     u16 h5DA;
 } Body;
+#if !FZGX_RETAIL_LAYOUT
+/* Body is a partial view of a CarBody (host 0x600 against 0x640): it is passed by element and never stepped, so only
+   the offsets must agree with CarBody's on every target (the speed the HUD reads, fn_1_289B4's f17C, is one). */
+_Static_assert(LAYOUT_OFFSETOF(Body, f17C) == LAYOUT_OFFSETOF(CarBody, unk_17C), "Body f17C");
+_Static_assert(LAYOUT_OFFSETOF(Body, f184) == LAYOUT_OFFSETOF(CarBody, unk_184), "Body f184");
+_Static_assert(LAYOUT_OFFSETOF(Body, f1FC) == LAYOUT_OFFSETOF(CarBody, unk_1FC), "Body f1FC");
+_Static_assert(LAYOUT_OFFSETOF(Body, f218) == LAYOUT_OFFSETOF(CarBody, unk_218), "Body f218");
+_Static_assert(LAYOUT_OFFSETOF(Body, parts) == LAYOUT_OFFSETOF(CarBody, unk_244), "Body parts");
+_Static_assert(LAYOUT_OFFSETOF(Body, b481) == LAYOUT_OFFSETOF(CarBody, unk_481), "Body b481");
+_Static_assert(LAYOUT_OFFSETOF(Body, links) + LAYOUT_OFFSETOF(CarBodyLinks, unk_484) == LAYOUT_OFFSETOF(CarBody, unk_484),
+               "Body links");
+_Static_assert(LAYOUT_OFFSETOF(Body, f58C) == LAYOUT_OFFSETOF(CarBody, unk_58C), "Body f58C");
+_Static_assert(LAYOUT_OFFSETOF(Body, v4B4) == BODY_TAIL(0x4B4), "Body v4B4");
+_Static_assert(LAYOUT_OFFSETOF(Body, pos4C8) == BODY_TAIL(0x4C8), "Body pos4C8");
+_Static_assert(LAYOUT_OFFSETOF(Body, h5DA) == BODY_TAIL(0x5DA), "Body h5DA");
+#endif
 
 /* fn_1_17098 */
 typedef struct { f32 x, y, z, w; } Quat;

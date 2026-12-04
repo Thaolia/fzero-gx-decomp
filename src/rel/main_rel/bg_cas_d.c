@@ -588,9 +588,10 @@ void fn_1_FED34(BgCasDWork *arg0) {
 /* fzgx:begin fn_1_FF038 */
 typedef BgCasDVec FF038Vec;
 
+/* the model's texture-object buffer is a 32-bit handle (Model::buf, avdisp_tail.c) */
 typedef struct FF038Tex {
     u8 pad[0x24];
-    void *texobj;
+    u32 texobj;
 } FF038Tex;
 
 typedef struct FF038Sprite {
@@ -681,13 +682,13 @@ void fn_1_FF038(BgCasDWork *owner) {
                     sprite.unk4 = width;
                     sprite.unk0 = 1.3f * (0.70710677f * width);
                     lbl_8006D758();
-                    fn_80073778(((FF038Tex *)FZGX_MMU_ADDR(owner->unk_428))->texobj, 0);
+                    fn_80073778((void *)FZGX_MMU_ADDR(((FF038Tex *)FZGX_MMU_ADDR(owner->unk_428))->texobj), 0);
                     fn_1_9EDE8(&sprite);
                 } else {
                     sprite.unk4 = width;
                     sprite.unk0 = 0.6f * (0.70710677f * width);
                     lbl_8006D758();
-                    fn_80073778(((FF038Tex *)FZGX_MMU_ADDR(owner->unk_42C))->texobj, 0);
+                    fn_80073778((void *)FZGX_MMU_ADDR(((FF038Tex *)FZGX_MMU_ADDR(owner->unk_42C))->texobj), 0);
                     fn_1_9EDE8(&sprite);
                 }
                 lbl_8006DCA4();

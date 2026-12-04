@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 
 typedef struct AXFXChorusSrc {
     u32 *unk_0;
@@ -393,6 +394,12 @@ s32 fn_800251F0(AXFXChorus *c) {
     u32 i;
     BOOL old;
 
+#if VERSION == VERSION_PAL
+    /* PAL's AXFX validates the parameters (base delay 5..15 ms, variation 0..5 ms, period 500..10000 ms). */
+    if (c->unk_90 < 5 || c->unk_90 > 15 || c->unk_94 > 5 || c->unk_98 < 500 || c->unk_98 > 10000) {
+        return 0;
+    }
+#endif
     old = OSDisableInterrupts();
     c->lastLeft[0] = lbl_801A64F8(0x1680);
     if (c->lastLeft[0] != NULL) {
@@ -435,6 +442,11 @@ s32 fn_800253F0(AXFXChorus *arg0) {
 u32 fn_80025440(AXFXChorus *arg0) {
     u32 t0;
 
+#if VERSION == VERSION_PAL
+    if (arg0->unk_90 < 5 || arg0->unk_90 > 15 || arg0->unk_94 > 5 || arg0->unk_98 < 500 || arg0->unk_98 > 10000) {
+        return 0;
+    }
+#endif
     t0 = OSDisableInterrupts();
     arg0->unk_5c = 0x140 - ((arg0->unk_90 - 5) * 32);
     arg0->unk_58 = 0;

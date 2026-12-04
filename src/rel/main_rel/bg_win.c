@@ -1696,7 +1696,7 @@ void fn_1_15E688(s32 index, u32 value, u8 state, void *arg) {
 
     obj = ((void *)fn_1_435C( (uptr)(void *)(arg)));
     fn_1_3F8C( (char *)(void *)(lbl_1_data_4C980), fn_1_15E1E8, (void *)(u8 *)(&(&lbl_1_bss_8FDA8.unk_0)[index * 0x34] + 3), 13);
-    (&lbl_1_bss_8FDA8.unk_0)[index * 0x34 + 3] = 0x5a;
+    (&lbl_1_bss_8FDA8.unk_3)[index * 0x34] = 0x5a;
     fn_1_435C( (uptr)(void *)(obj));
     entry = (Obj_1_bss_8FDA8 *)((u8 *)&lbl_1_bss_8FDA8 + index * 0x34);
     (&entry->unk_10)[(state - 1) % 8] = value;

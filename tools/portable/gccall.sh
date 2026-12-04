@@ -5,6 +5,8 @@
 # error lines) and a final "gccall: N files, F failing" line; exit status 1 when any file fails.
 # --version V compiles every file with that region's defines (regional files: only their V fragments;
 # without it a regional file is compiled for both GFZP01 and GFZJ01).
+# GCC_WARN=1 (environment, see gccone.sh): also prints the log of every file that has warnings, and
+# the final line counts them ("N files, F failing, K with warnings"); the exit status ignores warnings.
 # Port-replaced files (the port's PORT_REPLACED list) may fail here without being decomp-side defects:
 # check the list in the port's src/tools/compile_game.py before fixing one.
 J=16
@@ -15,10 +17,11 @@ if [ $# -eq 0 ]; then set -- $(git ls-files 'src/*.c'); fi
 S=$(dirname "$0")
 OUT=$(mktemp -d)
 printf '%s\n' "$@" | xargs -P "$J" -I{} sh -c 'f="{}"; "$1/gccone.sh" $3 "$f" > "$2/$(echo "$f" | tr / _).log" 2>&1' _ "$S" "$OUT" "$VER"
-N=$#; F=0
+N=$#; F=0; K=0
 for l in "$OUT"/*.log; do
-  if grep -q '^FAIL' "$l"; then F=$((F+1)); cat "$l"; fi
+  if grep -q '^FAIL' "$l"; then F=$((F+1)); cat "$l"
+  elif [ -n "$GCC_WARN" ] && grep -q 'warning' "$l"; then K=$((K+1)); cat "$l"; fi
 done
-echo "gccall: $N files, $F failing"
+if [ -n "$GCC_WARN" ]; then echo "gccall: $N files, $F failing, $K with warnings"; else echo "gccall: $N files, $F failing"; fi
 rm -rf "$OUT"
 [ "$F" -eq 0 ]

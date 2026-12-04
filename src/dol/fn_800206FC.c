@@ -55,6 +55,8 @@ u32 fn_800206FC(u32 arg0) {
     return arg0;
     }
     lbl_801A6A20 = arg0;
+    /* retail leaves its argument in r3 for the caller */
+    return arg0;
 }
 
 /* --- dol/fn_8002071C.c --- */

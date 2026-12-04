@@ -169,7 +169,7 @@ typedef struct fn_1_151668_StaticDisp {
     s32 value_2728;
     s32 value_272c;
 } fn_1_151668_StaticDisp;
-extern f32 lbl_1_rodata_26F8[22];
+extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern u16 fn_1_486C4(u32 value);
 extern u16 fn_1_48690(u32 unused);

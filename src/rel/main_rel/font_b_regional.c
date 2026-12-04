@@ -1783,7 +1783,15 @@ struct ShadowEntry { FontColor color; f32 x, y; };
 struct ShadowTable { struct ShadowEntry e[9]; };
 extern struct ShadowTable lbl_1_rodata_27B0;
 extern f32 lbl_1_rodata_2764[2];
+#ifdef __MWERKS__
+/* The PAL/JP objects pass the address of the colour (original text); the host needs the by-value call the
+ * callee takes, which changes this fragment's object under MWCC (regcheck: DIFF), so it stays host-only. */
 extern u32 fn_800371F8(u32, void *);
+#define SET_TEV_COLOR(c) fn_800371F8(2, &(c))
+#else
+extern void fn_800371F8(u32, FontColor);
+#define SET_TEV_COLOR(c) fn_800371F8(2, (c))
+#endif
 extern void fn_8003462C(u32, u32, u32);
 static inline void pos(f32 x, f32 y, f32 z) { GX_FIFO_LITERAL_F32(x); GX_FIFO_LITERAL_F32(y); GX_FIFO_LITERAL_F32(z); }
 static inline f32 xy(f32 x, f32 y, f32 bias) { GX_FIFO_LITERAL_F32(x); GX_FIFO_LITERAL_F32(y); return bias; }
@@ -1805,7 +1813,7 @@ void fn_1_5233C(void *arg0, void *arg1) {
         c0 = entry->color;
         dx = entry->x;
         dy = entry->y;
-        fn_800371F8(2, &c0);
+        SET_TEV_COLOR(c0);
         fn_8003462C(0x80,7,16);
         xy(p[0],p[1]-dy,0.0f);
         z = -(0.1f+*(f32 *)((u8 *)&copy+0xc)); GX_FIFO_LITERAL_F32(z);
@@ -1833,7 +1841,7 @@ void fn_1_5233C(void *arg0, void *arg1) {
         color.g=*((u8 *)&copy+0x39);
         color.b=*((u8 *)&copy+0x3a);
         c1=color;
-        fn_800371F8(2, &c1);
+        SET_TEV_COLOR(c1);
     }
 }
 /* fzgx:end fn_1_5233C */

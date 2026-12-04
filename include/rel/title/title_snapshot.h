@@ -137,7 +137,7 @@ static inline void title_snapshot_convert(void *file) {
  * its pointer members stay as they are. */
 static inline void title_progress_load(CarProgress *dst, const void *src) {
     __builtin_memcpy(dst, src, TITLE_SNAP_PROG_OFF(unk_90));
-    __builtin_memcpy(&dst->unk_98, (const u8 *)src + TITLE_SNAP_PROG_OFF(unk_98), 0x1FC - TITLE_SNAP_PROG_OFF(unk_98));
+    __builtin_memcpy((u8 *)dst + __builtin_offsetof(CarProgress, unk_98), (const u8 *)src + TITLE_SNAP_PROG_OFF(unk_98), 0x1FC - TITLE_SNAP_PROG_OFF(unk_98));
 }
 
 static inline void title_query_load(TrackQuery *dst, const void *src) {

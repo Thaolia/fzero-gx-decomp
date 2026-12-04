@@ -267,12 +267,12 @@ extern void fn_1_F79C8(void);
 extern void strncpy(void *arg0, void *arg1, int arg2);
 extern uptr lbl_1_bss_7730C;
 
-extern void *fn_8002C0A0(u8 id);
+extern s32 fn_8002C0A0(s32 id);
 
 // Initializes the request state, records the backing resource, and starts its transfer.
 void fn_1_AC12C(fn_1_AAB98_Entry *request) {
     request->unk_24->unk_2 = 300;
-    request->unk_30 = (sptr)fn_8002C0A0(request->unk_0);
+    request->unk_30 = fn_8002C0A0(request->unk_0);
     CARDWriteAsync(&request->unk_10, request->unk_24->unk_94, 0x4000, 0, NULL);
 }
 /* fzgx:end fn_1_AC12C */

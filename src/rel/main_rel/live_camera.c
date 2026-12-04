@@ -12,6 +12,7 @@
 #include "mathutil_lc.h"
 #include "mathutil_mtxA_set_translate.h"
 #include "fzgx_run.h"
+#include "fzgx_numconv.h"
 #include "rel/main_rel/data/lbl_1_data_4568.h"
 #include "rel/main_rel/live_camera_state.h"
 
@@ -1973,7 +1974,7 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
         }
 
         alpha = fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[1];
-        value = fn_1_8652C(arg->unk_6);
+        value = FZGX_F2S32(fn_1_8652C(arg->unk_6));
         fn_1_49410();
         if (lbl_1_bss_960 == 12) {
             fn_1_494DC(0x2B);

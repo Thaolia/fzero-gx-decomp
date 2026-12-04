@@ -131,6 +131,9 @@ typedef struct {
     f32 unk_18;
     f32 unk_1C;
     f32 unk_20;
+#ifndef __MWERKS__
+    u8 pad_24[0x2C]; /* the pool object runs to 0x7650 (fn_1_FD3A8 views it past unk_20); MWCC schedules by declared size */
+#endif
 } Pool;
 
 struct fn_1_FD3A8_fn_1_FD3A8_lbl_1_rodata_7600 {

@@ -111,6 +111,7 @@ extern u8 jumptable_1_data_3D580[0x30];
 #include "font.h"
 #include "dolphin/hw_regs.h"
 #include "lc_mtx.h"
+#include "fzgx_numconv.h"
 
 /* _prologue */
 typedef signed short s16;
@@ -222,6 +223,11 @@ typedef struct {
     u8 pad_490[0x640 - 0x490]; /* CarBody's size when pointers are 8 bytes */
 #endif
 } Machine;
+#if !FZGX_RETAIL_LAYOUT
+/* the Machine view is stepped by element over the CarBody array: one stride */
+_Static_assert(sizeof(Machine) == sizeof(CarBody), "Machine view size");
+_Static_assert(__builtin_offsetof(Machine, ai) == __builtin_offsetof(CarBody, unk_484), "Machine.ai");
+#endif
 
 /* _prologue */
 typedef CarProgress Progress;
@@ -1180,7 +1186,7 @@ extern u32 lbl_1_bss_523C[8];
 extern u32 lbl_1_bss_8B4EC[32];
 extern u32 lbl_1_bss_8B5CC[8];
 extern u8 lbl_1_data_2BD54[0xA68];
-extern f32 lbl_1_rodata_26F8[22];
+extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern const f64 lbl_1_rodata_5C00;
 extern f32 lbl_1_rodata_6078;
 extern struct fn_1_D0E74_lbl_1_rodata_6080 lbl_1_rodata_6080;
@@ -2599,7 +2605,7 @@ void fn_1_CADC4(int arg0) {
     struct FzgxCopy_88 loc_8;
     s32 temp_r31;
 
-    temp_r31 = fn_1_8652C(arg0);
+    temp_r31 = FZGX_F2S32(fn_1_8652C(arg0));
     if (((*(u32 *)&((&(*((struct fn_1_CADC4_lbl_1_data_3D544 *)&lbl_1_data_3D544)))[fn_1_5910()])) >> 0x1BU) & 1) {
         fn_1_49410();
         fn_1_494DC((0xF));
@@ -2621,7 +2627,7 @@ void fn_1_CAEBC(s32 arg0, s32 arg1, s32 arg2) {
     FontDrawPacket loc_8;
     s32 temp_r31;
 
-    temp_r31 = fn_1_8652C(arg0);
+    temp_r31 = FZGX_F2S32(fn_1_8652C(arg0));
     if (((*(u32 *)&((&(*((struct fn_1_CAEBC_lbl_1_data_3D544 *)&lbl_1_data_3D544)))[fn_1_5910()])) >> 0x1BU) & 1) {
         fn_1_49410();
         fn_1_494DC((0xF));

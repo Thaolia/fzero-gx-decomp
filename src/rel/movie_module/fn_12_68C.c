@@ -114,6 +114,7 @@ uptr fn_12_7E8(SfxHandle *arg0, struct fn_12_7E8_Arg1 *arg1, struct fn_12_7E8_Ar
     }
     arg1->tag_src = arg0->tag_src;
     arg2->size = arg0->tag_src_size;
+    return (uptr)arg0;
 }
 
 /* --- rel/movie_module/fn_12_818.c --- */

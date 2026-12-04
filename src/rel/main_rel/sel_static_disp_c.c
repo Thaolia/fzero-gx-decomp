@@ -350,11 +350,11 @@ extern s16 fn_1_14F344(s16);
 extern u8 lbl_1_rodata_9CDC[1200];
 extern u8 *fn_1_14F608(s16 arg0);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern u8 lbl_1_rodata_A18C[1800];
+extern u8 lbl_1_rodata_A18C[450 * sizeof(void *)];
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
 extern void *fn_1_14FDAC(void *arg0, void *arg1, s16 arg2, void *arg3);
 #include "rel/main_rel/data/lbl_1_rodata_AF9C.h"
-extern u8 lbl_1_rodata_B794[240];
+extern u8 lbl_1_rodata_B794[60 * sizeof(void *)];
 extern s16 fn_1_14F090(s16, s16);
 extern s16 fn_1_14F01C(s16);
 extern u32 lbl_1_rodata_99D8[75];

@@ -59,7 +59,12 @@ typedef struct SelState {
     u8 unk_9F[4];
     u8 pad_A3[0x1];
     SelStateCourse *unk_A4;
-    u8 pad_A8[0x7C];
+    u8 pad_A8[0x38];
+    u32 unk_E0[4];
+    u32 unk_F0[4];
+    u32 unk_100[4];
+    u32 unk_110[4];
+    u32 unk_120;
     u32 unk_124;
     u8 unk_128;
     u8 unk_129;

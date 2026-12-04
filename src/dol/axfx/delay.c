@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 
 typedef struct AXFXDelaySrc {
     s32 *unk_0;
@@ -107,6 +108,14 @@ s32 fn_80025A24(AXFXDelay *arg0) {
     u32 *p2;
     s32 old;
 
+#if VERSION == VERSION_PAL
+    /* PAL's AXFX validates the parameters (delays 10..5000 ms, feedback and output levels 0..100 %). */
+    if (arg0->unk_3C < 10 || arg0->unk_3C > 5000 || arg0->unk_40 < 10 || arg0->unk_40 > 5000 ||
+        arg0->unk_44 < 10 || arg0->unk_44 > 5000 || arg0->unk_48 > 100 || arg0->unk_4C > 100 ||
+        arg0->unk_50 > 100 || arg0->unk_54 > 100 || arg0->unk_58 > 100 || arg0->unk_5C > 100) {
+        return 0;
+    }
+#endif
     fn_80025C70(arg0);
     old = OSDisableInterrupts();
 
@@ -128,6 +137,13 @@ s32 fn_80025A24(AXFXDelay *arg0) {
     arg0->unk_30 = (uptr)lbl_801A64F8(arg0->unk_00 * 0x280);
     arg0->unk_34 = (uptr)lbl_801A64F8(arg0->unk_04 * 0x280);
     arg0->unk_38 = (uptr)lbl_801A64F8(arg0->unk_08 * 0x280);
+#if VERSION == VERSION_PAL
+    if (arg0->unk_30 == 0 || arg0->unk_34 == 0 || arg0->unk_38 == 0) {
+        fn_80025C70(arg0);
+        OSRestoreInterrupts(old); /* retail returns here with interrupts still disabled */
+        return 0;
+    }
+#endif
 
     p0 = (u32 *)arg0->unk_30;
     p1 = (u32 *)arg0->unk_34;
@@ -181,6 +197,11 @@ s32 fn_80025C70(AXFXDelay *arg0) {
     if (arg0->unk_38 != 0) {
         lbl_801A64FC((void *)arg0->unk_38);
     }
+#if VERSION == VERSION_PAL
+    arg0->unk_30 = 0;
+    arg0->unk_34 = 0;
+    arg0->unk_38 = 0;
+#endif
     OSRestoreInterrupts(t0);
     return 1;
 }

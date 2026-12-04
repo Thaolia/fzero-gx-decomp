@@ -57,7 +57,7 @@ s32 fn_80013428(u32 channel, void (*callback)(s32, s32)) {
         return result;
     }
     entry->output[0] = 0xff;
-    fn_800136E8(channel, 1, 3, fn_800133E0);
+    return fn_800136E8(channel, 1, 3, fn_800133E0);
 }
 
 void fn_800134DC(s32 arg0, u32 arg1, OSContext *arg2) {

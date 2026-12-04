@@ -11,21 +11,30 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
   unit   tools/portable/unitcheck.py, one batched call (MWCC bytes against the baseline)
   reg    tools/portable/regcheck.py for each affected TU of config/GFZE01/regional_fragments.json
          and each *_regional.c (PAL/JP fragments)
+  frag   the fragments of regional_fragments.json that carry a `compile_source` (a standalone C file such
+         as src/rel/main_rel/regional/objput.c, which regcheck and unitcheck do not see): the object of
+         HEAD's text (HEAD's include/ tree) and of the working text are compiled with MWCC for GFZP01 and
+         GFZJ01 and compared byte for byte (the logic of regcheck.py, for files that are not TUs)
   gcc    tools/portable/gccone.sh; with --warn the pointer/int warnings are compared with the same file's
          HEAD text compiled the same way (a mirror tree under a scratch directory, siblings symlinked, HEAD
          include/ when include/ changed): only NEW warnings (by message, counted) fail
+         A *_regional.c file is compiled as its fragment units (gccone.sh without --version: GFZP01 and
+         GFZJ01); a `compile_source` fragment file is also compiled with --version GFZP01 and GFZJ01
   ppc    the 32-bit PowerPC clang probe (retail layout), command of docs/PORTABLE_TYPES.md; a probe that
-         already fails on HEAD's text is reported as "fail (also HEAD)" and does not fail the run
+         already fails on HEAD's text is reported as "fail (also HEAD)" and does not fail the run. A
+         *_regional.c file is probed unit by unit for GFZP01 and GFZJ01 (units written by regunits.py)
   lint   `uv run tools/fzgx.py lint` with --lint
   audits tools/portable/auditall.py --files <affected .c> with --audits: the portability audits that scan only the
          given files (stride_audit, evalorder_audit, gccall) against state/portable/audit_baseline.json; a finding
          of severity med or higher missing from the baseline fails. The whole-tree audits are not run here
          (`python3 tools/portable/auditall.py` runs all of them, ~30 min niced).
 
---dry-run lists the changed files, the affected .c and the checks that would run. unitcheck/regcheck take
+--dry-run lists the changed files, the affected .c and the checks that would run. Files that are not regional
+pay nothing for the regional steps. unitcheck/regcheck take
 their own locks and are run one after the other. Prints one summary table; exit 1 on any failure.
 state/ and config/ changes are only listed (no include relation): run the matching tool by hand.
-*_regional.c files get unit/reg checks only (their blocks carry their own preludes and do not compile as one TU).
+*_regional.c files do not compile as one TU (each block carries its own prelude): their gcc/ppc steps work on the
+fragment units. --skip takes unit,reg,frag,gcc,ppc.
 Known limits: an include chosen by a macro, or found only through -I order other than the three
 directories above, is missed; the PPC32 probe checks syntax only.
 """
@@ -102,6 +111,22 @@ def regional_tus(cs):
     return [c.removeprefix("src/") for c in cs if c.removeprefix("src/") in tus or c.endswith("_regional.c")]
 
 
+def regional_files(cs):
+    return [c for c in cs if c.endswith("_regional.c")]
+
+
+def frag_units(cs):
+    """{src path: [unit]} of the affected files that are the `compile_source` of a regional fragment"""
+    import json
+    frags = json.loads(Path("config/GFZE01/regional_fragments.json").read_text())
+    out = {}
+    for u in frags:
+        cs_ = u.get("compile_source")
+        if cs_ and "src/" + cs_ in cs:
+            out.setdefault("src/" + cs_, []).append(u)
+    return out
+
+
 def mirror(real: Path, tmp: Path, parts, text):
     """tmp/<real> mirrors real: every sibling symlinked, the file on `parts` replaced by `text`"""
     tmp.mkdir(parents=True, exist_ok=True)
@@ -124,11 +149,29 @@ def warnings_of(out):
     return ws
 
 
-def gcc_check(f, port, head_inc):
-    p = sh(["tools/portable/gccone.sh", "--warn", f])
-    ok = p.stdout.startswith("OK")
-    if not ok:
-        return ("FAIL", p.stdout.strip()[:1500])
+VERSIONS = (("GFZP01", 1), ("GFZJ01", 2))
+
+
+def head_mirror(t, f, text, head_inc):
+    """scratch tree with HEAD's `text` as file f (siblings and tools/config symlinked, HEAD include/)"""
+    mirror(ROOT / "src", t / "src", Path(f).relative_to("src").parts, text)
+    (t / "include").symlink_to(head_inc if head_inc else ROOT / "include")
+    for v in ("GFZE01", "GFZP01", "GFZJ01"):
+        if (ROOT / "build" / v / "include").exists():
+            (t / "build" / v).mkdir(parents=True)
+            (t / "build" / v / "include").symlink_to((ROOT / "build" / v / "include").resolve())
+    (t / ".fzgx/portable").mkdir(parents=True)
+    for d in ("tools", "config"):
+        (t / d).symlink_to(ROOT / d)
+
+
+def gcc_check(f, port, head_inc, ver=None):
+    """gccone.sh on f; ver None = the default (GFZE01, or both PAL/JP versions for a *_regional.c)"""
+    vopt = ["--version", ver] if ver else []
+    p = sh(["tools/portable/gccone.sh", "--warn", *vopt, f])
+    if p.returncode != 0 or p.stdout.startswith("FAIL"):
+        keep = [ln for ln in p.stdout.splitlines() if not ln.startswith("OK ") and "undefined:" not in ln]
+        return ("FAIL", "\n".join(keep)[:1500])
     ws = warnings_of(p.stdout)
     if not ws:
         return ("OK", "")
@@ -137,13 +180,9 @@ def gcc_check(f, port, head_inc):
     if head.returncode == 0:
         with tempfile.TemporaryDirectory(prefix="portcheck_") as t:
             t = Path(t)
-            mirror(ROOT / "src", t / "src", Path(f).relative_to("src").parts, head.stdout)
-            (t / "include").symlink_to(head_inc if head_inc else ROOT / "include")
-            (t / "build/GFZE01").mkdir(parents=True)
-            (t / "build/GFZE01/include").symlink_to((ROOT / "build/GFZE01/include").resolve())
-            (t / ".fzgx/portable").mkdir(parents=True)
+            head_mirror(t, f, head.stdout, head_inc)
             env = dict(os.environ, FZGX_PORT=port)
-            h = sh([str(ROOT / "tools/portable/gccone.sh"), "--warn", f], cwd=t, env=env)
+            h = sh([str(ROOT / "tools/portable/gccone.sh"), "--warn", *vopt, f], cwd=t, env=env)
             base = warnings_of(h.stdout)
     new = list(ws)
     for w in base:
@@ -154,10 +193,10 @@ def gcc_check(f, port, head_inc):
     return ("OK", f"{len(ws)} warning(s), none new")
 
 
-def ppc_cmd(port, f):
+def ppc_cmd(port, f, ver="GFZE01", num=0, inc="include"):
     return ["clang", "--target=powerpc-none-eabi", "-fsyntax-only", "-std=gnu11", "-ffreestanding", "-nostdinc",
-            "-fno-builtin", "-fdeclspec", "-Wno-everything", "-I", "include", "-I", port + "/build/probe/include",
-            "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", f]
+            "-fno-builtin", "-fdeclspec", "-Wno-everything", "-I", inc, "-I", port + "/build/probe/include",
+            f"-DBUILD_VERSION={num}", f"-DVERSION_{ver}", "-DNDEBUG=1", f]
 
 
 def ppc_check(f, port):
@@ -169,11 +208,91 @@ def ppc_check(f, port):
         with tempfile.TemporaryDirectory(prefix="portcheck_") as t:
             t = Path(t)
             mirror(ROOT / "src", t / "src", Path(f).relative_to("src").parts, head.stdout)
-            cmd = ppc_cmd(port, str(t / f))
-            cmd[cmd.index("include")] = str(ROOT / "include")
-            if sh(cmd).returncode != 0:
+            if sh(ppc_cmd(port, str(t / f), inc=str(ROOT / "include"))).returncode != 0:
                 return ("fail (also HEAD)", (p.stderr or p.stdout)[:600])
     return ("FAIL", (p.stderr or p.stdout)[:1500])
+
+
+def fragment_units(f, ver, cwd, out):
+    """the standalone unit files of regional file f for `ver` (tools/portable/regunits.py), in `out`"""
+    p = sh([sys.executable, str(ROOT / "tools/portable/regunits.py"), str(out), ver, f], cwd=cwd)
+    return p.stdout.split(), p.stderr
+
+
+def ppc_check_regional(f, port, ver, num):
+    """the PPC32 probe on every fragment unit of *_regional.c f for one PAL/JP version"""
+    with tempfile.TemporaryDirectory(prefix="portcheck_") as t:
+        t = Path(t)
+        units, err = fragment_units(f, ver, ROOT, t / "w")
+        if not units and err:
+            return ("FAIL", "regunits: " + err[-600:])
+        bad = []
+        for u in units:
+            p = sh(ppc_cmd(port, u, ver, num))
+            if p.returncode:
+                bad.append((u, (p.stderr or p.stdout)[:600]))
+        if not bad:
+            return ("OK", "")
+        head = sh(["git", "show", "HEAD:" + f])
+        if head.returncode == 0:
+            head_mirror(t / "h", f, head.stdout, None)
+            hunits, _ = fragment_units(f, ver, t / "h", t / "hu")
+            hbad = [u for u in hunits if sh(ppc_cmd(port, u, ver, num, str(ROOT / "include"))).returncode]
+            if len(hbad) >= len(bad):
+                return ("fail (also HEAD)", bad[0][1])
+        return ("FAIL", f"{len(bad)} unit(s): {Path(bad[0][0]).name}\n{bad[0][1]}")
+
+
+def frag_compare(f, units, head_inc):
+    """MWCC objects of the `compile_source` file f: HEAD's text (HEAD include/) against the working text,
+    for each PAL/JP version the fragment applies to; -> (compared, differing, detail)"""
+    import mwcc_objs
+    rel = f.removeprefix("src/")
+    head = sh(["git", "show", "HEAD:" + f])
+    texts = {"work": Path(f).read_text()}
+    if head.returncode == 0:
+        texts["head"] = head.stdout
+    n = bad = 0
+    msgs = []
+    with tempfile.TemporaryDirectory(prefix="portcheck_frag_") as t:
+        sp = Path(t)
+        hinc = head_inc
+        if hinc is None:
+            (sp / "headinc").mkdir()
+            tar = subprocess.run(["git", "archive", "HEAD", "include"], capture_output=True, check=True).stdout
+            subprocess.run(["tar", "-x", "-C", str(sp / "headinc")], input=tar, check=True)
+            hinc = sp / "headinc" / "include"
+        for tag, text in texts.items():
+            mirror(ROOT / "src", sp / ("src_" + tag), Path(rel).parts, text)
+        for k, u in enumerate(units):
+            for ver, num in VERSIONS:
+                if ver not in u["matching_for"]:
+                    continue
+                objs = {}
+                for tag in texts:
+                    d = sp / f"{ver}_{tag}_{k}"
+                    d.mkdir()
+                    src = sp / ("src_" + tag) / rel
+                    flags = [(str(hinc) if (tag == "head" and fl == "include") else fl)
+                             .replace("VERSION_GFZE01", "VERSION_" + ver)
+                             .replace("BUILD_VERSION=0", f"BUILD_VERSION={num}")
+                             .replace("build/GFZE01/include", f"build/{ver}/include")
+                             for fl in mwcc_objs.flags_for(u)]
+                    mw = u.get("mw_version") or "GC/1.3.2"
+                    p = sh(["build/tools/wibo", f"build/compilers/{mw}/mwcceppc.exe", *flags, "-c", str(src), "-o", str(d)])
+                    o = d / (src.stem + ".o")
+                    if p.returncode or not o.exists():
+                        bad += 1
+                        msgs.append(f"FAIL {ver} {tag} {u['compile_source']}: " + (p.stdout + p.stderr)[-500:])
+                        break
+                    objs[tag] = o.read_bytes()
+                else:
+                    if len(objs) == 2:
+                        n += 1
+                        if objs["head"] != objs["work"]:
+                            bad += 1
+                            msgs.append(f"DIFF {ver} {u['compile_source']}")
+    return n, bad, "\n".join(msgs)
 
 
 def main():
@@ -201,6 +320,7 @@ def main():
         for f in cs:
             print("  ", f)
         print("regional TUs:", ", ".join(regional_tus(cs)) or "-")
+        print("fragment files (compile_source):", ", ".join(frag_units(cs)) or "-")
         return 0
     port = os.path.realpath(os.environ.get("FZGX_PORT") or ".fzgx/portable/port")
     rows, bad = [], 0
@@ -228,23 +348,46 @@ def main():
         tar = subprocess.run(["git", "archive", "HEAD", "include"], capture_output=True, check=True).stdout
         subprocess.run(["tar", "-x", "-C", tmp.name], input=tar, check=True)
         head_inc = Path(tmp.name) / "include"
-    cc = [f for f in cs if not f.endswith("_regional.c")]    # fragment files: blocks with their own preludes
-    if cc and "gcc" not in skip:
+    rf = regional_files(cs)
+    fu = frag_units(cs)
+    if fu and "frag" not in skip:
+        n = bad_n = 0
+        det = []
+        for f, units in fu.items():
+            try:
+                c, b_, d = frag_compare(f, units, head_inc)
+            except Exception as e:    # missing compilers / build tree: say so, never pass silently
+                c, b_, d = 0, 1, f"{f}: {type(e).__name__}: {e}"
+            n, bad_n = n + c, bad_n + b_
+            det.append(d)
+        add("regfrag (compile_source)", "OK" if bad_n == 0 else "FAIL",
+            f"{n} fragment object(s) compared, {bad_n} differ or fail" if bad_n == 0 else
+            f"{n} compared, {bad_n} differ or fail\n" + "\n".join(x for x in det if x))
+    cc = [f for f in cs if not f.endswith("_regional.c")]    # fragment files: their units are checked below
+    # (file, version) work items: a *_regional.c with ver None means both PAL/JP versions in one gccone run
+    gjobs = [(f, None) for f in cc] + [(f, None) for f in rf] + [(f, v) for f in fu for v, _ in VERSIONS]
+    if gjobs and "gcc" not in skip:
         with ThreadPoolExecutor(max_workers=jobs) as pool:
-            res = list(pool.map(lambda f: gcc_check(f, port, head_inc), cc))
-        for f, (st, d) in zip(cc, res):
+            res = list(pool.map(lambda j: gcc_check(j[0], port, head_inc, j[1]), gjobs))
+        for (f, v), (st, d) in zip(gjobs, res):
             if st != "OK" or d:
-                add("gcc " + f, st, d)
-        n = sum(1 for _, (st, _) in zip(cc, res) if st == "OK")
-        rows.append((f"gcc ({len(cc)} files)", "OK" if n == len(cc) else f"{len(cc) - n} bad", ""))
-    if cc and "ppc" not in skip:
+                add("gcc " + f + (f" [{v}]" if v else ""), st, d)
+        n = sum(1 for _, (st, _) in zip(gjobs, res) if st == "OK")
+        extra = f" + {len(rf)} regional + {len(fu) * len(VERSIONS)} fragment build(s)" if (rf or fu) else ""
+        rows.append((f"gcc ({len(cc)} files{extra})", "OK" if n == len(gjobs) else f"{len(gjobs) - n} bad", ""))
+    pjobs = [(f, None, 0) for f in cc] + [(f, v, num) for f in rf for v, num in VERSIONS]
+    if pjobs and "ppc" not in skip:
+        def probe(j):
+            f, v, num = j
+            return ppc_check_regional(f, port, v, num) if v else ppc_check(f, port)
         with ThreadPoolExecutor(max_workers=jobs) as pool:
-            res = list(pool.map(lambda f: ppc_check(f, port), cc))
-        for f, (st, d) in zip(cc, res):
+            res = list(pool.map(probe, pjobs))
+        for (f, v, _), (st, d) in zip(pjobs, res):
             if st != "OK":
-                add("ppc32 " + f, st, d)
-        n = sum(1 for _, (st, _) in zip(cc, res) if st == "OK")
-        rows.append((f"ppc32 probe ({len(cc)} files)", "OK" if n == len(cc) else f"{len(cc) - n} bad", ""))
+                add("ppc32 " + f + (f" [{v}]" if v else ""), st, d)
+        n = sum(1 for _, (st, _) in zip(pjobs, res) if st == "OK")
+        extra = f" + {len(rf)} regional x2" if rf else ""
+        rows.append((f"ppc32 probe ({len(cc)} files{extra})", "OK" if n == len(pjobs) else f"{len(pjobs) - n} bad", ""))
     if "--audits" in args and cs:
         p = sh([sys.executable, "tools/portable/auditall.py", "--files", *cs, "--jobs", str(min(jobs, 4))])
         last = (p.stdout.strip().splitlines() or [""])[-1]

@@ -7223,7 +7223,7 @@ void fn_10_15B20(struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *input, u32 arg1) {
     }
     if (selected != -1) {
         v27 = (selected * 82) + (v4 + 77);
-        if (((s32 *)((u8 *)arg0 + 256))[arg0->unk_9E] == 6 && ((s32 *)((u8 *)arg0 + 272))[arg0->unk_9E] != 0) {
+        if (((s32 *)((SelState *)arg0)->unk_100)[arg0->unk_9E] == 6 && ((s32 *)((SelState *)arg0)->unk_110)[arg0->unk_9E] != 0) {
             v28 = (1.0f);
         } else {
             v29 = lbl_801A66A0;
@@ -7471,7 +7471,14 @@ void fn_10_1615C(struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *arg0, s32 arg1) {
 
     {
         u16 widths[7] = {0x2C, 0x14, 0x14, 0x14, 0x14, 0x14, 0x2C};
+#ifdef __MWERKS__
+        /* retail's last iteration reads steps[6] past the array (the value is dead); a 7th element would move the
+         * frame under MWCC, so the original text stays there */
         u16 steps[6] = {0x60, 0x52, 0x52, 0x52, 0x52, 0x60};
+#else
+        /* GCC takes the out-of-range read as proof that the loop stops after six iterations and drops the right end cap */
+        u16 steps[7] = {0x60, 0x52, 0x52, 0x52, 0x52, 0x60, 0};
+#endif
 
         x = 0;
         off = 0;

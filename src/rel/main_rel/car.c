@@ -8542,6 +8542,21 @@ void fn_1_869E0(int index, u32 *out) {
 /* fzgx:begin fn_1_86A10 */
 enum CarBodyLayout { CAR_BODY_STRIDE = sizeof(CarBody), CAR_BODY_482 = (sptr)&((CarBody *)0)->pad_482 };
 
+/* One stride for the body array lbl_1_bss_6D838: sizeof(CarBody), 0x620 where pointers are 4 bytes. Every walk
+ * of it (the accessors above, fn_1_83070's loops, the Racer/WinCar/Machine/Body views other files step or
+ * pass by element) must use that size, and a view stepped by element must have it too (stride_audit R-elem).
+ * Everything the race reads by retail offset (speed 0x17C, 0x224, the port 0x474) lies before the first
+ * pointer slot, so index k > 0 reaches the same members on every target. */
+#if FZGX_RETAIL_LAYOUT
+typedef char car_body_stride_check[(sizeof(CarBody) == 0x620) ? 1 : -1];
+#else
+typedef char car_body_stride_check[(sizeof(CarBody) == 0x640) ? 1 : -1];
+#endif
+typedef char car_body_17C_check[(LAYOUT_OFFSETOF(CarBody, unk_17C) == 0x17C) ? 1 : -1];
+typedef char car_body_224_check[(LAYOUT_OFFSETOF(CarBody, unk_224) == 0x224) ? 1 : -1];
+typedef char car_body_474_check[(LAYOUT_OFFSETOF(CarBody, unk_474) == 0x474) ? 1 : -1];
+typedef char car_body_481_check[(LAYOUT_OFFSETOF(CarBody, unk_481) == 0x481) ? 1 : -1];
+
 u8 fn_1_86A10(u32 arg0) {
     return ((u8 *)lbl_1_bss_6D838)[arg0 * CAR_BODY_STRIDE + CAR_BODY_482];
 }

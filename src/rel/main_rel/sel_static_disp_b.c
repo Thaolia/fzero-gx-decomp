@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_endian.h"
+#include "fzgx_numconv.h"
 #include "rel/main_rel/game_task.h"
 #include "game/main_rel/car_types.h"
 #include "dolphin/types.h"
@@ -3439,8 +3440,8 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
             {
                 Color_144F40 loc_10;
                 Color_144F40 loc_C = { 0x00, 0x00, 0x00, 0x00 };
-                loc_C.g = (255.0f * lbl_8006D188((s16)(lbl_801A66A4 << 8)));
-                loc_C.b = (255.0f * lbl_8006D188((s16)(lbl_801A66A4 << 8)));
+                loc_C.g = FZGX_F2S32(255.0f * lbl_8006D188((s16)(lbl_801A66A4 << 8)));
+                loc_C.b = FZGX_F2S32(255.0f * lbl_8006D188((s16)(lbl_801A66A4 << 8)));
                 loc_10 = loc_C;
                 fn_1_49528(FONT_COLOR_BYTES(loc_10));
             }

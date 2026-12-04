@@ -1328,7 +1328,7 @@ struct fn_1_DE9C4_Arg0 {
     u8 pad_140[0x1C];
     s32 unk_15C;
     ColiAnim *unk_160;
-    u32 unk_164;
+    void *unk_164; /* a pointer, as in fn_1_E2DCC's view: the three slots move together on the host */
     f32 *unk_168;
     const Vec3 *unk_16C;
 };

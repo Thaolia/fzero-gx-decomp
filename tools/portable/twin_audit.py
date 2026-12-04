@@ -21,6 +21,12 @@ file prologue and of the block itself, followed transitively) are collected, and
           #define retypes such as `u32 x[2]` vs `uptr x[2]`, record fields, typedef bodies).
   LOW     (--min low) the regional copy carries a marker the USA twin lacks.
 
+Not reported (r220): a marker the regional copy takes from a header it includes (types, macros such as
+OBJPUT_*, objects declared in font_state.h / memcard_card.h) when the USA twin spells it in its own
+declarations; renaming macros (`#define lbl_X globals_h_X`); initialisers; a typed view
+`(*(T (*)[N])&x)` that equals the regional extern; the same guarded statement under another variable
+name; K&R definitions are parsed as function definitions.
+
 A function whose logic differs between regions shows up as a false positive: triage by reading both.
 `--rev REV` audits the tree of a git revision (extracted to a scratch directory) instead of the work tree.
 `--help` does not scan anything.
@@ -145,6 +151,9 @@ def is_function_head(head):
 
 
 TOKEN_RE = re.compile(r"[{};]|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'")
+# `T f(a, b) T1 a; T2 b;` (K&R head): a parameter list of bare names followed by declarations; the first ';'
+# seen after it does not end the unit (the body follows the last declaration)
+KNR_RE = re.compile(r"[^;{}()=]*\w\s*\(\s*\w+(?:\s*,\s*\w+)*\s*\)\s*[A-Za-z_][^;{}()]*;(?:\s*[^;{}()]+;)*\s*$")
 SPACE_RE = re.compile(r"\s*")
 PP_RE = re.compile(r"(?:[^\n]*\\\n)*[^\n]*")
 
@@ -178,6 +187,9 @@ def top_level(text):
                 if depth == 0 and head is not None and is_function_head(head):
                     break
             elif c == ";" and depth == 0:
+                # a K&R definition: the parameter declarations end in ';' (short, no initialiser, no body yet)
+                if head is None and j - i < 1500 and KNR_RE.match(text[i:j]):
+                    continue
                 break
         units.append(text[i:j])
         i = j
@@ -328,7 +340,7 @@ class Headers:
     """Parsed-once headers: includes and object-like #define aliases of their host view."""
 
     def __init__(self, tree):
-        self.tree, self.cache = tree, {}
+        self.tree, self.cache, self.decl_cache, self.merged = tree, {}, {}, {}
 
     def resolve(self, name, here):
         for base in (here.parent if here else None, self.tree.root / "include", self.tree.root / "src"):
@@ -341,6 +353,34 @@ class Headers:
             view = host_view(strip_comments(path.read_text(errors="replace")))
             self.cache[path] = (INCLUDE_RE.findall(view), {m.group(1): m.group(2).strip() for m in DEFINE_RE.finditer(view)})
         return self.cache[path]
+
+    def parse_decls(self, path):
+        """Declarations (index_units form) and includes of one header, host view."""
+        if path not in self.decl_cache:
+            view = host_view(strip_comments(path.read_text(errors="replace")))
+            self.decl_cache[path] = (INCLUDE_RE.findall(view), index_units(top_level(view)))
+        return self.decl_cache[path]
+
+    def decls(self, text, here):
+        """Declarations and macros of every header text includes (transitively): {name: [text]}."""
+        incs = tuple(INCLUDE_RE.findall(host_view(strip_comments(text))))
+        key = (incs, here.parent if here else None)
+        if key in self.merged:
+            return self.merged[key]
+        out, seen = {}, set()
+        self.merged[key] = out
+        work = [(n, here) for n in incs]
+        while work:
+            name, where = work.pop()
+            path = self.resolve(name, where)
+            if path is None or path in seen:
+                continue
+            seen.add(path)
+            inc, idx = self.parse_decls(path)
+            for k, v in idx.items():
+                out.setdefault(k, []).extend(v)
+            work.extend((n, path) for n in inc)
+        return out
 
     def defines(self, text, here):
         """Object-like macros visible through the includes of text (transitively, host view)."""
@@ -370,10 +410,12 @@ def visible_defines(headers, tf, name, root):
 
 # ---------------------------------------------------------------- closure and markers
 
-def closure(tf, blk, limit=8):
+def closure(tf, blk, limit=8, extra=None):
     """Declarations reached from the function body: ({name: [text]}, [(origin, text)]).
 
-    origin is "body", "block:NAME" (declared inside the fzgx block) or "file:NAME" (file prologue)."""
+    origin is "body", "block:NAME" (declared inside the fzgx block), "file:NAME" (file prologue) or
+    "header:NAME" (the headers the unit includes, only when `extra` is given: a regional copy that takes a
+    type, macro or object from a shared header has the same marker the USA twin writes out itself)."""
     seen, items, work = {}, [("body", u) for u in blk.body], []
     for u in blk.body:
         work.extend(IDENT_RE.findall(u))
@@ -381,12 +423,19 @@ def closure(tf, blk, limit=8):
     while work and depth < limit:
         nxt = []
         for w in work:
-            if w in seen:
+            if w in seen or w == "sizeof":      # `sizeof(` in an array bound makes decl_names name the unit "sizeof"
                 continue
-            if blk.decls.get(w):
-                decl, org = blk.decls[w], "block:" + w
-            elif tf.index.get(w) and blk.name not in tf.noprologue:
-                decl, org = tf.index[w], "file:" + w
+            bd, pd = blk.decls.get(w), tf.index.get(w) if blk.name not in tf.noprologue else None
+            if extra:     # a renaming macro does not declare the object: what the header says about it counts
+                bd = [d for d in bd or [] if not RENAME_RE.fullmatch(d)]
+                pd = [d for d in pd or [] if not RENAME_RE.fullmatch(d)]
+            if bd:
+                decl, org = bd, "block:" + w
+            elif pd:
+                decl, org = pd, "file:" + w
+            elif extra and extra.get(w) and w not in PRIMITIVES and not any(q.fullmatch(w) for q in MARKER_PATTERNS):
+                # (a marker's own definition in a header is not a use of it)
+                decl, org = extra[w], "header:" + w
             else:
                 continue
             seen[w] = decl
@@ -418,9 +467,9 @@ def markers(items, htypes):
     return found
 
 
-def cond_names(raw):
-    """Names declared inside `#if`/`#ifdef` regions that test __MWERKS__ or FZGX_RETAIL_LAYOUT."""
-    stack, region = [], []
+def cond_lines(raw):
+    """Lines inside `#if`/`#ifdef` regions that test __MWERKS__ or FZGX_RETAIL_LAYOUT, one list per region."""
+    stack, regions, cur = [], [], []
     for ln in strip_comments(raw).split("\n"):
         m = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", ln)
         if m and m.group(1) in ("if", "ifdef", "ifndef"):
@@ -429,11 +478,29 @@ def cond_names(raw):
             if stack:
                 stack.pop()
         elif any(stack) and not (m and m.group(1) in ("else", "elif")):
-            region.append(ln)
+            cur.append(ln)
+            continue
+        if not any(stack) and cur:
+            regions.append(cur)
+            cur = []
+    if cur:
+        regions.append(cur)
+    return regions
+
+
+def cond_names(raw):
+    """Names declared inside `#if`/`#ifdef` regions that test __MWERKS__ or FZGX_RETAIL_LAYOUT."""
     names = set()
-    for u in top_level("\n".join(region)):
-        names.update(decl_names(u))
+    for region in cond_lines(raw):
+        for u in top_level("\n".join(region)):
+            names.update(decl_names(u))
     return names
+
+
+def cond_skeletons(raw):
+    """The guarded regions with every identifier reduced to I: a statement guard (`size = (size + 7) & ~7u;`)
+    is the same guard under another variable name."""
+    return {re.sub(r"\s+", "", re.sub(r"\b[A-Za-z_]\w*\b", "I", "\n".join(r))) for r in cond_lines(raw)}
 
 
 # Type classes by width on the two targets: only a change of class (an address held in a 32-bit
@@ -449,7 +516,7 @@ CLASS_MAP = [
     (r"\bf64\b|\bdouble\b", "T_D"),
 ]
 CLASS_RES = [(re.compile(p), c) for p, c in CLASS_MAP]
-QUAL_RE = re.compile(r"\b(?:const|extern|static|volatile|register)\b")
+QUAL_RE = re.compile(r"\b(?:const|extern|static|volatile|register|[A-Z]+_SHARED)\b")
 TAG_RE = re.compile(r"\b(?:struct|union|enum)\s+")
 PTR_RE = re.compile(r"\b\w+\s*\*+")
 FIELDNAME_RE = re.compile(r"\b(?:unk|pad|arr)_[0-9A-Fa-f]+\b")
@@ -508,13 +575,40 @@ def proto_classes(decl):
 
 
 FORWARD_RE = re.compile(r"typedef (?:struct |union |enum )?(\w+) (\w+);")
+# `#define lbl_1_bss_X hdr_bss_X` and the per-function scaffolding aliases: the unit renames an object so that
+# it can include a header declaring the same name; the macro says nothing about the object's type
+RENAME_RE = re.compile(r"#\s*define\s+(?:lbl|fn)_\w+\s+[A-Za-z_]\w*")
+MACRO_RE = re.compile(r"#\s*define\s+\w+\(")
+
+
+DEFVIEW_RE = re.compile(r"#\s*define\s+(\w+)\s+(\(.*\))$")
+
+
+def view_as_decl(text):
+    """`#define N (*(T (*)[a][b])&N)` -> `T N[a][b];`: the typed view a USA unit puts over an untyped object is
+    the declaration of that object with that type."""
+    m = DEFVIEW_RE.match(text)
+    v = VIEW_RE.match(m.group(2)) if m else None
+    if not v or v.group(4) != m.group(1):
+        return text
+    return f"{v.group(1)} {m.group(1)}{v.group(2) or ''};" if not v.group(3) else f"{v.group(1)} *{m.group(1)};"
+
+
+def decl_class(text):
+    """Type class of a plain declaration or macro: initialisers do not count (a definition and the extern of
+    it agree), nor do the parentheses of an object-like or function-like macro body."""
+    if MACRO_RE.match(text):
+        return re.sub(r"(T_P)+", "T_P", re.sub(r"[()\s]", "", classify(text)))
+    return classify(text.split("=")[0].rstrip("; \n"))
 
 
 def type_rows(name, a_list, b_list):
     """MEDIUM rows for one identifier declared on both sides."""
     # `typedef struct X X;` only forwards the record: the body is the other declaration of the name
-    a_list = [d for d in a_list if not (FORWARD_RE.fullmatch(d) and FORWARD_RE.fullmatch(d).group(1) == name)]
-    b_list = [d for d in b_list if not (FORWARD_RE.fullmatch(d) and FORWARD_RE.fullmatch(d).group(1) == name)]
+    a_list = [d for d in a_list if not (FORWARD_RE.fullmatch(d) and FORWARD_RE.fullmatch(d).group(1) == name)
+              and not RENAME_RE.fullmatch(d)]
+    b_list = [d for d in b_list if not (FORWARD_RE.fullmatch(d) and FORWARD_RE.fullmatch(d).group(1) == name)
+              and not RENAME_RE.fullmatch(d)]
     out = []
     for a in a_list:
         fa = struct_fields(a)
@@ -528,7 +622,7 @@ def type_rows(name, a_list, b_list):
                 if pa != pb:
                     out.append(("proto-differs", name, f"USA `{pa}` vs regional `{pb}`"))
             elif fa is None and pa is None and struct_fields(b) is None and proto_classes(b) is None:
-                ca, cb = classify(a), classify(b)
+                ca, cb = decl_class(view_as_decl(a)), decl_class(view_as_decl(b))
                 if ca != cb:
                     out.append(("type-differs", name, f"USA `{ca[:200]}` vs regional `{cb[:200]}`"))
     seen, uniq = set(), []
@@ -544,10 +638,32 @@ def via(origins):
     return "body" if o == ["body"] else ", ".join(x.replace("file:", "prologue ").replace("block:", "block ") for x in o[:3])
 
 
-def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None):
+VIEW_RE = re.compile(r"\(\*\(\s*([\w\s]+?)\s*(?:\(\*\)((?:\s*\[[^\]]*\])*)|(\*))\s*\)\s*&\s*(\w+)\s*\)$")
+
+
+def view_is_decl(alias, name, decls):
+    """True when the USA header macro is a typed view `(*(T (*)[N])&name)` and the regional unit declares
+    `name` with that very type (an extern of the typed object instead of a view of the retail object)."""
+    m = VIEW_RE.match(alias.strip())
+    if not m or m.group(4) != name:
+        return False
+    want = (classify(m.group(1) + (" *" if m.group(3) else "")), re.sub(r"\s+", "", m.group(2) or ""))
+    for d in decls:
+        head = d.split("=")[0]
+        dims = "".join(re.findall(r"\[[^\]]*\]", head))
+        flat = re.sub(r"\[[^\]]*\]", "", head).rstrip("; ")
+        flat = re.sub(r"\b%s\b" % re.escape(name), " ", flat)
+        if (classify(flat), dims.replace(" ", "")) == want:
+            return True
+    return False
+
+
+def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None, rextra=None):
     rows = []
     udecl, uitems = closure(usa_tf, usa_b)
     rdecl, ritems = closure(reg_tf, reg_b)
+    # markers the regional copy reaches through the headers it includes (types, macros, objects)
+    _, ritems_x = closure(reg_tf, reg_b, extra=rextra) if rextra else (None, ritems)
     if hdr is not None:
         udef = visible_defines(hdr, usa_tf, usa_b.name, root)
         rdef = visible_defines(hdr, reg_tf, reg_b.name, root)
@@ -557,18 +673,32 @@ def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None):
         for w in sorted(used):
             alias = udef.get(w)
             if alias and w not in rdef and not w.startswith("FZGX_") and w != alias \
-                    and re.search(r"[A-Za-z_]\w*", alias) and re.search(r"[.&*\[>]|->", alias):
+                    and re.search(r"[A-Za-z_]\w*", alias) and re.search(r"[.&*\[>]|->", alias) \
+                    and not view_is_decl(alias, w, rdecl.get(w, [])):
                 rows.append(("HIGH", "alias-missing", w,
                              f"USA header macro `{alias[:90]}`; regional unit does not see it"
                              + (f" (declares `{' | '.join(rdecl[w])[:80]}`)" if w in rdecl else "")))
     um, rm = markers(uitems, htypes), markers(ritems, htypes)
+    rmx = markers(ritems_x, htypes)
+    ub = markers([i for i in uitems if i[0] == "body"], htypes)
+    rb = markers([i for i in ritems if i[0] == "body"], htypes)
+
+    def header_covers(k, n):
+        """The deficit sits in declarations (not in the function body) and the headers the regional unit
+        includes carry as many of the marker as the USA twin writes out."""
+        return k in rmx and n <= rmx[k][0] and ub.get(k, [0])[0] <= rb.get(k, [0])[0]
+
     for k in sorted(um):
         n, org = um[k]
         if k not in rm:
-            rows.append(("HIGH", "marker-missing", k, f"x{n} in USA (via {via(org)}), absent in regional"))
+            if not header_covers(k, n):
+                rows.append(("HIGH", "marker-missing", k, f"x{n} in USA (via {via(org)}), absent in regional"))
         elif n > rm[k][0] and (k.startswith(("FZGX_", "GCMF_", "LAYOUT_", "CHECK_")) or k in ("uptr", "sptr")):
-            rows.append(("HIGH", "marker-fewer", k, f"USA {n}x (via {via(org)}), regional {rm[k][0]}x"))
+            if not header_covers(k, n):
+                rows.append(("HIGH", "marker-fewer", k, f"USA {n}x (via {via(org)}), regional {rm[k][0]}x"))
     lost = cond_names(usa_b.raw) - cond_names(reg_b.raw) - cond_names(reg_tf.pro)
+    if lost and cond_skeletons(usa_b.raw) <= cond_skeletons(reg_b.raw) | cond_skeletons(reg_tf.pro):
+        lost = set()
     if lost:
         rows.append(("HIGH", "host-conditional", "#if __MWERKS__/FZGX_RETAIL_LAYOUT",
                      "USA guards " + ", ".join(sorted(lost)[:6]) + " in the block; regional has no such guard"))
@@ -629,7 +759,9 @@ def run(args):
                                 "item": "", "detail": "no USA block of that name"})
                 continue
             tf = pick_twin(twins, rel)
-            for lvl, kind, item, detail in compare(tf, tf.block(nm), reg, rb, htypes, hdr, tree.root):
+            rtext = reg.raw[nm] + ("" if nm in reg.noprologue else "\n" + reg.pro)
+            rextra = hdr.decls(rtext, tree.root / rel)
+            for lvl, kind, item, detail in compare(tf, tf.block(nm), reg, rb, htypes, hdr, tree.root, rextra):
                 results.append({"file": rel, "function": nm, "twin": tf.path, "level": lvl,
                                 "kind": kind, "item": item, "detail": detail})
     if tree.tmp:

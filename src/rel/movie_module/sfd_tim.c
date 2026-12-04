@@ -148,7 +148,11 @@ extern u32 lbl_12_bss_1B730;
 extern u32 lbl_12_bss_1B734;
 extern u32 lbl_12_bss_1B73C;
 extern u32 lbl_12_bss_1B738;
+#ifdef __MWERKS__
 extern u32 lbl_12_rodata_E34;
+#else
+#include "rel/movie_module/data/lbl_12_rodata_E34.h"
+#endif
 extern s32 fn_12_2E63C(struct fn_12_2E63C_Arg0 *arg0, struct fn_12_2E63C_Arg1 *arg1, struct fn_12_2E63C_Arg2 *arg2, u32 arg3);
 extern s32 fn_12_2E5E4(struct fn_12_2E5E4_Arg0 *arg0, struct fn_12_2E5E4_Arg1 *arg1, struct fn_12_2E5E4_Arg2 *arg2);
 extern s32 fn_12_2E490(MovieModuleEntry_u1 *arg0, struct fn_12_2E490_Arg1 *arg1, struct fn_12_2E490_Arg2 *arg2);
