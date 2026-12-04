@@ -230,6 +230,131 @@ void fn_80065A7C(u32 arg0) {
     lbl_801A6C80->outCount = lbl_801A6C80->outCount + 1;
 }
 
+#ifndef __MWERKS__
+extern void OSReport(const char *msg, ...);
+extern void *memmove(void *dst, const void *src, unsigned long n);
+
+/* A bank's sample data reaches ARAM as the disc's bytes (big-endian), but the PCM16 everything else puts in
+ * ARAM (the ADX decoder's output, the built-in waveform table) is in host order, and the port's AX reads PCM16
+ * in host order. The first time a bank wave of PCM16 format (SndWave.format & 3 == 0) starts, its halfwords
+ * are swapped in ARAM, once: waves may share sample data, so the converted byte ranges are kept (sorted,
+ * disjoint) and dropped when a bank's samples are loaded again. ADPCM and PCM8 are bytes and stay as loaded. */
+#define SND_PCM16_RANGES 128
+static struct { u32 start; u32 end; } fzgx_pcm16_done[SND_PCM16_RANGES];
+static u32 fzgx_pcm16_count;
+
+static void fzgx_pcm16_swap(u32 start, u32 end) {
+    u8 buf[2048];
+
+    while (start < end) {
+        u32 n = end - start < sizeof(buf) ? end - start : sizeof(buf);
+        u32 i;
+
+        ARStartDMA(ARAM_DIR_ARAM_TO_MRAM, (uptr)buf, start, n);
+        for (i = 0; i < n; i += 2) {
+            u8 t = buf[i];
+
+            buf[i] = buf[i + 1];
+            buf[i + 1] = t;
+        }
+        ARStartDMA(ARAM_DIR_MRAM_TO_ARAM, (uptr)buf, start, n);
+        start += n;
+    }
+}
+
+static void fzgx_pcm16_convert(u32 start, u32 length) {
+    u32 end = start + length;
+    u32 cur = start;
+    u32 lo = start;
+    u32 hi = end;
+    u32 first = fzgx_pcm16_count;
+    u32 last = 0;
+    u32 i;
+
+    if ((start & 1) || length == 0 || length > 0x1000000 || end < start) {
+        OSReport("sasnd: PCM16 wave at ARAM 0x%x, 0x%x bytes: not converted\n", start, length);
+        return;
+    }
+    for (i = 0; i < fzgx_pcm16_count; i++) {
+        if (fzgx_pcm16_done[i].end >= start && fzgx_pcm16_done[i].start <= end) {
+            if (first == fzgx_pcm16_count) {
+                first = i;
+            }
+            last = i;
+            if (fzgx_pcm16_done[i].start < lo) {
+                lo = fzgx_pcm16_done[i].start;
+            }
+            if (fzgx_pcm16_done[i].end > hi) {
+                hi = fzgx_pcm16_done[i].end;
+            }
+        }
+    }
+    if (first == fzgx_pcm16_count && fzgx_pcm16_count == SND_PCM16_RANGES) {
+        OSReport("sasnd: PCM16 range table full, wave at ARAM 0x%x not converted\n", start);
+        return;
+    }
+    for (i = 0; i < fzgx_pcm16_count; i++) {
+        u32 s = fzgx_pcm16_done[i].start;
+        u32 e = fzgx_pcm16_done[i].end;
+
+        if (e <= cur) {
+            continue;
+        }
+        if (s >= end) {
+            break;
+        }
+        if (s > cur) {
+            fzgx_pcm16_swap(cur, s);
+        }
+        cur = e;
+    }
+    if (cur < end) {
+        fzgx_pcm16_swap(cur, end);
+    }
+    if (first == fzgx_pcm16_count) {
+        for (first = 0; first < fzgx_pcm16_count && fzgx_pcm16_done[first].start < start; first++) {
+        }
+        last = first;
+        memmove(&fzgx_pcm16_done[first + 1], &fzgx_pcm16_done[first], (fzgx_pcm16_count - first) * sizeof(fzgx_pcm16_done[0]));
+        fzgx_pcm16_count++;
+    } else if (last > first) {
+        memmove(&fzgx_pcm16_done[first + 1], &fzgx_pcm16_done[last + 1], (fzgx_pcm16_count - last - 1) * sizeof(fzgx_pcm16_done[0]));
+        fzgx_pcm16_count -= last - first;
+    }
+    fzgx_pcm16_done[first].start = lo;
+    fzgx_pcm16_done[first].end = hi;
+    OSReport("sasnd: PCM16 bank wave at ARAM 0x%x, 0x%x bytes: converted to host order\n", start, length);
+}
+
+/* Called when a bank wave (sample >= 0x100) of PCM16 format starts; `base` is its channel's sample base. */
+void fzgx_snd_pcm16_prepare(const SndWave *wave, u32 base) {
+    u32 length = (FZGX_BE32_LOAD(&wave->loop_end) + 1) * 2;
+    u32 start = base + FZGX_BE32_LOAD(&wave->offset);
+    BOOL irq = OSDisableInterrupts();
+
+    fzgx_pcm16_convert(start, length);
+    if (wave->stereo == 1) {
+        fzgx_pcm16_convert(start + FZGX_BE32_LOAD(&wave->offset2), length);
+    }
+    OSRestoreInterrupts(irq);
+}
+
+/* A bank's samples are loaded into ARAM again: its converted ranges no longer hold host-order data. */
+static void fzgx_snd_pcm16_forget(u32 aram, u32 length) {
+    u32 i;
+    u32 kept = 0;
+    BOOL irq = OSDisableInterrupts();
+
+    for (i = 0; i < fzgx_pcm16_count; i++) {
+        if (fzgx_pcm16_done[i].end <= aram || fzgx_pcm16_done[i].start >= aram + length) {
+            fzgx_pcm16_done[kept++] = fzgx_pcm16_done[i];
+        }
+    }
+    fzgx_pcm16_count = kept;
+    OSRestoreInterrupts(irq);
+}
+#endif
+
 void fn_80065AC4(uptr request) {
     lbl_801A6C7C = 0;
 }
@@ -540,6 +665,9 @@ s32 fn_80065F34(char *name, u32 slot) {
                     if (pidx >= 0) {
                         p->unk_22C[pidx] = 1;
                         lbl_801A6C80->chan[slot].base = lbl_801A6C80->unk_1AC[pidx];
+#ifndef __MWERKS__
+                        fzgx_snd_pcm16_forget(lbl_801A6C80->unk_1AC[pidx], psize);
+#endif
                         if (psize != 0) {
                             SND_ALLOC(buf, psize);
                             if (buf != NULL) {
@@ -781,6 +909,9 @@ s32 fn_80066C14(SndFileHeader *data, u32 arg1) {
                         lbl_801A6C80->unk_22C[slot2] = 1;
                         src = (uptr)data + (off + 0x20);
                         lbl_801A6C80->chan[arg1].base = lbl_801A6C80->unk_1AC[slot2];
+#ifndef __MWERKS__
+                        fzgx_snd_pcm16_forget(lbl_801A6C80->unk_1AC[slot2], length);
+#endif
                         if (length != 0) {
                             lbl_801A6C7C = 1;
                             ARQPostRequest(&lbl_80193B08, 0, 0, 1, src, lbl_801A6C80->unk_1AC[slot2], length,
@@ -1295,6 +1426,13 @@ void fn_80067F68(u32 arg0, u32 arg1, u32 arg2, uptr arg3, u32 arg4, uptr arg5) {
 
 const s16 *const lbl_801A7348 = lbl_80092D40;
 
+/* Retail DMAs the 0x20D0-byte waveform table rounded up to 0x20E0 (32-byte units), 16 bytes past the object. */
+#ifdef __MWERKS__
+#define SND_WAVE_TABLE_DMA 0x20e0
+#else
+#define SND_WAVE_TABLE_DMA sizeof(lbl_80092D40)
+#endif
+
 s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,uptr arg3,u32 arg4) {
     BOOL enabled;
     u32 *buffer;
@@ -1331,7 +1469,7 @@ s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,uptr arg3,u32 arg4) {
     ARQPostRequest(&lbl_80193B28,0,0,1,(uptr)buffer,lbl_801A6C80->unk_1A4,0x100,fn_80065AD0);
     while (lbl_801A6C7C != 0) {}
     lbl_801A6C7C = 1;
-    ARQPostRequest(&lbl_80193B28,0,0,1,(uptr)lbl_801A7348,lbl_801A6C80->unk_1A4 + 0x100,0x20e0,fn_80065AC4);
+    ARQPostRequest(&lbl_80193B28,0,0,1,(uptr)lbl_801A7348,lbl_801A6C80->unk_1A4 + 0x100,SND_WAVE_TABLE_DMA,fn_80065AC4);
     while (lbl_801A6C7C != 0) {}
     lbl_801A6C80->unk_1AC[0] = lbl_801A6C80->unk_1A4 + 0x21e0;
     lbl_801A6C80->unk_1A8 = lbl_801A6C80->unk_1A4 + 0x100;
@@ -1707,6 +1845,17 @@ void fn_8006953C(u32 cmd) {
         }
     }
 
+#ifndef __MWERKS__
+    /* Retail bug kept under MWCC: with the 16 seq[] entries all running and none a finished 0x80 one, idx is
+     * still 0x7F and the stores below land in seq[127], inside the voice array. The request is refused the way
+     * an unknown command is. */
+    if (idx == 0x7F) {
+        if (lbl_801A6C80->callback != NULL) {
+            lbl_801A6C80->callback(-3, cmd);
+        }
+        return;
+    }
+#endif
     lbl_801A6C80->seq[idx].chan = found;
     lbl_801A6C80->seq[idx].tempo = 0x10000;
     lbl_801A6C80->seq[idx].cmd = cmd;

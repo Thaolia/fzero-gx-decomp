@@ -46,12 +46,7 @@ typedef struct {
 extern Obj_1_bss_6EA80_Target *lbl_1_bss_6EA80;
 
 // lbl_1_data_2CCBC: .data size 0x64, 1 refs from background.c (own data block)
-typedef struct {
-    u8 pad_0[0x54];
-    f32 unk_54;  // 1 loads, 0 stores
-    u8 pad_58[0xC];
-} Obj_1_data_2CCBC;
-extern Obj_1_data_2CCBC lbl_1_data_2CCBC;
+extern BackgroundCurveKey lbl_1_data_2CCBC[5];
 
 // lbl_1_data_2CC30: .data size 0x38, 1 refs from background.c (own data block)
 extern struct BgMotionNames lbl_1_data_2CC30;

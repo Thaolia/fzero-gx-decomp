@@ -548,12 +548,19 @@ typedef struct ColiResult {
     s32 count;
     u32 flags;
     s32 any;
-    u8 padC[0x10];
-    u32 values[4];
+    u8 padC[0xC];
+    u32 unk_18;
+    void *values[4]; /* the shape handlers store the node here: pointer-sized, like TrackQueryHit.nodes */
     f32 times[4];
     u32 masks[4];
     s32 ids[4];
 } ColiResult;
+/* A ColiResult is a TrackQueryHit (the handlers' Rec_19AE0 and siblings view the same record): the
+ * members that follow the node pointers must sit where those views have them on every target. */
+CHECK_OFFSET_FIXED(ColiResult, values, LAYOUT_OFFSETOF(TrackQueryHit, nodes));
+CHECK_OFFSET_FIXED(ColiResult, times, LAYOUT_OFFSETOF(TrackQueryHit, unk_2C));
+CHECK_OFFSET_FIXED(ColiResult, masks, LAYOUT_OFFSETOF(TrackQueryHit, unk_3C));
+CHECK_OFFSET_FIXED(ColiResult, ids, LAYOUT_OFFSETOF(TrackQueryHit, unk_4C));
 
 /* fn_1_17098 */
 typedef struct ColiContext {
@@ -602,9 +609,14 @@ struct fn_1_192E8_Node {
     s32 index;
     u32 unk_4;
     u32 unk_8;
-    u8 pad_C[0x30];
-    u32 links[4];
+    u8 pad_C[0xC];
+    u32 unk_18;
+    void *nodes[4];
+    f32 unk_2C[4];
+    u32 links[4]; /* the flag words of the hit record: contact->link points into them */
 };
+typedef struct fn_1_192E8_Node fn_1_192E8_NodeView;
+CHECK_OFFSET_FIXED(fn_1_192E8_NodeView, links, LAYOUT_OFFSETOF(TrackQueryHit, unk_3C));
 
 /* fn_1_192E8 */
 struct fn_1_192E8_Table {
@@ -2868,7 +2880,7 @@ void fn_1_1902C(ColiNode *root, StcoliVec *vec, void *arg3, f32 value);
 int fn_1_192E8(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3, ColiNode *arg4, f32 *arg5, struct fn_1_192E8_Context *arg6, int arg7, u32 *arg9_input, int arg10_input, f32 arg8);
 void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8);
 void fn_1_1ACC0(Vec3 *arg0, Vec3 *arg1, ColiNode *arg2, f32 *arg3, f32 arg4);
-void fn_1_1B010(u32 arg0, void *pos, u32 mode, ColiNode *entity, f32 *out, u32 arg5, void *work, f32 value);
+void fn_1_1B010(uptr arg0, void *pos, u32 mode, ColiNode *entity, f32 *out, uptr arg5, void *work, f32 value);
 void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8);
 void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, ColiNode *wall, f32 *scale, fn_1_1C0D0_Ctx *ctx, void *arg6, int id, f32 arg8);
 void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6, s32 arg7, f32 arg8);
@@ -5964,7 +5976,7 @@ void fn_1_1ACC0(Vec3 *arg0, Vec3 *arg1, ColiNode *arg2, f32 *arg3, f32 arg4)
 /* fzgx:end fn_1_1ACC0 */
 
 /* fzgx:begin fn_1_1B010 */
-void fn_1_1B010(u32 arg0, void *pos, u32 mode, ColiNode *entity, f32 *out, u32 arg5, void *work, f32 value) {
+void fn_1_1B010(uptr arg0, void *pos, u32 mode, ColiNode *entity, f32 *out, uptr arg5, void *work, f32 value) {
 /* the key table and count of each of ColiNodeCfg's nine tracks, as byte offsets */
 u32 shapes[9] = {
 LAYOUT_OFFSETOF(ColiNodeCfg, keys[0]), LAYOUT_OFFSETOF(ColiNodeCfg, keys[1]), LAYOUT_OFFSETOF(ColiNodeCfg, keys[2]),

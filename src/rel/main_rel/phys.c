@@ -5141,12 +5141,13 @@ u8 pad_2E[0x2];
 /* ab = a - b */
 typedef struct E8938Render {
 u8 pad0[8]; E8938Vec center; f32 radius;
-u8 pad18[0xc]; void *field24;
+u8 pad18[0xc]; u32 field24; /* Model.buf: the 32-bit handle of the model's texture objects, written natively by the loader */
 } E8938Render;
 typedef struct E8938Frame { u32 field0; char *name; E8938Render *object; u32 fieldc; } E8938Frame;
 typedef struct E8938Model { u32 field0; s32 count; E8938Frame *frames; } E8938Model;
 typedef struct E8938Phys {
-E8938Render *render; u32 field4; s16 id; u8 pada[0x4a];
+u32 render; /* 32-bit model handle stored by fn_1_E252C (fn_1_E86FC's value): FZGX_MMU_ADDR */
+u32 field4; s16 id; u8 pada[0x4a];
 E8938Vec pos; u8 pad60[0x24]; f32 scale;
 u8 pad88[0x3c]; f32 matrix[12];
 f32 sx, sy, sz; s32 sector;
@@ -5334,8 +5335,8 @@ v1=0;
 v2=t0;
 entry=E8938_find((char *)FZGX_DATA_STR(p_lbl_1_data_3DC98, 0x674, lbl_1_data_3E1A8, 0x164));
 render=((E8938Model *)entry->unk_8)->frames->object;
-fn_80073778(render->field24,0);
-fn_80073778(render->field24,1);
+fn_80073778((void *)FZGX_MMU_ADDR(render->field24),0);
+fn_80073778((void *)FZGX_MMU_ADDR(render->field24),1);
 origin=*(E8938Vec *)(((u8 *)fn_1_E8938__fzgx_pool_rodata_lbl_1_rodata_6780_384));
 lbl_8006D7DC(&origin);
 lbl_8006DB74(&matrix);
@@ -5365,7 +5366,7 @@ for(k=0;k<E8938_count_impl(p_lbl_1_bss_7AE88,i) ;k++) {
 visible=0; near=0; middle=0;
 p=E8938_get_impl(p_lbl_1_bss_7AE88,i,k) ;
 lbl_8006DFE8(&p->matrix);
-if(fn_1_54F5C(GCMF_CENTER((u8 *)p->render),GCMF_RADIUS((u8 *)p->render),(((p->sx>p->sy?p->sx:p->sy))>p->sz?((p->sx>p->sy?p->sx:p->sy)):p->sz) )) visible=1;
+if(fn_1_54F5C(GCMF_CENTER((u8 *)FZGX_MMU_ADDR(p->render)),GCMF_RADIUS((u8 *)FZGX_MMU_ADDR(p->render)),(((p->sx>p->sy?p->sx:p->sy))>p->sz?((p->sx>p->sy?p->sx:p->sy)):p->sz) )) visible=1;
 difference=p->sector-*((E8938State *)v2->links.unk_49C)->current;
 distance=difference < 0 ? -difference : difference;
 if(distance<2) near=1;

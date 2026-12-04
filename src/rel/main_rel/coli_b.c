@@ -3166,7 +3166,7 @@ void fn_1_1902C(ColiNode *root, StcoliVec *vec, void *arg3, f32 value);
 int fn_1_192E8(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3, ColiNode *arg4, f32 *arg5, struct fn_1_192E8_Context *arg6, int arg7, u32 *arg9_input, int arg10_input, f32 arg8);
 void fn_1_19AE0(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8);
 void fn_1_1ACC0(Vec3 *arg0, Vec3 *arg1, ColiNode *arg2, f32 *arg3, f32 arg4);
-void fn_1_1B010(u32 arg0, void *pos, u32 mode, ColiNode *entity, f32 *out, u32 arg5, void *work, f32 value);
+void fn_1_1B010(uptr arg0, void *pos, u32 mode, ColiNode *entity, f32 *out, uptr arg5, void *work, f32 value);
 void fn_1_1B2A4(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *seg, Vec3 *scale, Ctx *ctx, void *arg6, s32 id, f32 arg8);
 void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, ColiNode *wall, f32 *scale, fn_1_1C0D0_Ctx *ctx, void *arg6, int id, f32 arg8);
 void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *arg3, Vec3 *arg4, CollCtx *arg5, void *arg6, s32 arg7, f32 arg8);

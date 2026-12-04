@@ -723,10 +723,11 @@ static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
     dst->count_D8 = DS(src->count_D8);
     dst->count_E0 = DS(src->count_E0);
     if (DU(src->extra) != 0) {
-        const f32 *extraC = (const f32 *)((u8 *)COLI_P(DU(src->extra)) + 0xC);
+        const u32 *extra = COLI_P(DU(src->extra));
 
         dst->extra = COLI_NEW(1, ColiExtra);
-        dst->extra->unk_C = FZGX_BE_F32_LOAD(extraC);
+        coli_load_vec3(&dst->extra->pos, extra);
+        dst->extra->unk_C = FZGX_BE_F32_LOAD(&extra[3]);
     }
     dst->unk_E8 = COLI_RP(DU(src->unk_E8));
     for (j = 0; j < 2; j++) {
@@ -902,6 +903,23 @@ static void coli_build_object_effects(ColiObject *dst, const ColiDiscObject *src
     }
 }
 
+/* What a ColiSub54Ptrs pointer names: a pair of words (a light's timing). bg_aur.c's fn_1_15176C reads
+ * the one at +4 of the first three as a float, bg_common.c's fn_1_10576C stores two floats into the
+ * second one. The host record owns a native copy; an empty offset stays NULL. */
+static u32 *coli_build_pair(u32 off) {
+    const u32 *w;
+    u32 *pair;
+
+    if (off == 0 || !coli_inside(COLI_P(off), 8)) {
+        return NULL;
+    }
+    w = COLI_P(off);
+    pair = COLI_NEW(2, u32);
+    pair[0] = FZGX_BE32_LOAD(&w[0]);
+    pair[1] = FZGX_BE32_LOAD(&w[1]);
+    return pair;
+}
+
 static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
     dst->flags = DU(src->flags);
     dst->unk_4 = DU(src->unk_4);
@@ -935,8 +953,8 @@ static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
         }
         h->tracks[10].count = DS(a->count_last);
         h->tracks[10].keys = COLI_RP(DU(a->keys_last));
-        /* only the rotation tracks fn_1_1030D4 plays are read as keys */
-        for (t = 3; t < 6; t++) {
+        /* fn_1_9AF80 (background.c) evaluates every track: scale, rotation, position, visibility, alpha */
+        for (t = 0; t < 11; t++) {
             coli_keys(h->tracks[t].keys, h->tracks[t].count);
         }
         dst->unk_30 = h;
@@ -945,10 +963,10 @@ static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
         const ColiDiscXform *x = COLI_P(DU(src->unk_34));
         ColiSub54Ptrs *h = COLI_NEW(1, ColiSub54Ptrs);
 
-        h->unk_0 = COLI_RP(DU(x->ptrs[0]));
-        h->unk_4 = COLI_RP(DU(x->ptrs[1]));
-        h->unk_8 = COLI_RP(DU(x->ptrs[2]));
-        h->unk_C = COLI_RP(DU(x->ptrs[3]));
+        h->unk_0 = coli_build_pair(DU(x->ptrs[0]));
+        h->unk_4 = coli_build_pair(DU(x->ptrs[1]));
+        h->unk_8 = coli_build_pair(DU(x->ptrs[2]));
+        h->unk_C = coli_build_pair(DU(x->ptrs[3]));
         h->pos.x = FZGX_BE_F32_LOAD(&x->pos[0]);
         h->pos.y = FZGX_BE_F32_LOAD(&x->pos[1]);
         h->pos.z = FZGX_BE_F32_LOAD(&x->pos[2]);

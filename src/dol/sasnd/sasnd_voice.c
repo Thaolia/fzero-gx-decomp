@@ -1045,6 +1045,11 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
 
     if (FZGX_BE16_LOAD(&note->sample) >= 0x100) {
         wave = GetBankWave(FZGX_BE16_LOAD(&note->sample));
+#ifndef __MWERKS__
+        if ((wave->format & 3) == 0) {
+            fzgx_snd_pcm16_prepare(wave, lbl_801A6C80->chan[lbl_801A6C80->curChan].base);
+        }
+#endif
     } else {
         n = FZGX_BE16_LOAD(&note->sample);
         local_wave.rate = 44100;

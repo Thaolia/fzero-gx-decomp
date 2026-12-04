@@ -356,6 +356,11 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
 
     if (FZGX_BE16_LOAD(&region->sample) >= 0x100) {
         wave = GetBankWave(track, FZGX_BE16_LOAD(&region->sample));
+#ifndef __MWERKS__
+        if ((wave->format & 3) == 0) {
+            fzgx_snd_pcm16_prepare(wave, lbl_801A6C80->chan[lbl_80192D68[track].bank].base);
+        }
+#endif
     } else {
         n = FZGX_BE16_LOAD(&region->sample);
         local_wave.rate = 44100;

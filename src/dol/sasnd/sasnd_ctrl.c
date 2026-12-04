@@ -625,6 +625,16 @@ void fn_80064FDC(u8 arg0, u8 *arg1) {
                     break;
                 }
             }
+#ifndef __MWERKS__
+            /* Retail bug kept under MWCC: with all 64 slots busy, v6 is 64 and v5 is 255, so the stores below
+             * write slot[64] (the head of voiceMap) and read/write slot[255], inside the voice array. The
+             * record is dropped instead. */
+            if (v5 == 255) {
+                rec += 16;
+                n++;
+                continue;
+            }
+#endif
             v7 = v6 * sizeof(SndSlot);
             v8 = v5 * sizeof(SndSlot);
             *(u8 *)(((uptr)lbl_801A6C80) + v7 + SND_OFS(slot[0].unk_0)) = 1;
@@ -738,6 +748,14 @@ void fn_80065390(void) {
 
     idx = lbl_801A6C80->command & 0xF;
     bank = (u8 *)lbl_801A6C80->chan[idx].bank;
+#ifndef __MWERKS__
+    /* Retail has no test here (fn_80065528 has one): a 0xA037 event reaches a channel whose bank was
+     * unloaded (fn_80065D70 clears the channel's slots but not the running seq[] entries of that channel,
+     * and queued commands outlive the unload) and reads the low addresses, which the console tolerates. */
+    if (bank == NULL) {
+        return;
+    }
+#endif
     data = bank + FZGX_BE32_LOAD(bank + SND_BANK_OFS(0x18));
     if (FZGX_BE16_LOAD(bank + SND_BANK_OFS(0x3E)) != 0) {
         SndStopHeldVoices(idx);

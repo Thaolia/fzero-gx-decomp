@@ -203,6 +203,9 @@
  "lbl_1_data_3EF30": {
   "type": "f32[24]"
  },
+ "lbl_1_data_2CCBC": {
+  "type": "BackgroundCurveKey[5]"
+ },
  "lbl_1_data_3D544": {
   "fields": {
    "4": "u32",

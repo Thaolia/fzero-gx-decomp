@@ -590,4 +590,10 @@ extern SndFx0 lbl_801939B4;
 extern SndState *lbl_801A6C80;
 extern SndTrack lbl_80192D68[16];
 
+#ifndef __MWERKS__
+/* Host only (sasnd_core.c): bank samples sit in ARAM as the disc's big-endian bytes; a PCM16 wave is swapped to
+ * host order the first time it starts (`base` is its channel's sample base in ARAM). */
+void fzgx_snd_pcm16_prepare(const SndWave *wave, u32 base);
+#endif
+
 #endif

@@ -13,11 +13,15 @@
  * matrices, the period at ColiHeader.unk_90) stay in the loaded buffer; outside MWCC stcoli.c
  * converts each of them to native byte order once, after loading, so readers use plain members.
  *
- * Still big-endian in the buffer (their layout is not shown by the retail readers):
- * ColiSub54Anim's tables other than the rotation tracks 3..5 (converted), the targets of
- * ColiSub54Ptrs.unk_0..unk_C, ColiObject's tables at unk_B8..unk_D0 and unk_E8 and its unnamed pads, ColiExtra,
- * ColiHeader.unk_20/unk_2C/unk_3C/unk_44, rec24/rec70/recA0/words, the group elements'
- * strings and ColiGroupC. Their host records hold pointers into the buffer.
+ * Still big-endian in the buffer, because no code of the module reads them (checked 2026-12 by
+ * renaming each member and compiling every main_rel unit, the Obj_1_bss_3BE0_Target view of
+ * lbl_1_bss_3BE0 included; retail relocates their pointers and nothing follows them): the targets
+ * of ColiObject.unk_B8/unk_C0/unk_C8/unk_D0/unk_E8 and its unnamed pads, of ColiHeader.unk_20/unk_2C/
+ * unk_3C/unk_44, of rec24/rec70/recA0/words, the group elements' strings (read as text) and
+ * ColiGroupC. Their host records hold pointers into the buffer. Converted although only some
+ * sky/light code reads them: all eleven ColiSub54Anim key tables (fn_1_9AF80 walks every track),
+ * the float pairs ColiSub54Ptrs.unk_0..unk_C point to (copied per record: fn_1_15176C reads the
+ * second word of the first three, fn_1_10576C stores into the pair of unk_4) and ColiExtra's position.
  *
  * ColiSub54.unk_8 (read from the retail stage files, stage/COLI_COURSEnn.lz, 2026-12): the file
  * holds every pointer of the chain as an offset from the start of the loaded file, big-endian.
@@ -71,8 +75,10 @@ typedef struct ColiBank {
     f32 *second;
 } ColiBank;
 
+/* The record ColiObject.extra points to (0x10 bytes read): a point that fn_1_7A9B8 transforms
+ * (lbl_8006E1B0 reads three floats at +0) and a float at +0xC (ColiRuntime.unk_98). */
 typedef struct ColiExtra {
-    u8 pad_0[0xC];
+    Vec3 pos;
     f32 unk_C;
 } ColiExtra;
 
@@ -233,8 +239,12 @@ typedef struct ColiModelEntry {
 } ColiModelEntry;
 
 /* One animation track of a ColiSub54Anim (0x18 bytes on PowerPC): the key count, the key table
- * (ColiKey records, big-endian in the file) and 0x10 bytes nothing reads. fn_1_1030D4 (cloth.c)
- * plays tracks 3..5 as the light's rotation. */
+ * (ColiKey records, converted to native order by stcoli.c) and 0x10 bytes that are the per-player-slot
+ * key cursors of the NEXT track (pad_1C holds those of track 0): fn_1_9AF80 (background.c) hands
+ * them to fn_1_9E170, which only uses a cursor as the search start of an ordered key list, clamped
+ * to the list (so a zero start gives the same value as any other). Tracks 0..2 are the scale, 3..5
+ * the rotation (cloth.c's fn_1_1030D4 also plays them for the lights), 6..8 the position, 9 the
+ * visibility and 10 the alpha. */
 typedef struct ColiSub54Track {
     s32 count;
     ColiKey *keys;
