@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/sftst.h"
+#include "fzgx_endian.h"
 
 /* --- rel/movie_module/fn_12_30930.c --- */
 /* --- rel/movie_module/fn_12_30930.c --- */
@@ -429,7 +430,7 @@ int fn_12_319EC(SFHHandle *handle, unsigned char stream_id, int *result) {
     stream = sfh_find_handle_stream(handle, stream_id);
     if (stream == 0) return 0;
     if (sfh_stream_class(stream_id) != 0xE0) return 0;
-    encoded_rate = stream->codec_word;
+    encoded_rate = FZGX_BE16_FIELD(stream->codec_word);
     bit_rate = (signed short)(unsigned short)(
         ((encoded_rate << 8) & 0xFF00) |
         (unsigned char)(encoded_rate >> 8));
@@ -449,6 +450,7 @@ int fn_12_31B5C(SFHHandle *handle, unsigned char stream_id, int *result) {
 }
 
 /* --- rel/movie_module/fn_12_31CA4.c --- */
+/* little-endian header number, see swap_movie_word */
 static inline unsigned int sfh_swap_word(unsigned int value) {
     unsigned int low = (unsigned short)value;
 
@@ -460,7 +462,7 @@ int fn_12_31CA4(SFHHandle *handle, unsigned char stream_id, unsigned int *result
     stream = sfh_find_handle_stream(handle, stream_id);
     if (stream == 0) return 0;
     if (sfh_stream_class(stream_id) != 0xC0) return 0;
-    *result = sfh_swap_word(stream->media_word);
+    *result = sfh_swap_word(FZGX_BE32_FIELD(stream->media_word));
     return 1;
 }
 
@@ -501,6 +503,8 @@ typedef struct MovieContext {
     int kind;
 } MovieContext;
 
+/* The SFH header holds little-endian numbers: retail loads the word big-endian and swaps it, so the host
+ * loads it big-endian too (FZGX_BE*_LOAD) before the same swap. */
 static inline u32 swap_movie_word(u32 value) {
     u32 low = (u16)value;
 
@@ -541,7 +545,7 @@ int fn_12_321E8(MovieContext *self, u32 *result) {
         return 0;
     }
 
-    *result = swap_movie_word(*(u32 *)(movie + 0xc0));
+    *result = swap_movie_word(FZGX_BE32_LOAD(movie + 0xc0));
     return 1;
 }
 
@@ -580,7 +584,7 @@ int fn_12_32280(MovieContext *self, u32 *result) {
         return 0;
     }
 
-    *result = swap_movie_word(*(u32 *)(movie + 0xbc));
+    *result = swap_movie_word(FZGX_BE32_LOAD(movie + 0xbc));
     return 1;
 }
 
@@ -619,7 +623,7 @@ int fn_12_32318(MovieContext *self, u32 *result) {
         return 0;
     }
 
-    *result = swap_movie_word(*(u32 *)(movie + 0xb8));
+    *result = swap_movie_word(FZGX_BE32_LOAD(movie + 0xb8));
     return 1;
 }
 
@@ -661,7 +665,7 @@ int fn_12_323B0(MovieContext *self, u32 *result) {
         return 0;
     }
 
-    *result = swap_movie_word(*(u32 *)(movie + 0xb4));
+    *result = swap_movie_word(FZGX_BE32_LOAD(movie + 0xb4));
     return 1;
 }
 
@@ -866,7 +870,7 @@ int fn_12_3267C(MovieContext *self, u32 *result) {
         return 0;
     }
 
-    *result = swap_movie_word(*(u32 *)(movie + 0x8c));
+    *result = swap_movie_word(FZGX_BE32_LOAD(movie + 0x8c));
     return 1;
 }
 
@@ -912,7 +916,7 @@ int fn_12_32714(MovieContext *self, s32 *result) {
         return 0;
     }
 
-    value = *(s16 *)(movie + 0x88);
+    value = FZGX_BE16S_LOAD(movie + 0x88);
     *result = swap_movie_value(value);
     return 1;
 }
@@ -995,7 +999,7 @@ int fn_12_32834(MovieContext *self, u32 *result) {
         return 0;
     }
 
-    *result = swap_movie_word(*(u32 *)(movie + 0x80));
+    *result = swap_movie_word(FZGX_BE32_LOAD(movie + 0x80));
     return 1;
 }
 

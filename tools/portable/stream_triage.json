@@ -243,5 +243,15 @@
     "file": "src/rel/movie_module/mwsfdfrm.c",
     "fn": "fn_12_33C78",
     "why": "r260: same SfdMpvPictureUserData record as fn_12_33A44 (host size/pointer); the stream bytes are only passed to fn_12_4D4, which parses them byte by byte"
+  },
+  {
+    "file": "src/dol/lg/lg.c",
+    "fn": "fn_8006C6E8",
+    "why": "r260: `owner` is the LGFFData record of the pad entry (set by fn_8006BA74, host RAM kept in host order, never a disc buffer); the link to the .skl/.lip loader is the member name `resource`. The raw +0xc/+0x64 reads were PowerPC offsets (host +0x10/+0x68) and now name unk_C/unk_64"
+  },
+  {
+    "file": "src/dol/lg/lg.c",
+    "fn": "fn_8006C788",
+    "why": "r260: `owner` is the LGFFData record of the pad entry (set by fn_8006BA74, host RAM kept in host order, never a disc buffer); the link to the .skl/.lip loader is the member name `resource`. The raw +0xc/+0x64 reads were PowerPC offsets (host +0x10/+0x68) and now name unk_C/unk_64"
   }
 ]

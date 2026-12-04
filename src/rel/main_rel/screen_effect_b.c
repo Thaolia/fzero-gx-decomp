@@ -2524,7 +2524,10 @@ static char fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E8[] = "%sst%02d.
 #define fn_1_7ACDC_name(n) ((const u8 *)(n))
 #define fn_1_7ACDC_texture_size(state) ((state)->texture_size)
 #define fn_1_7ACDC_map_size(state) ((state)->map_size)
+#define fn_1_7ACDC_loaded(state) ((state)->header.unk_1)
 #else
+/* LoadState is wider than lbl_1_bss_6D600: only the header is read through the object itself */
+#define fn_1_7ACDC_loaded(state) (lbl_1_bss_6D600.unk_1)
 #define fn_1_7ACDC_textures(state) (*(void **)&lbl_1_bss_6D770)
 #define fn_1_7ACDC_maps(state) (*(MapList **)&lbl_1_bss_6D774)
 #define fn_1_7ACDC_map(state) (*(void **)&lbl_1_bss_6D778)
@@ -2602,12 +2605,12 @@ void fn_1_7ACDC(u32 course)
         fn_1_13B98(course_local, 1);
         fn_1_F6A8();
     }
-    if (!state->header.unk_1) {
+    if (!fn_1_7ACDC_loaded(state)) {
         fn_1_9AABC(course_local);
     }
     args.a = (uptr)&fn_1_7ACDC_maps(state);
     args.b = (uptr)&lbl_1_bss_38460[2];
-    if (!state->header.unk_1) {
+    if (!fn_1_7ACDC_loaded(state)) {
         args.c = (uptr)&lbl_1_bss_384B4;
     }
     fn_1_1384C(&args);
@@ -2618,7 +2621,7 @@ void fn_1_7ACDC(u32 course)
 {
     Obj_1_bss_3BE4_Target **dest_base = &lbl_1_bss_3BE4;
     ColiObject *source;
-    state->header.unk_1 = i;
+    fn_1_7ACDC_loaded(state) = i;
     source = COLI_HDR->objects;
     dest = *dest_base;
     for (; i < (s32)(*manager)->unk_18; i++, source++, dest++) {
@@ -2946,6 +2949,9 @@ static inline void fn_1_7B2E8_bounds(void) {
     fn_1_7B2E8_Model *model;
 
     count = 0;
+#ifndef __MWERKS__
+    radius = 0.0f;  /* the retail register is unset: the radii are positive, so 0 starts the maximum */
+#endif
     for (i = 0, off = 0; i < fn_1_7B054__fzgx_obj_lbl_1_bss_6D774->unk_0; off += 8, i++) {
         model = (fn_1_7B2E8_Model *)FZGX_MMU_ADDR(*(u32 *)((u8 *)fn_1_7B054__fzgx_obj_lbl_1_bss_6D774->unk_8 + off));
         if (strstr((char *)FZGX_MMU_ADDR(*(u32 *)((u8 *)fn_1_7B054__fzgx_obj_lbl_1_bss_6D774->unk_8 + off + 4)), "GRID") == NULL) {

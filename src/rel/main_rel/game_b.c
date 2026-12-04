@@ -226,6 +226,15 @@ static u32 mota_noted_size(const void *base) {
     return 0;
 }
 
+/* Size of the block that holds the .skl file fn_1_4247C parses next (0 = unknown). The caller that just
+ * loaded the file sets it from the loader's note; fn_1_4247C consumes and clears it, so a stale value never
+ * outlives one call. */
+u32 fzgx_skl_block_size;
+
+u32 fzgx_noted_block_size(const void *base) {
+    return mota_noted_size(base);
+}
+
 static int mota_reported;
 
 static void mota_overrun(const char *what) {

@@ -693,6 +693,12 @@ MotaKey *fn_1_42044(MotaList *data, s32 track) {
     } else if (data->unk_34 != NULL) {
         entry = &data->unk_34[index - data->unk_4C];
     }
+#ifndef __MWERKS__
+    /* retail dereferences an unassigned entry here; the callers already take NULL as "no key" */
+    else {
+        return NULL;
+    }
+#endif
 
     flags = data->unk_02;
     node = fn_1_42044_node(entry, flags);
@@ -790,6 +796,12 @@ MotaKey *fn_1_42254(MotaList *data, s32 track) {
     } else if (data->unk_34 != NULL) {
         entry = &data->unk_34[index - data->unk_4C];
     }
+#ifndef __MWERKS__
+    /* retail dereferences an unassigned entry here; the callers already take NULL as "no key" */
+    else {
+        return NULL;
+    }
+#endif
 
     flags = data->unk_02;
     node = fn_1_42254_node(entry, flags);
