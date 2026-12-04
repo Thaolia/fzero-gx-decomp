@@ -70,9 +70,15 @@ struct fn_1_98804_Arg0 {
     u32 unk_4;
 };
 
+/* a ColiModelFrame: its `object` (the loaded model) is at +8 on the console, past the widened name pointer here */
 typedef struct fn_1_9AF80_Sub {
+#if FZGX_RETAIL_LAYOUT
     u8 pad_0[0x8];
     u32 unk_8;
+#else
+    u8 pad_0[0x10];
+    void *unk_8;
+#endif
 } fn_1_9AF80_Sub;
 
 typedef struct fn_1_9AF80_Model {
@@ -6549,8 +6555,8 @@ void fn_1_9DB04(void) {
         f32 cmp;
         lbl_8006DFE8((Fn183D28Vec3 *)(lbl_1_data_2A7E0.unk_78 + i * 0x30));
         if (lbl_1_data_2A7E0.unk_7C != 0) {
-            lbl_8006E1B0((void *)(lbl_1_data_2A7E0.unk_7C + 8), v);
-            cmp = *(f32 *)(lbl_1_data_2A7E0.unk_7C + 0x14);
+            lbl_8006E1B0(GCMF_CENTER(lbl_1_data_2A7E0.unk_7C), v);
+            cmp = GCMF_RADIUS(lbl_1_data_2A7E0.unk_7C);
         } else {
             cmp = fn_1_9D77C__fzgx_pool_lbl_1_rodata_41FC;
             psvec_set(v, mathutilData->mtxA[2][3], mathutilData->mtxA[1][3],

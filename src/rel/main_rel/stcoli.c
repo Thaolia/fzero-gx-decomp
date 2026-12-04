@@ -147,13 +147,13 @@ void fn_1_1384C(Fn1_1384C_List **arg0) {
         e = g->elems;
         for (j = 0; j < g->count; j++, e++) {
             e->unk_8 = found = fn_1_1384C_find(e, arg0);
-            if (found != 0 && found->unk_1A == 1 && found->unk_1C == 0) {
+            if (found != 0 && FZGX_BE16_FIELD(found->unk_1A) == 1 && FZGX_BE16_FIELD(found->unk_1C) == 0) {
                 bits = (Fn1_1384C_Bit *)((u8 *)found + 0x40);
-                hdr = (u8 *)found + found->unk_20;
+                hdr = (u8 *)found + FZGX_BE32_FIELD(found->unk_20);
                 n = hdr[0x12];
                 idx = (u16 *)(hdr + 0x16);
                 for (; n > 0; n--) {
-                    if (bits[*idx].unk_0 & 1) {
+                    if (FZGX_BE32_FIELD(bits[FZGX_BE16_LOAD(idx)].unk_0) & 1) {
                         e->unk_0 |= 0x10;
                     } else {
                         e->unk_0 |= 8;
@@ -1315,14 +1315,14 @@ static void coli_effect_entry_resolve(ColiModelEntry *entry, Fn1_1384C_List **li
         probe.unk_4 = (u8 *)f->name;
         found = fn_1_1384C_find(&probe, list);
         f->object = found;
-        if (found != NULL && found->unk_1A == 1 && found->unk_1C == 0) {
+        if (found != NULL && FZGX_BE16_FIELD(found->unk_1A) == 1 && FZGX_BE16_FIELD(found->unk_1C) == 0) {
             const Fn1_1384C_Bit *bits = (const Fn1_1384C_Bit *)((u8 *)found + 0x40);
-            const u8 *hdr = (const u8 *)found + found->unk_20;
+            const u8 *hdr = (const u8 *)found + FZGX_BE32_FIELD(found->unk_20);
             const u16 *idx = (const u16 *)(hdr + 0x16);
             s32 n = hdr[0x12];
 
             for (; n > 0; n--, idx++) {
-                f->flags |= (bits[*idx].unk_0 & 1) ? 0x10 : 8;
+                f->flags |= (FZGX_BE32_FIELD(bits[FZGX_BE16_LOAD(idx)].unk_0) & 1) ? 0x10 : 8;
             }
         }
     }

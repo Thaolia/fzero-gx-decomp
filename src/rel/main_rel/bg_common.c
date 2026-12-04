@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/game_task.h"
 #include "mmu_addr.h"
+#include "gcmf_be.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
@@ -708,7 +709,7 @@ void fn_1_103D28(Fn1_103D28_Obj *arg0, f32 arg1, u32 arg2) {
             j = arg0->g[i];
             while (j > 0) {
                 lbl_8006D91C(((4.0f * j) / arg0->g[i] * 65536.0f));
-                lbl_8006E1F0(entry, 0.3f * node->radius * (j / arg0->g[i]), 0.0f, 0.0f);
+                lbl_8006E1F0(entry, 0.3f * GCMF_RADIUS_OF(node, radius) * (j / arg0->g[i]), 0.0f, 0.0f);
                 j--;
                 entry++;
             }

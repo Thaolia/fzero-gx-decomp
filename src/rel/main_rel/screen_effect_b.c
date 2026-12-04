@@ -3,6 +3,7 @@
 #include "rel/main_rel/rob_object.h"
 #include "mmu_addr.h"
 #include "fzgx_endian.h"
+#include "gcmf_be.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/screen_effect.h"
@@ -1527,7 +1528,7 @@ sptr fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
         return 0;
     }
 
-    lbl_8006E1B0((u8 *)data + 8, &result);
+    lbl_8006E1B0(GCMF_CENTER((u8 *)data), &result);
     phase = -result.angle;
     limit = -((GlobalData *)lbl_801A6D00)->value;
     if ((manager->flags & 2) != 0) {
@@ -1547,7 +1548,7 @@ sptr fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
         if (phase < rodata[43]) {
             index = 0;
         } else {
-            tmp = rodata[44] * data->scale;
+            tmp = rodata[44] * GCMF_RADIUS((u8 *)data);
             value = tmp * value;
             factor = phase * fn_1_A71AC();
             inv = rodata[32];
@@ -1634,7 +1635,7 @@ result = c->unk_70;
 } else {
 result = lbl_1_data_4;
 }
-lbl_8006E1B0((Fn183D28Vec3 *)obj->unk_8, &pos);
+lbl_8006E1B0((Fn183D28Vec3 *)GCMF_CENTER((u8 *)obj), &pos);
 depth = -pos.z;
 dist = -lbl_801A6D00->unk_2C;
 if (tbl->flags & 2) {
@@ -1652,7 +1653,7 @@ t = (dist - prevTime) / (p->time - prevTime);
 }
 if (has40) {
 if (!(tbl->flags & 0x80)) {
-factor = c->unk_B0 * obj->unk_14;
+factor = c->unk_B0 * GCMF_RADIUS((u8 *)obj);
 blend = factor * blend;
 result = c->unk_80 * blend / (depth * fn_1_A71AC());
 } else if (!has1) {
@@ -1667,7 +1668,7 @@ break;
 if (depth < c->unk_AC) {
 i = 0;
 } else {
-f32 factorB = c->unk_B0 * obj->unk_14;
+f32 factorB = c->unk_B0 * GCMF_RADIUS((u8 *)obj);
 blend = factorB * blend;
 k = depth * fn_1_A71AC();
 for (i = 0; i < n31; i++, e++) {
@@ -1805,7 +1806,7 @@ result = c->unk_70;
 } else {
 result = lbl_1_data_4;
 }
-lbl_8006E1B0((Fn183D28Vec3 *)obj->unk_8, &pos);
+lbl_8006E1B0((Fn183D28Vec3 *)GCMF_CENTER((u8 *)obj), &pos);
 depth = -pos.z;
 if (arg0->flags & 2) {
 dist = -lbl_801A6D00->unk_2C;
@@ -1813,7 +1814,7 @@ dist = -lbl_801A6D00->unk_2C;
 dist = depth;
 }
 if (arg3 != ((void *)0) ) {
-dist -= obj->unk_14;
+dist -= GCMF_RADIUS((u8 *)obj);
 }
 if (tbl->flags & 2) {
 if (dist < c->unk_AC) {
@@ -1830,7 +1831,7 @@ t = (dist - prevTime) / (p->time - prevTime);
 }
 if (has40) {
 if (!(tbl->flags & 0x80)) {
-factor = c->unk_B0 * obj->unk_14;
+factor = c->unk_B0 * GCMF_RADIUS((u8 *)obj);
 scale = factor * scale;
 result = c->unk_80 * scale / (depth * fn_1_A71AC());
 } else if (!has1) {
@@ -1845,7 +1846,7 @@ break;
 if (depth < c->unk_AC) {
 i = 0;
 } else {
-f32 factorB = c->unk_B0 * obj->unk_14;
+f32 factorB = c->unk_B0 * GCMF_RADIUS((u8 *)obj);
 f32 scaled = factorB * scale;
 k = depth * fn_1_A71AC();
 for (i = 0; i < n31; i++, e++) {
