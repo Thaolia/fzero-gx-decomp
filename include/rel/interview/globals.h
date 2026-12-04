@@ -11,11 +11,131 @@
 extern struct InterviewTuBss lbl_17_bss_0;
 
 // lbl_17_data_0: .data size 0x1A4, referenced by 25 functions, shape {'object': 6}
+#ifndef FZGX_TYPEDEF_Obj_17_data_0
+#define FZGX_TYPEDEF_Obj_17_data_0
 typedef struct {
-    u8 pad_0[0x1C];
+    s32 unk_0;  // 0 loads, 0 stores
+    f32 unk_4;  // 0 loads, 0 stores
+    u32 unk_8;  // 0 loads, 0 stores
+    f32 unk_C;  // 0 loads, 0 stores
+    f32 unk_10;  // 0 loads, 0 stores
+    f32 unk_14;  // 0 loads, 0 stores
+    f32 unk_18;  // 0 loads, 0 stores
     f32 unk_1C;  // 3 loads, 3 stores
-    u8 pad_20[0x184];
+    f32 unk_20;  // 0 loads, 0 stores
+    f32 unk_24;  // 0 loads, 0 stores
+    s16 unk_28;  // 0 loads, 0 stores
+    u8 pad_2A[0x2];
+    u32 unk_2C;  // 0 loads, 0 stores
+    f32 unk_30;  // 0 loads, 0 stores
+    f32 unk_34;  // 0 loads, 0 stores
+    f32 unk_38;  // 0 loads, 0 stores
+    f32 unk_3C;  // 0 loads, 0 stores
+    f32 unk_40;  // 0 loads, 0 stores
+    f32 unk_44;  // 0 loads, 0 stores
+    f32 unk_48;  // 0 loads, 0 stores
+    s16 unk_4C;  // 0 loads, 0 stores
+    u8 pad_4E[0x2];
+    s16 unk_50;  // 0 loads, 0 stores
+    u8 pad_52[0x2];
+    s32 unk_54;  // 0 loads, 0 stores
+    f32 unk_58;  // 0 loads, 0 stores
+    u32 unk_5C;  // 0 loads, 0 stores
+    f32 unk_60;  // 0 loads, 0 stores
+    f32 unk_64;  // 0 loads, 0 stores
+    f32 unk_68;  // 0 loads, 0 stores
+    f32 unk_6C;  // 0 loads, 0 stores
+    f32 unk_70;  // 0 loads, 0 stores
+    f32 unk_74;  // 0 loads, 0 stores
+    f32 unk_78;  // 0 loads, 0 stores
+    s16 unk_7C;  // 0 loads, 0 stores
+    u8 pad_7E[0x2];
+    u32 unk_80;  // 0 loads, 0 stores
+    f32 unk_84;  // 0 loads, 0 stores
+    f32 unk_88;  // 0 loads, 0 stores
+    f32 unk_8C;  // 0 loads, 0 stores
+    f32 unk_90;  // 0 loads, 0 stores
+    f32 unk_94;  // 0 loads, 0 stores
+    f32 unk_98;  // 0 loads, 0 stores
+    f32 unk_9C;  // 0 loads, 0 stores
+    s16 unk_A0;  // 0 loads, 0 stores
+    u8 pad_A2[0x2];
+    s16 unk_A4;  // 0 loads, 0 stores
+    u8 pad_A6[0x2];
+    s32 unk_A8;  // 0 loads, 0 stores
+    f32 unk_AC;  // 0 loads, 0 stores
+    u32 unk_B0;  // 0 loads, 0 stores
+    f32 unk_B4;  // 0 loads, 0 stores
+    f32 unk_B8;  // 0 loads, 0 stores
+    f32 unk_BC;  // 0 loads, 0 stores
+    f32 unk_C0;  // 0 loads, 0 stores
+    f32 unk_C4;  // 0 loads, 0 stores
+    f32 unk_C8;  // 0 loads, 0 stores
+    f32 unk_CC;  // 0 loads, 0 stores
+    s16 unk_D0;  // 0 loads, 0 stores
+    u8 pad_D2[0x2];
+    u32 unk_D4;  // 0 loads, 0 stores
+    f32 unk_D8;  // 0 loads, 0 stores
+    f32 unk_DC;  // 0 loads, 0 stores
+    f32 unk_E0;  // 0 loads, 0 stores
+    f32 unk_E4;  // 0 loads, 0 stores
+    f32 unk_E8;  // 0 loads, 0 stores
+    f32 unk_EC;  // 0 loads, 0 stores
+    f32 unk_F0;  // 0 loads, 0 stores
+    s16 unk_F4;  // 0 loads, 0 stores
+    u8 pad_F6[0x2];
+    s16 unk_F8;  // 0 loads, 0 stores
+    u8 pad_FA[0x2];
+    s32 unk_FC;  // 0 loads, 0 stores
+    f32 unk_100;  // 0 loads, 0 stores
+    u32 unk_104;  // 0 loads, 0 stores
+    f32 unk_108;  // 0 loads, 0 stores
+    f32 unk_10C;  // 0 loads, 0 stores
+    f32 unk_110;  // 0 loads, 0 stores
+    f32 unk_114;  // 0 loads, 0 stores
+    f32 unk_118;  // 0 loads, 0 stores
+    f32 unk_11C;  // 0 loads, 0 stores
+    f32 unk_120;  // 0 loads, 0 stores
+    s16 unk_124;  // 0 loads, 0 stores
+    u8 pad_126[0x2];
+    u32 unk_128;  // 0 loads, 0 stores
+    f32 unk_12C;  // 0 loads, 0 stores
+    f32 unk_130;  // 0 loads, 0 stores
+    f32 unk_134;  // 0 loads, 0 stores
+    f32 unk_138;  // 0 loads, 0 stores
+    f32 unk_13C;  // 0 loads, 0 stores
+    f32 unk_140;  // 0 loads, 0 stores
+    f32 unk_144;  // 0 loads, 0 stores
+    s16 unk_148;  // 0 loads, 0 stores
+    u8 pad_14A[0x2];
+    s16 unk_14C;  // 0 loads, 0 stores
+    u8 pad_14E[0x2];
+    s32 unk_150;  // 0 loads, 0 stores
+    f32 unk_154;  // 0 loads, 0 stores
+    u32 unk_158;  // 0 loads, 0 stores
+    f32 unk_15C;  // 0 loads, 0 stores
+    f32 unk_160;  // 0 loads, 0 stores
+    f32 unk_164;  // 0 loads, 0 stores
+    f32 unk_168;  // 0 loads, 0 stores
+    f32 unk_16C;  // 0 loads, 0 stores
+    f32 unk_170;  // 0 loads, 0 stores
+    f32 unk_174;  // 0 loads, 0 stores
+    s16 unk_178;  // 0 loads, 0 stores
+    u8 pad_17A[0x2];
+    u32 unk_17C;  // 0 loads, 0 stores
+    f32 unk_180;  // 0 loads, 0 stores
+    f32 unk_184;  // 0 loads, 0 stores
+    f32 unk_188;  // 0 loads, 0 stores
+    f32 unk_18C;  // 0 loads, 0 stores
+    f32 unk_190;  // 0 loads, 0 stores
+    f32 unk_194;  // 0 loads, 0 stores
+    f32 unk_198;  // 0 loads, 0 stores
+    s16 unk_19C;  // 0 loads, 0 stores
+    u8 pad_19E[0x2];
+    s16 unk_1A0;  // 0 loads, 0 stores
+    u8 pad_1A2[0x2];
 } Obj_17_data_0;
+#endif
 extern Obj_17_data_0 lbl_17_data_0;
 
 #endif  // REL_INTERVIEW_GLOBALS_H

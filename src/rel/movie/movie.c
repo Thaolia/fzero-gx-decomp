@@ -316,7 +316,8 @@ static uptr sHeap0 = 0;                  /* 0x28 */
 static uptr sHeap1 = 0;                  /* 0x2C */
 static uptr sHeap2 = 0;                  /* 0x30 */
 static uptr sHeap3 = 0;                 /* 0x34 */
-static u8 sRelInfo[8];                  /* 0x38 */
+/* fn_1_A5AA0 stores two pointers here: 16 bytes on LP64, 8 on PowerPC. */
+static void *sRelInfo[2];               /* 0x38 */
 static s8 sMode;            /* 0x40 */
 static s8 sPauseReq;        /* 0x41 */
 static void *sWork;         /* 0x44 */

@@ -47,16 +47,7 @@ typedef struct {
 extern Obj_3_bss_0 lbl_3_bss_0;
 
 // lbl_3_data_0: .data size 0xA8, referenced by 22 functions, shape {'object': 109}
-typedef struct {
-    u16 unk_0;  // 4 loads, 0 stores
-    u8 pad_2[0x6];
-    u16 unk_8;  // 4 loads, 0 stores
-    u8 pad_A[0x6];
-    u16 unk_10;  // 4 loads, 0 stores
-    u16 unk_12;  // 8 loads, 0 stores
-    u8 pad_14[0x94];
-} Obj_3_data_0;
-extern Obj_3_data_0 lbl_3_data_0;
+extern s16 lbl_3_data_0[0x54];
 
 // lbl_3_bss_20850: .bss size 0x4, referenced by 22 functions, shape {'object': 29}
 extern uptr lbl_3_bss_20850;

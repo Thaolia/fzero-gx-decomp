@@ -103,4 +103,13 @@ static inline void fzgx_be_f32_store(void *p, f32 v) {
 #define FZGX_BE32_WORD(x) ((u32)__builtin_bswap32(x))
 #endif
 
+/* Two s16/u16 values written as one `0xAAAABBBB` word in an initialiser read back as two halfwords: `first` is
+ * the halfword at the lower address. Same literal as `(first << 16) | second` under MWCC and on a big-endian
+ * target; on a little-endian host the halfwords swap places so each field reads its own value. */
+#if defined(__MWERKS__) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+#define FZGX_S16_PAIR(first, second) ((((u32)(first) & 0xFFFF) << 16) | ((u32)(second) & 0xFFFF))
+#else
+#define FZGX_S16_PAIR(first, second) ((((u32)(second) & 0xFFFF) << 16) | ((u32)(first) & 0xFFFF))
+#endif
+
 #endif  // FZGX_ENDIAN_H

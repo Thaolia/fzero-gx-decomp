@@ -321,7 +321,7 @@ def main():
         files = [f for f in files if str(Path(f).resolve()) != target]
         files.append(str(Path(old).resolve()))
         SUBST[str(Path(old).resolve())] = relname
-    results = list(C.scan(files, file_scan, label="files"))
+    results = list(C.scan(files, file_scan, label="files", cache=True, salt=sorted(SUBST.items())))
     res = resolve(results)
     only = opts("--only")[0] if opts("--only") else None
     if only:

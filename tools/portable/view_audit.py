@@ -474,6 +474,9 @@ def per_file(job):
     return res
 
 
+per_file = _clang.job_cached(per_file)
+
+
 STMT_PARENTS = (K.COMPOUND_STMT, K.IF_STMT, K.WHILE_STMT, K.DO_STMT, K.FOR_STMT, K.SWITCH_STMT,
                 K.CASE_STMT, K.DECL_STMT, K.NULL_STMT)
 

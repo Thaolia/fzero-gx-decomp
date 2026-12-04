@@ -554,7 +554,7 @@ def main(argv):
             new = str(Path(new).resolve())
             SUBST[new] = tree
             files = [f for f in files if f != tree] + [new]
-    results = list(scan(files, per_file))
+    results = list(scan(files, per_file, cache=True, salt=sorted(SUBST.items())))
     out = report(results)
     counts = {}
     for r in out:

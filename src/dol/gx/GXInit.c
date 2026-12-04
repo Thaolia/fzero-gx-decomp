@@ -614,7 +614,7 @@ extern int OSCreateThread(OSThread *thread, void *(*func)(void *), void *param, 
                           u32 stackSize, s32 priority, u16 attr);
 
 extern GXRenderModeObj lbl_8012AFB8;
-extern u8 lbl_8012AC44[];
+extern u32 lbl_8012AC44[52];
 void GXSetVtxAttrFmtv(GXVtxFmt format, GXVtxAttrFmtList *list);
 extern f32 lbl_8012AD14[];
 extern void GXSetProjectionv(f32 *);

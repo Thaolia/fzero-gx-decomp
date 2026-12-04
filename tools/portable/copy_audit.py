@@ -698,14 +698,14 @@ def main(argv):
             SUBST[new] = tree
             files = [f for f in files if f != tree] + [new]
     show_all = "--all" in argv
-    r1 = list(scan(files, per_file, label="files (phase 1)"))
+    r1 = list(scan(files, per_file, label="files (phase 1)", cache=True, salt=(sorted(SUBST.items()), None)))
     names = {s["fn"] for r in r1 for s in r["sites"]
              if any(x[0] == "P" for x in s["src"] + s["dst"]) or s["nparam"] is not None}
     WRAP_NAMES = names
     if names:
         pat = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(names)) + r")\s*\(")
         f2 = [f for f in files if pat.search(Path(f).read_text(errors="replace"))]
-        r2 = list(scan(f2, per_file, label="files (phase 2)"))
+        r2 = list(scan(f2, per_file, label="files (phase 2)", cache=True, salt=(sorted(SUBST.items()), sorted(names))))
     else:
         r2 = []
     out = report(r1, r2, show_all)

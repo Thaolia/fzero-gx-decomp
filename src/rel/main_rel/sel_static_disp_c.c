@@ -4,6 +4,7 @@
 #include "layout_check.h"
 #include "mmu_addr.h"
 #include "fzgx_interior.h"
+#include "fzgx_endian.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "game/pad.h"
@@ -375,7 +376,7 @@ extern void fn_1_14E1E0();
 extern u8 lbl_1_rodata_B8D8[1200];
 extern u8 lbl_1_rodata_BD88[2400];
 extern u8 lbl_1_rodata_C6E8[1200];
-extern u8 lbl_1_rodata_CCDC[308];
+extern u32 lbl_1_rodata_CCDC[77];
 extern void fn_1_14FD7C(u32 *, u32);
 extern void fn_1_9A508(void);
 extern void fn_1_9AD54(void);
@@ -5116,7 +5117,7 @@ s16 fn_1_14F01C(s16 value) {
     i = 0;
     count = 0;
     while (i < 75) {
-        if (table.entries[i].value == value) {
+        if (FZGX_BE16S_FIELD(table.entries[i].value) == value) {
             count++;
         }
         i++;
@@ -5146,7 +5147,7 @@ s16 fn_1_14F090(s16 value, s16 occurrence) {
     i = 0;
     count = 0;
     while (i < 75) {
-        if (table.entries[i].value == value) {
+        if (FZGX_BE16S_FIELD(table.entries[i].value) == value) {
             if (count == occurrence) {
                 return i;
             }
@@ -5297,7 +5298,7 @@ s16 fn_1_14F344(s16 index) {
     fn_1_14F344_Table table;
 
     table = *(fn_1_14F344_Table *)lbl_1_rodata_C6E8;
-    return table.entries[index].value;
+    return FZGX_BE16S_FIELD(table.entries[index].value);
 }
 /* fzgx:end fn_1_14F344 */
 

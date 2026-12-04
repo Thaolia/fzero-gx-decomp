@@ -480,7 +480,7 @@ def main(argv):
         report_only |= set(explicit)
     else:
         files = source_files(argv)
-    results = list(scan(files, per_file, 0))
+    results = list(scan(files, per_file, 0, cache=True))
 
     ctxs = {"mmu_keys": set(), "stores": collections.defaultdict(set)}
     widen, narrow, indirect, pstore, pwide, taken, called = [], [], [], [], [], set(), set()

@@ -41,7 +41,7 @@ import json
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from _clang import ARGS, K, ROOT, rel, scan, source_files  # noqa: E402
+from _clang import ARGS, K, ROOT, parse_memo, rel, scan, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 
 
@@ -164,7 +164,7 @@ def _flatten(t, base, path, out, budget=2000):
 def _leaves(file, name, args, definition):
     """Leaves of the variable's type as this file sees it: its definition, or the declaration the
     file itself makes (a header's declaration of the same name is not the one under test)."""
-    tu = ci.Index.create().parse(str(ROOT / file), args=args)
+    tu = parse_memo(str(ROOT / file), args)
     for c in tu.cursor.get_children():
         if c.kind != K.VAR_DECL or c.spelling != name:
             continue
@@ -237,7 +237,7 @@ def main(argv):
     if cache and os.path.exists(cache):
         scanned = pickle.load(open(cache, "rb"))
     else:
-        scanned = list(scan(files, per_file, label="files"))
+        scanned = list(scan(files, per_file, label="files", cache=True))
         if cache:
             pickle.dump(scanned, open(cache, "wb"))
     statics = {(path, d["name"]) for path, decls, _ in scanned for d in decls if d.get("static")}

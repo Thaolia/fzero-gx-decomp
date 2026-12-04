@@ -75,12 +75,12 @@ extern void fn_8006413C(u16);
 void fn_8005DB68(s16 arg0, f32 arg1, s16 arg2, s16 *arg3, s16 *arg4);
 void fn_8005FBDC(u32 index);
 void fn_8005FCD8(u32 arg0);
-extern u32 AXARTSine[];
-extern u32 AXARTSquare[];
-extern u32 AXARTSaw[];
-extern u32 AXARTReverseSaw[];
-extern u32 AXARTTriangle[];
-extern u32 AXARTNoise[];
+extern f32 AXARTSine[];
+extern f32 AXARTSquare[];
+extern f32 AXARTSaw[];
+extern f32 AXARTReverseSaw[];
+extern f32 AXARTTriangle[];
+extern f32 AXARTNoise[];
 
 extern u32 rand(void);
 extern s32 fn_80063EF4(u8, u8, u8);
@@ -99,7 +99,7 @@ extern void AXARTInitArtAuxBVolume(void *);
 extern void AXARTInitArtVolumeEnv(void *);
 extern void AXARTInitArtPitchMod(void *);
 extern void AXARTInitArtVolumeMod(void *);
-extern void AXARTInitLfo(void *, u32 *, u32, f32);
+extern void AXARTInitLfo(void *, f32 *, u32, f32);
 extern void AXARTAddArticulator(void *, void *);
 extern void AXARTAddSound(void *);
 extern void fn_80026E04(void *);
@@ -1813,14 +1813,14 @@ void fn_8005FDE0(u32 arg0) {
                     data = slot->data;
                 }
                 if (index != 0xff) {
-                    indexOffset = (u8)index << 5;
+                    indexOffset = (u8)index * sizeof(SndSlot);
                     if (!(obj->slot[(u8)index].unk_1 & 2)) {
                     scan = 0;
-                    table = data + *(u32 *)(data + 0x1c);
+                    table = data + FZGX_BE32_LOAD(data + SND_BANK_OFS(0x1c));
                     for (data = table; scan <= (&obj->slot[0].unk_3[1])[indexOffset]; scan++) {
                         data += 2;
                     }
-                    if ((*(u16 *)(table + *(u16 *)data) >> 8) >= ((word >> 16) & 0x7f)) {
+                    if ((FZGX_BE16_LOAD(table + FZGX_BE16_LOAD(data)) >> 8) >= ((word >> 16) & 0x7f)) {
                         fn_800643F4(0xc000);
                         for (i = 0; i < 4; i++) {
                             s32 n = (lbl_801A6C80->voiceMap[0][0] + i)[chOffset + sub];

@@ -893,7 +893,7 @@ extern const f32 lbl_1_rodata_864C;
 extern const f32 lbl_1_rodata_8C0C;
 extern const f32 lbl_1_rodata_8C10;
 extern s16 fn_1_12C930(s16 arg0);
-extern u8 lbl_1_data_21078[180];
+extern u8 lbl_1_data_21078[45 * sizeof(void *)];
 extern struct fn_1_13ABA8_lbl_1_rodata_8C14 lbl_1_rodata_8C14;
 extern struct fn_1_13ABA8_lbl_1_rodata_8C2C lbl_1_rodata_8C2C;
 extern const f32 lbl_1_rodata_8C44;

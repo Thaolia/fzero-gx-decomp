@@ -21,6 +21,7 @@
 #include "fzgx_layout.h"
 #include "fpscr_floorf.h"
 #include "sofdec/sj.h"
+#include "fzgx_msl_str.h"
 
 /* fn_1_7EB8C */
 typedef struct GXColor {
@@ -5079,7 +5080,7 @@ void fn_1_8E4A4(s32 id, u32 flags, u32 arg) {
         }
         if ((flags & FLAGS_HI3) && (lbl_1_data_26674[id] & 0x04000000)) {
             for (i = 0; i < 20; i++) {
-                sprintf(buf, "%s.mta", findPart(id, i));
+                sprintf(buf, "%s.mta", FZGX_MSL_STR(findPart(id, i)));
                 if (strcmp(buf, ".mta")) {
                     fn_1_96130((void *)buf);
                 }
@@ -5306,7 +5307,7 @@ void fn_1_8E7D0(Fn8E7D0Car *car, s32 idx, u32 mask, u32 mask2) {
     if ((mask & ((1U << 31) | (1U << 30) | (1U << 29))) && (lbl_1_data_26674[idx] & 0x04000000)) {
         for (j = 0; j < 20; j++) {
             if (car->unk_208[j].unk_8 != NULL) {
-                sprintf(buf, "%s.mta", fn_1_8E7D0_motion(car->unk_88, j));
+                sprintf(buf, "%s.mta", FZGX_MSL_STR(fn_1_8E7D0_motion(car->unk_88, j)));
                 if (strcmp(buf, ".mta")) {
                     fn_1_9617C((void *)&car->unk_208[j], (void *)buf);
                 }
@@ -7574,7 +7575,7 @@ void fn_1_956EC(s32 id, u32 mask) {
     }
     if ((mask & (7u << 29)) && (*(u32 *)((u8 *)lbl_1_data_26674 + off) & 0x04000000)) {
         for (i = 0; i < 20; i++) {
-            sprintf(buf, "%s.skl", fn_1_956EC_lookup(id, i));
+            sprintf(buf, "%s.skl", FZGX_MSL_STR(fn_1_956EC_lookup(id, i)));
             if (strcmp(buf, ".skl")) {
                 fn_1_465D0(buf, 1);
             }
@@ -7664,7 +7665,7 @@ void fn_1_95950(Fn8E7D0Car *arg0) {
                 if (v18 - 1 > 3 && fn_15_5864() == 4) continue;
             } else if (v4 == 19 && arg0->unk_8C == 2 && lbl_1_bss_960 == 1 && p_lbl_1_bss_8B3A0->unk_4 == 4) continue;
             name = findPart(arg0->unk_88, v18);
-            sprintf((char *)&loc_8, "%s.skl", name);
+            sprintf((char *)&loc_8, "%s.skl", FZGX_MSL_STR(name));
             if (strcmp((char *)&loc_8, "san_board.skl") == 0 || strcmp((char *)&loc_8, "gen_board.skl") == 0 || strcmp((char *)&loc_8, "goma_board.skl") == 0) {
                 v16->unk_208[0].unk_8 = NULL;
             } else if (strcmp((char *)&loc_8, ".skl") != 0 && fn_1_12A9BC(&loc_8, (void *)&v16->unk_208[0].unk_4)) {

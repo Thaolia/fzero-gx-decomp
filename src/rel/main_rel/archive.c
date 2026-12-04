@@ -280,7 +280,7 @@ extern void fn_1_12C000(void *arg, s16 count);
 extern void fn_1_8CED0(void *arg, u16 a, u16 b);
 extern void fn_1_8D0A4(void *arg);
 extern s16 fn_1_12C930(s16);
-extern u8 lbl_1_data_20D1C[180];
+extern u8 lbl_1_data_20D1C[45 * sizeof(void *)];
 extern u8 lbl_1_bss_8B4EC[128];
 extern char *strcpy(char *dst, const char *src);
 extern char *strcat(char *dest, const char *src);

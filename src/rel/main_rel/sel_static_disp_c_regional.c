@@ -1,5 +1,6 @@
 /* Previously matched Japan/PAL units of sel_static_disp_c.c, retained until that TU matches those releases as one unit. */
 #include "types.h"
+#include "fzgx_endian.h"
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
@@ -293,7 +294,7 @@ s16 fn_1_14F01C(s16 value) {
     i = 0;
     count = 0;
     while (i < 75) {
-        if (table.entries[i].value == value) {
+        if (FZGX_BE16S_FIELD(table.entries[i].value) == value) {
             count++;
         }
         i++;
@@ -323,7 +324,7 @@ s16 fn_1_14F090(s16 value, s16 occurrence) {
     i = 0;
     count = 0;
     while (i < 75) {
-        if (table.entries[i].value == value) {
+        if (FZGX_BE16S_FIELD(table.entries[i].value) == value) {
             if (count == occurrence) {
                 return i;
             }

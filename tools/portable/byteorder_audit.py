@@ -1669,7 +1669,8 @@ def main():
     names = safe_macros(files, [opt("--include-dir")] if opt("--include-dir") else [])
     SAFE_NAMES.update(names)
     SKIP_LINE = re.compile(SAFE_BODY.pattern + "".join("|\\b%s\\b" % re.escape(n) for n in sorted(names)))
-    results = list(C.scan([str(Path(f).resolve()) for f in files], scan_file, label="files"))
+    results = list(C.scan([str(Path(f).resolve()) for f in files], scan_file, label="files", cache=True,
+                          salt=(SKIP_LINE.pattern, sorted(SAFE_NAMES))))
     findings = merge(results)
     only = opt("--only")
     if only:

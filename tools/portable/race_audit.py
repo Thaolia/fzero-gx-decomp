@@ -797,7 +797,9 @@ def main():
                 results[f] = pickle.loads(cf.read_bytes())
                 continue
         todo.append(f)
-    for f, r in zip(todo, C.scan(todo, file_scan, label="files")):
+    for f, r in zip(todo, C.scan(todo, file_scan, label="files", cache=True,
+                                 salt=(sorted(SUBST.items()), sorted(EXTRA_ROOTS), EXTRA_DIRS,
+                                       sorted(CB_REGISTER), sorted(LOCK_ON), sorted(LOCK_OFF)))):
         results[f] = r
         if cache is not None:
             st = Path(f).stat()

@@ -2,6 +2,7 @@
 #include "rel/main_rel/rob_size.h"
 #include "fzgx_layout.h"
 #include "fzgx_interior.h"
+#include "fzgx_endian.h"
 #include "rel/main_rel/car_panel.h"
 #include "rel/sel/globals.h"
 #include "rel/main_rel/static_disp_record.h"
@@ -1562,7 +1563,13 @@ typedef struct SelDesc {
     f32 sy;
     u8 pad_18[0x18];
     u32 flags;
+#if FZGX_RETAIL_LAYOUT
     u8 pad_34[0x1C];
+#else
+    u8 pad_34[0x14];
+    void *pixels;
+    void *secondary;
+#endif
     void (*callback)(void);
     u8 pad_54[0x4];
 } SelDesc;
@@ -1592,7 +1599,13 @@ typedef struct {
     f32 unk_14;
     u32 pad_18[6];
     u32 unk_30;
+#if FZGX_RETAIL_LAYOUT
     u32 pad_34[7];
+#else
+    u32 pad_34[5];
+    void *pixels;
+    void *secondary;
+#endif
     void (*unk_50)(void);
     u32 pad_54;
 } SelCarInit;
@@ -6544,16 +6557,17 @@ void fn_10_13ECC(void) {
     struct fn_10_13ECC_Entry *v27;
     s32 v28;
     s32 v76;
+    /* Entries of fn_10_13ECC_Entry: the first and last words hold two s16 fields each. */
     struct fn_10_13ECC_Copy144 loc_C4 = {{
-        0x00010000, 0x0000A117, 0x0000A118, 0x00000000,
-        0x00000000, 0x0000A125, 0x0000A126, 0x00010000,
-        0x00020000, 0x0000A123, 0x0000A124, 0x00020000,
-        0x00030000, 0x0000A11B, 0x0000A11C, 0x00040000,
-        0x00040000, 0x0000A121, 0x0000A122, 0x00030000,
-        0x00070000, 0x0000A11F, 0x0000A120, 0x00070000,
-        0x00050000, 0x0000A115, 0x0000A116, 0x00050000,
-        0x00060000, 0x0000A119, 0x0000A11A, 0x00060000,
-        0x00080000, 0x0000A11D, 0x0000A11E, 0x00040000
+        FZGX_S16_PAIR(1, 0), 0x0000A117, 0x0000A118, FZGX_S16_PAIR(0, 0),
+        FZGX_S16_PAIR(0, 0), 0x0000A125, 0x0000A126, FZGX_S16_PAIR(1, 0),
+        FZGX_S16_PAIR(2, 0), 0x0000A123, 0x0000A124, FZGX_S16_PAIR(2, 0),
+        FZGX_S16_PAIR(3, 0), 0x0000A11B, 0x0000A11C, FZGX_S16_PAIR(4, 0),
+        FZGX_S16_PAIR(4, 0), 0x0000A121, 0x0000A122, FZGX_S16_PAIR(3, 0),
+        FZGX_S16_PAIR(7, 0), 0x0000A11F, 0x0000A120, FZGX_S16_PAIR(7, 0),
+        FZGX_S16_PAIR(5, 0), 0x0000A115, 0x0000A116, FZGX_S16_PAIR(5, 0),
+        FZGX_S16_PAIR(6, 0), 0x0000A119, 0x0000A11A, FZGX_S16_PAIR(6, 0),
+        FZGX_S16_PAIR(8, 0), 0x0000A11D, 0x0000A11E, FZGX_S16_PAIR(4, 0)
     }};
     static const struct fn_10_13ECC_Color shadow_color = {0, 0, 0, 0};
     static const struct fn_10_13ECC_Color text_color = {0, 0xF0, 0xF0, 0xFF};

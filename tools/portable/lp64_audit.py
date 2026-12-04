@@ -2773,6 +2773,9 @@ def per_file(job):
                  "pdefs": pdefs, "pcalls": pcalls, "pdecls": pdecls, "iacc": fs.iacc}, **ires)
 
 
+per_file = _clang.job_cached(per_file)
+
+
 _worker = {}
 
 
@@ -2800,6 +2803,9 @@ def per_header(job):
                 globs[c.spelling] = k
                 _rec_closure(lay, k, recs)
     return {"path": path, "iglobs": globs, "irecs": recs, "header": True}
+
+
+per_header = _clang.job_cached(per_header)
 
 
 # ---------------------------------------------------------------------------------------------

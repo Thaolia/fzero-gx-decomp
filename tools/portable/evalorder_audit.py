@@ -468,7 +468,7 @@ def main():
     if opt("--include-dir"):
         C.ARGS[0:0] = ["-I", str(Path(opt("--include-dir")).resolve())]
     C.ARGS.extend(["-Wunsequenced", "-fsigned-char"])
-    results = list(C.scan([str(Path(f).resolve()) for f in files], scan_file, label="files"))
+    results = list(C.scan([str(Path(f).resolve()) for f in files], scan_file, label="files", cache=True))
     summ = {}
     for r in results:
         for u, s in r["summ"].items():

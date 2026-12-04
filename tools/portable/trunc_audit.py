@@ -899,7 +899,7 @@ def main(argv):
         import pickle
         res = pickle.loads(Path(argv[argv.index("--from-raw") + 1]).read_bytes())
     else:
-        res = list(scan(files, per_file, label="files"))
+        res = list(scan(files, per_file, label="files", cache=True, salt=sorted(SUBST.items())))
     if "--raw" in argv:
         import pickle
         Path(argv[argv.index("--raw") + 1]).write_bytes(pickle.dumps(res))

@@ -77,7 +77,7 @@ extern volatile s32 lbl_801A6B24;
 extern u32 lbl_801A6B28;
 /* AI/DSP interrupt callbacks update this AXOut state variable asynchronously. */
 extern volatile u32 lbl_801A6B2C;
-extern u8 lbl_801A6B30[8];
+extern u8 lbl_801A6B30[2 * sizeof(void *)];
 
 extern OSTime OSGetTime(void);
 extern u32 DSPCheckMailToDSP(void);

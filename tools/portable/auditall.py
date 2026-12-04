@@ -2,7 +2,7 @@
 """Runs every portability audit of tools/portable/ over the whole tree and compares it with a triaged baseline.
 
   python3 tools/portable/auditall.py [--check] [--only TOOL[,TOOL]] [--jobs N] [--parallel P] [--json OUT]
-                                     [--files F.c ...] [--no-cache] [--cache-dir DIR] [--from-dir DIR] [--seed-file F.json] [--list-untriaged]
+                                     [--files F.c ...] [--no-cache] [--no-scan-cache] [--cache-dir DIR] [--from-dir DIR] [--seed-file F.json] [--list-untriaged]
   python3 tools/portable/auditall.py --write-baseline [--only ...]      (rewrites state/portable/audit_baseline.json)
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
@@ -28,13 +28,20 @@ An audit that fails is a FAILURE, never zero findings: a non-zero exit status, a
 stderr, a missing/unreadable/wrongly shaped JSON, or zero rows where the baseline holds five or more keys of
 that tool. Any failure makes the exit status 2 (it wins over 1) and prints the failing tool's stderr tail.
 Results are cached per tool in .fzgx/portable/auditall_cache/, valid while no file under src/ include/ config/
-nor the tool's scripts changed (mtime, size); `--no-cache` forces a run. Summary: one row per tool/class with
+nor the tool's scripts changed (mtime, size); `--no-cache` forces a run of every audit (their per-file results below are still used; `--no-scan-cache` switches
+those off too).
+Below that, the audits keep the result of each parsed file in .fzgx/portable/scan_cache/ (tools/portable/_clang.py:
+`scan(cache=True)`, `job_cached`), valid while the file, everything it includes, the scripts and the flags are
+unchanged: a run after a small change re-parses only the files that include what changed. Summary: one row per tool/class with
 counts total/new/known/fixed and the wall time of the tool.
-Cost: every audit parses the ~3,900 sources once with libclang; --jobs N (default 8) is the total number of
+Cost: a cold run parses and analyses the ~3,900 sources once per audit (the analysis in Python, not libclang, takes
+most of the time); --jobs N (default 8) is the total number of
 parser processes, shared by the --parallel P (default 3) audits running at once.
 
 --seed-file F.json: with --write-baseline, {key: [verdict, reason]} for keys SEEDS does not cover (a key that
 is still "untriaged" in the file is re-seeded on every write, so improved seeds reach it).
+--override-file F.json: with --write-baseline, {key: [verdict, reason]} that replaces the verdict/reason of a key
+already in the baseline (re-triage of "seen-before" rows); keys the run no longer reports are ignored.
 
 --from-dir DIR: read DIR/<tool>.json (DIR/gccall.log for gccall) instead of running the audits (raw outputs
 of earlier `--json` runs, also the `<tool>.out.json` files this tool leaves in its cache directory; no audit is run).
@@ -305,7 +312,11 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
         cmd = [sys.executable, path, "--jobs", str(jobs), "--json", str(out)] + extra
     cmd += files
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", cwd=ROOT)
+        env = dict(os.environ)
+        env["PYTHONHASHSEED"] = "0"     # set iteration order: trunc_audit's output varied from run to run
+        if "--no-scan-cache" in sys.argv:
+            env["FZGX_SCAN_CACHE"] = "0"
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", cwd=ROOT, env=env)
     except OSError as e:
         res["error"] = f"cannot start: {e}"
         res["secs"] = time.time() - t0
@@ -451,8 +462,12 @@ def main(argv):
         ran = {r["tool"] for r in results}
         keys = {k: v for k, v in baseline.items() if tool_of(k) not in ran}
         extra = json.loads(Path(opt("--seed-file")).read_text()) if opt("--seed-file") else {}
+        over = json.loads(Path(opt("--override-file")).read_text()) if opt("--override-file") else {}
         for k, f in current.items():
             old = baseline.get(k)
+            if k in over:   # re-triage of a key already judged (e.g. "seen-before")
+                keys[k] = {"sev": f["sev"], "verdict": over[k][0], "reason": over[k][1]}
+                continue
             if old and old.get("verdict") != "untriaged":
                 keys[k] = {**old, "sev": f["sev"]}
                 continue

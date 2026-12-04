@@ -1,5 +1,6 @@
 #include "types.h"
 #include "dolphin/ax.h"
+#include "fzgx_endian.h"
 
 
 extern s32 lbl_801A6B80;
@@ -227,17 +228,17 @@ void fn_80025D5C(struct MIXChannel *channel) {
     u32 dy = 0x7f - y;
 
     if (lbl_801A6B88 == 3) {
-        channel->volumes[0] = table->half[x];
-        channel->volumes[1] = table->half[dx];
-        channel->volumes[2] = table->half[dy];
-        channel->volumes[3] = table->half[y];
-        channel->volumes[4] = table->extra[dx];
-        channel->volumes[5] = table->extra[x];
+        channel->volumes[0] = FZGX_BE16S_FIELD(table->half[x]);
+        channel->volumes[1] = FZGX_BE16S_FIELD(table->half[dx]);
+        channel->volumes[2] = FZGX_BE16S_FIELD(table->half[dy]);
+        channel->volumes[3] = FZGX_BE16S_FIELD(table->half[y]);
+        channel->volumes[4] = FZGX_BE16S_FIELD(table->extra[dx]);
+        channel->volumes[5] = FZGX_BE16S_FIELD(table->extra[x]);
     } else {
-        channel->volumes[0] = table->words[x];
-        channel->volumes[1] = table->words[dx];
-        channel->volumes[2] = table->words[dy];
-        channel->volumes[3] = table->words[y];
+        channel->volumes[0] = FZGX_BE32_FIELD(table->words[x]);
+        channel->volumes[1] = FZGX_BE32_FIELD(table->words[dx]);
+        channel->volumes[2] = FZGX_BE32_FIELD(table->words[dy]);
+        channel->volumes[3] = FZGX_BE32_FIELD(table->words[y]);
     }
 }
 
@@ -607,7 +608,7 @@ static inline s32 get_curve(u8 *base, s32 idx) {
     } else if (idx >= 60) {
         r = 0xFF64;
     } else {
-        r = *(u16 *)(base + (idx << 1) + 0x710);
+        r = FZGX_BE16_LOAD(base + (idx << 1) + 0x710);
     }
     return r;
 }

@@ -493,7 +493,7 @@ def main(argv):
     if explicit and "--only" not in argv:
         # callees are still resolved against the whole tree; only the reports are narrowed
         pass
-    res = list(scan(files, per_file, label="files"))
+    res = list(scan(files, per_file, label="files", cache=True, salt=sorted(SUBST.items())))
     out = report(res, "--all" in argv)
     if explicit:
         out = [o for o in out if o["file"] in explicit]

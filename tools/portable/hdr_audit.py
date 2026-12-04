@@ -82,7 +82,7 @@ import pickle
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from _clang import ARGS, K, ROOT, rel, scan, source_files  # noqa: E402
+from _clang import ARGS, K, ROOT, parse_memo, rel, scan, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 from decl_audit import PPC_ARGS, _flatten, _strip, per_file  # noqa: E402
 
@@ -92,7 +92,7 @@ HEADER_PREFIXES = ("include/rel/", "include/dol/")
 def _leaves(tu_file, name, args, decl_file=None):
     """(leaves, size) of the variable: the declaration made in `decl_file` (a header, or None for the
     definition) as `tu_file` sees it."""
-    tu = ci.Index.create().parse(str(ROOT / tu_file), args=args)
+    tu = parse_memo(str(ROOT / tu_file), args)
     for c in tu.cursor.get_children():
         if c.kind != K.VAR_DECL or c.spelling != name:
             continue
@@ -441,7 +441,7 @@ def extent_main(argv, arg):
     if cache and os.path.exists(cache):
         scanned = pickle.load(open(cache, "rb"))
     else:
-        scanned = list(scan(source_files([], data=True), extent_scan, label="files"))
+        scanned = list(scan(source_files([], data=True), extent_scan, label="files", cache=True))
         if cache:
             pickle.dump(scanned, open(cache, "wb"))
     defs, best, wide = {}, {}, {}
@@ -498,7 +498,7 @@ def main(argv):
     if cache and os.path.exists(cache):
         scanned = pickle.load(open(cache, "rb"))
     else:
-        scanned = list(scan(source_files([], data=True), per_file, label="files"))
+        scanned = list(scan(source_files([], data=True), per_file, label="files", cache=True))
         if cache:
             pickle.dump(scanned, open(cache, "wb"))
     defs, statics, local = {}, set(), set()

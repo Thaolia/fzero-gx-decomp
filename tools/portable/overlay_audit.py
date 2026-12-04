@@ -357,6 +357,9 @@ def per_file(job):
     return {"path": name, "views": views, "defs": defs}
 
 
+per_file = _clang.job_cached(per_file)
+
+
 def overlaps(la, lb):
     """Pairs of leaves (abs_off, size, name) whose byte ranges intersect."""
     ia, ib = sorted(la), sorted(lb)

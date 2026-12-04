@@ -957,7 +957,7 @@ extern const f32 lbl_1_rodata_8BB0;
 extern const f32 lbl_1_rodata_8BB4;
 extern u8 fn_1_D6740(u8);
 extern const f32 lbl_1_rodata_8C10;
-extern u8 lbl_1_data_21078[180];
+extern u8 lbl_1_data_21078[45 * sizeof(void *)];
 extern const u32 lbl_1_rodata_8DF8;
 extern const f32 lbl_1_rodata_86C4;
 extern const f32 lbl_1_rodata_8E00;
