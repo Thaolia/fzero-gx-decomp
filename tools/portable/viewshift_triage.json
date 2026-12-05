@@ -1,0 +1,26 @@
+[
+ {
+  "file": "src/dol/mix/mix.c",
+  "view": "fn_80026EAC_Arg0",
+  "member": "unk_18",
+  "record": "MIXChannel",
+  "rank": "MED",
+  "why": "r360: `fn_80026EAC(arg0, ...)` is called with the voice object (axart/axartsound.c passes its `AXVPB *voice`, sasnd_track.c `voice[..].obj`); `AXVPB.index` is the word at 0x18 on both targets (the host AXVPB keeps u32 handles) and `arg0->unk_18` is the channel index. `(struct MIXChannel *)arg0` is the early return of the `lbl_801A6B88 == 3` mode, where the returned pointer is the caller's channel and `unk_18` is not read: two different objects behind one parameter, MIXChannel's `surround_pan` (host 0x1C) is never reached through the voice view"
+ },
+ {
+  "file": "src/rel/main_rel/alloc_b.c",
+  "view": "CamRecord",
+  "member": "unk_58",
+  "record": "Obj_1_bss_F68_Target",
+  "rank": "MED",
+  "why": "r360: the cast source is `FZGX_RUN(p_lbl_1_bss_F68[2], live_camera)` / `[1], game_camera_entries`: a pointer read from the live_camera / game_camera_entries variables whose declared pointee `Obj_1_bss_F68_Target` is the generated type of the whole p_lbl_1_bss_F68 table, not of the pointed object. The pointed objects are the 0x1FC-byte camera records (GameCameraEntry / LiveCamera in camera.h: u8, s16, u32 and f32 members only, no pointer, so CamRecord is retail's layout on both targets), so Target's host layout (`unk_54` pointer at 0x54) does not describe them"
+ },
+ {
+  "file": "src/rel/main_rel/alloc_b.c",
+  "view": "CamRecord",
+  "member": "pad_20",
+  "record": "Obj_1_bss_F68_Target",
+  "rank": "LOW",
+  "why": "r360: same pair as CamRecord.unk_58 (the cast source is a pointer to the camera record array declared with the placeholder type `Obj_1_bss_F68_Target`); the pad holds no pointer of the camera record"
+ }
+]

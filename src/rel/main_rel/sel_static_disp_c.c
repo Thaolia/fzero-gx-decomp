@@ -185,13 +185,21 @@ typedef struct Rotation151054 {
     f32 unk_4;
 } Rotation151054;
 
+/* the same course placement as DispObject below (ColiSub54): unk_10 is its pos.y and unk_34 its pair pointers; the
+   pointer at 0x8 moves both where it widens */
 typedef struct Display151054 {
     u32 unk_0;
-    u8 pad_4[0xC];
+    u8 pad_4[LAYOUT_OFFSETOF(ColiSub54, pos) + sizeof(f32) - sizeof(u32)];
     f32 unk_10;
-    u8 pad_14[0x20];
+    u8 pad_14[LAYOUT_OFFSETOF(ColiSub54, unk_34) - LAYOUT_OFFSETOF(ColiSub54, pos) - 2 * sizeof(f32)];
     Rotation151054 **unk_34;
 } Display151054;
+CHECK_OFFSET(Display151054, unk_10, 0x10);
+CHECK_OFFSET(Display151054, unk_34, 0x34);
+#if !FZGX_RETAIL_LAYOUT
+typedef char display151054_host_check[(__builtin_offsetof(Display151054, unk_10) == __builtin_offsetof(ColiSub54, pos) + sizeof(f32)
+                                       && __builtin_offsetof(Display151054, unk_34) == __builtin_offsetof(ColiSub54, unk_34)) ? 1 : -1];
+#endif
 
 
 typedef s32 (*Sig_fn_8007E96C_fn_8007E96C_Compare)(uptr, uptr);
