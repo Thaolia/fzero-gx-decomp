@@ -3046,6 +3046,11 @@ void fn_1_81408(Car *car, u8 fromMask, u8 toMask) {
     s32 flag;
     s16 toSlot;
 
+#ifndef __MWERKS__
+    /* a mask that is not one bit leaves both unset: retail reads the caller's registers; the host takes "no move" */
+    from = 0;
+    to = 0;
+#endif
     for (i = 0; i < 8; i++) {
         u8 bit = 1 << i;
         if (bit == fromMask) {

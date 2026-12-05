@@ -431,7 +431,12 @@ found:
             OSPanic(ARCHIVE_FILE(d), 0x94, ARCHIVE_MSG(d, 0x5c));
         }
     } else {
+#ifdef __MWERKS__
         OSPanic(ARCHIVE_FILE(d), 0x97, ARCHIVE_MSG(d, 0x84));
+#else
+        /* the message has a `%s` (the archive name); retail reads whatever r6 holds */
+        OSPanic(ARCHIVE_FILE(d), 0x97, ARCHIVE_MSG(d, 0x84), name);
+#endif
     }
     {
         u32 *s = &lbl_1_bss_897A0;

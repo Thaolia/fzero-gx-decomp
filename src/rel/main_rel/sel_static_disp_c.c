@@ -15,6 +15,7 @@
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/cloth_entry.h"
 #include "rel/main_rel/sel_static_disp_work.h"
+#include "rel/main_rel/coli_course.h"
 #include "font.h"
 #include "rel/main_rel/game.h"
 #include "rel/main_rel/car_test.h"
@@ -90,13 +91,21 @@ typedef struct DispChildList {
     DispNode *child[3];
 } DispChildList;
 
+/* a course placement (ColiSub54): `value` is its pos.y and `children` its unk_34 (the pair pointers);
+   the pointer at 0x8 moves both where it widens */
 typedef struct DispObject {
     u32 flags;
-    u8 pad0[12];
+    u8 pad0[LAYOUT_OFFSETOF(ColiSub54, pos) + sizeof(f32) - sizeof(u32)];
     f32 value;
-    u8 pad1[32];
+    u8 pad1[LAYOUT_OFFSETOF(ColiSub54, unk_34) - LAYOUT_OFFSETOF(ColiSub54, pos) - 2 * sizeof(f32)];
     DispChildList *children;
 } DispObject;
+CHECK_OFFSET(DispObject, value, 0x10);
+CHECK_OFFSET(DispObject, children, 0x34);
+#if !FZGX_RETAIL_LAYOUT
+typedef char disp_object_host_check[(__builtin_offsetof(DispObject, value) == __builtin_offsetof(ColiSub54, pos) + sizeof(f32)
+                                     && __builtin_offsetof(DispObject, children) == __builtin_offsetof(ColiSub54, unk_34)) ? 1 : -1];
+#endif
 
 
 typedef unsigned short u16;

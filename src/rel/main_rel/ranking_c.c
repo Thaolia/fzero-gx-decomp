@@ -94,12 +94,18 @@ void fn_1_158980(void) {
 
 
 typedef struct { f32 x, y, z; } RankingVector;
+/* a course placement (ColiSub54): its pointer at 0x8 moves pos and the angles where it widens */
 typedef struct {
     u32 flags;
-    u8 pad_4[8];
+    u8 pad_4[LAYOUT_OFFSETOF(ColiSub54, pos) - sizeof(u32)];
     RankingVector position;
     s16 angle_x, angle_y, angle_z;
 } RankingModel;
+CHECK_OFFSET(RankingModel, position, 0xC);
+#if !FZGX_RETAIL_LAYOUT
+typedef char ranking_model_host_check[(__builtin_offsetof(RankingModel, position) == __builtin_offsetof(ColiSub54, pos)
+                                       && __builtin_offsetof(RankingModel, angle_x) == __builtin_offsetof(ColiSub54, rx)) ? 1 : -1];
+#endif
 typedef struct {
     s32 active;
     s32 cooldown;

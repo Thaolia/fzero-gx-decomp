@@ -97,22 +97,22 @@
  {
   "file": "src/rel/main_rel/game.c",
   "fn": "fn_1_2CBAC",
-  "why": "r340: game.c is another lot's file: `diff = unk_A6 - 1` indexes lbl_1_rodata_DBE4[cup][diff]; unk_A6 is the difficulty, 1-based by assumption (not checked): 0 would read the previous rodata object on retail and a separate object on the port; reported, not edited"
+  "why": "r350, writers verified: `unk_A6` (Obj3C30 +0xA6) has one writer, fn_1_3ED8C (`setup->unk_A6 = course` when lbl_1_data_5B7C == 1, else 0xFF), called from 10 sites (sel.c x2, title.c x4, title/operation.c, operation_b.c, replay_mode.c, story_mode_b.c) that all precede the game mode (MD_GAME) and set the setup it runs on; with 5B7C == 1 only sel.c fn_10_D2C `case 1` (unk_0 == 1) calls it (the other callers set 0/2/3/5/6 first) with `course = lbl_1_bss_8B3A0.unk_8C & 0xFF`. unk_8C is restored from the memcard save (fn_1_AA590 copies 6 bytes into 8B3A0+0x8C) and can be 0 there, but the course select init fn_10_1F9C (SMD_SEL_COURSE, listed before SMD_SEL_MACHINE) runs `while (!fn_10_A7DC(unk_8C)) unk_8C++` for every non-0x40000000 flow, and fn_10_A7DC accepts 0 only when `lbl_1_bss_8B3A0.unk_94 & 0x200` (cleared by sel `_prolog`; no store of the tree sets it: the `ori 0x200` of fn_1_AA590 are on another record at +0x8, story/title store 0 / 0x2000000, pilotpoint only ORs 0x40000000); the 0x40000000 branch forces 6..8. So unk_8C >= 1 and `unk_A6 - 1 >= 0` for unk_5 == 1. Residual assumption: MD_GAME is never entered without fn_1_3ED8C having run (lbl_1_data_5B7C is initialised to 1, fn_1_3EF8C only stores while lbl_1_bss_3C12 == 0)"
  },
  {
   "file": "src/rel/main_rel/game.c",
   "fn": "fn_1_36B10",
-  "why": "r340: game.c is another lot's file: `lbl_1_bss_3C2A - 0x24` after `!= -1`; the id is assumed >= 0x24 (menu ids, not checked); reported, not edited"
+  "why": "r350, writers verified: `lbl_1_bss_3C2A` is written only by fn_1_36330 (= -1, line 5685) and by fn_1_36B10 itself (`= lbl_1_bss_50E8`); every other writer of lbl_1_bss_50E8 stores 0x25..0x2B (0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 39/40, 42, 45) and the 0x24 case is remapped to 0x27/0x28 before the copy, so a stored id is >= 0x25 and `- 0x24` is 1..9 (lbl_1_data_5ABC has 11 entries). Both are .bss s16 (0 at load), but fn_1_36330 (no return/goto in its body) sets 3C2A = -1 and then 50E8 (0x25/0x27/0x28 on both branches of the if at the end) before it returns, and the mode table lbl_1_data_460 runs MD_GAME as {fn_1_36330 init, fn_1_36B10 update, fn_1_37AA8, fn_1_37E98 exit} (fn_1_3F038 also calls fn_1_36330 before fn_1_36B10), so the first update sees 50E8 != -1, takes the `3C2A != -1` exit() guard false (3C2A == -1), and stores the id before the `update()` index; 0 - 0x24 is never formed"
  },
  {
   "file": "src/rel/main_rel/game.c",
   "fn": "fn_1_37E98",
-  "why": "r340: game.c is another lot's file: `lbl_1_bss_3C2A - 0x24` after `!= -1`; the id is assumed >= 0x24 (menu ids, not checked); reported, not edited"
+  "why": "r350: same proof as fn_1_36B10. The body runs only `if (lbl_1_bss_3C12 != 0)`; 3C12 is set to 1 on entry of fn_1_36330 and cleared at the end of fn_1_37E98 itself, and no callee between that store and the `3C2A = -1` (line 5685) switches modes; the other caller, fn_1_924 (`96A = 36; fn_1_37E98()`), goes through the same 3C12 test. The `exit()` index is guarded by `lbl_1_bss_3C2A != -1` and the remaining values are ids >= 0x25 (see fn_1_36B10), so `lbl_1_bss_3C2A - 0x24` is never negative"
  },
  {
   "file": "src/rel/main_rel/sound.c",
   "fn": "fn_1_A52B0",
-  "why": "r340: sound.c is another lot's file: `(u8)index - 1` with index 0 reads the byte before lbl_1_rodata_47A8 (retail: the neighbouring rodata object, port: a separate object); whether a caller passes 0 was not checked; reported to the sound.c owner, not edited"
+  "why": "r350, callers verified: the only caller is fn_1_14A284 (sel_static_disp_c.c; the retail asm of GFZE01 and GFZP01 has that single `bl fn_1_A52B0`, no table or pointer holds the function) and it calls `fn_1_A52B0((u8)(value + 1))` only when `ok = (value + 1 > 30) ? 0 : (value + 1 >= 1)` is non-zero (signed compares), so the index is 1..30 and `(u8)index - 1` is 0..29 (the callee also returns for `(u8)index > 0x1E`); index 0 is unreachable and nothing before lbl_1_rodata_47A8 is read"
  },
  {
   "file": "src/rel/movie_module/fn_12_A374.c",

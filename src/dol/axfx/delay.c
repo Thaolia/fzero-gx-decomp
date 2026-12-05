@@ -111,8 +111,10 @@ s32 fn_80025A24(AXFXDelay *arg0) {
 #if VERSION == VERSION_PAL
     /* PAL's AXFX validates the parameters (delays 10..5000 ms, feedback and output levels 0..100 %). */
     if (arg0->unk_3C < 10 || arg0->unk_3C > 5000 || arg0->unk_40 < 10 || arg0->unk_40 > 5000 ||
-        arg0->unk_44 < 10 || arg0->unk_44 > 5000 || arg0->unk_48 > 100 || arg0->unk_4C > 100 ||
-        arg0->unk_50 > 100 || arg0->unk_54 > 100 || arg0->unk_58 > 100 || arg0->unk_5C > 100) {
+        arg0->unk_44 < 10 || arg0->unk_44 > 5000 || arg0->unk_48 < 0 || arg0->unk_48 > 100 ||
+        arg0->unk_4C < 0 || arg0->unk_4C > 100 || arg0->unk_50 < 0 || arg0->unk_50 > 100 ||
+        arg0->unk_54 < 0 || arg0->unk_54 > 100 || arg0->unk_58 < 0 || arg0->unk_58 > 100 ||
+        arg0->unk_5C < 0 || arg0->unk_5C > 100) {
         return 0;
     }
 #endif
@@ -140,7 +142,9 @@ s32 fn_80025A24(AXFXDelay *arg0) {
 #if VERSION == VERSION_PAL
     if (arg0->unk_30 == 0 || arg0->unk_34 == 0 || arg0->unk_38 == 0) {
         fn_80025C70(arg0);
-        OSRestoreInterrupts(old); /* retail returns here with interrupts still disabled */
+#ifndef __MWERKS__
+        OSRestoreInterrupts(old); /* retail returns here with interrupts still disabled; the host's lock is real */
+#endif
         return 0;
     }
 #endif

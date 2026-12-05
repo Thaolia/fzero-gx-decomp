@@ -42,15 +42,23 @@ extern void OSPanic(const char *, int, const char *, ...);
 extern void lbl_8006E13C(void *);
 extern void lbl_8006E0A4(void *);
 
+/* a course placement (ColiSub54): the pointer at 0x8 moves origin, the angles and scale where it widens */
 typedef struct DrawRecord {
     u32 flags;
     u32 mask;
-    u32 unk8;
+    uptr unk8;
     Vec3 origin;
     s16 rx, ry, rz;
     s16 pad1e;
     Vec3 scale;
 } DrawRecord;
+CHECK_OFFSET(DrawRecord, origin, 0xC);
+CHECK_OFFSET(DrawRecord, scale, 0x20);
+#if !FZGX_RETAIL_LAYOUT
+typedef char draw_record_host_check[(__builtin_offsetof(DrawRecord, origin) == __builtin_offsetof(ColiSub54, pos)
+                                     && __builtin_offsetof(DrawRecord, rx) == __builtin_offsetof(ColiSub54, rx)
+                                     && __builtin_offsetof(DrawRecord, scale) == __builtin_offsetof(ColiSub54, scale)) ? 1 : -1];
+#endif
 
 /* Records are pointers (4 bytes on PowerPC: 0x16C bytes, 0x1B0 on LP64). */
 #define DRAW_LIST_HEAD \

@@ -1685,9 +1685,6 @@ s32 fn_1_2C97C(void) {
 /* fzgx:end fn_1_2C97C */
 
 /* fzgx:begin fn_1_2CBAC */
-/* fn_1_2CBAC: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-
 static inline int fn_1_2CBAC_active(void) {
     if (lbl_1_bss_3C30.unk_5 != 1) {
         return 0;
@@ -2715,8 +2712,6 @@ void fn_1_2E928(Racer *racer) {
 /* fzgx:end fn_1_2E928 */
 
 /* fzgx:begin fn_1_2EBB8 */
-/* fn_1_2EBB8: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -2830,10 +2825,6 @@ s32 fn_1_2EBB8(u32 flags, u8 kind) {
 /* fzgx:end fn_1_2EBB8 */
 
 /* fzgx:begin fn_1_2EE3C */
-/* fn_1_2EE3C: block-private types (p0b) */
-/* PadButtons: see PadButtons */
-/* Obj3C30: see Obj3C30 */
-
 /* asks to confirm the chosen item with message */
 
 static inline s32 confirm(char *message) {
@@ -3153,9 +3144,6 @@ void fn_1_2F294(void) {
 /* fzgx:end fn_1_2F294 */
 
 /* fzgx:begin fn_1_2FAA0 */
-/* fn_1_2FAA0: block-private types (p0b) */
-/* PadButtons: see PadButtons */
-
 /* .bss 0x9F8: the buttons of one pad port */
 
 static inline s32 fn_1_2FAA0_color_eq(GXColor a, GXColor b) {
@@ -3451,12 +3439,6 @@ void fn_1_30054(void)
 /* fzgx:end fn_1_30054 */
 
 /* fzgx:begin fn_1_304A8 */
-/* fn_1_304A8: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 void fn_1_304A8(void)
 {
     s32 i;
@@ -3484,12 +3466,6 @@ void fn_1_304A8(void)
 /* fzgx:end fn_1_304A8 */
 
 /* fzgx:begin fn_1_30824 */
-/* fn_1_30824: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 s32 lbl_1_bss_25E78 = 0;
 s32 lbl_1_bss_25E7C = 0;
 s32 lbl_1_bss_25E80 = 0;
@@ -3587,12 +3563,6 @@ void fn_1_30824(void)
 /* fzgx:end fn_1_30824 */
 
 /* fzgx:begin fn_1_30D84 */
-/* fn_1_30D84: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 static void game_goto_setting(void)
 {
     uptr heap;
@@ -3675,12 +3645,6 @@ void fn_1_30D84(void)
 /* fzgx:end fn_1_30D84 */
 
 /* fzgx:begin fn_1_3129C */
-/* fn_1_3129C: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 static inline void fn_1_3B7D4_copy(Obj3C30 *gs)
 {
     s32 i;
@@ -3788,11 +3752,6 @@ void fn_1_3129C(s32 arg)
 /* fzgx:end fn_1_3129C */
 
 /* fzgx:begin fn_1_3181C */
-/* fn_1_3181C: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* RaceBuf: see RaceBuf */
-
 static void game_restart(s32 mode)
 {
     uptr heap;
@@ -3954,8 +3913,6 @@ void fn_1_3181C(void)
 /* fzgx:end fn_1_3181C */
 
 /* fzgx:begin fn_1_31C3C */
-/* fn_1_31C3C: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
 typedef struct Obj5138_31C3C {
     u16 mode;
     u8 pad_2[0xE1];
@@ -4075,12 +4032,6 @@ void fn_1_31C3C(u32 player) {
 /* fzgx:end fn_1_31C3C */
 
 /* fzgx:begin fn_1_320A4 */
-/* fn_1_320A4: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 static inline s32 fn_1_320A4_grand(u8 mode)
 {
     if (mode != 1) {
@@ -4134,9 +4085,6 @@ void fn_1_320A4(void)
 /* fzgx:end fn_1_320A4 */
 
 /* fzgx:begin fn_1_32200 */
-/* fn_1_32200: block-private types (p0b) */
-/* Racer: see Racer */
-
 /* one step of a player's countdown while out: cut to `start` once it is above `limit`, then count down */
 
 static inline void fn_1_32200_countdown(Racer *racer, u16 limit, u16 start) {
@@ -4344,8 +4292,6 @@ void fn_1_327F8(Racer *arg0, u32 arg1) {
 /* fzgx:end fn_1_327F8 */
 
 /* fzgx:begin fn_1_32A40 */
-/* fn_1_32A40: block-private types (p0b) */
-/* Racer: see Racer */
 typedef struct {
     u32 flags;
     u8 unk_4;
@@ -4582,9 +4528,6 @@ void fn_1_32A40(Racer *racer) {
 /* fzgx:end fn_1_32A40 */
 
 /* fzgx:begin fn_1_331EC */
-/* fn_1_331EC: block-private types (p0b) */
-/* Racer: see Racer */
-
 #define GAME_MAIN_REL_GAME_TYPES_H
 
 #define GAME_MAIN_REL_ADXT_STOP_TYPES_H
@@ -4754,12 +4697,6 @@ fallback:
 /* fzgx:end fn_1_33890 */
 
 /* fzgx:begin fn_1_33A20 */
-/* fn_1_33A20: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 u32 lbl_1_bss_26B4C = 0;
 
 void fn_1_33A20(void)
@@ -5351,10 +5288,6 @@ void fn_1_3522C(void) {
 /* fzgx:end fn_1_3522C */
 
 /* fzgx:begin fn_1_359B8 */
-/* fn_1_359B8: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-/* RaceBuf: see RaceBuf */
-
 void fn_1_359B8(void) {
     s32 i;
 
@@ -5402,12 +5335,6 @@ void fn_1_359B8(void) {
 /* fzgx:end fn_1_359B8 */
 
 /* fzgx:begin fn_1_35BC4 */
-/* fn_1_35BC4: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 void fn_1_35BC4(void)
 {
     u32 result;
@@ -5548,9 +5475,6 @@ void fn_1_35BC4(void)
 /* fzgx:end fn_1_35BC4 */
 
 /* fzgx:begin fn_1_36330 */
-/* fn_1_36330: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-
 s32 lbl_1_bss_26C28 = 0;
 
 void fn_1_36330(void) {
@@ -5778,12 +5702,6 @@ void fn_1_36ADC(void) {
 /* fzgx:end fn_1_36ADC */
 
 /* fzgx:begin fn_1_36B10 */
-/* fn_1_36B10: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 static inline s32 fn_1_36B10_ready(void)
 {
     if (lbl_1_bss_3C2A >= 0x2A) {
@@ -6012,11 +5930,6 @@ void fn_1_36B10(void)
 /* fzgx:end fn_1_36B10 */
 
 /* fzgx:begin fn_1_37AA8 */
-/* fn_1_37AA8: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -6217,11 +6130,6 @@ void fn_1_37E98(void) {
 /* fzgx:end fn_1_37E98 */
 
 /* fzgx:begin fn_1_382C4 */
-/* fn_1_382C4: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-/* RaceBuf: see RaceBuf */
-/* Racer: see Racer */
-
 u8 lbl_1_bss_26C6A = 0;
 
 void fn_1_382C4(void) {
@@ -6331,15 +6239,11 @@ void fn_1_385A4(void)
 /* fzgx:end fn_1_385A4 */
 
 /* fzgx:begin fn_1_3867C */
-/* fn_1_3867C: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-/* GameCar: see GameCar */
 typedef struct GameEntry_3867C {
     u8 pad_0[0x14];
     u8 unk_14;
     u8 pad_15[0xB];
 } GameEntry_3867C;
-/* Racer: see Racer */
 
 void fn_1_3867C(void) {
     GameRecord records[4];
@@ -6467,10 +6371,6 @@ void fn_1_3867C(void) {
 /* fzgx:end fn_1_3867C */
 
 /* fzgx:begin fn_1_38BBC */
-/* fn_1_38BBC: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-/* GameLink: see GameLink */
-
 void fn_1_38BBC(void) {
     s16 i;
     s16 result;
@@ -6507,9 +6407,6 @@ void fn_1_38BBC(void) {
 /* fzgx:end fn_1_38BBC */
 
 /* fzgx:begin fn_1_38CF4 */
-/* fn_1_38CF4: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-
 void fn_1_38CF4(void) {
     s16 i;
     s16 k;
@@ -6759,12 +6656,6 @@ void fn_1_39420(void)
 /* fzgx:end fn_1_39420 */
 
 /* fzgx:begin fn_1_395CC */
-/* fn_1_395CC: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 /* fzgx-allow: S2 retail reads this word before fn_1_435C and discards it */
 
 void fn_1_395CC(void)
@@ -6865,12 +6756,6 @@ void fn_1_395CC(void)
 /* fzgx:end fn_1_395CC */
 
 /* fzgx:begin fn_1_39C60 */
-/* fn_1_39C60: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 void fn_1_39C60(void)
 {
     GameStepFn func;
@@ -6991,12 +6876,6 @@ void fn_1_3A2C4(void) {
 /* fzgx:end fn_1_3A2C4 */
 
 /* fzgx:begin fn_1_3A330 */
-/* fn_1_3A330: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 static inline void game_update_countdown(void)
 {
     s32 flag;
@@ -7209,12 +7088,6 @@ void fn_1_3AEC4(void) {
 /* fzgx:end fn_1_3AEC4 */
 
 /* fzgx:begin fn_1_3B11C */
-/* fn_1_3B11C: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 static inline void game_award_points(void)
 {
     s32 k;
@@ -7329,11 +7202,6 @@ void fn_1_3B11C(void)
 /* fzgx:end fn_1_3B11C */
 
 /* fzgx:begin fn_1_3B7D4 */
-/* fn_1_3B7D4: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 static inline void fn_1_3B7D4_slot(void)
 {
     s32 i;
@@ -7450,12 +7318,6 @@ void fn_1_3B7D4(void)
 /* fzgx:end fn_1_3B7D4 */
 
 /* fzgx:begin fn_1_3C880 */
-/* fn_1_3C880: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 static inline void fn_1_3C880_loop1(void)
 {
     s32 k;
@@ -7578,9 +7440,6 @@ void fn_1_3C880(void)
 /* fzgx:end fn_1_3C880 */
 
 /* fzgx:begin fn_1_3CDB0 */
-/* fn_1_3CDB0: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-
 void fn_1_3CDB0(void) {
     fn_1_1280(0);
     if (lbl_1_bss_3C30.unk_5 != 5) {
@@ -7605,12 +7464,6 @@ void fn_1_3CDB0(void) {
 /* fzgx:end fn_1_3CDB0 */
 
 /* fzgx:begin fn_1_3CE94 */
-/* fn_1_3CE94: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 void fn_1_3CE94(void)
 {
     u32 result;
@@ -7791,12 +7644,6 @@ void fn_1_3DDAC(void) {
 /* fzgx:end fn_1_3DDAC */
 
 /* fzgx:begin fn_1_3DE80 */
-/* fn_1_3DE80: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 #define FN_1_3DE80_CLAMP(x) ((x) < 0.0f ? 0.0f : ((x) > 1.0f ? 1.0f : (x)))
 
 void fn_1_3DE80(void)
@@ -7931,12 +7778,6 @@ void fn_1_3E670(void) {
 /* fzgx:end fn_1_3E670 */
 
 /* fzgx:begin fn_1_3E6D8 */
-/* fn_1_3E6D8: block-private types (p0b) */
-/* GamePlayer: see GamePlayer */
-/* Obj3C30: see Obj3C30 */
-/* GameSlotEntry: see GameSlotEntry */
-/* GameSlotTable: see GameSlotTable */
-
 void fn_1_3E6D8(void)
 {
     if (!lbl_1_bss_25BA0 && ((lbl_1_bss_D58.unk_8 >> 8) & 1)) {
@@ -7975,9 +7816,6 @@ void fn_1_3EA90(u8 count, u8 *name_src, u8 *code_src, u32 *value_src) {
 /* fzgx:end fn_1_3EA90 */
 
 /* fzgx:begin fn_1_3EB78 */
-/* fn_1_3EB78: block-private types (p0b) */
-/* RaceBuf: see RaceBuf */
-
 void fn_1_3EB78(u8 count, u8 *names, u8 *codes, u32 *values) {
     s32 i;
     s32 n;
@@ -8008,9 +7846,6 @@ void fn_1_3EB78(u8 count, u8 *names, u8 *codes, u32 *values) {
 /* fzgx:end fn_1_3EB78 */
 
 /* fzgx:begin fn_1_3EC88 */
-/* fn_1_3EC88: block-private types (p0b) */
-/* RaceBuf: see RaceBuf */
-
 void fn_1_3EC88(u8 count, GameEntrant *src) {
     s16 i;
     s16 n;
@@ -8038,9 +7873,6 @@ void fn_1_3EC88(u8 count, GameEntrant *src) {
 /* fzgx:end fn_1_3EC88 */
 
 /* fzgx:begin fn_1_3ED8C */
-/* fn_1_3ED8C: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-
 void fn_1_3ED8C(Obj3C30 *setup, u8 unk_4, u8 unk_1404, u8 course, u8 unk_7, u8 racers, u32 flags) {
     u32 i;
 
@@ -8360,9 +8192,6 @@ s32 fn_1_3F440(u8 index) {
 /* fzgx:end fn_1_3F440 */
 
 /* fzgx:begin fn_1_3F4B8 */
-/* fn_1_3F4B8: block-private types (p0b) */
-/* Obj3C30: see Obj3C30 */
-
 void fn_1_3F4B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5)
 {
     lbl_1_bss_3C30.unk_13F8[0] = arg0 * 60;
@@ -8572,7 +8401,6 @@ void fn_1_3F8D0(void) {
 /* fzgx:end fn_1_3F8D0 */
 
 /* fzgx:begin fn_1_3F8EC */
-/* fn_1_3F8EC: block-private types (p0b) */
 typedef struct {
     f32 x, y, z;
 } Vec3_3F8EC;
@@ -9155,7 +8983,6 @@ void fn_1_40710(Fn40710Object *obj) {
 /* fzgx:end fn_1_40710 */
 
 /* fzgx:begin fn_1_408E8 */
-/* fn_1_408E8: block-private types (p0b) */
 struct fn_1_408E8_lbl_1_rodata_BD8_408E8 {
     u8 pad_0[0x4];
     f32 unk_4;

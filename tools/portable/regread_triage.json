@@ -1,0 +1,418 @@
+[
+ {
+  "file": "src/dol/trk/targimpl.c",
+  "fn": "TRKInterruptHandler",
+  "check": "R-undeclared",
+  "why": "r350: exception entry written in assembly (`asm void` under __MWERKS__, a portable path in the host text): r3/r4 are set by the TRK exception glue that jumps here, not by a C caller"
+ },
+ {
+  "file": "src/dol/adx/adx_dcd.c",
+  "fn": "fn_80046AC0",
+  "check": "R-undeclared",
+  "reg": "r7",
+  "why": "r350: false positive, r7 is the local `v1`: it is assigned on the only path that leaves `v0 == 0`, and the read happens only after `if (v0 != 0) return -1`"
+ },
+ {
+  "file": "src/dol/av/avfile.c",
+  "fn": "fn_80006CE4",
+  "check": "R-undeclared",
+  "reg": "r4",
+  "why": "r350: retail returns the stale r4 for a handle that is not a DVD file; the host text sets `result = 0` under #ifndef __MWERKS__"
+ },
+ {
+  "file": "src/dol/gx/GXBump.c",
+  "fn": "fn_80036F24",
+  "check": "R-undeclared",
+  "reg": "r5",
+  "why": "r350: SDK code, `tex_map` is assigned by a switch on the stage index with no default: unset only for more than four tev stages, which GX cannot configure"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "GXInitTexCacheRegion",
+  "check": "R-undeclared",
+  "reg": "r10",
+  "why": "r350: SDK code, `even` is assigned by a switch on size_even with a default that breaks: unset only for a size outside GXTexCacheSize (0..2)"
+ },
+ {
+  "file": "src/dol/runtime/file_io.c",
+  "fn": "fn_8007F508",
+  "check": "R-undeclared",
+  "reg": "r8",
+  "why": "r350: MSL __get_mode, `io_mode` has no default in its switch but `ch` is one of the six handled values after the first switch (it returns 0 otherwise)"
+ },
+ {
+  "file": "src/rel/main_rel/bg_aur.c",
+  "fn": "fn_1_152A28",
+  "check": "R-undeclared",
+  "reg": "r10",
+  "why": "r350: retail inlines fn_1_152970 and leaves grp/ent (r10/r11) unset when the id is not found; the host text initialises both outputs of fn_1_152970 under #ifndef __MWERKS__"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_81408",
+  "check": "R-undeclared",
+  "reg": "r7",
+  "why": "r350: fixed here, `from`/`to` stay unset when a mask is not one bit (retail reads the caller's registers); the host initialises both to 0 under #ifndef __MWERKS__ (= no move)"
+ },
+ {
+  "file": "src/rel/main_rel/motasglist.c",
+  "fn": "fn_1_42044",
+  "check": "R-undeclared",
+  "reg": "r6",
+  "why": "r350: retail dereferences an unassigned `entry` when the index is past both tracks lists; the host text returns NULL there (#ifndef __MWERKS__)"
+ },
+ {
+  "file": "src/rel/main_rel/motasglist.c",
+  "fn": "fn_1_42254",
+  "check": "R-undeclared",
+  "reg": "r6",
+  "why": "r350: same as fn_1_42044: the host text returns NULL when no track list holds the index"
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12A350",
+  "check": "R-varargs-short",
+  "callee": "OSPanic",
+  "why": "r350: fixed here, the `%s` of \"ArchiveAllocARC: %s doesn't exist\" is the archive name: the host passes `name` (retail read a stale r6)"
+ },
+ {
+  "file": "src/dol/adx/lsc.c",
+  "check": "R-varargs-short",
+  "callee": "fn_800565FC",
+  "why": "r350: fixed (M-136): retail's `%d`/`%s` is the function's own parameter still in r4 (arg1, value, filename); the host passes it (checked at every call of the six functions)",
+  "fn": "fn_800567EC",
+  "fmt": "E0010: Illigal parameter min=%d\n"
+ },
+ {
+  "file": "src/dol/adx/lsc.c",
+  "check": "R-varargs-short",
+  "callee": "fn_800565FC",
+  "why": "r350: fixed (M-136): retail's `%d`/`%s` is the function's own parameter still in r4 (arg1, value, filename); the host passes it (checked at every call of the six functions)",
+  "fn": "fn_80056850",
+  "fmt": "E0012: Can not find stream ID =%d\n"
+ },
+ {
+  "file": "src/dol/adx/lsc.c",
+  "check": "R-varargs-short",
+  "callee": "fn_800565FC",
+  "why": "r350: fixed (M-136): retail's `%d`/`%s` is the function's own parameter still in r4 (arg1, value, filename); the host passes it (checked at every call of the six functions)",
+  "fn": "fn_80056950",
+  "fmt": "E0012: Can not find stream ID =%d\n"
+ },
+ {
+  "file": "src/dol/adx/lsc.c",
+  "check": "R-varargs-short",
+  "callee": "fn_800565FC",
+  "why": "r350: fixed (M-136): retail's `%d`/`%s` is the function's own parameter still in r4 (arg1, value, filename); the host passes it (checked at every call of the six functions)",
+  "fn": "fn_80056A50",
+  "fmt": "E0012: Can not find stream ID =%d\n"
+ },
+ {
+  "file": "src/dol/adx/lsc.c",
+  "check": "R-varargs-short",
+  "callee": "fn_800565FC",
+  "why": "r350: fixed (M-136): retail's `%d`/`%s` is the function's own parameter still in r4 (arg1, value, filename); the host passes it (checked at every call of the six functions)",
+  "fn": "fn_80056B50",
+  "fmt": "E0009: Illigal parameter no=%d\n"
+ },
+ {
+  "file": "src/dol/adx/lsc.c",
+  "check": "R-varargs-short",
+  "callee": "fn_800565FC",
+  "why": "r350: fixed (M-136): retail's `%d`/`%s` is the function's own parameter still in r4 (arg1, value, filename); the host passes it (checked at every call of the six functions)",
+  "fn": "fn_80056E9C",
+  "fmt": "E0011: Illigal parameter fname=%s\n"
+ },
+ {
+  "file": "src/dol/av/avload.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: retail's %d x %d are the two texture sizes kept in r4/r5 by the earlier loads; the host passes both (FZGX_BE16_LOAD of unk_8, unk_A)",
+  "fn": "fn_800718BC",
+  "fmt": "Warning: texture init : %dx%d texture not support repeat or mirror.\n"
+ },
+ {
+  "file": "src/dol/os/OSLink.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: retail's %3d is `rel->type` kept in r4 by the switch; the host passes rel->type at both calls",
+  "fn": "Relocate",
+  "fmt": "OSLink: unknown relocation type %3d\n"
+ },
+ {
+  "file": "src/dol/os/OSLink.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: retail's %3d is `rel->type` kept in r4 by the switch; the host passes rel->type at both calls",
+  "fn": "Undo",
+  "fmt": "OSUnlink: unknown relocation type %3d\n"
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "check": "R-varargs-short",
+  "callee": "sprintf",
+  "why": "r350: the `%d` is `val` kept in r5 by an earlier load; the host passes val (sasnd_core.c, not edited by this lot)",
+  "fn": "fn_80067DE4",
+  "fmt": "Not Sound Allocation Size %d"
+ },
+ {
+  "file": "src/rel/main_rel/alloc_b.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "fmt": "loop: %d, mode: %d\n",
+  "why": "r350: retail's `mode` is the CAM_MODE value kept in r5 by the switch; the host passes arg0, CAM_MODE at the four calls",
+  "fn": "fn_1_5948"
+ },
+ {
+  "file": "src/rel/main_rel/camera_c.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: retail's seventh float is unk_1C kept in f7 by the first branch; the host passes all nine values (floats, %5d, %s)",
+  "fn": "fn_1_C268",
+  "fmt": "\t{ 00,{  %8.3f, %8.3f, %8.3f }, {  %8.3f, %8.3f, %8.3f }, %5d,  %11.3f, %s},\n"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "check": "R-varargs-short",
+  "callee": "sprintf",
+  "fmt": "%s_cv%d.tpl",
+  "why": "r350: M-136 itself: retail's `%d` is `(u8)to` left in r6 by `clrlwi. r6`; the host passes (u8)to at the six sites",
+  "fn": "fn_1_7F58C"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "check": "R-varargs-short",
+  "callee": "sprintf",
+  "fmt": "%s_cv%d.tpl",
+  "why": "r350: M-136 itself: retail's `%d` is `(u8)to` left in r6 by `clrlwi. r6`; the host passes (u8)to at the six sites",
+  "fn": "fn_1_81164"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "check": "R-varargs-short",
+  "callee": "sprintf",
+  "fmt": "%s_cv%d.tpl",
+  "why": "r350: M-136 itself: retail's `%d` is `(u8)to` left in r6 by `clrlwi. r6`; the host passes (u8)to at the six sites",
+  "fn": "fn_1_81408"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "check": "R-varargs-short",
+  "callee": "sprintf",
+  "fmt": "%s_cv%d.tpl",
+  "why": "r350: M-136 itself: retail's `%d` is `(u8)to` left in r6 by `clrlwi. r6`; the host passes (u8)to at the six sites",
+  "fn": "fn_1_818BC"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "check": "R-varargs-short",
+  "callee": "fn_1_A8DD4",
+  "fmt": "%2d:%3uX%3u %u\n",
+  "why": "r350: the host passes index, value8, valueA and pointer (the retail `index` stays in r4 across the loop)",
+  "fn": "fn_1_8CB78"
+ },
+ {
+  "file": "src/rel/main_rel/car_test.c",
+  "check": "R-varargs-short",
+  "why": "r350: retail keeps the value in the register of the earlier load or compare; the host passes it (i for `tex[%2d]`, the entry name and ON/OFF for `%s[%s]`)",
+  "fn": "fn_1_7C7CC",
+  "callee": "fn_1_A8DD4",
+  "fmt": "tex[%2d] "
+ },
+ {
+  "file": "src/rel/main_rel/car_test.c",
+  "check": "R-varargs-short",
+  "why": "r350: retail keeps the value in the register of the earlier load or compare; the host passes it (i for `tex[%2d]`, the entry name and ON/OFF for `%s[%s]`)",
+  "fn": "fn_1_7C7CC",
+  "callee": "fn_1_4AE0C",
+  "fmt": "%s[%s]\n"
+ },
+ {
+  "file": "src/rel/main_rel/coli.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: retail's %08x is the flags word kept in r4 by the earlier load; the host passes flags / self->flags",
+  "fn": "fn_1_20258",
+  "fmt": "ERROR in coli.c (1) m_search: %08x\n"
+ },
+ {
+  "file": "src/rel/main_rel/coli.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: retail's %08x is the flags word kept in r4 by the earlier load; the host passes flags / self->flags",
+  "fn": "fn_1_203E4",
+  "fmt": "ERROR in coli.c (2) m_search: %08x\n"
+ },
+ {
+  "file": "src/rel/main_rel/coli.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: retail's %08x is the flags word kept in r4 by the earlier load; the host passes flags / self->flags",
+  "fn": "fn_1_207DC",
+  "fmt": "ERROR in coli.c (1) m_search: %08x\n"
+ },
+ {
+  "file": "src/rel/main_rel/face.c",
+  "check": "R-varargs-short",
+  "callee": "sprintf",
+  "why": "r350: M-136 shape (`clrlwi. r6`) but the host already passes both v1 and v3",
+  "fn": "fn_1_D19B8",
+  "fmt": "%s_face_cv%d.tpl"
+ },
+ {
+  "file": "src/rel/main_rel/font.c",
+  "check": "R-varargs-short",
+  "callee": "fn_1_4AE0C",
+  "why": "r350: the `%d` is font->kana_image[...] kept in r4 by the load; the host passes it",
+  "fn": "fn_1_4C16C",
+  "fmt": "aram:%d\n"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: fixed (M-136): retail's `%d` is the switch operand (unk_4 / the result code) still in r4; the host passes it at every call (#ifndef __MWERKS__ where the original had none)",
+  "fn": "fn_1_AAF1C",
+  "fmt": "result: %d\n"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: fixed (M-136): retail's `%d` is the switch operand (unk_4 / the result code) still in r4; the host passes it at every call (#ifndef __MWERKS__ where the original had none)",
+  "fn": "fn_1_AD264",
+  "fmt": "submode    : %d\n"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: fixed (M-136): retail's `%d` is the switch operand (unk_4 / the result code) still in r4; the host passes it at every call (#ifndef __MWERKS__ where the original had none)",
+  "fn": "fn_1_AECCC",
+  "fmt": "submode    : %d\n"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: fixed (M-136): retail's `%d` is the switch operand (unk_4 / the result code) still in r4; the host passes it at every call (#ifndef __MWERKS__ where the original had none)",
+  "fn": "fn_1_B03CC",
+  "fmt": "submode    : %d\n"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: fixed (M-136): retail's `%d` is the switch operand (unk_4 / the result code) still in r4; the host passes it at every call (#ifndef __MWERKS__ where the original had none)",
+  "fn": "fn_1_B171C",
+  "fmt": "submode    : %d\n"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: fixed (M-136): retail's `%d` is the switch operand (unk_4 / the result code) still in r4; the host passes it at every call (#ifndef __MWERKS__ where the original had none)",
+  "fn": "fn_1_B277C",
+  "fmt": "submode    : %d\n"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: fixed (M-136): retail's `%d` is the switch operand (unk_4 / the result code) still in r4; the host passes it at every call (#ifndef __MWERKS__ where the original had none)",
+  "fn": "fn_1_B3900",
+  "fmt": "submode    : %d\n"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "check": "R-varargs-short",
+  "callee": "OSReport",
+  "why": "r350: fixed (M-136): retail's `%d` is the switch operand (unk_4 / the result code) still in r4; the host passes it at every call (#ifndef __MWERKS__ where the original had none)",
+  "fn": "fn_1_B40C0",
+  "fmt": "submode    : %d\n"
+ },
+ {
+  "file": "src/rel/main_rel/phys.c",
+  "check": "R-varargs-short",
+  "callee": "sprintf",
+  "why": "r350: the `%02d` is the loop counter kept in r5; the host passes i / j",
+  "fn": "fn_1_E8938",
+  "fmt": "BIGROCK%02d"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp.c",
+  "check": "R-varargs-short",
+  "callee": "fn_1_4AE0C",
+  "why": "r350: the `%02d` is a field loaded before the branch (unk_12C, count, unk_13C); the host passes it at the three calls",
+  "fn": "fn_1_13FB8C",
+  "fmt": "%02d"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp_c.c",
+  "check": "R-varargs-short",
+  "callee": "sprintf",
+  "why": "r350: the destination buffer is set once before two sprintf calls (CSE); the host passes it at both",
+  "fn": "fn_1_14CAC8",
+  "fmt": "%s"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "check": "R-varargs-short",
+  "callee": "fn_1_4AE0C",
+  "why": "r350: the `%d` is the cost computed before the branch; the host passes fn_14_58C4_cost(...)",
+  "fn": "fn_14_7584",
+  "fmt": "%dpts\n"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "check": "R-varargs-short",
+  "callee": "fn_1_4AE0C",
+  "why": "r350: the `%d` is the cost computed before the branch; the host passes fn_14_58C4_cost(...)",
+  "fn": "fn_14_7584",
+  "fmt": "%dpt\n"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "check": "R-varargs-short",
+  "why": "r350: the value is computed before a branch (rec.field_18, a table byte); the host passes it at each call",
+  "fn": "fn_10_17E44",
+  "callee": "fn_1_4AE0C",
+  "fmt": "Participating %d Time%s"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "check": "R-varargs-short",
+  "why": "r350: the value is computed before a branch (rec.field_18, a table byte); the host passes it at each call",
+  "fn": "fn_10_1D314",
+  "callee": "sprintf",
+  "fmt": "%2d"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_408E8",
+  "check": "R-undeclared",
+  "reg": "r6",
+  "why": "r350: unreachable. r6/r7 stay unset only for `state == 1 && unk_20 != 0` (the other cases of the switch assign both, `default` returns). The only object the function ever receives is lbl_1_bss_5108 (callback of fn_1_3F8C) or lbl_1_bss_25C40 (written only with 0): fn_1_4068C memsets it, `state` is then set to 2 (game.c, quit-replay dialog) and nothing in the tree writes `state = 1` or a non-zero `unk_20`. The host text keeps `width = height = 0` for that case anyway"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_408E8",
+  "check": "R-undeclared",
+  "reg": "r7",
+  "why": "r350: same as r6: only `state == 1 && unk_20 != 0` leaves width/height unset and that state is never produced (state is only ever 0 after fn_1_4068C or 2)"
+ },
+ {
+  "file": "src/rel/main_rel/sound.c",
+  "fn": "fn_1_A2FC8",
+  "check": "R-undeclared",
+  "reg": "r6",
+  "why": "r350: false positive, r6 is the local `idx`: it is assigned together with `found = 1` in the search loop, and the read (`mulli r0, r6, 0x14`) happens only after `if (found == 0) return`"
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_8006953C",
+  "check": "R-undeclared",
+  "reg": "r5",
+  "why": "r350: false positive, r5 is the local `tbl` (with `p` in r12): both are assigned in the search iteration that sets `hit`/`found`, and the read happens only under `found != -1` (found is 0..15 when set, the loop bound is 16)"
+ }
+]

@@ -29,6 +29,106 @@ extern s32 lbl_80128160[8];
 extern void *(*lbl_801A64F8)(u32);
 extern f32 fn_800885B8(f32, f32);
 
+#if VERSION == VERSION_PAL
+/* PAL: every allocation is checked and a failure frees what was built (USA does neither). */
+static inline s32 delay_alloc(Delay *d, s32 n) {
+    s32 size = n * 4;
+
+    d->size = size;
+    d->buf = lbl_801A64F8(size);
+    if (d->buf == NULL) {
+        return 0;
+    }
+    memset(d->buf, 0, size);
+    d->val = 0.0f;
+    d->rpos = d->wpos - (n >> 1) * 4;
+    while (d->rpos < 0) {
+        d->rpos += d->size;
+    }
+    d->wpos = 0;
+    d->rpos = 0;
+    return 1;
+}
+
+static inline void delay_set(Delay *d, s32 len) {
+    d->rpos = d->wpos - len * 4;
+    while (d->rpos < 0) {
+        d->rpos += d->size;
+    }
+}
+
+extern void fn_8002420C(Reverb *rv);
+
+s32 fn_80023684(Reverb *r, f32 room, f32 time, f32 mix, f32 damp, f32 pre, f32 width) {
+    u8 i;
+    u8 j;
+    u8 k;
+    f32 rate;
+
+    if (room < 0.0f || room > 1.0f || time < 0.01f || time > 10.0f || mix < 0.0f || mix > 1.0f ||
+        width < 0.0f || width > 1.0f || damp < 0.0f || damp > 1.0f || pre < 0.0f || pre > 0.1f) {
+        return 0;
+    }
+
+    memset(r, 0, sizeof(Reverb));
+    rate = 32000.0f * time;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            if (!delay_alloc(&r->ap[i * 3 + j], lbl_80128160[j] + 2)) {
+                fn_8002420C(r);
+                return 0;
+            }
+            delay_set(&r->ap[i * 3 + j], lbl_80128160[j]);
+            r->gain[i * 3 + j] = fn_800885B8(10.0f, (lbl_80128160[j] * -3) / rate);
+        }
+        for (j = 0; j < 2; j++) {
+            if (!delay_alloc(&r->comb[i * 3 + j], lbl_80128160[3 + j] + 2)) {
+                fn_8002420C(r);
+                return 0;
+            }
+            delay_set(&r->comb[i * 3 + j], lbl_80128160[3 + j]);
+        }
+        if (!delay_alloc(&r->comb[i * 3 + 2], lbl_80128160[5 + i] + 2)) {
+            fn_8002420C(r);
+            return 0;
+        }
+        delay_set(&r->comb[i * 3 + 2], lbl_80128160[5 + i]);
+        r->lp[i] = 0.0f;
+    }
+
+    r->room = room;
+    r->mix = mix;
+    r->width = width;
+    r->damp = damp;
+    if (r->damp < 0.05f) {
+        r->damp = 0.05f;
+    }
+    r->damp = 1.0f - (0.05f + (f32)(0.8f * r->damp));
+
+    if (0.0f != pre) {
+        r->preLen = (32000.0f * pre);
+        for (k = 0; k < 3; k++) {
+            r->preBuf[k] = lbl_801A64F8(r->preLen * 4);
+            if (r->preBuf[k] == NULL) {
+                fn_8002420C(r);
+                return 0;
+            }
+            memset(r->preBuf[k], 0, r->preLen * 4);
+            r->prePos[k] = r->preBuf[k];
+        }
+    } else {
+        r->preLen = 0;
+        r->prePos[0] = 0;
+        r->preBuf[0] = 0;
+        r->prePos[1] = 0;
+        r->preBuf[1] = 0;
+        r->prePos[2] = 0;
+        r->preBuf[2] = 0;
+    }
+    return 1;
+}
+#else
 static inline void delay_set(Delay *d, s32 n) {
     d->rpos = d->wpos - n * 4;
     while (d->rpos < 0) {
@@ -108,6 +208,7 @@ s32 fn_80023684(Reverb *r, f32 room, f32 time, f32 mix, f32 damp, f32 pre, f32 w
     return 1;
 }
 
+#endif
 
 struct ReverbHiParam {
     Reverb rv;
@@ -1297,6 +1398,32 @@ void fn_80027964(AXFXExpBuf *buf, SndFx4 *fx) {
 }
 #endif
 
+#if VERSION == VERSION_PAL
+void fn_8002420C(Reverb *rv) {
+    u8 i;
+
+    for (i = 0; i < 9; i++) {
+        if (rv->comb[i].buf != NULL) {
+            lbl_801A64FC(rv->comb[i].buf);
+            rv->comb[i].buf = NULL;
+        }
+    }
+    for (i = 0; i < 9; i++) {
+        if (rv->ap[i].buf != NULL) {
+            lbl_801A64FC(rv->ap[i].buf);
+            rv->ap[i].buf = NULL;
+        }
+    }
+    if (rv->preLen != 0) {
+        for (i = 0; i < 3; i++) {
+            if (rv->preBuf[i] != NULL) {
+                lbl_801A64FC(rv->preBuf[i]);
+                rv->preBuf[i] = NULL;
+            }
+        }
+    }
+}
+#else
 void fn_8002420C(Reverb *rv) {
     u8 i;
 
@@ -1314,6 +1441,7 @@ void fn_8002420C(Reverb *rv) {
         }
     }
 }
+#endif
 
 s32 fn_80024308(struct ReverbHiParam *arg0) {
     s32 v1;

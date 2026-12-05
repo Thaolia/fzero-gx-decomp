@@ -396,7 +396,8 @@ s32 fn_800251F0(AXFXChorus *c) {
 
 #if VERSION == VERSION_PAL
     /* PAL's AXFX validates the parameters (base delay 5..15 ms, variation 0..5 ms, period 500..10000 ms). */
-    if (c->unk_90 < 5 || c->unk_90 > 15 || c->unk_94 > 5 || c->unk_98 < 500 || c->unk_98 > 10000) {
+    if (c->unk_90 < 5 || c->unk_90 > 15 || c->unk_94 < 0 || c->unk_94 > 5 || c->unk_98 < 500 ||
+        c->unk_98 > 10000) {
         return 0;
     }
 #endif
@@ -443,7 +444,8 @@ u32 fn_80025440(AXFXChorus *arg0) {
     u32 t0;
 
 #if VERSION == VERSION_PAL
-    if (arg0->unk_90 < 5 || arg0->unk_90 > 15 || arg0->unk_94 > 5 || arg0->unk_98 < 500 || arg0->unk_98 > 10000) {
+    if (arg0->unk_90 < 5 || arg0->unk_90 > 15 || arg0->unk_94 < 0 || arg0->unk_94 > 5 || arg0->unk_98 < 500 ||
+        arg0->unk_98 > 10000) {
         return 0;
     }
 #endif

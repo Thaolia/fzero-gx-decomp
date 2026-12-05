@@ -4,6 +4,7 @@
   python3 tools/portable/deadcopy_audit.py [--only SUBSTR] [--jobs N] [--json OUT] [--md OUT] [--show]
                                            [--keep-used] [--no-header] [FILE.c ...]
   python3 tools/portable/deadcopy_audit.py --fix --backup-dir DIR [--skip SUBSTR ...] [--own LIST] [--only SUBSTR] [FILE.c ...]
+  python3 tools/portable/deadcopy_audit.py --block-comments [--dry-run | --fix --backup-dir DIR] [--show] [--only SUBSTR] [FILE.c ...]
 
 Dead `extern` objects, `extern` prototypes, typedefs, structs, unions and enums keep the retail layout of a
 function that was later rewritten. They never change the MWCC object, but they trap the next reader and
@@ -43,6 +44,19 @@ are bisected and the failing ones restored from the backup text. A *_regional.c 
 GFZE01 unit, no whole-file compile) is judged by `regcheck.py` (the GFZP01/GFZJ01 fragment objects
 byte-identical with HEAD's, at least one) and `gccone.sh` (every fragment, both regions) instead. `--own LIST` names the files an earlier pass
 edited (a second pass finds the declarations that only the first cut made dead).
+
+--block-comments (a text pass, no libclang; combines with --fix/--backup-dir/--skip/--own/--only; with no FILE it
+reads every src/rel and src/dol *.c, regional files and data units included): the label comments INSIDE the
+`/* fzgx:begin X */ ... /* fzgx:end X */` blocks that the passes above never look at, the leftovers of declarations a
+block no longer carries: `/* fn: block-private types (p0b) */` and `/* X: see X */`. A run of consecutive such lines is
+one chain. SAFE: the line after the chain is blank, the block's end marker, or code naming none of the chain's `see`
+names. KEEP: that line is a comment or names one (the chain labels a live declaration), a `see` line names two
+different identifiers, or the label has extra text. A comment that carries information (`conflict 0x..`, free text,
+`WARNING`, a device name, a `fzgx:` marker) is no label and is never touched, nor are the markers themselves. Whole
+lines go; a blank line the cut would leave doubled, or right after the begin marker / before the end marker, goes
+with them. Report mode (the default, `--dry-run` says so) prints the SAFE/KEEP lines per file (`--show`: each chain);
+`--fix` applies the same unitcheck/regcheck + tu-check + gccone gate as above. Labels outside the blocks are the
+business of the declaration passes (`_orphan_labels`).
 """
 import argparse
 import bisect
@@ -460,10 +474,89 @@ def _orphan_labels(before, after):
     return b"\n".join(lines[:i] + [b""]) if i < last else before
 
 
+BEGIN = re.compile(rb"/\* fzgx:begin (\S+) \*/")
+END = re.compile(rb"/\* fzgx:end (\S+) \*/")
+HEAD_C = re.compile(rb"[ \t]*/\* (\w+): block-private types \(p0b\) \*/[ \t]*")
+SEE_C = re.compile(rb"[ \t]*/\* (\w+): see (\w+) \*/[ \t]*")
+LOOSE_C = re.compile(rb"[ \t]*/\*\s*\w+: (?:see|block-private types)\b[^\n]*\*/[ \t]*")
+
+
+def _label(line):
+    """A strict label line: the head `fn: block-private types (p0b)` or `X: see X` (the same name twice)."""
+    if HEAD_C.fullmatch(line):
+        return True
+    m = SEE_C.fullmatch(line)
+    return bool(m) and m.group(1) == m.group(2)
+
+
+def block_chains(src):
+    """The label chains inside the fzgx blocks of `src` (bytes): rows {cls, kind, names, reason, line, lines, s, e,
+    raw} where [s, e) is the byte range to cut (whole lines, the blank line the cut would double included)."""
+    lines = src.split(b"\n")
+    start = [0]
+    for l in lines:
+        start.append(start[-1] + len(l) + 1)
+    rows, inside, i = [], None, 0
+
+    def blank(k):
+        return not lines[k].strip()
+    while i < len(lines):
+        m = BEGIN.fullmatch(lines[i].strip())
+        if m:
+            inside = m.group(1)
+        elif END.fullmatch(lines[i].strip()):
+            inside = None
+        elif inside is None or not LOOSE_C.fullmatch(lines[i]):
+            pass
+        else:
+            j = i
+            while j < len(lines) and _label(lines[j]):
+                j += 1
+            if j == i:                      # a label with extra text or two names: information
+                rows.append({"cls": "KEEP", "kind": "blockcomment", "names": [], "line": i + 1, "lines": 1,
+                             "reason": "label with extra text or two different names"})
+                i += 1
+                continue
+            see = [SEE_C.fullmatch(lines[k]).group(1).decode() for k in range(i, j) if SEE_C.fullmatch(lines[k])]
+            nxt = lines[j] if j < len(lines) else b""
+            end_of_block = j >= len(lines) or END.fullmatch(nxt.strip()) is not None
+            idents = {x.decode() for x in IDENT.findall(nxt)}
+            if blank(j) if j < len(lines) else True:
+                why = None
+            elif end_of_block:
+                why = None
+            elif nxt.lstrip().startswith((b"/*", b"//")):
+                why = "followed by another comment"
+            elif idents & set(see):
+                why = "the next line names " + ", ".join(sorted(idents & set(see)))
+            else:
+                why = None
+            row = {"cls": "KEEP" if why else "SAFE", "kind": "blockcomment", "names": see or ["p0b"],
+                   "reason": why or "label chain over nothing", "line": i + 1, "lines": j - i}
+            if not why:
+                a, b = i, j                 # cut lines [a, b); b is the line after the chain
+                after_blank = b < len(lines) and blank(b) and not end_of_block
+                before_blank = a > 0 and (blank(a - 1) or BEGIN.fullmatch(lines[a - 1].strip()) is not None)
+                if after_blank and before_blank:
+                    b += 1
+                elif end_of_block and a > 0 and blank(a - 1):
+                    a -= 1
+                row.update(raw=True, s=start[a], e=min(start[b], len(src)))
+            rows.append(row)
+            i = j
+            continue
+        i += 1
+    return rows
+
+
 def cut(src, rows):
     """`src` without the whole lines of `rows`; a blank line left doubled by the cut is dropped too.
-    The label comments the cut leaves over nothing (a blank line, the end) go with it."""
+    The label comments the cut leaves over nothing (a blank line, the end) go with it.
+    A row with `raw` (a --block-comments chain) is the byte range [s, e), cut as is."""
     for r in sorted(rows, key=lambda r: -r["s"]):
+        if r.get("raw"):
+            src = src[:r["s"]] + src[r["e"]:]
+            continue
         ls, le = _line_start(src, r.get("cs", r["s"])), min(_line_end(src, r["e"]) + 1, len(src))
         before, after = _orphan_labels(src[:ls], src[le:]), src[le:]
         if before.endswith(b"\n\n") and after.startswith(b"\n"):
@@ -596,6 +689,44 @@ def fix_all(per, backup, skip, frags, log, own=(), chunk=25):
             fix_single(f, rows, orig, tu0, log)
 
 
+def block_main(a):
+    if a.files:
+        files = sorted(set(a.files))
+    else:
+        files = sorted(str(p.relative_to(ROOT)) for d in ("src/rel", "src/dol") for p in (ROOT / d).rglob("*.c"))
+        if a.only:
+            files = [f for f in files if a.only in f]
+    per, tot = [], {"SAFE": 0, "KEEP": 0}
+    for f in files:
+        rows = block_chains((ROOT / f).read_bytes())
+        if not rows:
+            continue
+        per.append({"file": f, "rows": rows})
+        n = {k: sum(r["lines"] for r in rows if r["cls"] == k) for k in tot}
+        for k in tot:
+            tot[k] += n[k]
+        print(f"{f}: {n['SAFE']} SAFE lines, {n['KEEP']} KEEP lines")
+        if a.show:
+            for r in rows:
+                print(f'  {r["cls"]:5} {f}:{r["line"]} {r["lines"]} line(s) {" ".join(r["names"])}: {r["reason"]}')
+    if a.json:
+        Path(a.json).write_text(json.dumps([{"tool": "deadcopy", "class": r["cls"], "kind": r["kind"], "file": p["file"],
+                                             "names": r["names"], "reason": r["reason"], "lines": r["lines"]}
+                                            for p in per for r in p["rows"]], indent=1))
+    print(f"deadcopy_audit --block-comments: {tot['SAFE']} SAFE lines, {tot['KEEP']} KEEP lines, "
+          f"{len(per)} of {len(files)} files")
+    if not a.fix:
+        return 0
+    frags = json.loads((ROOT / "config/GFZE01/regional_fragments.json").read_text())
+
+    def log(kind, f, msg):
+        print(f"{kind.upper():9} {f}: {msg}", flush=True)
+    for p in per:
+        p["rows"] = [r for r in p["rows"] if r["cls"] == "SAFE"]
+    fix_all(per, Path(a.backup_dir), a.skip, frags, log, set(Path(a.own).read_text().split()) if a.own else ())
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*")
@@ -611,9 +742,16 @@ def main():
     ap.add_argument("--no-scan-cache", action="store_true")
     ap.add_argument("--own", help="file listing files an earlier --fix pass edited: a second pass may edit them again")
     ap.add_argument("--skip", action="append", default=[], help="substring of a file to leave alone under --fix")
+    ap.add_argument("--block-comments", action="store_true",
+                    help="dead label comments inside the fzgx blocks (see the docstring) instead of the declaration groups")
+    ap.add_argument("--dry-run", action="store_true", help="report only (the default without --fix)")
     a = ap.parse_args()
     if a.fix and not a.backup_dir:
         sys.exit("--fix needs --backup-dir")
+    if a.dry_run and a.fix:
+        sys.exit("--dry-run and --fix exclude each other")
+    if a.block_comments:
+        return block_main(a)
     files = sorted(set(a.files)) if a.files else source_files(sys.argv[1:], data=True)
     files = [f for f in files if (ROOT / f).exists()]
     # the scan cache is keyed by the command line: keep only what changes the result (not --fix, --json, --show...)
