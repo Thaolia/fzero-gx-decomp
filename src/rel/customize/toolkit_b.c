@@ -4933,7 +4933,15 @@ void fzgx_pool_14(void) {
 static inline void fn_3_24138_print_weight(const char *format, const s32 *value) {
     union {
         s32 value;
-        struct { signed int high : 16; signed int low : 16; } halves;
+        struct {
+#ifdef __MWERKS__
+            signed int high : 16; signed int low : 16;
+#else
+            /* MWCC allocates bit-fields from the MSB (low = the low half of the word); GCC little-endian from the LSB:
+               reversed on the host */
+            signed int low : 16; signed int high : 16;
+#endif
+        } halves;
     } converted;
     converted.value = *value;
     fn_1_4AE0C(format, converted.halves.low);

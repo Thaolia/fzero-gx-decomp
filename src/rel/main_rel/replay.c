@@ -644,6 +644,7 @@ u16 count;
 u8 last[4];
 } ReplayTrack_F326C;
 typedef struct {
+#ifdef __MWERKS__
 u8 b7 : 1;
 u8 b6 : 1;
 u8 b5 : 1;
@@ -652,6 +653,18 @@ u8 paused : 1;
 u8 stopped : 1;
 u8 b1 : 1;
 u8 active : 1;
+#else
+/* MWCC allocates bit-fields from the MSB (b7 = 0x80 ... active = 0x01, the byte lbl_1_bss_7EFD4 is written by mask); GCC
+   little-endian from the LSB, so the host declares them in reverse to keep retail's bits */
+u8 active : 1;
+u8 b1 : 1;
+u8 stopped : 1;
+u8 paused : 1;
+u8 b4 : 1;
+u8 b5 : 1;
+u8 b6 : 1;
+u8 b7 : 1;
+#endif
 } ReplayFlags_F326C;
 extern u8 fn_1_86624(void);
 extern u8 fn_1_86810(s32);

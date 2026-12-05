@@ -1,0 +1,24 @@
+[
+ {
+  "check": "S-width",
+  "zone": "rank",
+  "file": "src/rel/main_rel/spline.c",
+  "fn": "fn_1_F85A0",
+  "rank": "HIGH",
+  "why": "r370: fn_1_F85A0 encodes the progress table into the card image bytewise (a key word is stored shuffled at +0x60, every other byte is xored with the generator: lbz/xor/stb, the asm loop reads r4+0..7 and the block bytes); a byte read is independent of the byte order and the table it reads is the host-native one. The conversion to on-card order happens afterwards, in fzgx_save_pack_payload -> fzgx_save_x_rank_block (unscramble, convert, scramble with the same key). Read in the asm of fn_1_F85A0 and in spline.c"
+ },
+ {
+  "check": "S-conv",
+  "file": "src/rel/main_rel/game_b.c",
+  "fn": "mota_native16",
+  "rank": "MED",
+  "why": "r370: one halfword of the motion file (.mta) converted by mota_native_anim; the walk converts every field of the layout game_b.c documents (u16 frames and bones, a u16 mask per bone, a u16 count per set channel and the 0x10-byte keys: two u16 and three f32, all of them) and the offset table (mota_native32). Data-dependent walk (counts and masks come from the file), so it is not a harness zone; not machine-compared with fn_1_4270C's reads"
+ },
+ {
+  "check": "S-conv",
+  "file": "src/rel/main_rel/game_b.c",
+  "fn": "mota_native32",
+  "rank": "MED",
+  "why": "r370: one word of the motion file (.mta), see mota_native16: the offset table and the f32/u32 fields of each key"
+ }
+]

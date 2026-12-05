@@ -125,7 +125,24 @@ extern void fn_8006CE1C(f32);
 extern void fn_1_3F894(void);
 extern void fn_8_CF94(GameTaskHooks *);
 
-typedef union { struct { u16 pad : 7; u16 value : 9; } a; struct { u16 pad : 4; u16 value : 12; } b; } fn_8_D034_Bits;
+typedef union {
+    struct {
+#ifdef __MWERKS__
+        u16 pad : 7; u16 value : 9;
+#else
+        /* MWCC allocates bit-fields from the MSB (value = the low 9 bits of the pad word); GCC little-endian from the LSB:
+           the host declares them in reverse to keep retail's bits */
+        u16 value : 9; u16 pad : 7;
+#endif
+    } a;
+    struct {
+#ifdef __MWERKS__
+        u16 pad : 4; u16 value : 12;
+#else
+        u16 value : 12; u16 pad : 4;
+#endif
+    } b;
+} fn_8_D034_Bits;
 #pragma opt_propagation off
 void fn_8_D034(void) {
     u8 fzgx_value;

@@ -68,7 +68,12 @@ int __flush_buffer(FILE *file, size_t *bytes_flushed) {
 
 int setvbuf(FILE *file, char *buffer, int mode, size_t size) {
     int io_mode;
+#ifdef __MWERKS__
     io_mode = (file->mode.half[0] >> 6) & 7;
+#else
+    /* half[0] is the high half of the big-endian mode word on retail (bits 7-9 from the MSB: file_kind); the host's is the low one */
+    io_mode = file->mode.bits.file_kind;
+#endif
     if (mode == 0)
         fflush(file);
     if (file->state.io_state != 0 || io_mode == 0)

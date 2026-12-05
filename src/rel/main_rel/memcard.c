@@ -441,9 +441,29 @@ typedef struct B40Entry {
 
 /* fn_1_B3900 */
 typedef union B40InputBits {
-    struct { u16 pad : 7; u16 value : 9; } a;
-    struct { u16 pad : 4; u16 value : 12; } b;
-    struct { u16 pad : 5; u16 value : 11; } c;
+    struct {
+#ifdef __MWERKS__
+        u16 pad : 7; u16 value : 9;
+#else
+        /* MWCC allocates bit-fields from the MSB (value = the low bits of the pad word); GCC little-endian from the LSB:
+           the host declares them in reverse to keep retail's bits */
+        u16 value : 9; u16 pad : 7;
+#endif
+    } a;
+    struct {
+#ifdef __MWERKS__
+        u16 pad : 4; u16 value : 12;
+#else
+        u16 value : 12; u16 pad : 4;
+#endif
+    } b;
+    struct {
+#ifdef __MWERKS__
+        u16 pad : 5; u16 value : 11;
+#else
+        u16 value : 11; u16 pad : 5;
+#endif
+    } c;
 } B40InputBits;
 
 /* fn_1_B5310 */
@@ -8353,7 +8373,14 @@ void fn_1_B4AC0(void) {
     lbl_1_bss_718B1 = 5;
     }
     {
-    typedef struct { u8 high:4; u8 low:4; } InputBits;
+    typedef struct {
+#ifdef __MWERKS__
+    u8 high:4; u8 low:4;
+#else
+    /* MWCC allocates bit-fields from the MSB (high = 0xF0); GCC little-endian from the LSB: reversed on the host */
+    u8 low:4; u8 high:4;
+#endif
+    } InputBits;
     lbl_1_bss_77309 = 0;
     v22 = lbl_1_bss_718B0;
     if (v22 == 255) {

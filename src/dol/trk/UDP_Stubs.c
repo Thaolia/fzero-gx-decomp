@@ -91,11 +91,20 @@ s32 fn_8008D92C(const char *arg0, FileMode *arg1, FILE *arg2) {
         v0 = 1;
     } else {
         u8 v5;
+#ifdef __MWERKS__
         v1 = *(u8 *)(arg1);
         v0 = *((u8 *)arg1 + 1);
         v2 = ((v1 >> 6) & 0x3);
         v3 = ((v1 >> 3) & 0x7);
         v0 = ((v0 >> 3) & 0x1);
+#else
+        /* the first two bytes of a retail FileMode hold open_mode (0xC0), io_mode (0x38) and binary_io (byte 1, 0x08): the host's
+           bit-fields start at the LSB, so the fields are read by name */
+        v1 = arg1->open_mode;
+        v2 = v1;
+        v3 = arg1->io_mode;
+        v0 = arg1->binary_io;
+#endif
         v5 = 0;
         switch (v2) {
         case 0:

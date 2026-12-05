@@ -278,6 +278,7 @@ void SIInit(void) {
 }
 
 typedef struct SIComm_s {
+#ifdef __MWERKS__
     u32 tcint : 1;
     u32 tcintmsk : 1;
     u32 comerr : 1;
@@ -290,6 +291,22 @@ typedef struct SIComm_s {
     u32 pad2 : 5;
     u32 channel : 2;
     u32 tstart : 1;
+#else
+    /* The SI COMCSR image written to __SIRegs[13]: MWCC allocates bit-fields from the MSB (tcint = 0x80000000, tstart = 1);
+       GCC little-endian from the LSB, so the host declares them in reverse to keep the register's bits */
+    u32 tstart : 1;
+    u32 channel : 2;
+    u32 pad2 : 5;
+    u32 inlngth : 7;
+    u32 pad1 : 1;
+    u32 outlngth : 7;
+    u32 pad0 : 4;
+    u32 rdstintmsk : 1;
+    u32 rdstint : 1;
+    u32 comerr : 1;
+    u32 tcintmsk : 1;
+    u32 tcint : 1;
+#endif
 } SIComm_s;
 
 typedef union SIComm_u {

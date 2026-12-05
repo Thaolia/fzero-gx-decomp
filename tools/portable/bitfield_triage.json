@@ -1,0 +1,150 @@
+[
+ {
+  "file": "src/dol/av/mmu.c",
+  "cls": "B-cast",
+  "fn": [
+   "fn_8000740C",
+   "fn_800074C4",
+   "fn_800075AC"
+  ],
+  "why": "r390: `Entry`/`PTE` are the PowerPC MMU's own page-table entry words (mfsr/mtsr/tlbie code, inline asm around C); the bit order is the hardware's, MWCC's allocation is what the CPU defines. The port replaces av/mmu.c (src/platform/os/os_mmu.c, FINDINGS item 5: the file does not even compile with GCC) so no host code runs these casts"
+ },
+ {
+  "file": "src/dol/av/mmu.c",
+  "cls": "B-raw",
+  "fn": [
+   "fn_8000740C",
+   "fn_800074C4"
+  ],
+  "why": "r390: `Entry`/`PTE` are the PowerPC MMU's own page-table entry words (mfsr/mtsr/tlbie code, inline asm around C); the bit order is the hardware's, MWCC's allocation is what the CPU defines. The port replaces av/mmu.c (src/platform/os/os_mmu.c, FINDINGS item 5: the file does not even compile with GCC) so no host code runs these casts"
+ },
+ {
+  "file": "src/dol/lg/lg.c",
+  "rec": "LGFlags",
+  "cls": "B-cast",
+  "fn": [
+   "Fn8006B55CClose",
+   "fn_8006AF94",
+   "fn_8006B188",
+   "fn_8006B224",
+   "fn_8006B294",
+   "fn_8006B628",
+   "fn_8006B6F8",
+   "fn_8006B7B4",
+   "fn_8006B870"
+  ],
+  "why": "r390: `flags` (flag7/flag6, byte 0 of each 0x1558-byte controller entry of lbl_80199670) is only ever written and tested by name inside lg.c (entry->flags.flag7/flag6 in fn_8006AF94, fn_8006B048..fn_8006B870); the `u8 *` casts are entry address arithmetic (+0xC, +0x14, +0x18, +0x4D, i * LG_ENTRY_SIZE), never a read of byte 0; the object is a zero-initialised data-unit array (`u8 lbl_80199670[]` is the data unit's spelling of the same storage, M-047) and nothing saves or copies the entries"
+ },
+ {
+  "file": "src/dol/lg/lg.c",
+  "rec": "LGFlags",
+  "cls": "B-mask",
+  "fn": "lbl_80199670",
+  "why": "r390: `flags` (flag7/flag6, byte 0 of each 0x1558-byte controller entry of lbl_80199670) is only ever written and tested by name inside lg.c (entry->flags.flag7/flag6 in fn_8006AF94, fn_8006B048..fn_8006B870); the `u8 *` casts are entry address arithmetic (+0xC, +0x14, +0x18, +0x4D, i * LG_ENTRY_SIZE), never a read of byte 0; the object is a zero-initialised data-unit array (`u8 lbl_80199670[]` is the data unit's spelling of the same storage, M-047) and nothing saves or copies the entries"
+ },
+ {
+  "file": "src/dol/lg/lg.c",
+  "rec": "LGFlags",
+  "cls": "B-raw",
+  "fn": [
+   "fn_8006AF94",
+   "fn_8006B048",
+   "fn_8006B188",
+   "fn_8006B224",
+   "fn_8006B294",
+   "fn_8006B55C",
+   "fn_8006B628",
+   "fn_8006B6F8",
+   "fn_8006B7B4",
+   "fn_8006B870"
+  ],
+  "why": "r390: `flags` (flag7/flag6, byte 0 of each 0x1558-byte controller entry of lbl_80199670) is only ever written and tested by name inside lg.c (entry->flags.flag7/flag6 in fn_8006AF94, fn_8006B048..fn_8006B870); the `u8 *` casts are entry address arithmetic (+0xC, +0x14, +0x18, +0x4D, i * LG_ENTRY_SIZE), never a read of byte 0; the object is a zero-initialised data-unit array (`u8 lbl_80199670[]` is the data unit's spelling of the same storage, M-047) and nothing saves or copies the entries"
+ },
+ {
+  "file": "src/dol/printf.c",
+  "rec": "FileMode",
+  "cls": "B-cast",
+  "fn": "__FileWrite",
+  "why": "r390: `__FileWrite` gets back the very FILE * `printf`/`vprintf` handed to `__pformatter` as its opaque context (void * round trip of one FILE object); no byte of the mode word is read raw"
+ },
+ {
+  "file": "src/dol/printf.c",
+  "rec": "FileMode",
+  "cls": "B-raw",
+  "fn": [
+   "printf",
+   "vprintf"
+  ],
+  "why": "r390: `__FileWrite` gets back the very FILE * `printf`/`vprintf` handed to `__pformatter` as its opaque context (void * round trip of one FILE object); no byte of the mode word is read raw"
+ },
+ {
+  "file": "src/dol/runtime/ansi_files.c",
+  "rec": "FileMode",
+  "cls": "B-cast",
+  "fn": "fn_8007B2A8",
+  "why": "r390: `__files` is initialised field by field (`{0, 1, 1, 2, 0, 0}` fills the bit-fields in declaration order, by name, on both targets); fn_8007B2A8 receives a fresh block from the allocator and zero-fills it (memset 0 is bit-symmetric); `__close_all` hands the block to the free function. The raw `mode.half[0]` read of setvbuf (buffer_io.c) and the byte reads of fn_8008D92C (UDP_Stubs.c) are fixed by name on the host (r390)"
+ },
+ {
+  "file": "src/dol/runtime/ansi_files.c",
+  "rec": "FileMode",
+  "cls": "B-mask",
+  "fn": "__files",
+  "why": "r390: `__files` is initialised field by field (`{0, 1, 1, 2, 0, 0}` fills the bit-fields in declaration order, by name, on both targets); fn_8007B2A8 receives a fresh block from the allocator and zero-fills it (memset 0 is bit-symmetric); `__close_all` hands the block to the free function. The raw `mode.half[0]` read of setvbuf (buffer_io.c) and the byte reads of fn_8008D92C (UDP_Stubs.c) are fixed by name on the host (r390)"
+ },
+ {
+  "file": "src/dol/runtime/ansi_files.c",
+  "rec": "FileMode",
+  "cls": "B-raw",
+  "fn": "__close_all",
+  "why": "r390: `__files` is initialised field by field (`{0, 1, 1, 2, 0, 0}` fills the bit-fields in declaration order, by name, on both targets); fn_8007B2A8 receives a fresh block from the allocator and zero-fills it (memset 0 is bit-symmetric); `__close_all` hands the block to the free function. The raw `mode.half[0]` read of setvbuf (buffer_io.c) and the byte reads of fn_8008D92C (UDP_Stubs.c) are fixed by name on the host (r390)"
+ },
+ {
+  "file": "src/dol/runtime/direct_io.c",
+  "rec": "FileMode",
+  "cls": "B-raw",
+  "fn": "fn_8007F13C",
+  "why": "r390: fn_8007F13C reads the ungetc bytes of the FILE (`(char *)file + io_state * 2 + 0xC`, behind the mode and state words), not the FileMode bits; io_state itself is a named bit-field"
+ },
+ {
+  "file": "include/msl/file.h",
+  "rec": "FileMode",
+  "cls": "B-union",
+  "fn": "<declaration>",
+  "why": "r390: FileModeWord.value/half[] are raw views of the mode word; the only reader, setvbuf (buffer_io.c `mode.half[0]`), takes `mode.bits.file_kind` on the host (r390) and nothing writes `value`/`half`. The declaration order stays MWCC's because the `__files` braced initialisers fill the fields positionally"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "rec": "ReplayEntry_F3BC0",
+  "cls": "B-cast",
+  "fn": "fn_1_F3BC0",
+  "why": "r390: the 0x80-byte replay event is read and written only through the bit-field names (ReplayEntry_F3BC0 in fn_1_F3BC0, ReplayEvent_F3574 in fn_1_F3574/fn_1_F45CC: the two views have the same field partition, so the same host bits); the buffer is serialised through the bit-stream writer fn_1_F43F0/fn_1_F444C with explicit widths and read back by title.c fn_8_5FD4 (TITLE_READ(n) assigned to the named fields), never copied as bytes; the begin/end triples that fn_1_F45CC copies raw are plain floats at +0x8/+0x38 (r145 reads the events through the names on the host)"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "rec": "ReplayEvent_F3574",
+  "cls": "B-cast",
+  "fn": "fn_1_F45CC",
+  "why": "r390: same as ReplayEntry_F3BC0: ReplayEntry_F45CC is the raw-offset spelling of the same event, its bit-field words are read through the ReplayEvent_F3574 names on the host (F45CC_START0 .. F45CC_STAGE, the `#else` macros) and the begin/end triples are copied as floats"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "rec": "RobTrack",
+  "cls": "B-cast",
+  "fn": "fn_1_97F80",
+  "why": "r390: the .ltt entries are big-endian words converted once, in place, to the host bit-field layout (`rob_track_to_host`: kind = word >> 29, volume = word & 0x1FFFFFFF, M-052 style); the B-cast is the pointer into the loaded file, the B-raw row is the big-endian load of each word"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "rec": "RobTrack",
+  "cls": "B-raw",
+  "fn": "rob_track_to_host",
+  "why": "r390: the .ltt entries are big-endian words converted once, in place, to the host bit-field layout (`rob_track_to_host`: kind = word >> 29, volume = word & 0x1FFFFFFF, M-052 style); the B-cast is the pointer into the loaded file, the B-raw row is the big-endian load of each word"
+ },
+ {
+  "file": "src/rel/main_rel/ranking.c",
+  "rec": "Sig_fn_8006B55C_Fn8006B55CFlags",
+  "cls": "B-raw",
+  "fn": "fn_1_156C08",
+  "why": "r390: `Sig_fn_8006B55C_Fn8006B55CData` is a signature-only copy of lg.c's controller entry (only its type is named: no field of it is accessed in ranking.c); the pointer comes from lg.c and goes back to lg.c's fn_8006B55C, which reads the flags by name"
+ }
+]
