@@ -1746,11 +1746,19 @@ static inline u32 abac_increase(u16 raw) {
 static inline u32 abac_decrease(u16 raw) {
     return (raw >> 3) & 1;
 }
+#ifdef __MWERKS__
 typedef struct {
     u8 pad:6;
     u8 increase:1;
     u8 decrease:1;
 } ABACByteFlags;
+#define ABAC_INCREASE(p) (((ABACByteFlags *)(p))->increase)
+#define ABAC_DECREASE(p) (((ABACByteFlags *)(p))->decrease)
+#else
+/* MWCC allocates bitfields from the MSB (increase 0x02, decrease 0x01); GCC little-endian from the LSB */
+#define ABAC_INCREASE(p) ((*(u8 *)(p) >> 1) & 1)
+#define ABAC_DECREASE(p) (*(u8 *)(p) & 1)
+#endif
 
 void fn_1_ABAC(ABACObject *arg0) {
     u16 controller;
@@ -1789,10 +1797,10 @@ void fn_1_ABAC(ABACObject *arg0) {
                     value.value = value.value - 1;
                 }
             } else {
-                if (((ABACByteFlags *)&lbl_1_bss_CC0[(s8)controller])->increase) {
+                if (ABAC_INCREASE(&lbl_1_bss_CC0[(s8)controller])) {
                     value.value = (s16)(((1) + value.value));
                 }
-                if (((ABACByteFlags *)&lbl_1_bss_CC0[(s8)controller])->decrease) {
+                if (ABAC_DECREASE(&lbl_1_bss_CC0[(s8)controller])) {
                     value.value = value.value - 1;
                 }
             }

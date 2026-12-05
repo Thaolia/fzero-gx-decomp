@@ -384,18 +384,19 @@ struct fn_1_83858_lbl_1_bss_9F8 {
 };
 
 /* fn_1_83858 */
+/* One entry per controller port (4): indexed by `port`, so a dimension of 1 would make GCC take every port as 0. */
 struct fn_1_83858_lbl_1_bss_CC0 {
-    u8 unk_0[1];
+    u8 unk_0[4];
 };
 
 /* fn_1_83858 */
 struct fn_1_83858_lbl_1_bss_A88 {
-    struct fn_1_83858_lbl_1_bss_A88_0_E6 unk_0[1];
+    struct fn_1_83858_lbl_1_bss_A88_0_E6 unk_0[4];
 };
 
 /* fn_1_83858 */
 struct fn_1_83858_lbl_1_bss_D70 {
-    u8 unk_0[1];
+    u8 unk_0[4];
 };
 
 /* fn_1_84038 */

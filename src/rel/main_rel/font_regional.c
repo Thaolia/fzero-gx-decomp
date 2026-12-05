@@ -475,14 +475,14 @@ void fn_1_4AF64(const char *format, ...) {
 /* fzgx:end fn_1_4AF64 */
 
 /* fzgx:begin fn_1_4B040 */
-void fn_1_4B040(FontText value) {
-    fn_1_4B1D4(0, (u8 *)value);
+f32 fn_1_4B040(FontText value) {
+    return fn_1_4B1D4(0, (u8 *)value);
 }
 /* fzgx:end fn_1_4B040 */
 
 /* fzgx:begin fn_1_4B068 */
-void fn_1_4B068(FontText value) {
-    fn_1_4B1D4(1, (u8 *)value);
+f32 fn_1_4B068(FontText value) {
+    return fn_1_4B1D4(1, (u8 *)value);
 }
 /* fzgx:end fn_1_4B068 */
 

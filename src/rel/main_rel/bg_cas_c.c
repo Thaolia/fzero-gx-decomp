@@ -593,15 +593,26 @@ typedef struct {
     DrawFn unk_42C;
 } Sub;
 
+/* The four parts (0x4100 apart) and the callbacks behind them are two views of one context. The parts
+ * are an array of four: declared with one element, GCC takes part[i] as in-bounds and runs the draw loop
+ * once, so only the first emblem was drawn. */
 typedef struct {
     sptr unk_0;
     u8 unk_4;
     u8 pad_5[7];
     u32 unk_C;
     u8 pad_10[0x10 - (sizeof(sptr) - 4)];
-    Part part[1];
-    u8 pad_4120[0x10000 - 0x4120];
+    Part part[4];
+} ManagerParts;
+
+typedef struct {
+    u8 pad_0[0x10000];
     Sub sub;
+} ManagerSub;
+
+typedef union {
+    ManagerParts p;
+    ManagerSub s;
 } Manager;
 
 
@@ -624,15 +635,15 @@ void fn_1_FCFA4(void *arg0) {
     if (m == 0) {
         return;
     }
-    f0 = m->sub.unk_420;
-    if (f0 != 0 && f0(&m->sub) != 0) {
+    f0 = m->s.sub.unk_420;
+    if (f0 != 0 && f0(&m->s.sub) != 0) {
         return;
     }
     if (lbl_1_bss_850C0__fzgx_offset_6.unk_0 != 0) {
         return;
     }
-    if ((m->unk_C & 0x40000000) != 0) {
-        p = (Ctx *)m->unk_0;
+    if ((m->p.unk_C & 0x40000000) != 0) {
+        p = (Ctx *)m->p.unk_0;
         status = camera_get_status();
         state = camera_get_state();
         lim = (u8)fn_1_3F854();
@@ -664,7 +675,7 @@ void fn_1_FCFA4(void *arg0) {
             }
         }
     } else {
-        if (!((m->unk_C & 0x80000000) == 0)) {
+        if (!((m->p.unk_C & 0x80000000) == 0)) {
             ok = 0;
         } else {
 allowed:
@@ -674,7 +685,7 @@ allowed:
     if (ok == 0) {
         return;
     }
-    f1 = m->sub.unk_424;
+    f1 = m->s.sub.unk_424;
     if (f1 != 0 && f1(m) == 0) {
         return;
     }
@@ -688,10 +699,10 @@ allowed:
     fn_80074918(1, 7, 0);
     fn_800720B0(0);
     fn_80072864(2);
-    for (i = 0; (s16)i < m->unk_4; i++) {
-        if (m->part[i].unk_40F0 != 0) {
-            lbl_1_data_3EFA8 = (uptr)&m->part[i];
-            m->sub.unk_42C(m, &m->part[i]);
+    for (i = 0; (s16)i < m->p.unk_4; i++) {
+        if (m->p.part[i].unk_40F0 != 0) {
+            lbl_1_data_3EFA8 = (uptr)&m->p.part[i];
+            m->s.sub.unk_42C(m, &m->p.part[i]);
         }
     }
 }

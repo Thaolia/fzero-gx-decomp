@@ -10322,21 +10322,33 @@ void fn_3_990C(void) {
 #include "types.h"
 
 #include "rel/customize/globals.h"
+#include "layout_check.h"
 
 typedef struct {
     u32 data[2];
 } SelSlot;
 
+/* `cur` runs 0..2 (WRAP(count, 0, 2)) and indexes `slot`: three slots, the third overlays pad_14/cur as on retail.
+ * With two, GCC takes `slot[cur]` as in bounds. */
 typedef struct {
     u32 unk_0;
-    SelSlot slot[2];
-    u8 pad_14[0x4];
-    s16 cur;
-    u8 pad_1A[0xC6 - 0x1A];
+    union {
+        SelSlot slot[3];
+        struct {
+            SelSlot slot2[2];
+            u8 pad_14[0x4];
+            s16 cur;
+            u8 pad_1A[0x2];
+        } n;
+    } u;
+    u8 pad_1C[0xC6 - 0x1C];
     s16 sel[3];
     s16 level;
     u8 pad_CE[0x2];
 } SelState;
+CHECK_SIZE_FIXED(SelState, 0xD0);
+CHECK_OFFSET_FIXED(SelState, u.n.cur, 0x18);
+CHECK_OFFSET_FIXED(SelState, sel, 0xC6);
 
 typedef struct {
     f32 unk_0;
@@ -10454,17 +10466,17 @@ s32 fn_3_9CA8(void) {
     if (lr != 0) {
         lbl_801A66A8 = 0;
         fn_1_A2D84(0xA9010000);
-        count = fn_3_9CA8__lbl_3_bss_20.cur + lr;
-        fn_3_9CA8__lbl_3_bss_20.cur = WRAP(count, 0, 2);
+        count = fn_3_9CA8__lbl_3_bss_20.u.n.cur + lr;
+        fn_3_9CA8__lbl_3_bss_20.u.n.cur = WRAP(count, 0, 2);
     }
 
     do {
-        fn_3_9CA8__lbl_3_bss_20.sel[fn_3_9CA8__lbl_3_bss_20.cur] = wrap(fn_3_9CA8__lbl_3_bss_20.sel[fn_3_9CA8__lbl_3_bss_20.cur], 0, 0);
-    } while (fn_1_151E20(fn_3_9CA8__lbl_3_bss_20.slot[fn_3_9CA8__lbl_3_bss_20.cur].data[fn_3_9CA8__lbl_3_bss_20.sel[fn_3_9CA8__lbl_3_bss_20.cur]], 3) == 0xFF);
+        fn_3_9CA8__lbl_3_bss_20.sel[fn_3_9CA8__lbl_3_bss_20.u.n.cur] = wrap(fn_3_9CA8__lbl_3_bss_20.sel[fn_3_9CA8__lbl_3_bss_20.u.n.cur], 0, 0);
+    } while (fn_1_151E20(fn_3_9CA8__lbl_3_bss_20.u.slot[fn_3_9CA8__lbl_3_bss_20.u.n.cur].data[fn_3_9CA8__lbl_3_bss_20.sel[fn_3_9CA8__lbl_3_bss_20.u.n.cur]], 3) == 0xFF);
 
     count = fn_3_9CA8__lbl_3_bss_20.level + (s16)ud;
     fn_3_9CA8__lbl_3_bss_20.level = WRAP(count, 0, 2);
-    entry = &fn_3_9CA8__lbl_3_bss_20.slot[fn_3_9CA8__lbl_3_bss_20.cur].data[fn_3_9CA8__lbl_3_bss_20.sel[fn_3_9CA8__lbl_3_bss_20.cur]];
+    entry = &fn_3_9CA8__lbl_3_bss_20.u.slot[fn_3_9CA8__lbl_3_bss_20.u.n.cur].data[fn_3_9CA8__lbl_3_bss_20.sel[fn_3_9CA8__lbl_3_bss_20.u.n.cur]];
     got = fn_1_151E20(*entry, fn_3_9CA8__lbl_3_bss_20.level);
     sum = got + value;
     value_2 = CLAMP(sum, 0, 0xFF);

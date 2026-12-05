@@ -101,17 +101,32 @@ typedef struct {
     u8 unk_1;
 } CounterEntry;
 
+#ifdef __MWERKS__
+#define BSS_B4(v) ((v).b4)
+#else
+/* MWCC allocates bitfields from the MSB (b0 = 0xF0, b4 = 0x08, b5 = 0x07); GCC little-endian from the LSB */
+#define BSS_B4(v) (((v).bits >> 3) & 1)
+#endif
+
 typedef struct {
+#ifdef __MWERKS__
     u8 b0 : 4;
     u8 b4 : 1;
     u8 b5 : 3;
+#else
+    u8 bits;
+#endif
     u8 pad[5];
 } BssA88;
 
 typedef struct {
+#ifdef __MWERKS__
     u8 b0 : 4;
     u8 b4 : 1;
     u8 b5 : 3;
+#else
+    u8 bits;
+#endif
 } BssCC0;
 
 typedef CarBody SoundCar;
@@ -4131,11 +4146,11 @@ void fn_1_A31E4(void) {
                     }
                     count++;
                 }
-                if ((((BssA88 *)&lbl_1_bss_A88))[i].b4) {
+                if (BSS_B4((((BssA88 *)&lbl_1_bss_A88))[i])) {
                     count2++;
                 }
                 f = fn_1_8652C(SND_CAR_INDEX((sptr)(id)));
-                if ((((BssCC0 *)&lbl_1_bss_CC0))[i].b4 && f > lbl_1_rodata_4540.unk_0 && fn_1_3F0C8() != 0x28) {
+                if (BSS_B4((((BssCC0 *)&lbl_1_bss_CC0))[i]) && f > lbl_1_rodata_4540.unk_0 && fn_1_3F0C8() != 0x28) {
                     fn_80067344(1, 0x10, 0xB0270000, tbl[i].unk_2);
                     if (state->unk_740 == 0 && state->unk_744 <= 0x2D) {
                         fn_80067898(0xA9091500);
@@ -4186,11 +4201,11 @@ void fn_1_A31E4(void) {
                     }
                     count++;
                 }
-                if ((((BssA88 *)&lbl_1_bss_A88))[i].b4) {
+                if (BSS_B4((((BssA88 *)&lbl_1_bss_A88))[i])) {
                     count2++;
                 }
                 f = fn_1_8652C(SND_CAR_INDEX(id));
-                if ((((BssCC0 *)&lbl_1_bss_CC0))[i].b4 && f > lbl_1_rodata_4540.unk_0 && fn_1_3F0C8() != 0x28) {
+                if (BSS_B4((((BssCC0 *)&lbl_1_bss_CC0))[i]) && f > lbl_1_rodata_4540.unk_0 && fn_1_3F0C8() != 0x28) {
                     fn_80067344(1, 0x10, 0xB0270000, tbl[i].unk_2);
                     if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
                         fn_80067898(0xA9091500);

@@ -1,0 +1,49 @@
+[
+ {
+  "file": "src/dol/adx/*.c",
+  "rank": "MED",
+  "why": "r380: per-channel arrays of the ADX/AX libraries (input, output, voices, buffers, pan, filter...): dim 2 is the library's stereo limit and every creator in the game passes 2 channels (fn_8004CD70(2, ...) in sel.c, option/_prolog.c, winning.c; fn_80047C94(2, ...) in ADXT_InsertHdrSfa.c; fn_8004EF28 gets the handle's maximum_channels), the loops run `channel < n` with n <= 2. The `loop-cut`/`differs` of --asm is GCC unrolling a loop of at most 2 iterations, as designed; the retail structs hold the same two entries followed by the next member"
+ },
+ {
+  "file": "src/dol/ahx/ahx_player.c",
+  "member": "AhxPlayer.output",
+  "rank": "MED",
+  "why": "r380: output[2] is one SJ per channel; fn_80054354 is called with channels = 1 (ahx_adxt.c:121) and the loop is `i < channels`: at most 2 on every path. The loop-cut is GCC unrolling a loop of at most 2 iterations"
+ },
+ {
+  "file": "src/dol/CARD*.c",
+  "rank": "MED",
+  "why": "r380: OSSramEx.flashID[2]/flashIDCheckSum[2] are one entry per EXI memory card channel (CARD_NUM_CHANS = 2); `chan` is the slot of the card control block table lbl_80177960[2], 0 or 1 (the SDK declares OSSramEx the same way); not in a loop"
+ },
+ {
+  "file": "src/dol/card/*.c",
+  "rank": "MED",
+  "why": "r380: OSSramEx.flashID[2]/flashIDCheckSum[2] are one entry per EXI memory card channel (CARD_NUM_CHANS = 2); `chan` is the slot of the card control block table lbl_80177960[2], 0 or 1 (the SDK declares OSSramEx the same way); not in a loop"
+ },
+ {
+  "file": "src/dol/trk/nubevent.c",
+  "rank": "MED",
+  "why": "r380: TRKEventQueue.events[2] is a two-entry ring: the index is `(next + count) % 2` and `next` wraps at 2 (TRKPostEvent / TRKGetNextEvent); not in a loop"
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "fn": "fn_3_9CA8",
+  "member": "SelSlot.data",
+  "rank": "MED",
+  "why": "r380: data[2] is indexed by `sel[cur]`, which this function rewrites with wrap(x, 0, 0) (always 0) before every use; the other writers of the sel[] words (0xC6) are not in this function. Not in a loop whose bound is the index. (The slot[cur] index itself, cur up to 2 over a two-slot array, was a real out-of-range access and is fixed: SelState.u.slot[3])"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_BA144",
+  "member": "BAState.unk_30",
+  "rank": "MED",
+  "why": "r380: unk_30[2] holds the file count of each memory card slot; `st->unk_16` is the selected slot and is only ever assigned 0, 1 or its own saved copy `unk_1A` (set from unk_16 at 11017/11042, restored on cancel at 11073); not in a loop"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_BC310",
+  "member": "McMenu.count",
+  "rank": "MED",
+  "why": "r380: count[2] holds the file count of each memory card slot; `menu->card` is the selected slot, 0 or 1 (McMenu::card, the same two-slot index as lbl_1_bss_77380[2]); not in a loop"
+ }
+]

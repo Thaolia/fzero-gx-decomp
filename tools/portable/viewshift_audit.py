@@ -27,28 +27,39 @@ bytes). The check runs over the whole tree at once (a view and its record are us
             author knew the record. This is how the link is found when another module hands the pointer over (DrawRecord pre-fix:
             `sizeof(ColiSub54)`; RankingModel pre-fix: a sibling view of the same file); without the name the same shape is a
             coincidence, so a view of an unnamed record that arrives through `void *` is not found (limit of the tool);
-    struct  the same match without T's name: reported as coincidence only (font packets, matrices and particle records share shapes).
+    slot    a view P whose pads name a record Q (`__builtin_offsetof(CarBody, unk_49C)`, the member named) holds a `V *` at the
+            retail offset where Q declares a `T *` (top-level members): the pointer P reads is the one Q holds, so V is laid over
+            T. This finds a view of a record that no cast and no name connects (get_line.c `LineEntry` over `CarProgress`);
+    struct  the same match without T's name: coincidence, and only listed when it is rich (weight 6, two kinds of member; `--weak`
+            lists the rest): font packets, matrices and particle records share shapes. The match must also agree on the members
+            before T's first widened one (no member of V sits on a leaf of another shape), must not be homogeneous (all members of
+            one kind and size: vectors, tables of words), only the best-fitting records of a view count (the one the file names
+            first) and at most 3 distinct records may fit it.
+    A record that no pointer, parameter, variable or cast ever points to (nor one that embeds it) is storage, not a view, and is
+    left out.
   R-shift  the byte a member of V holds at retail offset `base + o` is, on the host, where T keeps that retail byte
            (`map_T(base + o)`), but the view reaches another one (`position.x` on the high half of `unk_8`). Only a member that the
-           view keeps at its retail address (or moves by its own alignment) is wrong; a view that moved it by its own widening is the
-           host-true type, and T, a retail-literal copy, is checked the other way round. Views whose pads come from
+           view keeps at its retail address (or a lone pointer that its own alignment moved by 4) is wrong; a view that moved it by
+           its own widening is the host-true type, and T, a retail-literal copy, is checked the other way round. A member that
+           widens itself over a non-pointer of T and a pad that nothing reads are not reported. Views whose pads come from
            LAYOUT_OFFSETOF/offsetof(T, m) land right by construction, so the fixed M-138 views drop out by computation, not by a
            token test: a protected view that still mismatches is a regression and is listed.
   R-pad    a literal `u8 pad[K]` of V holds, on retail, a whole widened member of T whose host extent leaves the pad's host extent
-           (the pad hides a pointer and the next member overlaps it). Likely only when a shifted member of the pair is used.
+           (the pad hides a pointer and the next member overlaps it). Only listed when a member of the pair is shifted, likely only when
+           that member is used.
   R-raw    `*((u8 *)t + K)` (a byte pointer to a record T, a constant K, dereferenced): the host adds K where T keeps the retail
            byte at another offset (rep_memcard.c `unk_34`/`unk_35` pre-fix).
 
 Severity from the access of the shifted member: HIGH written (assignment, `++`, compound), MED read, LOW only its address is taken
 (`&v->m`, an array member decaying to a pointer: the callee may write, a person looks) or no access in the tree. Rank from the
-evidence: proved (flow, or R-raw on a member start), likely (named struct, R-pad of a used pair), coincidence (`--all`).
-`triaged` = a proved/likely row of tools/portable/viewshift_triage.json ([{file, view, member?, record?, rank, why}]; `view` is the
-function for R-raw and `member` its `+0xK`; `why` and the severity `rank` (HIGH/MED/LOW) it was written for are mandatory: a row that
+evidence: proved (flow, slot, or R-raw on a member start), likely (named struct, R-pad of a used pair), coincidence (`--all`).
+`triaged` = a row of any rank in tools/portable/viewshift_triage.json ([{file, view, member?, record?, rank, why}]; `view`, `member`
+and `record` may be lists; `view` is the function for R-raw and `member` its `+0xK`; `why` and the severity `rank` (HIGH/MED/LOW) it was written for are mandatory: a row that
 comes back at a higher severity stays visible). Keys are stable (`R-shift|file|view|member`, `R-pad|file|view|pad`,
 `R-raw|file|fn|record|0xK`; no line numbers), the row's record is the best-evidenced one (`also` lists its copies).
 
   python3 tools/portable/viewshift_audit.py [FILE.c ...] [--only SUBSTR] [--scope SUBSTR] [--all] [--list-views] [--rev REV]
-        [--jobs N] [--json OUT] [--md OUT] [--triage F | --no-triage] [--no-scan-cache] [--regional]
+        [--jobs N] [--json OUT] [--md OUT] [--triage F | --no-triage] [--no-scan-cache] [--regional] [--weak]
         [--raw OUT.pkl | --from-raw IN.pkl]
 
 --only SUBSTR   report rows whose file, view or record contains SUBSTR (the whole tree is still scanned: a view and its record are in
@@ -58,7 +69,8 @@ comes back at a higher severity stays visible). Keys are stable (`R-shift|file|v
 --rev REV       audit a git revision (`git archive` into a scratch copy, a private scan cache; the whole tree is scanned cold, about 6
                 minutes): `--rev 95b107f4~1 --only ranking_c` reports RankingModel (HIGH, named struct), `--only sel_static_disp_c`
                 DispObject.value HIGH / .children MED (flow from AurObj), `--only bg_cas.c` DrawRecord (MED, named struct);
-                `--rev HEAD --scope sel_static_disp_c` Display151054.unk_10 HIGH / .unk_34 MED before r360's fix;
+                `--rev af37513e~1 --scope sel_static_disp_c` Display151054.unk_10 HIGH / .unk_34 MED before the r361 fix;
+                `--rev ccc9f1f2 --only get_line` LineEntry.unk_100 / .rel_xpos MED, proved (slot) before the get_line.c fix;
                 `--rev 5aa8e4b5~1 --scope bg_cas_c` FD844_Slot.unk_4104 HIGH / Texture.unk_40E4/40E8 MED (flow);
                 `--rev 910cb4e8~1 --scope rep_memcard` R-raw unk_34/unk_35 (HIGH)
 --all           also print triaged and coincidence rows (and the sites of every row); --list-views prints every (view, record) pair
@@ -219,8 +231,9 @@ def kind_of(t):
     return "?"
 
 
-def leaves(t, out, base=0, path="", depth=0):
-    """Fill out {path: (offset, size, kind)} with the leaves of a record type of this parse."""
+def leaves(t, out, base=0, path="", depth=0, meta=None):
+    """Fill out {path: (offset, size, kind)} with the leaves of a record type of this parse; `meta` collects the records the
+    pointer leaves point to (meta["ptrs"][path] = record id) and the records embedded by value (meta["emb"])."""
     if depth > 6:
         return
     for f in t.get_fields():
@@ -229,10 +242,10 @@ def leaves(t, out, base=0, path="", depth=0):
         ft = f.type.get_canonical()
         off = base + f.get_field_offsetof() // 8
         name = f.spelling or "<anon@%d>" % off
-        add_type(ft, off, (path + "." + name) if path else name, out, depth)
+        add_type(ft, off, (path + "." + name) if path else name, out, depth, meta)
 
 
-def add_type(ft, off, name, out, depth):
+def add_type(ft, off, name, out, depth, meta=None):
     k = ft.kind
     sz = ft.get_size()
     if sz <= 0:
@@ -242,20 +255,29 @@ def add_type(ft, off, name, out, depth):
         if d.kind == K.UNION_DECL:
             out[name] = (off, sz, "u")
         else:
-            leaves(ft, out, off, name, depth + 1)
+            if meta is not None:
+                meta["emb"].add(rid_of(d.get_definition() or d))
+            leaves(ft, out, off, name, depth + 1, meta)
     elif k == TK.CONSTANTARRAY:
         et = ft.element_type.get_canonical()
         n = ft.element_count
         esz = et.get_size()
         if et.kind in (TK.RECORD, TK.POINTER, TK.LONG, TK.ULONG) and 0 < n <= MAXEXPAND:
             for i in range(n):
-                add_type(et, off + i * esz, "%s[%d]" % (name, i), out, depth + 1)
+                add_type(et, off + i * esz, "%s[%d]" % (name, i), out, depth + 1, meta)
         elif et.kind == TK.CONSTANTARRAY:
             out[name] = (off, sz, "x")
         else:
+            if meta is not None and et.kind == TK.RECORD:
+                d = et.get_declaration()
+                meta["emb"].add(rid_of(d.get_definition() or d))
             out[name] = (off, sz, "b" if et.kind in BYTES else "a" + kind_of(et))
     elif k == TK.POINTER:
         out[name] = (off, sz, "p")
+        if meta is not None:
+            d = rec_decl(ft.get_pointee())
+            if d is not None:
+                meta["ptrs"][name] = rid_of(d)
     else:
         kd = kind_of(ft)
         if kd != "?":
@@ -270,6 +292,7 @@ class Extractor:
         self.flows = {}     # (file, line, col, vrid, trid) -> dict(base, fn, how)
         self.acc = {}       # (rid, member, mode, file, fn) -> line
         self.raws = {}      # (file, line, col, trid) -> dict(c, base, fn, mode)
+        self.ptrt = set()   # ids and names of the records some pointer, parameter, variable or cast points to
         self.fn = ""
 
     def note(self, d):
@@ -280,9 +303,22 @@ class Extractor:
     def layout(self, d):
         t = d.type
         lv = {}
-        leaves(t.get_canonical(), lv)
+        meta = dict(ptrs={}, emb=set())
+        leaves(t.get_canonical(), lv, meta=meta)
         f = rel_of(d.location.file.name) if d.location.file else None
-        return (re.sub(r"^(struct|union) ", "", d.type.spelling or d.spelling), f, d.location.line, t.get_size(), lv)
+        return (re.sub(r"^(struct|union) ", "", d.type.spelling or d.spelling), f, d.location.line, t.get_size(), lv,
+                meta["ptrs"], sorted(meta["emb"]))
+
+    def target(self, t, depth=0):
+        """note the record a pointer type (or an array of them) points to"""
+        t = t.get_canonical()
+        while t.kind in (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY) and depth < 4:
+            t, depth = t.element_type.get_canonical(), depth + 1
+        if t.kind == TK.POINTER:
+            d = rec_decl(t.get_pointee())
+            if d is not None:
+                self.ptrt.add(rid_of(d))
+                self.ptrt.add(re.sub(r"^(struct|union) ", "", d.type.spelling or d.spelling))
 
     def top_records(self):
         """records declared in the main file (view candidates and local sources)"""
@@ -301,6 +337,12 @@ class Extractor:
     def run(self):
         self.top_records()
         for c in self.tu.cursor.get_children():
+            if c.kind == K.VAR_DECL:
+                self.target(c.type)
+            elif c.kind == K.FUNCTION_DECL:
+                for a in c.get_arguments():
+                    self.target(a.type)
+                self.target(c.result_type)
             if c.kind == K.FUNCTION_DECL and c.is_definition():
                 f = c.location.file
                 if f is None or rel_of(f.name) is None:
@@ -335,6 +377,8 @@ class Extractor:
 
     def walk(self, n, mode):
         k = n.kind
+        if k in (K.VAR_DECL, K.PARM_DECL):
+            self.target(n.type)
         if k == K.MEMBER_REF_EXPR:
             self.access(n, mode)
             ks = kids(n)
@@ -418,6 +462,8 @@ class Extractor:
         v = rec_decl(t.get_pointee())
         if v is None:
             return
+        self.ptrt.add(rid_of(v))
+        self.ptrt.add(re.sub(r"^(struct|union) ", "", v.type.spelling or v.spelling))
         cs = kids(n)
         if not cs:
             return
@@ -534,19 +580,20 @@ def per_file(job):
             return {"path": name, "error": "%s: %r" % (abi, e)}
         res[abi] = ex
     h, r = res["h"], res["r"]
-    out = dict(path=name, recs={}, flows={}, acc=[], raws={})
+    out = dict(path=name, recs={}, flows={}, acc=[], raws={}, ptrt=[])
     for rid, hv in h.recs.items():
         rv = r.recs.get(rid)
         if rv is None:
             continue
         paths = list(dict.fromkeys(list(rv[4]) + list(hv[4])))
         lv = tuple((p, rv[4].get(p), hv[4].get(p)) for p in paths)
-        out["recs"][rid] = (hv[0], hv[1], hv[2], rv[3], hv[3], lv)
+        out["recs"][rid] = (hv[0], hv[1], hv[2], rv[3], hv[3], lv, hv[5], hv[6])
     for key, fv in h.flows.items():
         rv = r.flows.get(key)
         if rv is not None:
             out["flows"][key] = (rv["base"], fv["base"], fv["fn"], fv["how"])
     out["acc"] = [k + (v,) for k, v in h.acc.items()]
+    out["ptrt"] = sorted(h.ptrt)
     out["raws"] = {k: (rv["c"], rv["base"], h.raws[k]["c"], h.raws[k]["base"], h.raws[k]["fn"], h.raws[k]["mode"])
                    for k, rv in r.raws.items() if k in h.raws}
     return out
@@ -561,6 +608,7 @@ RANKORDER = {"proved": 0, "likely": 1, "triaged": 2, "coincidence": 3}
 SEVORDER = {"HIGH": 0, "MED": 1, "LOW": 2}
 MODESEV = {"w": "HIGH", "r": "MED", "a": "LOW"}
 SEVLOW = {"HIGH": "high", "MED": "med", "LOW": "low"}
+WEAK = 6.0              # an unnamed record must fit V with this weight and two kinds of member to be listed at all
 MAXCLASSES = 3          # a view that fits more distinct records than this is a generic shape (a position and three angles)
 
 
@@ -571,7 +619,7 @@ def top(path):
 class Rec:
     def __init__(self, rid, v):
         self.rid = rid
-        self.name, self.file, self.line, self.rsize, self.hsize, self.leaves = v
+        self.name, self.file, self.line, self.rsize, self.hsize, self.leaves, self.ptrs, self.emb = v
         self.rl = sorted((r[0], r[1], r[2], p, h) for p, r, h in self.leaves if r)
         self.rk = [x[0] for x in self.rl]
         self.hl = sorted((h[0], h[1], h[2], p) for p, r, h in self.leaves if h)
@@ -614,8 +662,9 @@ def compat(a, b, size):
 
 def load(results):
     recs, flows, acc = {}, collections.defaultdict(list), collections.defaultdict(list)
-    raws = []
+    raws, ptrt = [], set()
     for r in results:
+        ptrt.update(r.get("ptrt", ()))
         for (f, line, col, trid), (cr, br, ch, bh, fn, md) in r.get("raws", {}).items():
             raws.append((f, line, col, trid, cr, br, ch, bh, fn, md))
         for rid, v in r["recs"].items():
@@ -625,7 +674,7 @@ def load(results):
             flows[(vrid, trid)].append((br, bh, f, line, fn, how))
         for (rid, member, mode, f, fn, line) in r["acc"]:
             acc[(rid, member)].append((mode, f, fn, line))
-    return recs, flows, acc, raws
+    return recs, flows, acc, raws, ptrt
 
 
 _TEXT = {}
@@ -647,6 +696,18 @@ def typed_leaves(v):
 WEIGHT = {"f": 1.5, "p": 1.5}
 
 
+def prefix_fits(v, t, tl):
+    """the typed members of V before T's first widened member sit on leaves of T of the same shape too (retail layouts agree
+    on the whole view, not only on the part that moves)"""
+    for p, r, h in tl:
+        if r[0] >= t.z:
+            break
+        x = t.rleaf(r[0])
+        if x is None or x[0] != r[0] or x[1] != r[1] or not compat(x[2], r[2], r[1]):
+            return False
+    return True
+
+
 def structural(recs):
     """{V rid: [(score, matched, T rid)]}: records whose retail layout carries V's members on leaves of the same shape, from T's
     first widened member on. Every typed member of V in that zone must sit on a leaf of T of its size and kind (a 4-byte integer
@@ -664,6 +725,8 @@ def structural(recs):
         tl = typed_leaves(v)
         if len(tl) < 2:
             continue
+        if len({(r[2], r[1]) for _, r, _ in tl}) <= 1:
+            continue        # a homogeneous view (vectors, matrices, tables of words) fits anything
         offs = sorted(r[0] for _, r, _ in tl)
         score = collections.defaultdict(float)
         cnt = collections.Counter()
@@ -684,12 +747,12 @@ def structural(recs):
         for trid, sc in score.items():
             t = recs[trid]
             zone = len(offs) - bisect.bisect_left(offs, t.z)
-            if cnt[trid] >= 2 and cnt[trid] == zone and sc >= 3.0:
+            if cnt[trid] >= 2 and cnt[trid] == zone and sc >= 3.0 and prefix_fits(v, t, tl):
                 out.setdefault(v.rid, []).append((sc, cnt[trid], trid, len(kinds[trid])))
     return out
 
 
-def check_pair(v, t, br, bh):
+def check_pair(v, t, br, bh, acc):
     """members of V that land, on the host, on another byte of T than on retail:
     {member: [(leaf path, V's retail offset, expected host offset, actual host offset, agrees on retail, T's retail leaf)]}"""
     bad = collections.defaultdict(list)
@@ -699,10 +762,16 @@ def check_pair(v, t, br, bh):
         e = t.to_host(br + r[0])
         if e is None:
             continue
+        if r[2] == "b" and not acc.get((v.rid, top(p))):
+            continue        # a pad nobody reads
+        if h[1] != r[1]:
+            x = t.rleaf(br + r[0])
+            if not (x is not None and x[2] == "p" and x[1] == r[1]):
+                continue    # a member that widens itself over a non-pointer of T: V is host-true, T the retail-literal copy
         actual = bh + h[0]
         # only a view that keeps the member at its retail address is wrong when T moved it; a view that moved it with its own
         # widening is the host-true type and T (a retail-literal copy) is the one to look at: its own pair covers that
-        if e != actual and (actual == br + r[0] or r[0] == v.z):
+        if e != actual and (actual == br + r[0] or (r[0] == v.z and r[2] == "p" and 0 < actual - (br + r[0]) <= 4)):
             x = t.rleaf(br + r[0])
             agree = (x[0] == br + r[0] and x[1] == r[1] and compat(x[2], r[2], r[1])) if r[2] in TYPED else True
             bad[top(p)].append((p, r[0], e, actual, agree, x[3]))
@@ -727,7 +796,7 @@ def check_pads(v, t, br, bh):
 
 
 def evaluate(results):
-    recs, flows, acc, raws = load(results)
+    recs, flows, acc, raws, ptrt = load(results)
     spairs = structural(recs)
     cand = {}       # (V, T) -> dict(ev, bases, ...)
     byname = collections.defaultdict(set)
@@ -749,25 +818,71 @@ def evaluate(results):
             classes.setdefault(recs[tr].cls, (sc, m, tr))
         if len(classes) > MAXCLASSES:
             continue
-        for sc, m, tr, nk in lst:
-            if (vr, tr) not in cand:
+        vtext = file_text(recs[vr].file)
+        keep = [x for x in lst if re.search(r"\b%s\b" % re.escape(recs[x[2]].name), vtext)] or lst   # the record the file names
+        top = max(x[0] for x in keep)
+        for sc, m, tr, nk in keep:
+            if sc >= top - 0.5 and (vr, tr) not in cand:
                 cand[(vr, tr)] = dict(ev="struct", bases=[(0, 0)], match=(sc, m, nk), classes=len(classes))
+    # a view P whose pads name a record Q (`__builtin_offsetof(CarBody, unk_49C)`) and that holds a `V *` at the retail offset
+    # where Q declares a `T *`: the pointer P reads is the one Q holds, so V is laid over T (fn_1_106EB0_Obj.line over
+    # CarBody.unk_49C = CarProgress *). Top-level members only; the offsetof must name that member.
+    slotmap = collections.defaultdict(list)
+    for q in recs.values():
+        if q.ptrs and not is_lib(q.file):
+            ql = {pth: r for pth, r, h in q.leaves if r}
+            for pth, trid in q.ptrs.items():
+                if pth in ql and trid in recs and not re.search(r"[.\[]", pth):
+                    slotmap[ql[pth][0]].append((q.name, trid, pth))
+    for pr in recs.values():
+        if not pr.ptrs or is_lib(pr.file):
+            continue
+        ptext = file_text(pr.file)
+        rl = {pth: r for pth, r, h in pr.leaves if r}
+        for pth, vrid in pr.ptrs.items():
+            if pth not in rl or re.search(r"[.\[]", pth):
+                continue
+            for qname, tr, qpath in slotmap.get(rl[pth][0], ()):
+                if not re.search(r"offsetof\(\s*%s\s*,\s*%s\b" % (re.escape(qname), re.escape(qpath)), ptext):
+                    continue
+                if vrid not in recs:
+                    names = byname.get(vrid.rsplit(":", 1)[-1], ())
+                    vrid = next(iter(names)) if len(names) == 1 else None
+                if vrid in recs and vrid != tr and cand.get((vrid, tr), {}).get("ev") != "flow":
+                    cand[(vrid, tr)] = dict(ev="slot", bases=[(0, 0)], match=None, classes=0,
+                                            via="%s.%s = %s.%s" % (pr.name, pth, qname, qpath))
+    # a record that no pointer, parameter, variable or cast ever points to (nor one that embeds it) is storage, not a view
+    tgt = set(ptrt)
+    grew = True
+    while grew:
+        grew = False
+        for r in recs.values():
+            if r.rid in tgt or r.name in tgt:
+                for e in r.emb:
+                    if e not in tgt:
+                        tgt.add(e)
+                        grew = True
+                        if e in recs:
+                            tgt.add(recs[e].name)
+    cand = {k: c for k, c in cand.items() if recs[k[0]].rid in tgt or recs[k[0]].name in tgt}
     rows, pairs = {}, []
     for (vr, tr), c in sorted(cand.items()):
         v, t = recs[vr], recs[tr]
         if not (v.widens or t.widens):
             continue
         named = bool(re.fullmatch(r"[A-Za-z_]\w*", t.name)) and bool(re.search(r"\b%s\b" % re.escape(t.name), file_text(v.file)))
-        if c["ev"] == "flow":
+        if c["ev"] in ("flow", "slot"):
             rank = "proved"
         elif c["match"][0] >= 4.5 and c["match"][2] >= 2 and named:
             rank = "likely"
         else:
             rank = "coincidence"
         c["named"] = named
+        if c["ev"] == "struct" and not named and (c["match"][0] < WEAK or c["match"][2] < 2) and "--weak" not in sys.argv:
+            continue        # a shape that poor fits anything (a few integers and floats): not listed without --weak
         for br, bh in c["bases"]:
-            bad = check_pair(v, t, br, bh)
-            padrows = check_pads(v, t, br, bh)
+            bad = check_pair(v, t, br, bh, acc)
+            padrows = check_pads(v, t, br, bh) if bad else []
             pairs.append((v, t, c, br, bh, bad, padrows))
             hot = any(acc.get((vr, mem)) for mem in bad)        # a member that is shifted and used
             for mem, lst in bad.items():
@@ -787,14 +902,14 @@ def evaluate(results):
                 row["msg"] = ("`%s.%s` is retail 0x%X of `%s` (`%s`), the host puts it at 0x%X where `%s` keeps %s, not %s"
                               % (v.name, lf[0], br + lf[1], t.name, lf[5], lf[3], t.name,
                                  "`%s`" % hl[3] if hl else "padding", "0x%X" % lf[2]) +
-                              " [%s%s]" % (c["ev"], ", named" if named else ""))
+                              " [%s%s%s]" % (c["ev"], " " + c["via"] if c.get("via") else "", ", named" if named else ""))
                 row["also"] = []
                 old = rows.get(key)
                 if old is None:
                     rows[key] = row
                 else:       # the same view fits several copies of the record: the best evidence names the row
-                    best = (RANKORDER[rk], c["ev"] != "flow", not named, t.name) < \
-                        (RANKORDER[old["rank"]], old["evidence"] != "flow", not old["named"], old["record"])
+                    best = (RANKORDER[rk], c["ev"] not in ("flow", "slot"), not named, t.name) < \
+                        (RANKORDER[old["rank"]], old["evidence"] not in ("flow", "slot"), not old["named"], old["record"])
                     new_row, other = (row, old) if best else (old, row)
                     new_row["also"] = sorted(set(new_row["also"]) | set(other["also"]) | {other["record"]})
                     new_row["also"] = [x for x in new_row["also"] if x != new_row["record"]]
@@ -830,6 +945,10 @@ def evaluate(results):
                          msg="`(u8 *)%s + 0x%X` is `%s` (retail 0x%X) but the host adds 0x%X where `%s` keeps %s, not 0x%X [raw offset]"
                          % (t.name, cr, x[3], br + cr, bh + ch, t.name, "`%s`" % hl[3] if hl else "padding", e))
     return list(rows.values()), pairs, recs
+
+
+def as_list(x):
+    return x if isinstance(x, list) else [x]
 
 
 def load_triage(path):
@@ -894,10 +1013,12 @@ def main():
     triage = [] if "--no-triage" in sys.argv else load_triage(opt("--triage", HERE / "viewshift_triage.json"))
     for r in rows:
         r["sev_name"] = r["sev"]
-        if r["rank"] in ("proved", "likely"):
+        if r["rank"] != "triaged":
             for t in triage:
-                if fnmatch.fnmatch(r["file"], t["file"]) and t["view"] == r["view"] and t.get("member", r["member"]) == r["member"] \
-                        and t.get("record", r["record"]) == r["record"] and SEVORDER[r["sev"]] >= SEVORDER[t["rank"]]:
+                if fnmatch.fnmatch(r["file"], t["file"]) and r["view"] in as_list(t["view"]) \
+                        and r["member"] in as_list(t.get("member", r["member"])) and r["record"] in as_list(t.get("record", r["record"])) \
+                        and SEVORDER[r["sev"]] >= SEVORDER[t["rank"]]:
+                    r["was"] = r["rank"]
                     r["rank"] = "triaged"
                     r["msg"] += " | triaged: " + t["why"]
                     break

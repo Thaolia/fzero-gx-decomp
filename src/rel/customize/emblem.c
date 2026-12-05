@@ -929,6 +929,10 @@ u32 fn_3_149AC(u8 *data, s16 x, s16 y) {
         py = y % 4;
         offset = (tile << 5) + ((px + (py << 2)) << 1);
         memcpy(&pix, data + offset, 2);
+#ifndef __MWERKS__
+        /* the texel bytes are big-endian: the console copy reads a native halfword */
+        pix = (u16)((pix << 8) | (pix >> 8));
+#endif
         if (pix & 0x8000) {
             color.a = 0xFF;
             color.r = (pix >> 7) & 0xF8;

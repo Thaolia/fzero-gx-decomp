@@ -22,5 +22,94 @@
   "record": "Obj_1_bss_F68_Target",
   "rank": "LOW",
   "why": "r360: same pair as CamRecord.unk_58 (the cast source is a pointer to the camera record array declared with the placeholder type `Obj_1_bss_F68_Target`); the pad holds no pointer of the camera record"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas_d.c",
+  "view": "fn_1_10069C_Arg0",
+  "record": "fn_1_F65A0_Arg0",
+  "rank": "MED",
+  "why": "r370 view-review: BgCasDWork stage 14 slots are u32 handles on both targets (read through FZGX_MMU_ADDR); the 261-leaf match with fn_1_F65A0_Arg0 is a table of words against a record of words, not a view"
+ },
+ {
+  "file": "src/rel/main_rel/effect.c",
+  "view": [
+   "Particle654B0",
+   "Obj_67294"
+  ],
+  "record": [
+   "fn_1_F65A0_Arg0",
+   "ShadowQuad"
+  ],
+  "rank": "HIGH",
+  "why": "r370 view-review: effect-handler objects (Obj_1_bss_6C84C_Target, 0xE8 bytes, pointer-free: the same layout on both targets); r360: shape coincidence only: no cast, parameter or pointer member carries one of these records to the other, and neither record is named by the other's file (the unnamed-structure evidence is a coincidence by rule)"
+ },
+ {
+  "file": "src/rel/main_rel/ranking_c.c",
+  "view": "RankingSlot",
+  "record": "ShadowQuad",
+  "rank": "HIGH",
+  "why": "r370 view-review: RankingSlot is the 0x3C-byte RankingRecord (`u8 body[0x38]; void *obj` on the host, the model pointer at 0x38 on both targets, nothing widens before it); ShadowQuad is a shape coincidence"
+ },
+ {
+  "file": "src/dol/perf/perf.c",
+  "view": "PerfEntry",
+  "record": "AdxSjdHandle",
+  "rank": "HIGH",
+  "why": "r370 view-review: PerfEntry is the perf library's own entry array (DOL storage allocated by the perf code); AdxSjdHandle is an ADX library handle. r360: shape coincidence only: no cast, parameter or pointer member carries one of these records to the other, and neither record is named by the other's file (the unnamed-structure evidence is a coincidence by rule)"
+ },
+ {
+  "file": "src/rel/main_rel/enemy_ctrl_b.c",
+  "view": "Fn1Cd51cObject",
+  "record": "Sprite",
+  "rank": "LOW",
+  "why": "r370 view-review: the retail-literal copy `Fn1Cd51cObject` is only written under `#ifdef __MWERKS__` (`state->unk_78`, `state->unk_60`); the host branch goes through `Sprite` (`((Sprite *)state)->func`), which keeps the pointers where they widen"
+ },
+ {
+  "file": "src/rel/main_rel/background.c",
+  "view": "Sig_fn_1_555D0_Object",
+  "record": "ColiNode",
+  "rank": "LOW",
+  "why": "r370 view-review: opaque pass-through parameter of fn_1_555D0 (the object is only handed on to callees that take it as `void *`), none of its members is read here"
+ },
+ {
+  "file": "include/rel/main_rel/accessory_work.h",
+  "view": "AccessoryWork",
+  "record": "Sig_ADXT_Stop_ADXTHandle",
+  "rank": "MED",
+  "why": "r360: AccessoryWork (course accessory record, accessory_work.h) and an ADX stream handle: accessory.c never touches the ADX handle and no pointer carries one to the other; r360: shape coincidence only: no cast, parameter or pointer member carries one of these records to the other, and neither record is named by the other's file (the unnamed-structure evidence is a coincidence by rule)"
+ },
+ {
+  "file": "src/dol/av/avdisp_mtx.c",
+  "view": "fn_800756B0_Arg0",
+  "record": [
+   "Fn40710Object",
+   "ShadowQuad"
+  ],
+  "rank": "LOW",
+  "why": "r360: `arg0` of fn_800756B0 is a disc record read through FZGX_BE32_LOAD (retail layout on both targets, no pointer in it) of which only addresses are passed on; Fn40710Object / ShadowQuad are runtime objects of other modules (shape coincidence)"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas_c.c",
+  "view": "fn_1_FD3A8_fn_1_FD3A8_lbl_1_rodata_7600",
+  "record": "BurnerObj",
+  "rank": "MED",
+  "why": "r360: the per-function copy of the `lbl_1_rodata_7600` constant table (floats and words, pointer-free: retail layout on both targets, read as `Pool` constants); BurnerObj is an unrelated runtime record"
+ },
+ {
+  "file": "src/rel/main_rel/bg_san.c",
+  "view": "LigSource",
+  "record": "LigObject",
+  "rank": "LOW",
+  "why": "r360: fn_1_D8878 casts the variable to `LigObject *` only to read its `source` member, then continues with the pointed LigSource (`src = ((LigObject *)src)->source`): the accesses of LigSource are on another object than the cast one"
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdfrm.c",
+  "view": [
+   "SfdHdr",
+   "fn_12_33C78_Movie"
+  ],
+  "record": "SfdVideoFrameRecord",
+  "rank": "LOW",
+  "why": "r360: no member of these retail-literal copies is accessed by name (the picture user buffer is read through SFD_VIDEO_FRAME_OF, which names the host record's member); the row only compares the copy's pads with the host record"
  }
 ]

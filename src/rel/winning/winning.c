@@ -178,8 +178,7 @@ typedef struct StageInfo {
     Vec3 unk_28;
     Vec3 unk_34;
     u8 pad_40[0xC];
-    StageDst *unk_4C[2];
-    StageDst *unk_54;
+    StageDst *unk_4C[3];   /* indexed by the racer slot (0..2); the third was named unk_54 */
 } StageInfo;
 
 /* Obj_1_data_2A7E0 (the owner, globals.h) holds pointers before unk_3C: 0x50 where pointers are 8 bytes;
@@ -1775,7 +1774,7 @@ void fn_15_27D4(WinRob *rob) {
                 rob->unk_A8.z = 1.5f + info->unk_34.z;
                 break;
             }
-            info->unk_54->pos = (Vec3){0.0f, 0.0f, 0.0f};
+            info->unk_4C[2]->pos = (Vec3){0.0f, 0.0f, 0.0f};
             break;
         }
         info->unk_4C[rob->unk_4C4]->pos = rob->unk_A8;

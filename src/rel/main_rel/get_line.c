@@ -6,7 +6,16 @@
 extern u8 lbl_1_bss_86EC4;
 extern void lbl_8006DBAC(void *arg);
 
-/* one line entry; fn_1_20258 measures it */
+/* one line entry; fn_1_20258 measures it. fn_1_106EB0 also reads unk_100/rel_xpos through CarBody.unk_49C, i.e. the
+ * CarProgress record: its pointers at 0x90/0x94 move both members on LP64, so the pads follow CarProgress there. */
+#include "fzgx_layout.h"
+#include "layout_check.h"
+#if FZGX_RETAIL_LAYOUT
+#define LINE_ENTRY_PAD_80 0x80
+#else
+#include "game/main_rel/car_progress.h"
+#define LINE_ENTRY_PAD_80 (__builtin_offsetof(CarProgress, unk_100) - 0x80)
+#endif
 typedef struct LineEntry {
     u8 pad_0[0x30];
     f32 unk_30;
@@ -19,11 +28,17 @@ typedef struct LineEntry {
     f32 hcylin;
     u8 pad_70[0xC];
     u32 flags;
-    u8 pad_80[0x80];
+    u8 pad_80[LINE_ENTRY_PAD_80];
     f32 unk_100;
     u8 pad_104[0x4];
     f32 rel_xpos;
 } LineEntry;
+CHECK_OFFSET(LineEntry, unk_100, 0x100);
+CHECK_OFFSET(LineEntry, rel_xpos, 0x108);
+#if !FZGX_RETAIL_LAYOUT
+typedef char line_entry_host_check[(__builtin_offsetof(LineEntry, unk_100) == __builtin_offsetof(CarProgress, unk_100)
+                                    && __builtin_offsetof(LineEntry, rel_xpos) == __builtin_offsetof(CarProgress, unk_108)) ? 1 : -1];
+#endif
 
 extern f32 fn_1_20258(LineEntry *, f32 *);
 

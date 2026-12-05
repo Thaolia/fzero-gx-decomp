@@ -12,11 +12,10 @@ typedef struct PasteBank {
     void **items;
 } PasteBank;
 
+/* The loaded list is the third bank (`banks[2]`: count, flags = data, items): the editor indexes with
+   `unk_3C % 3`, so the array has three entries. With two, GCC takes `banks[2]` as out of bounds. */
 typedef struct PasteBanks {
-    PasteBank banks[2];
-    u8 pad_18[0x4];
-    u8 *flags;
-    void **items;
+    PasteBank banks[3];
     u8 pad_24[0x1C];
 } PasteBanks;
 

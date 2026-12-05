@@ -243,7 +243,7 @@ def parse_asm(path):
             continue
         if obj is not None:
             if line.startswith(".endobj"):
-                objs.append((obj, hdr[0], hdr[1], hdr[2], bytes(content) if has_text else None))
+                objs.append((obj, hdr[0], hdr[1], hdr[2], bytes(content) if has_text else None, ptrs))
                 obj = None
                 continue
             s = line.strip()
@@ -260,6 +260,8 @@ def parse_asm(path):
                     try:
                         content += (int(x.strip(), 0) & ((1 << (8 * w)) - 1)).to_bytes(w, "big")
                     except ValueError:
+                        if w == 4:
+                            ptrs[len(content)] = x.strip()
                         content += bytes(w)
                 has_text = True
             elif s.startswith(".float"):
@@ -285,6 +287,7 @@ def parse_asm(path):
         m = OBJLINE.match(line)
         if m and hdr is not None:
             obj = strip_name(m.group(1))
+            ptrs = {}
             content = bytearray()
             has_text = False
     out = {}
@@ -438,7 +441,7 @@ def split_ops(ops):
     return out
 
 
-def value_of(mn, ops, vals):
+def value_of(mn, ops, vals, ctx=None):
     """The constant lattice value an instruction gives its destination (None: unknown)."""
     base = mn.rstrip(".")
     o = split_ops(ops)
@@ -469,10 +472,49 @@ def value_of(mn, ops, vals):
         if a == 1:
             return ("stack", v)
         av = vals[a] if a < 32 else None
-        if av and av[0] == "sym":
-            return ("sym", av[1], av[2] + v)
+        if av and av[0] in ("sym", "idx"):
+            return (av[0], av[1], av[2] + v) + av[3:]
         if av and av[0] == "int":
             return ("int", (av[1] + v) & 0xFFFFFFFF)
+        return None
+    if base in ("lwz", "lwzx") and ctx is not None and len(o) >= 2:
+        asm, module, path = ctx
+        if base == "lwz":
+            m = re.match(r"^(.+)\((r\d+)\)$", o[1])
+            if not m:
+                return None
+            sy = sym_operand(m.group(1))
+            if sy and sy[2] in ("l", "sda21", "sda2"):
+                tgt = (sy[0], sy[1], None)
+            else:
+                d = to_int(m.group(1))
+                av = vals[int(m.group(2)[1:])] if m.group(2) != "r0" else None
+                if d is not None and av and av[0] == "idx":
+                    return ("tbl", av[1], av[2] + d, av[3] if len(av) > 3 else None)
+                if d is None or not av or av[0] != "sym":
+                    return None
+                tgt = (av[1], av[2] + d, av[3] if len(av) > 3 else None)
+            pth = tgt[2] or path
+            p = asm.ptr_at(module, pth, tgt[0], tgt[1])
+            return ("sym", p[0], p[1], p[2]) if p else None
+        if len(o) == 3 and re.fullmatch(r"r\d+", o[1]) and re.fullmatch(r"r\d+", o[2]):
+            for x in (o[1], o[2]):
+                av = vals[int(x[1:])] if x != "r0" else None
+                if av and av[0] in ("sym", "idx"):
+                    return ("tbl", av[1], av[2], av[3] if len(av) > 3 else None)
+        return None
+    if base == "addis" and len(o) == 3 and re.fullmatch(r"r\d+", o[1]):
+        av = vals[int(o[1][1:])] if o[1] != "r0" else None
+        v = to_int(o[2])
+        if av and av[0] == "sym" and v is not None:
+            return ("sym", av[1], av[2] + (v << 16)) + av[3:]
+        return None
+    if base == "add" and len(o) == 3 and all(re.fullmatch(r"r\d+", x) for x in o):
+        for x, y in ((o[1], o[2]), (o[2], o[1])):
+            av = vals[int(x[1:])] if x != "r0" else None
+            bv = vals[int(y[1:])] if y != "r0" else None
+            if av and av[0] == "sym" and not (bv and bv[0] in ("sym", "int")):
+                return ("idx", av[1], av[2]) + av[3:]
         return None
     if base == "mr" and len(o) == 2 and re.fullmatch(r"r\d+", o[1]):
         a = int(o[1][1:])
@@ -487,11 +529,34 @@ def value_of(mn, ops, vals):
 
 # ------------------------------------------------------------------------------------------- flow analysis
 
+def _alts(v):
+    if v is None:
+        return None
+    if v[0] == "sym":
+        return {v}
+    if v[0] == "syms":
+        return set(v[1])
+    return None
+
+
+def merge_vals(a, b):
+    """Meet of two lattice values: equal -> itself; two string/pointer addresses -> the set of both (a ternary of two
+    texts); anything else -> unknown."""
+    x, y = _alts(a), _alts(b)
+    if x is None or y is None:
+        return None
+    u = x | y
+    if len(u) > 8:
+        return None
+    return ("syms", tuple(sorted(u, key=repr)))
+
+
 class Func:
     """A decoded function: instrs with decode info, basic blocks, and the data-flow result."""
 
     def __init__(self, name, ins, labels, jt, tables):
         self.name = name
+        self.ctx = None
         self.addr = [i[0] for i in ins]
         self.mn = [i[1] for i in ins]
         self.ops = [i[2] for i in ins]
@@ -551,6 +616,8 @@ class Func:
             for r in range(GIDX, GIDX + 14):
                 vals[r] = None
                 defs[r] = frozenset((i,))
+            if mn == "bl" and not self.ops[i].startswith("."):
+                vals[3] = ("ret", self.ops[i])
             return
         if mn.startswith("b") and mn not in ("blr",) and f.get("tail") and f.get("branch"):
             return
@@ -558,7 +625,7 @@ class Func:
             return
         v = None
         if d and len(d) == 1 and d[0] < 32:
-            v = value_of(mn, self.ops[i], vals)
+            v = value_of(mn, self.ops[i], vals, self.ctx)
         for x in d:
             vals[x] = None
             defs[x] = frozenset((i,))
@@ -594,8 +661,10 @@ class Func:
                     cv, cd = cur
                     for r in range(46):
                         if cv[r] != vals[r] and cv[r] is not None:
-                            cv[r] = None
-                            ch = True
+                            m = merge_vals(cv[r], vals[r])
+                            if m != cv[r]:
+                                cv[r] = m
+                                ch = True
                         nd = cd[r] | defs[r]
                         if nd != cd[r]:
                             cd[r] = nd
@@ -682,18 +751,20 @@ class Asm:
         loc = self.local.setdefault(path, {})
         for n, (i, l, jt, tb) in funcs.items():
             self.funcs[n] = (module, path, i, l, jt, tb)
-        for name, sec, addr, size, content in objs:
+        for name, sec, addr, size, content, ptrs in objs:
             self.objs[(module, sec, addr)] = (name, size, content)
             loc[name] = (sec, addr)
             self.names.setdefault(name, (module, sec, addr))
-            self.objsorted.setdefault((module, sec), []).append((addr, size, content, name))
+            self.objsorted.setdefault((module, sec), []).append((addr, size, content, name, ptrs, path))
 
     def finish(self):
         for k, v in self.objsorted.items():
             v.sort(key=lambda x: x[0])
         self._starts = {k: [x[0] for x in v] for k, v in self.objsorted.items()}
 
-    def string_at(self, module, path, name, off):
+    def locate(self, module, path, name, off):
+        """(module, section, address, object entry) of `name+off`, the file-local object first; None when unknown."""
+        import bisect
         loc = self.local.get(path, {}).get(name)
         if loc is not None:
             sec, addr = loc
@@ -703,7 +774,6 @@ class Asm:
             if g is None:
                 return None
             mod, sec, addr = g
-        import bisect
         lst = self.objsorted.get((mod, sec))
         if not lst:
             return None
@@ -711,13 +781,51 @@ class Asm:
         k = bisect.bisect_right(self._starts[(mod, sec)], a) - 1
         if k < 0:
             return None
-        base, size, content, _ = lst[k]
-        if content is None or not (base <= a < base + max(size, 1)):
+        e = lst[k]
+        if not (e[0] <= a < e[0] + max(e[1], 1)):
+            return None
+        return mod, sec, a, e
+
+    def string_at(self, module, path, name, off):
+        r = self.locate(module, path, name, off)
+        if r is None:
+            return None
+        _, _, a, (base, size, content, _n, _p, _f) = r
+        if content is None:
             return None
         end = content.find(b"\0", a - base)
         if end < 0:
             return None
         return content[a - base:end].decode("latin-1")
+
+    PTRTOK = re.compile(r'^("[^"]+"|[\w$.@]+)(?:([+-]0x[0-9A-Fa-f]+))?$')
+
+    def ptr_at(self, module, path, name, off):
+        """The relocated pointer stored at `name+off` as (target name, addend, file of the object), else None."""
+        r = self.locate(module, path, name, off)
+        if r is None:
+            return None
+        _, _, a, (base, size, content, _n, ptrs, fpath) = r
+        tok = ptrs.get(a - base)
+        if tok is None:
+            return None
+        m = self.PTRTOK.match(tok)
+        if not m:
+            return None
+        return strip_name(m.group(1)), int(m.group(2), 0) if m.group(2) else 0, fpath
+
+    def table_strings(self, module, path, name, off, cap=96):
+        """The strings of the consecutive pointer entries from `name+off` (a text table), None when the first is not one."""
+        out = []
+        for k in range(cap):
+            p = self.ptr_at(module, path, name, off + 4 * k)
+            if p is None:
+                break
+            sv = self.string_at(module, p[2], p[0], p[1])
+            if sv is None:
+                break
+            out.append(sv)
+        return out or None
 
 
 def _parse_job(job):
@@ -864,47 +972,128 @@ def passed(F, r, call_i, vals, defs, wd, prev_call, own=(0, 0)):
                                              "another block" if all(F.block_of[j] != F.block_of[call_i] for j in nonc) else "the block")
 
 
+_RET = {}
+
+
+def returned_strings(asm, name):
+    """The strings a function can return in r3 when every return path gives a string pointer or a table of them
+    (a text getter such as `fn_3_2B750(row, lang)` = table[row * 6 + lang]); None when one path is not resolved."""
+    if name in _RET:
+        return _RET[name]
+    _RET[name] = None
+    ent = asm.funcs.get(name)
+    if ent is None:
+        return None
+    module, path, ins, labels, jt, tables = ent
+    if len(ins) > 300:
+        return None
+    G = Func(name, ins, labels, jt, tables)
+    G.ctx = (asm, module, path)
+    G.solve()
+    out = []
+    bad = []
+
+    def visit(i, vals, defs):
+        f = G.dec[i][2]
+        if not f.get("ret") or f.get("cond"):
+            return
+        v = vals[3]
+        sv = None
+        if v and v[0] == "sym":
+            x = asm.string_at(module, v[3] if len(v) > 3 and v[3] else path, v[1], v[2])
+            sv = [x] if x is not None else None
+        elif v and v[0] == "tbl":
+            sv = asm.table_strings(module, v[3] if len(v) > 3 and v[3] else path, v[1], v[2])
+        elif v and v[0] == "syms":
+            got = [asm.string_at(module, (e[3] if len(e) > 3 and e[3] else path), e[1], e[2]) for e in v[1]]
+            sv = got if all(g is not None for g in got) else None
+        if sv is None:
+            bad.append(i)
+        else:
+            out.extend(sv)
+    G.walk(visit)
+    _RET[name] = out if out and not bad else None
+    return _RET[name]
+
+
 def call_varargs(F, i, callee, cd, vals, defs, wd, prev_call, asm, module, path, rows, stats, own):
     fixed = len(cd["params"])
     fr = 3 + fixed - 1
     if fixed < 1 or cd["params"][-1] != "g" or any(c != "g" for c in cd["params"]):
         return
     fv = vals[fr]
-    if not fv or fv[0] != "sym":
+    fmts = None
+    if fv and fv[0] == "sym":
+        sv = asm.string_at(module, fv[3] if len(fv) > 3 and fv[3] else path, fv[1], fv[2])
+        fmts = [sv] if sv is not None else None
+    elif fv and fv[0] == "tbl":
+        fmts = asm.table_strings(module, fv[3] if len(fv) > 3 and fv[3] else path, fv[1], fv[2])
+    elif fv and fv[0] == "syms":
+        got = [asm.string_at(module, (e[3] if len(e) > 3 and e[3] else path), e[1], e[2]) for e in fv[1]]
+        fmts = got if all(g is not None for g in got) else None
+    elif fv and fv[0] == "ret":
+        fmts = returned_strings(asm, fv[1])
+        if fmts is not None:
+            stats["fmt_returned"] += 1
+    if fmts is None and not fv:
+        ds = sorted(defs[fr])
+        if len(ds) == 1 and ds[0] >= 0 and F.dec[ds[0]][2].get("call") and F.mn[ds[0]] == "bl":
+            fmts = returned_strings(asm, F.ops[ds[0]])
+            if fmts is not None:
+                stats["fmt_returned"] += 1
+    if fmts is None:
         stats["fmt_unresolved"] += 1
-        stats["unres:" + (fv[0] if fv else ("entry" if -1 in defs[fr] else "unknown"))] += 1
+        stats["unres:" + callee] += 1
         stats["unres_rows"].append((F.name, F.addr[i], callee, fv[0] if fv else "?", ",".join(
             "%s %s" % (F.mn[j], F.ops[j]) if j >= 0 else "entry" for j in sorted(defs[fr])[:3])))
         return
-    s = asm.string_at(module, path, fv[1], fv[2])
-    if s is None:
-        stats["fmt_unresolved"] += 1
-        stats["unres_rows"].append((F.name, F.addr[i], callee, "sym", "%s+0x%X: no string object" % (fv[1], fv[2])))
-        return
     stats["fmt_calls"] += 1
-    convs, nfloat = scan_args(s) if "scanf" in callee else format_args(s)
-    need = gpr_needed(fixed, convs)
-    ng = len(need)
-    missing = []
-    for k in (3 + x for x in need):
-        st, note = passed(F, k, i, vals, defs, wd, prev_call, own)
-        if st != "ok":
-            missing.append((k, st, note))
-    for k in range(1, 1 + min(nfloat, 8)):
-        st, note = passed(F, GIDX + k, i, vals, defs, wd, prev_call, own)
-        if st != "ok":
-            missing.append((GIDX + k, st, note))
+    stats["res:" + callee] += 1
+    if len(fmts) > 1:
+        stats["fmt_tables"] += 1
+    def missing_for(fs):
+        convs, nfloat = scan_args(fs) if "scanf" in callee else format_args(fs)
+        need = gpr_needed(fixed, convs)
+        miss = []
+        for k in (3 + x for x in need):
+            st, note = passed(F, k, i, vals, defs, wd, prev_call, own)
+            if st != "ok":
+                miss.append((k, st, note))
+        for k in range(1, 1 + min(nfloat, 8)):
+            st, note = passed(F, GIDX + k, i, vals, defs, wd, prev_call, own)
+            if st != "ok":
+                miss.append((GIDX + k, st, note))
+        return miss, len(need), nfloat
+
+    def weight(fs):
+        c, f = scan_args(fs) if "scanf" in callee else format_args(fs)
+        return len(c) + f
+    table = len(fmts) > 1
+    fmin = min(fmts, key=weight)
+    fmax = max(fmts, key=weight)
+    missing, ng, nfloat = missing_for(fmin)
+    cap = None
+    s = fmin
+    if table and not missing:
+        missing, ng, nfloat = missing_for(fmax)
+        s = fmax
+        cap = "LOW"       # some entries need more than is set, others do not: the table may be fine
     if not missing:
         return
     order = {"entry": 0, "clobber": 0, "param": 1, "resid": 1, "const": 2, "phi": 2}
     worst = min(order[m[1]] for m in missing)
     cls = {0: "HIGH", 1: "MED", 2: "LOW"}[worst]
+    if table and cap is None and cls == "HIGH":
+        cls = "MED"       # a table: the index is unknown, the leftover may be the point of an entry that is never selected
+    if cap:
+        cls = cap
     miss = ", ".join("%s (%s)" % (reg_name(r), note) for r, st, note in missing)
     rows.append({"check": "R-varargs-short", "cls": cls,
-                 "detail": "%s(%s) needs %d GPR%s%s: not set for this call: %s" % (
-                     callee, "..." if False else repr(s), ng, "" if ng == 1 else "s",
+                 "detail": "%s(%s%s) needs %d GPR%s%s: not set for this call: %s" % (
+                     callee, "table of %d, " % len(fmts) if table else "", repr(s), ng, "" if ng == 1 else "s",
                      " + %d FPR" % nfloat if nfloat else "", miss),
-                 "addr": F.addr[i], "callee": callee, "fmt": s, "reg": ",".join(reg_name(m[0]) for m in missing)})
+                 "addr": F.addr[i], "callee": callee, "fmt": ("[table %d] " % len(fmts) if table else "") + s,
+                 "reg": ",".join(reg_name(m[0]) for m in missing)})
 
 
 def call_passthrough(F, i, callee, cd, wd, start, prev_call, rows, stats):
@@ -955,6 +1144,7 @@ def run_asm_analysis(asm, decls, want, only, stats):
             stats["too_big"] += 1
             continue
         F = Func(name, ins, labels, jt, tables)
+        F.ctx = (asm, module, path)
         F.solve()
         rows = analyze(F, decls, asm, module, path, want, stats)
         for r in rows:
@@ -980,7 +1170,7 @@ def finish_rows(rows, decls, reads):
                     r["detail"] += " | the callee never reads it (dead argument)"
         d = decls.get(r["fn"])
         r["file"] = d["file"] if d else rel(r["asm"]) or r["asm"]
-        key = "%s|%s|%s|%s" % (r["file"], r["fn"], r["check"], (r["callee"] + " " + r["fmt"].encode("unicode_escape").decode("ascii")
+        key = "%s|%s|%s|%s" % (r["file"], r["fn"], r["check"], (r["callee"] + " " + r["fmt"][:60].encode("unicode_escape").decode("ascii")
                                                                 + " " + r["reg"]).strip()
                                if r["check"] != "R-undeclared" else r["reg"])
         occ[key] += 1
@@ -1049,6 +1239,11 @@ def main():
     if True:
         print("%d functions, %d too big, %d format calls resolved, %d unresolved, %d passthrough-checked calls" % (
             stats["functions"], stats["too_big"], stats["fmt_calls"], stats["fmt_unresolved"], stats["pass_calls"]))
+    callees = {k[4:] for k in stats if k.startswith("res:")} | {k[6:] for k in stats if k.startswith("unres:")}
+    print("format calls per callee, resolved/unresolved: " + ", ".join(
+        "%s %d/%d" % (c, stats["res:" + c], stats["unres:" + c])
+        for c in sorted(callees, key=lambda c: -(stats["res:" + c] + stats["unres:" + c]))[:10])
+        + "; %d resolved through a table of strings" % stats["fmt_tables"])
     if "--unresolved" in sys.argv:
         for u in stats["unres_rows"]:
             print("unresolved %s %08X %s: %s (%s)" % u)

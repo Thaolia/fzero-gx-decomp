@@ -414,5 +414,13 @@
   "check": "R-undeclared",
   "reg": "r5",
   "why": "r350: false positive, r5 is the local `tbl` (with `p` in r12): both are assigned in the search iteration that sets `hit`/`found`, and the read happens only under `found != -1` (found is 0..15 when set, the loop bound is 16)"
+ },
+ {
+  "file": "src/rel/story/story_mode.c",
+  "fn": "fn_7_2538",
+  "check": "R-varargs-short",
+  "callee": "fn_1_4AE0C",
+  "fmt": "%2d'%02d\"%03d\n",
+  "why": "r350b: the three time fields (min, sec, frac) are read before the compare of the record's flags (lbz r4, 0x6c); the host passes min, sec and frac at the call (story_mode.c line 5402)"
  }
 ]

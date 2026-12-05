@@ -1158,7 +1158,7 @@ typedef struct {
     f32 width;
     u8 pad0[4];
     f32 height;
-    u8 pad1[8];
+    u8 pad1[12];
 } FontViewport;
 
 f32 fn_1_519FC(f32 value) {

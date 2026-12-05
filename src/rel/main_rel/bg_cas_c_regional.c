@@ -767,8 +767,8 @@ void fn_1_FDC00(void *arg0, struct fn_1_FDC00_Arg1 *arg1, f32 arg2) {
     s8 v3;
     s16 v4;
     struct fn_1_FDC00_lbl_1_rodata_7650 loc_10;
-    u32 loc_C;
-    u32 loc_8;
+    void *loc_C;
+    void *loc_8;
     if (arg0 != 0) {
         v0 = *(u8 **)arg0;
         v3 = (s8)((Car *)v0)->lod;

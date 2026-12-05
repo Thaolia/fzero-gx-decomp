@@ -12,6 +12,7 @@ __declspec(section ".data") PasteBanks lbl_3_bss_87000 __attribute__((aligned(32
 CHECK_SIZE(PasteBank, 0xC);
 CHECK_OFFSET(PasteBank, data, 0x4);
 CHECK_OFFSET(PasteBank, items, 0x8);
-CHECK_OFFSET(PasteBanks, flags, 0x1C);
-CHECK_OFFSET(PasteBanks, items, 0x20);
+CHECK_OFFSET(PasteBanks, banks[2].data, 0x1C);
+CHECK_OFFSET(PasteBanks, banks[2].items, 0x20);
+CHECK_OFFSET(PasteBanks, pad_24, 0x24);
 CHECK_SIZE(PasteBanks, 0x40);
