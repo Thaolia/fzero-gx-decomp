@@ -175,6 +175,11 @@
     "why": "r260: ghost data crosses ARAM only host -> ARAM (fn_1_F1960, sole caller fn_1_EC910 uploads the in-memory ghostRecords/ghostData, memory-card ghosts already in host order) -> host (fn_1_F1A24_read): a round trip without conversion; DVD ghosts (staff_ghost/story_ghost) are converted once by fn_1_F0508_host_order; reads host state fields and the ghost header's time bytes/halfword (+0x24..0x26: host order, converted by fn_1_F0508_host_order for DVD ghosts)"
   },
   {
+    "file": "src/rel/main_rel/ghost_regional.c",
+    "fn": "fn_1_F1B94",
+    "why": "r340: PAL/JP copy of the USA ghost.c fn_1_F1B94 (same body, triaged above): the ghost record crosses ARAM only host -> ARAM -> host (fn_1_F1A24_read) in host order, so the state fields and the header's time bytes/halfword (+0x24..0x26) are read natively"
+  },
+  {
     "file": "src/rel/main_rel/bg_san.c",
     "fn": "fn_1_D8878",
     "why": "r260: src is LigObject.source, a pointer into the host stage object (fn_1_D8784's callback_data inside the BgSanWork); the link to ARStartDMA is the member name `source` shared with arq.c's DMA parameter"

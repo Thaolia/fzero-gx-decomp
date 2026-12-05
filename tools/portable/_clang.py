@@ -31,7 +31,9 @@ def source_files(argv, data=False):
     """Every C file a GFZE01 C unit compiles (TU files once), narrowed by `--only SUBSTRING`.
     `data=True` adds the data units (`fzgx data-import`), which define globals a codemod retypes.
     `--regional` on the command line adds the PAL/JP fragment units of both versions (.fzgx/portable/regfrag/<version>/
-    <file>_regional__<first symbol>.c, plus the `compile_source` files): the line numbers of a row are the unit's."""
+    <file>_regional__<first symbol>.c, plus the `compile_source` files), a unit both versions compile with the same text
+    once. The line numbers of a row are the unit's; its file is `rel()`'s: the `*_regional.c` the unit was cut from (r340), so
+    a row (and a triage entry, a baseline key) names the regional file and the function, not a generated path."""
     if not (ROOT / "config/GFZE01/units.json").exists():
         raise SystemExit("run from the decomp root")
     units = json.loads((ROOT / "config/GFZE01/units.json").read_text())
@@ -39,9 +41,12 @@ def source_files(argv, data=False):
                     if not u.get("asm") and (data or not u.get("data"))})
     files = [f for f in files if f.endswith(".c") and (ROOT / f).exists()]
     if "--regional" in sys.argv:        # r330: the PAL/JP fragment units, as the build compiles them (regunits.py), for both versions
-        sys.path.insert(0, str(ROOT / "tools/portable"))
-        import regunits
-        files = sorted(set(files) | {f for v in ("GFZP01", "GFZJ01") for f in regunits.all_units(v)})
+        if "--apply" in sys.argv:       # a codemod writes the file of a row: here that is the generated unit's `*_regional.c`, at the unit's lines
+            raise SystemExit("--regional is for the audits' reports: it cannot be combined with --apply")
+        regunits = _regunits()
+        units = [f for v in ("GFZP01", "GFZJ01") for f in regunits.all_units(v)]
+        # r340: a unit of the two regions with the same text gives the same rows (the parse is GFZE01's): once
+        files = sorted(set(files) | set(regunits.dedupe_units(units)))
     if "--only" in argv:
         files = [f for f in files if argv[argv.index("--only") + 1] in f]
     return files
@@ -64,11 +69,24 @@ def generated_header(path, _cache={}):
     return _cache[path]
 
 
+def _regunits():
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import regunits
+    return regunits
+
+
 def rel(path):
+    """The path of a file of the repository relative to it (None outside). A generated PAL/JP fragment unit
+    (`--regional`, tools/portable/regunits.py) reads as the `*_regional.c` it was cut from: the stable file of its rows."""
     try:
-        return str(Path(path).resolve().relative_to(ROOT))
+        r = str(Path(path).resolve().relative_to(ROOT))
     except ValueError:
         return None
+    if "/regfrag/" in r:
+        return _regunits().unit_tu(r) or r
+    return r
 
 
 def declares_alone(decl, _cache={}):

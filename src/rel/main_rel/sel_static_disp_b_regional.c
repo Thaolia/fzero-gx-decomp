@@ -2060,6 +2060,27 @@ void fn_1_149B64(const FontDrawPacket *packet, FontVertex *vertices) {
 
     fn_1_149C2C(packet, vertices);
 }
+
+#ifndef __MWERKS__
+/* Host data of the PAL/JP build: the result-row packet templates, file-local statics in the USA twin (sel_static_disp_b.c); here the
+ * other fragments reach them by their retail names. 9318 is retail's 0xD0-byte object: its template and the one at +0x58 (9370). */
+extern void fn_1_149BF4(const FontDrawPacket *packet, FontVertex *vertices);
+extern void fn_1_149C64(const FontDrawPacket *packet, FontVertex *vertices);
+const FontDrawPacket lbl_1_rodata_92C0 = {
+    0, 0.0f, 0.0f, 0.1f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0, 0, 1.0f, 0x04000000, 0.0f,
+    { 0xFF, 0xFF, 0xFF, 0xFF }, { 0, 0, 0, 0 }, 0, 0, 0, NULL, NULL, fn_1_149BF4, 0
+};
+const FontDrawPacket lbl_1_rodata_9318[2] = {
+    {
+        0, 0.0f, 0.0f, 0.1f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0, 0, 1.0f, 0x04000000, 0.0f,
+        { 0xFF, 0xFF, 0xFF, 0xFF }, { 0, 0, 0, 0 }, 0, 0, 0, NULL, NULL, fn_1_149C2C, 0
+    },
+    {
+        0, 0.0f, 0.0f, 0.1f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0, 0, 1.0f, 0x04000000, 0.0f,
+        { 0xFF, 0xFF, 0xFF, 0xFF }, { 0, 0, 0, 0 }, 0, 0, 0, NULL, NULL, fn_1_149C64, 0
+    }
+};
+#endif
 /* fzgx:end fn_1_149B64 */
 
 /* fzgx:begin fn_1_149BF4 */

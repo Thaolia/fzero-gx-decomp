@@ -7,7 +7,7 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs initview textword textobj imgaddr stream ctxview (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites initview textword textobj imgaddr stream ctxview (the `*_audit.py`
 scripts, each started with `--json`), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
 source). textword is textword_audit.py's source mode (W/A rows), textobj its `--objects --from-source` mode (O rows:
@@ -361,6 +361,23 @@ def ad_fmtargs(d):
     return [F(r["check"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line")) for r in rows]
 
 
+def ad_idxunder(d):
+    """idxunder_audit.py (M-058): key = check|file|fn|minuend - K, no line numbers; the guarded and signed-pointer rows
+    (`coincidence`) are not keys: the tool lists them with --all only"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"proved": "high", "likely": "med", "triaged": "info"}
+    return [F(r["check"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
+def ad_threadsites(d):
+    """threadsites_audit.py: key = api|file|fn|object|entry, no line numbers; every thread site is a key (the coincidence
+    rows are the table of the sites that are bounded or not reachable from a callback)"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"proved": "high", "likely": "med", "triaged": "info", "coincidence": "low"}
+    return [F(r["check"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line")) for r in rows]
+
+
 def ad_textword(d):
     """textword_audit.py source mode: W (text words in a u32 initialiser), A (text array read through a word view);
     key = KIND|file|symbol|24 first characters of the text"""
@@ -430,6 +447,8 @@ TOOLS = {
     "initview": ("initview_audit.py", [], ad_initview, None),
     "ptrwalk": ("ptrwalk_audit.py", [], ad_ptrwalk, None),
     "fmtargs": ("fmtargs_audit.py", [], ad_fmtargs, None),
+    "idxunder": ("idxunder_audit.py", [], ad_idxunder, "pos"),
+    "threadsites": ("threadsites_audit.py", [], ad_threadsites, None),
     "textword": ("textword_audit.py", [], ad_textword, None),
     "textobj": ("textword_audit.py", ["--objects", "--from-source"], ad_textobj, None),
     "imgaddr": ("imgaddr_audit.py", [], ad_imgaddr, None),
@@ -441,6 +460,7 @@ TOOLS = {
 DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.py"], "blobstruct": ["blobword_audit.py"],
         "padptr": ["padview_audit.py"], "rawgaps": ["rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "rawgaps_triage.json"],
         "initview": ["localinit_audit.py", "initview_triage.json"], "fmtargs": ["fmtargs_triage.json"],
+        "idxunder": ["idxunder_triage.json"], "threadsites": ["idxunder_audit.py", "threadsites_triage.json"],
         "ptrwalk": ["ptrwalk_scan.py", "rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "stride_audit.py", "ptrwalk_triage.json"], "imgaddr": ["trunc_audit.py", "imgaddr_triage.json"],
         "stream": ["stream_triage.json"], "ctxview": ["ctxview_scan.py", "ctxview_triage.json"],
         "linkcheck": ["mwcc_objs.py", "extsize_audit.py"]}
@@ -449,7 +469,7 @@ NO_JOBS = {"twin"}
 # exit statuses that are a report, not a crash (textword_audit exits 1 while a finding remains)
 OK_RC = {"textword": (0, 1), "textobj": (0, 1)}
 # slowest first so that the pool stays full
-ORDER = ["ctxview", "libembed", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "fmtargs", "view",
+ORDER = ["ctxview", "libembed", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]
@@ -505,6 +525,8 @@ SEEDS = [
      "`uptr buf[8]` with a literal 0x20 (4-byte entries); stays until the buffer becomes `u32 buf[8]` (M-135 lot)"),
     ("ptrwalk", r"^A-", ".", "low", "harmless", "r300: ptrwalk_audit coincidence rows (a cursor stepped by 4 over a word "
      "table, spelled through an FZGX_* accessor or a weak view): the table holds 32-bit words, not pointers"),
+    ("threadsites", ".", ".", "low", "harmless", "r340: threadsites_audit coincidence rows: the table of the thread sites that are "
+     "bounded by a flag or a thread-state test, run at init time only, or Resume/Cancel/Suspend an existing object"),
     ("fmtargs", r"^EXCESS$", ".", None, "harmless", "r310: fmtargs_audit EXCESS: more arguments than conversions, harmless "
      "(the extra arguments are never read)"),
     ("textword", r"^[WA]$", r"_regional\.c$", None, "known", "r300: textword_audit source rows of a PAL/JP fragment: retail "

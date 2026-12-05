@@ -44,7 +44,8 @@ index, HEAD and the working tree share their results. A first run compiles ~3,90
 Usage (decomp root): python3 tools/portable/linkcheck.py [--version GFZE01|GFZP01|GFZJ01] [--files F.c|F.h ...] [--staged]
                       [--rev REV | --tree DIR] [--extsize] [--all] [--jobs N] [--json OUT] [--port DIR]
   --files F...  report only the references of these sources (a header: every TU that includes it); definitions are looked
-                up in the whole tree
+                up in the whole tree. A PAL/JP `*_regional.c` (with --version GFZP01|GFZJ01) selects its fragment units: a row of
+                a fragment names the regional TU (`rel/main_rel/x_regional.c`), not the generated unit (r340)
   --staged      analyse the index (git write-tree + git archive), report what the index adds compared with HEAD, and for
                 every undefined symbol say if the working tree defines it (the file to stage)
   --rev REV     analyse the tree of a revision;  --tree DIR  an exported tree (git archive REV | tar -x -C DIR)
@@ -752,6 +753,36 @@ def main():
         shutil.rmtree(scratch, ignore_errors=True)
 
 
+def regional_name(f):
+    """`frag/<unit>.c` (the Scan key of a generated PAL/JP fragment unit) -> the `*_regional.c` it was cut from, named as the other sources
+    are (relative to src/): a row of a fragment is then a row of its TU, whatever the unit's name (r340)."""
+    if not f.startswith("frag/"):
+        return f
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import regunits
+    tu = regunits.unit_tu("/.fzgx/portable/linkcheck_frag/GFZP01/" + f[5:])
+    return tu[4:] if tu else f
+
+
+def canonical_rows(rows):
+    """The rows with every fragment unit named by its TU (file, users, files), the rows that then repeat one another merged."""
+    out, seen = [], set()
+    for r in rows:
+        r = dict(r)
+        if r.get("file"):
+            r["file"] = regional_name(r["file"])
+        for k in ("users", "files"):
+            if k in r:
+                r[k] = sorted({regional_name(x) for x in r[k]})
+        k = (r["cls"], r["rank"], r["sym"], r["file"], r.get("cause"), r.get("note"))
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    return out
+
+
 def tree_rows(tree, a, port, probe, gcc_id, scratch):
     """Scan one tree and analyse it. The whitelist and the linker script come from `tree` (the port's own sources are
     compiled against its headers)."""
@@ -771,7 +802,7 @@ def tree_rows(tree, a, port, probe, gcc_id, scratch):
             ld = None
     elif pfail and not a.no_ld:
         print("linkcheck: a port source does not compile: no real link, archive replay only", file=sys.stderr)
-    rows = analyse(scan, pdefs, roots, libc, ldn, tree, ld)
+    rows = canonical_rows(analyse(scan, pdefs, roots, libc, ldn, tree, ld))
     scan.real_link = ld is not None
     for f, err in pfail:
         rows.append(dict(cls="L-port-compile", rank="INFO", sym="", file="port:" + f, cause="port_fail",

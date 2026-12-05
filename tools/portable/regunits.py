@@ -8,13 +8,58 @@ it is not one compilable file: the build compiles each fragment of config/GFZE01
 (the blocks of one retail split range) as its own object. This prints one OUTDIR path per fragment
 whose `matching_for` contains VERSION (GFZP01 or GFZJ01).
 """
+import functools
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from fzgx import tufile  # noqa: E402
+
+
+ROOT = Path(__file__).resolve().parents[2]
+# the directories the tools write fragment units to (this module, gccsweep.py, linkcheck.py): <dir>/<VERSION>/<tu stem>__<source>.c
+UNIT_PATH = re.compile(r"(?:^|/)\.fzgx/portable/(?:regfrag|gccsweep_frag|linkcheck_frag)/GFZ[PJ]01/(?P<name>[^/]+\.c)$")
+
+
+@functools.lru_cache(maxsize=1)
+def _names():
+    """{unit file name: (tu path under src/, symbols)} of every fragment unit that regunits writes (`compile_source` ones are plain
+    files of src/ and need no mapping). The name `<tu stem>__<source basename>` is unique over the 148 fragments (asserted here)."""
+    out = {}
+    for u in json.loads((ROOT / "config/GFZE01/regional_fragments.json").read_text()):
+        if u.get("compile_source") or not u.get("tu"):
+            continue
+        name = Path(u["tu"]).stem + "__" + Path(u["source"]).name
+        if out.setdefault(name, (u["tu"], tuple(u["symbols"]))) != (u["tu"], tuple(u["symbols"])):
+            raise SystemExit(f"regunits: two fragments write the unit file name {name}")
+    return out
+
+
+def unit_tu(path):
+    """The `*_regional.c` file (relative to the repository, `src/rel/...`) a generated fragment unit was cut from, or None when
+    `path` is not such a unit. This is the stable name of a row found in a unit: the line numbers are the unit's, the file, the
+    function and the finding identify it the same way on every run and for both regions (a triage file names the TU)."""
+    m = UNIT_PATH.search(str(path).replace("\\", "/"))
+    if not m:
+        return None
+    hit = _names().get(m.group("name"))
+    return "src/" + hit[0] if hit else None
+
+
+def dedupe_units(paths):
+    """The units of `paths` without a later one whose text equals an earlier one's (a block both PAL and JP compile): a row of
+    the audits depends on the text only (they parse under GFZE01's defines), so the second copy would repeat every row."""
+    seen, out = set(), []
+    for p in paths:
+        h = hashlib.sha1(Path(p).read_bytes()).hexdigest()
+        if h not in seen:
+            seen.add(h)
+            out.append(p)
+    return out
 
 
 def all_units(ver, root=Path(".fzgx/portable/regfrag")):

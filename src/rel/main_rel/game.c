@@ -45,12 +45,6 @@ typedef struct {
     u8 pad_10[0x18];
 } Obj_1_data_27DE0;
 
-/* _prologue */
-/* GameEntrant: see GameEntrant */
-
-/* _prologue */
-/* GameEntry: see GameEntry */
-
 /* fn_1_2C97C */
 typedef struct PadButtons {
     u16 unk_0;
@@ -61,12 +55,6 @@ typedef struct PadButtons {
     u16 unk_12;
 } PadButtons;
 extern PadButtons lbl_1_bss_9F8[4];
-
-/* fn_1_2C97C */
-/* Obj3C30: see the unit type after Config */
-
-/* fn_1_2C97C */
-/* Racer: see Racer */
 
 /* fn_1_2CBAC */
 typedef struct {
@@ -93,41 +81,14 @@ typedef struct {
 
 struct Obj3C30;
 
-/* fn_1_2DE00 */
-/* GameStepFn: see game_task.h */
-
-/* fn_1_2DE00 */
-/* GameModeFn: see game_task.h */
-
-
-/* fn_1_2DE00 */
-/* Racer: see Racer */
 
 /* fn_1_2DE00 */
 typedef CarProgress GameRaceRecord;
 
 /* fn_1_2DE00 */
-/* GameCar: see the unit type at the end */
-
-/* fn_1_2DE00 */
 typedef struct {
     u8 pad_0[0x81C0];
 } GameRaceBuf;
-
-/* fn_1_2DF98 */
-/* Obj3C30: see Obj3C30 */
-
-/* fn_1_2E3B4 */
-/* Racer: see Racer */
-
-/* fn_1_2E928 */
-/* GameRaceRecord: see GameRaceRecord */
-
-/* fn_1_2E928 */
-/* Racer: see Racer */
-
-/* fn_1_2FAA0 */
-/* GameEntry: see GameEntry */
 
 /* fn_1_2FDBC */
 struct fn_1_2FDBC_sub {
@@ -238,15 +199,6 @@ typedef struct {
     u32 unk_1C;
 } BurnerWork;
 
-/* fn_1_30054 */
-/* BurnerSlot: see BurnerSlot */
-
-/* fn_1_3181C */
-/* Racer: see Racer */
-
-/* fn_1_3181C */
-/* GameEntrant: see GameEntrant */
-
 /* fn_1_3181C */
 typedef struct GameEntry {
     u16 unk_0;
@@ -277,32 +229,11 @@ struct BurnerSlot {
 };
 /* BurnerSlot: see BurnerSlot */
 
-/* fn_1_32200 */
-/* GameEntry: see GameEntry */
-
-/* fn_1_32200 */
-/* Obj3C30: see Obj3C30 */
-
-/* fn_1_32600 */
-/* Racer: see Racer */
-
-/* fn_1_32600 */
-/* Obj3C30: see Obj3C30 */
-
-/* fn_1_327F8 */
-/* Racer: see Racer */
-
 /* fn_1_327F8 */
 /* fn_1_327F8 */
 struct fn_1_327F8_lbl_1_bss_25B88 {
     uptr unk_0;
 };
-
-/* fn_1_32A40 */
-/* GameRaceRecord: see GameRaceRecord */
-
-/* fn_1_32A40 */
-/* GameRaceRecord: see GameRaceRecord */
 
 /* fn_1_32A40 */
 typedef struct {
@@ -317,16 +248,7 @@ typedef struct {
 } RacerStatus;
 
 /* fn_1_331EC */
-/* GameEntry: see GameEntry */
-
-/* fn_1_331EC */
-/* GameRaceRecord: see GameRaceRecord */
-
-/* fn_1_331EC */
 typedef struct Input { u32 head; f32 f4,f8,fc,f10,f14; u8 pad18[0x1c]; f32 f34; u8 pad38[0xc]; f32 f44; u8 pad48[0x70]; } Input;
-
-/* fn_1_34924 */
-/* Obj3C30: see Obj3C30 */
 
 /* fn_1_34924 */
 struct Racer {
@@ -401,9 +323,6 @@ struct Racer {
 /* conflict 0x49C: GameRaceRecord* unk_49C (Racer) vs void* unk_49C (Racer) */
 /* Racer: see Racer */
 
-/* fn_1_34AC0 */
-/* GameEntry: see GameEntry */
-
 /* fn_1_34F38 */
 typedef struct {
     void *unk_0;
@@ -429,9 +348,6 @@ typedef struct {
     u8 unk_8B5;
     u16 unk_8B6;
 } Obj_801A66CC;
-
-/* fn_1_385A4 */
-/* GameEntry: see GameEntry */
 
 CHECK_SIZE(GameLinkSlot, 0x1C);
 CHECK_SIZE(GameLinkRec, 0x94);
@@ -473,31 +389,10 @@ typedef struct {
     u8 pad_4[0xE];
 } Obj_1_bss_6EAB4;
 
-/* fn_1_38CF4 */
-/* GameCar: see GameCar */
-
-/* fn_1_39420 */
-/* GameEntry: see GameEntry */
-
-/* fn_1_3A044 */
-/* Obj3C30: see Obj3C30 */
-
-/* fn_1_3AEC4 */
-/* GameEntry: see GameEntry */
-
-/* fn_1_3DB9C */
-/* GameEntry: see GameEntry */
-
 /* fn_1_3DE80 */
 typedef struct {
     f32 x, y, z;
 } GameVec;
-
-/* fn_1_3E62C */
-/* GameEntry: see GameEntry */
-
-/* fn_1_3EA90 */
-/* GameEntry: see GameEntry */
 
 
 /* fn_1_3F8EC */
@@ -517,9 +412,6 @@ typedef struct {
     Vec3 unk_50;
 } ObjB;
 
-
-/* fn_1_403D4 */
-/* GameEntry: see GameEntry */
 
 /* fn_1_40710 */
 typedef struct {

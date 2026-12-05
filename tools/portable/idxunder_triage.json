@@ -1,0 +1,177 @@
+[
+ {
+  "file": "src/dol/arc.c",
+  "fn": "ARCConvertEntrynumToPath",
+  "why": "r340: `path[maxlen - 1] = 0` runs only when the path filled the caller's buffer (`loc == maxlen`); maxlen is the buffer size of the caller (>= 1, SDK contract); a zero-size buffer writes before it on retail as well"
+ },
+ {
+  "file": "src/dol/dvd/dvdfs.c",
+  "fn": "DVDConvertEntrynumToPath",
+  "why": "r340: same as ARCConvertEntrynumToPath: reached only when `loc == maxlen`, maxlen is the caller's buffer size (SDK contract)"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_EA314",
+  "why": "r340: `count - 1` of a ghost's key count (GHOST_BSS unk_1824 / local copy): a recorded ghost has at least 2 keys (fn_1_EB0D8 fails for `n <= 1`) and the loops of these functions run to `count - 1` on both targets; a count of 0 would already run `i < count - 1` for 2^32 steps on retail. Data contract, not proved here for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_EE3F4",
+  "why": "r340: `count - 1` of a ghost's key count (GHOST_BSS unk_1824 / local copy): a recorded ghost has at least 2 keys (fn_1_EB0D8 fails for `n <= 1`) and the loops of these functions run to `count - 1` on both targets; a count of 0 would already run `i < count - 1` for 2^32 steps on retail. Data contract, not proved here for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_EE530",
+  "why": "r340: `count - 1` of a ghost's key count (GHOST_BSS unk_1824 / local copy): a recorded ghost has at least 2 keys (fn_1_EB0D8 fails for `n <= 1`) and the loops of these functions run to `count - 1` on both targets; a count of 0 would already run `i < count - 1` for 2^32 steps on retail. Data contract, not proved here for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_EF0A8",
+  "why": "r340: `count - 1` of a ghost's key count (GHOST_BSS unk_1824 / local copy): a recorded ghost has at least 2 keys (fn_1_EB0D8 fails for `n <= 1`) and the loops of these functions run to `count - 1` on both targets; a count of 0 would already run `i < count - 1` for 2^32 steps on retail. Data contract, not proved here for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_EFA8C",
+  "why": "r340: `count - 1` of a ghost's key count (GHOST_BSS unk_1824 / local copy): a recorded ghost has at least 2 keys (fn_1_EB0D8 fails for `n <= 1`) and the loops of these functions run to `count - 1` on both targets; a count of 0 would already run `i < count - 1` for 2^32 steps on retail. Data contract, not proved here for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_F0508",
+  "why": "r340: `count - 1` of a ghost's key count (GHOST_BSS unk_1824 / local copy): a recorded ghost has at least 2 keys (fn_1_EB0D8 fails for `n <= 1`) and the loops of these functions run to `count - 1` on both targets; a count of 0 would already run `i < count - 1` for 2^32 steps on retail. Data contract, not proved here for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_F0E00",
+  "why": "r340: `count - 1` of a ghost's key count (GHOST_BSS unk_1824 / local copy): a recorded ghost has at least 2 keys (fn_1_EB0D8 fails for `n <= 1`) and the loops of these functions run to `count - 1` on both targets; a count of 0 would already run `i < count - 1` for 2^32 steps on retail. Data contract, not proved here for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_ECF88",
+  "why": "r340: `count - 1` of a ghost's key count (GHOST_BSS unk_1824 / local copy): a recorded ghost has at least 2 keys (fn_1_EB0D8 fails for `n <= 1`) and the loops of these functions run to `count - 1` on both targets; a count of 0 would already run `i < count - 1` for 2^32 steps on retail. Data contract, not proved here for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_EB0D8",
+  "why": "r340: `n <= 1` fails before; `lengths[i] - 1` and `c - 1` follow `i == c - 2` (a wrapped `c - 2` never equals the small index i, and a match means c >= 2)"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_ED540",
+  "why": "r340: ghostKeyCount[i] of a loaded ghost (>= 2 keys by the fn_1_EB0D8 check); data contract, not proved for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/relocation.c",
+  "fn": "fn_1_A5C98",
+  "why": "r340: the module being unloaded is on the module stack (count >= 1) and the function panics when it is not the top entry; retail reads the same slot"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b.c",
+  "fn": "fn_1_7AA50",
+  "why": "r340: `c[k].keys[0]` is read just before: the curve has at least one key (retail indexes the same way)"
+ },
+ {
+  "file": "src/rel/main_rel/spline.c",
+  "fn": "fn_1_F4F08",
+  "why": "r340: the spline needs >= 3 samples (x[2], slope[2] are read unconditionally): `count - 1` and `count - 2` are valid for every caller"
+ },
+ {
+  "file": "src/rel/main_rel/spline.c",
+  "fn": "fn_1_F5458",
+  "why": "r340: the spline needs >= 3 samples (x[2], slope[2] are read unconditionally): `count - 1` and `count - 2` are valid for every caller"
+ },
+ {
+  "file": "src/rel/title/data/lbl_8_data_8420.c",
+  "fn": "title_data_A01C_str",
+  "why": "r340: every caller (operation.c C9A8_STR) passes a constant offset >= 0x80 (its argument minus 0x21cc, 0x224c and up)"
+ },
+ {
+  "file": "src/dol/av/avfile.c",
+  "fn": "fn_80006E10",
+  "why": "r340: the string was just filled by strcpy/strcat (non-empty), so `strlen - 1` is >= 0; the branch skips the single `/` root"
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_255DC",
+  "why": "r340: the slider walks a list that has at least one entry (`lbl_3_bss_7EBB0[index]` is read right after); `next > last` / `next < 0` wrap inside the list"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_2CBAC",
+  "why": "r340: game.c is another lot's file: `diff = unk_A6 - 1` indexes lbl_1_rodata_DBE4[cup][diff]; unk_A6 is the difficulty, 1-based by assumption (not checked): 0 would read the previous rodata object on retail and a separate object on the port; reported, not edited"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_36B10",
+  "why": "r340: game.c is another lot's file: `lbl_1_bss_3C2A - 0x24` after `!= -1`; the id is assumed >= 0x24 (menu ids, not checked); reported, not edited"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_37E98",
+  "why": "r340: game.c is another lot's file: `lbl_1_bss_3C2A - 0x24` after `!= -1`; the id is assumed >= 0x24 (menu ids, not checked); reported, not edited"
+ },
+ {
+  "file": "src/rel/main_rel/sound.c",
+  "fn": "fn_1_A52B0",
+  "why": "r340: sound.c is another lot's file: `(u8)index - 1` with index 0 reads the byte before lbl_1_rodata_47A8 (retail: the neighbouring rodata object, port: a separate object); whether a caller passes 0 was not checked; reported to the sound.c owner, not edited"
+ },
+ {
+  "file": "src/rel/movie_module/fn_12_A374.c",
+  "fn": "fn_12_A374",
+  "why": "r340: `remaining` is range-checked (`<= 0 || > 33` returns) before the table read"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "fn": "fn_14_8600",
+  "why": "r340: `id` was assigned `OSGetTick() % 10 + 0x1F` two lines before: `id - 0x1F` is 0..9"
+ },
+ {
+  "file": "src/dol/thp/THPDec_mcu.c",
+  "fn": "fn_8003B8A8",
+  "why": "r340: `i` starts at 1 and only grows (`i = 1; ... i++`)"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "fn": "fn_1_1091D4",
+  "why": "r340: `(count - 2) >> 1` / `v34 - 1` is the link-count arithmetic of a loaded course path (count of its nodes; a path has several); the result is stored as u32 on both targets and is not an index here. Data contract, not proved"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "fn": "fn_1_10D2F0",
+  "why": "r340: removal of an existing entry: the loop above finds it (`c->unk_1 == 2`), so unk_18 >= 1"
+ },
+ {
+  "file": "src/rel/main_rel/background.c",
+  "fn": "fn_1_9D420",
+  "why": "r340: `mlen - 5` / `mlen - 4` are reached only when `diff = mlen - nlen` equals 5 / 4, which implies mlen >= 5 / 4"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8B9B8",
+  "why": "r340: the `- 1` is repaid by `pair += j` (j = i + 1) before `pair` is used: the modular arithmetic cancels on both targets"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8CA70",
+  "why": "r340: `a == b` returns first and a <= b after the swap, so `span = b - a >= 1`"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8CAF4",
+  "why": "r340: `a == b` returns first and a <= b after the swap, so `span = b - a >= 1`"
+ },
+ {
+  "file": "src/rel/option/name_entry.c",
+  "fn": "fn_4_B528",
+  "why": "r340: the index goes through the s32 `v3 = cursor - 10` tested by `v3 >= 0` before the access"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "fn": "fn_10_1615C",
+  "why": "r340: `(s32)i - 1 >= 0` guards the access of lengths[i - 1]"
+ },
+ {
+  "file": "src/dol/gx/GXAttr.c",
+  "fn": "GXSetArray",
+  "why": "r340: the index `regAddr` is tested `>= 0 && < 4` before the access (a wrapped value fails the test on both targets)"
+ }
+]

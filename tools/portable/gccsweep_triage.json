@@ -1,17 +1,5 @@
 [
  {
-  "file": "src/rel/customize/emb_memcard.c",
-  "fn": "fn_3_F878",
-  "class": "array-bounds",
-  "why": "r315: `struct CustomizeData` is the MWCC view of the TU literal pool based at lbl_3_rodata_288 (0xF0 bytes as `u32[60]`); the host reads only value34 (+0x34), inside the object, and names the literals past it by symbol (FN_3_F878_POOL)"
- },
- {
-  "file": "src/rel/main_rel/bitmap.c",
-  "fn": "fn_1_48004",
-  "class": "array-bounds",
-  "why": "r315: `&lbl_1_data_FCD4[index]` after an `OSPanic` range check; the decomp prototype of OSPanic is not noreturn, so GCC keeps the index > 0xbb path; the host OSPanic aborts there"
- },
- {
   "file": "src/rel/main_rel/rob.c",
   "fn": "fn_1_93734",
   "class": "format-extra-args",

@@ -2262,15 +2262,18 @@ void fn_3_F044(void) {
 struct CustomizeData {
     u8 pad34[0x34];
     f32 value34;
+#ifdef __MWERKS__
     u8 pad1ac[0x174];
     f32 value1ac;
     u8 pad1bc[0xc];
     u32 value1bc;
     f32 value1c0;
+#endif
 };
 
 /* data-> reads the TU's literal pool through a view based at lbl_3_rodata_288; past its 0xF0 bytes
-   the data unit defines the literals as separate objects, so outside MWCC those reads name them. */
+   the data unit defines the literals as separate objects, so outside MWCC those reads name them and
+   the view stops inside the object. */
 #ifdef __MWERKS__
 #define FN_3_F878_POOL(p, m) (p)->m
 #else

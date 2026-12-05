@@ -170,22 +170,16 @@ def norm_msg(msg):
     return re.sub(r"\s+", " ", msg).strip()
 
 
-FRAG_RE = re.compile(r"/\.fzgx/portable/gccsweep_frag/GFZ[PJ]01/(?P<stem>[^/]+?)__[^/]+\.c$")
-_FRAG_SRC = {}
-
-
 def frag_source(file):
     """A PAL/JP fragment unit (regunits.py writes it under .fzgx/, an absolute path that the outside-tree rule below would
-    drop: r330 found no regional row ever reached the report) -> the *_regional.c file it was cut from. The line is the
-    generated unit's, the function name is the block's."""
-    m = FRAG_RE.search(file)
-    if not m:
+    drop: r330 found no regional row ever reached the report) -> the *_regional.c file it was cut from (regunits.unit_tu, the
+    one mapping every audit uses: r340). The line is the generated unit's, the function name is the block's."""
+    if "/gccsweep_frag/" not in file:
         return file
-    stem = m.group("stem")
-    if stem not in _FRAG_SRC:
-        hit = sorted(ROOT.glob(f"src/**/{stem}.c"))
-        _FRAG_SRC[stem] = str(hit[0].relative_to(ROOT)) if hit else file
-    return _FRAG_SRC[stem]
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import regunits
+    return regunits.unit_tu(file) or file
 
 
 def parse_output(text):

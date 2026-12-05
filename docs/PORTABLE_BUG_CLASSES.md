@@ -44,6 +44,9 @@ Under MWCC none of these exist: the sources are retail-sized and big-endian. A f
 | 25 | A committed file references a symbol no committed file defines | r270 (`fzgx_skl_block_size`) | `ld: undefined reference` at the port's link | `linkcheck.py --staged`: L-staged, L-undef |
 | 26 | Layout-dependent pad inside a record that moves later members off their retail offset | M-135 (`FD844_Slot`: `pad_F0[FD844_SLOT_FIELDS - 0xF0]`) | emblem invisible | `namedoff_audit.py`: class a (the name says `unk_4104`, the host offset is 0x4100) |
 
+| 27 | Value-dependent index arithmetic: an unsigned 32-bit `E - K` reaches an index (E < K wraps to about 2^32: the 32-bit PowerPC address wraps back to the bytes just before the table, valid retail data, AArch64 reads 16 GiB away); a signed one reads the object linked before the table, which the port links alone | M-058 (`(a - 1) * 6 + b`, `a == 0`) | fault or garbage on a value the retail data never had to avoid | `idxunder_audit.py`: I-wrap, I-neg (`--rev 99fdaaf~1` reports `fn_1_F2740` proved) |
+| 28 | Thread life cycle: a creator that runs at an unbounded rate (an ARQ, DVD, AI, VI, SI, alarm callback) with nothing limiting the live threads, one host thread per `OSCreateThread` | `fn_1_106D30` (ARQ callback of the starting gantry, ENOMEM after about 60 threads) | freeze of the countdown digits, `pthread_create` fails | `threadsites_audit.py`: T-create (proved/likely), T-resume/cancel/join/exit/suspend (table) |
+
 M-137 is not a defect (retail strings, a disc without the file). M-129..M-131 (story movie) mixed classes 5, 8
 and the port's own Sofdec code; M-134 is class 8 plus the gap "stale object" below.
 
@@ -107,16 +110,20 @@ Found by running the port, by reading retail assembly, or by luck. Do not rely o
   `A8_GT`), then multiplied by the emblem alpha and an 8x4 mask. No decomp defect is provable (every view checked
   with `offsetof`); suspects are the Z8 copy read back as I8, the ramp decode, z-equal on a coplanar redraw and the
   texgen matrices. Same family: TEV/XF shader keys, texture decoders, `__dcbz` alignment on host frame buffers.
-- **Threads and timing.** `fn_1_106D30` (ARQ callback of the starting gantry) sets a flag before `OSCreateThread` and
-  only the thread resets it; the port made one detached pthread per call (ENOMEM after ~60), which froze the countdown
-  digits. `imgaddr_audit.py` T-thread lists the `OSCreateThread` sites, nothing models their lifetime or count.
+- **Threads and timing.** `threadsites_audit.py` (r340, class 28) lists every `OSCreateThread`/`Resume`/`Cancel`/`Join`/`Exit`
+  site, tells whether its creator is reachable from a callback registration (direct calls only, no tables or function pointers)
+  and whether a tested-and-written variable or a thread-state test bounds the live threads. What stays open: how the port maps
+  `OSThread` objects to host threads (it must reuse or join them: the audit cannot see the port), priorities and the timing of
+  the real scheduler (a thread that relied on strict priority order), and creators reached only through tables.
 - **Memory budget.** Heaps keep retail sizes while the host records are bigger or the port adds host copies (M-105
   race heap, M-124 face heap full, M-127 task free list empty after several races). `stride_audit.py` R-alloc sees the
   literal sizes, not the sum over a whole course or a whole session.
 - **Stale or uninitialised objects.** M-134: retail reused the texture object of the part drawn last (a stale pointer
   when none was drawn); the host had another object. No audit follows an object's lifetime.
-- **Value-dependent index arithmetic.** M-058: `(a - 1) * 6 + b` with `a == 0` lands 24 bytes before the table on
-  PowerPC (valid retail data) and 16 GiB away on AArch64. `numconv_audit.py` does not cover unsigned index underflow.
+- **Value-dependent index arithmetic.** `idxunder_audit.py` (r340, class 27) finds `E - K` reaching an index without a lower-bound
+  test (M-058 on its pre-fix text). Not covered: a subtrahend that is not a constant (`a - b`), a value forwarded through more than
+  one local, `--n`/`n--` as the index, and every row it ranks `triaged` rests on a data contract read by a person (a count that is
+  at least 2 by the file format, a caller that passes a constant): a changed data file can break it silently.
 - **Registers the callee reads without declaring them** (K&R or `asm` entry points, a value left in r3/r4/f1 by an
   earlier call): `lp64_audit.py` P-count and `fmtargs_audit.py` MISSING see only calls whose callee declares the
   parameter or is a printf-family function. The value itself (M-136's `(u8)to` in r6) needs the retail disassembly.
@@ -126,8 +133,9 @@ Found by running the port, by reading retail assembly, or by luck. Do not rely o
   (`mktrace.py`) tells.
 - **Optimizer exploiting undefined behaviour.** Views past their object are undefined; GCC `-O2` may drop the access
   or the last loop iteration. Only the warnings of `gccsweep.py` (`-Warray-bounds`, `-Wstringop-overflow`) show it;
-  silent cases do not exist in any report. Left open in `docs/PORTABLE_TYPES.md` (array bounds in emb_memcard.c,
-  emb_paste_editor.c, bitmap.c).
+  silent cases do not exist in any report. r340: the three files that were left open (emb_memcard.c, emb_paste_editor.c,
+  bitmap.c) are clean under `gccsweep.py` on all three versions; a view the optimizer can use remains invisible
+  when GCC does not warn.
 - **Regional builds.** PAL is verified only for MWCC bytes and by `twin_audit.py` heuristics; JP is assumed equal to USA
   (no disc image). A host adaptation made to a USA function silently missing in its `*_regional.c` twin is the one thing
   `twin_audit.py` was written for; runtime behaviour of PAL/JP on the port is untested.
@@ -153,10 +161,12 @@ Found by running the port, by reading retail assembly, or by luck. Do not rely o
 | float to int, shift, division, comparison of converted values | `numconv_audit.py` | class 22 |
 | expression with several calls or assignments in one statement | `evalorder_audit.py` | class 17 |
 | edit of a USA function that has a PAL/JP copy | `twin_audit.py`, `regcheck.py` | class 24 |
+| an index of the form `(x - K) * n + y`, `tbl[count - 1]`, `base + (x - K) * stride` | `idxunder_audit.py` | class 27 |
+| `OSCreateThread` or any thread call, a creator reachable from a callback | `threadsites_audit.py` | class 28 |
 | a file added, moved or left out of a commit | `linkcheck.py --staged` | class 25 |
 
 `portcheck.py --audits all` runs stride, evalorder, localinit, libembed, numconv, byteorder, extsize, padptr, rawoff,
-blobstruct, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword, gccall, stream and ctxview on the change, and
+blobstruct, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword, threadsites, idxunder, gccall, stream and ctxview on the change, and
 twin when the change touches a `*_regional.c` file. The other audits are whole-tree and run in
 `python3 tools/portable/auditall.py` (about 30 minutes niced, per-file caches in `.fzgx/portable/`): lp64, overlay, view,
 copy, decl, hdr, handle (with `handle_viewptr.py`), trunc, race, rodata, fnptr, imgaddr, blobword, wordrec, padview,

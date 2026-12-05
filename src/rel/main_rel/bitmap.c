@@ -21,7 +21,12 @@ extern u8 lbl_1_data_19FC4[0x2F0];
 #include "rel/main_rel/data/lbl_1_data_19FC4.h"
 #endif
 
+#ifndef __MWERKS__
+/* the port's OSPanic never returns */
+extern void OSPanic(const void *, ...) __attribute__((noreturn));
+#else
 extern void OSPanic(const void *, ...);
+#endif
 extern void fn_1_465D0(char *, s32);
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 extern int fn_80008F88(void *start, void *end);

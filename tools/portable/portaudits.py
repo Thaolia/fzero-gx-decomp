@@ -6,7 +6,7 @@ the current directory as the tree).
 Every audit that bit the port is run on the change and its rows are compared with what is already known:
 
   baseline audits (stride evalorder localinit libembed numconv byteorder extsize padptr rawoff blobstruct gccall
-  protomatch rawgaps ptrwalk fmtargs initview textword, and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
+  protomatch rawgaps ptrwalk fmtargs initview textword threadsites idxunder, and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
   `tool|class|file|function|message` (its adapters, no line numbers) and compared with
   state/portable/audit_baseline.json. A key that is not in the baseline and has severity med or higher is NEW and
   fails; known keys pass. The baseline file is never written.
@@ -24,9 +24,9 @@ Two granularities (`full` / `quick`, the columns of SPECS):
                       Cross-file evidence is complete (extsize definitions in data units, numconv notes, stream
                       sources, ctxview links).
   --audits-new-only   only the audits that can be pointed at files, run on the change alone (stride, evalorder,
-                      localinit, libembed, numconv, byteorder, gccall) and stream/ctxview on the change plus the
+                      localinit, libembed, numconv, byteorder, gccall, idxunder) and stream/ctxview on the change plus the
                       .c files of its module directory (their evidence is per module). The whole-tree audits
-                      (extsize, padptr, rawoff, blobstruct, twin, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword) are skipped.
+                      (extsize, padptr, rawoff, blobstruct, twin, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword, threadsites) are skipped.
                       Quicker, less evidence: numconv and byteorder see no other file, a baseline key that carries a
                       cross-file note can read as new.
 An audit that passes the budget (--audit-timeout, default 240 s) is killed with its process group: WARN, not FAIL.
@@ -98,6 +98,8 @@ SPECS = [
     _spec("rawgaps", "tree", None),
     _spec("ptrwalk", "tree", None),
     _spec("fmtargs", "tree", None),
+    _spec("threadsites", "tree", None),
+    _spec("idxunder", "files", "files"),
     _spec("textword", "tree", None),
     _spec("stride", "files", "files"),
     _spec("evalorder", "files", "files"),

@@ -16,9 +16,14 @@ through a u32 view, it reads reversed inside every group of four bytes on a litt
                 appears in the host object only reversed per 4 bytes or as the low words of 8-byte
                 elements. `live` = a relocation reaches the section (text or pointer table), `dead` =
                 no reference: harmless today, but one table rewire away from showing up.
+                `--regional` (r340) adds the PAL/JP fragment units of the `*_regional.c` files (and the
+                `compile_source` ones), compiled for GFZP01 and GFZJ01 with that region's defines, against the
+                strings of the same retail module of the region (`build/<version>/<module>/obj/*.o`, the split
+                objects) as well as the USA baseline; a row names the regional TU (`src/rel/.../x_regional.c`),
+                as the source checks do, and a block both regions compile is reported once.
 
   python3 tools/portable/textword_audit.py [--only SUBSTR] [--json OUT] [--no-source]
-  python3 tools/portable/textword_audit.py --objects [--only SUBSTR] [--jobs N] [--module M] [--from-source]
+  python3 tools/portable/textword_audit.py --objects [--regional] [--only SUBSTR] [--jobs N] [--module M] [--from-source]
 
 Keys are stable (no line numbers): KIND|file|symbol|first characters of the text. Exit status 1 when a
 finding remains (objects: a `live` one). Run from the repository root. Host compile needs the port
@@ -31,6 +36,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -230,17 +236,23 @@ def module_of(src):
     return None
 
 
-def host_compile(src, outdir):
+VERSIONS = {"GFZE01": 0, "GFZP01": 1, "GFZJ01": 2}
+
+
+def host_compile(src, outdir, ver="GFZE01"):
     port = os.environ.get("FZGX_PORT", str(ROOT / ".fzgx/portable/port"))
     gcc = os.environ.get("DEVKITA64", "/opt/devkitpro/devkitA64") + "/bin/aarch64-none-elf-gcc"
-    ver = "GFZE01"
     inc = ROOT / ".fzgx/portable/port_include" / ver
-    o = os.path.join(outdir, src.replace("/", "_") + ".o")
+    inc.mkdir(parents=True, exist_ok=True)
+    gen = ROOT / "build" / ver / "include" / "sdk_addresses.h"       # what tools/portable/gccone.sh copies for the region
+    if gen.exists() and (not (inc / gen.name).exists() or gen.stat().st_mtime > (inc / gen.name).stat().st_mtime):
+        shutil.copy2(gen, inc / gen.name)
+    o = os.path.join(outdir, ver + "_" + src.replace("/", "_") + ".o")
     cmd = [gcc, "-std=gnu11", "-O2", "-g0", "-fsigned-char", "-ffunction-sections", "-fdata-sections",
            "-march=armv8-a+crc+crypto", "-mtune=cortex-a57", "-mtp=soft", "-fPIE", "-fcommon", "-D__SWITCH__", "-nostdinc",
            "-ffreestanding", "-fno-builtin", "-w", "-include", port + "/src/compat/mwcc_intrinsics.h", "-I", port + "/src/compat",
-           "-I", str(ROOT / "include"), "-I", str(inc), "-DBUILD_VERSION=0", "-DVERSION_" + ver, "-DNDEBUG=1", "-D__declspec(x)=",
-           "-c", src, "-o", o]
+           "-I", str(ROOT / "include"), "-I", str(inc), "-DBUILD_VERSION=%d" % VERSIONS[ver], "-DVERSION_" + ver, "-DNDEBUG=1",
+           "-D__declspec(x)=", "-c", src, "-o", o]
     r = subprocess.run(cmd, capture_output=True, text=True)
     return o if r.returncode == 0 else None
 
@@ -313,38 +325,68 @@ def object_findings(obj, src, baseline_runs):
     return out
 
 
-def object_audit(only, jobs, module, files=None):
+def retail_runs(mod, ver):
+    """Text runs of the retail split objects of the region (build/<version>/<module>/obj/*.o; the DOL's are in build/<version>/obj)."""
+    d = ROOT / "build" / ver / ("obj" if mod == "main" else mod + "/obj")
+    r = set()
+    for o in glob.glob(str(d / "*.o")):
+        for dd in elf32be_data(o):
+            r |= text_runs(dd)
+    return r
+
+
+def regional_sources(only, module):
+    """[(version, unit path as the build compiles it, file name of its rows, module)] of the PAL/JP fragment units and the
+    `compile_source` files of both regions. The row file is the `*_regional.c` a unit was cut from."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import regunits
+    out = []
+    for ver in ("GFZP01", "GFZJ01"):
+        for u in regunits.all_units(ver):
+            tu = regunits.unit_tu(u) or u
+            m = module_of(tu)
+            if m and (not module or m == module) and (not only or only in tu or only in u):
+                out.append((ver, u, tu, m))
+    return out
+
+
+def object_audit(only, jobs, module, files=None, regional=False):
     base = ROOT / ".fzgx/portable/mwcc_base"
     cache = {}
 
-    def runs_of(mod):
-        if mod not in cache:
+    def runs_of(mod, ver="GFZE01"):
+        if (mod, ver) not in cache:
             r = set()
             for o in glob.glob(str(base / mod / "**/*.o"), recursive=True):
                 for dd in elf32be_data(o):
                     r |= text_runs(dd)
-            cache[mod] = r
-        return cache[mod]
+            cache[(mod, ver)] = r | (retail_runs(mod, ver) if ver != "GFZE01" else set())
+        return cache[(mod, ver)]
 
-    srcs = []
+    srcs = []                       # (compile path, version, file of the rows, module)
     for p in sorted((ROOT / "src").rglob("*.c")):
         rel = str(p.relative_to(ROOT))
         if rel.endswith("_regional.c") or (only and only not in rel) or (files is not None and rel not in files):
             continue
         m = module_of(rel)
         if m and (not module or m == module) and (base / m).is_dir():
-            srcs.append((rel, m))
-    out = []
+            srcs.append((rel, "GFZE01", rel, m))
+    if regional:
+        srcs += [(u, ver, tu, m) for ver, u, tu, m in regional_sources(only, module) if files is None or tu in files]
+    out = {}
     with tempfile.TemporaryDirectory() as td, concurrent.futures.ThreadPoolExecutor(jobs) as ex:
-        futs = {ex.submit(host_compile, s, td): (s, m) for s, m in srcs}
+        futs = {ex.submit(host_compile, s, td, ver): (s, ver, tu, m) for s, ver, tu, m in srcs}
         for fut in concurrent.futures.as_completed(futs):
-            s, m = futs[fut]
+            s, ver, tu, m = futs[fut]
             o = fut.result()
             if o:
-                out += object_findings(o, s, runs_of(m))
+                for f in object_findings(o, tu, runs_of(m, ver)):
+                    old = out.get(f["key"])      # a block both regions compile (or a symbol of two units) once, the worse state kept
+                    if old is None or ("live", "global", "dead").index(f["live"]) < ("live", "global", "dead").index(old["live"]):
+                        out[f["key"]] = f
             else:
                 print("compile failed: " + s, file=sys.stderr)
-    return out
+    return list(out.values())
 
 
 def main():
@@ -356,10 +398,12 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--module")
     ap.add_argument("--from-source", action="store_true", help="--objects: compile only the files the source check flags")
+    ap.add_argument("--regional", action="store_true",
+                    help="--objects: also the PAL/JP fragment units of the *_regional.c files, per region (see the module docstring)")
     a = ap.parse_args()
     if a.objects:
         files = {f["file"] for f in source_audit(a.only) if f["kind"] == "W"} if a.from_source else None
-        found = object_audit(a.only, a.jobs, a.module, files)
+        found = object_audit(a.only, a.jobs, a.module, files, a.regional)
     else:
         found = [] if a.no_source else source_audit(a.only)
     found.sort(key=lambda f: f["key"])

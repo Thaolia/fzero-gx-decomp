@@ -36,7 +36,7 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
          (`python3 tools/portable/auditall.py` runs all of them, ~30 min niced).
   audits all   (`--audits all`) the audits that bit the port, on the change and against the baseline: stride evalorder
          localinit libembed numconv byteorder extsize padptr rawoff blobstruct protomatch rawgaps ptrwalk fmtargs initview textword
-         gccall (twin with a *_regional.c) are
+         idxunder threadsites gccall (twin with a *_regional.c) are
          compared with state/portable/audit_baseline.json by auditall.py's keys (`tool|class|file|function|message`,
          no line numbers); stream (stream_audit.py) and ctxview (ctxview_audit.py), which have no baseline, are
          compared with their own triage files. FAIL only for a NEW key of severity med or higher; known keys pass.
@@ -49,7 +49,7 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
          (parser processes) in all, niced. See tools/portable/portaudits.py.
   --audits-new-only  the quick form: only the audits that can be pointed at files, on the change alone (stream and
          ctxview on the change and the .c files of its module directory); the whole-tree audits (extsize padptr
-         rawoff blobstruct twin protomatch rawgaps ptrwalk fmtargs initview textword) are skipped and named in the summary. Less cross-file evidence than `--audits all`.
+         rawoff blobstruct twin protomatch rawgaps ptrwalk fmtargs initview textword idxunder threadsites) are skipped and named in the summary. Less cross-file evidence than `--audits all`.
   --audit-timeout N  budget in seconds of each audit (default 240): over it the audit is killed (process group) and
          the row is WARN (not checked), not FAIL. An audit that crashes is FAIL. --audit-tools a,b runs only those.
          (`--audits` alone keeps its old meaning: auditall.py --files, i.e. the audits of auditall.py that take files:
