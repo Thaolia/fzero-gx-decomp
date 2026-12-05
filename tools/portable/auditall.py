@@ -2,12 +2,12 @@
 """Runs every portability audit of tools/portable/ over the whole tree and compares it with a triaged baseline.
 
   python3 tools/portable/auditall.py [--check] [--only TOOL[,TOOL]] [--jobs N] [--parallel P] [--json OUT]
-                                     [--files F.c ...] [--no-cache] [--no-scan-cache] [--cache-dir DIR] [--from-dir DIR] [--seed-file F.json] [--list-untriaged]
+                                     [--files F.c ...] [--no-cache] [--no-scan-cache] [--no-regional] [--cache-dir DIR] [--from-dir DIR] [--seed-file F.json] [--list-untriaged]
   python3 tools/portable/auditall.py --write-baseline [--only ...]      (rewrites state/portable/audit_baseline.json)
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites initview textword textobj imgaddr stream ctxview (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget viewshift shortarr swapcover bitfield initview textword textobj imgaddr stream ctxview (the `*_audit.py`
 scripts, each started with `--json`), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
 source). textword is textword_audit.py's source mode (W/A rows), textobj its `--objects --from-source` mode (O rows:
@@ -53,6 +53,8 @@ already in the baseline (re-triage of "seen-before" rows); keys the run no longe
 --from-dir DIR: read DIR/<tool>.json (DIR/gccall.log for gccall) instead of running the audits (raw outputs
 of earlier `--json` runs, also the `<tool>.out.json` files this tool leaves in its cache directory; no audit is run).
 
+--no-regional: without `--regional` for the audits of REGIONAL (the baseline then has no rows of the PAL/JP fragment units:
+  `--write-baseline --no-regional` would drop the regional keys: do not).
 --files F.c ...: fast mode for the TUs of a change (portcheck --audits). Only the audits whose own CLI narrows
 the scan to the given files run (`pos` in TOOLS); the findings are compared with the baseline keys of those
 files only (no "fixed" report, no cache).
@@ -75,8 +77,23 @@ SEV = {"info": 0, "low": 1, "med": 2, "high": 3}
 GATE = SEV["med"]
 
 
+_FRAG_PATH = re.compile(r"(?:\S*?/)?\.fzgx/portable/(?:regfrag|gccsweep_frag|linkcheck_frag)/GFZ[PJ]01/[\w.+-]+\.c")
+
+
+def frag_name(s):
+    """Every path of a generated PAL/JP fragment unit (`--regional`, tools/portable/regunits.py) in `s` replaced by the
+    `*_regional.c` it was cut from: a row of an audit that spells a unit's path in its file or its message (the cross-file ones
+    name the other definition too) must give the same key on every run and for both regions."""
+    if ".fzgx/portable/" not in s:
+        return s
+    sys.path.insert(0, str(PORT))
+    import regunits
+    return _FRAG_PATH.sub(lambda m: regunits.unit_tu(m.group(0)) or m.group(0), s)
+
+
 def norm_msg(s):
     s = str(s).replace(str(ROOT) + "/", "")     # clang spells `anonymous at /abs/path/file.c`: keys must not hold a checkout path
+    s = frag_name(s)
     s = re.sub(r"(\.(?:c|h)):\d+(?::\d+)?", r"\1", s)
     s = re.sub(r"\b(?:line|L)\s*\d+\b", "", s)
     s = re.sub(r"\(\d+ sites?\)", "", s)
@@ -90,7 +107,8 @@ def sevmap(v, table, default="med"):
 
 
 def F(cls, file, fn, msg, sev, line=0):
-    return {"cls": cls, "file": file or "", "fn": fn or "", "msg": norm_msg(msg), "sev": sev, "line": line or 0}
+    return {"cls": cls, "file": frag_name(str(file or "").replace(str(ROOT) + "/", "")), "fn": fn or "", "msg": norm_msg(msg),
+            "sev": sev, "line": line or 0}
 
 
 # --- adapters: parsed JSON -> list of findings -------------------------------------------------------------
@@ -370,6 +388,57 @@ def ad_idxunder(d):
             for r in rows if r["rank"] in sev]
 
 
+def ad_regread(d):
+    """regread_audit.py (r350, M-136): key = file|fn|check|detail (+ #n); the retail asm is read (build/GFZE01/**/asm), no line numbers"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"proved": "high", "likely": "med", "triaged": "info", "coincidence": "low"}
+    return [F(r["check"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line")) for r in rows]
+
+
+def ad_heapbudget(d):
+    """heapbudget_audit.py (M-105): key = class|file|fn|detail, no line numbers; the INFO rows (blocks of a heap that is
+    destroyed at the end of its use) are not keys"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"HIGH": "high", "MED": "med", "LOW": "low", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
+def ad_viewshift(d):
+    """viewshift_audit.py (M-138): key = check|file|view|member (R-raw: fn|+0xK); the coincidence rows (struct shape without the
+    record's name) are listed with --all only"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    return [F(r["check"], r["file"], r["view"], r["member"], r["sev"], r.get("line"))
+            for r in rows if r["rank"] in ("proved", "likely", "triaged")]
+
+
+def ad_shortarr(d):
+    """shortarr_audit.py (r380, the Manager.part defect of bg_cas_c.c): key = class|file|fn|Type.member, no line numbers;
+    the LOW rows (index bounded by the dimension, flexible-array idiom, pointer arithmetic) are listed with --all only"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"HIGH": "high", "MED": "med", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
+def ad_swapcover(d):
+    """swapcover_audit.py (M-139): key = check|zone|file|fn|detail (detail: the offset ranges, or the member), no line numbers;
+    INFO rows are listed with --all only"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"HIGH": "high", "MED": "med", "LOW": "low", "triaged": "info"}
+    return [F(r["check"], r["file"], r["fn"], r["key"].split("|", 4)[4], sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
+def ad_bitfield(d):
+    """bitfield_audit.py (r390): key = class|file|fn|record, no line numbers; the LOW (accessed by name only) and
+    coincidence (no field changes position, harmless call) rows are listed with --all only"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"HIGH": "high", "MED": "med", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
 def ad_threadsites(d):
     """threadsites_audit.py: key = api|file|fn|object|entry, no line numbers; every thread site is a key (the coincidence
     rows are the table of the sites that are bounded or not reachable from a callback)"""
@@ -449,6 +518,12 @@ TOOLS = {
     "fmtargs": ("fmtargs_audit.py", [], ad_fmtargs, None),
     "idxunder": ("idxunder_audit.py", [], ad_idxunder, "pos"),
     "threadsites": ("threadsites_audit.py", [], ad_threadsites, None),
+    "regread": ("regread_audit.py", [], ad_regread, None),
+    "heapbudget": ("heapbudget_audit.py", [], ad_heapbudget, None),
+    "viewshift": ("viewshift_audit.py", [], ad_viewshift, None),
+    "shortarr": ("shortarr_audit.py", [], ad_shortarr, None),
+    "swapcover": ("swapcover_audit.py", [], ad_swapcover, None),
+    "bitfield": ("bitfield_audit.py", [], ad_bitfield, None),
     "textword": ("textword_audit.py", [], ad_textword, None),
     "textobj": ("textword_audit.py", ["--objects", "--from-source"], ad_textobj, None),
     "imgaddr": ("imgaddr_audit.py", [], ad_imgaddr, None),
@@ -461,15 +536,28 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
         "padptr": ["padview_audit.py"], "rawgaps": ["rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "rawgaps_triage.json"],
         "initview": ["localinit_audit.py", "initview_triage.json"], "fmtargs": ["fmtargs_triage.json"],
         "idxunder": ["idxunder_triage.json"], "threadsites": ["idxunder_audit.py", "threadsites_triage.json"],
+        "regread": ["regread_triage.json"], "heapbudget": ["heapbudget_triage.json"], "viewshift": ["viewshift_triage.json"],
+        "shortarr": ["shortarr_triage.json"], "swapcover": ["swapcover_triage.json", "regread_audit.py"],
+        "bitfield": ["bitfield_triage.json"],
         "ptrwalk": ["ptrwalk_scan.py", "rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "stride_audit.py", "ptrwalk_triage.json"], "imgaddr": ["trunc_audit.py", "imgaddr_triage.json"],
         "stream": ["stream_triage.json"], "ctxview": ["ctxview_scan.py", "ctxview_triage.json"],
         "linkcheck": ["mwcc_objs.py", "extsize_audit.py"]}
+# audits whose own command line takes `--regional` (r350): they parse through _clang.source_files, which then adds the PAL/JP
+# fragment units of the *_regional.c files (both regions, identical texts once), and the row's file is the `*_regional.c`
+# (textobj: textword_audit's own --regional). The others read the tree as text (blobword wordrec padview ptralloc rawoff
+# blobstruct padptr: *_regional.c is in their scan already), work on the regional files themselves (twin), have an
+# argparse without it (deadcopy: its regional files are not scanned), compile per region by themselves (gccall: a regional
+# file for both PAL/JP; linkcheck/gccsweep: --version) or read the text (textword source mode: `--regional` is its
+# --objects mode). `--no-regional` runs without it.
+REGIONAL = {"stack", "stride", "evalorder", "overlay", "handle", "byteorder", "view", "copy", "decl", "hdr", "race", "rodata",
+            "fnptr", "trunc", "lp64", "libembed", "localinit", "numconv", "extsize", "protomatch", "rawgaps",
+            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "shortarr", "bitfield", "textobj", "imgaddr", "stream", "ctxview"}
 # audits whose own command line has no --jobs (argparse would reject it)
 NO_JOBS = {"twin"}
 # exit statuses that are a report, not a crash (textword_audit exits 1 while a finding remains)
 OK_RC = {"textword": (0, 1), "textobj": (0, 1)}
 # slowest first so that the pool stays full
-ORDER = ["ctxview", "libembed", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
+ORDER = ["ctxview", "libembed", "heapbudget", "viewshift", "swapcover", "regread", "shortarr", "bitfield", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]
@@ -584,6 +672,24 @@ def stamp(tops):
     return h.hexdigest()
 
 
+def regional_flag(name):
+    return ["--regional"] if name in REGIONAL and "--no-regional" not in sys.argv else []
+
+
+def expand_regional(files, name):
+    """`files` with every `*_regional.c` replaced by the fragment units cut from it (both regions, a text both compile once;
+    tools/portable/regunits.py): a regional file is not one compilable file, so the audits that take files must be given
+    its units (a row of a unit names the `*_regional.c`, `_clang.rel`). Other files are kept."""
+    reg = [f for f in files if f.endswith("_regional.c")]
+    if not reg or name not in REGIONAL:
+        return list(files)
+    sys.path.insert(0, str(PORT))
+    import regunits
+    tus = set(reg)
+    units = [u for v in ("GFZP01", "GFZJ01") for u in regunits.all_units(v) if regunits.unit_tu(u) in tus]
+    return [f for f in files if f not in tus] + regunits.dedupe_units(units)
+
+
 def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
     script, extra, adapter, _fast = TOOLS[name]
     t0 = time.time()
@@ -616,7 +722,8 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
         cmd = ["bash", path, "-j", str(jobs)] + extra
     else:
         cmd = [sys.executable, path] + ([] if name in NO_JOBS else ["--jobs", str(jobs)]) + ["--json", str(out)] + extra
-    cmd += files
+    # a --files run names its files: the units of a *_regional.c replace it, `--regional` (the whole tree) is not needed
+    cmd += expand_regional(files, name) if files else regional_flag(name)
     try:
         env = dict(os.environ)
         env["PYTHONHASHSEED"] = "0"     # set iteration order: trunc_audit's output varied from run to run
@@ -745,6 +852,9 @@ def main(argv):
             elif t == "linkcheck":   # its own cache is keyed by the files the compile read: not by the port's sources
                 mk = Path(port) / "Makefile"     # (the NX_SRC lists build the whitelist of what the port provides)
                 pstamp = stamp((f"{port}/src",)) + (f"{mk.stat().st_mtime_ns}{mk.stat().st_size}" if mk.exists() else "")
+            if t in REGIONAL:       # the on/off state is part of the fingerprint: `--no-regional` must not read a regional cache
+                extra += [PORT / "regunits.py"]
+                pstamp += "regional" if regional_flag(t) else "no-regional"
             fp[t] = hashlib.sha1((base + pstamp + "".join(f"{e.stat().st_mtime_ns}{e.stat().st_size}" for e in extra
                                                  if e.exists())).encode()).hexdigest()
     t0 = time.time()

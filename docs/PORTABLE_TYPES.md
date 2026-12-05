@@ -186,6 +186,10 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
     an audit crashes or returns nothing where the baseline has rows; `--write-baseline` (optionally `--only TOOL`) updates the
     baseline after a fix, keeping triaged verdicts; `--list-untriaged`. A full run takes about 30 min under load, under a second
     from its cache. `portcheck.py --audits` runs the per-file audits (stride, evalorder, gccall) on the changed files.
+    r350: the audits that parse the sources (`REGIONAL` in `auditall.py`: all but textword, twin, deadcopy, gccall, linkcheck and the
+    text-level ones) run with `--regional`, so the baseline holds the rows of the PAL/JP fragment units under the `*_regional.c` file
+    (one key for both regions, never a generated path: `frag_name` maps the unit paths of a row's file and message); `--no-regional`
+    turns it off (do not write a baseline with it), `portcheck --audits` parses a changed `*_regional.c` through its fragment units.
   - `hdr_audit.py --extent` (r160): D-extent, a definition's host size against the furthest constant offset any TU reaches through
     it; B-padword, 16/32-bit reads of a byte-initialised array (the M-117 shape: words stored as disc-order bytes).
   - `gccone.sh`/`gccall.sh --version GFZE01|GFZP01|GFZJ01`: version defines as configure.py sets them; a `*_regional.c` file is
@@ -371,6 +375,57 @@ and a codemod 45 to 50 s (`ptrcast.py`, which tokenizes every cast, takes 8 min)
     the ARQ example, bound full). Ranks: callback-reachable create with no bound = proved, partial bound or a loop = likely,
     the rest is the table (`--all`). `threadsites_triage.json`. A tool for the port's list of threads: the port still has to
     reuse or join its host threads.
+  - `regread_audit.py` (r350, M-136): reads the retail assembly of the dtk splits (`build/GFZE01/**/asm`, 7,325 functions) and the C declarations
+    (libclang); control-flow graph, reaching definitions of r3-r10 / f1-f8, formats read from the data. `R-undeclared`: the function reads an
+    input register its C does not declare. `R-varargs-short`: a `printf`-family or variadic call whose format has more conversions than the
+    registers set for that call (M-136: `%s_cv%d.tpl` with `(u8)to` left in r6). `R-passthrough`: a caller sets a register the callee's
+    prototype does not declare (HIGH when the callee's asm reads it). `likely` rows need the host C read (a CSE'd argument and a leftover
+    look alike); `regread_triage.json` keeps the rows read by hand; `--unresolved` lists the 313 variadic calls whose format comes from a table.
+    Found `archive.c` `fn_1_12A350` (the `%s` of an `OSPanic` read a leftover r6).
+  - `heapbudget_audit.py` (r350, M-105, M-066): heap budgets. Two libclang parses (host and retail) pair the heap creations
+    (`fn_80008F60/F88/FB0`) with the allocations (`fn_1_45D0`, `fn_1_4630`, `fn_80009830`, `fn_80008E34` and their wrappers). `R-budget`: the
+    sum of the constant allocations of a function against the host heap (and host-only allocations drawing on a heap with no host budget);
+    `R-pool`: a task pool smaller than its node count on the host; `R-nofree`: a block never freed. `--rev 666ade49~1 --no-triage` gives M-105
+    (2 MED), `--rev 88e28cf4~1` gives M-066 (8 `R-pool` HIGH). It does not find M-124 (class of `rawoff_audit`) nor M-127 (`libembed_audit`).
+    Current tree: 0 HIGH, 0 MED, 28 LOW rows triaged in `heapbudget_triage.json`.
+  - `viewshift_audit.py` (r360, M-138): a view (a struct with a literal `u8 pad[K]` or members at retail offsets) laid over a record whose
+    members the host pointers moved. Two libclang parses (powerpc32 and aarch64) of the whole tree; the view-to-record link comes from a
+    cast or implicit conversion (flow) or from the same retail shape with the record's name in the view's file (named struct); a shape without
+    the name is `coincidence` (1,577 rows, `--all`). `R-shift`: a member of the view falls on another byte of the record on the host
+    (`position.x` over the high half of `unk_8`); `R-pad`: a literal pad covers a widened member; `R-raw`: `*((u8 *)t + K)`. Severity by
+    access (written / read / address). Validated on the pre-fix text of `RankingModel`, `DispObject`, `DrawRecord` (`--rev 95b107f4~1`),
+    `FD844_Slot` (`5aa8e4b5~1`) and rep_memcard (`910cb4e8~1`, R-raw); found `Display151054`. Limit: a view that gets its pointer as `void *`
+    from a record its file does not name is only `coincidence`.
+  - `deadcopy_audit.py --block-comments [--dry-run | --fix --backup-dir DIR] [FILE.c ...]` (r350): removes the leftovers of removed
+    declarations inside the `fzgx` blocks (`/* fn: block-private types (p0b) */`, `/* X: see X */`). SAFE when the chain is followed by a
+    blank line, the end of the block or code that does not name X; KEEP for any comment that carries information (`conflict`, `WARNING`,
+    a device, free text). The `fzgx:begin/end` markers are never touched. `--only` skips `*_regional.c`: pass such a file as an argument.
+  - `shortarr_audit.py` (r380, bg_cas_c.c `fn_1_FCFA4`): array members of dimension 0..2 that are not the last member of their struct (or are
+    reached through a non-final member, an array element or a declared object) and are indexed past `dim - 1`. GCC -O2 takes `m->part[i]` with
+    `Part part[1]; ...; next member` as in bounds and runs the loop once (only the first emblem was drawn; no `-Warray-bounds` and no
+    `-Waggressive-loop-optimizations` warning). HIGH = dim <= 1 with an unbounded index, MED = dim 2 (usually a true pair: ADX stereo) or a
+    constant index >= dim, LOW = bounded or flexible idiom. `--asm` compiles with and without `-fno-aggressive-loop-optimizations` and marks
+    `loop-cut` (fewer loops with the optimisation); a lower loop count is only a lead, because a vectorised loop loses its vector body and
+    epilogue while the scalar loop keeps every iteration (r410: 6 functions of game.c, none lost): a real cut shows in the `upper_bound` of
+    `-fdump-tree-cunrolli-details` or in a missing scalar loop. `--rev HEAD --only bg_cas_c.c --no-triage --asm` on the pre-fix text gives
+    `Manager.part` HIGH `loop-cut`. Fix: the array gets its real dimension, a union when named members follow (bg_cas_c.c `Manager`,
+    `_prolog.c` `SelState.u.slot`, paste_banks.h `banks[3]`, the views of car.c, winning.c `unk_4C[3]`), MWCC text and bytes unchanged. The port
+    builds with `-fno-aggressive-loop-optimizations` since r400.
+  - `bitfield_audit.py` (r390, M-141): MWCC allocates bitfields from the MSB, GCC little-endian from the LSB. The audit lists every struct or union
+    with a bitfield and the mask of each field on both targets (`clang -fdump-record-layouts` powerpc and aarch64), then the sites where the
+    storage is shared: `B-cast` (a cast from another type or a byte buffer), `B-union` (a union with an integer), `B-raw` (raw bytes: memcpy,
+    disc, register image), `B-sizeof`, `B-mask` (another reader masks the same global). Ranks HIGH, MED, LOW (by name only), coincidence (no field
+    changes position), triaged. A host fix declares the fields in the reverse order or reads by shifts under `#else`, and the audit recognises it
+    (host mask = MWCC mask). `--rev af37513e` gives HIGH 11 / MED 5: `ABACByteFlags` (camera_b.c: increase 0x02 / decrease 0x01 in retail, 0x40 /
+    0x80 on the host = boost and side attack: Y changed the view), `BssA88` / `BssCC0` (sound.c b4 0x08 against 0x10), `ReplayFlags_F326C`,
+    `B40InputBits`, `fn_8_D034_Bits`, `halves`, `SIComm_s`, MSL `FileMode`. Not found by the tool: the `setvbuf` read (found by grep).
+  - `swapcover_audit.py` (r370, M-139): what the host conversion of a big-endian region converts against what the retail and the C read. The
+    converted sets are measured: the converter (`fzgx_fmi_swap`, `title_garage.h`, `save_image.h`, `title_snapshot.h`) is compiled with gcc and run on
+    distinct bytes. Retail reads come from the USA asm (data flow with strides, callees up to 3 levels, seeds by parameter type, return value or
+    symbol), C reads from libclang (members, views, raw offsets, `FZGX_BE*_LOAD`). Checks: `S-uncovered`, `S-width`, `S-double`, `S-asym`, `S-conv`,
+    `S-layout`, `S-harness`. `--rev ccc9f1f2~1 --only burner` gives HIGH 10 (the flame descriptors `0x44..0x78 + 0x38 * i` of `fn_1_983CC`);
+    `--inventory` lists every conversion mechanism and its audit. Whole-tree mode is required for the baseline. Not seen: reads through a pointer
+    loaded from memory, conversions that are not byte permutations (`rob_track_to_host`, the .mta walk).
 
 ## Verifying a change
 
@@ -610,6 +665,8 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 | `1e2291e4`, `910cb4e8` | sound.c PAL loader callers (13 PAL functions at 1.000 with registers; the data the PAL path needs is defined only for the host or the oracle `-DFZGX_PAL_ORACLE=1`, externs under the PAL build: the first version redefined retail data objects and broke the GFZP01 link), ghost.c `fn_1_EEB44` (`(sptr)` of a `u32` that is -1 when empty: always true on LP64, the ghost was saved anyway; found by `-Wtype-limits`), rep_memcard.c (`fn_1_155120` wrote the replay text buffer at retail's 0x34/0x35 where the host members are at 0x40/0x41: `LAYOUT_OFFSETOF`). New audits: `gccsweep.py`, `namedoff_audit.py`, `fmtargs_audit.py`, `ptrwalk_audit.py`. |
 | r330 | Dead host declarations (deadcopy pass 3: 5,484 lines in 31 files, `deadcopy_audit.py` handles regional units and four data units now); regional copies swept with `--regional` on the audits (`_clang.py`, `regunits.py`, `gccsweep.py`; `linkcheck.py` KeyError fixed): bg_cas_c_regional `fn_1_FD324` reads `Car` by name, sel_static_disp_b_regional (four missing bss symbols, 88-byte packet copy, callback signatures), _prolog_b_regional task-queue types, sel_static_disp{,_c}_regional, live_camera_regional, regional/objput.c; `twin_audit` 32 HIGH / 23 MEDIUM -> 0 / 2; sel.c `fn_10_924C` `u32 buf[8]` (an `uptr` array made `buf[1]` overlap `((u8 *)buf)[8]`); PAL `fn_800675D4` and `fn_80067974` in sasnd_core.c at 1.000 with registers (`fn_8006A3A4` and the six `fn_80061xxx` handlers are externs). Not landed: PAL `fn_1_A0D7C` at 1.000 needs one more marked device (842 -> 843: wrapped locals + 8 dead definitions that only set MWCC's register numbering), the patch is kept out of the tree pending the owner's decision; PAL `fn_80068030` stays at 0.8446. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0, devices 842 |
 | r340 | Two audits for documented gaps: `idxunder_audit.py` (index minus a constant that wraps on LP64: M-058 class; 0 proved, 41 triaged, the pre-fix M-058 text is found `proved`) and `threadsites_audit.py` (every `OSCreateThread`/`Resume`/`Suspend` site, whether a callback reaches it, whether a flag or counter bounds the live threads; 22 sites, none unbounded); baseline 2135 -> 2198 keys, 0 untriaged. Regional audits: `--regional` rows carry the `*_regional.c` file (stable triage keys, PAL/JP duplicates merged), `textword --objects --regional` compares with the retail strings of the region (0 finding), `lbl_1_rodata_92C0` / `lbl_1_rodata_9318` defined for the host in sel_static_disp_b_regional.c (`twin_audit` 0/0/0). UB: emb_memcard.c `fn_3_F878` host view stops at `value34`, bitmap.c `OSPanic` is `noreturn` on the host. Dead code: 621 lines of bg_cas_c_regional.c and 108 of game.c (orphan label comments). Not landed: PAL `fn_80068030` at 0.9168 with registers without a new device (`rem`/`ret` swapped r28/r29: the only lever found keeps `rem` alive to the end of the function and costs one instruction), PAL `fn_1_A0D7C` (needs +1 device). Deadcopy note: `--only` skips `*_regional.c`, pass the file as an argument. Points left to the owners: `sound.c` `fn_1_A52B0` index 0 of `lbl_1_rodata_47A8`, `game.c` `fn_1_2CBAC`, `fn_1_36B10`, `fn_1_37E98` (idxunder, not checked). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0, devices 842 |
+| r350, r360, r361 (`95b107f4`, `ccc9f1f2`, `af37513e`) | **M-138** (Ryujinx crash loading the race, confirmed fixed): `ranking_c.c` `RankingModel` is a view of a `ColiSub54` with the retail offsets (position at 0xC); on the host `model` is an 8-byte pointer, so `fn_1_158984` (the ranking screen update) wrote `position.x` over the high word of `model`, `position.y` over `pos.x` and the angles over `rx/ry` and the mask; the next `fn_1_9BBE4` pass read a float as the high half of a pointer. The pads come from `LAYOUT_OFFSETOF(ColiSub54, pos)` (always 8 under MWCC) with `CHECK_OFFSET` and a host check; the same pattern in `sel_static_disp_c.c` `DispObject` and `Display151054` (selection screen) and `bg_cas.c` `DrawRecord` (`u32 unk8` -> `uptr`, Casino culling). **M-139** (engine flames): `fn_1_983CC` reads the flame descriptors of the 0x320-byte `.fmi` image (s8 count at +3, 0x38 bytes each from 0x40: type, then 13 big-endian floats) that `FZGX_FMI_SWAP` did not convert; it does now. PAL axfx at 1.000 with registers (`fn_80025A24`, chorus `fn_800251F0`/`fn_80025440`, `fn_8002420C`, `fn_80024C88`; host keeps `OSRestoreInterrupts` on the failure path of `fn_80025A24`). `archive.c` `fn_1_12A350` passes `name` to the `%s` of `OSPanic` on the host, `car.c` `fn_1_81408` sets `from/to`. Regional: `--regional` wired into `auditall` (baseline 2,211 keys), `bg_cas_c_regional.c` `fn_1_FDC00` pointers, `font_b_regional.c` `FontViewport` 24 bytes, `font_regional.c` `fn_1_4B040/4B068` return `f32`. New audits `regread`, `heapbudget`, `viewshift`, `deadcopy_audit --block-comments`. Idx points checked by reading: all unreachable. Not landed: PAL `fn_80068030` (0.9168 with registers, no device), `fn_80026D0C` (0.681), PAL `fn_1_A0D7C` and the `live` local of `fn_800244C8` (each needs a device, patches kept for the owner). MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0, devices 842 |
+| r380-r430 (`84c9b081`, `3281670b`) | **M-140** (emblem slices): `fn_1_FCFA4` drew only the emblem of slice 0 (`Manager.part[1]` indexed to 3, GCC cut the loop). **M-141** (bitfield order): `camera_b.c` `ABACByteFlags` read 0x40/0x80 (boost and side attack) instead of 0x02/0x01, so Y changed the view +1, X -1 and the D-pad did not; `sound.c` `BssA88/BssCC0` b4 read L+R instead of the air brake. **M-142**: `get_line.c` `LineEntry` was a view of `CarProgress` at retail offsets. **M-143**: `replay.c` `ReplayFlags_F326C` (recording and pause bits), `operation_b.c` / `memcard.c` input bit views, `toolkit_b.c` `halves`, `buffer_io.c` `setvbuf`, `UDP_Stubs.c` `FileMode`, `SIBios.c` `SIComm_s` (never executed on the port). Short arrays of `car.c`, `paste_banks.h`, `winning.c`, `customize/_prolog.c`. Regional: `bg_cas_c_regional.c` `fn_1_FDC00`, `font_b_regional.c` `FontViewport`, `font_regional.c` `fn_1_4B040/4B068`. New audits: `viewshift` (rules A-I, 0 open), `shortarr`, `bitfield`, `swapcover`, `regread` (1,943 variadic formats resolved, 45 left), `heapbudget`; all wired in `auditall` (baseline 2,548 keys before `bitfield`). Static perf analysis (r420): the game C is 1.5-5 ms of the thread 0, the GX decode (16-31 ms) and 12 EFB copies per frame are the limit. MWCC unchanged (4,554 objects), 16/16 GFZE01 and GFZP01, lint 0, devices 842 |
 
 **Pending:**
 

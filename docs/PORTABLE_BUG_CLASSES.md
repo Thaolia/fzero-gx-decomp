@@ -46,6 +46,11 @@ Under MWCC none of these exist: the sources are retail-sized and big-endian. A f
 
 | 27 | Value-dependent index arithmetic: an unsigned 32-bit `E - K` reaches an index (E < K wraps to about 2^32: the 32-bit PowerPC address wraps back to the bytes just before the table, valid retail data, AArch64 reads 16 GiB away); a signed one reads the object linked before the table, which the port links alone | M-058 (`(a - 1) * 6 + b`, `a == 0`) | fault or garbage on a value the retail data never had to avoid | `idxunder_audit.py`: I-wrap, I-neg (`--rev 99fdaaf~1` reports `fn_1_F2740` proved) |
 | 28 | Thread life cycle: a creator that runs at an unbounded rate (an ARQ, DVD, AI, VI, SI, alarm callback) with nothing limiting the live threads, one host thread per `OSCreateThread` | `fn_1_106D30` (ARQ callback of the starting gantry, ENOMEM after about 60 threads) | freeze of the countdown digits, `pthread_create` fails | `threadsites_audit.py`: T-create (proved/likely), T-resume/cancel/join/exit/suspend (table) |
+| 29 | A view with retail offsets (literal `u8 pad[K]`, members at 0xC, 0x20...) laid over a record whose members the host pointers moved | M-138 (`RankingModel`, `DispObject`, `Display151054`, `DrawRecord`), M-135 (`FD844_Slot`) | a float written over the high word of a pointer, garbage pointer one pass later, crash 170 s into a race | `viewshift_audit.py` (R-shift, R-pad, R-raw), `namedoff_audit.py` |
+| 30 | A big-endian image converted only in part: the swap covers a range the retail reads, but not all of it | M-139 (`FZGX_FMI_SWAP` covered the 14 joints, not the flame descriptors) | engine flames culled or drawn with a null size and colour | `swapcover_audit.py` (r370, when wired), `byteorder_audit.py`, `blobstruct_audit.py` |
+| 31 | A register the retail callee reads without the C declaring it | M-136, `archive.c` `fn_1_12A350` | the host reads an indeterminate value where the console reads a leftover | `regread_audit.py` |
+| 32 | Bitfield order: MWCC allocates from the MSB, GCC little-endian from the LSB, over storage that is shared | M-141 (`ABACByteFlags`: Y/X changed the view), M-143 (replay flags, input bit views) | the wrong button, a wrong replay state, a wrong air-brake sound | `bitfield_audit.py` |
+| 33 | Array member of a too small dimension, not last, indexed past it: GCC cuts the loop (`-faggressive-loop-optimizations`) | M-140 (`Manager.part[1]`: only the first emblem slice drawn) | a loop runs once; no warning | `shortarr_audit.py --asm`, the port builds with `-fno-aggressive-loop-optimizations` |
 
 M-137 is not a defect (retail strings, a disc without the file). M-129..M-131 (story movie) mixed classes 5, 8
 and the port's own Sofdec code; M-134 is class 8 plus the gap "stale object" below.
@@ -117,7 +122,10 @@ Found by running the port, by reading retail assembly, or by luck. Do not rely o
   the real scheduler (a thread that relied on strict priority order), and creators reached only through tables.
 - **Memory budget.** Heaps keep retail sizes while the host records are bigger or the port adds host copies (M-105
   race heap, M-124 face heap full, M-127 task free list empty after several races). `stride_audit.py` R-alloc sees the
-  literal sizes, not the sum over a whole course or a whole session.
+  literal sizes, not the sum over a whole course or a whole session. r350: `heapbudget_audit.py` sums the constant
+  allocations of a function and its callees against the host heap (M-105, M-066); runtime counts and the growth of
+  per-menu leaks (task pools of the `_prolog` files never freed by their `_epilog`: 0x2968 bytes on the host against
+  0x173C) need a port-side log of the free bytes of heap 1.
 - **Stale or uninitialised objects.** M-134: retail reused the texture object of the part drawn last (a stale pointer
   when none was drawn); the host had another object. No audit follows an object's lifetime.
 - **Value-dependent index arithmetic.** `idxunder_audit.py` (r340, class 27) finds `E - K` reaching an index without a lower-bound
@@ -127,6 +135,8 @@ Found by running the port, by reading retail assembly, or by luck. Do not rely o
 - **Registers the callee reads without declaring them** (K&R or `asm` entry points, a value left in r3/r4/f1 by an
   earlier call): `lp64_audit.py` P-count and `fmtargs_audit.py` MISSING see only calls whose callee declares the
   parameter or is a printf-family function. The value itself (M-136's `(u8)to` in r6) needs the retail disassembly.
+  r350: `regread_audit.py` reads that disassembly (R-undeclared, R-varargs-short, R-passthrough); 313 variadic calls whose
+  format comes from a table stay unresolved (`--unresolved`).
 - **Game logic that depends on a host-visible difference nobody can see in the source.** 0 km/h (frozen flag, respawn
   loop, never-grounded body), the sky of Mute City (per-lap visibility bits), story movie frame queue (M-131, one
   open lead: a callback writing a frame address into a 4-byte slot). Only a port run with a trace patch
@@ -138,7 +148,10 @@ Found by running the port, by reading retail assembly, or by luck. Do not rely o
   when GCC does not warn.
 - **Regional builds.** PAL is verified only for MWCC bytes and by `twin_audit.py` heuristics; JP is assumed equal to USA
   (no disc image). A host adaptation made to a USA function silently missing in its `*_regional.c` twin is the one thing
-  `twin_audit.py` was written for; runtime behaviour of PAL/JP on the port is untested.
+  `twin_audit.py` was written for; runtime behaviour of PAL/JP on the port is untested. r350: the parsing audits also read the
+  PAL/JP fragment units (`auditall.py` runs them with `--regional`, rows named after the `*_regional.c`), so the audit baseline
+  covers the regional copies; the first sweep found three defects the twin audit could not see (a pointer out-parameter held in
+  `u32` slots, a 20-byte buffer for a 24-byte store, a `void` definition whose callers read f1).
 - **Fixed hardware addresses and the hand-written platform layer** (M-010, M-011, M-030) are caught by lint and by the
   fault they cause, not by a class audit; `lint` finds only literal addresses it knows.
 

@@ -6,7 +6,7 @@ the current directory as the tree).
 Every audit that bit the port is run on the change and its rows are compared with what is already known:
 
   baseline audits (stride evalorder localinit libembed numconv byteorder extsize padptr rawoff blobstruct gccall
-  protomatch rawgaps ptrwalk fmtargs initview textword threadsites idxunder, and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
+  protomatch rawgaps ptrwalk fmtargs initview textword threadsites idxunder regread heapbudget viewshift shortarr swapcover bitfield, and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
   `tool|class|file|function|message` (its adapters, no line numbers) and compared with
   state/portable/audit_baseline.json. A key that is not in the baseline and has severity med or higher is NEW and
   fails; known keys pass. The baseline file is never written.
@@ -15,6 +15,11 @@ Every audit that bit the port is run on the change and its rows are compared wit
   them themselves) is NEW. A `likely` row is NEW unless its key is in tools/portable/portcheck_known.json, the
   snapshot of the likely rows accepted so far (`python3 tools/portable/portaudits.py --write-known`, whole tree,
   also reports the proved rows left untriaged); without that file `likely` rows are listed and do not fail.
+
+The audits that parse the sources (auditall.REGIONAL: all of the above but textword, twin and gccall) run with `--regional`
+(r350): the PAL/JP fragment units of the *_regional.c files are parsed too and their rows name the `*_regional.c`, like the
+baseline's keys. In the per-file modes a `*_regional.c` of the change is replaced by its fragment units (a regional file is not
+one compilable file); twin and gccall handle regional files by themselves.
 
 Two granularities (`full` / `quick`, the columns of SPECS):
   --audits all        every audit above on the whole tree exactly as auditall.py runs it (same arguments, so the
@@ -26,7 +31,7 @@ Two granularities (`full` / `quick`, the columns of SPECS):
   --audits-new-only   only the audits that can be pointed at files, run on the change alone (stride, evalorder,
                       localinit, libembed, numconv, byteorder, gccall, idxunder) and stream/ctxview on the change plus the
                       .c files of its module directory (their evidence is per module). The whole-tree audits
-                      (extsize, padptr, rawoff, blobstruct, twin, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword, threadsites) are skipped.
+                      (extsize, padptr, rawoff, blobstruct, twin, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword, threadsites, regread, heapbudget, viewshift, shortarr, swapcover) are skipped.
                       Quicker, less evidence: numconv and byteorder see no other file, a baseline key that carries a
                       cross-file note can read as new.
 An audit that passes the budget (--audit-timeout, default 240 s) is killed with its process group: WARN, not FAIL.
@@ -99,6 +104,12 @@ SPECS = [
     _spec("ptrwalk", "tree", None),
     _spec("fmtargs", "tree", None),
     _spec("threadsites", "tree", None),
+    _spec("regread", "tree", None),
+    _spec("heapbudget", "tree", None),
+    _spec("viewshift", "tree", None),
+    _spec("shortarr", "tree", None),
+    _spec("swapcover", "tree", None),
+    _spec("bitfield", "files", "files"),
     _spec("idxunder", "files", "files"),
     _spec("textword", "tree", None),
     _spec("stride", "files", "files"),
@@ -162,7 +173,9 @@ def run_spec(spec, mode, files, jobs, timeout, outdir):
         cmd = [sys.executable, path] + ([] if spec.name in A.NO_JOBS else ["--jobs", str(jobs)]) \
             + ["--json", str(out)] + spec.extra
     if mode in ("files", "module"):
-        cmd += files
+        cmd += A.expand_regional(files, spec.name)       # a *_regional.c of the change: its fragment units (r350)
+    else:
+        cmd += A.regional_flag(spec.name)                # the whole tree with the PAL/JP fragment units, as auditall.py runs it
     env = dict(os.environ, PYTHONHASHSEED="0")
     t0 = time.time()
     try:
