@@ -911,12 +911,6 @@
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
  },
  {
-  "file": "src/rel/movie_module/sfx_lib.c",
-  "fn": "fn_12_341C",
-  "cls": "scaffold-copy",
-  "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
   "file": "src/rel/profile/profile.c",
   "fn": [
    "fn_16_2B68",

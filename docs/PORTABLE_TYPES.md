@@ -935,6 +935,23 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   rollback); it refuses mixed compiler profiles and mixed region sets (of the 60 multi-unit TUs, 34 and 33 are), and the source half stays manual (about 10,000 scaffold
   symbols remain: 4,457 pools, 4,037 `offset` views, 1,235 object copies; next candidates `bg_cas_d`, `bg_for`, `effect_car`, `mwsfdlib`). A TU merged into one unit leaves tumatch's and
   tucensus' enumeration (no `tu` key): its proof is the link hash.
+- r630 round, `gxstore_audit.py` LOW rows read (76, all false positives): 33 lines of the SDK CARD library are not used by the port (it replaces the CARD API at the call level: `card_api.c` on
+  `gcmc.c`, the image read and written in explicit big-endian with the retail checksum and serial number; the library TUs are `L-dropped` by `linkcheck.py`). The decomp CARD library stays
+  native (checksum over native u16, `CARDGetSerialNo` over a native u64): it could not read a retail card on a little-endian host, and a reuse of that code would convert at the system-block
+  boundary, not field by field. M-132 (`b68b6452`) has no link with these rows. The other 43 are triaged one by one (`gxstore_triage.json`); only `local_wave.rate` of `sasnd_track.c` /
+  `sasnd_voice.c` goes through `FZGX_BE16_STORE` (nothing reads it, MWCC objects identical). Ideas not done: drop rows in `L-dropped` TUs automatically; recognise `x = FZGX_BE32_WORD(...)`.
+- r630 round, TU hoist: `movie_module/sfx_lib.c` is one unit (`.text 307C..34A8`, `.rodata 448..4E8`, `.bss 8..4C0`; `SfxLibState` shrinks to 0x4A8 because retail addresses 0x4B8 from the section base,
+  those words are `lbl_12_bss_4B8`/`4BC`; the version string and 3 messages are one `const struct`, `rel_data_split.py` cuts the straddling `.rodata` import). GFZE01 and GFZP01 link `16 files OK`
+  (PAL builds no movie_module unit there), JP not provable. Measured: only scalars `= 0` go to `.bss` in definition order, ahead of uninitialised objects (first-access order); `= {0}` on an aggregate
+  sends it to `.data`. `rel_hoist.py` now keeps an absent `matching_for` absent (it used to turn an all-region TU into a USA-only one), makes `strip_allow.txt` optional, accepts TUs whose units mix
+  regions (the hoisted unit is USA-only, every unit that also built PAL/JP stays a regional fragment cut from the PRE-HOIST text: `--regional-from REV|DIR`; `--apply` renders the PAL/JP split files
+  before and after and refuses any change, links PAL and configures JP with rollback), and refuses a data import that also builds PAL/JP; `rel_hoist_src.py` proposes the source half (aliases ->
+  retail names by address, `= 0`, primers and `#ifdef` groups removed, header type changes printed): on `get_line` before `ed7249bb` it gives an object identical to the pilot's. Blocked, with
+  measures: `bg_for.c` (pool order is not first-use order; six duplicated helper sets; may need `auto_inline`), `mpv_umc.c` (an asm unit in the middle), `effect_car.c` (624 scaffold symbols),
+  `bg_aur.c` (`lbl_1_rodata_CF70` is a 54-float view shared with `sel_static_disp_c.c`), `bg_cas_d.c` (two retail TUs merged: its second half belongs to the TU of `cloth.c`).
+- r630 round, the road of the story course (st26) / GP (st10) pink or black on the port: the layer the port traced is exactly what the decomp derives from the BE material flags (unlit mesh,
+  layer 0 flag 0x2000: colour REG0, alpha TEXA x A0; layer 1 TEXC x CPREV), a decal that can only give ramp x I4 mask; its scroll is `unk_1C/60 x speed` (23/60 and -92/60 at frame 23).
+  The grey grid base is another mesh; no LP64 or byte-order defect found on the load, texture, TEV or draw-list path. Port-side tests done: node pool, draw cache, GX address failures, culling.
 - `linkcheck.py`: `fzgx_reldata_<module>_start/_end` and `fzgx_relbss_<module>_start/_end` are defined by the port's own link script
   (`game_archive.py`), which this tool's link replay does not use; they are not reported as undefined.
 - `byteorder_audit.py` D-file high rows left (r155): OSReboot.c `__OSReboot` reads the apploader header natively (the GameCube

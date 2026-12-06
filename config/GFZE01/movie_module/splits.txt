@@ -9,8 +9,10 @@ Sections:
 rel/movie_module/fn_12_3074.c:
 	.text       start:0x00003074 end:0x0000307C align:4
 
-rel/movie_module/sfx_lib/fn_12_307C.c:
-	.text       start:0x0000307C end:0x0000341C align:4
+rel/movie_module/sfx_lib.c:
+	.text       start:0x0000307C end:0x000034A8 align:4
+	.rodata     start:0x00000448 end:0x000004E8 align:8
+	.bss        start:0x00000008 end:0x000004C0 align:32
 
 rel/movie_module/fn_12_34A8.c:
 	.text       start:0x000034A8 end:0x000035EC align:4
@@ -441,9 +443,6 @@ rel/movie_module/sfd_adxt/fn_12_20B90.c:
 rel/movie_module/sfd_lib/fn_12_24950.c:
 	.text       start:0x00024950 end:0x00024D78 align:4
 
-rel/movie_module/sfx_lib/fn_12_341C.c:
-	.text       start:0x0000341C end:0x000034A8 align:4
-
 rel/movie_module/mwsfdcre/fn_12_3763C.c:
 	.text       start:0x0003763C end:0x00038340 align:4
 
@@ -476,12 +475,6 @@ rel/movie_module/mpv_cdec/fn_12_7870.c:
 
 rel/movie_module/data/lbl_12_bss_0.c:
 	.bss        start:0x00000000 end:0x00000008 align:32
-
-rel/movie_module/data/lbl_12_bss_8.c:
-	.bss        start:0x00000008 end:0x00000010 align:8
-
-rel/movie_module/data/lbl_12_bss_10.c:
-	.bss        start:0x00000010 end:0x000004C0 align:16
 
 rel/movie_module/data/lbl_12_bss_4C0.c:
 	.bss        start:0x000004C0 end:0x00000568 align:32
@@ -664,4 +657,8 @@ rel/movie_module/data/lbl_12_data_D38.c:
 	.data       start:0x00000D38 end:0x00000EE8 align:8
 
 rel/movie_module/data/lbl_12_rodata_0.c:
-	.rodata     start:0x00000000 end:0x00002E9C align:8
+	.rodata     start:0x00000000 end:0x00000448 align:8
+
+rel/movie_module/data/lbl_12_rodata_4E8.c:
+	.rodata     start:0x000004E8 end:0x00002E9C align:8
+

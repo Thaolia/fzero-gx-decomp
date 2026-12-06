@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Propose the SOURCE half of a TU hoist: one definition per owned object, under its retail name, no scaffolding.
+
+  rel_hoist_src.py rel/MODULE/TU.c [--symbols symbols.txt] [--out FILE | --apply] [--static-helpers] [--check]
+
+Reads the TU file and rewrites it the way the pilot (main_rel/get_line.c, r620) was done by hand:
+
+  1. every per-function copy `<fn>__fzgx_obj_<owner>` and pad `<fn>__fzgx_pad_<ADDR>` and every `<owner>__fzgx_offset_<N>`
+     view is mapped to ONE retail name: the owner's own name, or `lbl_<m>_<section>_<ADDR>` when the object sits inside a
+     retail symbol that dtk could not split (the name is the address, as dtk would have named it);
+  2. the scaffold definitions (the MWCC branch of each `#ifdef __MWERKS__ ... #else <alias> #endif` group, or a plain
+     definition) become one definition each, sorted by retail address, inserted after the top include/extern run; an
+     object without initialiser gets `= 0` / `= 0.0f` because MWCC lays zero-initialised objects out in DEFINITION order
+     and uninitialised ones in an order that follows their first use (a scalar only: an array or struct with `= {0}` goes
+     to .data, so a .bss ARRAY cannot be ordered this way and is reported);
+  3. the alias groups, the `.fzgxpool` primer functions and the `extern` lines of the objects now defined are deleted, and
+     every use is renamed (`NAME[0]` of a now scalar object becomes `NAME`);
+  4. a leftover `fzgx_interior.h` include is dropped when nothing uses FZGX_OWNER any more.
+
+It does NOT touch typedefs.json / generated headers / symbols.txt / units: it prints what is to be done (the owner type
+the header declares against the type now defined, the new symbol names). The MWCC bytes are the proof, not the tool:
+--check compiles the rewritten TU as one object (tools/fzgx tutrial) and prints the section sizes, the objects in layout
+order and the scaffolding left; then run tools/consolidate/rel_hoist.py, unitcheck / tumatch and the link.
+
+Unsupported scaffolding (`fzgx_pool_*`, `fzgx_pad` of aggregates, struct-typed owners) is listed, not guessed: those
+need the hand work described in docs/TU_COLLAPSE.md ("Hoist").  --static-helpers turns `static inline` helpers into plain
+`static` (the pilot measured that the .rodata literal order of retail needs the helper pooled at its definition).
+"""
+import argparse
+import difflib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+OWNER = r"lbl_\d+_(?:bss|data|rodata)_[0-9A-Fa-f]+"
+# `fn__fzgx_obj_OWNER`, `fn__fzgx_pad_ADDR`, `[fn__]OWNER__fzgx_offset_N` and the older `fn__OWNER` copies
+ALIAS = re.compile(rf"\b(?P<fn>\w+?)__fzgx_(?P<kind>obj|pad)_(?P<rest>\w+)\b|\b(?:\w+?__)?(?P<owner>{OWNER})__fzgx_offset_(?P<off>[0-9A-Fa-f]+)\b"
+                   rf"|\b(?P<fn3>fn_\d+_[0-9A-Fa-f]+)__(?P<own3>{OWNER})\b")
+RETAIL = re.compile(r"^lbl_(?P<m>\d+)_(?P<sec>bss|data|rodata)_(?P<addr>[0-9A-Fa-f]+)$")
+GROUP = re.compile(r"#ifdef __MWERKS__\n(?P<a>(?:(?!#if|#endif|#else).*\n)*?)#else\n(?P<b>(?:(?!#if|#endif|#else).*\n)*?)#endif\n")
+DECL = re.compile(r"^(?P<ext>extern\s+)?(?P<type>(?:const\s+|static\s+)*[A-Za-z_]\w*(?:\s*\*+|\s+)?)\s*(?P<name>\w+__fzgx_\w+|fn_\d+_[0-9A-Fa-f]+__" + OWNER + r")"
+                  r"(?P<arr>(?:\[[^\]]*\])*)\s*(?:=\s*(?P<init>.*?))?;[ \t]*(?:/\*.*?\*/)?[ \t]*$", re.M | re.S)
+PRIMER = re.compile(r'#pragma section code_type "\.fzgxpool"\n.*?#pragma section code_type "\.text"\n', re.S)
+SEC = {"bss": ".bss", "data": ".data", "rodata": ".rodata"}
+
+
+def load_symbols(path):
+    """[(name, section, addr, size)] from a dtk symbols.txt."""
+    out = []
+    for line in Path(path).read_text().splitlines():
+        m = re.match(r"(\S+) = (\.\w+):0x([0-9A-Fa-f]+); // (.*)", line)
+        if m:
+            s = re.search(r"size:0x([0-9A-Fa-f]+)", m[4])
+            out.append((m[1], m[2], int(m[3], 16), int(s[1], 16) if s else 0))
+    return out
+
+
+class Obj:
+    def __init__(self, name, sec, addr, mod):
+        self.name, self.sec, self.addr, self.mod = name, sec, addr, mod
+        self.type = None      # C type text of the definition
+        self.arr = ""
+        self.init = None
+        self.extern_type = None
+        self.aliases = set()
+        self.scalar_use = False
+
+    def definition(self):
+        init = self.init
+        if init is None:
+            if self.arr or self.type is None:
+                return None
+            init = "0.0f" if self.type.strip() in ("f32", "float") else "0"
+        t = re.sub(r"\bstatic\s+", "", self.type).rstrip()
+        if self.sec == ".rodata" and re.search(r"\bconst\b", t):
+            t = "static " + t  # a non-static const object goes to .data under MWCC
+        sep = "" if t.endswith("*") else " "
+        return f"{t}{sep}{self.name}{self.arr} = {init};"
+
+
+def retail_of(alias, kind, syms, mod, section_hint):
+    """(name, section, addr) of the retail object an alias stands for."""
+    m = RETAIL.match(alias)
+    if m:
+        return alias, SEC[m["sec"]], int(m["addr"], 16), m["m"]
+    return None
+
+
+def analyse(text, syms, mod_name):
+    by_name = {n: (s, a, z) for n, s, a, z in syms}
+    mods = {m["m"] for m in (RETAIL.match(n) for n in by_name) if m}
+    modnum = None
+    for m in re.finditer(r"\blbl_(\d+)_(?:bss|data|rodata)_[0-9A-Fa-f]+", text):
+        modnum = m[1]
+        break
+    objs, unsupported = {}, []
+
+    def obj_for(addr, sec):
+        key = (sec, addr)
+        if key not in objs:
+            # the retail symbol that holds the address names it; an inner address gets the dtk name for it
+            home = next((n for n, (s, a, z) in by_name.items() if s == sec and a <= addr < a + max(z, 1)), None)
+            if home and by_name[home][1] == addr:
+                name = home
+            else:
+                name = f"lbl_{modnum}_{sec[1:]}_{addr:X}"
+            objs[key] = Obj(name, sec, addr, modnum)
+        return objs[key]
+
+    def resolve(alias):
+        m = ALIAS.fullmatch(alias)
+        if not m:
+            return None
+        if m["own3"]:
+            home = by_name.get(m["own3"])
+            return obj_for(home[1], home[0]) if home else None
+        if m["owner"]:
+            home = by_name.get(m["owner"])
+            if home is None:
+                return None
+            return obj_for(home[1] + int(m["off"], 16), home[0])
+        rest = m["rest"]
+        r = RETAIL.match(rest)
+        if m["kind"] == "obj" and r:
+            return obj_for(int(r["addr"], 16), SEC[r["sec"]])
+        if m["kind"] == "pad":
+            addr = int(rest, 16)
+            home = next((n for n, (s, a, z) in by_name.items() if a <= addr < a + max(z, 1) and s in (".bss", ".data", ".rodata")), None)
+            if home is None:
+                # a hole between two retail symbols (dtk sized the owner short): the section of the one just below
+                below = max(((a, s) for n, (s, a, z) in by_name.items() if a <= addr and s in (".bss", ".data", ".rodata")), default=None)
+                if below is None:
+                    return None
+                return obj_for(addr, below[1])
+            return obj_for(addr, by_name[home][0])
+        return None
+
+    # definitions (MWCC branch of the alias groups, or plain definitions)
+    defs = []
+    for g in GROUP.finditer(text):
+        if "__fzgx_" in g["a"] + g["b"]:
+            defs.append((g.span(), g["a"]))
+    spans = [s for s, _ in defs]
+    for m in DECL.finditer(text):
+        if any(a <= m.start() < b for a, b in spans):
+            continue
+        defs.append(((m.start(), m.end() + 1), m.group(0) + "\n"))
+    aliases = set()
+    for span, body in defs:
+        for d in DECL.finditer(body):
+            alias = d["name"]
+            o = resolve(alias)
+            if o is None:
+                unsupported.append(alias)
+                continue
+            aliases.add(alias)
+            o.aliases.add(alias)
+            if d["ext"]:
+                o.extern_type = o.extern_type or (d["type"].strip(), d["arr"])
+                continue
+            if "fzgx_pool" in alias:
+                unsupported.append(alias)
+                continue
+            o.type, o.arr = d["type"].strip(), d["arr"]
+            o.init = d["init"].strip() if d["init"] else None
+    for m in ALIAS.finditer(text):
+        a = m.group(0)
+        if a not in aliases and resolve(a) is not None and "fzgx_pool" not in a:
+            o = resolve(a)
+            o.aliases.add(a)
+            aliases.add(a)
+        elif "fzgx_pool" in a:
+            unsupported.append(a)
+    return objs, defs, aliases, sorted(set(unsupported))
+
+
+def rewrite(text, objs, defs, aliases, syms, static_helpers):
+    notes = []
+    # a type seen on an `extern` line of the file wins over the scaffold's (the code is written against it)
+    by_name = {n for n, *_ in syms}
+    for o in objs.values():
+        file_ext = re.search(rf"^extern\s+((?:const\s+)?\w+(?:\s*\*+)?)\s*\b{re.escape(o.name)}\b\s*(\[[^\]]*\])?;", text, re.M)
+        if file_ext and (o.type is None or o.type != file_ext[1].strip()):
+            if o.type is not None:
+                notes.append(f"{o.name}: scaffold type {o.type} replaced by the file's extern type {file_ext[1].strip()}")
+            o.type = file_ext[1].strip()
+            if not o.arr and file_ext[2]:
+                o.arr = file_ext[2]
+        if o.type is None and o.extern_type:
+            o.type, o.arr = o.extern_type
+            notes.append(f"{o.name}: type {o.type}{o.arr} taken from a view declaration (no definition seen)")
+    spans = sorted(s for s, _ in defs)
+    out, pos = [], 0
+    for a, b in spans:
+        out.append(text[pos:a])
+        pos = b
+    out.append(text[pos:])
+    text = "".join(out)
+    text = PRIMER.sub("", text)
+    for o in objs.values():
+        text = re.sub(rf"^extern\s+(?:const\s+)?\w+(?:\s*\*+)?\s*\b{re.escape(o.name)}\b\s*(?:\[[^\]]*\])?;[ \t]*\n", "", text, flags=re.M)
+    for alias in sorted(aliases, key=len, reverse=True):
+        o = next((x for x in objs.values() if alias in x.aliases), None)
+        if o is None:
+            continue
+        if not o.arr:
+            text = re.sub(rf"\b{re.escape(alias)}\[0\]", o.name, text)
+        text = re.sub(rf"\b{re.escape(alias)}\b", o.name, text)
+    if "FZGX_OWNER" not in text and "__fzgx_owner" not in text:
+        text = text.replace('#include "fzgx_interior.h"\n', "", 1)
+    if static_helpers:
+        text = re.sub(r"^static inline ", "static ", text, flags=re.M)
+    block = ["/* The objects of this TU, in retail order. MWCC lays zero initialised objects out in definition order",
+             " * (uninitialised ones follow their first use), so every scalar carries `= 0`. */"]
+    bad = []
+    for o in sorted(objs.values(), key=lambda o: ((".rodata", ".data", ".bss").index(o.sec), o.addr)):
+        d = o.definition()
+        if d is None:
+            bad.append(o.name)
+            d = f"/* TODO {o.sec} array/aggregate {o.name}: no definition order available for it */"
+        block.append(d)
+    m = re.match(r"(?:(?:#include[^\n]*|extern[^\n]*|)\n)*", text)
+    end = m.end()
+    # keep one blank line between the run and the block
+    text = text[:end] + ("\n" if not text[:end].endswith("\n\n") else "") + "\n".join(block) + "\n\n" + text[end:].lstrip("\n")
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text, notes, bad
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("tu")
+    ap.add_argument("--symbols")
+    ap.add_argument("--file", help="read this text instead of src/<tu> (tests)")
+    ap.add_argument("--out")
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--static-helpers", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--headers", help="generated headers to compare the types against (default include/rel/<module>)")
+    a = ap.parse_args()
+    path = Path(a.file) if a.file else ROOT / "src" / a.tu
+    module = a.tu.split("/")[1]
+    text = path.read_text()
+    syms = load_symbols(a.symbols or ROOT / "config/GFZE01" / module / "symbols.txt")
+    objs, defs, aliases, unsupported = analyse(text, syms, module)
+    new, notes, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers)
+    for o in sorted(objs.values(), key=lambda o: (o.sec, o.addr)):
+        print(f"{o.sec:7} {o.addr:#09x} {o.name:24} {(o.type or '?')}{o.arr} <- {', '.join(sorted(o.aliases))}", file=sys.stderr)
+    for n in notes:
+        print("note:", n, file=sys.stderr)
+    if unsupported:
+        print("MANUAL (unsupported scaffolding):", ", ".join(unsupported), file=sys.stderr)
+    if bad:
+        print("MANUAL (aggregate in .bss/.data has no definition-order spelling):", ", ".join(bad), file=sys.stderr)
+    hdir = Path(a.headers) if a.headers else ROOT / "include/rel" / module
+    for o in sorted(objs.values(), key=lambda o: o.addr):
+        for h in sorted(hdir.glob("*.h")):
+            ht = h.read_text()
+            m = re.search(rf"^extern\s+(?:const\s+)?(\w[\w\s]*?\s*\**)\s*\b{re.escape(o.name)}\b\s*(\[[^\]]*\])?;", ht, re.M)
+            struct = re.search(rf"^typedef struct \{{.*?\}} (Obj_\w+);\n(?:[^\n]*\n)*?extern \1 {re.escape(o.name)};", ht, re.M | re.S)
+            decl = (m[1].strip() + (m[2] or "")) if m else (struct[1] if struct else None)
+            mine = (o.type or "").replace("static ", "").strip() + o.arr
+            if decl and decl.replace(" ", "") != mine.replace(" ", ""):
+                print(f"header: {h.name} declares {o.name} as `{decl}`, now defined as `{mine}`: set \"{o.name}\": {{\"type\": \"{mine}\"}} in "
+                      f"config/GFZE01/{module}/typedefs.json, then `fzgx headers --module {module} --tu {a.tu.split('/', 2)[2]} --only {o.name} --write` "
+                      f"(inside flock .fzgx/portable/headers.lock) and unitcheck every includer", file=sys.stderr)
+    left = sorted(set(re.findall(r"\b\w*__fzgx_\w+\b", new)))
+    if left:
+        print("scaffolding still in the text:", ", ".join(left[:12]), file=sys.stderr)
+    if a.apply:
+        path.write_text(new)
+    elif a.out:
+        Path(a.out).write_text(new)
+    else:
+        sys.stdout.writelines(difflib.unified_diff(text.splitlines(True), new.splitlines(True), f"a/src/{a.tu}", f"b/src/{a.tu}"))
+    if a.check:
+        sys.path.insert(0, str(ROOT / "tools"))
+        from fzgx import poolfix, tutrial
+        from fzgx.project import Project
+        p = Project()
+        obj, msg = tutrial.compile_tu(p, a.tu, text=new)
+        if not obj:
+            sys.exit("rewritten TU does not compile:\n" + msg)
+        e = poolfix.Elf(obj.read_bytes())
+        for s in e.sections:
+            if s["size"] and s["name"] in (".text", ".rodata", ".data", ".bss"):
+                print(f"{s['name']:8} {s['size']:#x}", file=sys.stderr)
+        for s in sorted((s for s in e.symbols() if 0 < s["shndx"] < len(e.sections) and e.sections[s["shndx"]]["name"] in (".data", ".bss", ".rodata") and s["name"] and not s["name"].startswith((".", "@"))),
+                        key=lambda s: (e.sections[s["shndx"]]["name"], s["value"])):
+            print(f"  {e.sections[s['shndx']]['name']:8} {s['value']:#06x} {s['size']:#x} {s['name']}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

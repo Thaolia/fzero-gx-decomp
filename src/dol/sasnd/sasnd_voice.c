@@ -1118,7 +1118,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
 #endif
     } else {
         n = FZGX_BE16_LOAD(&note->sample);
-        local_wave.rate = 44100;
+        FZGX_BE16_STORE(&local_wave.rate, 44100);
         local_wave.stereo = 0;
         local_wave.format = 4;
         /* read back through the big-endian accessors below, like the bank's own waves */

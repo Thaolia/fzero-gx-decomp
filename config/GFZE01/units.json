@@ -70064,17 +70064,6 @@
   },
   {
     "module": "movie_module",
-    "source": "rel/movie_module/data/lbl_12_bss_10.c",
-    "symbols": [
-      "lbl_12_bss_10"
-    ],
-    "status": "matching",
-    "data": true,
-    "mw_version": null,
-    "extra_cflags": []
-  },
-  {
-    "module": "movie_module",
     "source": "rel/movie_module/data/lbl_12_bss_1B730.c",
     "symbols": [
       "lbl_12_bss_1B730",
@@ -70656,18 +70645,6 @@
   },
   {
     "module": "movie_module",
-    "source": "rel/movie_module/data/lbl_12_bss_8.c",
-    "symbols": [
-      "lbl_12_bss_8",
-      "lbl_12_bss_C"
-    ],
-    "status": "matching",
-    "data": true,
-    "mw_version": null,
-    "extra_cflags": []
-  },
-  {
-    "module": "movie_module",
     "source": "rel/movie_module/data/lbl_12_bss_96A0.c",
     "symbols": [
       "lbl_12_bss_96A0"
@@ -70741,8 +70718,17 @@
       "lbl_12_rodata_C0",
       "lbl_12_rodata_194",
       "lbl_12_rodata_28C",
-      "lbl_12_rodata_2BC",
-      "lbl_12_rodata_448",
+      "lbl_12_rodata_2BC"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": []
+  },
+  {
+    "module": "movie_module",
+    "source": "rel/movie_module/data/lbl_12_rodata_4E8.c",
+    "symbols": [
       "lbl_12_rodata_4E8",
       "lbl_12_rodata_4EC",
       "lbl_12_rodata_4F0",
@@ -72130,7 +72116,7 @@
   },
   {
     "module": "movie_module",
-    "source": "rel/movie_module/sfx_lib/fn_12_307C.c",
+    "source": "rel/movie_module/sfx_lib.c",
     "symbols": [
       "fn_12_307C",
       "fn_12_308C",
@@ -72138,13 +72124,13 @@
       "fn_12_30E8",
       "fn_12_3148",
       "fn_12_33BC",
-      "fn_12_33D0"
+      "fn_12_33D0",
+      "fn_12_341C"
     ],
     "status": "matching",
     "mw_version": null,
     "extra_cflags": [],
-    "collapsed": true,
-    "tu": "rel/movie_module/sfx_lib.c"
+    "collapsed": true
   },
   {
     "module": "movie_module",
@@ -72463,18 +72449,6 @@
     "extra_cflags": [],
     "collapsed": true,
     "tu": "rel/movie_module/mwsfdsl.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfx_lib/fn_12_341C.c",
-    "symbols": [
-      "fn_12_341C"
-    ],
-    "status": "matching",
-    "pool": {
-      "...bss.0": "lbl_12_bss_8"
-    },
-    "tu": "rel/movie_module/sfx_lib.c"
   },
   {
     "module": "movie_module",

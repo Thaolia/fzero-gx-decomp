@@ -7,9 +7,9 @@
 /* Hand-owned: the SFX library's handle slot (sfx_lib.c fn_12_3148 fills one, mwsfdsfx.c
  * fn_12_35D94 returns it) and the library state that holds the slots.
  *
- * Retail: a slot is 0x90 bytes, the state 0x4B0 (`lbl_12_bss_10`, .bss 0x10). Every address a
+ * Retail: a slot is 0x90 bytes, the state 0x4A8 (`lbl_12_bss_10`, .bss 0x10). Every address a
  * slot holds is a pointer member, so on LP64 the slot is wider and no raw offset reaches its
- * fields: readers name the member. The layout checks are in data/lbl_12_bss_10.c. Members are
+ * fields: readers name the member. The layout checks are in sfx_lib.c, which defines the state. Members are
  * named by their retail offset. */
 typedef struct SfxHandle {
     s32 active;                /* 0x00: 1 while the slot is in use */
@@ -53,8 +53,6 @@ typedef struct SfxLibState {
     u32 unk_14;                /* fn_12_308C */
     SfxHandle slots[SFX_SLOT_COUNT];
     u8 reserved_498[0x10];
-    const void *rodata;        /* 0x4A8: the module's rodata 0x448 */
-    u32 unk_4ac;
 } SfxLibState;
 
 #endif

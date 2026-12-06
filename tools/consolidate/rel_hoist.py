@@ -5,7 +5,20 @@
 
 Precondition (done by hand, see docs/TU_COLLAPSE.md "Hoist"): the TU's source defines each owned object ONCE, under its
 retail name, and has no unit-pipeline scaffolding left (no `<fn>__fzgx_obj_*`, `__fzgx_offset_*`, `fzgx_pool_*`, `.fzgxpool`
-primer). The units of the TU (units.json `tu` key) must share one compiler profile and one region set.
+primer). The units of the TU (units.json `tu` key) must share one compiler profile. They may cover different regions:
+see "Regions" below.
+
+Regions: `matching_for` of a unit lists the versions that build it (absent = all three). When the units of the TU
+agree, the hoisted unit keeps that set (the key is dropped for all three; --apply then also links PAL and configures JP
+under the same lock and puts everything back on failure). When they disagree,
+the hoisted unit is USA-only and every unit that also built PAL/JP is retained for those regions as a regional fragment
+(regional_fragments.json: the old unit's source name and split lines in USA addresses, its blocks in `<tu>_regional.c`,
+written by relmerge.regional): the PAL/JP builds then keep exactly the objects they had. The scaffolding the hoist
+removes from the USA file therefore stays in the regional copy, which is cut from the PRE-HOIST text: --regional-from
+REV|DIR names it (default HEAD: run before committing the hoisted source; DIR is a directory with src/<tu>,
+config/GFZE01/units.json and config/GFZE01/<module>/splits.txt of the state before the hoist). A data import that
+also builds PAL/JP cannot be deleted or trimmed by a USA-only unit: the tool refuses. With fragments, --apply renders
+the PAL and JP configurations before and after (configure.py --version) and refuses a change of their splits.
 
 What it does, in this order (nothing is written without --apply):
   1. compiles the whole TU file (tutrial.compile_tu: the profile of its units) and refuses scaffolding in the object;
@@ -27,11 +40,13 @@ import argparse
 import json
 import re
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools/consolidate"))
 from fzgx import collapse, oracle, poolfix, tufile, tutrial  # noqa: E402
 from fzgx.project import Project, dump_units, unit_matches, VERSIONS  # noqa: E402
 
@@ -41,6 +56,7 @@ SCAFFOLD = re.compile(r"__fzgx_|fzgx_obj_|fzgx_pool|fzgx_pad_|fzgx_bss")
 IMPORTS = ROOT / "state/dataimports/GFZE01.json"
 HAND = ROOT / "state/dataimports/hand_owned.json"
 HASHES = ROOT / "state/dataimports/GFZE01.hashes.json"
+FRAGMENTS = ROOT / "config/GFZE01/regional_fragments.json"
 
 
 def require(cond, msg):
@@ -65,7 +81,8 @@ def masked(elf, sec):
     return bytes(data)
 
 
-def plan(p, tu):
+def plan(p, tu, text=None):
+    """`text` replaces the file (rel_hoist_src.py --check compiles its proposal this way)."""
     require(tu.startswith("rel/"), "REL TUs only")
     module = tu.split("/")[1]
     units = [u for u in p.load_units() if u.get("tu") == tu]
@@ -73,10 +90,12 @@ def plan(p, tu):
     require(all(u["status"] == "matching" and not u.get("asm") for u in units), "every unit must be matching C")
     profiles = {(u.get("mw_version") or "GC/1.3.2", tuple(u.get("extra_cflags") or [])) for u in units}
     require(len(profiles) == 1, f"units use {len(profiles)} compiler profiles: one pragma-able profile first (flagpragma.py)")
-    regions = {tuple(v for v in VERSIONS if unit_matches(u, v)) for u in units}
-    require(len(regions) == 1, "units cover different regions: merge with relmerge.py (regional fragments) first")
+    sets = {tuple(v for v in VERSIONS if unit_matches(u, v)) for u in units}
+    require(all("GFZE01" in r for r in sets), "a unit does not build for GFZE01")
+    mixed = len(sets) > 1
+    regions = ["GFZE01"] if mixed else sorted(sets.pop())
     require(not any(u.get("pool_for") or u.get("own") for u in units), "regional pool bindings need a manual look")
-    obj, msg = tutrial.compile_tu(p, tu)
+    obj, msg = tutrial.compile_tu(p, tu, text=text)
     require(obj is not None, "whole-TU compile failed: " + msg[-400:])
     elf = poolfix.Elf(obj.read_bytes())
     syms = elf.symbols()
@@ -119,7 +138,7 @@ def plan(p, tu):
                 want[off:off + 4] = b"\0\0\0\0"
             require(bytes(want) == have, f"{name}: object differs from retail at {start:#x}")
         ranges.append((name, start, end, max(align, 8) if name != ".bss" else 32))
-    return dict(module=module, tu=tu, units=units, obj=obj, elf=elf, syms=syms, ranges=ranges, stripped=sorted(s["name"] for s in stripped),
+    return dict(module=module, tu=tu, units=units, regions=regions, mixed=mixed, obj=obj, elf=elf, syms=syms, ranges=ranges, stripped=sorted(s["name"] for s in stripped),
                 names=sorted(names, key=lambda n: rsyms[n].addr if n in rsyms else 0))
 
 
@@ -137,15 +156,60 @@ def overlaps(p, pl):
                 continue
             u = by_src.get(s.unit)
             require(u is not None and u.get("data"), f"{name} {lo:#x}..{hi:#x} overlaps {s.unit}, which is not a data-import unit")
+            lost = [v for v in VERSIONS if unit_matches(u, v) and v not in pl["regions"]]
+            require(not lost, f"{s.unit} also builds {lost}: the hoisted unit does not (a regional fragment of the import, "
+                              "compile_source, has to keep it by hand)")
             if lo <= s.start and s.end <= hi:
                 out.append((u, s, "drop"))
             elif s.start < lo < s.end <= hi:
                 out.append((u, s, "tail"))
             elif lo <= s.start < hi < s.end:
                 out.append((u, s, "head"))
+            elif s.start < lo and hi < s.end:
+                raise ValueError(f"{name} {lo:#x}..{hi:#x} lies inside the data unit {s.unit} ({s.start:#x}..{s.end:#x}): split the unit at "
+                                 f"{lo:#x} and at {hi:#x} first (object boundaries; the part between becomes the TU's), then re-run")
             else:
-                raise ValueError(f"{s.unit} straddles the range {name} {lo:#x}..{hi:#x}")
+                raise ValueError(f"{s.unit} straddles the range {name} {lo:#x}..{hi:#x}: an object of the unit crosses the boundary "
+                                 f"(a dtk symbol that merges objects of two TUs): cut its definition at the boundary by hand")
     return out
+
+
+def snapshot_reader(rev):
+    """A `git show REV:path`-like reader of the pre-hoist state: REV is a git revision or a directory laid out like the repository."""
+    root = Path(rev)
+    if root.is_dir():
+        return lambda path: (root / path).read_text()
+    return lambda path: subprocess.run(["git", "show", f"{rev}:{path}"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+
+def render_regions():
+    """{file: text} of the PAL and JP split files configure.py renders from the canonical units (their configure must succeed:
+    a range that `cannot be placed` exits here). Leaves the tree configured for the last version: the caller reconfigures USA."""
+    out = {}
+    for v in ("GFZP01", "GFZJ01"):
+        cp = oracle.run([sys.executable, "configure.py", "--version", v])
+        require(cp.returncode == 0, f"configure.py --version {v}: " + (cp.stdout + cp.stderr).strip()[-300:])
+        base = ROOT / "build" / v / "splits"
+        for f in sorted(base.rglob("splits.txt")):
+            out[f"{v}/{f.relative_to(base)}"] = f.read_text()
+    return out
+
+
+def link_other_regions(regions):
+    """An all-region hoisted unit replaces PAL/JP units too: link PAL (JP has no disc image here, so it is configured only:
+    its split ranges must `be placed`). Prints what it proved; True when nothing failed."""
+    ok = True
+    for v in regions:
+        if v == "GFZE01":
+            continue
+        cp = oracle.run([sys.executable, "configure.py", "--version", v])
+        ok = ok and cp.returncode == 0
+        print(f"{v}: configure {'ok' if cp.returncode == 0 else 'FAILED ' + (cp.stdout + cp.stderr).strip()[-200:]}")
+        if v == "GFZP01" and cp.returncode == 0:
+            cp = oracle.run(["ninja", "build/GFZP01/ok"], timeout=1800)
+            ok = ok and cp.returncode == 0
+            print(f"{v}: link {'verified' if cp.returncode == 0 else 'FAILED ' + (cp.stdout + cp.stderr).strip()[-300:]}")
+    return ok
 
 
 def cut_definition(text, name):
@@ -192,6 +256,8 @@ def main():
     ap.add_argument("tu")
     ap.add_argument("--symbols", action="store_true")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--regional-from", default="HEAD", metavar="REV|DIR",
+                    help="the pre-hoist state the PAL/JP fragments are cut from (git revision or directory; default HEAD)")
     a = ap.parse_args()
     require(Path.cwd() == ROOT, "run at the repository root")
     p = Project()
@@ -202,9 +268,22 @@ def main():
     print("stripped by the link:", pl["stripped"] or "-")
     for u, s, kind in ov:
         print(f"  {kind:5} {s.unit} {s.section} {s.start:#x}..{s.end:#x}")
+    frags, regional_text = [], ""
+    if pl["mixed"]:
+        import relmerge  # scoped: the one definition of the fragment rule (its module code only creates .fzgx/tu_collapse/tmp)
+        relmerge.git_show = snapshot_reader(a.regional_from)
+        _, frags, regional_text = relmerge.regional(tu, {s for u in pl["units"] for s in u["symbols"]}, set())
+        print(f"regions: GFZE01 only; retained for PAL/JP in {tu[:-2]}_regional.c:")
+        for f in frags:
+            print(f"  {f['source']} {f['matching_for']} {len(f['symbols'])} symbols, split " + "; ".join(x.strip() for x in f["regional_split"]))
+    else:
+        print("regions: " + ", ".join(pl["regions"]) + " (every unit builds them; the hoisted unit keeps them: run gate.sh)")
     cfg = p.module_config_dir(mod)
     files = {cfg / "splits.txt": None, p.units_path: None, IMPORTS: None, HAND: None, HASHES: None,
              cfg / "strip_allow.txt": None, cfg / "symbols.txt": None}
+    if frags:
+        files[FRAGMENTS] = None
+        files[ROOT / "src" / frags[0]["tu"]] = None
     for u, s, kind in ov:
         files[ROOT / "src" / u["source"]] = None
     for k in files:
@@ -220,9 +299,10 @@ def main():
         if u.get("tu") == tu:
             if first:
                 rec = {"module": mod, "source": tu, "symbols": [s for x in pl["units"] for s in x["symbols"]],
-                       "status": "matching", "matching_for": pl["units"][0].get("matching_for", ["GFZE01"]),
-                       "mw_version": pl["units"][0].get("mw_version"), "extra_cflags": list(pl["units"][0].get("extra_cflags") or []),
-                       "collapsed": True}
+                       "status": "matching", "mw_version": pl["units"][0].get("mw_version"),
+                       "extra_cflags": list(pl["units"][0].get("extra_cflags") or []), "collapsed": True}
+                if "matching_for" in pl["units"][0]:  # absent = every region, as the units it replaces
+                    rec["matching_for"] = pl["units"][0]["matching_for"]
                 new_units.append(rec)
                 first = False
             continue
@@ -270,7 +350,8 @@ def main():
     for src, names in gone_syms.items():
         for n in names:
             imports.pop(f"{mod}:{n}", None)
-    strip = (cfg / "strip_allow.txt").read_text()
+    strip_path = cfg / "strip_allow.txt"
+    strip = strip_path.read_text() if strip_path.exists() else ""  # a module without inlined static helpers has none
     for n in pl["stripped"]:
         if not re.search(rf"^{re.escape(n)}\b", strip, re.M):
             strip = strip.rstrip("\n") + f"\n{n}  # {Path(tu).name}, inlined everywhere (rel_hoist.py)\n"
@@ -281,6 +362,7 @@ def main():
         return
     with oracle.build_lock():
         try:
+            before = render_regions() if frags else None
             for src, (u, s, kind) in trims.items():
                 path = ROOT / "src" / src
                 text = path.read_text()
@@ -289,19 +371,31 @@ def main():
                 path.write_text(text)
             (cfg / "splits.txt").write_text(splits)
             p.units_path.write_text(dump_units(out_units))
+            if frags:
+                FRAGMENTS.write_text(json.dumps(json.loads(FRAGMENTS.read_text()) + frags, indent=2) + "\n")
+                (ROOT / "src" / frags[0]["tu"]).write_text(regional_text)
             IMPORTS.write_text(json.dumps(imports, indent=2, sort_keys=True) + "\n")
             if drop_src:
                 alt = "|".join(re.escape(s) for s in sorted(drop_src))
                 HASHES.write_text(re.sub(r'^"src/(%s)": "[0-9a-f]+",?\n' % alt, "", HASHES.read_text(), flags=re.M))
                 HAND.write_text(re.sub(r'^  "(%s)",?\n' % alt, "", HAND.read_text(), flags=re.M))
-            (cfg / "strip_allow.txt").write_text(strip)
+            if strip or strip_path.exists():
+                strip_path.write_text(strip)
             if sym_text is not None:
                 (cfg / "symbols.txt").write_text(sym_text)
             for src in drop_src:
                 (ROOT / "src" / src).unlink(missing_ok=True)
             for u in pl["units"]:
                 tufile.gen_path(p, u["source"]).unlink(missing_ok=True)
+            if frags:
+                after = render_regions()
+                changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+                require(not changed, "the PAL/JP split files changed: " + ", ".join(changed[:4]))
+                print(f"PAL/JP configure: {len(after)} split files identical to the state before the hoist")
             ok = oracle.configure(p).returncode == 0 and oracle.relink(p).returncode == 0
+            if ok and not pl["mixed"] and len(pl["regions"]) > 1:
+                ok = link_other_regions(pl["regions"])
+                oracle.configure(p)
         except BaseException:
             ok = False
             raise

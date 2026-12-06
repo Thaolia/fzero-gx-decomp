@@ -859,3 +859,61 @@ Verified across `GFZP01`, `GFZJ01`, `GFZE01` (`16 files OK`), and `fzgx lint` (0
 
 - Second-pass greedy merges: `rel/main_rel/sel_static_disp_c.c` 42 -> 40 (-2), `rel/main_rel/sound.c` 26 -> 25 (-1).
 - R5 `addr_to_int` cleanup (-51): removed 26 redundant `(u32)&fn_*` casts across 7 REL files (and fixed 4 misdeclared `extern s32 fn_*;` function symbols in `option/_prolog.c` and `title/operation.c` to `extern void fn_*(void);`), plus 25 deref-load `v = (u32)&sym; v = *(u32 *)v;` collapses across `customize/_prolog.c` (-10), `memcard.c` (-10), `profile.c` (-4), and `sel_static_disp_c.c` (-1).
+
+## Hoist: one unit that owns its code and its data (r620 pilot, r630 procedure)
+
+A block-format REL TU whose functions are separate units carries per-function scaffolding: object copies
+(`<fn>__fzgx_obj_<owner>`), pads (`__fzgx_pad_<ADDR>`), interior views (`<owner>__fzgx_offset_<N>`), pool objects
+(`fzgx_pool_*`) and `.fzgxpool` primer functions that fix MWCC's section layout. The hoist replaces them by ONE
+definition per object under its retail name and makes the TU one unit (`.text/.rodata/.data/.bss`). Steps, in order:
+
+1. `python3 tools/consolidate/rel_hoist_src.py rel/MODULE/TU.c [--static-helpers] --out NEW.c --check` proposes the source
+   half: it maps every alias to the retail object it stands for (the owner's name, or `lbl_<m>_<section>_<ADDR>` for an
+   address inside a symbol dtk could not split), emits the definitions sorted by address (`= 0` on scalars), deletes the
+   alias groups, primers and `extern` lines and renames the uses. It prints what stays manual: pool objects
+   (`fzgx_pool_*`), aggregates in `.bss`/`.data`, type changes the header must follow (`typedefs.json` then
+   `fzgx headers --only SYM --write`), new names for `symbols.txt` (`rel_hoist.py --symbols` writes them).
+2. Measure, never assume: `python3 tools/portable/tumatch.py --only TU` (every function exact/pool, `reloc` only for
+   bindings into the TU's own sections) and the compiled sections against retail (`rel_hoist.py` does it: rodata/data bytes
+   with relocated words masked, bss size, `.text` minus link-stripped helpers). `static inline` helpers may need plain
+   `static` (the literal pool is then pooled at the definition, as retail has it); the dead out-of-line copy goes to
+   `strip_allow.txt`.
+3. `python3 tools/consolidate/rel_hoist.py rel/MODULE/TU.c --symbols --apply`: ranges, data-import units deleted or
+   trimmed, unit + split, symbols, link under the build lock with rollback. Then `tools/consolidate/gate.sh` (three regions),
+   `fzgx lint`, unitcheck of every includer, regcheck, gccone.
+
+MWCC rules that decide whether a TU can be hoisted (measured r630, GC/1.3.2, `-inline auto`):
+
+* A scalar with an initialiser (`int x = 0;`) goes to `.bss` in DEFINITION order, before every uninitialised object. An
+  aggregate with an initialiser (`= {0}`, `= {}`, `= ""`, a struct/union, even `static`, even `#pragma explicit_zero_data
+  off`) goes to `.data`. An uninitialised object goes to `.bss` in the order the code FIRST USES it (IR order, not
+  textual declaration order), whatever `static`/`__declspec(section ".data")` says. So a `.bss` array can be placed only
+  where the first use already comes in retail order. When it does not (`mwsfdlib.c`: retail has errstr, errcnt, errcode;
+  `fn_12_388C4` touches errcode, errcnt, errstr) a local pointer or a `(void)` mention does not help (the first changes the
+  code, the second is dropped before numbering); what works is a static function BEFORE the first user that touches the
+  objects in retail order, the pattern of `sel_static_disp_b.c`'s placeholders (retail has no copy, the link strips it,
+  `strip_allow.txt`): only the order of the accesses is known, not a body. Not a marked device; say so in the commit.
+* A non-`static` `const` object goes to `.data`; a `static const` one to `.rodata` (data units use
+  `__declspec(section ".rodata")`).
+* Objects of a TU's own sections are addressed off ONE base (`...bss.0`, `...rodata.0`, base plus displacement), so a
+  function that touches several of them only matches when the TU DEFINES them (extern objects are addressed one by one).
+  Separate retail objects cannot be replaced by one struct or array seen through views: MWCC folds the object address
+  into one register (`addi r4,r31,16; lwz r5,128(r4)` instead of `lwz r4,144(r31)`). Register roles of locals that held
+  a view (`int *errcode = ..; errcode += count;`) may need the direct form (`log[count] = error;`).
+* String literals are pooled in first-use order, floats at the first function that uses them; `#pragma readonly_strings
+  on` is a TU-wide setting (put it at the top: literals before it go to `.data`).
+* Not hoistable as one unit: a TU whose `.rodata` literal pool RESTARTS (a constant such as 20.0f or 0.5f appears again
+  after the objects of a later function, which the whole-TU compile dedupes: retail built two TUs; `bg_cas_d.c` from
+  `fn_1_10161C` on, whose `.data` also holds the string `cloth.c` and whose `lbl_1_rodata_77F8` `cloth.c` reads as a
+  struct: the recut belongs to tus.json), and a range that lies inside a data-import unit (split the unit at the two
+  boundaries first: `rel_hoist.py` says where; the head keeps the name, the tail gets `<module>/data/<first object>.c`,
+  `state/dataimports` records, `hand_owned.json` and the preamble of the unit).
+* A unit without `matching_for` is built for every region: `rel_hoist.py` keeps it that way, and a GFZP01 link is then a real
+  proof; a unit that says `["GFZE01"]` only proves USA. GFZJ01 cannot be linked here (no `orig/GFZJ01`).
+
+The rules are probe results on GC/1.3.2 `-inline auto` (REL flags), 2026-12-06.
+
+Measured r630: `main_rel/get_line.c` pre-state through `rel_hoist_src.py --static-helpers` gives a TU whose object is byte
+identical to the pilot's hand patch (sections `.text .rodata .data`, `.bss` size). `movie_module/mwsfdlib.c` is hoisted
+(literals in `fn_12_388C4`, plain `static` helpers with `mwPlySfdInit` first, separate error-log objects, the placeholder
+above, the rodata unit `lbl_12_rodata_0.c` cut at `0x2270`/`0x2480`): GFZE01 and GFZP01 link `16 files OK`.

@@ -1,33 +1,54 @@
 #include "types.h"
-/* a block compiled without this prologue (noprologue) keeps its private view of the state; the whole file uses SfxLibState */
-#define SFX_LIB_C_PROLOGUE
 #include "sofdec/sfx_handle.h"
+#include "layout_check.h"
 
-#ifndef FZGX_TYPEDEF_MovieInner
-#define FZGX_TYPEDEF_MovieInner
-typedef struct MovieInner {
-    u32 unk0;
-    u32 unk4;
-    u32 pad8[3];
-    u32 unk14;
-} MovieInner;
-#endif
-extern u8 lbl_12_rodata_448[160];
 extern void fn_12_3D624(void);
 extern void fn_12_4A18(void);
 extern void fn_12_4938(void);
 extern void fn_12_35F0(void);
 extern void *memset(void *, int, u32);
-extern u32 lbl_12_bss_C;
-extern SfxLibState lbl_12_bss_10;
 extern void fn_12_48A0(SFXZObject *value);
 extern void fn_12_354C(void *arg);
 extern SFXZObject *fn_12_48C4(void);
 extern void *fn_12_3570(void);
-extern s32 lbl_12_bss_8;
 extern void fn_12_4934(void);
 extern void fn_12_35EC(void);
 extern void fn_12_49F8(void);
+
+CHECK_OFFSET(SfxLibState, callback, 0x8);
+CHECK_OFFSET(SfxLibState, value, 0xC);
+CHECK_OFFSET(SfxLibState, unk_14, 0x14);
+CHECK_OFFSET(SfxLibState, slots, 0x18);
+CHECK_SIZE(SfxLibState, 0x4A8);
+CHECK_OFFSET(SfxHandle, zobject, 0x20);
+CHECK_OFFSET(SfxHandle, alpha, 0x2C);
+CHECK_OFFSET(SfxHandle, table_compo, 0x34);
+CHECK_OFFSET(SfxHandle, work_38, 0x38);
+CHECK_OFFSET(SfxHandle, work_44, 0x44);
+CHECK_OFFSET(SfxHandle, work_50, 0x50);
+CHECK_OFFSET(SfxHandle, unk_58, 0x58);
+CHECK_OFFSET(SfxHandle, unk_60, 0x60);
+CHECK_SIZE(SfxHandle, 0x90);
+
+/* The objects of this TU: .rodata 0x448 (the version string and the three error messages, one object: retail addresses
+ * the messages as base + offset) and .bss 0x8..0x4C0. MWCC lays scalars initialised to 0 out in definition order, ahead of
+ * the uninitialised objects (first-access order: the state, then the version pointer); `= {0}` would put the state in .data. */
+const struct {
+    char version[0x34];
+    char init_hn[0x2C];
+    char zhn[0x20];
+    char ahn[0x20];
+} lbl_12_rodata_448 = {
+    "\nCRI SFX/GC Ver.1.24 Build:May  9 2003 15:19:50\n",
+    "E201194: sfx_InitHn: work size is short.",
+    "E201281: SfxZHn: can't create.",
+    "E202011: SfxAHn: can't create.",
+};
+s32 lbl_12_bss_8 = 0;
+u32 lbl_12_bss_C = 0;
+SfxLibState lbl_12_bss_10;
+const void *lbl_12_bss_4B8;
+u32 lbl_12_bss_4BC;
 
 /* fzgx:begin fn_12_307C */
 /* --- rel/movie_module/fn_12_307C.c --- */
@@ -84,7 +105,7 @@ void fn_12_30E8(SfxHandle *movie) {
 /* --- rel/movie_module/fn_12_3148.c --- */
 /* Volatile preserves the retail reload after each address-field store. */
 #define SFX_WORK(slot, member) (*(volatile uptr *)&(slot)->member)
-static inline void report(u8 *text) {
+static inline void report(const char *text) {
  SfxErrorCallback callback;
  u32 count;
  void *value;
@@ -92,7 +113,7 @@ static inline void report(u8 *text) {
  count = lbl_12_bss_10.error_count;
  value = lbl_12_bss_10.value;
  lbl_12_bss_10.error_count = count + 1;
- if (callback != 0) callback(value, text);
+ if (callback != 0) callback(value, (void *)text);
 }
 static inline void destroy(SfxHandle *movie) {
  if (movie != 0) {
@@ -114,7 +135,7 @@ static inline SfxHandle *find_slot(void) {
  return 0;
 }
 SfxHandle *fn_12_3148(uptr arg0, s32 arg1) {
- u8 *p_lbl_12_rodata_448 = lbl_12_rodata_448;
+ const char *p_lbl_12_rodata_448 = (const char *)&lbl_12_rodata_448;
  SfxHandle *v1 = find_slot();
  void *v2;
  if (v1 == 0) return v1;
@@ -181,74 +202,12 @@ void fn_12_33D0(void) {
 /* fzgx:end fn_12_33D0 */
 
 /* fzgx:begin fn_12_341C noprologue */
-#include "types.h"
-
-#ifndef FZGX_TYPEDEF_MovieInner
-#define FZGX_TYPEDEF_MovieInner
-typedef struct MovieInner {
-    u32 unk0;
-    u32 unk4;
-    u32 pad8[3];
-    u32 unk14;
-} MovieInner;
-#endif
-
-extern u8 lbl_12_rodata_448[160];
-extern void fn_12_3D624(void);
-extern void fn_12_4A18(void);
-extern void fn_12_4938(void);
-extern void fn_12_35F0(void);
-extern void *memset(void *, int, u32);
-
-#if defined(__MWERKS__) && !defined(SFX_LIB_C_PROLOGUE)
-/* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-s32 lbl_12_bss_8;
-u32 lbl_12_bss_C;
-MovieInner lbl_12_bss_10;
-u32 fn_12_341C__lbl_12_bss_10__fzgx_offset_18[292];
-const void *fn_12_341C__lbl_12_bss_10__fzgx_offset_4A8;
-u32 fn_12_341C__lbl_12_bss_10__fzgx_offset_4AC;
-u32 lbl_12_bss_4C0[42];
-u32 lbl_12_bss_568[140];
-u32 lbl_12_bss_798[258];
-
-#pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
-    volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&lbl_12_bss_8;
-    s = *(u8 *)&lbl_12_bss_C;
-    s = *(u8 *)&lbl_12_bss_10;
-    s = *(u8 *)&fn_12_341C__lbl_12_bss_10__fzgx_offset_18;
-    s = *(u8 *)&fn_12_341C__lbl_12_bss_10__fzgx_offset_4A8;
-    s = *(u8 *)&fn_12_341C__lbl_12_bss_10__fzgx_offset_4AC;
-    s = *(u8 *)&lbl_12_bss_4C0;
-    s = *(u8 *)&lbl_12_bss_568;
-    s = *(u8 *)&lbl_12_bss_798;
-}
-#pragma section code_type ".text"
-#define SFX_LIB_MAX_SLOTS lbl_12_bss_10.unk4
-#define SFX_LIB_UNK_14 lbl_12_bss_10.unk14
-#define SFX_LIB_CLEAR_SIZE 0x4a8
-#else
-/* One SfxLibState owns the whole range (its data unit defines it): the retail names of the
- * interior objects are its members. */
-#define fn_12_341C__lbl_12_bss_10__fzgx_offset_4A8 lbl_12_bss_10.rodata
-#define SFX_LIB_MAX_SLOTS lbl_12_bss_10.max_slots
-#define SFX_LIB_UNK_14 lbl_12_bss_10.unk_14
-#ifdef __MWERKS__
-#define SFX_LIB_CLEAR_SIZE 0x4a8
-#else
-#define SFX_LIB_CLEAR_SIZE __builtin_offsetof(SfxLibState, rodata)
-#endif
-#endif
-
 void fn_12_341C(void) {
-    
     if (lbl_12_bss_8 < 1) {
-        fn_12_341C__lbl_12_bss_10__fzgx_offset_4A8 = lbl_12_rodata_448;
-        memset(&lbl_12_bss_10, 0, SFX_LIB_CLEAR_SIZE);
-        SFX_LIB_MAX_SLOTS = 8;
-        SFX_LIB_UNK_14 = 1;
+        lbl_12_bss_4B8 = &lbl_12_rodata_448;
+        memset(&lbl_12_bss_10, 0, sizeof(SfxLibState));
+        lbl_12_bss_10.max_slots = 8;
+        lbl_12_bss_10.unk_14 = 1;
         fn_12_3D624();
         fn_12_4A18();
         fn_12_4938();
