@@ -6,10 +6,13 @@
 
 tumatch compiles a TU with the flags of its FIRST unit; a unit with other flags (`-use_lmw_stmw on`, `-inline`, `-O`) matches
 alone but not inside the TU. The mixed flags of a TU are carried by pragmas, which the unit's own compile (the flag already
-set) takes as a no-op. Only the mappings measured on MWCC 1.3.2 (movie_module, 2026-12) are encoded:
+set) takes as a no-op. Only the mappings measured on MWCC 1.3.2 (movie_module, 2026-12) are encoded (the table is
+tools/fzgx/flagcarry.py, shared with `fzgx tu-collapse`, which writes the same pragmas when it collapses a TU whose units differ by flags):
 
   unit differs from the TU base            pragma around the unit's blocks (reset at the end of its last block)
   -use_lmw_stmw on / off                   use_lmw_stmw on / off
+  -fp_contract on / off                    fp_contract on / off
+  -pool on / off                           pool_data on / off
   -inline auto  vs  -inline on,noauto      auto_inline on / off
   -O4,s           (base -O4,p)             optimize_for_size on
   -O2             (base -O4,p)             optimization_level 2 + scheduling off (-O2 has no instruction scheduler)
@@ -34,48 +37,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/portable"))
 import tumatch as T  # noqa: E402
 from fzgx import tufile  # noqa: E402
+from fzgx.flagcarry import carry  # noqa: E402  (the table is shared with `fzgx tu-collapse`)
 from fzgx.project import Project  # noqa: E402
-
-
-def state(fl):
-    inl = re.findall(r"-inline\s+(\S+)", fl)
-    o = re.findall(r"-O(\S+)", fl)
-    return {"lmw": "on" if re.search(r"-use_lmw_stmw\s+on", fl) else "off", "inline": inl[-1] if inl else "auto",
-            "opt": "opt" if "-opt " in fl else (o[-1] if o else "4,p")}
-
-
-def carry(base, unit):
-    """(before, after, notes) pragma lines for a unit whose flags are `unit` in a TU compiled with `base`."""
-    b, u = state(base), state(unit)
-    before, after, notes = [], [], []
-    if u["lmw"] != b["lmw"]:
-        before.append(f"#pragma use_lmw_stmw {u['lmw']}")
-        after.insert(0, "#pragma use_lmw_stmw reset")
-    if u["inline"] != b["inline"]:
-        if "noauto" in b["inline"] and u["inline"] == "auto":
-            before.append("#pragma auto_inline on")
-        elif b["inline"] == "auto" and "noauto" in u["inline"]:
-            before.append("#pragma auto_inline off")
-        else:
-            notes.append(f"inline {b['inline']}->{u['inline']}: not encoded")
-        if before and before[-1].startswith("#pragma auto_inline"):
-            after.insert(0, "#pragma auto_inline reset")
-    if u["opt"] != b["opt"]:
-        if u["opt"] == "4,s" and b["opt"] == "4,p":
-            before.append("#pragma optimize_for_size on")
-            after.insert(0, "#pragma optimize_for_size reset")
-        elif u["opt"] == "2" and b["opt"] == "4,p":
-            before += ["/* the unit's own flag is -O2: level 2 without the instruction scheduler */",
-                       "#pragma optimization_level 2", "#pragma scheduling off"]
-            after = ["#pragma scheduling reset", "#pragma optimization_level reset"] + after
-        elif u["opt"] == "4,p" and b["opt"] == "opt":
-            before.append("#pragma optimization_level 4")
-            after.insert(0, "#pragma optimization_level reset")
-        else:
-            notes.append(f"opt {b['opt']}->{u['opt']}: not encoded")
-    if bool(re.search(r"-sdata\s+8", unit)) != bool(re.search(r"-sdata\s+8", base)):
-        notes.append("sdata differs: not a pragma (normalise the unit's extra_cflags once --check proves equal objects)")
-    return before, after, notes
 
 
 def compile_text(text, u, flags, tag, work):

@@ -568,22 +568,14 @@ class Extractor:
         return None
 
 
-def per_file(job):
-    path, name, argsa, argsp = job
-    idx = ci.Index.create()
-    res = {}
-    for abi, args in (("h", argsa), ("r", argsp)):
-        tu = idx.parse(path, args=args, options=0)
-        ex = Extractor(tu, path)
-        try:
-            ex.run()
-        except Exception as e:  # noqa: BLE001 - one odd construct must not drop the file
-            return {"path": name, "error": "%s: %r" % (abi, e)}
-        res[abi] = ex
-    h, r = res["h"], res["r"]
+def pair(name, h, r, hrecs=None, rrecs=None):
+    """The per-file result of viewshift from the host (`h`) and retail (`r`) extractors of one file. `hrecs`/`rrecs`: the layouts
+    of the records the walk itself noted, when the extractor is cbview_audit's (it notes more, for its own passes)."""
+    hrecs = h.recs if hrecs is None else hrecs
+    rrecs = r.recs if rrecs is None else rrecs
     out = dict(path=name, recs={}, flows={}, acc=[], raws={}, ptrt=[])
-    for rid, hv in h.recs.items():
-        rv = r.recs.get(rid)
+    for rid, hv in hrecs.items():
+        rv = rrecs.get(rid)
         if rv is None:
             continue
         paths = list(dict.fromkeys(list(rv[4]) + list(hv[4])))
@@ -600,7 +592,12 @@ def per_file(job):
     return out
 
 
-per_file = C.job_cached(per_file)
+def per_file(job):
+    """Read from the one pass cbview_audit.per_file makes of the file for the three audits that parse it for both layouts
+    (cbview, cbsize, viewshift: one cache entry, `job_cached(shared=True)`); its walk is this module's Extractor."""
+    import cbview_audit     # lazy: it imports this module
+    res = cbview_audit.per_file(job)
+    return {"path": res["path"], "error": res["error"]} if res.get("error") else res["vs"]
 
 
 PAD = re.compile(r"^(pad|_pad|unused|fill|gap|reserved|dummy|_)", re.I)

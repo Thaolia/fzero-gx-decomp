@@ -881,6 +881,35 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   `stable_msg` / `KEY_RULES` canonicalise every key (also those of the baseline, the seed files and portcheck_known.json, so a rule change never loses a
   verdict), `--migrate-baseline` rewrites the baseline without running an audit, `--migrate-keys T.json` applies an explicit table, and a guard
   (`UNSTABLE KEY`, exit 1) rejects a key that holds a `src/` path, a count word or a decimal of four digits or more outside `[ ]`.
+- `poolcap_audit.py` (r620, class 39; `poolcap_triage.json`): a bump pool whose capacity is a byte literal against the host `sizeof` of its callers. Allocators
+  are found by shape (an integer parameter, a refusal test that returns NULL/0, an update by the parameter) in a tree-wide text scan, confirmed on the
+  libclang AST; the capacity (`fn_1_54868(buf, 0x18000)`) is followed through copies and parameter stores per parse (aarch64 and powerpc), the callers' constant
+  sizes come from both parses, and what a caller does on NULL is read (silent / reported / unchecked). `P-cap` is one row per pool (HIGH: host capacity = retail,
+  a silent caller over it, an allocator that does not report; MED partly scaled; LOW only the rounding; INFO covered, kept as a key), `P-silent` one LOW row per
+  silent caller. Validated: `--rev HEAD~` before the `ord_tbl.c` host pool gave 1 HIGH + 22 LOW, all read and true; the working tree gives INFO. `--regional` found
+  the PAL/JP copy in `font_c_regional.c`, now mirrored. Not seen: capacities that are element counts or OSCreateHeap heaps (heapbudget), sizes in a variable,
+  allocators behind a pointer or a wrapper.
+- `gxstore_audit.py` (r620, class 40; `gxstore_triage.json`): a native (little-endian) store into memory that the GX decoder reads big-endian (texture images and TLUTs
+  handed to `GXInitTexObj`, display lists, GCMF vertex data). Evidence sources are deduced from the tree (`fzgx_platform_gx_address`, `fn_8003887C`, the results of
+  the model loaders), propagated backwards and forwards through variables, parameters, members, globals and returns; checks `G-store`, `G-rmw`, `G-copy`, `G-call`.
+  Recall on pre-fix texts: 36 of 37 converted sites of `a1646b47` and 9 of 9 struct copies of `7e955c43`. On the tree it found one defect: `sel_b.c` `fn_10_12E34`
+  wrote the 4x4 IA8 noise texture of the selection screen with native u16 stores (intensity and alpha swapped): now `FZGX_BE16_STORE`. It confirmed that the generic AV
+  code and the bg_/coli/ghost/camera/effect modules have none; one false positive (a CPU-only table in the same allocation as textures, `mdlload.c` `fn_1_D4964`) is triaged.
+- r620 round, tooling: `cbview_audit.per_file` extracts for cbview, cbsize and viewshift in one libclang pass (`_clang.job_cached(shared=True)`, one flock per entry so audits
+  that run together wait instead of repeating the parse): three audits cold 508 s -> 229 s CPU on a 176-file sample, about 5000 s -> 2280 s over the tree, outputs byte
+  identical. `stride_audit.py` scans through the scan cache and is deterministic: its old per-worker `_DONE` made the type table, and one low row
+  (`R-stride` `fn_3_368C` 5736), depend on `--jobs`; the union of all files' declarations is the default, `--first-reader` gives the old single-worker table.
+- r620 round, extents (`typedefs.json` + `structs.SHARED_TYPE_HEADERS`): the unmarked cluster-extent declarations of `archive.c` (`MemcardTask lbl_1_bss_8CA40`),
+  `load.c` (`LoadRun lbl_1_bss_384C0`), `customize/_prolog.c` (`CustomizeBss0Run`), `camera_c.c` (`CameraGlobals`) now live once per run in a hand-written header
+  (`memcard_task.h`, `load_state.h`, `bss0_run.h`, `camera_globals.h`, the run itself only under `#ifdef __MWERKS__`) that the generated header includes; the
+  per-file `#define` renames are gone and the blocks write `.unk_0`. 4554 units 0 differ, 256 regional fragments 0 differ. Still open (needs the generator's `head` key,
+  an owner decision): `camera.c` `lbl_1_bss_F68`. Remaining isolated-block views (`noprologue` blocks are the original compile of the unit) are listed in the r620 report.
+- r620 round, `fzgx tu-collapse` / `tools/fzgx/collapse.py` + `tools/fzgx/flagcarry.py`: the collapse accepts a TU whose units differ by `extra_cflags`. Each distinct flag set is
+  a candidate base (`--base auto|first|majority`); a unit joins the base for free when its generated text compiles to the same object under the base's flags, or when the
+  file already carries the pragma; otherwise `flagcarry` writes the pragma pair (`flagpragma.py`'s table, now with `fp_contract` and `pool_data`). Each changed unit is
+  recompiled under its own flags (0 object differs) and the candidate bases are measured by the whole-TU `.text` size. Refused with a reason: `mixed-compiler`,
+  `unencodable`, `pragma-conflict`, `pragma-changes-unit`. The ledger check covers every symbol of every unit, and a failed link restores units.json, splits.txt and the
+  TU file. A clean plan is necessary, not sufficient (sfx_cnv and bg_aur plan clean and fail the link).
 - `linkcheck.py`: `fzgx_reldata_<module>_start/_end` and `fzgx_relbss_<module>_start/_end` are defined by the port's own link script
   (`game_archive.py`), which this tool's link replay does not use; they are not reported as undefined.
 - `byteorder_audit.py` D-file high rows left (r155): OSReboot.c `__OSReboot` reads the apploader header natively (the GameCube

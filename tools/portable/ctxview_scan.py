@@ -21,7 +21,7 @@ ARRAYS = (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY, TK.VARIABLEARRAY)
 _REAL = {}
 
 
-def _scan_env(salt):
+def _scan_env(salt, shared=None):
     """Cache fingerprint of `_clang.job_cached`: this file, _clang.py and the libclang in use. The command line
     of the audit (--only, --all, --json, --scope...) does not change what one file yields; the parse flags are
     part of the job itself."""

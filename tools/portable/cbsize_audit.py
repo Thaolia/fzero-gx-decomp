@@ -14,7 +14,8 @@ widened (M-106's `LGFFData` in a slot sized for retail; M-127's `u8 sRelInfo[8]`
 
 fnptr_audit.py's value flow resolves an indirect call site to the functions registered in its slot (a table filled by the
 caller and copied by a registration function, a member, a cast integer). This audit adds, per file and per ABI (libclang,
-aarch64 = host, powerpc = retail, the port's flags; one pass shared with cbview_audit.py's extractor):
+aarch64 = host, powerpc = retail, the port's flags; the pass of cbview_audit.per_file, `cs`: one cache entry for
+cbview, cbsize and viewshift, so this audit costs nothing once either of the others has run):
   objects     a global or static object whose address (`&g`, an array that decays) is returned by a function, or is an argument
               of an indirect call or of a registration `G(.., F, .., &g, ..)`, with its size on both targets;
   results     a local that receives the result of a call and is passed as an argument of another call.
@@ -96,137 +97,14 @@ if __name__ == "__main__":
 
 import _clang as C  # noqa: E402
 import cbview_audit as CB  # noqa: E402
-import fnptr_audit as FP  # noqa: E402
 import portflags  # noqa: E402
 import viewshift_audit as V  # noqa: E402
-from _clang import K, ci  # noqa: E402
 
-TK = ci.TypeKind
 ROOT = C.ROOT
 sys.setrecursionlimit(20000)
 SEVORDER = {"HIGH": 0, "MED": 1, "LOW": 2}
 RANKORDER = {"proved": 0, "likely": 1, "triaged": 2, "info": 3}
 SEVLOW = {"HIGH": "high", "MED": "med", "LOW": "low"}
-
-
-class CsExtractor(CB.CbExtractor):
-    """The callback extractor plus the objects whose address leaves a function and the locals that carry call results."""
-
-    def __init__(self, tu, main):
-        super().__init__(tu, main)
-        self.fret = {}          # F -> (object name, size)   the object `return`ed by address
-        self.cobj = {}          # (line, col, arg index) -> (object name, size, callee or None, erased parameter)
-        self.cfun = {}          # (line, col) -> [(arg index, function)] function addresses among the arguments
-        self.lres = {}          # (function, local) -> (line, col) of the call whose result it holds
-        self.cflow = {}         # (line, col, arg index) -> [(line, col) of the calls whose results the argument holds]
-
-    def obj_of(self, e):
-        """(name, size) of the global or static object an expression points to: `&g`, an array `g` that decays, `(T)&g`."""
-        e = CB.plain(e)
-        amp = False
-        if e is not None and e.kind == K.UNARY_OPERATOR and V.unop(e) == V.UO_ADDR:
-            ks = V.kids(e)
-            e = CB.plain(ks[0]) if ks else None
-            amp = True
-        if e is None or e.kind != K.DECL_REF_EXPR or e.referenced is None or e.referenced.kind != K.VAR_DECL:
-            return None
-        r = e.referenced
-        t = r.type.get_canonical()
-        if not (amp or t.kind in (TK.CONSTANTARRAY,)):
-            return None
-        par = r.semantic_parent
-        if par is None or par.kind != K.TRANSLATION_UNIT:
-            return None
-        size = t.get_size()
-        return (r.spelling, size) if size > 0 else None
-
-    def note_res(self, var, rhs):
-        e = CB.plain(rhs)
-        if e is not None and e.kind == K.CALL_EXPR:
-            self.lres[(self.cur, var)] = (e.location.line, e.location.column)
-
-    def cbw(self, n, mode):
-        k = n.kind
-        if k == K.VAR_DECL:
-            ks = V.kids(n)
-            if ks and ks[-1].kind != K.INIT_LIST_EXPR:
-                self.note_res(n.spelling, ks[-1])
-        elif k == K.BINARY_OPERATOR and V.op_of(n) == "Assign":
-            ks = V.kids(n)
-            lhs = CB.plain(ks[0]) if len(ks) == 2 else None
-            if lhs is not None and lhs.kind == K.DECL_REF_EXPR and lhs.referenced is not None:
-                self.note_res(lhs.referenced.spelling, ks[1])
-        elif k == K.RETURN_STMT:
-            ks = V.kids(n)
-            o = self.obj_of(ks[0]) if ks else None
-            if o:
-                self.fret.setdefault(self.cur, o)
-        super().cbw(n, mode)
-
-    def cb_call(self, n):
-        super().cb_call(n)
-        loc = n.location
-        if loc.file is None or loc.file.name != self.main:
-            return
-        core = CB.plain(list(n.get_children())[0]) if list(n.get_children()) else None
-        callee = None
-        if core is not None and core.kind == K.DECL_REF_EXPR and core.referenced is not None \
-                and core.referenced.kind == K.FUNCTION_DECL:
-            callee = core.referenced.spelling
-        args = list(n.get_arguments())
-        fns = [(q, CB.func_of(a)) for q, a in enumerate(args) if CB.func_of(a)]
-        pts = CB.param_types(core.referenced) if callee is not None else CB.param_types(list(n.get_children())[0])
-        if callee is not None and fns:
-            self.cfun[(loc.line, loc.column)] = fns
-        for q, a in enumerate(args):
-            o = self.obj_of(a)
-            if o:
-                self.cobj[(loc.line, loc.column, q)] = (o[0], o[1], callee, q < len(pts) and CB.erased(pts[q]))
-            e = CB.plain(a)
-            if e is not None and e.kind == K.DECL_REF_EXPR and e.referenced is not None:
-                src = self.lres.get((self.cur, e.referenced.spelling))
-                if src:
-                    self.cflow.setdefault((loc.line, loc.column, q), []).append(src)
-
-
-def per_file(job):
-    path, name, argsa, argsp = job
-    idx = ci.Index.create()
-    res = {}
-    fp = None
-    for abi, args in (("h", argsa), ("r", argsp)):
-        tu = idx.parse(path, args=args, options=0)
-        ex = CsExtractor(tu, path)
-        try:
-            ex.run()
-            if abi == "h":
-                fp = FP.per_file(tu, path)
-        except Exception as e:  # noqa: BLE001
-            return {"path": name, "error": "%s: %r" % (abi, e)}
-        res[abi] = ex
-    h, r = res["h"], res["r"]
-    out = dict(path=name, recs={}, flows={}, acc=[], raws={}, ptrt=[])
-    for rid, hv in h.recs.items():
-        rv = r.recs.get(rid)
-        if rv is None:
-            continue
-        paths = list(dict.fromkeys(list(rv[4]) + list(hv[4])))
-        lv = tuple((p, rv[4].get(p), hv[4].get(p)) for p in paths)
-        out["recs"][rid] = (hv[0], hv[1], hv[2], rv[3], hv[3], lv, hv[5], hv[6])
-    out["acc"] = [k + (v,) for k, v in h.acc.items()]
-    out["ptrt"] = sorted(h.ptrt)
-    out["cb"] = dict(
-        fparams={f: {j: sorted(s) for j, s in d.items()} for f, d in h.fparams.items()},
-        fptr=h.fptr, fraw=[], addr=sorted(h.addr), direct=sorted(h.direct), inv={}, reg={},
-        sites=[s for s in (fp or {}).get("sites", [])], fnptr={k: (fp or {}).get(k) for k in ("facts", "edges")})
-    out["cs"] = dict(
-        fret={f: (v[0], v[1], r.fret[f][1]) for f, v in h.fret.items() if f in r.fret},
-        cobj={k: (v[0], v[1], r.cobj[k][1], v[2], v[3]) for k, v in h.cobj.items() if k in r.cobj},
-        cfun=dict(h.cfun), cflow={k: sorted(set(v)) for k, v in h.cflow.items()})
-    return out
-
-
-per_file = C.job_cached(per_file)
 
 
 def lab(path):
@@ -332,16 +210,16 @@ def main():
         jobs = []
         it, pool = iter(()), None
     elif njobs <= 1 or len(jobs) <= 1:
-        it, pool = map(per_file, jobs), None
+        it, pool = map(CB.per_file, jobs), None
     else:
         pool = multiprocessing.get_context("fork").Pool(njobs)
-        it = pool.imap(per_file, jobs, chunksize=2)
+        it = pool.imap(CB.per_file, jobs, chunksize=2)
     try:
         for n, r in enumerate(it, 1):
             if n % 250 == 0:
                 print(f"{n}/{len(jobs)} files", file=sys.stderr)
-            if r.get("error"):
-                print(f"extract error {r['path']}: {r['error']}", file=sys.stderr)
+            if r.get("error") or r.get("cb_error"):
+                print(f"extract error {r['path']}: {r.get('error') or r['cb_error']}", file=sys.stderr)
                 continue
             results.append(r)
     finally:

@@ -87,7 +87,7 @@ u32 fn_1_46A8C(u32 value) {
     LoadCommand *entry;
 
     arg = value;
-    initial = lbl_1_bss_384C0;
+    initial = lbl_1_bss_384C0.unk_0;
     next = initial + 1;
     current = initial;
     if (next >= 0x200) {
@@ -102,8 +102,8 @@ u32 fn_1_46A8C(u32 value) {
         arg = fn_1_46EC8();
     }
 
-    entry = &lbl_1_bss_384D8.commands[lbl_1_bss_384C0];
-    lbl_1_bss_384C0 = next;
+    entry = &lbl_1_bss_384D8.commands[lbl_1_bss_384C0.unk_0];
+    lbl_1_bss_384C0.unk_0 = next;
     entry->type = 0xb;
     entry->arg0 = arg;
 

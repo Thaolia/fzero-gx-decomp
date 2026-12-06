@@ -354,7 +354,10 @@ CTYPE_WIDTH = {"u8": 1, "s8": 1, "char": 1, "u16": 2, "s16": 2, "u32": 4, "s32":
 # The header a declared field type needs, included after "types.h".
 SHARED_TYPE_HEADERS = {"Vec3": "game/vec3.h", "OSThread": "dolphin/os/OSThread.h", "ARQRequest": "dolphin/arq.h",
                        "StaticDispSet": "rel/main_rel/static_disp_record.h",
-                       "CarProgress": "game/main_rel/car_progress.h"}
+                       "CarProgress": "game/main_rel/car_progress.h",
+                       # hand-owned heads of .bss runs that MWCC must see as one declared object (docs/PORTABLE_TYPES.md, cluster extents)
+                       "MemcardTask": "rel/main_rel/memcard_task.h", "LoadRun": "rel/main_rel/load_state.h",
+                       "CustomizeBss0Run": "rel/customize/bss0_run.h"}
 
 
 def _include_shared_types(out: List[str]) -> List[str]:

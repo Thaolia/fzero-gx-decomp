@@ -1,8 +1,4 @@
 #include "types.h"
-#ifdef __MWERKS__
-/* the loader's .bss run is one declared object for the scheduler (see after the includes) */
-#define lbl_1_bss_384C0 lbl_1_bss_384C0_u32
-#endif
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/load_state.h"
@@ -14,12 +10,6 @@
 #include "dolphin/arq.h"
 #include "rel/main_rel/loadfile.h"
 #include "fzgx_endian.h"
-#ifdef __MWERKS__
-#undef lbl_1_bss_384C0
-extern u8 lbl_1_bss_384C0[0x5870];
-/* the u32 every other block reads is the run's first word */
-#define lbl_1_bss_384C0 (*(u32 *)lbl_1_bss_384C0)
-#endif
 
 typedef struct Fn464BCEntry {
     u32 unk_00;
@@ -827,9 +817,7 @@ s32 fn_1_45E84(s32 value) {
 /* Non-owning view of load.c BSS, through its buffer pointer at +0x586c.
  * Individual retail objects retain their definitions and ownership.
  * Compiled with the rest of the file, load.h's declaration is the one in scope. */
-#ifndef REL_MAIN_REL_LOAD_H
-extern u8 lbl_1_bss_384C0[0x5870];
-#endif
+#include "rel/main_rel/load_state.h"
 
 extern void fn_1_D3214(void);
 extern void fn_1_45890(void);
@@ -1276,11 +1264,11 @@ s32 fn_1_465D0(char *path, s32 arg1) {
         return -1;
     }
 
-    if (lbl_1_bss_384C0 == lbl_1_bss_384C4) {
+    if (lbl_1_bss_384C0.unk_0 == lbl_1_bss_384C4) {
         fn_1_3BDC(2);
     }
 
-    index = lbl_1_bss_384C0;
+    index = lbl_1_bss_384C0.unk_0;
     next = index + 1;
     if (next >= 0x200) {
         next = 0;
@@ -1291,7 +1279,7 @@ s32 fn_1_465D0(char *path, s32 arg1) {
     }
 
     entry = &lbl_1_bss_384D8.commands[index];
-    lbl_1_bss_384C0 = next;
+    lbl_1_bss_384C0.unk_0 = next;
     entry->type = arg1;
     entry->arg0 = result;
     return index;
@@ -1346,7 +1334,7 @@ u32 fn_1_467F4(void) {
 
     fn_8000659C();
     value = lbl_1_bss_384C4;
-    return lbl_1_bss_384C0 != value;
+    return lbl_1_bss_384C0.unk_0 != value;
 }
 /* fzgx:end fn_1_467F4 */
 
@@ -1488,7 +1476,7 @@ void fn_1_469BC(void) {
         i++;
         entry++;
     }
-    lbl_1_bss_384C4 = lbl_1_bss_384C0;
+    lbl_1_bss_384C4 = lbl_1_bss_384C0.unk_0;
 }
 #endif
 /* fzgx:end fn_1_469BC */
@@ -1560,7 +1548,7 @@ u32 fn_1_46A8C(u32 value) {
     LoadCommand *entry;
 
     arg = value;
-    initial = lbl_1_bss_384C0;
+    initial = lbl_1_bss_384C0.unk_0;
     next = initial + 1;
     current = initial;
     if (next >= 0x200) {
@@ -1575,8 +1563,8 @@ u32 fn_1_46A8C(u32 value) {
         arg = fn_1_46EC8();
     }
 
-    entry = &lbl_1_bss_384D8.commands[lbl_1_bss_384C0];
-    lbl_1_bss_384C0 = next;
+    entry = &lbl_1_bss_384D8.commands[lbl_1_bss_384C0.unk_0];
+    lbl_1_bss_384C0.unk_0 = next;
     entry->type = 0xb;
     entry->arg0 = arg;
 
@@ -1609,7 +1597,7 @@ static void fn_1_46B44_fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 #else
-#define fn_1_46B44_fzgx_obj_lbl_1_bss_384C0 lbl_1_bss_384C0
+#define fn_1_46B44_fzgx_obj_lbl_1_bss_384C0 (lbl_1_bss_384C0.unk_0)
 #define fn_1_46B44_lbl_1_bss_384C4 lbl_1_bss_384C4
 #define fn_1_46B44_lbl_1_bss_384D8__fzgx_offset_4000 (lbl_1_bss_384D8.commands)
 #endif
@@ -1673,7 +1661,7 @@ static void fn_1_46BA0_fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 #else
-#define fn_1_46BA0__fn_1_46BA0_fzgx_obj_lbl_1_bss_384C0 lbl_1_bss_384C0
+#define fn_1_46BA0__fn_1_46BA0_fzgx_obj_lbl_1_bss_384C0 (lbl_1_bss_384C0.unk_0)
 #define fn_1_46BA0__fn_1_46BA0_lbl_1_bss_384C4 lbl_1_bss_384C4
 #define fn_1_46BA0__fn_1_46BA0_lbl_1_bss_384D8__fzgx_offset_4000 (*(u8 *)lbl_1_bss_384D8.commands)
 #endif
@@ -1726,7 +1714,7 @@ static void fn_1_46BFC_fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 #else
-#define fn_1_46BFC_fzgx_obj_lbl_1_bss_384C0 lbl_1_bss_384C0
+#define fn_1_46BFC_fzgx_obj_lbl_1_bss_384C0 (lbl_1_bss_384C0.unk_0)
 #define fn_1_46BFC_lbl_1_bss_384C4 lbl_1_bss_384C4
 #define fn_1_46BFC__fn_1_46BFC_lbl_1_bss_384D8__fzgx_offset_4000 (lbl_1_bss_384D8.commands)
 #endif

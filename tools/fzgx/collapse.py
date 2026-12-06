@@ -15,12 +15,22 @@ section size. Both must land on symbol boundaries. Shared globals defined by
 the TU fall inside naturally; if the object is smaller or larger than the
 retail chunk (an unmatched function's data, a string reused elsewhere), the
 hash fails and the reported byte says where.
+
+Flags: the per-function units of a TU may carry different `extra_cflags`. The collapsed unit has
+one command line (the base unit's); every other flag set the units used is carried by block
+pragmas with their reset (`flagcarry`: use_lmw_stmw, auto_inline, optimization_level + scheduling,
+optimize_for_size, fp_contract, pool_data). The pragmas are written into the TU file first, each
+unit is recompiled under its own flags to prove the object does not change, and everything the
+plan wrote (the file, units.json, splits.txt) is put back if the link fails. A TU whose units
+use different compilers (mixed-compiler) or flags no pragma carries (sdata, other options) is
+refused with that reason.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -29,9 +39,10 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import oracle, poolfix, tufile, tutrial
+from . import flagcarry, oracle, poolfix, tufile, tutrial
 from .project import ROOT, STATE_DIR, Project, VERSIONS, unit_matches
 
+MAX_BASES = 4  # candidate bases measured for a TU whose units differ by flags
 SECTION_TYPE = {".text": "code", ".rodata": "rodata", ".data": "data", ".bss": "bss",
                 ".sdata": "data", ".sbss": "bss", ".sdata2": "rodata", ".sbss2": "bss"}
 
@@ -98,20 +109,131 @@ def _pool_map(p: Project, module: str, funcs: List[str], obj: Path) -> Dict[str,
     return out
 
 
-def plan(p: Project, tu_source: str) -> Dict[str, object]:
-    """Compute the collapsed unit's ranges without touching anything."""
+def _unit_infos(p: Project, module: str, old: List[dict]) -> List[dict]:
+    """The units of a TU as flagcarry.plan reads them: normalised compiler, effective command line."""
+    return [{"source": u["source"], "symbols": list(u["symbols"]), "unit": u,
+             "mw": u.get("mw_version") or flagcarry.default_mw(module),
+             "flags": flagcarry.effective_flags(p, module, u.get("extra_cflags") or [])} for u in old]
+
+
+def _pragma_check(p: Project, module: str, tu_source: str, infos: List[dict], old_tf: tufile.TuFile, new_tf: tufile.TuFile) -> Tuple[int, List[str]]:
+    """Compile the generated text of every unit whose text the pragmas changed, before and after, under the unit's own flags
+    (what the per-function link builds): (units compared, units whose object differs or does not compile)."""
+    work = p.build_dir / "gen" / "collapse_check" / Path(tu_source).stem
+    bad: List[str] = []
+    n = 0
+    for u in infos:
+        texts = [tufile.units_gen_text(tf, u["symbols"]) for tf in (old_tf, new_tf)]
+        if texts[0] == texts[1]:
+            continue
+        n += 1
+        objs = []
+        for tag, text in zip("ab", texts):
+            d = work / tag
+            d.mkdir(parents=True, exist_ok=True)
+            src = d / (Path(u["source"]).stem + ".c")
+            src.write_text(text)
+            obj = d / (src.stem + ".o")
+            obj.unlink(missing_ok=True)
+            cp = oracle.compile_source(p, module, src, obj, mw_version=u["unit"].get("mw_version"),
+                                       extra_cflags=" ".join(shlex.quote(x) for x in u["unit"].get("extra_cflags") or []))
+            objs.append(obj.read_bytes() if cp.returncode == 0 and obj.exists() else None)
+        if objs[0] is None or objs[0] != objs[1]:
+            bad.append(u["symbols"][0])
+    return n, bad
+
+
+def _equiv_fn(p: Project, module: str, tu_source: str, infos: List[dict], tf: tufile.TuFile):
+    """equiv(i, b): unit i compiles to the same object under unit b's compiler and flags as under its own (generated text, both compiled).
+    Such a unit joins b's TU with no pragma whatever its own flags say."""
+    work = p.build_dir / "gen" / "collapse_check" / Path(tu_source).stem / "equiv"
+    cache: Dict[Tuple[int, int], Optional[bytes]] = {}
+
+    def compiled(i: int, g: int) -> Optional[bytes]:
+        if (i, g) not in cache:
+            d = work / f"{i}_{g}"
+            d.mkdir(parents=True, exist_ok=True)
+            src = d / (Path(infos[i]["source"]).stem + ".c")
+            src.write_text(tufile.units_gen_text(tf, infos[i]["symbols"]))
+            obj = d / (src.stem + ".o")
+            obj.unlink(missing_ok=True)
+            cp = oracle.compile_source(p, module, src, obj, mw_version=infos[g]["unit"].get("mw_version"),
+                                       extra_cflags=" ".join(shlex.quote(x) for x in infos[g]["unit"].get("extra_cflags") or []))
+            cache[(i, g)] = obj.read_bytes() if cp.returncode == 0 and obj.exists() else None
+        return cache[(i, g)]
+
+    def equiv(i: int, b: int) -> bool:
+        own = compiled(i, i)
+        return own is not None and own == compiled(i, b)
+    return equiv
+
+
+def plan(p: Project, tu_source: str, base: str = "auto", keep_tu: bool = False, measure_equiv: bool = True) -> Dict[str, object]:
+    """Compute the collapsed unit's ranges without touching anything.
+
+    `base` chooses the command line of the collapsed unit when the TU's units differ (flagcarry.plan: "auto", "first", "majority");
+    `keep_tu` keeps the `tu` key and the generated-unit source on the collapsed record (see collapse); `measure_equiv` lets a unit
+    whose object does not change under the base's flags join without a pragma (False: every flag difference is written as a pragma)."""
     module = _module_of(tu_source)
     t = _tu_entry(p, module, tu_source)
     if t is None:
         return {"ok": False, "error": "TU not in tus.json"}
     funcs = t["functions"]
-    ledger_status = {u["symbols"][0]: u["status"] for u in p.load_units() if u.get("tu") == tu_source}
+    old = [u for u in p.load_units() if u.get("tu") == tu_source]
+    ledger_status = {s: u["status"] for u in old for s in u["symbols"]}
     missing = [f for f in funcs if ledger_status.get(f) != "matching"]
     if missing:
         return {"ok": False, "error": f"{len(missing)} functions not matched", "missing": missing[:12]}
-    obj, msg = tutrial.compile_tu(p, tu_source)
-    if obj is None:
-        return {"ok": False, "error": "whole-TU compile failed: " + msg[-600:]}
+    infos = _unit_infos(p, module, old)
+    path = tufile.tu_path(p, tu_source)
+    text = path.read_text()
+    old_tf = tufile.parse(text)
+    fp = flagcarry.plan(old_tf, infos, base, _equiv_fn(p, module, tu_source, infos, old_tf) if measure_equiv else None)
+    if not fp["ok"]:
+        return {"ok": False, "kind": fp["kind"], "error": f"{fp['kind']}: {fp['error']}"}
+    # A TU that mixes flag sets can be carried from several bases; the whole-TU .text of the right one is retail's size
+    # (a base with `-inline auto` lets same-TU callers inline callees the retail units call). Measure the candidates in order.
+    text_lo, text_hi = t["text"]
+    tried: List[str] = []
+    chosen = None
+    measured = 0
+    for cand in (fp.get("candidates") or [fp])[:MAX_BASES]:
+        base_unit = infos[cand["base"]]["unit"]
+        new_text = flagcarry.apply(text, old_tf, cand["edits"]) if cand["edits"] else text
+        new_tf = tufile.parse(new_text)
+        flags_info = {"kind": fp["kind"], "base": base_unit["source"], "base_cflags": list(base_unit.get("extra_cflags") or []),
+                      "runs": cand.get("carried", 0), "written": len(cand["edits"]),
+                      "units": [i["symbols"][0] for k, i in enumerate(infos) if k not in cand["covered"] and i["flags"] != infos[cand["base"]]["flags"]],
+                      "carried_by_file": [infos[k]["symbols"][0] for k in cand["covered_by_file"]],
+                      "no_effect": [infos[k]["symbols"][0] for k in cand["covered"] if k not in cand["covered_by_file"]]}
+        if cand["edits"]:
+            checked, bad = _pragma_check(p, module, tu_source, infos, old_tf, new_tf)
+            flags_info["units_checked"] = checked
+            if bad:
+                tried.append(f"{base_unit['source']}: the pragmas change the object of {bad[:4]}")
+                continue
+        unit_source = f"{Path(tu_source).with_suffix('')}/{funcs[0]}.c" if keep_tu else tu_source
+        obj, msg = tutrial.compile_tu(p, tu_source, base_unit=base_unit,
+                                      text=tufile.units_gen_text(new_tf, list(funcs)) if keep_tu else new_text)
+        if obj is None:
+            tried.append(f"{base_unit['source']}: whole-TU compile failed: {msg[-300:]}")
+            continue
+        kept = obj.with_name(f"{obj.stem}.base{measured}.o")  # the next candidate compiles over the same path
+        shutil.copy(obj, kept)
+        obj = kept
+        measured += 1
+        size = _object_sections(obj).get(".text", (0, 4))[0]
+        if chosen is None or (size == text_hi - text_lo and chosen[0] != text_hi - text_lo):
+            chosen = (size, cand, base_unit, new_text, new_tf, flags_info, unit_source, obj)
+        if size == text_hi - text_lo:
+            break
+        tried.append(f"{base_unit['source']}: .text {size:#x} B, TU range {text_hi - text_lo:#x} B")
+    if chosen is None:
+        return {"ok": False, "kind": "pragma-changes-unit" if any("change the object" in x for x in tried) else None,
+                "error": "no base compiles: " + "; ".join(tried)[-600:], "flags": {"kind": fp["kind"]}}
+    _size, cand, base_unit, new_text, new_tf, flags_info, unit_source, obj = chosen
+    flags_info["bases_measured"] = measured
+    fp = dict(fp, edits=cand["edits"])
     # the TU's private literals that retail pooled elsewhere (the 2^52 int-to-double constant,
     # shared floats): the same retarget the per-function units get (units.json `pool`, applied
     # by the mwcc_pool rule), so the private .rodata disappears and needs no placement
@@ -157,49 +279,73 @@ def plan(p: Project, tu_source: str) -> Dict[str, object]:
             notes.append(f"{sec}: exclusive symbols outside the placed range: {outside[:6]}")
         ranges.append((sec, start, end, align))
     return {"ok": True, "tu": tu_source, "module": module, "functions": funcs, "ranges": ranges,
-            "notes": notes, "object": p.rel(obj), "pool": pool}
+            "notes": notes, "object": p.rel(obj), "pool": pool, "flags": flags_info, "text": new_text if fp["edits"] else None,
+            "base_unit": base_unit, "unit_source": unit_source, "old_sources": [u["source"] for u in old], "source_text": text}
 
 
-def _splits_without(text: str, units: List[str]) -> str:
-    out, skip = [], False
+def _splits_without(text: str, units: List[str], replacement: Optional[str] = None) -> str:
+    """splits.txt without the blocks of `units`; `replacement` (a whole block) takes the place of the first of them,
+    or is appended when none was there."""
+    out, skip, placed = [], False, False
     for ln in text.split("\n"):
         if ln.endswith(":") and not ln.startswith(("\t", " ")):
             skip = ln[:-1] in units
+            if skip and replacement is not None and not placed:
+                out += replacement.rstrip("\n").split("\n") + [""]
+                placed = True
         if not skip:
             out.append(ln)
+    if replacement is not None and not placed:
+        out += ["", *replacement.rstrip("\n").split("\n")]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out))
 
 
-def collapse(p: Project, tu_source: str, keep_on_failure: bool = False) -> Dict[str, object]:
-    """Replace the TU's per-function units by one unit and verify the link. Reverts on failure."""
-    pl = plan(p, tu_source)
+def collapse(p: Project, tu_source: str, keep_on_failure: bool = False, base: str = "auto", keep_tu: bool = False,
+             measure_equiv: bool = True) -> Dict[str, object]:
+    """Replace the TU's per-function units by one unit and verify the link. Reverts on failure.
+
+    The collapsed record is compiled from `src/<tu>` itself. With `keep_tu` it keeps the `tu` key and a generated-unit source
+    (`rel/<module>/<tu>/<first function>.c`, the shape of the consolidated units), so `fzgx tu-check`, tutrial and tumatch still
+    see the TU after the collapse; `base` selects the command line when the units differ (see flagcarry.plan)."""
+    pl = plan(p, tu_source, base=base, keep_tu=keep_tu, measure_equiv=measure_equiv)
     if not pl["ok"]:
         return pl
     module = pl["module"]
     cfg = p.module_config_dir(module)
     spath, upath = cfg / "splits.txt", p.units_path
+    tpath = tufile.tu_path(p, tu_source)
     backup = STATE_DIR / "collapse" / f"{Path(tu_source).stem}.{int(time.time())}"
     backup.mkdir(parents=True, exist_ok=True)
     shutil.copy(spath, backup / "splits.txt")
     shutil.copy(upath, backup / "units.json")
+    shutil.copy(tpath, backup / "tu.c")
     with oracle.build_lock():
         units = p.load_units()
         old = [u for u in units if u.get("tu") == tu_source]
         old_sources = [u["source"] for u in old]
-        mw = next((u.get("mw_version") for u in old if u.get("mw_version")), None)
-        # Flags are ordered option/value pairs, never a set of independent tokens.
-        options = {tuple(u.get("extra_cflags") or []) for u in old}
-        if len(options) != 1:
-            return {"ok": False, "error": "TU members have different compiler flags"}
-        extra = list(next(iter(options)))
-        text = _splits_without(spath.read_text(), old_sources)
-        text = text.rstrip("\n") + f"\n\n{tu_source}:\n"
-        for sec, lo, hi, align in pl["ranges"]:
-            text += f"\t{sec:<11} start:0x{lo:08X} end:0x{hi:08X} align:{align}\n"
-        spath.write_text(text)
+        if old_sources != pl["old_sources"]:
+            return {"ok": False, "error": "the TU's units changed since the plan"}
+        base_unit = pl["base_unit"]
+        mw = base_unit.get("mw_version") or next((u.get("mw_version") for u in old if u.get("mw_version")), None)
+        # Flags are ordered option/value pairs, never a set of independent tokens: the base unit's own list.
+        extra = list(base_unit.get("extra_cflags") or [])
+        unit_source = pl["unit_source"]
+        if pl["text"] is not None:
+            lock = tufile._lock(tpath)  # the TU file is also edited by submit's splice
+            try:
+                if tpath.read_text() != pl["source_text"]:
+                    return {"ok": False, "error": "the TU file changed since the plan"}
+                tufile._write_atomic(tpath, pl["text"])
+            finally:
+                lock.close()
+        block = f"{unit_source}:\n" + "".join(f"\t{sec:<11} start:0x{lo:08X} end:0x{hi:08X} align:{align}\n"
+                                              for sec, lo, hi, align in pl["ranges"])
+        spath.write_text(_splits_without(spath.read_text(), old_sources, block).rstrip("\n") + "\n")
         units = [u for u in units if u.get("tu") != tu_source]
-        rec = {"module": module, "source": tu_source, "symbols": list(pl["functions"]),
+        rec = {"module": module, "source": unit_source, "symbols": list(pl["functions"]),
                "status": "matching", "mw_version": mw, "extra_cflags": extra, "collapsed": True}
+        if keep_tu:
+            rec["tu"] = tu_source
         if pl.get("pool"):
             rec["pool"] = dict(pl["pool"])  # ninja retargets the literals after compiling
         # the TU unit matches where every unit it replaces matched (save_units normalizes)
@@ -213,8 +359,9 @@ def collapse(p: Project, tu_source: str, keep_on_failure: bool = False) -> Dict[
         if not ok and not keep_on_failure:
             shutil.copy(backup / "splits.txt", spath)
             shutil.copy(backup / "units.json", upath)
+            shutil.copy(backup / "tu.c", tpath)
             tufile.regenerate(p)
             oracle.configure(p)
             oracle.relink(p)
-    return {"ok": ok, "tu": tu_source, "ranges": pl["ranges"], "notes": pl["notes"], "backup": p.rel(backup),
-            "error": None if ok else "link/hash failed; splits and units restored"}
+    return {"ok": ok, "tu": tu_source, "ranges": pl["ranges"], "notes": pl["notes"], "backup": p.rel(backup), "flags": pl["flags"],
+            "error": None if ok else "link/hash failed; splits, units and the TU file restored"}

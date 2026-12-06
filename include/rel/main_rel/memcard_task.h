@@ -38,7 +38,7 @@ typedef struct MemcardTask {
 #else
 extern MemcardTask memcard_task;
 #define MEMCARD_TASK memcard_task
-#define lbl_1_bss_8CA40 (memcard_task.unk_0)
+#define lbl_1_bss_8CA40 memcard_task
 #define lbl_1_bss_8CA44 (&memcard_task.unk_4)
 #define lbl_1_bss_8CA6C (&memcard_task.unk_2C)
 #endif

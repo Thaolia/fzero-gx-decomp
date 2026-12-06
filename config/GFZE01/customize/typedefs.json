@@ -11,6 +11,9 @@
  "lbl_3_bss_2C7C0": {
   "type": "struct CustomizeMachineSlots"
  },
+ "lbl_3_bss_0": {
+  "type": "CustomizeBss0Run"
+ },
  "lbl_3_bss_7EBA4": {
   "target_fields": {
    "3A4": "uptr"

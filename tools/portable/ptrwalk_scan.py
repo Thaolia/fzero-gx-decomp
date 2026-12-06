@@ -36,7 +36,7 @@ def binop(c):
         return None
 
 
-def _scan_env(salt):
+def _scan_env(salt, shared=None):
     """Cache fingerprint: this file and the modules it builds on, the parse flags and the libclang in use."""
     h = hashlib.sha1()
     here = Path(__file__).resolve().parent

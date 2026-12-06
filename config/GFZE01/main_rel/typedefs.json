@@ -17,6 +17,12 @@
  "lbl_1_bss_1010": {
   "type": "struct CameraGlobals"
  },
+ "lbl_1_bss_8CA40": {
+  "type": "MemcardTask"
+ },
+ "lbl_1_bss_384C0": {
+  "type": "LoadRun"
+ },
  "lbl_1_bss_10D8": {
   "self": "CameraParameters"
  },

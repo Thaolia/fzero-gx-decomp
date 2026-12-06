@@ -16,7 +16,7 @@ from copy_audit import COPIERS, ev_size, tinfo  # noqa: E402
 from stack_audit import binop, intval, unop  # noqa: E402
 
 
-def _scan_env(salt):
+def _scan_env(salt, shared=None):
     """Cache fingerprint: this file and the modules it builds on, the parse flags and the libclang in use (the command
     line of the audit does not change what one file yields)."""
     h = hashlib.sha1()

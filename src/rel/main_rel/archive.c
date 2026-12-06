@@ -1,9 +1,4 @@
 #include "types.h"
-#ifdef __MWERKS__
-/* archive.h declares lbl_1_bss_8CA40 as the u32 the other files read; here it starts the memory-card task run,
-   which the scheduler needs as one declared object (see the declaration after the includes) */
-#define lbl_1_bss_8CA40 lbl_1_bss_8CA40_u32
-#endif
 #include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
@@ -18,12 +13,6 @@
 #include "fzgx_endian.h"
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/memcard_task.h"
-#ifdef __MWERKS__
-#undef lbl_1_bss_8CA40
-extern MemcardTask lbl_1_bss_8CA40;
-/* the u32 every other block reads is the run's first member */
-#define lbl_1_bss_8CA40 (lbl_1_bss_8CA40.unk_0)
-#endif
 #include "rel/main_rel/archive_state.h"
 #include "rel/main_rel/car_panel.h"
 #include "game/main_rel/car_types.h"
@@ -4377,11 +4366,11 @@ void fn_1_130F98(void) {
         s32 pending_operation = lbl_1_bss_8CA44[0];
 
         lbl_1_bss_8CA44[0] = -1;
-        lbl_1_bss_8CA40 = pending_operation;
+        lbl_1_bss_8CA40.unk_0 = pending_operation;
     }
 
     {
-        s32 operation = lbl_1_bss_8CA40;
+        s32 operation = lbl_1_bss_8CA40.unk_0;
 
         if (operation >= 0) {
             ((void (**)(void))lbl_1_data_40D50)[operation]();
@@ -4464,7 +4453,7 @@ void fn_1_1310B8(void) {
 
 /* fzgx:begin fn_1_1310E0 */
 s32 fn_1_1310E0(void) {
-    return lbl_1_bss_8CA40 != -1;
+    return lbl_1_bss_8CA40.unk_0 != -1;
 }
 /* fzgx:end fn_1_1310E0 */
 
@@ -4485,7 +4474,7 @@ void fn_1_1310FC(void) {
 /* fzgx:begin fn_1_131154 */
 void fn_1_131154(void) {
     if (fn_1_C24A4() == 0 && fn_1_B7C00() == 0) {
-        lbl_1_bss_8CA40 = -1;
+        lbl_1_bss_8CA40.unk_0 = -1;
     }
 }
 /* fzgx:end fn_1_131154 */

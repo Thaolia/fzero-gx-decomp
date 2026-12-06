@@ -608,6 +608,17 @@ def cmd_tu_check(a, p):
 
 
 
+def cmd_tu_collapse(a, p):
+    from . import collapse  # scoped: compiles the whole TU; only when asked
+    if a.dry_run:
+        r = collapse.plan(p, a.tu, base=a.base, keep_tu=a.keep_tu, measure_equiv=a.equiv)
+        for k in ("base_unit", "text", "old_sources", "unit_source"):
+            r.pop(k, None)
+    else:
+        r = collapse.collapse(p, a.tu, base=a.base, keep_tu=a.keep_tu, measure_equiv=a.equiv)
+    _print(r, a.json); return 0 if r.get("ok") else 1
+
+
 def cmd_tu_finish(a, p):
     from . import finish  # scoped: the whole pass only when asked
     r = finish.finish(p, a.module)
@@ -831,6 +842,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--module", default="main_rel"); s.add_argument("--no-verify", action="store_true")
     s = sub.add_parser("tu-check", help="compile a whole TU file as one unit (the goal state)"); s.set_defaults(fn=cmd_tu_check)
     s.add_argument("tu", help="e.g. rel/main_rel/camera.c"); s.add_argument("-v", "--verbose", action="store_true")
+    s = sub.add_parser("tu-collapse", help="collapse one complete TU into one unit (units that differ by flags: the flags a pragma carries are written into the TU file); --dry-run only plans"); s.set_defaults(fn=cmd_tu_collapse)
+    s.add_argument("tu", help="e.g. rel/movie_module/mwsfdsvr.c"); s.add_argument("--dry-run", action="store_true")
+    s.add_argument("--base", choices=["auto", "first", "majority"], default="auto", help="command line of the collapsed unit when the units differ")
+    s.add_argument("--equiv", action=argparse.BooleanOptionalAction, default=True, help="a unit whose object is unchanged under the base flags needs no pragma (measured); --no-equiv writes every flag difference as a pragma")
+    s.add_argument("--keep-tu", action=argparse.BooleanOptionalAction, default=True, help="keep the `tu` key and the generated-unit source on the record (tu-check and tumatch still see the TU)")
     s = sub.add_parser("tu-finish", help="one pass over every TU of a module: include, tidy, hoist, reflag, collapse complete TUs; prints the revise queue"); s.set_defaults(fn=cmd_tu_finish)
     s.add_argument("--module", default="main_rel"); s.add_argument("-v", "--verbose", action="store_true")
     s = sub.add_parser("sdkimport", help="import saved SDK C signatures with shared declarations and verified relocation bindings"); s.set_defaults(fn=cmd_sdkimport)

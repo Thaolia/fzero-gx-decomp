@@ -6,15 +6,10 @@
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/game_link.h"
-#define lbl_1_bss_8CA40 _cm_lbl_1_bss_8CA40
 #include "rel/main_rel/custom_memcard.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/rob_offsets.h"
 #include "rel/main_rel/rob_size.h"
-#undef lbl_1_bss_8CA40
-#ifdef __MWERKS__
-extern u8 lbl_1_bss_8CA40[];
-#endif
 #include "rel/main_rel/memcard_task.h"
 
 extern u32 lbl_801A6410;

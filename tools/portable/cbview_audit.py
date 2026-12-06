@@ -16,6 +16,9 @@ This audit finds the pairs (view V of a callback's parameter, record R the calle
 indirect edges and runs viewshift_audit.py's layout check (`check_pair`, `check_pads`: the member of V that the host leaves at
 its retail offset while R moved it) on them. It parses every file twice with libclang (aarch64-none-elf = host,
 powerpc-none-eabi = retail's layout; the port's flags) as viewshift_audit.py does, and reuses its record tables.
+The pass is shared: `per_file` also extracts what cbsize_audit.py (`cs`) and viewshift_audit.py (`vs`) read, and its result is one
+scan cache entry for the three audits (`job_cached(shared=True)`: no command line in the key, a file lock so that audits that
+run at the same time do not parse a file twice).
 
   link   how the pair is known (the rank follows):
     resolved  an indirect call `cb(.., &r, ..)` (a function-pointer variable, member, table slot or a cast of an integer) that
@@ -189,6 +192,15 @@ class CbExtractor(V.Extractor):
         self.reg = {}           # (line, col, F, arg index, record id) -> (base, fn, G): G(.., F, .., &r, ..)
         self.params = {}
         self.cur = ""
+        self.cbmode = False     # inside the callback pass (its notes are not the viewshift walk's)
+        self.vwant = {}         # rid -> record decl noted by the viewshift walk itself: the layouts viewshift_audit.per_file emits
+        self.cb_err = None      # the callback pass failed (viewshift's data of the file is complete)
+
+    def note(self, d):
+        rid = super().note(d)
+        if not self.cbmode:
+            self.vwant.setdefault(rid, d)
+        return rid
 
     def run(self):
         self.top_records()
@@ -205,12 +217,25 @@ class CbExtractor(V.Extractor):
                     continue
                 self.fn = c.spelling
                 self.walk(c, "r")
-                if f.name == self.main:
-                    self.cb_function(c)
+                if f.name == self.main and self.cb_err is None:
+                    self.cbmode = True
+                    try:
+                        self.cb_function(c)
+                    except Exception as e:  # noqa: BLE001 - one odd construct must not drop the file
+                        self.cb_err = repr(e)
+                    finally:
+                        self.cbmode = False
         for rid, d in list(self.want.items()):
             try:
                 if d.type.get_size() > 0:
                     self.recs[rid] = self.layout(d)
+            except Exception:   # noqa: BLE001
+                pass
+        self.vrecs = {}
+        for rid, d in list(self.vwant.items()):
+            try:
+                if d.type.get_size() > 0:
+                    self.vrecs[rid] = self.recs[rid] if rid in self.recs and self.want[rid] == d else self.layout(d)
             except Exception:   # noqa: BLE001
                 pass
 
@@ -338,20 +363,107 @@ class CbExtractor(V.Extractor):
 _FILE_OF = {}      # function -> the file that defines it (filled by main; K-raw rows)
 
 
+class CsExtractor(CbExtractor):
+    """The callback extractor plus the objects whose address leaves a function and the locals that carry call results."""
+
+    def __init__(self, tu, main):
+        super().__init__(tu, main)
+        self.fret = {}          # F -> (object name, size)   the object `return`ed by address
+        self.cobj = {}          # (line, col, arg index) -> (object name, size, callee or None, erased parameter)
+        self.cfun = {}          # (line, col) -> [(arg index, function)] function addresses among the arguments
+        self.lres = {}          # (function, local) -> (line, col) of the call whose result it holds
+        self.cflow = {}         # (line, col, arg index) -> [(line, col) of the calls whose results the argument holds]
+
+    def obj_of(self, e):
+        """(name, size) of the global or static object an expression points to: `&g`, an array `g` that decays, `(T)&g`."""
+        e = plain(e)
+        amp = False
+        if e is not None and e.kind == K.UNARY_OPERATOR and V.unop(e) == V.UO_ADDR:
+            ks = V.kids(e)
+            e = plain(ks[0]) if ks else None
+            amp = True
+        if e is None or e.kind != K.DECL_REF_EXPR or e.referenced is None or e.referenced.kind != K.VAR_DECL:
+            return None
+        r = e.referenced
+        t = r.type.get_canonical()
+        if not (amp or t.kind in (TK.CONSTANTARRAY,)):
+            return None
+        par = r.semantic_parent
+        if par is None or par.kind != K.TRANSLATION_UNIT:
+            return None
+        size = t.get_size()
+        return (r.spelling, size) if size > 0 else None
+
+    def note_res(self, var, rhs):
+        e = plain(rhs)
+        if e is not None and e.kind == K.CALL_EXPR:
+            self.lres[(self.cur, var)] = (e.location.line, e.location.column)
+
+    def cbw(self, n, mode):
+        k = n.kind
+        if k == K.VAR_DECL:
+            ks = V.kids(n)
+            if ks and ks[-1].kind != K.INIT_LIST_EXPR:
+                self.note_res(n.spelling, ks[-1])
+        elif k == K.BINARY_OPERATOR and V.op_of(n) == "Assign":
+            ks = V.kids(n)
+            lhs = plain(ks[0]) if len(ks) == 2 else None
+            if lhs is not None and lhs.kind == K.DECL_REF_EXPR and lhs.referenced is not None:
+                self.note_res(lhs.referenced.spelling, ks[1])
+        elif k == K.RETURN_STMT:
+            ks = V.kids(n)
+            o = self.obj_of(ks[0]) if ks else None
+            if o:
+                self.fret.setdefault(self.cur, o)
+        super().cbw(n, mode)
+
+    def cb_call(self, n):
+        super().cb_call(n)
+        loc = n.location
+        if loc.file is None or loc.file.name != self.main:
+            return
+        core = plain(list(n.get_children())[0]) if list(n.get_children()) else None
+        callee = None
+        if core is not None and core.kind == K.DECL_REF_EXPR and core.referenced is not None \
+                and core.referenced.kind == K.FUNCTION_DECL:
+            callee = core.referenced.spelling
+        args = list(n.get_arguments())
+        fns = [(q, func_of(a)) for q, a in enumerate(args) if func_of(a)]
+        pts = param_types(core.referenced) if callee is not None else param_types(list(n.get_children())[0])
+        if callee is not None and fns:
+            self.cfun[(loc.line, loc.column)] = fns
+        for q, a in enumerate(args):
+            o = self.obj_of(a)
+            if o:
+                self.cobj[(loc.line, loc.column, q)] = (o[0], o[1], callee, q < len(pts) and erased(pts[q]))
+            e = plain(a)
+            if e is not None and e.kind == K.DECL_REF_EXPR and e.referenced is not None:
+                src = self.lres.get((self.cur, e.referenced.spelling))
+                if src:
+                    self.cflow.setdefault((loc.line, loc.column, q), []).append(src)
+
+
 def per_file(job):
+    """One pass per file for every audit that reads the walk of a file for both layouts: cbview (`cb`), cbsize (`cs`) and viewshift
+    (`vs`, viewshift_audit.per_file's result). The result is cached once (`shared=True`): the entry does not depend on which of
+    them asked, only on the job and the import closure of this module. An error of the callback pass or of the function-pointer
+    pass (`cb_error`) leaves `vs` complete: viewshift does not run them."""
     path, name, argsa, argsp = job
     idx = ci.Index.create()
     res = {}
     fp = None
     for abi, args in (("h", argsa), ("r", argsp)):
         tu = idx.parse(path, args=args, options=0)
-        ex = CbExtractor(tu, path)
+        ex = CsExtractor(tu, path)
         try:
             ex.run()
-            if abi == "h":
-                fp = FP.per_file(tu, path)
         except Exception as e:  # noqa: BLE001 - one odd construct must not drop the file
             return {"path": name, "error": "%s: %r" % (abi, e)}
+        if abi == "h" and ex.cb_err is None:
+            try:
+                fp = FP.per_file(tu, path)
+            except Exception as e:  # noqa: BLE001
+                ex.cb_err = repr(e)
         res[abi] = ex
     h, r = res["h"], res["r"]
     out = dict(path=name, recs={}, flows={}, acc=[], raws={}, ptrt=[])
@@ -370,10 +482,17 @@ def per_file(job):
         inv={k: (r.inv[k][0], v[0], v[1], v[2]) for k, v in h.inv.items() if k in r.inv},
         reg={k: (r.reg[k][0], v[0], v[1], v[2]) for k, v in h.reg.items() if k in r.reg},
         sites=[s for s in (fp or {}).get("sites", [])], fnptr={k: (fp or {}).get(k) for k in ("facts", "edges")})
+    out["vs"] = V.pair(name, h, r, h.vrecs, r.vrecs)
+    if h.cb_err is not None or r.cb_err is not None:
+        out["cb_error"] = "callback pass: %s" % (h.cb_err or r.cb_err)
+    out["cs"] = dict(
+        fret={f: (v[0], v[1], r.fret[f][1]) for f, v in h.fret.items() if f in r.fret},
+        cobj={k: (v[0], v[1], r.cobj[k][1], v[2], v[3]) for k, v in h.cobj.items() if k in r.cobj},
+        cfun=dict(h.cfun), cflow={k: sorted(set(v)) for k, v in h.cflow.items()})
     return out
 
 
-per_file = C.job_cached(per_file)
+per_file = C.job_cached(per_file, shared=True)
 
 
 def merge(results):
@@ -635,8 +754,8 @@ def main():
         for n, r in enumerate(it, 1):
             if n % 250 == 0:
                 print(f"{n}/{len(jobs)} files", file=sys.stderr)
-            if r.get("error"):
-                print(f"extract error {r['path']}: {r['error']}", file=sys.stderr)
+            if r.get("error") or r.get("cb_error"):
+                print(f"extract error {r['path']}: {r.get('error') or r['cb_error']}", file=sys.stderr)
                 continue
             results.append(r)
     finally:

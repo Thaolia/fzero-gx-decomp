@@ -1,0 +1,4 @@
+[
+ {"file": "src/rel/main_rel/mdlload.c", "fn": "fn_1_D4964", "root": "v0", "check": "G-store", "rank": "MED",
+  "why": "false positive: v0 is one allocation, the 32x32 and 16x16 texture images at +0x20/+0x220.. (u8 stores) and, past them at +0x2628, a table of four s16 that only the CPU reads (`(s16 *)(v0 + 9768 + v35 * 2)` read back two lines later); the GPU never reads it, the sink makes the whole block a buffer (the interior pointers cannot say which part)"}
+]

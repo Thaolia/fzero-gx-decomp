@@ -17,15 +17,18 @@ from typing import Dict, List, Optional
 from .project import ROOT, Project
 from . import oracle, tufile
 
-def compile_tu(p: Project, tu_source: str, extra_blocks: Optional[Dict[str, str]] = None) -> tuple:
+def compile_tu(p: Project, tu_source: str, extra_blocks: Optional[Dict[str, str]] = None, *,
+               text: Optional[str] = None, base_unit: Optional[dict] = None) -> tuple:
     """Compile the TU file (optionally with extra function bodies appended) as one object.
+    The flags and compiler are those of the TU's first unit, or of `base_unit` when the caller chose the base;
+    `text` replaces the file's rendering (the TU with the pragmas the caller is about to write).
     Returns (object path or None, compiler text)."""
     module = tu_source.split("/")[1] if tu_source.startswith("rel/") else "main"
-    units = [u for u in p.load_units() if u.get("tu") == tu_source]
+    units = [base_unit] if base_unit else [u for u in p.load_units() if u.get("tu") == tu_source]
     flags = ' '.join(units[0].get('extra_cflags') or []) if units else None
     mw = (units[0].get("mw_version") if units else None) or ("GC/1.2.5n" if module == "main" else "GC/1.3.2")
-    tf = tufile.load(p, tu_source)
-    text = tf.render()
+    if text is None:
+        text = tufile.load(p, tu_source).render()
     if extra_blocks:
         for name, body in extra_blocks.items():
             inc, rest = tufile.split_includes(body)

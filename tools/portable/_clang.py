@@ -314,14 +314,21 @@ def _scan_one_unlimited(job):
     return res, _stable_stats(deps, t0)
 
 
-def _scan_env(salt):
+def _scan_env(salt, shared=None):
     """Everything besides the file's own text that `per_file` may depend on: the digest of the audit scripts (every module of
     tools/portable loaded in this process and the siblings they import, tools/portable/_digest.py: the behaviour of the code,
     not its comments, docstrings or `__main__` blocks, and for _clang.py not the cache machinery), the parse flags, the
-    command line (without file names and outputs), the libclang in use and the caller's own `salt`."""
+    command line (without file names and outputs), the libclang in use and the caller's own `salt`.
+    `shared` (the path of the module that defines `per_file`, `job_cached(shared=True)`): an extraction that several audits
+    read from one entry. The digest is then the static import closure of that module (not the entry point that happens to be
+    running, not its `__main__` block) and the command line is left out: the entry is a function of the job and the module."""
     import hashlib
     import _digest
     h = hashlib.sha1()
+    if shared:
+        h.update(f"v{SCAN_CACHE_VERSION}shared".encode() + _digest.closure_digest(shared, main=False).encode())
+        h.update(repr((ARGS, str(_lib), os.stat(_lib).st_mtime_ns if _lib else 0, str(salt))).encode())
+        return h.hexdigest()
     h.update(f"v{SCAN_CACHE_VERSION}".encode() + _digest.loaded_digest().encode())
     skip, args = False, []
     for a in sys.argv[1:]:
@@ -329,7 +336,7 @@ def _scan_env(salt):
             skip = False
         elif a in ("--json", "--md", "--jobs", "--raw", "--from-raw"):
             skip = True
-        elif (not a.endswith(".c") or "=" in a) and a not in ("--list",):
+        elif (not a.endswith(".c") or "=" in a) and a not in ("--list", "--first-reader"):
             args.append(a)
     h.update(repr((ARGS, args, str(_lib), os.stat(_lib).st_mtime_ns if _lib else 0, str(salt))).encode())
     return h.hexdigest()
@@ -461,29 +468,28 @@ def parse_memo(path, args, options=0, _lru={}):
 
 
 
-def job_cached(fn, salt=""):
+def job_cached(fn, salt="", shared=False):
     """Worker-side result cache for an audit whose `per_file(job)` parses inside the worker itself (two parses
     per file, own pool): `per_file = _clang.job_cached(per_file)`. The entry is keyed by the script, the function and
     `repr(job)` and is valid under the same conditions as `scan(cache=True)`: every file the parses included keeps
     its content, and scripts, flags and command line are unchanged. `fn` must be a pure function of `job`. The parse itself
-    runs under `cpu_slot()`."""
+    runs under `cpu_slot()`.
+
+    shared=True: one entry for every audit that calls `fn` (cbview_audit.per_file serves cbview, cbsize and viewshift): the
+    key does not carry the entry point or the command line, the environment is the digest of the import closure of the module
+    that defines `fn` (`_scan_env(shared=...)`), and a miss takes a per-entry file lock, so that two audits running at the
+    same time (auditall.py) do not extract the same file twice: the second waits (without holding a CPU slot), then finds the
+    entry. `fn` must then not depend on the command line (the flags are in `job`)."""
     import functools
     import hashlib
     import pickle
     import sys
     state = {}
+    mod = sys.modules.get(fn.__module__)
+    src = (str(Path(getattr(mod, "__file__", None) or fn.__module__).resolve()) if shared else None)
 
-    @functools.wraps(fn)
-    def wrapper(job):
-        if "--no-scan-cache" in sys.argv or "--rev" in sys.argv or os.environ.get("FZGX_SCAN_CACHE") == "0":
-            with cpu_slot():
-                return fn(job)   # --rev parses a throw-away copy of the tree: nothing to reuse
-        if "env" not in state:
-            state["env"] = _scan_env(salt)
-            state["memo"] = {}
-        env = state["env"]
-        name = SCAN_CACHE / (hashlib.sha1(repr((_fn_tag(fn), job, str(salt))).encode()).hexdigest()[:24] + ".pkl")
-        why, e = "none", None
+    def lookup(name, env):
+        why, e, fresh = "none", None, None
         try:
             e = pickle.loads(name.read_bytes())
             if e["env"] != env:
@@ -493,41 +499,69 @@ def job_cached(fn, salt=""):
                 why = "hit" if status == "ok" else "dep:" + str(bad)
         except (OSError, ValueError, KeyError, EOFError, pickle.UnpicklingError, AttributeError, ImportError):
             pass
-        _record_stat(why.split(":")[0], why[4:] if why.startswith("dep:") else str(job[1] if len(job) > 1 else job)[:200])
-        if why == "hit":
-            if fresh is not None:
-                try:
-                    tmp = name.with_suffix(f".{os.getpid()}.tmp")
-                    tmp.write_bytes(pickle.dumps({"env": env, "deps": fresh, "result": e["result"]},
-                                                 protocol=pickle.HIGHEST_PROTOCOL))
-                    os.replace(tmp, name)
-                except (OSError, pickle.PicklingError):
-                    pass
-            return e["result"]
-        import time
-        with cpu_slot():
-            t0 = time.time_ns()
-            deps, orig = set(), ci.Index.parse
+        return why, e, fresh
 
-            def parse(self, path, *a, **k):
-                tu = orig(self, path, *a, **k)
-                deps.add(str(path))
-                deps.update(i.include.name for i in tu.get_includes())
-                return tu
-            ci.Index.parse = parse
+    @functools.wraps(fn)
+    def wrapper(job):
+        if "--no-scan-cache" in sys.argv or "--rev" in sys.argv or os.environ.get("FZGX_SCAN_CACHE") == "0":
+            with cpu_slot():
+                return fn(job)   # --rev parses a throw-away copy of the tree: nothing to reuse
+        if "env" not in state:
+            state["env"] = _scan_env(salt, src)
+            state["memo"] = {}
+        env = state["env"]
+        tag = _fn_tag(fn)[:2] if shared else _fn_tag(fn)
+        name = SCAN_CACHE / (hashlib.sha1(repr((tag, job, str(salt))).encode()).hexdigest()[:24] + ".pkl")
+        why, e, fresh = lookup(name, env)
+        lock = None
+        if why != "hit" and shared:
             try:
-                res = fn(job)
-            finally:
-                ci.Index.parse = orig
-            stats = _stable_stats(deps, t0)
-        if stats is None or not _cacheable(res):
-            return res
+                import fcntl
+                (SCAN_CACHE / "locks").mkdir(parents=True, exist_ok=True)
+                lock = os.open(SCAN_CACHE / "locks" / (name.stem + ".lock"), os.O_RDWR | os.O_CREAT, 0o600)
+                fcntl.flock(lock, fcntl.LOCK_EX)         # released when the descriptor is closed (or the process dies)
+                why, e, fresh = lookup(name, env)        # another audit may have extracted it meanwhile: a hit, not a parse
+            except OSError:
+                lock = None
+        _record_stat(why.split(":")[0], why[4:] if why.startswith("dep:") else str(job[1] if len(job) > 1 else job)[:200])
         try:
-            SCAN_CACHE.mkdir(parents=True, exist_ok=True)
-            tmp = name.with_suffix(f".{os.getpid()}.tmp")
-            tmp.write_bytes(pickle.dumps({"env": env, "deps": stats, "result": res}, protocol=pickle.HIGHEST_PROTOCOL))
-            os.replace(tmp, name)
-        except (OSError, pickle.PicklingError):
-            pass
-        return res
+            if why == "hit":
+                if fresh is not None:
+                    try:
+                        tmp = name.with_suffix(f".{os.getpid()}.tmp")
+                        tmp.write_bytes(pickle.dumps({"env": env, "deps": fresh, "result": e["result"]},
+                                                     protocol=pickle.HIGHEST_PROTOCOL))
+                        os.replace(tmp, name)
+                    except (OSError, pickle.PicklingError):
+                        pass
+                return e["result"]
+            import time
+            with cpu_slot():
+                t0 = time.time_ns()
+                deps, orig = set(), ci.Index.parse
+
+                def parse(self, path, *a, **k):
+                    tu = orig(self, path, *a, **k)
+                    deps.add(str(path))
+                    deps.update(i.include.name for i in tu.get_includes())
+                    return tu
+                ci.Index.parse = parse
+                try:
+                    res = fn(job)
+                finally:
+                    ci.Index.parse = orig
+                stats = _stable_stats(deps, t0)
+            if stats is None or not _cacheable(res):
+                return res
+            try:
+                SCAN_CACHE.mkdir(parents=True, exist_ok=True)
+                tmp = name.with_suffix(f".{os.getpid()}.tmp")
+                tmp.write_bytes(pickle.dumps({"env": env, "deps": stats, "result": res}, protocol=pickle.HIGHEST_PROTOCOL))
+                os.replace(tmp, name)
+            except (OSError, pickle.PicklingError):
+                pass
+            return res
+        finally:
+            if lock is not None:
+                os.close(lock)
     return wrapper

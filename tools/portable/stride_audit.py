@@ -32,8 +32,14 @@ this tool starts from the literal.
      from 0x40; medium from 0x100; rare from 0x400 (stride and alloc); `--all` shows everything.
      Candidates are printed when ambiguous.
 
-  python3 tools/portable/stride_audit.py [--only SUBSTR] [--all] [--jobs N] [--alloc NAME ...]
+  python3 tools/portable/stride_audit.py [--only SUBSTR] [--all] [--first-reader] [--jobs N] [--alloc NAME ...]
         [--file OLD.c=REL.c ...] [--json OUT.json] [--md OUT.md] [FILE.c ...]
+Both phases are cached per file (scan cache), so a rerun after a small change parses only the files that include what changed.
+The declarations of a header are those of every file that includes it: a record that only some of the includers declare, under
+their own macros (`Obj_3_bss_7EBA4_Target` of customize.h: the row `fn_3_368C 5736`, rare), counts. `--first-reader` takes a
+header's declarations from the first file (in file order) that includes it, as a single worker would read them (what
+`--jobs 1` used to give): that record is then seen only when that file declares it, and a TU added before it can change the rows.
+Neither depends on --jobs (a header was read by the first file of each worker: the rows did).
 `--file OLD.c=REL.c` audits an old revision (`git show <fix>~1:path > OLD.c`) instead of the tree: only those files
 are scanned, REL.c names them in the report. Explicit paths are scanned instead of the whole tree.
 Known false positives: a literal that happens to equal a record size but is a field offset or a count of another
@@ -41,10 +47,13 @@ object (medium evidence); a retail-only constant under `#ifdef __MWERKS__` is no
 Exit status is 0.
 """
 import ctypes
+import hashlib
 import json
 import os
+import pickle
 import re
 import sys
+import zlib
 from collections import defaultdict
 from pathlib import Path
 
@@ -82,6 +91,7 @@ ELEM = set()      # record keys whose PowerPC size is shared with a record of an
 
 
 EXTRA_DIRS = []
+FIRST_READER = "--first-reader" in sys.argv     # take a header's declarations from the first file that includes it (merge_types)
 
 
 _RELX = {}
@@ -97,9 +107,6 @@ def relx(path):
     return _RELX[path]
 
 
-_DONE = set()  # (pass, header) already read by this worker process: a header's decls are identical in every TU
-
-
 def cvalue(c):
     """Integer value of a constant expression, or None."""
     r = lib.clang_Cursor_Evaluate(c)
@@ -109,16 +116,6 @@ def cvalue(c):
         return lib.clang_EvalResult_getAsLongLong(r) if lib.clang_EvalResult_getKind(r) == 1 else None
     finally:
         lib.clang_EvalResult_dispose(r)
-
-
-def gate(tag, rf, mainrel, cur):
-    """True for the scanned file's own declarations and for a header's first reading by this worker."""
-    if rf == mainrel or rf in cur:
-        return True
-    if (tag, rf) in _DONE:
-        return False
-    cur.add(rf)
-    return True
 
 
 def key_of(decl):
@@ -172,38 +169,46 @@ def callee_name(c):
 
 
 def types_file(tu, path):
-    """Worker, phase 1 (bodies skipped): record sizes on both targets and byte-array members (powerpc)."""
+    """Worker, phase 1 (bodies skipped): record sizes on both targets and byte-array members (powerpc).
+
+    A pure function of the translation unit, so that it can be cached per file (`C.scan(cache=True)`) and does not depend on
+    the number of workers: every declaration of every header is reported, and `claim_lp` / `claim_ppc` list the headers that
+    this file reads, for `merge_types` (it used to be only the headers this worker process had not read before, `_DONE`: a header
+    that declares a record only under the macros of some of the files that include it gave another table, and so other rows,
+    with the number of workers). The result is compressed: the declarations of a header are in the result of every file that
+    includes it, and the scan cache holds them all at once."""
     idx = C._worker["index"]
     try:
         pt = idx.parse(path, args=PPC_ARGS, options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
     except Exception:
         pt = None
-    lp, names, ppc, fields, members = {}, {}, {}, defaultdict(list), {}
+    lp, nlist, ppc, fields, members = {}, [], {}, defaultdict(list), {}
+    claim_lp, claim_ppc = set(), set()
     mainrel = relx(path) or path
-    cur = set()
     for d in tu.cursor.get_children():
         f = d.location.file
         rf = relx(f.name) if f else None
-        if rf is None or not gate("lp", rf, mainrel, cur):
+        if rf is None:
             continue
+        claim_lp.add(rf)
         if d.kind == K.TYPEDEF_DECL:
             u = d.underlying_typedef_type.get_canonical()
             if u.kind == ci.TypeKind.RECORD:
                 rk = key_of(u.get_declaration())
                 if rk:
-                    names.setdefault(rk, set()).add(d.spelling)
+                    nlist.append((rf, rk, d.spelling))
         elif d.kind in (K.STRUCT_DECL, K.UNION_DECL) and d.is_definition():
             rk = key_of(d)
             if rk:
                 lp[rk] = (d.type.get_size(), d.spelling or "", rf, d.location.line)
-    _DONE.update(("lp", r) for r in cur)
     if pt is not None:
-        cur = set()
         for d in pt.cursor.get_children():
             f = d.location.file
             rf = relx(f.name) if f else None
-            if rf is None or d.kind not in (K.STRUCT_DECL, K.UNION_DECL) or not gate("ppc", rf, mainrel, cur) \
-                    or not d.is_definition():
+            if rf is None or d.kind not in (K.STRUCT_DECL, K.UNION_DECL):
+                continue
+            claim_ppc.add(rf)
+            if not d.is_definition():
                 continue
             rk = key_of(d)
             if not rk:
@@ -216,18 +221,60 @@ def types_file(tu, path):
                         fields[rk].append((fd.spelling, fd.get_field_offsetof() // 8, ab[0], ab[1]))
                     if ppc[rk] >= ELEM_MIN and fd.spelling and not fd.spelling.startswith(("pad", "unused", "_")):
                         members.setdefault(rk, []).append((fd.spelling, fd.get_field_offsetof() // 8))
-        _DONE.update(("ppc", r) for r in cur)
-    return {"lp": lp, "ppc": ppc, "names": names, "fields": dict(fields), "members": members}
+    return zlib.compress(pickle.dumps(
+        {"main": mainrel, "lp": lp, "ppc": ppc, "nlist": nlist, "fields": dict(fields), "members": members,
+         "claim_lp": sorted(claim_lp - {mainrel}), "claim_ppc": sorted(claim_ppc - {mainrel})}, pickle.HIGHEST_PROTOCOL), 6)
+
+
+def merge_types(blobs):
+    """The type tables of phase 1 from the per-file results (decompressed one at a time). By default every file's declarations
+    count, in file order (the first one to declare a record gives its size). With `--first-reader` the declarations of a header
+    come from the first file that reads it only, those of a file itself always: the table a single worker made."""
+    seen_lp, seen_ppc = set(), set()
+    for blob in blobs:
+        r = pickle.loads(zlib.decompress(blob))
+        main = r["main"]
+        if not FIRST_READER:
+            take_lp = take_ppc = None
+        else:
+            take_lp = {rf for rf in r["claim_lp"] if rf not in seen_lp} | {main}
+            take_ppc = {rf for rf in r["claim_ppc"] if rf not in seen_ppc} | {main}
+            seen_lp.update(r["claim_lp"])
+            seen_ppc.update(r["claim_ppc"])
+        names = {}
+        for rf, rk, n in r["nlist"]:
+            if take_lp is None or rf in take_lp:
+                names.setdefault(rk, set()).add(n)
+        yield {"lp": {k: v for k, v in r["lp"].items() if take_lp is None or v[2] in take_lp},
+               "ppc": {k: v for k, v in r["ppc"].items() if take_ppc is None or k.split("|", 1)[0] in take_ppc},
+               "names": names,
+               "fields": {k: v for k, v in r["fields"].items() if take_ppc is None or k.split("|", 1)[0] in take_ppc},
+               "members": {k: v for k, v in r["members"].items() if take_ppc is None or k.split("|", 1)[0] in take_ppc}}
 
 
 VALUES = set()  # every k * size of the type table, set before phase 2 forks its workers
 
 
 def sites_file(tu, path):
-    """Worker, phase 2 (aarch64, bodies parsed): constant operands equal to a table value."""
-    sites, casts, objs, elems = [], [], [], []
-    walk_top(tu.cursor, relx(path) or path, sites, casts, objs, elems)
-    return {"sites": sites, "casts": casts, "objs": objs, "elems": elems}
+    """Worker, phase 2 (aarch64, bodies parsed): constant operands equal to a table value. A pure function of the file given
+    VALUES, ELEM and ALLOC_NAMES (the `salt` of its cache): `hdrs` lists the headers whose arrays were looked at, `merge_sites`
+    keeps those of the first file that reads a header."""
+    sites, casts, objs, elems, hdrs = [], [], [], [], set()
+    mainrel = relx(path) or path
+    walk_top(tu.cursor, mainrel, sites, casts, objs, elems, hdrs)
+    return {"main": mainrel, "sites": sites, "casts": casts, "objs": objs, "elems": elems, "hdrs": sorted(hdrs)}
+
+
+def merge_sites(res):
+    """`res` of phase 2 with the sites of each header (R-buffer: an array of the header) taken from the first file that reads the
+    header, as one worker would have; the other sites are the file's own."""
+    seen = set()
+    for r in res:
+        take = {rf for rf in r["hdrs"] if rf not in seen} | {r["main"]}
+        seen.update(r["hdrs"])
+        if FIRST_READER:
+            r["sites"] = [s for s in r["sites"] if s["file"] in take]
+    return res
 
 
 def mentions(fn):
@@ -246,15 +293,16 @@ def mentions(fn):
     return out
 
 
-def walk_top(top, mainrel, sites, casts, objs, elems):
-    cur = set()
+def walk_top(top, mainrel, sites, casts, objs, elems, hdrs):
     for d in top.get_children():
         f = d.location.file
         if f is None:
             continue
         rf = relx(f.name)
-        if rf is None or not gate("top", rf, mainrel, cur):
+        if rf is None:
             continue
+        if rf != mainrel:
+            hdrs.add(rf)
         if d.kind == K.FIELD_DECL or d.kind == K.VAR_DECL and d.storage_class != ci.StorageClass.EXTERN:
             note_array(d, rf, "", sites, objs)
         elif d.kind in (K.STRUCT_DECL, K.UNION_DECL) and d.is_definition():
@@ -434,10 +482,9 @@ def main():
     else:
         files = [str(ROOT / f) for f in C.source_files(argv, data=True)]
     EXTRA_DIRS.extend(str(Path(f).resolve().parent) + "/" for f in files if not Path(f).resolve().is_relative_to(ROOT))
-    res = list(C.scan(files, types_file, options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES, label="files (types)"))
-
     sizes, names, fields, members = {}, defaultdict(set), defaultdict(list), {}
-    for r in res:
+    for r in merge_types(C.scan(files, types_file, options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES, label="files (types)",
+                                cache=True, salt=sorted(EXTRA_DIRS))):
         for k, (s, tag, rf, line) in r["lp"].items():
             sizes.setdefault(k, {"lp": s, "tag": tag, "file": rf, "line": line})
         for k, s in r["ppc"].items():
@@ -482,7 +529,9 @@ def main():
     for p_, ks in fam.items():
         if len({sizes[k]["lp"] for k in ks}) > 1:
             ELEM.update(ks)
-    res = list(C.scan(files, sites_file, label="files (sites)"))
+    # sites_file reads what phase 1 computed: the table values, the record families and the allocators are part of its cache key
+    pool_key = hashlib.sha1(repr((sorted(VALUES), sorted(ELEM), sorted(ALLOC_NAMES), sorted(EXTRA_DIRS))).encode()).hexdigest()
+    res = merge_sites(list(C.scan(files, sites_file, label="files (sites)", cache=True, salt=pool_key)))
     cast_by_name = defaultdict(set)
     for r in res:
         for tk, ns in r["casts"]:

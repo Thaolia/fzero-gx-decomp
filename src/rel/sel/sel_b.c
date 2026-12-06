@@ -3639,12 +3639,12 @@ void fn_10_12E34(const FontDrawPacket *packet, FontVertex *vertices) {
             /* retail reads packet+0x54 as a float (lfs), though font.h types it u32 */
             if ((s32)*(f32 *)&packet->unk_54 != 0) {
                 if (__abs((s32)((lbl_801A66A0 >> 1) & 0x7F) - i) < 2) {
-                    lbl_10_bss_556C0[i * 4 + j] = texel;
+                    FZGX_BE16_STORE(&lbl_10_bss_556C0[i * 4 + j], texel);
                 } else {
                     lbl_10_bss_556C0[i * 4 + j] = 0x8080;
                 }
             } else {
-                lbl_10_bss_556C0[i * 4 + j] = texel;
+                FZGX_BE16_STORE(&lbl_10_bss_556C0[i * 4 + j], texel);
             }
         }
     }
