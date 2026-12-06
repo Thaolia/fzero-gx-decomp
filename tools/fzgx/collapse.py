@@ -143,32 +143,55 @@ def _pragma_check(p: Project, module: str, tu_source: str, infos: List[dict], ol
     return n, bad
 
 
-def _equiv_fn(p: Project, module: str, tu_source: str, infos: List[dict], tf: tufile.TuFile):
-    """equiv(i, b): unit i compiles to the same object under unit b's compiler and flags as under its own (generated text, both compiled).
-    Such a unit joins b's TU with no pragma whatever its own flags say."""
-    work = p.build_dir / "gen" / "collapse_check" / Path(tu_source).stem / "equiv"
-    cache: Dict[Tuple[int, int], Optional[bytes]] = {}
+def _equiv_fn(p: Project, module: str, tu_source: str, infos: List[dict], tf: tufile.TuFile, extra: Tuple[str, ...] = ()):
+    """equiv(i, b): unit i compiles to the same object under unit b's compiler and flags (and `extra`, the flags the collapsed unit adds
+    to every base) as under its own (generated text, both compiled). Such a unit joins b's TU with no pragma whatever its own flags say."""
+    work = p.build_dir / "gen" / "collapse_check" / Path(tu_source).stem / ("equiv" + ("_x" if extra else ""))
+    cache: Dict[Tuple[int, int, bool], Optional[bytes]] = {}
 
-    def compiled(i: int, g: int) -> Optional[bytes]:
-        if (i, g) not in cache:
-            d = work / f"{i}_{g}"
+    def compiled(i: int, g: int, with_extra: bool) -> Optional[bytes]:
+        if (i, g, with_extra) not in cache:
+            d = work / f"{i}_{g}{'x' if with_extra else ''}"
             d.mkdir(parents=True, exist_ok=True)
             src = d / (Path(infos[i]["source"]).stem + ".c")
             src.write_text(tufile.units_gen_text(tf, infos[i]["symbols"]))
             obj = d / (src.stem + ".o")
             obj.unlink(missing_ok=True)
+            under = list(infos[g]["unit"].get("extra_cflags") or []) + (list(extra) if with_extra else [])
             cp = oracle.compile_source(p, module, src, obj, mw_version=infos[g]["unit"].get("mw_version"),
-                                       extra_cflags=" ".join(shlex.quote(x) for x in infos[g]["unit"].get("extra_cflags") or []))
-            cache[(i, g)] = obj.read_bytes() if cp.returncode == 0 and obj.exists() else None
-        return cache[(i, g)]
+                                       extra_cflags=" ".join(shlex.quote(x) for x in under))
+            cache[(i, g, with_extra)] = obj.read_bytes() if cp.returncode == 0 and obj.exists() else None
+        return cache[(i, g, with_extra)]
 
     def equiv(i: int, b: int) -> bool:
-        own = compiled(i, i)
-        return own is not None and own == compiled(i, b)
+        own = compiled(i, i, False)
+        return own is not None and own == compiled(i, b, bool(extra))
+
+    def unchanged_by_extra(i: int) -> bool:
+        """Unit i compiles to the same object with `extra` added to its own flags."""
+        own = compiled(i, i, False)
+        return own is not None and own == compiled(i, i, True)
+    equiv.unchanged_by_extra = unchanged_by_extra
     return equiv
 
 
+NOAUTO = ("-inline", "on,noauto")  # the collapsed unit's own inline setting when the whole TU lets MWCC inline what the retail units call
+
+
 def plan(p: Project, tu_source: str, base: str = "auto", keep_tu: bool = False, measure_equiv: bool = True) -> Dict[str, object]:
+    """Compute the collapsed unit's ranges without touching anything: `_plan` with the units' own command lines, then, when the whole
+    TU's .text is larger than retail's range, once more with `-inline on,noauto` appended to the base (the TU is one compile, so
+    `-inline auto` inlines same-TU callees that each retail unit calls; every unit must still compile to the same object under it)."""
+    first = _plan(p, tu_source, base, keep_tu, measure_equiv, ())
+    if not first.get("ok") or not any("TU range" in n for n in first["notes"]) or not measure_equiv:
+        return first
+    second = _plan(p, tu_source, base, keep_tu, measure_equiv, NOAUTO)
+    if second.get("ok") and not any("TU range" in n for n in second["notes"]):
+        return second
+    return first
+
+
+def _plan(p: Project, tu_source: str, base: str, keep_tu: bool, measure_equiv: bool, extra: Tuple[str, ...]) -> Dict[str, object]:
     """Compute the collapsed unit's ranges without touching anything.
 
     `base` chooses the command line of the collapsed unit when the TU's units differ (flagcarry.plan: "auto", "first", "majority");
@@ -188,7 +211,14 @@ def plan(p: Project, tu_source: str, base: str = "auto", keep_tu: bool = False, 
     path = tufile.tu_path(p, tu_source)
     text = path.read_text()
     old_tf = tufile.parse(text)
-    fp = flagcarry.plan(old_tf, infos, base, _equiv_fn(p, module, tu_source, infos, old_tf) if measure_equiv else None)
+    equiv = _equiv_fn(p, module, tu_source, infos, old_tf, extra) if measure_equiv else None
+    if extra and equiv is not None:
+        # the extra flags are the TU's own setting: a unit they do not change (measured) already has them, so only its other flags
+        # (use_lmw_stmw ...) are carried by pragmas, not a `#pragma auto_inline on` that would undo the TU's setting around it
+        for i, info in enumerate(infos):
+            if equiv.unchanged_by_extra(i):
+                info["flags"] = (info["flags"] + " " + " ".join(shlex.quote(x) for x in extra)).strip()
+    fp = flagcarry.plan(old_tf, infos, base, equiv, " ".join(extra))
     if not fp["ok"]:
         return {"ok": False, "kind": fp["kind"], "error": f"{fp['kind']}: {fp['error']}"}
     # A TU that mixes flag sets can be carried from several bases; the whole-TU .text of the right one is retail's size
@@ -199,6 +229,8 @@ def plan(p: Project, tu_source: str, base: str = "auto", keep_tu: bool = False, 
     measured = 0
     for cand in (fp.get("candidates") or [fp])[:MAX_BASES]:
         base_unit = infos[cand["base"]]["unit"]
+        if extra and not flagcarry.state(" ".join(base_unit.get("extra_cflags") or []))["inline"].endswith("noauto"):
+            base_unit = dict(base_unit, extra_cflags=list(base_unit.get("extra_cflags") or []) + list(extra))
         new_text = flagcarry.apply(text, old_tf, cand["edits"]) if cand["edits"] else text
         new_tf = tufile.parse(new_text)
         flags_info = {"kind": fp["kind"], "base": base_unit["source"], "base_cflags": list(base_unit.get("extra_cflags") or []),
@@ -241,17 +273,46 @@ def plan(p: Project, tu_source: str, base: str = "auto", keep_tu: bool = False, 
         pool = _pool_map(p, module, funcs, obj)
     except ValueError as error:
         return {'ok': False, 'error': str(error)}
+    # The units this one replaces already retarget the TU's section bases (`...rodata.0`, `...bss.0`) onto the retail objects that
+    # data-import units own: the whole-TU object has the same anonymous bases, and the per-function oracle that fed `_pool_map` cannot
+    # bind them when the TU defines the run itself. They are taken when the object has them and the retargeted object is clean.
+    seen: Dict[str, set] = defaultdict(set)
+    for u in old:
+        for k, v in (u.get("pool") or {}).items():
+            if k.startswith("...") and k not in pool:
+                seen[k].add(v)
+    anchors = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}  # two units naming different bases: no seed
+    seed_notes: List[str] = []
+    if anchors:
+        elf = poolfix.Elf(obj.read_bytes())
+        where = {s["name"]: elf.sections[s["shndx"]] for s in elf.symbols() if 0 < s["shndx"] < len(elf.sections)}
+        for k, v in anchors.items():
+            if k not in where:
+                continue
+            base, off = poolfix.binding_target(v)
+            target = p.symbols(module).get(base)
+            bad = _section_disagrees(p, module, elf, where[k], target.addr + off) if target and target.section == where[k]["name"] else "section"
+            if bad is None:
+                pool[k] = v
+            else:
+                # the TU compile lays the section out differently from the retail objects the base would bind to (per-function scaffolding
+                # copies of one object, a string the original shares): offsets from the base would land on other objects
+                seed_notes.append(f"{k}: the object's {where[k]['name']} ({where[k]['size']:#x} B) differs from retail's at {v}: {bad}")
     if pool:
         fixed = obj.with_name(obj.stem + ".pool.o")
         shutil.copy(obj, fixed)
-        poolfix.apply(fixed, pool)
+        applied = poolfix.apply(fixed, pool)
+        if applied["skipped"] or not applied["rodata_emptied"]:
+            # the mwcc_pool rule of the link fails on exactly this (poolfix exits 1): refuse here, with the symbols
+            return {"ok": False, "error": f"pool: poolfix leaves private data (skipped {applied['skipped'][:4]}, "
+                                          f"rodata_emptied {applied['rodata_emptied']})", "notes": notes_for_pool(fixed), "object": p.rel(fixed)}
         obj = fixed
     secs = _object_sections(obj)
     syms = p.symbols(module)
     by_addr = sorted((s.addr, s.end, s.name) for s in syms.values() if s.kind == "object")
     excl = _exclusive_symbols(p, module, funcs)
     ranges: List[Tuple[str, int, int, int]] = []
-    notes: List[str] = []
+    notes: List[str] = list(seed_notes)
     text_lo, text_hi = t["text"]
     tsize = secs.get(".text", (0, 4))[0]
     if tsize != text_hi - text_lo:
@@ -278,9 +339,59 @@ def plan(p: Project, tu_source: str, base: str = "auto", keep_tu: bool = False, 
         if outside:
             notes.append(f"{sec}: exclusive symbols outside the placed range: {outside[:6]}")
         ranges.append((sec, start, end, align))
+    taken = _other_blocks(p, module, [u["source"] for u in old])
+    clash = [f"{sec} {lo:#x}..{hi:#x} overlaps {src} {sec} {a:#x}..{b:#x}" for sec, lo, hi, _al in ranges if sec != ".text"
+             for src, sec2, a, b in taken if sec2 == sec and a < hi and lo < b]
+    if clash:
+        return {"ok": False, "error": "range overlaps a unit that is not part of the TU (a data import: hoist the TU first): " + "; ".join(clash[:3]),
+                "notes": notes, "object": p.rel(obj)}
     return {"ok": True, "tu": tu_source, "module": module, "functions": funcs, "ranges": ranges,
             "notes": notes, "object": p.rel(obj), "pool": pool, "flags": flags_info, "text": new_text if fp["edits"] else None,
             "base_unit": base_unit, "unit_source": unit_source, "old_sources": [u["source"] for u in old], "source_text": text}
+
+
+def _section_disagrees(p: Project, module: str, elf: "poolfix.Elf", sec: dict, addr: int) -> Optional[str]:
+    """None when the object's section holds the bytes retail has at `addr` (a word that is zero in the object is a relocation to
+    be filled by the link and is not compared); else where they first differ. `.bss` has no bytes and the DOL no section split: not checked."""
+    name = sec["name"]
+    if name in (".bss", ".sbss", ".sbss2") or module == "main":
+        return None
+    raw = p._raw_section(module, name)
+    start = addr - p._section_base(module, name)
+    ours = bytes(elf.data[sec["offset"]:sec["offset"] + sec["size"]])
+    if raw is None or start < 0 or start + len(ours) > len(raw):
+        return "the retail section does not hold that range"
+    theirs = raw[start:start + len(ours)]
+    for i in range(0, len(ours), 4):
+        a, b = ours[i:i + 4], theirs[i:i + 4]
+        if a != b and a != b"\0" * len(a):
+            return f"+{i:#x}: {a.hex()} against {b.hex()}"
+    return None
+
+
+def notes_for_pool(obj: Path) -> List[str]:
+    """What the object still holds in its private data sections after the pool retarget (sections and their symbols)."""
+    elf = poolfix.Elf(obj.read_bytes())
+    out = []
+    for sec in elf.sections:
+        if sec["name"] in (".rodata", ".data", ".bss", ".sdata", ".sbss", ".sdata2") and sec["size"]:
+            names = [s["name"] for s in elf.symbols() if s["shndx"] == sec["index"] and s["name"]]
+            out.append(f"{sec['name']} {sec['size']:#x} B: {names[:6]}")
+    return out
+
+
+def _other_blocks(p: Project, module: str, own_sources: List[str]) -> List[Tuple[str, str, int, int]]:
+    """(source, section, start, end) of every splits.txt block of the module whose unit is not one of `own_sources`."""
+    out: List[Tuple[str, str, int, int]] = []
+    cur = None
+    for ln in (p.module_config_dir(module) / "splits.txt").read_text().split("\n"):
+        if ln.endswith(":") and not ln.startswith(("\t", " ")):
+            cur = ln[:-1]
+            continue
+        m = re.match(r"\s+(\.\w+)\s+start:0x([0-9A-Fa-f]+) end:0x([0-9A-Fa-f]+)", ln)
+        if m and cur and cur not in own_sources:
+            out.append((cur, m.group(1), int(m.group(2), 16), int(m.group(3), 16)))
+    return out
 
 
 def _splits_without(text: str, units: List[str], replacement: Optional[str] = None) -> str:

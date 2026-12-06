@@ -1056,7 +1056,7 @@ case 257:
     default:
     case 241:
     case 257:
-    fn_12_309C((uptr)arg0, (uptr)arg1, (uptr)"E201182: SFX_CnvToArgb8888 : compo is not support.");
+    fn_12_309C((uptr)arg0, (uptr)arg1, (uptr)"E201182: CnvToArgb8888 : compo is not support.");
     }
     }
 }

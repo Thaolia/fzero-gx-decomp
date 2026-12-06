@@ -166,7 +166,7 @@ def _runs(tf: "tufile.TuFile", symbols: List[str]) -> List[Tuple[int, int]]:
     return runs
 
 
-def _edits_for(tf: "tufile.TuFile", units: List[dict], base: int, covered: set) -> Tuple[List[tuple], List[str], int]:
+def _edits_for(tf: "tufile.TuFile", units: List[dict], base: int, covered: set, base_flags: Optional[str] = None) -> Tuple[List[tuple], List[str], int]:
     """(edits, problems, already): for every unit (not in `covered`) whose flags differ from units[base]'s, one entry per run of its
     blocks that still needs its pragmas: (first, last, before, after, unit symbols[0]). `already` counts the runs whose pragmas are in the file."""
     edits: List[tuple] = []
@@ -175,7 +175,7 @@ def _edits_for(tf: "tufile.TuFile", units: List[dict], base: int, covered: set) 
     for i, u in enumerate(units):
         if i in covered:
             continue
-        before, after, _notes = carry(units[base]["flags"], u["flags"])
+        before, after, _notes = carry(base_flags if base_flags is not None else units[base]["flags"], u["flags"])
         if not before:
             continue
         need = [ln for ln in before + after if PRAGMA_RE.match(ln)]
@@ -194,10 +194,10 @@ def _edits_for(tf: "tufile.TuFile", units: List[dict], base: int, covered: set) 
     return edits, problems, already
 
 
-def carried_by_file(tf: "tufile.TuFile", units: List[dict], base: int, i: int) -> bool:
+def carried_by_file(tf: "tufile.TuFile", units: List[dict], base: int, i: int, base_flags: Optional[str] = None) -> bool:
     """True when the blocks of unit i already hold the pragmas `carry(base, unit i)` writes: the unit is joined by text, and a measured
     equivalence of it says nothing about its flags (the pragma forces the setting under any command line)."""
-    before, after, notes = carry(units[base]["flags"], units[i]["flags"])
+    before, after, notes = carry(base_flags if base_flags is not None else units[base]["flags"], units[i]["flags"])
     need = [ln for ln in before + after if PRAGMA_RE.match(ln)]
     if notes or not need:
         return False
@@ -207,7 +207,8 @@ def carried_by_file(tf: "tufile.TuFile", units: List[dict], base: int, i: int) -
                               and all(ln in _pragma_lines(tf.blocks[l].body, names) for ln in after) for f, l in runs)
 
 
-def plan(tf: "tufile.TuFile", units: List[dict], base: str = "auto", equiv: Optional[Callable[[int, int], bool]] = None) -> Dict[str, object]:
+def plan(tf: "tufile.TuFile", units: List[dict], base: str = "auto", equiv: Optional[Callable[[int, int], bool]] = None,
+         base_extra: str = "") -> Dict[str, object]:
     """Decide whether the units of a TU (`units`: symbols, mw, flags) can share one command line.
 
     `base` is "first" (units[0], what tu-check / tutrial / tumatch compile), "majority" (the flag set of most functions) or "auto":
@@ -220,7 +221,7 @@ def plan(tf: "tufile.TuFile", units: List[dict], base: str = "auto", equiv: Opti
     "carry", "mixed-compiler", "unencodable" or "pragma-conflict"; `covered_by_file` is the part of `covered` that the file's own pragmas
     carry (not a flag without effect)."""
     equiv = equiv or (lambda i, b: False)
-    if len({(u["mw"], u["flags"]) for u in units}) == 1:
+    if not base_extra and len({(u["mw"], u["flags"]) for u in units}) == 1:
         return {"ok": True, "kind": "uniform", "base": 0, "edits": [], "problems": [], "carried": 0, "notes": [], "covered": [], "covered_by_file": []}
     weight: Dict[tuple, int] = {}
     for u in units:
@@ -231,7 +232,8 @@ def plan(tf: "tufile.TuFile", units: List[dict], base: str = "auto", equiv: Opti
     cands: List[tuple] = []
     refused: List[str] = []
     for c in candidates:
-        key = (units[c]["mw"], units[c]["flags"])
+        bflags = (units[c]["flags"] + " " + base_extra).strip() if base_extra else units[c]["flags"]
+        key = (units[c]["mw"], bflags)
         if key in seen:
             continue
         seen.add(key)
@@ -243,11 +245,11 @@ def plan(tf: "tufile.TuFile", units: List[dict], base: str = "auto", equiv: Opti
             if u["mw"] != units[c]["mw"]:
                 notes.append(f"compiler {u['mw']} (base {units[c]['mw']})")
             else:
-                notes += carry(units[c]["flags"], u["flags"])[2]
+                notes += carry(bflags, u["flags"])[2]
         if notes:
             refused += notes
             continue
-        edits, problems, already = _edits_for(tf, units, c, covered)
+        edits, problems, already = _edits_for(tf, units, c, covered, bflags)
         size = sum(len(u["symbols"]) for i, u in enumerate(units) if i in covered or (u["mw"], u["flags"]) == key)
         cands.append(((len(problems), len(edits), -size, c), c, edits, problems, already, sorted(covered)))
     if not cands:
@@ -255,7 +257,7 @@ def plan(tf: "tufile.TuFile", units: List[dict], base: str = "auto", equiv: Opti
         return {"ok": False, "kind": kind, "error": "; ".join(sorted(set(refused))[:4]), "base": 0}
     cands.sort(key=lambda x: x[0])
     out = [{"base": c, "edits": edits, "problems": problems, "already": already, "carried": already + len(edits), "covered": covered,
-            "covered_by_file": [i for i in covered if carried_by_file(tf, units, c, i)]}
+            "covered_by_file": [i for i in covered if carried_by_file(tf, units, c, i, (units[c]["flags"] + " " + base_extra).strip() if base_extra else None)]}
            for _score, c, edits, problems, already, covered in cands]
     best = out[0]
     if best["problems"]:

@@ -69904,13 +69904,22 @@
   },
   {
     "module": "movie_module",
-    "source": "rel/movie_module/mpv_hdec/MPV_GoNextDelimSj.c",
+    "source": "rel/movie_module/mpv_hdec/fn_12_ABDC.c",
     "symbols": [
+      "fn_12_ABDC",
+      "MPV_MoveChunk",
       "fn_12_AE70",
       "MPV_GoNextDelimSj",
       "fn_12_B254",
       "fn_12_B3E0",
-      "fn_12_B598"
+      "fn_12_B598",
+      "fn_12_B9E8",
+      "fn_12_BBC0",
+      "fn_12_C218",
+      "fn_12_C2C8",
+      "fn_12_CA60",
+      "fn_12_CA84",
+      "fn_12_CA98"
     ],
     "status": "matching",
     "mw_version": "GC/1.3.2",
@@ -70011,8 +70020,12 @@
   },
   {
     "module": "movie_module",
-    "source": "rel/movie_module/sfd_tim/SFTIM_GetTimeOneFrmVideo.c",
+    "source": "rel/movie_module/sfd_tim/fn_12_2DAB4.c",
     "symbols": [
+      "fn_12_2DAB4",
+      "fn_12_2DABC",
+      "fn_12_2DBD4",
+      "fn_12_2DEB0",
       "fn_12_2DEF0",
       "fn_12_2DF28",
       "SFTIM_GetTimeOneFrmVideo",
@@ -70031,12 +70044,27 @@
       "fn_12_2E490",
       "fn_12_2E5E4",
       "fn_12_2E63C",
-      "fn_12_2E6AC"
+      "fn_12_2E6AC",
+      "fn_12_2E714",
+      "fn_12_2E7C8",
+      "fn_12_2E8C8",
+      "fn_12_2E9E4",
+      "fn_12_2E9F0",
+      "fn_12_2EA6C",
+      "fn_12_2EAC4",
+      "fn_12_2EBAC"
     ],
     "status": "matching",
     "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "tu": "rel/movie_module/sfd_tim.c"
+    "extra_cflags": [
+      "-inline",
+      "on,noauto"
+    ],
+    "collapsed": true,
+    "tu": "rel/movie_module/sfd_tim.c",
+    "pool": {
+      "@82": "lbl_12_rodata_E80"
+    }
   },
   {
     "module": "movie_module",
@@ -70910,36 +70938,41 @@
   },
   {
     "module": "movie_module",
-    "source": "rel/movie_module/mpv_vlc/fn_12_10F3C.c",
+    "source": "rel/movie_module/mpv_vlc/fn_12_E0F4.c",
     "symbols": [
+      "fn_12_E0F4",
+      "mpvvlc2_InitDcSizC",
+      "mpvvlc2_InitDcSizY",
+      "fn_12_ED30",
+      "fn_12_EFA4",
+      "mpvvlc_InitCbpSub2",
+      "fn_12_FA5C",
+      "fn_12_FC04",
+      "mpvvlc_InitMbTypeBpic",
+      "fn_12_1014C",
+      "fn_12_10200",
+      "fn_12_105BC",
+      "fn_12_10980",
       "fn_12_10F3C",
-      "fn_12_11168"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "pool": {
-      "...rodata.0": "lbl_12_rodata_938",
-      "...bss.0": "lbl_12_bss_52F0"
-    },
-    "collapsed": true,
-    "tu": "rel/movie_module/mpv_vlc.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mpv_vlc/fn_12_11188.c",
-    "symbols": [
+      "fn_12_11168",
       "fn_12_11188",
       "fn_12_11204",
       "fn_12_11254"
     ],
     "status": "matching",
     "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-use_lmw_stmw",
+      "on",
+      "-inline",
+      "on,noauto"
+    ],
     "collapsed": true,
-    "tu": "rel/movie_module/mpv_vlc.c"
+    "tu": "rel/movie_module/mpv_vlc.c",
+    "pool": {
+      "...rodata.0": "lbl_12_rodata_938",
+      "...bss.0": "lbl_12_bss_52F0"
+    }
   },
   {
     "module": "movie_module",
@@ -70970,7 +71003,7 @@
   },
   {
     "module": "movie_module",
-    "source": "rel/movie_module/sfx_cnv/fn_12_11A8.c",
+    "source": "rel/movie_module/sfx_cnv/fn_12_8E4.c",
     "symbols": [
       "fn_12_8E4",
       "fn_12_A5C",
@@ -70980,7 +71013,14 @@
       "fn_12_D88",
       "fn_12_F70",
       "fn_12_11A8",
-      "fn_12_132C"
+      "fn_12_132C",
+      "fn_12_13D0",
+      "fn_12_147C",
+      "fn_12_1578",
+      "fn_12_1F84",
+      "fn_12_21C8",
+      "fn_12_2F04",
+      "fn_12_3054"
     ],
     "status": "matching",
     "mw_version": "GC/1.3.2",
@@ -70990,9 +71030,12 @@
       "-inline",
       "on,noauto"
     ],
+    "collapsed": true,
     "tu": "rel/movie_module/sfx_cnv.c",
     "pool": {
-      "...rodata.0": "lbl_12_rodata_60"
+      "...rodata.0": "lbl_12_rodata_60",
+      "@73": "lbl_12_rodata_C0",
+      "@71": "lbl_12_rodata_60"
     }
   },
   {
@@ -71047,57 +71090,6 @@
   },
   {
     "module": "movie_module",
-    "source": "rel/movie_module/sfx_cnv/fn_12_13D0.c",
-    "symbols": [
-      "fn_12_13D0"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "tu": "rel/movie_module/sfx_cnv.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfx_cnv/fn_12_147C.c",
-    "symbols": [
-      "fn_12_147C",
-      "fn_12_1578"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "collapsed": true,
-    "pool": {
-      "...rodata.0": "lbl_12_rodata_60",
-      "@23": "lbl_12_rodata_60",
-      "@24": "lbl_12_rodata_60+0x30",
-      "@25": "lbl_12_rodata_60+0x60",
-      "@26": "lbl_12_rodata_60+0x68",
-      "@27": "lbl_12_rodata_60+0x9C",
-      "@28": "lbl_12_rodata_60+0xC8",
-      "@29": "lbl_12_rodata_60+0xF4",
-      "@31": "lbl_12_rodata_60+0xF8",
-      "@36": "lbl_12_rodata_60+0x100",
-      "@37": "lbl_12_rodata_60+0x134",
-      "@38": "lbl_12_rodata_60+0x164",
-      "@39": "lbl_12_rodata_60+0x194",
-      "@40": "lbl_12_rodata_60+0x1C8",
-      "@41": "lbl_12_rodata_60+0x1F8",
-      "@42": "lbl_12_rodata_60+0x22C",
-      "@43": "lbl_12_rodata_60+0x25C",
-      "@44": "lbl_12_rodata_60+0x290",
-      "@45": "lbl_12_rodata_60+0x2C4",
-      "@46": "lbl_12_rodata_60+0x30C",
-      "@47": "lbl_12_rodata_60+0x348",
-      "@282": "lbl_12_rodata_60+0x380"
-    },
-    "tu": "rel/movie_module/sfx_cnv.c"
-  },
-  {
-    "module": "movie_module",
     "source": "rel/movie_module/fn_12_1EF80.c",
     "symbols": [
       "fn_12_1EF80",
@@ -71125,23 +71117,6 @@
       "on"
     ],
     "collapsed": true
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfx_cnv/fn_12_1F84.c",
-    "symbols": [
-      "fn_12_1F84",
-      "fn_12_21C8",
-      "fn_12_2F04",
-      "fn_12_3054"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "tu": "rel/movie_module/sfx_cnv.c",
-    "pool": {
-      "...rodata.0": "lbl_12_rodata_60"
-    }
   },
   {
     "module": "movie_module",
@@ -71465,40 +71440,12 @@
       "fn_12_2506C",
       "fn_12_25074",
       "fn_12_2507C",
-      "fn_12_250D0"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "collapsed": true,
-    "tu": "rel/movie_module/sfd_mps.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_mps/fn_12_250F0.c",
-    "symbols": [
+      "fn_12_250D0",
       "fn_12_250F0",
       "fn_12_252A0",
       "fn_12_2559C",
       "fn_12_25740",
-      "fn_12_25748"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "collapsed": true,
-    "tu": "rel/movie_module/sfd_mps.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_mps/fn_12_25AAC.c",
-    "symbols": [
+      "fn_12_25748",
       "fn_12_25AAC",
       "fn_12_25DA8",
       "fn_12_25FA8",
@@ -71506,28 +71453,18 @@
       "fn_12_26534",
       "fn_12_26664",
       "fn_12_26684",
-      "fn_12_266A8"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-inline",
-      "on,noauto"
-    ],
-    "tu": "rel/movie_module/sfd_mps.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_mps/fn_12_26734.c",
-    "symbols": [
+      "fn_12_266A8",
       "fn_12_26734"
     ],
     "status": "matching",
     "mw_version": "GC/1.3.2",
     "extra_cflags": [
       "-use_lmw_stmw",
-      "on"
+      "on",
+      "-inline",
+      "on,noauto"
     ],
+    "collapsed": true,
     "tu": "rel/movie_module/sfd_mps.c"
   },
   {
@@ -71739,68 +71676,16 @@
       "fn_12_2B1E8",
       "fn_12_2B25C",
       "fn_12_2B2E4",
-      "fn_12_2B348"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "tu": "rel/movie_module/sfd_ply.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_ply/fn_12_2B358.c",
-    "symbols": [
-      "fn_12_2B358"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "tu": "rel/movie_module/sfd_ply.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_ply/fn_12_2B634.c",
-    "symbols": [
+      "fn_12_2B348",
+      "fn_12_2B358",
       "fn_12_2B634",
       "fn_12_2B6B0",
       "fn_12_2B9F8",
       "fn_12_2BA6C",
-      "fn_12_2BAE0"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "tu": "rel/movie_module/sfd_ply.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_ply/fn_12_2BCF4.c",
-    "symbols": [
+      "fn_12_2BAE0",
       "fn_12_2BCF4",
-      "fn_12_2BE3C"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "collapsed": true,
-    "tu": "rel/movie_module/sfd_ply.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_ply/fn_12_2C0F8.c",
-    "symbols": [
-      "fn_12_2C0F8"
-    ],
-    "status": "matching",
-    "tu": "rel/movie_module/sfd_ply.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_ply/fn_12_2C640.c",
-    "symbols": [
+      "fn_12_2BE3C",
+      "fn_12_2C0F8",
       "fn_12_2C640",
       "fn_12_2C9C4",
       "fn_12_2CC24",
@@ -71812,8 +71697,11 @@
     "mw_version": "GC/1.3.2",
     "extra_cflags": [
       "-use_lmw_stmw",
-      "on"
+      "on",
+      "-inline",
+      "on,noauto"
     ],
+    "collapsed": true,
     "tu": "rel/movie_module/sfd_ply.c"
   },
   {
@@ -71866,107 +71754,6 @@
       "on"
     ],
     "tu": "rel/movie_module/sfd_set.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_tim/fn_12_2DAB4.c",
-    "symbols": [
-      "fn_12_2DAB4",
-      "fn_12_2DABC"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "collapsed": true,
-    "tu": "rel/movie_module/sfd_tim.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_tim/fn_12_2DBD4.c",
-    "symbols": [
-      "fn_12_2DBD4"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "pool": {
-      "@62": "lbl_12_rodata_E80"
-    },
-    "tu": "rel/movie_module/sfd_tim.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_tim/fn_12_2DEB0.c",
-    "symbols": [
-      "fn_12_2DEB0"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "tu": "rel/movie_module/sfd_tim.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_tim/fn_12_2E714.c",
-    "symbols": [
-      "fn_12_2E714"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "tu": "rel/movie_module/sfd_tim.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_tim/fn_12_2E7C8.c",
-    "symbols": [
-      "fn_12_2E7C8"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [
-      "-O2"
-    ],
-    "tu": "rel/movie_module/sfd_tim.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_tim/fn_12_2E8C8.c",
-    "symbols": [
-      "fn_12_2E8C8"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "tu": "rel/movie_module/sfd_tim.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_tim/fn_12_2E9E4.c",
-    "symbols": [
-      "fn_12_2E9E4",
-      "fn_12_2E9F0",
-      "fn_12_2EA6C",
-      "fn_12_2EAC4"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "collapsed": true,
-    "tu": "rel/movie_module/sfd_tim.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_tim/fn_12_2EBAC.c",
-    "symbols": [
-      "fn_12_2EBAC"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "tu": "rel/movie_module/sfd_tim.c"
   },
   {
     "module": "movie_module",
@@ -72721,56 +72508,20 @@
       "fn_12_38A0C",
       "fn_12_38A2C",
       "fn_12_38AD0",
-      "fn_12_38AE0"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "collapsed": true,
-    "tu": "rel/movie_module/mwsfdlib.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mwsfdlib/fn_12_38AF0.c",
-    "symbols": [
-      "fn_12_38AF0"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "pool": {
-      "...rodata.0": "lbl_12_rodata_2270",
-      "...bss.0": "lbl_12_bss_1B9D8",
-      "fn_12_38AF0__lbl_12_bss_1B9D8": "lbl_12_bss_1B9D8",
-      "fn_12_38AF0__lbl_12_bss_1B9DC": "lbl_12_bss_1B9DC",
-      "fn_12_38AF0__lbl_12_bss_1B9DC__fzgx_offset_4": "lbl_12_bss_1B9DC+0x4",
-      "fn_12_38AF0__lbl_12_bss_1BAAC": "lbl_12_bss_1BAAC",
-      "fn_12_38AF0__lbl_12_bss_1BAAC__fzgx_offset_11A8": "lbl_12_bss_1BAAC+0x11A8",
-      "fn_12_38AF0__lbl_12_rodata_2270": "lbl_12_rodata_2270",
-      "fn_12_38AF0__lbl_12_rodata_22C4": "lbl_12_rodata_22C4",
-      "fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_104": "lbl_12_rodata_22C4+0x104",
-      "fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_3C": "lbl_12_rodata_22C4+0x3C",
-      "fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_44": "lbl_12_rodata_22C4+0x44",
-      "fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_48": "lbl_12_rodata_22C4+0x48",
-      "fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_5C": "lbl_12_rodata_22C4+0x5C",
-      "fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_90": "lbl_12_rodata_22C4+0x90",
-      "fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_EC": "lbl_12_rodata_22C4+0xEC",
-      "fn_12_38AF0__lbl_12_rodata_22C4__fzgx_offset_FC": "lbl_12_rodata_22C4+0xFC"
-    },
-    "tu": "rel/movie_module/mwsfdlib.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mwsfdlib/fn_12_38D94.c",
-    "symbols": [
+      "fn_12_38AE0",
+      "fn_12_38AF0",
       "fn_12_38D94",
       "fn_12_38DBC"
     ],
     "status": "matching",
-    "mw_version": null,
+    "mw_version": "GC/1.3.2",
     "extra_cflags": [],
     "collapsed": true,
-    "tu": "rel/movie_module/mwsfdlib.c"
+    "tu": "rel/movie_module/mwsfdlib.c",
+    "pool": {
+      "...rodata.0": "lbl_12_rodata_2270",
+      "...bss.0": "lbl_12_bss_1B9D8"
+    }
   },
   {
     "module": "movie_module",
@@ -73363,53 +73114,6 @@
   },
   {
     "module": "movie_module",
-    "source": "rel/movie_module/mpv_hdec/fn_12_ABDC.c",
-    "symbols": [
-      "fn_12_ABDC",
-      "MPV_MoveChunk"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "collapsed": true,
-    "tu": "rel/movie_module/mpv_hdec.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mpv_hdec/fn_12_B9E8.c",
-    "symbols": [
-      "fn_12_B9E8",
-      "fn_12_BBC0",
-      "fn_12_C218"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "tu": "rel/movie_module/mpv_hdec.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mpv_hdec/fn_12_C2C8.c",
-    "symbols": [
-      "fn_12_C2C8",
-      "fn_12_CA60",
-      "fn_12_CA84",
-      "fn_12_CA98"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "collapsed": true,
-    "tu": "rel/movie_module/mpv_hdec.c"
-  },
-  {
-    "module": "movie_module",
     "source": "rel/movie_module/mpv_lib/fn_12_CAB4.c",
     "symbols": [
       "fn_12_CAB4",
@@ -73472,33 +73176,6 @@
       "on"
     ],
     "collapsed": true
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mpv_vlc/fn_12_E0F4.c",
-    "symbols": [
-      "fn_12_E0F4",
-      "mpvvlc2_InitDcSizC",
-      "mpvvlc2_InitDcSizY",
-      "fn_12_ED30",
-      "fn_12_EFA4",
-      "mpvvlc_InitCbpSub2",
-      "fn_12_FA5C",
-      "fn_12_FC04",
-      "mpvvlc_InitMbTypeBpic",
-      "fn_12_1014C",
-      "fn_12_10200",
-      "fn_12_105BC",
-      "fn_12_10980"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "collapsed": true,
-    "tu": "rel/movie_module/mpv_vlc.c"
   },
   {
     "module": "movie_module",

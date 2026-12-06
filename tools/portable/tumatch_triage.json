@@ -452,15 +452,6 @@
   "why": "the instructions are identical except literal displacements and relocation targets: the `fzgx_pool_*` private words of the unit pipeline are separate TU objects, so literal displacements differ; the unit's `pool` map retargets them. Goes away when the pool is owned as data at collapse"
  },
  {
-  "file": "src/rel/movie_module/sfx_cnv.c",
-  "fn": [
-   "fn_12_21C8",
-   "fn_12_D88"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
- },
- {
   "file": "src/rel/profile/profile.c",
   "fn": [
    "fn_16_5F18",
@@ -875,26 +866,8 @@
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
  },
  {
-  "file": "src/rel/movie_module/mpv_hdec.c",
-  "fn": "fn_12_B598",
-  "cls": "pool-private-words",
-  "why": "the instructions are identical except literal displacements and relocation targets: the `fzgx_pool_*` private words of the unit pipeline are separate TU objects, so literal displacements differ; the unit's `pool` map retargets them. Goes away when the pool is owned as data at collapse"
- },
- {
-  "file": "src/rel/movie_module/mpv_vlc.c",
-  "fn": "fn_12_10F3C",
-  "cls": "scaffold-copy",
-  "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
   "file": "src/rel/movie_module/mwsfdcre.c",
   "fn": "fn_12_3763C",
-  "cls": "scaffold-copy",
-  "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
-  "file": "src/rel/movie_module/mwsfdlib.c",
-  "fn": "fn_12_38AF0",
   "cls": "scaffold-copy",
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
  },

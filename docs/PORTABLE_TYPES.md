@@ -952,6 +952,16 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
 - r630 round, the road of the story course (st26) / GP (st10) pink or black on the port: the layer the port traced is exactly what the decomp derives from the BE material flags (unlit mesh,
   layer 0 flag 0x2000: colour REG0, alpha TEXA x A0; layer 1 TEXC x CPREV), a decal that can only give ramp x I4 mask; its scroll is `unk_1C/60 x speed` (23/60 and -92/60 at frame 23).
   The grey grid base is another mesh; no LP64 or byte-order defect found on the load, texture, TEV or draw-list path. Port-side tests done: node pool, draw cache, GX address failures, culling.
+- r630 round, `tu-collapse` second batch: movie_module `sfx_cnv`, `sfd_ply`, `sfd_mps`, `mpv_vlc`, `mpv_hdec`, `mwsfdlib` and `sfd_tim` are one unit each (GFZE01 and GFZP01 `16 files OK`, JP configures, link hash
+  not provable; tumatch 4,486 -> 4,491 of 4,864, 5 new matches, OPEN 0; units 4,558 -> 4,532 in the gate's object baseline, replaced on purpose). Tool fixes in `collapse.py`: when the whole-TU `.text` is larger
+  than the retail range the base gets `-inline on,noauto` as a command-line flag (not a pragma) and a unit joins it when its generated text gives the same object with and without the flag, else the pragma
+  `auto_inline on` (a TU compiled from blocks lets MWCC inline callees that every retail unit calls: `sfd_ply` `fn_12_2C0F8` 0x7d0 instead of 0x548); the old `...rodata.0`/`...bss.0` bases of the
+  replaced units seed the collapsed unit's pool only if the TU object holds the retail bytes at the target (compared by bytes: `mwsfdsl` differs from +0x1A4 and `mwsfdcre` from +0x3C4, both refused); exact refusals at
+  the plan (`poolfix leaves private data`, `range overlaps a unit that is not part of the TU: hoist first`) instead of a failed link. `sfx_cnv.c` `fn_12_1578` carried a message literal absent from retail
+  (`E201182: SFX_CnvToArgb8888 ...`; retail shares `E201182: CnvToArgb8888 ...` with `fn_12_21C8`), which made the TU's `.rodata` 0x34 bytes longer: per-function retargeting never checks strings. `-inline on,noauto`
+  was added to the `extra_cflags` of the collapsed units of `sfd_ply`, `sfd_mps` and `mpv_vlc` (unmarked, not counted in the 841 devices: owner to confirm). `bg_aur.c` is blocked by a wrong TU boundary
+  (its 16 functions from `fn_1_151BDC` own `.rodata D048..D508` exactly, the TU starts 0x470 bytes too early). Of the 60 TUs not collapsed, 53 remain: 21 need a hoist (scaffold copies), 4 overlap data
+  imports (`effect_car`, `motasglist_b`, `phys`, `toolkit_b`), 13 have unmatched functions, 7 are mixed-compiler, 5 `_prolog` have no TU map, 2 cannot place a section (`bg_for`, `operation_c`).
 - `linkcheck.py`: `fzgx_reldata_<module>_start/_end` and `fzgx_relbss_<module>_start/_end` are defined by the port's own link script
   (`game_archive.py`), which this tool's link replay does not use; they are not reported as undefined.
 - `byteorder_audit.py` D-file high rows left (r155): OSReboot.c `__OSReboot` reads the apploader header natively (the GameCube
