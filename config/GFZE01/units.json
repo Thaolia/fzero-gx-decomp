@@ -71403,21 +71403,7 @@
       "fn_12_21D40",
       "fn_12_21D50",
       "fn_12_21D60",
-      "fn_12_21D70"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-opt",
-      "speed,level=2,peephole,schedule"
-    ],
-    "collapsed": true,
-    "tu": "rel/movie_module/sfd_buf.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_buf/fn_12_21DD4.c",
-    "symbols": [
+      "fn_12_21D70",
       "fn_12_21DD4",
       "fn_12_21E20",
       "fn_12_21E40",
@@ -71433,21 +71419,7 @@
       "fn_12_22668",
       "fn_12_2269C",
       "fn_12_226D0",
-      "fn_12_22888"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "collapsed": true,
-    "tu": "rel/movie_module/sfd_buf.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_buf/fn_12_22954.c",
-    "symbols": [
+      "fn_12_22888",
       "fn_12_22954",
       "fn_12_22FB4",
       "fn_12_22FB8"
@@ -71455,8 +71427,8 @@
     "status": "matching",
     "mw_version": "GC/1.3.2",
     "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
+      "-opt",
+      "speed,level=2,peephole,schedule"
     ],
     "collapsed": true,
     "tu": "rel/movie_module/sfd_buf.c"
@@ -71528,14 +71500,6 @@
   },
   {
     "module": "movie_module",
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "collapsed": true,
-    "tu": "rel/movie_module/sfd_lib.c",
     "source": "rel/movie_module/sfd_lib/fn_12_24950.c",
     "symbols": [
       "fn_12_24950",
@@ -71544,23 +71508,24 @@
       "fn_12_249BC",
       "fn_12_24A88",
       "fn_12_24B64",
-      "fn_12_24B80"
-    ]
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/sfd_lib/fn_12_24C48.c",
-    "symbols": [
+      "fn_12_24B80",
       "fn_12_24C48",
       "fn_12_24D68"
     ],
     "status": "matching",
     "mw_version": "GC/1.3.2",
-    "pool": {
-      "...bss.0": "lbl_12_bss_7C58"
-    },
+    "extra_cflags": [
+      "-use_lmw_stmw",
+      "on"
+    ],
     "collapsed": true,
-    "tu": "rel/movie_module/sfd_lib.c"
+    "tu": "rel/movie_module/sfd_lib.c",
+    "pool": {
+      "...bss.0": "lbl_12_bss_7C58",
+      "lbl_12_bss_7C58": "lbl_12_bss_7C58",
+      "lbl_12_bss_7C5C": "lbl_12_bss_7C5C",
+      "lbl_12_bss_7C64": "lbl_12_bss_7C64"
+    }
   },
   {
     "module": "movie_module",
@@ -72674,50 +72639,15 @@
       "fn_12_3556C",
       "fn_12_355DC",
       "fn_12_3564C",
-      "fn_12_35670"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "collapsed": true,
-    "tu": "rel/movie_module/mwsfdsfx.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mwsfdsfx/fn_12_35694.c",
-    "symbols": [
+      "fn_12_35670",
       "fn_12_35694",
-      "fn_12_356E8"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "collapsed": true,
-    "tu": "rel/movie_module/mwsfdsfx.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mwsfdsfx/fn_12_3570C.c",
-    "symbols": [
+      "fn_12_356E8",
       "fn_12_3570C",
       "fn_12_357BC",
       "fn_12_35868",
       "fn_12_35914",
       "fn_12_359B0",
-      "fn_12_35A5C"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "tu": "rel/movie_module/mwsfdsfx.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mwsfdsfx/fn_12_35B08.c",
-    "symbols": [
+      "fn_12_35A5C",
       "fn_12_35B08",
       "fn_12_35D74",
       "fn_12_35D94",
@@ -72728,15 +72658,12 @@
     ],
     "status": "matching",
     "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
+    "extra_cflags": [],
+    "collapsed": true,
+    "tu": "rel/movie_module/mwsfdsfx.c",
     "pool": {
       "...rodata.0": "lbl_12_rodata_15D0"
-    },
-    "collapsed": true,
-    "tu": "rel/movie_module/mwsfdsfx.c"
+    }
   },
   {
     "module": "movie_module",
@@ -73075,21 +73002,7 @@
     "symbols": [
       "fn_12_3A888",
       "fn_12_3A92C",
-      "fn_12_3A960"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "collapsed": true,
-    "tu": "rel/movie_module/mwsfdsvr.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mwsfdsvr/fn_12_3A968.c",
-    "symbols": [
+      "fn_12_3A960",
       "fn_12_3A968",
       "fn_12_3A970",
       "fn_12_3A9A0",
@@ -73097,21 +73010,7 @@
       "fn_12_3AB00",
       "fn_12_3ABE0",
       "fn_12_3AC70",
-      "fn_12_3ACD0"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "collapsed": true,
-    "tu": "rel/movie_module/mwsfdsvr.c",
-    "extra_cflags": [
-      "-inline",
-      "on,noauto"
-    ]
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mwsfdsvr/fn_12_3ADC4.c",
-    "symbols": [
+      "fn_12_3ACD0",
       "fn_12_3ADC4",
       "fn_12_3AE84"
     ],
@@ -73493,39 +73392,17 @@
       "fn_12_8F80",
       "fn_12_9594",
       "fn_12_9730",
-      "fn_12_9744"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "tu": "rel/movie_module/mpv_dec.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mpv_dec/fn_12_975C.c",
-    "symbols": [
-      "fn_12_975C"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [
-      "-use_lmw_stmw",
-      "on"
-    ],
-    "tu": "rel/movie_module/mpv_dec.c"
-  },
-  {
-    "module": "movie_module",
-    "source": "rel/movie_module/mpv_dec/fn_12_9D08.c",
-    "symbols": [
+      "fn_12_9744",
+      "fn_12_975C",
       "fn_12_9D08"
     ],
     "status": "matching",
     "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
+    "extra_cflags": [
+      "-use_lmw_stmw",
+      "on"
+    ],
+    "collapsed": true,
     "tu": "rel/movie_module/mpv_dec.c"
   },
   {

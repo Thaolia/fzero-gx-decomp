@@ -921,6 +921,10 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   prologue, no device, 15 units 0 differ). The cuts are measured, not proven: they contradict the donor-order alignment of `tumap_movie.py`. Left: `sel_static_disp.c`
   `fn_1_13A21C` (matches only under GC/1.3.2r while `fn_1_141A80` needs >= 2.5 and its `.data` references lie inside this TU's range). tumatch: 4,469 -> 4,488 of 4,868
   functions match, `mixed-compiler` 21 -> 1, OPEN 0.
+- r620 round, first TUs collapsed by `tu-collapse`: movie_module `sfd_lib`, `mpv_dec`, `mwsfdsfx`, `mwsfdsvr`, `sfd_buf` are one unit each (units.json `collapsed`, the `tu` key kept, one
+  split block per TU in splits.txt): GFZE01 and GFZP01 link `16 files OK`, tumatch 86 of 86 functions match (exact 84, pool 2), the gate's per-unit object baseline was
+  replaced on purpose (4554 -> 4544 units, 5 differ because their units merged). Not collapsible yet: 16 other flag-mixed TUs (extent notes, `.text` larger than the retail range,
+  unmatched functions: `fzgx tu-collapse --dry-run` gives the reason per TU).
 - `linkcheck.py`: `fzgx_reldata_<module>_start/_end` and `fzgx_relbss_<module>_start/_end` are defined by the port's own link script
   (`game_archive.py`), which this tool's link replay does not use; they are not reported as undefined.
 - `byteorder_audit.py` D-file high rows left (r155): OSReboot.c `__OSReboot` reads the apploader header natively (the GameCube
