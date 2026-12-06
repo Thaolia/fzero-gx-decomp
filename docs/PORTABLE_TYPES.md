@@ -925,6 +925,16 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   split block per TU in splits.txt): GFZE01 and GFZP01 link `16 files OK`, tumatch 86 of 86 functions match (exact 84, pool 2), the gate's per-unit object baseline was
   replaced on purpose (4554 -> 4544 units, 5 differ because their units merged). Not collapsible yet: 16 other flag-mixed TUs (extent notes, `.text` larger than the retail range,
   unmatched functions: `fzgx tu-collapse --dry-run` gives the reason per TU).
+- r620 round, TU hoist, pilot `main_rel/get_line.c` (`tools/consolidate/rel_hoist.py`): the 4 functions of a 2-unit block TU that carried per-function scaffolding
+  (`fn_1_106EB0__fzgx_obj_*`, `__fzgx_offset_3`, `.fzgxpool` primers) are now ONE unit that owns `.text 106EB0..107900`, `.rodata 7A48..7AB8`, `.data 3F428..3F510` and `.bss
+  86EC0..86ED0`. The owner objects are defined once under their retail names (`typedefs.json` + `headers --only`), the 4 data-import units are deleted (the `77F8`
+  import is trimmed to end at `7A48`), `symbols.txt` gets the real sizes and `fn_1_106EB0_init` is in `strip_allow.txt`. Measured: MWCC lays out zero-initialised objects in
+  DEFINITION order and uninitialised ones in first-access order, so every object carries `= 0`; the `.rodata` literal order (2^52, 256.0, 0.0) is retail's only if the
+  helper is a plain `static` function (inlined, its out-of-line copy removed by the dead-stripping link as `configure.py` documents), not `static inline`. USA and PAL link
+  `16 files OK`; JP is not provable (no `orig/GFZJ01`). `rel_hoist.py` does the config half (ranges, import trim/delete, units/splits/symbols, link under the build lock with
+  rollback); it refuses mixed compiler profiles and mixed region sets (of the 60 multi-unit TUs, 34 and 33 are), and the source half stays manual (about 10,000 scaffold
+  symbols remain: 4,457 pools, 4,037 `offset` views, 1,235 object copies; next candidates `bg_cas_d`, `bg_for`, `effect_car`, `mwsfdlib`). A TU merged into one unit leaves tumatch's and
+  tucensus' enumeration (no `tu` key): its proof is the link hash.
 - `linkcheck.py`: `fzgx_reldata_<module>_start/_end` and `fzgx_relbss_<module>_start/_end` are defined by the port's own link script
   (`game_archive.py`), which this tool's link replay does not use; they are not reported as undefined.
 - `byteorder_audit.py` D-file high rows left (r155): OSReboot.c `__OSReboot` reads the apploader header natively (the GameCube

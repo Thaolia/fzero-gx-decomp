@@ -1,11 +1,21 @@
 #include "types.h"
 #include "fzgx_ppcfp_expr.h"
-#include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_common.h"
 
-extern u8 lbl_1_bss_86EC4;
 extern void lbl_8006DBAC(void *arg);
+
+/* The objects of this TU: .data 0x3F428 (the string literals follow it) and .bss 0x86EC0..0x86ED0. MWCC lays zero
+ * initialised objects out in definition order (uninitialised ones in first-access order, which would put 86EC4 first). */
+s16 lbl_1_data_3F428 = -1;
+u8 *lbl_1_bss_86EC0 = 0;
+u8 lbl_1_bss_86EC4 = 0;
+u8 lbl_1_bss_86EC5 = 0;
+u8 lbl_1_bss_86EC6 = 0;
+u8 lbl_1_bss_86EC7 = 0;
+f32 lbl_1_bss_86EC8 = 0.0f;
+u16 lbl_1_bss_86ECC = 0;
+u8 lbl_1_bss_86ECE = 0;
 
 /* one line entry; fn_1_20258 measures it. fn_1_106EB0 also reads unk_100/rel_xpos through CarBody.unk_49C, i.e. the
  * CarProgress record: its pointers at 0x90/0x94 move both members on LP64, so the pads follow CarProgress there. */
@@ -69,70 +79,21 @@ extern void fn_1_A8EB0(s32, s32);
 extern void fn_1_A8DD4(const char *, ...);
 extern void fn_1_A8E78(const char *);
 
-#ifdef __MWERKS__
-s16 fn_1_106EB0__fzgx_obj_lbl_1_data_3F428 = -1;
-#else
-FZGX_OWNER(lbl_1_data_3F428);
-#define fn_1_106EB0__fzgx_obj_lbl_1_data_3F428 (*(s16 *)(lbl_1_data_3F428__fzgx_owner + 0x0))
-#endif
-
-#ifdef __MWERKS__
-u8 *fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0;
-#else
-#define fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0 (*(u8 **)&lbl_1_bss_86EC0)
-#endif
-#ifdef __MWERKS__
-u8 fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC4;
-#else
-FZGX_OWNER(lbl_1_bss_86EC4);
-#define fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC4 (*(u8 *)(lbl_1_bss_86EC4__fzgx_owner + 0x0))
-#endif
-u8 fn_1_106EB0__fzgx_pad_86EC5;
-u8 fn_1_106EB0__fzgx_pad_86EC6;
-#ifdef __MWERKS__
-u8 fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC7;
-#else
-FZGX_OWNER(lbl_1_bss_86EC4);
-#define fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC7 (*(u8 *)(lbl_1_bss_86EC4__fzgx_owner + 0x3))
-#endif
-f32 fn_1_106EB0__fzgx_pad_86EC8;
-#ifdef __MWERKS__
-s16 fn_1_106EB0__fzgx_obj_lbl_1_bss_86ECC;
-#else
-FZGX_OWNER(lbl_1_bss_86ECC);
-#define fn_1_106EB0__fzgx_obj_lbl_1_bss_86ECC (*(s16 *)(lbl_1_bss_86ECC__fzgx_owner + 0x0))
-#endif
-u8 fn_1_106EB0__fzgx_pad_86ECE;
-
-#pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
-    volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0;
-    s = fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC4;
-    s = fn_1_106EB0__fzgx_pad_86EC5;
-    s = fn_1_106EB0__fzgx_pad_86EC6;
-    s = fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC7;
-    s = *(u8 *)&fn_1_106EB0__fzgx_pad_86EC8;
-    s = *(u8 *)&fn_1_106EB0__fzgx_obj_lbl_1_bss_86ECC;
-    s = fn_1_106EB0__fzgx_pad_86ECE;
-}
-#pragma section code_type ".text"
-
-static inline void fn_1_106EB0_init(fn_1_106EB0_Obj *obj) {
+static void fn_1_106EB0_init(fn_1_106EB0_Obj *obj) {
     LineEntry *first;
 
     first = obj->line;
-    if (fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0 != NULL) {
+    if (lbl_1_bss_86EC0 != NULL) {
         OSPanic("get_line.c", 0x3b, "get_line.c: il is already used.");
     }
-    fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0 = fn_1_C6F70();
-    fn_1_106EB0__fzgx_pad_86EC5 = 0;
-    fn_1_106EB0__fzgx_pad_86EC6 = 0;
-    fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC7 = 0;
-    fn_1_106EB0__fzgx_pad_86EC8 = fpscr_floor(first->unk_100 * lbl_1_bss_7AC9C);
-    fn_1_106EB0__fzgx_obj_lbl_1_bss_86ECC = 0;
-    fn_1_106EB0__fzgx_obj_lbl_1_data_3F428 = -1;
-    fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC4 = 1;
+    lbl_1_bss_86EC0 = fn_1_C6F70();
+    lbl_1_bss_86EC5 = 0;
+    lbl_1_bss_86EC6 = 0;
+    lbl_1_bss_86EC7 = 0;
+    lbl_1_bss_86EC8 = fpscr_floor(first->unk_100 * lbl_1_bss_7AC9C);
+    lbl_1_bss_86ECC = 0;
+    lbl_1_data_3F428 = -1;
+    lbl_1_bss_86EC4 = 1;
 }
 
 void fn_1_106EB0(fn_1_106EB0_Obj *obj) {
@@ -143,7 +104,7 @@ void fn_1_106EB0(fn_1_106EB0_Obj *obj) {
     f32 width;
 
 
-    if (!fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC4) {
+    if (!lbl_1_bss_86EC4) {
         fn_1_106EB0_init(obj);
     }
     if (obj->flags & 0x04000000) {
@@ -169,11 +130,11 @@ void fn_1_106EB0(fn_1_106EB0_Obj *obj) {
     }
     fn_1_A8DD4("     val: %4d\n", val);
     pos = fpscr_floor(line->unk_100 * lbl_1_bss_7AC9C);
-    if (pos != fn_1_106EB0__fzgx_pad_86EC8) {
-        fn_1_106EB0__fzgx_pad_86EC8 = pos;
-        fn_1_106EB0__fzgx_obj_lbl_1_bss_86ECC = pos;
-        fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC0[(u16)fn_1_106EB0__fzgx_obj_lbl_1_bss_86ECC + (fn_1_106EB0__fzgx_obj_lbl_1_bss_86EC7 << 9)] = val;
-        fn_1_106EB0__fzgx_pad_86ECE = val;
+    if (pos != lbl_1_bss_86EC8) {
+        lbl_1_bss_86EC8 = pos;
+        lbl_1_bss_86ECC = pos;
+        lbl_1_bss_86EC0[lbl_1_bss_86ECC + (lbl_1_bss_86EC7 << 9)] = val;
+        lbl_1_bss_86ECE = val;
     }
 }
 /* fzgx:end fn_1_106EB0 */
@@ -212,26 +173,12 @@ typedef struct Vec3 {
 /* end game/vec3.h */
 
 extern f32 lbl_1_bss_7AC88;
-#ifdef __MWERKS__
-extern u8 lbl_1_bss_86EC4__fzgx_offset_3[5];
-#else
-FZGX_OWNER(lbl_1_bss_86EC4);
-#define lbl_1_bss_86EC4__fzgx_offset_3 ((u8 *)(lbl_1_bss_86EC4__fzgx_owner + 0x3))
-#endif
 extern void fn_1_17920(s32 index, f32 t, void *arg1);
 extern u32 fn_1_214C4(void *, u32, f32);
 extern void lbl_8006DC6C(void *);
 extern void lbl_8006E15C(f32,f32,f32);
 extern void mathutil_mtxA_rotate_z(s32);
 extern void lbl_8006E0B4(f32,f32,f32);
-#pragma section code_type ".fzgxpool"
-static void fzgx_pool_primer(volatile f64 *d, volatile f32 *f) {  /* fzgx-allow: S2 volatile keeps the verified access order */
- *d=4503601774854144.0; *d=256.0; *f=0.0f; *d=0.0;
- *d=0.00390625; *d=1.0; *f=1.0f; *d=32768.0; *d=0.0078125;
- *d=0.5; *d=-1.0; *d=2.0; *f=32768.0f; *f=-1.0f;
- *d=4503599627370496.0;
-}
-#pragma section code_type ".text"
 #define normal_out(dst, factor) do { \
  f32 z,y,x,s; \
  Vec3 *out=dst; \
@@ -268,11 +215,11 @@ u32 fn_1_1071E8(u8 *arg0,u32 arg1,void *arg2,void *arg3,void *arg4) {
  fn_1_17920(t0,loc_8,0);
  v1=COLI_AREA(arg0)->total;
  if(v1==1) v2=0;
- else v2=lbl_1_bss_86EC4__fzgx_offset_3[0]%(v1-1)+1;
+ else v2=lbl_1_bss_86EC7%(v1-1)+1;
  v4=(void*)COLI_AREA_PROBE(arg0, v2);
  t2=fn_1_20258(v4,&loc_C);
- if(*(s8*)(lbl_1_bss_86EC0+(arg1+(lbl_1_bss_86EC4__fzgx_offset_3[0]<<9)))==-128) {
-  while(arg1!=0 && *(s8*)(lbl_1_bss_86EC0+(arg1+(lbl_1_bss_86EC4__fzgx_offset_3[0]<<9)))==-128) --arg1;
+ if(*(s8*)(lbl_1_bss_86EC0+(arg1+(lbl_1_bss_86EC7<<9)))==-128) {
+  while(arg1!=0 && *(s8*)(lbl_1_bss_86EC0+(arg1+(lbl_1_bss_86EC7<<9)))==-128) --arg1;
  }
  if(0.0==loc_C) {
   f32 z,y,x;
@@ -283,16 +230,16 @@ u32 fn_1_1071E8(u8 *arg0,u32 arg1,void *arg2,void *arg3,void *arg4) {
  } else lbl_8006DBAC(v4);
  if(v4->flags&1) loc_C=-loc_C;
  if(v4->flags&0x02200000) {
-  TRANSLATE_COL(a, 0, (t2*(*(s8*)((u8*)lbl_1_bss_86EC0+arg1+(lbl_1_bss_86EC4__fzgx_offset_3[0]<<9))/256.0)));
+  TRANSLATE_COL(a, 0, (t2*(*(s8*)(lbl_1_bss_86EC0+arg1+(lbl_1_bss_86EC7<<9))/256.0)));
   half=0.0f;
  } else if(v4->flags&0x01800000) {
   if(1.0!=loc_C) lbl_8006E15C(1.0f,loc_C,1.0f);
-  mathutil_mtxA_rotate_z((32768.0*(v4->hcylin*(*(s8*)((u8*)lbl_1_bss_86EC0+arg1+(lbl_1_bss_86EC4__fzgx_offset_3[0]<<9))/128.0))));
+  mathutil_mtxA_rotate_z((32768.0*(v4->hcylin*(*(s8*)(lbl_1_bss_86EC0+arg1+(lbl_1_bss_86EC7<<9))/128.0))));
   TRANSLATE_COL(b, 1, (0.5*-v4->unk_68));
   half=0.5*v4->unk_68;
  } else {
   width=0.5*(v4->scl_x/t2);
-  pos=*(s8*)((u8*)lbl_1_bss_86EC0+arg1+(lbl_1_bss_86EC4__fzgx_offset_3[0]<<9))/256.0;
+  pos=*(s8*)(lbl_1_bss_86EC0+arg1+(lbl_1_bss_86EC7<<9))/256.0;
   sign=pos>0.0f?1.0:-1.0;
   if(1.0!=loc_C) lbl_8006E15C(1.0f,loc_C,1.0f);
   if(__fabs(pos)<width) {
@@ -324,7 +271,6 @@ u32 fn_1_1071E8(u8 *arg0,u32 arg1,void *arg2,void *arg3,void *arg4) {
 #include "psvec.h"
 
 extern f32 lbl_8006D668(u32 *);
-extern u16 lbl_1_bss_86ECC;
 extern u32 fn_1_1071E8(u8 *, u32, void *, void *, void *);
 extern u8 *fn_1_14F04(void);
 

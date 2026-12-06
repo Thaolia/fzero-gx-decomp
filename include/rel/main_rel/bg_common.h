@@ -67,7 +67,7 @@ typedef struct {
 extern Obj_1_bss_854B8 lbl_1_bss_854B8;
 
 // lbl_1_bss_86EC0: .bss size 0x4, 0 refs from bg_common.c
-extern uptr lbl_1_bss_86EC0;
+extern u8 *lbl_1_bss_86EC0;
 
 // lbl_1_data_3F510: .data size 0x68, 3 refs from bg_common.c (own data block)
 extern u8 lbl_1_data_3F510[0x68];
@@ -94,12 +94,8 @@ extern u8 lbl_1_data_3F34C[0xC];
 // lbl_1_data_3F358: .data size 0xB0, 1 refs from bg_common.c (own data block)
 extern u8 lbl_1_data_3F358[0xB0];
 
-// lbl_1_data_3F428: .data size 0xE8, 1 refs from bg_common.c (own data block)
-typedef struct {
-    u16 unk_0;  // 0 loads, 1 stores
-    u8 pad_2[0xE6];
-} Obj_1_data_3F428;
-extern Obj_1_data_3F428 lbl_1_data_3F428;
+// lbl_1_data_3F428: .data size 0x2, 0 refs from bg_common.c (own data block)
+extern s16 lbl_1_data_3F428;
 
 // jumptable_1_data_3F408: .data size 0x1C, 1 refs from bg_common.c (own data block)
 extern u8 jumptable_1_data_3F408[0x1C];
