@@ -114,12 +114,6 @@ typedef struct ReplayScene {
     void (*disp)(void);
 } ReplayScene;
 
-typedef struct ReplayCallbacks {
-    u8 pad_0[0xAC];
-    uptr unk_AC;
-    u8 pad_B0[0x1C];
-    uptr unk_CC;
-} ReplayCallbacks;
 
 extern ReplayState lbl_1_bss_7EFD8;
 extern ReplayRace lbl_1_bss_8B3A0;
@@ -208,7 +202,7 @@ extern void fn_1_1547FC(void);
 extern void fn_1_41A8(void);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 
-void fn_13_A6C(ReplayCallbacks *callbacks);
+void fn_13_A6C(GameTaskHooks *callbacks);
 void fn_13_AFC(void);
 void fn_13_B00(void);
 void fn_13_B08(void);
@@ -418,9 +412,9 @@ s32 fn_13_A48(void) {
 /* fzgx:end fn_13_A48 */
 
 /* fzgx:begin fn_13_A6C */
-void fn_13_A6C(ReplayCallbacks *callbacks) {
-    callbacks->unk_CC = (uptr)fn_13_A40;
-    callbacks->unk_AC = (uptr)fn_13_A48;
+void fn_13_A6C(GameTaskHooks *callbacks) {
+    callbacks->unk_CC = (GameTaskHook)fn_13_A40;
+    callbacks->unk_AC = (GameTaskHook)fn_13_A48;
     lbl_13_bss_38 = 0;
 }
 /* fzgx:end fn_13_A6C */

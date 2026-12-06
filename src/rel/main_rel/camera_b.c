@@ -1571,6 +1571,8 @@ struct CamPresetTable5 lbl_1_data_3A2C = {{
 #undef FOVRATE90
 #undef bad
 #undef obj3
+#pragma opt_lifetimes reset
+#pragma fp_contract reset
 /* fzgx:end fn_1_90E0 */
 
 /* fzgx:begin fn_1_A888 */

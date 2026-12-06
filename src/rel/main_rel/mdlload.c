@@ -1,6 +1,8 @@
 #include "types.h"
 #include "fzgx_ppcfp_expr.h"
 #include "fzgx_layout.h"
+#include "layout_check.h"
+#include "dol/av_callbacks.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
@@ -967,13 +969,14 @@ typedef struct {
 typedef struct {
     u8 pad_0[0x4];
     D523C_Mode *unk_4;
-    u8 pad_8[0x4];
+    void *unk_8;        /* the hook record's `args` pointer: `state` is at AV_HOOK_STATE_OFS (avdisp_mat.c) */
     s32 unk_C;
     s32 unk_10;
     s32 unk_14;
     s32 unk_18;
     s32 unk_1C;
 } D523C_State;
+typedef char D523C_State_state_ofs[(LAYOUT_OFFSETOF(D523C_State, unk_C) == AV_HOOK_STATE_OFS) ? 1 : -1];
 
 /* the block at +0xC140 of lbl_1_data_2A7E0.unk_3C; field names as fn_1_D4FFC's view of it */
 typedef struct {

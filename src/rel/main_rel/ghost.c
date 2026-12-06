@@ -3667,6 +3667,7 @@ void fn_1_EB8F4(void)
 #undef PC
 #undef PB
 #undef lbl_1_bss_7B180
+#pragma fp_contract reset
 /* fzgx:end fn_1_EB8F4 */
 
 /* fzgx:begin fn_1_EC900 */
@@ -5241,6 +5242,8 @@ next:
 #undef gfade
 #undef SCREEN_SCALE
 #undef SIGN_CHAR
+#pragma opt_common_subs reset
+#pragma opt_lifetimes reset
 /* fzgx:end fn_1_ED540 */
 
 /* fzgx:begin fn_1_EE3F4 */
@@ -5481,6 +5484,8 @@ void fn_1_EE530(void) {
 }
 #undef eeclamp
 #undef EE_CAR_OFS
+#pragma opt_common_subs reset
+#pragma opt_lifetimes reset
 /* fzgx:end fn_1_EE530 */
 
 /* fzgx:begin fn_1_EEB44 */
@@ -7754,6 +7759,7 @@ s32 fn_1_F0B5C(s32 i, V3 *out) {
     (*(V3 (*)[14])&fn_1_F0B5C__lbl_1_bss_7C8CE__fzgx_offset_A)[i] = *out;
     return 1;
 }
+#pragma opt_propagation reset
 /* fzgx:end fn_1_F0B5C */
 
 /* fzgx:begin fn_1_F0D10 */

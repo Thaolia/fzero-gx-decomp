@@ -4541,6 +4541,8 @@ void fn_1_A3654(void *player, u32 id) {
 }
 #undef PLAY_SE
 #undef ABS
+#pragma opt_propagation reset
+#pragma opt_propagation reset
 /* fzgx:end fn_1_A3654 */
 
 /* fzgx:begin fn_1_A3A1C */

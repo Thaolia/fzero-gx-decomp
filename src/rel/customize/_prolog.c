@@ -1032,6 +1032,9 @@ void fn_3_CB4(const char *name) {
 #undef CB4_SLOT
 #undef CB4_SUFFIX
 #undef CB4_NAMES
+#pragma opt_propagation reset
+#pragma opt_common_subs reset
+#pragma opt_lifetimes reset
 /* fzgx:end fn_3_CB4 */
 
 /* fzgx:begin fn_3_E64 */

@@ -1766,6 +1766,7 @@ mode_done:
         *(f32 *)(p_lbl_1_rodata_4E0 + 0x14), *(f32 *)(p_lbl_1_rodata_4E0 + 0x14));
     fn_1_54DCC(arg0->unk_15C);
 }
+#pragma opt_propagation reset
 /* fzgx:end fn_1_EE44 */
 
 /* fzgx:begin fn_1_F3D0 */
@@ -3439,6 +3440,8 @@ void fn_1_11544(LiveCam *cam) {
 #undef RAND_FLOAT
 #undef CLAMP
 #undef MIN
+#pragma opt_propagation reset
+#pragma fp_contract reset
 /* fzgx:end fn_1_11544 */
 
 /* fzgx:begin fn_1_11748 */
@@ -3645,9 +3648,9 @@ void fn_1_11ABC(fn_1_11ABC_LiveCamera *camera) {
 
 /* moves dst toward src by rate * f of the difference, per component */
 static inline void fn_1_11C08_follow(fn_1_11C08_Vec *dst, f32 *src, f32 rate, f32 f) {
-    dst->x = dst->x + f * (rate * (src[0] - dst->x));
-    dst->y = dst->y + f * (rate * (src[1] - dst->y));
-    dst->z = dst->z + f * (rate * (src[2] - dst->z));
+    dst->x = dst->x + FZGX_FMULS(f, rate * (src[0] - dst->x));
+    dst->y = dst->y + FZGX_FMULS(f, rate * (src[1] - dst->y));
+    dst->z = dst->z + FZGX_FMULS(f, rate * (src[2] - dst->z));
 }
 
 void fn_1_11C08(fn_1_11C08_Camera *cam) {

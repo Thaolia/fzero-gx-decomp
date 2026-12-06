@@ -18,6 +18,7 @@
 #include "rel/customize/emb_paste_editor.h"
 #include "game/main_rel/car_types.h"
 #include "psvec.h"
+#include "fzgx_ppcfp.h"
 #include "rel/customize/emb_memcard.h"
 #include "rel/customize/emb_preview.h"
 #include "rel/customize/customize_slot.h"
@@ -2038,9 +2039,9 @@ void fn_3_11A38(void) {
     rate += 0.1f;
 
     if (__rlwnm(STATE.unk_C, 7, 31, 31)) {
-        lbl_3_bss_9F640.view.a.z = CLAMP(lbl_3_bss_9F640.view.a.z + trigger * rate, 4.5f, 7.0f);
+        lbl_3_bss_9F640.view.a.z = CLAMP(lbl_3_bss_9F640.view.a.z + FZGX_FMULS(trigger, rate), 4.5f, 7.0f);
     } else if (__rlwnm(STATE.unk_C, 8, 31, 31)) {
-        lbl_3_bss_9F640.view.a.z = CLAMP(lbl_3_bss_9F640.view.a.z + trigger * rate, 4.5f, 10.0f);
+        lbl_3_bss_9F640.view.a.z = CLAMP(lbl_3_bss_9F640.view.a.z + FZGX_FMULS(trigger, rate), 4.5f, 10.0f);
     }
 
     move.z = move.y = move.x = speed = 0.0f;

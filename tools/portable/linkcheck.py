@@ -88,6 +88,11 @@ GAME_MAIN = "dol/av/game_main.c"
 # produced by the linker or the toolchain, never by a source
 LINKER_SYMBOLS = {"_GLOBAL_OFFSET_TABLE_"}
 # an undefined symbol of these causes is a known gap of a world that has no C for it (retail asm, hardware registers)
+# Bounds of each REL module's writable data and bss: the port's own link script (src/tools/game_archive.py) defines them around
+# the module's input sections (fzgx_reldata_<module>_start/_end, fzgx_relbss_<module>_start/_end); only the launcher references
+# them, and the replay of the link here does not use that script.
+PORT_SCRIPT_SYM = re.compile(r"fzgx_rel(?:data|bss)_\w+_(?:start|end)$")
+
 GAP_CAUSES = ("asm_unit", "no_c", "unit_not_compiled", "linker_script")
 CAUSES = """cause of an L-undef row:
   dropped_tu:F      defined only by F, a TU the port leaves out of the link (it replaces F's symbols and lacks this one)
@@ -517,6 +522,8 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
     scan.pulled, scan.nlinked = pulled, len(linked)
     ld_undef, ld_dup = collections.defaultdict(set), collections.defaultdict(set)
     for kind, sym, f in ld or []:
+        if kind == "undef" and PORT_SCRIPT_SYM.match(sym):
+            continue
         (ld_undef if kind == "undef" else ld_dup)[sym].add(f)
 
     def reached(sym, f):

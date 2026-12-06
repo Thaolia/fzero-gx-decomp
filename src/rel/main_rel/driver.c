@@ -990,6 +990,7 @@ f32 lbl_1_data_35864[0x4B] = {
     0.0f, 0.239999995f, 0.0799999982f, 0.0f, 0.239999995f, 0.0799999982f, 0.0f, 0.239999995f, 0.0799999982f, 0.0f, 0.119999997f, 0.109999999f,
     0.0f, 0.159999996f, -0.00999999978f
 };
+#pragma opt_propagation reset
 /* fzgx:end fn_1_A7F84 */
 
 /* fzgx:begin fn_1_A8270 */
@@ -1543,6 +1544,8 @@ void fn_1_A8F78(void) {
     fn_1_A96BC();
 }
 #undef MTXA
+#pragma opt_propagation reset
+#pragma opt_lifetimes reset
 /* fzgx:end fn_1_A8F78 */
 
 /* fzgx:begin fn_1_A8FA0 noprologue */

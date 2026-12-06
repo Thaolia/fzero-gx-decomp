@@ -10,6 +10,7 @@
 #include "rel/main_rel/car.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
+#include "fzgx_ppcfp.h"
 #include "font.h"
 #include "fpscr.h"
 #include "fzgx_interior.h"
@@ -2980,8 +2981,8 @@ void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
     fn_1_550A8();
     angle = (s16)fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_28 + 0x4000;
     eye.x = 0.0f;
-    eye.y = lbl_8006D188((8192.0f + (4096.0f * lbl_8006D188(angle))));
-    eye.z = lbl_8006D188((16384.0f + (8192.0f + (4096.0f * lbl_8006D188(angle)))));
+    eye.y = lbl_8006D188((8192.0f + FZGX_FMULS(4096.0f, lbl_8006D188(angle))));
+    eye.z = lbl_8006D188((16384.0f + (8192.0f + FZGX_FMULS(4096.0f, lbl_8006D188(angle)))));
     radius = fn_1_7B558__lbl_1_bss_6D778__fzgx_offset_4[3];
     at.x = 0.0f;
     at.y = 0.0f;

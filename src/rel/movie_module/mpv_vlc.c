@@ -1086,6 +1086,7 @@ s32 fn_12_11168(void) {
 }
 }
 #undef MPVVLC_VLC_AREA_SIZE
+#pragma opt_propagation reset
 /* fzgx:end fn_12_11168 */
 
 /* fzgx:begin fn_12_11188 */

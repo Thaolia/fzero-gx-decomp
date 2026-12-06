@@ -561,6 +561,7 @@ void fn_12_12324(u8 *src, MPVOutputBlocks *table, void *unused) {
         }
     } while (--count > 0);
 }
+#pragma opt_propagation reset
 /* fzgx:end fn_12_12324 */
 
 /* fzgx:begin fn_12_124A0 */

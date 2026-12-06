@@ -1256,6 +1256,7 @@ void fn_1_12B5B4(s16 arg0, s16 arg1)
     }
 }
 #undef LD
+#pragma opt_unroll_loops reset
 /* fzgx:end fn_1_12B5B4 */
 
 /* fzgx:begin fn_1_12B664 */

@@ -2479,6 +2479,7 @@ void fn_1_9A7BC(void) {
         fn_1_9AD88();
     }
 }
+#pragma opt_common_subs reset
 /* fzgx:end fn_1_9A7BC */
 
 /* fzgx:begin fn_1_9A864 */
@@ -3093,6 +3094,7 @@ void fn_1_9A958(int index, int flag) {
     }
 }
 #endif
+#pragma opt_propagation reset
 /* fzgx:end fn_1_9A958 */
 
 /* fzgx:begin fn_1_9AA2C */
