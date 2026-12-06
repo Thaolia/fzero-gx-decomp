@@ -910,6 +910,17 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   recompiled under its own flags (0 object differs) and the candidate bases are measured by the whole-TU `.text` size. Refused with a reason: `mixed-compiler`,
   `unencodable`, `pragma-conflict`, `pragma-changes-unit`. The ledger check covers every symbol of every unit, and a failed link restores units.json, splits.txt and the
   TU file. A clean plan is necessary, not sufficient (sfx_cnv and bg_aur plan clean and fail the link).
+- r620 round, mixed-compiler: a unit's `mw_version` in units.json is the first entry of `oracle.CANDIDATE_VERSIONS` that matched the unit alone (1.3.2 before 2.5/2.7), not
+  evidence of a retail compile. Measured per unit (the TU compiled under 1.0..2.7 with the unit's flags, scored by objdiff): for 8 TUs one version compiles every function
+  (option/_prolog.c, bg_win.c, archive.c, screen_effect.c, bg_common.c, sel_static_disp.c 2.5; dct_fsri.c 2.7; sel_static_disp_c.c 2.0), so there is no boundary to find: the
+  unit that carries that compiler is marked `"tu_base": true` in units.json and `tumatch.py`, `tucensus.py` and `tufile.tu_check` compile the TU with it instead of the
+  first unit (units.json is re-sorted by `source` on every save, its order cannot say which compiler a TU has); collapse must write the same version into the merged unit.
+  `bg_common.c` `fn_1_105CC8` was never a compiler case (a shared literal pool residue): `pool-primer-order`. Three TUs hold a function that only <= 1.2.5n produces between
+  functions that need >= 1.3 (retail keeps `addi r3,r3,0xd4` as a pointer, or a `bltlr` return layout): `sfd_hds.c` (`fn_12_23F00`), `mpv_cmc.c` (`fn_12_8B0C` | `fn_12_8B4C`),
+  `sfd_tim.c` (`fn_12_2ED74`) are cut at the retail split-unit boundaries into `sfd_hds.c|sfd_hds_b.c`, `mpv_cmc.c|mpv_cmc_b.c`, `sfd_tim.c|sfd_tim_b.c|sfd_tim_c.c` (identical
+  prologue, no device, 15 units 0 differ). The cuts are measured, not proven: they contradict the donor-order alignment of `tumap_movie.py`. Left: `sel_static_disp.c`
+  `fn_1_13A21C` (matches only under GC/1.3.2r while `fn_1_141A80` needs >= 2.5 and its `.data` references lie inside this TU's range). tumatch: 4,469 -> 4,488 of 4,868
+  functions match, `mixed-compiler` 21 -> 1, OPEN 0.
 - `linkcheck.py`: `fzgx_reldata_<module>_start/_end` and `fzgx_relbss_<module>_start/_end` are defined by the port's own link script
   (`game_archive.py`), which this tool's link replay does not use; they are not reported as undefined.
 - `byteorder_audit.py` D-file high rows left (r155): OSReboot.c `__OSReboot` reads the apploader header natively (the GameCube

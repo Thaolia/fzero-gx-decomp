@@ -416,17 +416,33 @@
    "file": "mpv_cmc.c",
    "text": [
     35564,
-    35800
+    35660
    ],
    "functions": [
     "fn_12_8AEC",
-    "fn_12_8B0C",
+    "fn_12_8B0C"
+   ],
+   "source": "CRI Sofdec crimw/dev/sofdec/src/sfdcore/mpv/mpv_cmc.c",
+   "how": {
+    "donor-order, cut by compiler version": 2
+   },
+   "how_before_cut": {
+    "donor-size": 2,
+    "name": 1
+   }
+  },
+  {
+   "file": "mpv_cmc_b.c",
+   "text": [
+    35660,
+    35800
+   ],
+   "functions": [
     "fn_12_8B4C"
    ],
    "source": "CRI Sofdec crimw/dev/sofdec/src/sfdcore/mpv/mpv_cmc.c",
    "how": {
-    "donor-size": 2,
-    "name": 1
+    "donor-order, cut by compiler version": 1
    }
   },
   {
@@ -876,10 +892,29 @@
    "file": "sfd_hds.c",
    "text": [
     147200,
+    147252
+   ],
+   "functions": [
+    "fn_12_23F00"
+   ],
+   "source": "CRI Sofdec crimw/dev/sofdec/src/sfdcore/sfd/sfd_hds.c",
+   "how": {
+    "donor-order, cut by compiler version": 1
+   },
+   "how_before_cut": {
+    "donor-size": 9,
+    "donor-order": 1,
+    "interior": 1,
+    "name": 1
+   }
+  },
+  {
+   "file": "sfd_hds_b.c",
+   "text": [
+    147252,
     149840
    ],
    "functions": [
-    "fn_12_23F00",
     "fn_12_23F34",
     "fn_12_23F5C",
     "fn_12_24570",
@@ -894,10 +929,7 @@
    ],
    "source": "CRI Sofdec crimw/dev/sofdec/src/sfdcore/sfd/sfd_hds.c",
    "how": {
-    "donor-size": 9,
-    "donor-order": 1,
-    "interior": 1,
-    "name": 1
+    "donor-order, cut by compiler version": 11
    }
   },
   {
@@ -1199,7 +1231,7 @@
    "file": "sfd_tim.c",
    "text": [
     187060,
-    192948
+    191860
    ],
    "functions": [
     "fn_12_2DAB4",
@@ -1232,8 +1264,40 @@
     "fn_12_2E9F0",
     "fn_12_2EA6C",
     "fn_12_2EAC4",
-    "fn_12_2EBAC",
-    "fn_12_2ED74",
+    "fn_12_2EBAC"
+   ],
+   "source": "CRI Sofdec crimw/dev/sofdec/src/sfdcore/sfd/sfd_tim.c",
+   "how": {
+    "donor-order, cut by compiler version": 31
+   },
+   "how_before_cut": {
+    "donor-size": 16,
+    "interior": 5,
+    "donor-order": 11,
+    "name": 5
+   }
+  },
+  {
+   "file": "sfd_tim_b.c",
+   "text": [
+    191860,
+    191916
+   ],
+   "functions": [
+    "fn_12_2ED74"
+   ],
+   "source": "CRI Sofdec crimw/dev/sofdec/src/sfdcore/sfd/sfd_tim.c",
+   "how": {
+    "donor-order, cut by compiler version": 1
+   }
+  },
+  {
+   "file": "sfd_tim_c.c",
+   "text": [
+    191916,
+    192948
+   ],
+   "functions": [
     "fn_12_2EDAC",
     "fn_12_2EE48",
     "fn_12_2EE7C",
@@ -1242,10 +1306,7 @@
    ],
    "source": "CRI Sofdec crimw/dev/sofdec/src/sfdcore/sfd/sfd_tim.c",
    "how": {
-    "donor-size": 16,
-    "interior": 5,
-    "donor-order": 11,
-    "name": 5
+    "donor-order, cut by compiler version": 5
    }
   },
   {

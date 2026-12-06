@@ -22714,6 +22714,7 @@
     "status": "matching",
     "mw_version": "GC/2.5",
     "extra_cflags": [],
+    "tu_base": true,
     "tu": "rel/main_rel/archive.c",
     "pool": {
       "@59": "lbl_1_rodata_8224",
@@ -23623,6 +23624,7 @@
     "matching_for": ["GFZE01"],
     "mw_version": "GC/2.5",
     "extra_cflags": [],
+    "tu_base": true,
     "tu": "rel/main_rel/bg_common.c",
     "pool": {
       "...rodata.0": "lbl_1_rodata_78D0"
@@ -24318,6 +24320,7 @@
     "status": "matching",
     "mw_version": "GC/2.5",
     "extra_cflags": [],
+    "tu_base": true,
     "tu": "rel/main_rel/bg_win.c"
   },
   {
@@ -66644,6 +66647,7 @@
       "-fp_contract",
       "off"
     ],
+    "tu_base": true,
     "tu": "rel/main_rel/screen_effect.c",
     "pool": {
       "...rodata.0": "lbl_1_rodata_3180",
@@ -67906,6 +67910,7 @@
     "status": "matching",
     "matching_for": ["GFZE01"],
     "mw_version": "GC/2.5",
+    "tu_base": true,
     "tu": "rel/main_rel/sel_static_disp.c",
     "collapsed": true,
     "extra_cflags": [
@@ -68517,6 +68522,7 @@
       "-fp_contract",
       "off"
     ],
+    "tu_base": true,
     "tu": "rel/main_rel/sel_static_disp_c.c"
   },
   {
@@ -71504,7 +71510,7 @@
       "on,noauto"
     ],
     "collapsed": true,
-    "tu": "rel/movie_module/sfd_hds.c",
+    "tu": "rel/movie_module/sfd_hds_b.c",
     "source": "rel/movie_module/sfd_hds/fn_12_23F34.c",
     "symbols": [
       "fn_12_23F34",
@@ -72108,7 +72114,7 @@
     "status": "matching",
     "mw_version": "GC/1.2.5",
     "extra_cflags": [],
-    "tu": "rel/movie_module/sfd_tim.c"
+    "tu": "rel/movie_module/sfd_tim_b.c"
   },
   {
     "module": "movie_module",
@@ -72124,7 +72130,7 @@
     "mw_version": null,
     "extra_cflags": [],
     "collapsed": true,
-    "tu": "rel/movie_module/sfd_tim.c"
+    "tu": "rel/movie_module/sfd_tim_c.c"
   },
   {
     "module": "movie_module",
@@ -73319,6 +73325,7 @@
     "mw_version": "GC/2.7",
     "extra_cflags": [],
     "collapsed": true,
+    "tu_base": true,
     "tu": "rel/movie_module/dct_fsri.c",
     "pool": {
       "@65": "lbl_12_rodata_658",
@@ -73476,7 +73483,7 @@
       "fn_12_8B4C"
     ],
     "status": "matching",
-    "tu": "rel/movie_module/mpv_cmc.c"
+    "tu": "rel/movie_module/mpv_cmc_b.c"
   },
   {
     "module": "movie_module",
@@ -73826,6 +73833,7 @@
     "matching_for": ["GFZE01"],
     "mw_version": "GC/2.5",
     "extra_cflags": [],
+    "tu_base": true,
     "tu": "rel/option/_prolog.c"
   },
   {

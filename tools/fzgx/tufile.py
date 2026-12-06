@@ -332,10 +332,11 @@ def tu_check(p: Project, tu_source: str) -> Tuple[bool, str]:
     units = [u for u in p.load_units() if u.get("tu") == tu_source]
     if not units:
         return False, "no block units"
-    meta = p.objdiff_units().get(p.objdiff_unit_name(module, units[0]["source"]), {})
+    lead = next((u for u in units if u.get("tu_base")), units[0])  # `tu_base`: the unit whose compiler the TU compile takes
+    meta = p.objdiff_units().get(p.objdiff_unit_name(module, lead["source"]), {})
     flags = meta.get("scratch", {}).get("c_flags", "").replace(" -lang=c", "")
     flags += f" -i include -i build/{p.version}/include"
-    mw = units[0].get("mw_version") or ("GC/1.2.5n" if module == "main" else "GC/1.3.2")
+    mw = lead.get("mw_version") or ("GC/1.2.5n" if module == "main" else "GC/1.3.2")
     out = p.build_dir / "gen" / "tu_check" / (Path(tu_source).stem + ".o")
     out.parent.mkdir(parents=True, exist_ok=True)
     cmd = [str(ROOT / "build/tools/wibo"), str(ROOT / "build/compilers" / mw / "mwcceppc.exe")]

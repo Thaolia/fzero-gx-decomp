@@ -9,7 +9,8 @@ state/portable/tumatch_baseline.json stops matching, 1 when one does (or its TU 
 
 tools/portable/tucensus.py proves that the 158 TUs made of fzgx:begin/end blocks COMPILE as one unit; it says nothing
 about the code. This tool compiles each TU file the way `fzgx tu-check` does (compiler version and flags of the first
-block's unit) and diffs the object with objdiff against the retail split object of every unit of that TU, in two-object
+block's unit, or of the unit marked `"tu_base": true` in units.json: units.json is sorted by `source` whenever a tool saves it, so the
+order cannot say which compiler a TU has) and diffs the object with objdiff against the retail split object of every unit of that TU, in two-object
 mode as oracle._diff does for an uncarved function. Per function:
 
   exact      objdiff 100 %
@@ -162,8 +163,9 @@ def enumerate_tus(p, only, majority=False):
             mw = u.get("mw_version") or ("GC/1.2.5n" if u["module"] == "main" else "GC/1.3.2")
             rows.append({"source": u["source"], "gen": meta.get("metadata", {}).get("source_path"),
                          "symbols": list(u["symbols"]), "pool": dict(u.get("pool") or {}), "mw": mw, "flags": flags.strip(), "target": meta.get("target_path"),
-                         "module": u["module"]})
-        base = (rows[0]["mw"], rows[0]["flags"])
+                         "module": u["module"], "tu_base": bool(u.get("tu_base"))})
+        lead = next((r for r in rows if r["tu_base"]), rows[0])  # units.json `tu_base`: the unit whose compiler the one TU compile takes
+        base = (lead["mw"], lead["flags"])
         if majority:  # the flag set of most of the TU's functions instead of the first unit's (units.json order is not file order)
             count = Counter()
             for r in rows:

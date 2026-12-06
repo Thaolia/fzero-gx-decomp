@@ -86,10 +86,11 @@ def enumerate_tus(p, only):
         if only and not any(o in tu for o in only):
             continue
         module = tu.split("/")[1] if tu.startswith("rel/") else "main"
-        meta = objd.get(p.objdiff_unit_name(module, units[0]["source"]), {})
+        lead = next((u for u in units if u.get("tu_base")), units[0])  # units.json `tu_base`: the unit whose compiler the TU compile takes
+        meta = objd.get(p.objdiff_unit_name(module, lead["source"]), {})
         flags = meta.get("scratch", {}).get("c_flags", "").replace(" -lang=c", "")
         flags += f" -i include -i build/{p.version}/include"
-        mw = units[0].get("mw_version") or ("GC/1.2.5n" if module == "main" else "GC/1.3.2")
+        mw = lead.get("mw_version") or ("GC/1.2.5n" if module == "main" else "GC/1.3.2")
         configs = {(u.get("mw_version") or "-", tuple(u.get("extra_cflags") or ())) for u in units}
         real = {c for c in configs if c[0] != "-" or c[1]}
         mixed = len({c[0] for c in real if c[0] != "-"} | {c[1] for c in real if c[1]}) > 1
