@@ -124,12 +124,12 @@
    "file": "emb_memcard.c",
    "text": [
     48536,
-    63876
+    50176
    ],
    "data_sec": 5,
    "data": [
     6704,
-    13020
+    6720
    ],
    "anchor_refs": [
     49960
@@ -145,7 +145,27 @@
     "fn_3_C234",
     "fn_3_C28C",
     "fn_3_C328",
-    "fn_3_C3B4",
+    "fn_3_C3B4"
+   ],
+   "confidence": {
+    "text+data": 2,
+    "text-range": 7,
+    "data-vote": 4
+   }
+  },
+  {
+   "file": "emb_memcard_b.c",
+   "text": [
+    50176,
+    63876
+   ],
+   "data_sec": 5,
+   "data": [
+    6720,
+    13020
+   ],
+   "anchor_refs": [],
+   "functions": [
     "fn_3_C400",
     "fn_3_CE94",
     "fn_3_D9A0",
@@ -156,9 +176,9 @@
     "fn_3_F948"
    ],
    "confidence": {
-    "text+data": 2,
-    "text-range": 7,
-    "data-vote": 4
+    "text+data": 0,
+    "text-range": 0,
+    "data-vote": 0
    }
   },
   {
@@ -223,7 +243,7 @@
    "file": "emblem.c",
    "text": [
     77948,
-    87340
+    83648
    ],
    "data_sec": 5,
    "data": [
@@ -261,7 +281,27 @@
     "fn_3_1443C",
     "fn_3_1445C",
     "fn_3_14600",
-    "fn_3_146BC",
+    "fn_3_146BC"
+   ],
+   "confidence": {
+    "text+data": 0,
+    "text-range": 27,
+    "data-vote": 0
+   }
+  },
+  {
+   "file": "emblem_b.c",
+   "text": [
+    83648,
+    87340
+   ],
+   "data_sec": 5,
+   "data": [
+    13744,
+    13744
+   ],
+   "anchor_refs": [],
+   "functions": [
     "fn_3_146C0",
     "fn_3_14778",
     "fn_3_14794",
@@ -273,7 +313,7 @@
    ],
    "confidence": {
     "text+data": 0,
-    "text-range": 27,
+    "text-range": 0,
     "data-vote": 0
    }
   },

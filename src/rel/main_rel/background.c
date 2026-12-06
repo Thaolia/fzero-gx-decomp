@@ -6206,6 +6206,8 @@ void fn_1_9D420(ColiSub54 *obj, s32 count) {
 /* fzgx:end fn_1_9D420 */
 
 /* fzgx:begin fn_1_9D77C */
+/* this unit is built with -fp_contract off (units.json); the rest of the file keeps the module default */
+#pragma fp_contract off
 
 
 /* The items are ColiSub54 records: where pointers widen the pads grow so `link` (unk_38) and the
@@ -6537,6 +6539,7 @@ void fn_1_9DB04(void) {
         }
     }
 }
+#pragma fp_contract reset
 /* fzgx:end fn_1_9DB04 */
 
 #if !FZGX_RETAIL_LAYOUT

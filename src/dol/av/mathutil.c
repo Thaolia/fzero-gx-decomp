@@ -2,7 +2,7 @@
 #include "game/vec3.h"
 #include "dolphin/hw_regs.h"
 #include "fzgx_ppcfp.h"
-#include "fzgx_ppcfp_wide.h"
+#include "fzgx_ppcfp_f64.h"
 
 /* Engine math library (mathutil.c, shared with the Monkey Ball engine). Most routines are
  * CodeWarrior asm functions in the original: they work on the locked-cache matrix stack with

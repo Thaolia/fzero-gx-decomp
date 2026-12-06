@@ -2415,7 +2415,6 @@ extern void fn_1_8F45C(Fn1_8F45C_Object *, u32, u32, u32);
 extern uptr fn_1_435C(uptr);
 extern s32 fn_1_3F8C(const char *, void (*)(void), void *, u32);
 extern void fn_1_12CEA8(s16, u8 *, u32, u32, s32);
-extern void fn_1_12E0B8(s32, s16, Fn12E0B8_Car *, Fn12E0B8_Car *, s32, const char **, u32);
 extern void OSPanic(const char *, int, const char *, ...);
 #endif
 
@@ -2490,6 +2489,10 @@ static inline void fn_1_12D404_children(s16 v6, u8 *arg1, s32 (*arg5)[2], uptr a
 
 }
 void fn_1_12D404(u8 *arg0, u8 *arg1, u32 arg2, uptr arg3, s32 *arg4, s32 (*arg5)[2], uptr arg6, u32 arg7, s32 arg8, const char **arg9, u32 arg10) {
+    /* Caller-side spelling that sets this block's argument extension (block scope: the prologue's prototype stays for the others). */
+#ifdef __MWERKS__
+    extern void fn_1_12E0B8(s32, s16, Fn12E0B8_Car *, Fn12E0B8_Car *, s32, const char **, u32);
+#endif
     s32 bss_offset;
     u8 *p0;
     s32 *p4;

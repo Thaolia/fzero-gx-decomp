@@ -1,4 +1,8 @@
 #include "types.h"
+#ifdef __MWERKS__
+/* the loader's .bss run is one declared object for the scheduler (see after the includes) */
+#define lbl_1_bss_384C0 lbl_1_bss_384C0_u32
+#endif
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/load_state.h"
@@ -10,6 +14,12 @@
 #include "dolphin/arq.h"
 #include "rel/main_rel/loadfile.h"
 #include "fzgx_endian.h"
+#ifdef __MWERKS__
+#undef lbl_1_bss_384C0
+extern u8 lbl_1_bss_384C0[0x5870];
+/* the u32 every other block reads is the run's first word */
+#define lbl_1_bss_384C0 (*(u32 *)lbl_1_bss_384C0)
+#endif
 
 typedef struct Fn464BCEntry {
     u32 unk_00;

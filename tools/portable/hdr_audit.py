@@ -82,7 +82,7 @@ import pickle
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from _clang import ARGS, K, ROOT, parse_memo, rel, scan, source_files  # noqa: E402
+from _clang import ARGS, K, ROOT, parse_memo, rel, scan, slotted, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 from decl_audit import PPC_ARGS, _flatten, _strip, per_file  # noqa: E402
 
@@ -155,6 +155,7 @@ def judge(tu_file, name, decl_file, def_file, uses):
     return kind, "bad", notes, sizes
 
 
+@slotted
 def _job(a):
     try:
         return judge(*a)

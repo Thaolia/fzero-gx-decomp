@@ -488,6 +488,7 @@ uptr fn_12_CCC4(uptr arg0) {
 /* fzgx:end fn_12_CCC4 */
 
 /* fzgx:begin fn_12_CF2C */
+#pragma optimize_for_size on
 /* --- rel/movie_module/fn_12_CF2C.c --- */
 typedef MPVContext_u1 MovieSlot;
 
@@ -587,4 +588,5 @@ void fn_12_D038(void) {
         }
     }
 }
+#pragma optimize_for_size reset
 /* fzgx:end fn_12_D038 */

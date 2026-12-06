@@ -2,8 +2,11 @@
 """Runs every portability audit of tools/portable/ over the whole tree and compares it with a triaged baseline.
 
   python3 tools/portable/auditall.py [--check] [--only TOOL[,TOOL]] [--jobs N] [--parallel P] [--json OUT]
-                                     [--files F.c ...] [--no-cache] [--no-scan-cache] [--no-regional] [--cache-dir DIR] [--from-dir DIR] [--seed-file F.json] [--list-untriaged]
+                                     [--files F.c ...] [--since REV] [--no-cache] [--no-scan-cache] [--no-slots] [--no-regional] [--cache-dir DIR]
+                                     [--from-dir DIR] [--seed-file F.json] [--list-untriaged]
   python3 tools/portable/auditall.py --write-baseline [--only ...]      (rewrites state/portable/audit_baseline.json)
+  python3 tools/portable/auditall.py --migrate-baseline [--baseline F.json] [--migration-out T.json]   (no audit is run)
+  python3 tools/portable/auditall.py [--check|--write-baseline] --migrate-keys T.json [--baseline F.json] [--key-digits N]
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
@@ -21,6 +24,28 @@ Every row of every audit becomes a finding with a stable key
 dropped), plus a severity (info < low < med < high; each tool's own rank/verdict/conf/sev mapped onto it).
 Rows that differ only by line number or by how many sites share a key collapse into one key.
 
+KEY STABILITY (r610). The key names WHAT is wrong and WHERE; it must not change when something else in the tree changes.
+A message carries the finding (the object, the type pair, the offset of the access, the literal at the site) and often a
+WITNESS: another file or function the tool followed to prove it (`mmu_arg at src/.../screen_effect_b.c, 4 hops`, `[def
+src/...]`, `filled by f src/...c (chain, 1 call(s) deep)`), a count (`107 indirect calls`, `5 cast(s)`, `[table 96]`), a size
+derived from a layout (`(266592)`, `(0x5dc/0x600)`) or a candidate list (`rare 5736 memset 8 x T (PPC .., host ..)`). Those
+change when ANOTHER file changes, the key then changes with the finding unchanged, the check cries "1 new, 1 fixed" and the
+verdict is lost. So the message of the key is `stable_msg(tool, class, msg)` (KEY_RULES below: tool, class, regex,
+replacement; applied in order, idempotent); the full text stays in the finding (`msg`) and is the detail line printed for a
+NEW row and kept in `--json`. A new audit, or a new message form, adds its rule in the same patch.
+  * The baseline is read through the same function (`load_baseline`): a key written with an older rule set is canonicalised
+    when it is loaded (verdict/reason kept, several old keys that become one merge to the most cautious verdict), so a
+    rule change never loses a triage; the file itself is rewritten by --write-baseline or --migrate-baseline.
+  * --migrate-baseline: rewrites the baseline with canonical keys without running any audit; --migration-out T.json writes the
+    table {old key: new key} (+ the merges). --migrate-keys T.json applies such a table first (an explicit rename that a
+    rule cannot express), with --check (dry run: nothing is written) or --write-baseline. --baseline F.json reads/writes a
+    copy of the baseline file (tests).
+  * Guard: a key (current rows, whole tree) whose message still holds a path `src/` `include/` ..., a count word (`N hops`,
+    `N sites`, `N cast(s)` ...) or a decimal number of KEY_DIGITS (default 4, --key-digits N) digits or more outside `[ ]` is
+    reported as `UNSTABLE KEY` and makes the run exit 1, unless KEY_GUARD_OK names the (tool, class, kind) with its reason
+    (cross-file findings name both files by nature; the literal of a call site is its identity). In `--files` mode the
+    guard only prints. Fix: a rule in KEY_RULES (then `--migrate-baseline`), not an exception.
+
 --check (default) exits 1 when a finding of severity med or higher is not in the baseline and prints only
   those new rows (a new row of a lower severity is counted, not printed); it also lists baseline keys that no
   longer appear ("fixed": drop them with --write-baseline).
@@ -34,16 +59,35 @@ Rows that differ only by line number or by how many sites share a key collapse i
 An audit that fails is a FAILURE, never zero findings: a non-zero exit status, a Python traceback on its
 stderr, a missing/unreadable/wrongly shaped JSON, or zero rows where the baseline holds five or more keys of
 that tool. Any failure makes the exit status 2 (it wins over 1) and prints the failing tool's stderr tail.
-Results are cached per tool in .fzgx/portable/auditall_cache/, valid while no file under src/ include/ config/
-nor the tool's scripts changed (mtime, size); `--no-cache` forces a run of every audit (their per-file results below are still used; `--no-scan-cache` switches
-those off too).
+Results are cached per tool in .fzgx/portable/auditall_cache/ (`<tool>.json`: fingerprint, the audit's raw output, the rows).
+The fingerprint (tool_fp) is the sha1 of the CONTENT of src/ include/ config/ (a checkout, a rebuild of build/include or a
+`touch` no longer invalidates anything: it used to be their mtimes), of the audit's script and of the sibling modules it imports
+(tools/portable/_digest.py: the parsed code, so a comment, a docstring or the `__main__` block of an imported module does not
+count), of its DEPS (triage files...), of the shared flags, and for the audits that parse C of the port checkout's compat headers
+(`-include`d by every parse). auditall.py itself is NOT in it: when only auditall.py changed (an adapter, SEEDS, key
+normalisation: `adapter_fp`), the cached raw output is read again by the adapters and no audit runs. `--no-cache` forces a run of
+every audit (their per-file results below are still used; `--no-scan-cache` switches those off too).
 Below that, the audits keep the result of each parsed file in .fzgx/portable/scan_cache/ (tools/portable/_clang.py:
-`scan(cache=True)`, `job_cached`), valid while the file, everything it includes, the scripts and the flags are
-unchanged: a run after a small change re-parses only the files that include what changed. Summary: one row per tool/class with
-counts total/new/known/fixed and the wall time of the tool.
-Cost: a cold run parses and analyses the ~3,900 sources once per audit (the analysis in Python, not libclang, takes
-most of the time); --jobs N (default 8) is the total number of
-parser processes, shared by the --parallel P (default 3) audits running at once.
+`scan(cache=True)`, `job_cached`), valid while everything the parse read has the same CONTENT (the (mtime, size) of each file is the
+fast path, a sha1 stored in the entry the fallback; an entry valid by content only is refreshed), and the scripts (the same
+digests), the flags and the command line are unchanged: a run after a small change re-parses only the files that include what
+changed, and one that rewrote a header with the same text re-parses nothing. After the table, "parse cache" lists for every audit
+how many files it had to parse again and why (scripts/flags changed, no entry, which changed file: `include/x.h x120`): the
+first thing to read when a run is slow. Cost: a cold run parses and analyses the ~3,900 sources once per audit (the analysis in
+Python, not libclang, takes most of the time; cbview and cbsize parse every file twice, ~30 min each cold at 2 workers).
+Scheduling: every parser process (`scan`, `job_cached`, the pools of decl/hdr/regread) takes one of --jobs N (default 8) machine-wide
+CPU slots (flock files in <cache-dir>/slots, `_clang.cpu_slot`) for the length of a file, and each such audit gets N workers: the
+--parallel P (default 3) audits running at once share the N slots, and the last audit of a run is no longer left alone on N/P
+workers. The audits start longest first, from the cold times kept in <cache-dir>/timings.json (never timed: first, in ORDER's order).
+`--no-slots` restores N/P workers per audit (shortarr and swapcover, which compile with GCC in --jobs threads after parsing, keep them). gccall (GCC, not parsers) gets N/2 compiles.
+
+--since REV: run only the audits whose inputs changed since revision REV (`git diff --name-only REV` plus the untracked files; tool_inputs):
+a changed docs/, *.md, baseline, tests/ or other tools/ directory touches none; a change to the script of an audit, to a module it imports,
+to its DEPS or to the shared flags touches those audits; a change to src/, include/, config/, state/, auditall.py or any other path
+touches every audit (they all read the tree), so the option pays for a tools-only or docs-only change on a cold or partial cache; the skipped
+audits are listed and their keys are neither new nor fixed. It sees only this repository's git: a change of the port checkout (compat
+headers, flags) or of build/ is invisible to it. It trusts that REV passed a full --check: that is the integrator's last gate; a revision older than 31 days (FULL_EVERY_DAYS) runs everything, and a full `--check` (no --since) stays the reference. Not with
+--write-baseline.
 
 --seed-file F.json: with --write-baseline, {key: [verdict, reason]} for keys SEEDS does not cover (a key that
 is still "untriaged" in the file is re-seeded on every write, so improved seeds reach it).
@@ -73,6 +117,8 @@ ROOT = Path.cwd().resolve()
 BASELINE = ROOT / "state/portable/audit_baseline.json"
 CACHE_DIR = ROOT / ".fzgx/portable/auditall_cache"
 PORT = ROOT / "tools/portable"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _digest  # noqa: E402  (stdlib only: what an audit's cached result depends on)
 SEV = {"info": 0, "low": 1, "med": 2, "high": 3}
 GATE = SEV["med"]
 
@@ -109,6 +155,141 @@ def sevmap(v, table, default="med"):
 def F(cls, file, fn, msg, sev, line=0):
     return {"cls": cls, "file": frag_name(str(file or "").replace(str(ROOT) + "/", "")), "fn": fn or "", "msg": norm_msg(msg),
             "sev": sev, "line": line or 0}
+
+
+# --- stable key messages (r610) -------------------------------------------------------------------------------
+_PATH = r"(?:src|include)/[\w./+-]+?\.[ch]\b"
+_HEX = r"0x[0-9A-Fa-f]+"
+# (tools `|`-separated or `*`, class regex, pattern, replacement): what each rule removes is a witness (another file or
+# function the tool followed), a count, or a size/offset derived from a layout elsewhere; what stays names the finding.
+KEY_RULES = [
+    # clang spells an anonymous type with the file that defines it
+    ("*", r".", r"\((unnamed|anonymous)((?: struct| union)?) at [^)]*\)", r"(\1\2)"),
+    # handle: the MMU witness (file, hops), the number of indirect calls, the list of every declaration of a global
+    ("handle", r"^H-viewptr$", r"\s*\(mmu_[^)]*\)", ""),
+    ("handle", r"^H-hook$", r"\b\d+ indirect calls", "indirect calls"),
+    ("handle", r"^H-mixed$", r"declared as \[.*?(?:\]|$)", "declared as mixed types"),
+    # byteorder / stream: the file that defines the object, the file of the filler, the flow chain across calls
+    ("byteorder", r"^B-", r"\s*\[def [^\]]*\]", ""),
+    ("byteorder|stream", r"^(?:D-file|S-likely)$", r"\b((?:filled by|from) [\w$]+) " + _PATH, r"\1"),
+    ("byteorder|stream", r"^(?:D-file|S-likely)$", r"\s*\([^()]*call\(s\) deep[^()]*\)", ""),
+    # declared/defined sizes and the paths of the use sites (the type names carry the finding)
+    ("decl|hdr|extsize", r".", r"(?<=\S) \(\d+\)", ""),
+    ("hdr", r"^H-(?:blob|small)$", r"declared \d+ bytes on LP64, defined \d+ \(PowerPC \d+/\d+\)", "size differs on LP64"),
+    ("extsize", r"^E-ptr$", r"\s*\(" + _PATH + r"\)", ""),
+    ("extsize", r"^E-ptr$", r"\bof \d+ declared bytes", "of the declared bytes"),
+    ("extsize", r"^E-ptr$", r"; the definition has only \d+$", "; the definition is smaller"),
+    # view / lp64: sizes of both layouts, the definition's path, the list of leaves
+    ("view", r"^V-", r"\s*\(" + _HEX + "/" + _HEX + r"\)", ""),
+    ("view", r"^V-(?:param|decl)$", r"\s*\(" + _PATH + r"\)", ""),
+    ("view", r"^V-(?:param|cast|decl)$", r"(?<=`): (?:same PowerPC|\d+ ).*$", ""),
+    ("lp64", r"^(?:A|I|A-view|C-infer)$", r"\s*\(" + _HEX + r" bytes PowerPC, " + _HEX + r" LP64\)", ""),
+    ("lp64", r"^C-infer$", r"\s*\(" + _HEX + r" PowerPC, " + _HEX + r" LP64\)", ""),
+    ("lp64", r"^A-view$", r"\s*\(" + _HEX + "/" + _HEX + r"\)(?: \(PowerPC/LP64 sizes\))?", ""),
+    ("lp64", r"^A-view$", r"; \d+ field\(s\) at the same PowerPC offset differ on LP64:.*$", ""),
+    ("lp64", r"^(?:A|I)$", r", at " + _HEX + r" on LP64", ""),
+    ("lp64", r"^X-retail$", r"; lands on .*$", ""),
+    # overlay: both definitions are the finding (paths kept); sizes and counts are not
+    ("overlay", r"^O-decl$", r"\s*\(LP64 " + _HEX + r"\)", ""),
+    ("overlay", r"^O-overlap$", r", \d+ member pair\(s\) overlap", ", member pair(s) overlap"),
+    ("overlay", r"^O-overlap$", r"\s*\[" + _HEX + r"\+\d+\]", ""),
+    ("overlay", r"^O-shift$", r", \d+ member\(s\) at one PPC offset", ", member(s) at one PPC offset"),
+    ("overlay", r"^O-shift$", r"(?<=\w)@" + _HEX, ""),
+    # the host offset of a member moves when an earlier field of its record is widened: the PPC offset and the names stay
+    ("decl", r"^D-shape$", r"\shost\+" + _HEX + r" here,\s*host\+" + _HEX, " here,"),
+    ("lp64", r"^(?:A|I)$", r"(" + _HEX + r") is `[^`]*` on PowerPC", r"\1 on PowerPC"),
+    ("copy", r"^C-mismatch$", r"\s*\(src \[.*?\] dst \[.*?\]\)", ""),
+    ("copy", r"^C-mismatch$", r"\s" + _PATH, ""),
+    ("padview", r"^P-pad$", r"\s*\(\d+ cast\(s\), e\.g\. [^)]*\)", ""),
+    ("trunc", r"^T-roundtrip$", r"\svia \S+(?: > \S+)* (?=integer converted)", " "),
+    ("imgaddr", r"^T-thread$", r"\s*size \S+ priority \S+$", ""),
+    ("linkcheck", r"^L-size", r"commons of .*$", "commons"),
+    ("linkcheck|gccall", r"^(?:L-compile|G-gcc)$", _PATH + r": ", ""),
+    ("ctxview", r"^C-", r"\s*\(" + _PATH + r"\)", ""),
+    ("regread", r"^R-varargs-short$", r"\[table \d+\]", "[table]"),
+    ("stack", r"^S-", r"\bavail \d+ ext \d+", ""),
+    # stride: the evidence word and the candidate types (every other type of that size in the tree) change with the tree;
+    # the literal, the operation and the object stay. R-elem keeps the stepped element type.
+    ("stride", r"^R-elem$", r"^\w+ (\d+) (\w+) ([\w.]+) \(host " + _HEX + r"\) stepped by element.*$", r"\1 \2 \3"),
+    ("stride", r"^R-(?:alloc|buffer|stride)$",
+     r"^\w+ (\d+) (.*?)\s*(?:\d+ x )?[\w.]+ \((?:PPC|host) " + _HEX + r".*$", r"\1 \2"),
+]
+_KEY_RULES = [(set(t.split("|")), re.compile(c), re.compile(p), r) for t, c, p, r in KEY_RULES]
+
+
+def stable_msg(tool, cls, msg):
+    """The message of the key: `msg` without the witnesses, counts and derived sizes of KEY_RULES. Idempotent."""
+    for tools, cre, pat, rep in _KEY_RULES:
+        if ("*" in tools or tool in tools) and cre.search(cls):
+            msg = pat.sub(rep, msg)
+    return re.sub(r"\s+", " ", msg).strip()
+
+
+# Guard: what must not be left in a key. (tool, class regex, kind, reason): a kind that is the finding itself there.
+KEY_DIGITS = 4
+KEY_GUARD_OK = [
+    ("overlay", r"^O-", "path", "cross-file by nature: both definitions are named"),
+    ("stride", r".", "digits", "the literal of the call site (memset size, index step) is the finding"),
+    ("numconv", r".", "digits", "the expression text of the site"),
+    ("handle", r"^H-widen$", "digits", "the expression text of the site"),
+]
+_G_PATH = re.compile(r"(?<![\w/.-])(?:src|include|config|tools|build)/[\w./+-]+")
+_G_COUNT = re.compile(r"\b\d+ (?:hops?|calls?|sites?|casts?|reads?|callers?|uses?|accesses|entries|members?|leaf|leaves|"
+                      r"fields?|pairs?)\b|\bhops?\b|\bwitness\b|call\(s\) deep")
+
+
+def key_problems(key, digits=None):
+    """Why `key` (tool|class|file|function|message) will not survive a change elsewhere: [(kind, text)]; [] when stable."""
+    parts = key.split("|", 4)
+    if len(parts) < 5:
+        return []
+    tool, cls, msg = parts[0], parts[1], parts[4]
+    dig = re.compile(r"(?<![\w.\[])\d{%d,}(?![\w.\]])" % (digits or KEY_DIGITS))
+    out = []
+    for kind, rx in (("path", _G_PATH), ("count", _G_COUNT), ("digits", dig)):
+        m = rx.search(msg)
+        if m and not any(t == tool and re.search(c, cls) and k == kind for t, c, k, _ in KEY_GUARD_OK):
+            out.append((kind, m.group(0)))
+    return out
+
+
+# merge priority, most cautious first; `untriaged` is last: it is the absence of a verdict, and a merge that kept it over a
+# real verdict would lose the triage (--write-baseline re-seeds an untriaged key)
+VERDICT_ORDER = ["unproven", "known", "seen-before", "harmless", "info", "untriaged"]
+
+
+def canon_key(key):
+    parts = key.split("|", 4)
+    if len(parts) < 5:
+        return key
+    return "|".join(parts[:4] + [stable_msg(parts[0], parts[1], parts[4])])
+
+
+def merge_entry(a, b):
+    """Two baseline entries whose keys became one: the most cautious real verdict (its reason), the higher severity."""
+    last = len(VERDICT_ORDER)
+    ra = VERDICT_ORDER.index(a.get("verdict")) if a.get("verdict") in VERDICT_ORDER else last
+    rb = VERDICT_ORDER.index(b.get("verdict")) if b.get("verdict") in VERDICT_ORDER else last
+    win = a if ra <= rb else b
+    sev = max((a.get("sev", "info"), b.get("sev", "info")), key=lambda x: SEV.get(x, 0))
+    return {**win, "sev": sev}
+
+
+def canon_baseline(keys, table=None):
+    """({canonical key: entry}, {canonical key: [old keys]} for the keys that changed, [keys that merged entries with
+    different verdicts]). `table` {old: new} is applied first (an explicit rename)."""
+    out, src, conflicts = {}, {}, []
+    for k, v in keys.items():
+        nk = canon_key((table or {}).get(k, k))
+        if nk in out:
+            if out[nk].get("verdict") != v.get("verdict"):
+                conflicts.append(nk)
+            out[nk] = merge_entry(out[nk], v)
+        else:
+            out[nk] = dict(v)
+        if nk != k:
+            src.setdefault(nk, []).append(k)
+    return out, src, conflicts
 
 
 # --- adapters: parsed JSON -> list of findings -------------------------------------------------------------
@@ -613,6 +794,8 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
 REGIONAL = {"stack", "stride", "evalorder", "overlay", "handle", "byteorder", "view", "copy", "decl", "hdr", "race", "rodata",
             "fnptr", "trunc", "lp64", "libembed", "localinit", "numconv", "extsize", "protomatch", "rawgaps",
             "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview"}
+# audits that parse through _clang.py but then compile with GCC in --jobs threads (not slotted): they keep the N/P workers
+GCC_PHASE = {"shortarr", "swapcover"}
 # audits whose own command line has no --jobs (argparse would reject it)
 NO_JOBS = {"twin"}
 # exit statuses that are a report, not a crash (textword_audit exits 1 while a finding remains)
@@ -721,16 +904,190 @@ def seed_for(tool, f):
 
 # --- running ------------------------------------------------------------------------------------------------
 
+_STAMP = {}      # path -> [mtime_ns, size, sha1 of the content]: a file is read again only when its (mtime, size) moved
+_STAMP_DIRTY = []
+
+
 def stamp(tops):
+    """sha1 over the path and the CONTENT of every .c .h .json .py .sh under `tops` (it used to hold the mtimes: a checkout, a
+    rebuild of generated headers or a `touch` made every audit run again for nothing). The content hash of a file is kept in
+    <cache-dir>/memo.json by (mtime, size), so a run reads only what changed."""
     h = hashlib.sha1()
     for top in tops:
         for dp, dn, fn in os.walk(ROOT / top):
             dn.sort()
             for f in sorted(fn):
                 if f.endswith((".c", ".h", ".json", ".py", ".sh")):
-                    st = os.stat(os.path.join(dp, f))
-                    h.update(f"{os.path.join(dp, f)} {st.st_mtime_ns} {st.st_size}\n".encode())
+                    p = os.path.join(dp, f)
+                    try:
+                        st = os.stat(p)
+                        e = _STAMP.get(p)
+                        if e is None or e[0] != st.st_mtime_ns or e[1] != st.st_size:
+                            e = _STAMP[p] = [st.st_mtime_ns, st.st_size, hashlib.sha1(Path(p).read_bytes()).hexdigest()]
+                            _STAMP_DIRTY.append(p)
+                        h.update(p.encode() + b" " + e[2].encode() + b"\n")
+                    except OSError:
+                        h.update(p.encode() + b" unreadable\n")
     return h.hexdigest()
+
+
+def load_memo(cache_dir):
+    """The persistent memos of this run: content hashes of the tree (stamp) and parsed modules (_digest)."""
+    global _STAMP
+    try:
+        _STAMP = json.loads((cache_dir / "stamp_memo.json").read_text())
+    except (OSError, ValueError):
+        _STAMP = {}
+    _digest.use_disk_memo(cache_dir / "digest_memo.json")
+
+
+def save_memo(cache_dir):
+    _digest.save_disk_memo()
+    if _STAMP_DIRTY:
+        try:
+            tmp = cache_dir / f"stamp_memo.json.{os.getpid()}.tmp"
+            tmp.write_text(json.dumps(_STAMP))
+            os.replace(tmp, cache_dir / "stamp_memo.json")
+            _STAMP_DIRTY.clear()
+        except OSError:
+            pass
+
+
+def file_digest(rel, main=False):
+    """Digest of a script of tools/portable (and, for a .py, of the sibling modules it imports: tools/portable/_digest.py) or of a
+    data file it reads (bytes). "-" for a file that does not exist."""
+    p = PORT / rel
+    if not p.exists():
+        return "-"
+    if p.suffix == ".py":
+        return _digest.closure_digest(p, main=main)
+    return hashlib.sha1(p.read_bytes()).hexdigest()
+
+
+def slot_aware(name):
+    """True when the audit parses through tools/portable/_clang.py (`scan`, `job_cached`, `slotted`): its parsers take the
+    machine-wide CPU slots (FZGX_SLOT_DIR), so it can be given as many workers as there are slots."""
+    script = TOOLS[name][0]
+    return script.endswith(".py") and any(p.name == "_clang.py" for p in _digest.closure(PORT / script))
+
+
+def tool_fp(name, base, pstamp):
+    """Cache fingerprint of one audit: the sources it reads (`base`, content), its script and the modules it imports (the
+    behaviour of the code, not its comments), the files of DEPS, the shared flags, how auditall.py starts it. NOT
+    auditall.py itself: the adapters run again on the raw output the cache keeps (`adapter_fp`)."""
+    script, extra, _adapter, _fast = TOOLS[name]
+    parts = [base, pstamp, file_digest(script, main=True), repr((script, extra, name in NO_JOBS)),
+             file_digest("_clang.py"), file_digest("portflags.py"), file_digest("portflags.json"), file_digest("_digest.py")]
+    parts += [file_digest(x) for x in DEPS.get(name, [])]
+    if name == "gccall":
+        parts += [file_digest("gccone.sh"), file_digest("regunits.py")]
+    if name in REGIONAL:
+        parts.append(file_digest("regunits.py"))
+    return hashlib.sha1("\n".join(parts).encode()).hexdigest()
+
+
+def adapter_fp():
+    """Digest of auditall.py (comments and docstrings excluded): the adapters, SEEDS and the key normalisation. A change
+    re-reads the raw output kept in the cache; it does not run an audit again."""
+    return _digest.closure_digest(Path(__file__).resolve(), main=True)
+
+
+FULL_EVERY_DAYS = 31      # --since falls back to the full set of audits when its revision is older than this
+SINCE_IGNORED = ("docs/", "tests/", ".claude/", "state/portable/audit_baseline.json", "state/portable/tumatch_baseline.json")
+
+
+def tool_inputs(name):
+    """Files (relative to the repository) whose change can change the rows of audit `name`, apart from the sources of the tree
+    (src/ include/ config/: every audit reads those): its script and the siblings it imports, DEPS, the shared flags."""
+    script = TOOLS[name][0]
+    rel = {"tools/portable/" + p.name for p in _digest.closure(PORT / script)}
+    rel |= {"tools/portable/" + x for x in DEPS.get(name, [])}
+    rel |= {"tools/portable/" + x for x in ("_clang.py", "_digest.py", "portflags.py", "portflags.json")}
+    if name == "gccall":
+        rel |= {"tools/portable/gccone.sh", "tools/portable/regunits.py"}
+    if name in REGIONAL:
+        rel.add("tools/portable/regunits.py")
+    return rel
+
+
+def same_behaviour(rev, path):
+    """True when `path` (a tools/portable script) has the same parsed code, both as an entry point and as an imported module, in
+    revision `rev` and in the working tree (_digest.source_digest): only comments or docstrings changed."""
+    p = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, cwd=ROOT)
+    if p.returncode or not (ROOT / path).exists():
+        return False
+    new = (ROOT / path).read_bytes()
+    return all(_digest.source_digest(p.stdout, Path(path).name, m) == _digest.source_digest(new, Path(path).name, m)
+               for m in (False, True))
+
+
+def since_affected(rev, names):
+    """(set of the audits of `names` whose inputs differ from revision `rev`'s, None), or (None, reason) when every audit must
+    run: the revision cannot be read or is older than FULL_EVERY_DAYS, or a changed file may be read by any audit.
+    Changed = `git diff --name-only rev` (the working tree against rev, renames as two paths) plus the untracked files.
+      * docs/, *.md, the baselines, tests/, other tools/ directories: no audit reads them;
+      * a file of tools/portable/ that is no audit's input (portcheck.py, gate.py, other triage files): none;
+      * a file in an audit's inputs (tool_inputs): that audit (and every importer);
+      * auditall.py itself and any other path (src/, include/, config/, state/, a new file...): every audit."""
+    try:
+        def git(*a):
+            p = subprocess.run(["git", *a], capture_output=True, text=True, cwd=ROOT)
+            if p.returncode:
+                raise OSError(p.stderr.strip() or f"git {' '.join(a)} failed")
+            return p.stdout.splitlines()
+        when = int(git("show", "-s", "--format=%ct", rev)[0])
+        changed = set(git("diff", "--name-only", "--no-renames", rev, "--")) | set(git("ls-files", "-o", "--exclude-standard"))
+    except (OSError, IndexError, ValueError) as e:
+        return None, f"cannot read the changes since the revision ({e})"
+    if time.time() - when > FULL_EVERY_DAYS * 86400:
+        return None, f"older than {FULL_EVERY_DAYS} days: the full set of audits is due"
+    inputs = {t: tool_inputs(t) for t in names}
+    affected = set()
+    for p in sorted(changed):
+        if p.startswith(SINCE_IGNORED) or p.endswith(".md") or (p.startswith("tools/") and not p.startswith("tools/portable/")):
+            continue
+        if p.startswith("tools/portable/") and p != "tools/portable/auditall.py":
+            if p.endswith(".py") and same_behaviour(rev, p):
+                continue        # a comment, a docstring: the digests the caches are keyed on do not see it either
+            hit = {t for t, i in inputs.items() if p in i}
+            affected |= hit
+            continue
+        return None, f"{p} may be read by every audit"
+    return affected, None
+
+
+def load_timings(cache_dir):
+    try:
+        return json.loads((cache_dir / "timings.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save_timings(cache_dir, timings, results):
+    """Wall time of each audit that ran: `secs` of the last run, `full` of the last one that parsed at least half of its
+    files (the cost of a cold run, which is what the order of the next run is for)."""
+    for r in results:
+        if not r.get("ran") or not r["ok"]:
+            continue
+        sc = r.get("scan") or {}
+        miss = sc.get("none", 0) + sc.get("env", 0) + sc.get("dep", 0)
+        t = timings.setdefault(r["tool"], {})
+        t["secs"] = round(r["secs"], 1)
+        if not (sc.get("hit", 0) + miss) or miss * 2 >= sc.get("hit", 0) + miss:
+            t["full"] = round(r["secs"], 1)
+    try:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        (cache_dir / "timings.json").write_text(json.dumps(timings, indent=1, sort_keys=True))
+    except OSError:
+        pass
+
+
+def schedule(names, timings):
+    """`names` longest first (the audits never timed first, in ORDER's order): the pool starts with the long ones and ends on the
+    short ones instead of on one slow audit alone."""
+    pos = {t: i for i, t in enumerate(ORDER)}
+    return sorted(names, key=lambda t: (0, pos[t]) if t not in timings
+                  else (1, -(timings[t].get("full") or timings[t].get("secs") or 0), pos[t]))
 
 
 def regional_flag(name):
@@ -751,10 +1108,26 @@ def expand_regional(files, name):
     return [f for f in files if f not in tus] + regunits.dedupe_units(units)
 
 
-def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
+def read_scanstats(path):
+    """{"hit": n, "none": n, "env": n, "dep": n, "off": n, "dep_paths": {path: n}} of the FZGX_SCAN_STATS file of one audit run
+    (_clang.py: one line per file the parse cache was asked about)."""
+    out = {"hit": 0, "none": 0, "env": 0, "dep": 0, "off": 0, "dep_paths": {}}
+    try:
+        for ln in Path(path).read_text(errors="replace").splitlines():
+            kind, _, detail = ln.partition("\t")
+            if kind in out:
+                out[kind] += 1
+                if kind == "dep":
+                    out["dep_paths"][detail] = out["dep_paths"].get(detail, 0) + 1
+    except OSError:
+        pass
+    return out
+
+
+def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="", slots=None):
     script, extra, adapter, _fast = TOOLS[name]
     t0 = time.time()
-    res = {"tool": name, "ok": False, "findings": [], "secs": 0.0, "cached": False, "error": ""}
+    res = {"tool": name, "ok": False, "findings": [], "secs": 0.0, "cached": False, "error": "", "ran": False, "scan": None}
     if from_dir:
         sfx = [".out.log", ".log"] if script.endswith(".sh") else [".out.json", ".json"]
         raw = next((Path(from_dir) / (name + x) for x in sfx if (Path(from_dir) / (name + x)).exists()),
@@ -770,14 +1143,22 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
         try:
             c = json.loads(cache.read_text())
             if c.get("fp") == fp:
-                res.update(ok=True, cached=True, findings=c["findings"])
-                return res
-        except (OSError, ValueError, KeyError):
+                if c.get("afp") == afp:
+                    res.update(ok=True, cached=True, findings=c["findings"])
+                    return res
+                if "raw" in c:      # only auditall.py changed (an adapter, SEEDS...): read the audit's own output again
+                    rows = adapter(c["raw"])
+                    cache.write_text(json.dumps({**c, "afp": afp, "findings": rows}))
+                    res.update(ok=True, cached=True, findings=rows)
+                    return res
+        except Exception:  # noqa: BLE001 - a cache that cannot be read, or an adapter that cannot read the kept output: run the audit
             pass
     cache_dir.mkdir(parents=True, exist_ok=True)
     tag = "files" if files else "out"   # a --files run must not overwrite the whole-tree raw output
     out = cache_dir / f"{name}.{tag}.json"
     out.unlink(missing_ok=True)
+    stats = cache_dir / f"{name}.scanstats"
+    stats.unlink(missing_ok=True)
     path = str(PORT / script)
     if script.endswith(".sh"):
         cmd = ["bash", path, "-j", str(jobs)] + extra
@@ -790,12 +1171,20 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
         env["PYTHONHASHSEED"] = "0"     # set iteration order: trunc_audit's output varied from run to run
         if "--no-scan-cache" in sys.argv:
             env["FZGX_SCAN_CACHE"] = "0"
+        env["FZGX_SCAN_STATS"] = str(stats)
+        env["FZGX_DIGEST_MEMO"] = str(cache_dir / "digest_memo.json")
+        if name == "gccall" and use_cache and "--no-scan-cache" not in sys.argv:    # gccone.sh: a source that compiled OK is kept
+            env["FZGX_GCC_CACHE"] = str(cache_dir / "gcc")
+        if slots:
+            env["FZGX_SLOT_DIR"], env["FZGX_SLOTS"] = str(slots[0]), str(slots[1])
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", cwd=ROOT, env=env)
     except OSError as e:
         res["error"] = f"cannot start: {e}"
         res["secs"] = time.time() - t0
         return res
     res["secs"] = time.time() - t0
+    res["ran"] = True
+    res["scan"] = read_scanstats(stats)
     tail = "\n".join((p.stderr or "").strip().splitlines()[-12:])
     if script.endswith(".sh"):
         text = p.stdout + p.stderr
@@ -804,6 +1193,7 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
             res["error"] = f"no 'gccall: N files, F failing' line (rc {p.returncode})\n{tail}"
             return res
         data = text
+        raw = text
         (cache_dir / f"{name}.{tag}.log").write_text(text)
     else:
         if p.returncode not in OK_RC.get(name, (0,)) or "Traceback (most recent call last)" in (p.stderr or ""):
@@ -814,6 +1204,7 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
         except (OSError, ValueError) as e:
             res["error"] = f"no readable JSON output ({e})\n{tail}"
             return res
+        raw = data
     try:
         rows = adapter(data)
     except Exception as e:  # noqa: BLE001 - a schema change must be a failure, not a silent zero
@@ -821,18 +1212,31 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None):
         return res
     res.update(ok=True, findings=rows)
     if not files and use_cache:
-        cache.write_text(json.dumps({"fp": fp, "findings": rows}))
+        cache.write_text(json.dumps({"fp": fp, "afp": afp, "findings": rows, "raw": raw}))
     return res
 
 
 def key_of(tool, f):
-    return "|".join((tool, f["cls"], f["file"], f["fn"], f["msg"]))
+    return "|".join((tool, f["cls"], f["file"], f["fn"], stable_msg(tool, f["cls"], f["msg"])))
 
 
-def load_baseline():
+MIGRATION = {}      # --migrate-keys: {old key: new key}, applied by load_baseline before the canonical form
+
+
+def load_baseline(raw=False):
+    """The baseline keys in the canonical form of the current KEY_RULES (an older spelling in the file keeps its verdict).
+    raw=True: the file as it is."""
     if not BASELINE.exists():
         return {}
-    return json.loads(BASELINE.read_text()).get("keys", {})
+    keys = json.loads(BASELINE.read_text()).get("keys", {})
+    return keys if raw else canon_baseline(keys, MIGRATION)[0]
+
+
+def write_baseline_file(keys):
+    BASELINE.parent.mkdir(parents=True, exist_ok=True)
+    body = ",\n".join(f" {json.dumps(k)}: {json.dumps(v, sort_keys=True)}" for k, v in sorted(keys.items()))
+    BASELINE.write_text('{"about": "tools/portable/auditall.py baseline: triaged findings '
+                        '(key = tool|class|file|function|message)",\n"keys": {\n' + body + "\n}}\n")
 
 
 def tool_of(key):
@@ -863,6 +1267,51 @@ def print_summary(results, current, baseline, files):
                   f"{t if i == 0 else '':>7}")
 
 
+def migrate_baseline(table_out):
+    """--migrate-baseline: the baseline file rewritten with canonical keys (no audit is run); `table_out`: the
+    {old key: new key} table, the merges and the verdict conflicts of the merges."""
+    raw = load_baseline(raw=True)
+    keys, src, conflicts = canon_baseline(raw, MIGRATION)
+    moved = {o: n for n, olds in src.items() for o in olds}
+    merged = {n: olds for n, olds in src.items() if len(olds) > 1 or sum(1 for o in raw if canon_key(MIGRATION.get(o, o)) == n) > 1}
+    write_baseline_file(keys)
+    if table_out:
+        Path(table_out).write_text(json.dumps({
+            "about": "auditall.py --migrate-baseline: old baseline key -> canonical key (KEY_RULES); verdict/reason kept; "
+                     "several old keys that become one merge to the most cautious verdict",
+            "keys": dict(sorted(moved.items())), "merged": dict(sorted(merged.items())),
+            "verdict_conflicts": sorted(set(conflicts))}, indent=1) + "\n")
+    unst = [k for k in keys if key_problems(k)]
+    print(f"auditall: baseline migrated: {len(raw)} keys -> {len(keys)} ({len(moved)} renamed, {len(merged)} merged, "
+          f"{len(set(conflicts))} with different verdicts), {len(unst)} still hold an unstable part")
+    for k in unst[:10]:
+        print(f"  {key_problems(k)} {k[:200]}")
+    return 0
+
+
+def print_scan_report(results):
+    """What the parse caches did (only the audits that parsed something): files parsed again / files asked, and why."""
+    rows = []
+    for r in results:
+        sc = r.get("scan") or {}
+        miss = sc.get("none", 0) + sc.get("env", 0) + sc.get("dep", 0)
+        tot = sc.get("hit", 0) + miss
+        if not tot or not miss:
+            continue
+        why = []
+        if sc.get("env"):
+            why.append(f"{sc['env']} scripts/flags changed")
+        if sc.get("none"):
+            why.append(f"{sc['none']} not cached")
+        if sc.get("dep"):
+            top = sorted(sc["dep_paths"].items(), key=lambda kv: -kv[1])[:2]
+            why.append(f"{sc['dep']} changed file(s): " + ", ".join(f"{str(p).replace(str(ROOT) + '/', '')} x{n}" for p, n in top))
+        rows.append(f"  {r['tool']:10} {miss:5}/{tot:<5} re-parsed: {'; '.join(why)}")
+    if rows:
+        print("parse cache (files parsed again / asked):")
+        print("\n".join(rows))
+
+
 def main(argv):
     if "-h" in argv or "--help" in argv:
         print(__doc__)
@@ -871,6 +1320,16 @@ def main(argv):
     def opt(name, default=None):
         return argv[argv.index(name) + 1] if name in argv else default
 
+    global BASELINE, KEY_DIGITS
+    if opt("--baseline"):
+        BASELINE = Path(opt("--baseline")).resolve()
+    if opt("--key-digits"):
+        KEY_DIGITS = int(opt("--key-digits"))
+    if opt("--migrate-keys"):
+        tab = json.loads(Path(opt("--migrate-keys")).read_text())
+        MIGRATION.update(tab.get("keys", tab) if isinstance(tab, dict) else {})
+    if "--migrate-baseline" in argv:
+        return migrate_baseline(opt("--migration-out"))
     only = [t for t in (opt("--only") or "").split(",") if t]
     for t in only:
         if t not in TOOLS:
@@ -898,30 +1357,67 @@ def main(argv):
         if not names or not files:
             print("auditall: --files: nothing to run (no src .c file, or no audit narrows to files)")
             return 0
+    since = opt("--since")
+    skipped = {}
+    if since and not files:
+        if "--write-baseline" in argv:
+            print("auditall: --since does not combine with --write-baseline (the baseline needs every audit run)", file=sys.stderr)
+            return 2
+        affected, why = since_affected(since, names)
+        if affected is None:
+            print(f"auditall: --since {since}: {why}: running every audit")
+        else:
+            skipped = {t: "inputs unchanged since " + since for t in names if t not in affected}
+            names = [t for t in names if t in affected]
+            print(f"auditall: --since {since}: {len(names)} audit(s) have changed inputs, {len(skipped)} skipped (their result is "
+                  f"the baseline's: valid only if {since} passed a full --check): {' '.join(names) or '-'}")
     baseline = load_baseline()
     fp = {}
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    load_memo(cache_dir)
+    afp = adapter_fp()
+    port = os.environ.get("FZGX_PORT") or str(ROOT / ".fzgx/portable/port")
     if use_cache and not files:
         base = stamp(("src", "include", "config"))
+        compat = None
         for t in names:
-            extra = [PORT / TOOLS[t][0], PORT / "_clang.py", PORT / "auditall.py", PORT / "portflags.py", PORT / "portflags.json"] + [PORT / x for x in DEPS.get(t, [])]
-            if t == "gccall":
-                extra += [PORT / "gccone.sh", PORT / "regunits.py"]
             pstamp = ""
-            port = os.environ.get("FZGX_PORT") or str(ROOT / ".fzgx/portable/port")
-            if t == "libembed":   # parses with the port checkout's compat headers: they are part of its input
-                pstamp = stamp((f"{port}/src/compat", f"{port}/build/probe/include"))
-            elif t == "linkcheck":   # its own cache is keyed by the files the compile read: not by the port's sources
+            if t == "libembed" or slot_aware(t):
+                # every parse `-include`s the port checkout's compat header (_clang.ARGS): a change of it changes the rows
+                if compat is None:
+                    compat = stamp((f"{port}/src/compat", f"{port}/build/probe/include"))
+                pstamp = compat
+            if t == "linkcheck":   # its own cache is keyed by the files the compile read: not by the port's sources
                 mk = Path(port) / "Makefile"     # (the NX_SRC lists build the whitelist of what the port provides)
-                pstamp = stamp((f"{port}/src",)) + (f"{mk.stat().st_mtime_ns}{mk.stat().st_size}" if mk.exists() else "")
+                pstamp = stamp((f"{port}/src",)) + (hashlib.sha1(mk.read_bytes()).hexdigest() if mk.exists() else "")
             if t in REGIONAL:       # the on/off state is part of the fingerprint: `--no-regional` must not read a regional cache
-                extra += [PORT / "regunits.py"]
                 pstamp += "regional" if regional_flag(t) else "no-regional"
-            fp[t] = hashlib.sha1((base + pstamp + "".join(f"{e.stat().st_mtime_ns}{e.stat().st_size}" for e in extra
-                                                 if e.exists())).encode()).hexdigest()
+            fp[t] = tool_fp(t, base, pstamp)
+    # CPU budget shared by every audit that is running: _clang.py's parsers take one of `jobs_total` slots each (flock files),
+    # so the last audits of a run are no longer left on their fixed share of the workers
+    slots = None
+    if "--no-slots" not in argv and not files and jobs_total > 1:
+        sd = cache_dir / "slots"
+        try:
+            sd.mkdir(parents=True, exist_ok=True)
+            slots = (sd, jobs_total)
+        except OSError:
+            slots = None
+    save_memo(cache_dir)
+    timings = load_timings(cache_dir)
+    names = schedule(names, timings)
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=par) as ex:
-        results = list(ex.map(lambda n: run_tool(n, per, files, cache_dir, use_cache, fp.get(n), opt("--from-dir")), names))
+        def jobs_of(n):
+            if slots and slot_aware(n) and n not in GCC_PHASE:
+                return jobs_total
+            return max(per, jobs_total // 2) if slots and n == "gccall" else per      # gccall: one GCC per job, not slotted
+        results = list(ex.map(lambda n: run_tool(n, jobs_of(n), files, cache_dir, use_cache, fp.get(n), opt("--from-dir"), afp,
+                                                 slots), names))
     wall = time.time() - t0
+    if not files and "--from-dir" not in argv:
+        save_timings(cache_dir, timings, results)
+    results.sort(key=lambda r: ORDER.index(r["tool"]))
 
     current, failed = {}, []
     for r in results:
@@ -945,8 +1441,9 @@ def main(argv):
             return 2
         ran = {r["tool"] for r in results}
         keys = {k: v for k, v in baseline.items() if tool_of(k) not in ran}
-        extra = json.loads(Path(opt("--seed-file")).read_text()) if opt("--seed-file") else {}
-        over = json.loads(Path(opt("--override-file")).read_text()) if opt("--override-file") else {}
+        # a seed/override written with an older spelling of a key still applies (same canonical form as the baseline)
+        extra = {canon_key(k): v for k, v in json.loads(Path(opt("--seed-file")).read_text()).items()} if opt("--seed-file") else {}
+        over = {canon_key(k): v for k, v in json.loads(Path(opt("--override-file")).read_text()).items()} if opt("--override-file") else {}
         for k, f in current.items():
             old = baseline.get(k)
             if k in over:   # re-triage of a key already judged (e.g. "seen-before")
@@ -959,10 +1456,7 @@ def main(argv):
             if v == "untriaged" and k in extra:
                 v, why = extra[k]
             keys[k] = {"sev": f["sev"], "verdict": v, "reason": why}
-        BASELINE.parent.mkdir(parents=True, exist_ok=True)
-        body = ",\n".join(f" {json.dumps(k)}: {json.dumps(v, sort_keys=True)}" for k, v in sorted(keys.items()))
-        BASELINE.write_text('{"about": "tools/portable/auditall.py baseline: triaged findings '
-                            '(key = tool|class|file|function|message)",\n"keys": {\n' + body + "\n}}\n")
+        write_baseline_file(keys)
         nu = sum(1 for v in keys.values() if v["verdict"] == "untriaged")
         print(f"auditall: baseline written: {len(keys)} keys ({nu} untriaged)")
         print_summary(results, current, keys, files)
@@ -977,6 +1471,15 @@ def main(argv):
                 newlow += 1
     ran = {r["tool"] for r in results if r["ok"]}
     fixed = [k for k in baseline if tool_of(k) in ran and k not in current and not files]
+    unstable = [(k, key_problems(k)) for k in current if key_problems(k)]
+    stale = sum(1 for k in load_baseline(raw=True) if canon_key(MIGRATION.get(k, k)) != k) if not files else 0
+    if unstable:
+        print(f"UNSTABLE KEY ({len(unstable)}): the message of the key holds a witness, a count or a derived size "
+              f"(a change elsewhere would rename the finding and lose its verdict); add a rule to KEY_RULES:")
+        for k, pr in sorted(unstable)[:20]:
+            print(f"  {pr} {k[:240]}")
+    if stale:
+        print(f"{stale} baseline key(s) are in an older spelling (read as canonical; `--migrate-baseline` rewrites the file)")
     if "--list-untriaged" in argv:
         for k, v in sorted(baseline.items()):
             if v.get("verdict") == "untriaged" and (not only or tool_of(k) in only):
@@ -990,17 +1493,22 @@ def main(argv):
         for k in fixed[:10]:
             print(f"  {k}")
     print_summary(results, current, baseline, files)
+    print_scan_report(results)
+    if skipped:
+        print(f"skipped (--since {since}, inputs unchanged): {' '.join(skipped)}")
     if newlow:
         print(f"({newlow} new finding(s) below severity med not shown)")
     if "--json" in argv:
         Path(opt("--json")).write_text(json.dumps({
             "wall": wall, "failed": [r["tool"] for r in failed], "new": [k for k, _ in new], "fixed": fixed,
+            "skipped": skipped,
             "tools": {r["tool"]: {"ok": r["ok"], "secs": round(r["secs"], 1), "cached": r["cached"],
-                                  "rows": len(r["findings"])} for r in results},
+                                  "rows": len(r["findings"]), "scan": r.get("scan")} for r in results},
             "findings": current}, indent=1))
-    print(f"auditall: {'FAIL' if failed else ('NEW' if new else 'OK')}  ({wall:.0f}s, {len(names)} audit(s), "
-          f"{len(current)} keys, {len(new)} new, {len(fixed)} fixed, {len(failed)} failed)")
-    return 2 if failed else (1 if new else 0)
+    bad = unstable and not files        # --files: the rows of a few files, the guard only prints
+    print(f"auditall: {'FAIL' if failed else ('NEW' if new else ('UNSTABLE' if bad else 'OK'))}  ({wall:.0f}s, {len(names)} audit(s), "
+          f"{len(current)} keys, {len(new)} new, {len(fixed)} fixed, {len(failed)} failed, {len(unstable)} unstable)")
+    return 2 if failed else (1 if new or bad else 0)
 
 
 if __name__ == "__main__":

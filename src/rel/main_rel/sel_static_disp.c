@@ -1990,6 +1990,8 @@ void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, f32 scale_x, f32 scale_y,
 /* fzgx:end fn_1_135D7C */
 
 /* fzgx:begin fn_1_136174 */
+/* this unit is built with -pool off (units.json); the pragma gives the whole-TU compile the same setting */
+#pragma pool_data off
 extern const Fn1_136174_Color lbl_1_rodata_8A08; /* {0xB7, 0xCE, 0xEA, 0xFF} */
 
 void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknown, f32 scale_x, f32 scale_y) {
@@ -2037,6 +2039,7 @@ void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknow
     }
     fn_1_4CF3C(FN_1_4CF3C_ARGS((char *)&lbl_1_data_41A30, 122.0f), fn_1_7F49C(glyph, id, buf));
 }
+#pragma pool_data reset
 /* fzgx:end fn_1_136174 */
 
 /* fzgx:begin fn_1_1363F0 */

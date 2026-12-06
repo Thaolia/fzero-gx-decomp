@@ -385,6 +385,7 @@ void fn_12_356E8(MwsPlayer *self, int mode) {
 /* fzgx:end fn_12_356E8 */
 
 /* fzgx:begin fn_12_3570C */
+#pragma use_lmw_stmw on
 void fn_12_3570C(MwsPlayer *self, int mode) {
     const u8 *text = lbl_12_rodata_15D0;
 
@@ -497,9 +498,11 @@ void fn_12_35A5C(MwsPlayer *context, MovieData* data, void* arg) {
         fn_12_3054(movie, &local.block, arg);
     }
 }
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_35A5C */
 
 /* fzgx:begin fn_12_35B08 */
+#pragma use_lmw_stmw on
 /* --- rel/movie_module/fn_12_35B08.c --- */
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code */
@@ -728,4 +731,5 @@ void fn_12_35E04(void) {
     fn_12_33BC(fn_12_35DDC, 0);
 }
 
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_35E04 */

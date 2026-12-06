@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang as C  # noqa: E402
+import _digest  # noqa: E402
 from _clang import K, ci, strip  # noqa: E402
 from copy_audit import COPIERS, ev_size, tinfo  # noqa: E402
 from stack_audit import binop, intval, unop  # noqa: E402
@@ -21,7 +22,8 @@ def _scan_env(salt):
     h = hashlib.sha1()
     here = Path(__file__).resolve().parent
     for name in ("rawgaps_scan.py", "_clang.py", "copy_audit.py", "stack_audit.py"):
-        h.update((here / name).read_bytes())
+        h.update(_digest.module_digest(here / name).encode())
+    h.update(f"v{C.SCAN_CACHE_VERSION}".encode())
     lib = getattr(C, "_lib", None)
     h.update(repr((C.ARGS, str(lib), os.stat(lib).st_mtime_ns if lib else 0, str(salt))).encode())
     return h.hexdigest()

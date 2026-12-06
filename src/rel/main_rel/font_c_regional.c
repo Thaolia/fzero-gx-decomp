@@ -9,6 +9,23 @@
 
 #include "game/vec3.h"
 
+extern OrdTblWork *lbl_801A66CC;
+#if !FZGX_RETAIL_LAYOUT
+/* ord_tbl.c: the node pool is sized in PowerPC bytes (0x18000) and holds a half to three quarters of the nodes here;
+ * the host keeps its own, twice as large pool and reports the first refusal */
+extern void OSReport(const char *, ...);
+static u8 fzgx_ord_tbl_pool[0x30000] __attribute__((aligned(16)));
+static u32 fzgx_ord_tbl_full;
+
+static void fzgx_ord_tbl_report_full(u32 size) {
+    /* first failure, then every 1024th: a full pool is a lost draw, not an error to stop on */
+    if ((fzgx_ord_tbl_full++ & 0x3FF) == 0) {
+        OSReport("ord_tbl: node pool full, %u allocation(s) refused (last one %u bytes, %u of %u bytes free)\n",
+                 fzgx_ord_tbl_full, size, lbl_801A66CC->currSize, lbl_801A66CC->initSize);
+    }
+}
+#endif
+
 extern u32 fn_1_54298(void);
 extern u32 fn_1_542A8(void);
 extern f32 fn_1_542B8(void);
@@ -384,6 +401,10 @@ void fn_1_54848(void) {
 /* fzgx:begin fn_1_54868 */
 // Copies the current font state's two counter values into its active fields.
 void fn_1_54868(void *arg0, u32 arg1) {
+#if !FZGX_RETAIL_LAYOUT
+    arg0 = fzgx_ord_tbl_pool;
+    arg1 = sizeof(fzgx_ord_tbl_pool);
+#endif
     // Volatile access preserves the first retail global-pointer load.
     lbl_801A66CC->initPtr = arg0;
     // Volatile access preserves the second retail global-pointer load.
@@ -415,6 +436,9 @@ void * fn_1_548AC(u32 amount) {
 #endif
     state = lbl_801A66CC;
     if (state->currSize < amount) {
+#if !FZGX_RETAIL_LAYOUT
+        fzgx_ord_tbl_report_full(amount);
+#endif
         return (0);
     }
 

@@ -311,6 +311,7 @@ u32 fn_12_2B348(void) {
 /* fzgx:end fn_12_2B348 */
 
 /* fzgx:begin fn_12_2B358 */
+#pragma use_lmw_stmw on
 static inline s32 reset_state(uptr arg0) {
  s32 result;
  if (*(s32 *)(arg0+0x48)==4) {
@@ -389,6 +390,7 @@ s32 fn_12_2B358(uptr arg0) {
  return result;
 }
 #undef v4
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_2B358 */
 
 /* fzgx:begin fn_12_2B634 */

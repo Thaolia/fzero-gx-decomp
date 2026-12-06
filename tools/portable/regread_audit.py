@@ -66,7 +66,7 @@ if __name__ == "__main__" and ("-h" in sys.argv[1:] or "--help" in sys.argv[1:])
     print(__doc__)
     sys.exit(0)
 sys.path.insert(0, str(HERE))
-from _clang import ARGS, K, ROOT, rel, scan, source_files  # noqa: E402
+from _clang import ARGS, K, ROOT, rel, scan, slotted, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 
 TK = ci.TypeKind
@@ -828,6 +828,7 @@ class Asm:
         return out or None
 
 
+@slotted
 def _parse_job(job):
     mod, path = job
     return mod, path, parse_asm(path)

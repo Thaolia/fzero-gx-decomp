@@ -41,7 +41,7 @@ import json
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from _clang import ARGS, K, ROOT, parse_memo, ppc_args, rel, scan, source_files  # noqa: E402
+from _clang import ARGS, K, ROOT, parse_memo, ppc_args, rel, scan, slotted, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 
 
@@ -183,6 +183,7 @@ def _strip(path):
     return re.sub(r"\[\d+\]", "", path)
 
 
+@slotted
 def _judge_job(a):
     try:
         return judge(*a)

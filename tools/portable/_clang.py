@@ -5,6 +5,7 @@ that a pointer stored in a 32-bit integer is visible as a type mismatch. They ne
 `clang` Python bindings (Debian/Ubuntu: python3-clang) and a libclang shared library; set
 FZGX_LIBCLANG to its path when it is not one of the defaults below.
 """
+import contextlib
 import json
 import os
 import sys
@@ -140,9 +141,130 @@ _worker = {}
 
 SCAN_CACHE = Path(os.environ.get("FZGX_SCAN_CACHE_DIR") or ROOT / ".fzgx/portable/scan_cache")
 
+# Bump when the layout of an entry or the meaning of its key changes (the scripts' digests do not see this part of the file).
+SCAN_CACHE_VERSION = 3
+
+
+@contextlib.contextmanager
+def cpu_slot():
+    """One of FZGX_SLOTS tokens (files `slot<i>` of the directory FZGX_SLOT_DIR, taken with flock) for the duration of a
+    parse: auditall.py runs several audits at once, each with a pool of workers, and the tokens bound the parsers of ALL of them
+    to the machine's budget, so that the one audit still running at the end of a run is not left on its fixed share. No-op
+    without FZGX_SLOT_DIR (every audit run by hand). The lock goes away with the process that holds it."""
+    d = os.environ.get("FZGX_SLOT_DIR")
+    if not d:
+        yield
+        return
+    import fcntl
+    import random
+    import time
+    n = max(1, int(os.environ.get("FZGX_SLOTS") or os.cpu_count() or 1))
+    while True:
+        start = random.randrange(n)
+        for k in range(n):
+            try:
+                fd = os.open(os.path.join(d, f"slot{(start + k) % n}"), os.O_RDWR | os.O_CREAT, 0o600)
+            except OSError:
+                continue
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                os.close(fd)
+                continue
+            try:
+                yield
+            finally:
+                os.close(fd)
+            return
+        time.sleep(0.05)
+
+
+def slotted(fn):
+    """`fn` run under `cpu_slot()`: for a pool job of an audit that is CPU-bound but does not go through `scan`/`job_cached`."""
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*a, **k):
+        with cpu_slot():
+            return fn(*a, **k)
+    return wrapper
+
+
+def _record_stat(kind, detail=""):
+    """One line `kind<TAB>detail` appended to FZGX_SCAN_STATS (auditall.py's per-audit cache report): hit, none (no entry),
+    env (scripts, flags or command line changed), dep (a file the parse read changed: the path), off (cache disabled)."""
+    f = os.environ.get("FZGX_SCAN_STATS")
+    if not f:
+        return
+    try:
+        fd = os.open(f, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        try:
+            os.write(fd, f"{kind}\t{detail}\n".encode())
+        finally:
+            os.close(fd)
+    except OSError:
+        pass
+
+
+_sha_memo = {}
+
+
+def _file_sha(p):
+    """sha1 of a file's content (None when unreadable), memoized in this process by (mtime, size)."""
+    import hashlib
+    try:
+        st = os.stat(p)
+    except OSError:
+        return None
+    key = (st.st_mtime_ns, st.st_size)
+    e = _sha_memo.get(p)
+    if e is not None and e[0] == key:
+        return e[1]
+    try:
+        sha = hashlib.sha1(Path(p).read_bytes()).hexdigest()
+    except OSError:
+        return None
+    _sha_memo[p] = (key, sha)
+    return sha
+
+
+def _stat_memo(memo, p):
+    """(mtime_ns, size) of `p` or False, looked up once per `memo` (a scan asks for the same headers thousands of times)."""
+    st = memo.get(p)
+    if st is None:
+        try:
+            s = os.stat(p)
+            st = (s.st_mtime_ns, s.st_size)
+        except OSError:
+            st = False
+        memo[p] = st
+    return st
+
+
+def _deps_check(deps, memo):
+    """(status, deps to store, path): "ok" while every dependency has the (mtime, size) it had, or at least the content (sha1)
+    it had: a header rewritten with the same text (git checkout, a rebuild of build/include, a `touch`) does not invalidate; the
+    refreshed list (new mtimes) comes back as the second item when one such file was met. "dep" and the first path that changed
+    otherwise. An entry from before the content hashes (3-tuples) is judged by (mtime, size) alone."""
+    out, changed = [], False
+    for ent in deps:
+        p, mt, sz = ent[0], ent[1], ent[2]
+        st = _stat_memo(memo, p)
+        if st is False:
+            return "dep", None, p
+        if st == (mt, sz):
+            out.append(ent)
+            continue
+        sha = ent[3] if len(ent) > 3 else None
+        if sha is None or _file_sha(p) != sha:
+            return "dep", None, p
+        out.append((p, st[0], st[1], sha))
+        changed = True
+    return "ok", (out if changed else None), None
+
 
 def _stable_stats(deps, t0):
-    """(path, mtime_ns, size) of every dependency, or None when one of them was written after `t0` (the
+    """(path, mtime_ns, size, sha1) of every dependency, or None when one of them was written after `t0` (the
     start of the parse; 100 ms of slack for the filesystem's timestamp granularity): the result may have been
     computed from the old text under the new mtime, and nothing would ever invalidate it."""
     out = []
@@ -151,13 +273,21 @@ def _stable_stats(deps, t0):
             st = os.stat(p)
             if st.st_mtime_ns >= t0 - 100_000_000:
                 return None
-            out.append((p, st.st_mtime_ns, st.st_size))
+            sha = _file_sha(p)
+            if sha is None:
+                return None
+            out.append((p, st.st_mtime_ns, st.st_size, sha))
     except OSError:
         return None
     return out
 
 
 def _scan_one(job):
+    with cpu_slot():
+        return _scan_one_unlimited(job)
+
+
+def _scan_one_unlimited(job):
     import time
     fn, path, options, want_deps = job
     if "index" not in _worker:
@@ -185,16 +315,14 @@ def _scan_one(job):
 
 
 def _scan_env(salt):
-    """Everything besides the file's own text that `per_file` may depend on: the audit scripts (every module of
-    tools/portable loaded in this process), the parse flags, the command line (without file names and outputs), the
-    libclang in use and the caller's own `salt`."""
+    """Everything besides the file's own text that `per_file` may depend on: the digest of the audit scripts (every module of
+    tools/portable loaded in this process and the siblings they import, tools/portable/_digest.py: the behaviour of the code,
+    not its comments, docstrings or `__main__` blocks, and for _clang.py not the cache machinery), the parse flags, the
+    command line (without file names and outputs), the libclang in use and the caller's own `salt`."""
     import hashlib
-    import sys
+    import _digest
     h = hashlib.sha1()
-    for name, mod in sorted(sys.modules.items()):
-        f = getattr(mod, "__file__", None)
-        if f and Path(f).resolve().parent == Path(__file__).resolve().parent:
-            h.update(name.encode() + Path(f).read_bytes())
+    h.update(f"v{SCAN_CACHE_VERSION}".encode() + _digest.loaded_digest().encode())
     skip, args = False, []
     for a in sys.argv[1:]:
         if skip:
@@ -221,19 +349,22 @@ def _scan_cache_name(fn, path, options, salt):
                          .hexdigest()[:24] + ".pkl")
 
 
-def _scan_cache_load(fn, path, options, salt, env):
+def _scan_cache_load(fn, path, options, salt, env, memo=None):
+    """(result or None, why, deps to store): why is "hit", "none" (no usable entry), "env" or "dep:<path>"; deps to store is not
+    None when the entry is valid by content only (its mtimes are stale: store it again)."""
     import pickle
     try:
         e = pickle.loads(_scan_cache_name(fn, path, options, salt).read_bytes())
         if e["env"] != env:
-            return None
-        for p, mt, sz in e["deps"]:
-            st = os.stat(p)
-            if st.st_mtime_ns != mt or st.st_size != sz:
-                return None
-        return e["result"]
+            return None, "env", None
+        status, fresh, bad = _deps_check(e["deps"], {} if memo is None else memo)
+        if status != "ok":
+            return None, "dep:" + str(bad), None
+        return e["result"], "hit", fresh
+    except FileNotFoundError:
+        return None, "none", None
     except (OSError, ValueError, KeyError, EOFError, pickle.UnpicklingError, AttributeError, ImportError):
-        return None
+        return None, "none", None
 
 
 def _cacheable(res):
@@ -262,10 +393,12 @@ def scan(files, per_file, options=0, label="files", cache=False, salt=""):
     (default: every core); `--jobs 1` parses in this process.
 
     cache=True: the result of a file is kept in .fzgx/portable/scan_cache/ and reused while the file and every
-    file it includes keep their (mtime, size), and the audit scripts, flags and command line are unchanged. Only for a
+    file it includes keep their content (the (mtime, size) of each is the fast path, its sha1 the fallback), and the audit
+    scripts (their code, see `_scan_env`), flags and command line are unchanged. Only for a
     module-level `per_file` that is a pure function of (tu, path): pass in `salt` whatever else it reads (globals
     computed in `main`). `--no-scan-cache` or FZGX_SCAN_CACHE=0 turn it off. Not seen: a header that appears on the
-    include path ahead of one already used (a missing file never enters the dependency list).
+    include path ahead of one already used (a missing file never enters the dependency list). FZGX_SCAN_STATS=FILE
+    appends one line per file (hit/none/env/dep) for auditall.py's report; FZGX_SLOT_DIR bounds the parsers (`cpu_slot`).
     """
     import multiprocessing
     import sys
@@ -273,13 +406,17 @@ def scan(files, per_file, options=0, label="files", cache=False, salt=""):
     if cache and ("<locals>" in per_file.__qualname__ or "--no-scan-cache" in sys.argv
                   or os.environ.get("FZGX_SCAN_CACHE") == "0"):
         cache = False
+        _record_stat("off", per_file.__qualname__)
     env = _scan_env(salt) if cache else None
-    hits = {}
+    hits, refresh, memo = {}, {}, {}
     if cache:
         for f in files:
-            r = _scan_cache_load(per_file, f, options, salt, env)
-            if r is not None:
+            r, why, fresh = _scan_cache_load(per_file, f, options, salt, env, memo)
+            if why == "hit":
                 hits[f] = r
+                if fresh is not None:
+                    refresh[f] = fresh
+            _record_stat(why.split(":")[0], why[4:] if why.startswith("dep:") else f)
     todo = [f for f in files if f not in hits]
     work = [(per_file, f, options, cache) for f in todo]
     if jobs <= 1 or not work:
@@ -289,12 +426,14 @@ def scan(files, per_file, options=0, label="files", cache=False, salt=""):
         pool = multiprocessing.get_context("fork").Pool(min(jobs, len(work)))
         results = pool.imap(_scan_one, work, chunksize=4)
     try:
-        fresh = iter(results)
+        fresh_it = iter(results)
         for n, f in enumerate(files, 1):
             if f in hits:
                 r = hits[f]
+                if f in refresh:        # valid by content: write the entry again with the current mtimes
+                    _scan_cache_store(per_file, f, options, salt, env, r, refresh[f])
             else:
-                r = next(fresh)
+                r = next(fresh_it)
                 if cache:
                     r, deps = r
                     _scan_cache_store(per_file, f, options, salt, env, r, deps)
@@ -320,11 +459,14 @@ def parse_memo(path, args, options=0, _lru={}):
     return tu
 
 
+
+
 def job_cached(fn, salt=""):
     """Worker-side result cache for an audit whose `per_file(job)` parses inside the worker itself (two parses
     per file, own pool): `per_file = _clang.job_cached(per_file)`. The entry is keyed by the script, the function and
     `repr(job)` and is valid under the same conditions as `scan(cache=True)`: every file the parses included keeps
-    its (mtime, size), and scripts, flags and command line are unchanged. `fn` must be a pure function of `job`."""
+    its content, and scripts, flags and command line are unchanged. `fn` must be a pure function of `job`. The parse itself
+    runs under `cpu_slot()`."""
     import functools
     import hashlib
     import pickle
@@ -334,33 +476,50 @@ def job_cached(fn, salt=""):
     @functools.wraps(fn)
     def wrapper(job):
         if "--no-scan-cache" in sys.argv or "--rev" in sys.argv or os.environ.get("FZGX_SCAN_CACHE") == "0":
-            return fn(job)   # --rev parses a throw-away copy of the tree: nothing to reuse
+            with cpu_slot():
+                return fn(job)   # --rev parses a throw-away copy of the tree: nothing to reuse
         if "env" not in state:
             state["env"] = _scan_env(salt)
+            state["memo"] = {}
         env = state["env"]
         name = SCAN_CACHE / (hashlib.sha1(repr((_fn_tag(fn), job, str(salt))).encode()).hexdigest()[:24] + ".pkl")
+        why, e = "none", None
         try:
             e = pickle.loads(name.read_bytes())
-            if e["env"] == env and all(os.stat(p).st_mtime_ns == mt and os.stat(p).st_size == sz
-                                       for p, mt, sz in e["deps"]):
-                return e["result"]
+            if e["env"] != env:
+                why = "env"
+            else:
+                status, fresh, bad = _deps_check(e["deps"], state["memo"])
+                why = "hit" if status == "ok" else "dep:" + str(bad)
         except (OSError, ValueError, KeyError, EOFError, pickle.UnpicklingError, AttributeError, ImportError):
             pass
+        _record_stat(why.split(":")[0], why[4:] if why.startswith("dep:") else str(job[1] if len(job) > 1 else job)[:200])
+        if why == "hit":
+            if fresh is not None:
+                try:
+                    tmp = name.with_suffix(f".{os.getpid()}.tmp")
+                    tmp.write_bytes(pickle.dumps({"env": env, "deps": fresh, "result": e["result"]},
+                                                 protocol=pickle.HIGHEST_PROTOCOL))
+                    os.replace(tmp, name)
+                except (OSError, pickle.PicklingError):
+                    pass
+            return e["result"]
         import time
-        t0 = time.time_ns()
-        deps, orig = set(), ci.Index.parse
+        with cpu_slot():
+            t0 = time.time_ns()
+            deps, orig = set(), ci.Index.parse
 
-        def parse(self, path, *a, **k):
-            tu = orig(self, path, *a, **k)
-            deps.add(str(path))
-            deps.update(i.include.name for i in tu.get_includes())
-            return tu
-        ci.Index.parse = parse
-        try:
-            res = fn(job)
-        finally:
-            ci.Index.parse = orig
-        stats = _stable_stats(deps, t0)
+            def parse(self, path, *a, **k):
+                tu = orig(self, path, *a, **k)
+                deps.add(str(path))
+                deps.update(i.include.name for i in tu.get_includes())
+                return tu
+            ci.Index.parse = parse
+            try:
+                res = fn(job)
+            finally:
+                ci.Index.parse = orig
+            stats = _stable_stats(deps, t0)
         if stats is None or not _cacheable(res):
             return res
         try:

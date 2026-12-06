@@ -849,6 +849,38 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   while the unit pipeline's scaffolding lives in the TU (per-function copies, anonymous section bases, primers); a triaged function that matches
   becomes STALE. Whole tree at 01793b53: 158 TUs, 4,415 of 4,868 functions match (exact 4,004, pool 411; reloc 64, diff 389), 201 triaged
   (scaffold-copy 104, pool-primer-order 92, section-base 3, pool-private-words 2), OPEN 252; 20 minutes cold at `--jobs 3`; baseline rewritten (+57 matching).
+- r610 round, tumatch (whole tree, all lots): the 252 OPEN functions were read one by one and are now matching or triaged with a measured reason.
+  New buckets and classes: `mapped` (identical code that the unit's own `pool` map binds, what the link does; `st` stays `reloc`), `unit-pool-map` and
+  `mixed-compiler` (one TU compile has one MWCC version: the unit is another, no pragma reaches it; 18 functions, the TU map of those files is to be
+  reviewed), `scaffold-copy`, `scaffold-reloc` (code identical, relocation targets are the per-function copies and anonymous section bases: the remedy is
+  the hoist at collapse, not a spelling), `pool-primer-order`, `pool-private-words`, `section-base`, `view-extent`, `extent-conflict`,
+  `tumatch-base-flags`. `flagdelta` (the exact flag difference between a unit and its TU) and `--base-majority` (compile a TU with the flags of most
+  of its functions) are new; `flagpragma.py` proposes, writes (`--write`) and proves (`--check`, byte comparison against HEAD) the block pragmas that carry
+  a unit's flags in a collapsed TU: `-use_lmw_stmw` -> `use_lmw_stmw`, `-inline auto` -> `auto_inline`, `-O4,p` -> `optimization_level 4`, `-O4,s` ->
+  `optimize_for_size on`, `-O2` -> `optimization_level 2` + `scheduling off`, `-pool off` -> `pool_data off`, `-fp_contract off` -> `fp_contract off`,
+  each closed by its `reset`. A stray `-sdata 8 -sdata2 8` on two movie_module units (no pragma can express it, objects identical without it) is removed
+  from units.json. Like the cluster extents these pragmas repeat a flag the unit already carries, so they are unmarked and not counted in the 841
+  devices: owner to confirm.
+- r610 round, source: `customize` emb_memcard.c / emblem.c are split into two TUs each (`emb_memcard_b.c` from `fn_3_C400`, `emblem_b.c` from
+  `fn_3_146C0`; units of another mw_version), each device of the prologue kept in the one file that uses it (841), 117 customize units 0 differ;
+  `toolkit.c` block-scope prototypes guarded by `defined(__MWERKS__) && defined(TOOLKIT_C_PROLOGUE)` (a bare `#ifdef __MWERKS__` changes the symbol
+  order of the object); `load.c` declares the 0x5870-byte `.bss` run at `lbl_1_bss_384C0` as one object under `#ifdef __MWERKS__` (the `archive.c`
+  pattern, unmarked, a debt: the real extent belongs in the generated header); `archive.c` `fn_1_12D404`, `sel_static_disp.c` (`pool_data off`),
+  `background.c` (`fp_contract off` on the `fn_1_9D77C` group), `bg_win.c` `fn_1_15C6C0` (`fp_contract off`): the unit's own flag as a block pragma;
+  `lbl_1_data_3EFB0` is `u32[2]` (retail size 8), `include/fzgx_ppcfp_wide.h` is gone (mathutil.c includes `fzgx_ppcfp_f64.h`). Defects found: `toolkit_b.c`
+  `fn_3_23A1C` read the two s16 halves of each pool word through a native u32 (the host took text rows 0x18, 0x17, 0x1F, 0x19 for 0x17, 0x18, 0x19, 0x1F;
+  now `FZGX_BE32_STORE`/`FZGX_BE16S_LOAD`), and `ord_tbl.c` (class 39 in docs/PORTABLE_BUG_CLASSES.md): the node pool of the order table is 0x18000 retail
+  bytes, which holds a half to three quarters of the nodes on the host; the host pool is now 0x30000 bytes and the first refusal is reported (a suspect
+  for the scrambled story-mode road, not proven: the port's draw cache and depth handling stay the other leads; test with the refusal counter, then
+  with the cache off, then compare `coli_dump.py` against `ColiHeader.sub54[i]`).
+- r610 round, triage: the 431 `untriaged` baseline keys are read: 355 `fpfuse` keys are `known` (one cause, the port's default `-ffp-contract=fast`:
+  in all 319 F-fuse functions retail has 0 fused operations and `=off` gives 0; one flag closes them, owner decision pending), 76 `regread` keys are
+  `harmless` (16 dead arguments, 14 context-save asm, 46 varargs rows that merge definitions or read a text table beyond its row).
+- r610 round, key stability (`auditall.py`): a baseline key no longer carries a witness, a path or a size that drifts (190 of 3,208 keys did: the
+  `rob.c` H-viewptr key named the file that happened to fill the record, so fixing that file renamed the finding and lost its verdict).
+  `stable_msg` / `KEY_RULES` canonicalise every key (also those of the baseline, the seed files and portcheck_known.json, so a rule change never loses a
+  verdict), `--migrate-baseline` rewrites the baseline without running an audit, `--migrate-keys T.json` applies an explicit table, and a guard
+  (`UNSTABLE KEY`, exit 1) rejects a key that holds a `src/` path, a count word or a decimal of four digits or more outside `[ ]`.
 - `linkcheck.py`: `fzgx_reldata_<module>_start/_end` and `fzgx_relbss_<module>_start/_end` are defined by the port's own link script
   (`game_archive.py`), which this tool's link replay does not use; they are not reported as undefined.
 - `byteorder_audit.py` D-file high rows left (r155): OSReboot.c `__OSReboot` reads the apploader header natively (the GameCube

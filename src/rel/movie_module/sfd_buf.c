@@ -138,6 +138,8 @@ int fn_12_21D70(fn_12_21D70_MovieModule_u2 *module, int index, void *argument) {
 /* fzgx:end fn_12_21D70 */
 
 /* fzgx:begin fn_12_21DD4 */
+#pragma optimization_level 4
+#pragma use_lmw_stmw on
 /* --- rel/movie_module/fn_12_21DD4.c --- */
 /* --- rel/movie_module/fn_12_21DD4.c --- */
 /* --- rel/movie_module/fn_12_21DD4.c --- */
@@ -586,9 +588,13 @@ void fn_12_22888(u8 *module) {
         SFD_BUFFER_SJ_R(s, module, 2) = 0;
     }
 }
+#pragma use_lmw_stmw reset
+#pragma optimization_level reset
 /* fzgx:end fn_12_22888 */
 
 /* fzgx:begin fn_12_22954 */
+#pragma optimization_level 4
+#pragma use_lmw_stmw on
 /* --- rel/movie_module/fn_12_22954.c --- */
 static inline void fn_12_22954_sfbuf_SetSupply(SFD_BUFFER_PARAMS SfdBufferBody *buffer, SfdBufferRingBody *ring, SfdSupply *supply, int active) {
     int token;
@@ -761,4 +767,6 @@ void fn_12_22FB4(int *work) {
 // fn_12_22FB8: empty in retail (single blr).
 void fn_12_22FB8(int *work) {
 }
+#pragma use_lmw_stmw reset
+#pragma optimization_level reset
 /* fzgx:end fn_12_22FB8 */

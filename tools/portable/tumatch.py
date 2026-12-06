@@ -2,7 +2,7 @@
 """Function-level match of the block TUs compiled as ONE unit against the retail objects.
 
   python3 tools/portable/tumatch.py [--only SUBSTR] [--jobs N] [--json OUT.json] [--md OUT.md] [--csv OUT.csv]
-                                    [--write-baseline] [--no-cache] [--no-variants] [--head-compare] [--calibrate]
+                                    [--write-baseline] [--no-cache] [--no-variants] [--base-majority] [--head-compare] [--calibrate]
 
 Run from anywhere (it moves to the repository root). Exit 0 when no function that matched in
 state/portable/tumatch_baseline.json stops matching, 1 when one does (or its TU stops compiling), 2 on a tool error.
@@ -31,14 +31,25 @@ with the flags of the function's OWN unit (34 of 158 TUs mix several flag sets: 
 
 Cause (non-matching function; `bucket` in the reports):
   nocompile, missing
-  flags      matches under its own unit's flags (the original used #pragma or another TU)
+  flags      matches under its own unit's flags (the original used #pragma or another TU); `flagdelta` in the JSON and the report says
+             what differs from the TU's flags: a lmw / inline / opt delta is carried by a pragma in the unit's blocks, a `mw` delta
+             (compiler version) cannot be, `sdata` is a flag to normalise in units.json
   pool       only literal-pool relocations differ (shared literal pool, @N / .rodata / .sdata2)
   layout     only .data/.bss/.sdata/.sbss relocations differ (the TU's section layout is not retail's)
   bound      the code words are identical and every relocation that differs maps to the same retail address by ONE constant
              per section (retail address - offset in our section), the constant being the start of a retail split range of
              that section: the accessed objects sit at retail's relative positions and only their names differ (a TU that
              defines the per-function section scaffolding of several functions, each named after its own owner, which the
-             oracle binds one function at a time). Counted apart: st stays `reloc`, so the baseline and the totals are unchanged.
+             oracle binds one function at a time). Counted apart: st stays `reloc`, so the baseline and the totals are unchanged, except in
+             a TU that is ONE unit (it owns the data it defines and the link resolves by address): st is `pool` there.
+  (in a TU that is one unit a `mapped` function counts as `pool`: ninja's `mwcc_pool` step builds it so)
+  mapped     the code words are identical and the diff is accepted by the oracle once the unit's own `pool` map (units.json, the
+             retargeting the link applies with poolfix after every compile of that unit) is applied to a copy of our object:
+             what the link does today, so the TU is only short of its collapse (the per-function copies and the section base
+             of the unit pipeline still stand in for the retail objects). Counted apart like `bound`, st stays `reloc`, and
+             the function is reported as triaged (cls `unit-pool-map`) without an entry in tumatch_triage.json.
+  (a `flags` function whose own unit uses another compiler version than the TU compile, `own_mw` in the JSON, is reported as triaged
+             with cls `mixed-compiler`: one TU compile has one version and no pragma changes it)
   view       the block names a *_PROLOGUE view macro (r480: `#define x (*(T *)&x)`) and its code differs
   decl       a `noprologue` block (compiled alone, with its own declarations) whose code differs: contested declarations
   codegen    size / opcode / regalloc: the code itself differs (inline choice, scheduling, register allocation)
@@ -55,6 +66,9 @@ the TU and of every included file, the retail unit objects, the module's symbols
 a few seconds. Compiles and objdiff run in --jobs threads (default 4) under `nice -n 15`; the oracle pass (pool
 binding of the code-identical functions) is serial.
 
+Two classes are decided by the measurement and need no entry: `mixed-compiler` (bucket flags, the unit's mw_version is not the TU's) and
+`scaffold-copy` for the bucket `bound` (the code is identical and only the names of the per-function copies differ).
+
 Triage tools/portable/tumatch_triage.json ([{file, fn (name or list), cls, why}], same shape as staleobj_triage.json): a function
 that does not match at TU level for a reason that is expected while the unit pipeline's scaffolding lives in the TU (per-function
 copies, anonymous section bases, shared-pool primers) is reported as `triaged` (cls and why) and stays out of the OPEN count; it still
@@ -70,6 +84,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import struct
 import subprocess
 import sys
@@ -81,7 +96,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-TOOL_VERSION = 1
+TOOL_VERSION = 2
 STATE = ROOT / ".fzgx/portable/tumatch"
 CACHE = STATE / "cache.json"
 BASELINE = ROOT / "state/portable/tumatch_baseline.json"
@@ -126,7 +141,7 @@ def inline_on(flags):
     return flags + " " + INLINE_ON
 
 
-def enumerate_tus(p, only):
+def enumerate_tus(p, only, majority=False):
     """{tu: {path, module, units: [{source, gen, symbols, mw, flags, target}], base: (mw, flags)}}.
     The flags of a unit are objdiff's c_flags (module flags + the unit's extra_cflags) as tufile.tu_check builds them."""
     by_tu = defaultdict(list)
@@ -148,8 +163,14 @@ def enumerate_tus(p, only):
             rows.append({"source": u["source"], "gen": meta.get("metadata", {}).get("source_path"),
                          "symbols": list(u["symbols"]), "pool": dict(u.get("pool") or {}), "mw": mw, "flags": flags.strip(), "target": meta.get("target_path"),
                          "module": u["module"]})
-        out[tu] = {"path": str(ROOT / "src" / tu), "module": module, "units": rows,
-                   "base": (rows[0]["mw"], rows[0]["flags"])}
+        base = (rows[0]["mw"], rows[0]["flags"])
+        if majority:  # the flag set of most of the TU's functions instead of the first unit's (units.json order is not file order)
+            count = Counter()
+            for r in rows:
+                count[(r["mw"], r["flags"])] += len(r["symbols"])
+            top = max(count.values())
+            base = next((r["mw"], r["flags"]) for r in rows if count[(r["mw"], r["flags"])] == top)
+        out[tu] = {"path": str(ROOT / "src" / tu), "module": module, "units": rows, "base": base}
     return out
 
 
@@ -227,6 +248,7 @@ def cache_key(info, memo, salt):
         h.update(f"{f}\0{closure[f]}\0".encode())
     for u in info["units"]:
         h.update(f"{u['source']}\0{','.join(u['symbols'])}\0{file_sha(ROOT / u['target']) if u['target'] else '-'}\0".encode())
+        h.update(json.dumps(u.get("pool") or {}, sort_keys=True).encode())  # the `mapped` bucket reads the unit's pool map
     cfg = ROOT / "config/GFZE01" / info["module"]
     for n in ("symbols.txt", "splits.txt"):
         h.update(file_sha(cfg / n).encode())
@@ -609,6 +631,25 @@ def bound_layout(project, module, target, obj, fn):
     return bool(shift) and all(len(k) == 1 and next(iter(k)) in starts[sec] for sec, k in shift.items())
 
 
+def mapped_by_unit_pool(project, u, obj, fn):
+    """True when the oracle accepts `fn` in a copy of `obj` after the unit's units.json `pool` map is applied (poolfix.apply,
+    the retargeting of the link). Only for code-identical functions (`codeeq`); the copy is a scratch file."""
+    from fzgx import oracle, poolfix
+    mapping = dict(u.get("pool") or {})
+    if not mapping:
+        return False
+    tmp = STATE / "obj" / f"mapped.{os.getpid()}.o"
+    try:
+        shutil.copyfile(obj, tmp)
+        poolfix.apply(tmp, mapping)
+        d = oracle._diff(project, u["module"], fn, "", 0, target=ROOT / u["target"], base=tmp)
+        return bool(d.ok and (d.matched or d.matched_pool))
+    except Exception:  # a unit the map cannot be applied to is simply not mapped
+        return False
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def resolve(project, info, module, unit_of, objs, ent, cfg, fn):
     """codeeq -> pool | reloc through oracle._diff (pool / interior / bss binding rules of the per-function check)."""
     from fzgx import oracle
@@ -620,7 +661,12 @@ def resolve(project, info, module, unit_of, objs, ent, cfg, fn):
     d = oracle._diff(project, u["module"], fn, "", 0, target=ROOT / u["target"], base=objs[cfg])
     if d.ok and (d.matched or d.matched_pool):
         return dict(ent, st="pool", pct=round(d.percent_adjusted, 2))
+    if mapped_by_unit_pool(project, u, objs[cfg], fn):
+        # a TU that is ONE unit owns the data its object defines and links through ninja's `mwcc_pool` step: scored as the link builds it
+        return dict(ent, st="pool" if len(info["units"]) == 1 else "reloc", mapped=True)
     if bound_layout(project, module, ROOT / u["target"], objs[cfg], fn):
+        if len(info["units"]) == 1:  # the one unit owns the data its object defines: the link resolves by address, names do not matter
+            return dict(ent, st="pool", bound=True)
         return dict(ent, st="reloc", bound=True)
     return dict(ent, st="reloc")
 
@@ -656,6 +702,8 @@ def bucket(f):
         return "missing"
     if c in ("nocompile", "missing", "flags"):
         return c
+    if f.get("mapped"):
+        return "mapped"
     if f.get("bound"):
         return "bound"
     if c == "reloc-pool":
@@ -667,6 +715,26 @@ def bucket(f):
     if f.get("np"):
         return "decl"
     return "codegen"  # size / opcode / regalloc / imm
+
+
+def flag_delta(base, unit):
+    """What separates a unit's own compile from the TU's (first unit's): `mw` (a pragma cannot select the compiler: the TU mixes
+    compiler versions), `lmw` (#pragma use_lmw_stmw), `inline` (#pragma auto_inline), `opt` (optimization_level / optimize_for_size /
+    scheduling), `sdata` (no pragma: the unit's flag has to be normalised in units.json), `other`."""
+    (bmw, bfl), (umw, ufl) = base, unit
+    out = []
+    if umw != bmw:
+        out.append(f"mw {umw} (TU {bmw})")
+
+    def state(fl):
+        inl = re.findall(r"-inline\s+(\S+)", fl)
+        o = re.findall(r"-O(\S+)", fl)
+        opt = re.findall(r"-opt\s+(\S+)", fl)
+        return {"lmw": "on" if re.search(r"-use_lmw_stmw\s+on", fl) else "off", "inline": inl[-1] if inl else "auto",
+                "opt": (opt[-1] if opt else (o[-1] if o else "4,p")), "sdata": "".join(re.findall(r"-sdata2?\s+(\d+)", fl)[-2:])}
+    b, u = state(bfl), state(ufl)
+    out += [f"{k} {b[k]}->{u[k]}" for k in b if b[k] != u[k]]
+    return ", ".join(out) or "other"
 
 
 def finish_tu(project, tu, info, p1):
@@ -697,6 +765,9 @@ def finish_tu(project, tu, info, p1):
                         if oe["st"] in MATCHED:
                             f["cause"] = "flags"
                             f["own"] = own[len(f"own{g}"):] or "as-is"
+                            f["flagdelta"] = flag_delta(info["base"], (u["mw"], u["flags"]))
+                            if cfgs[own][0] != cfgs["tu"][0]:
+                                f["own_mw"] = cfgs[own][0]  # another compiler version: no pragma of one TU compile reaches it
                             break
             bl = blocks.get(fn)
             if bl:
@@ -770,7 +841,7 @@ def head_compare(project, tu, info):
 def run(args):
     from fzgx.project import Project
     project = Project()
-    tus = enumerate_tus(project, args.only)
+    tus = enumerate_tus(project, args.only, args.base_majority)
     salt = "variants" if not args.no_variants else "novariants"
     cache = {} if args.no_cache else load_json(CACHE, {})
     memo = {}
@@ -823,17 +894,40 @@ def load_triage():
     return out
 
 
+def auto_triage(r, f):
+    """Class of a function that needs no entry in tumatch_triage.json: the verdict is decided by the measurement itself.
+    mixed-compiler: the code matches under the unit's own flags and that unit is compiled with another MWCC version than the
+    TU's first block (one TU compile carries one version). scaffold-copy: bucket `bound` (code identical, every differing
+    relocation maps to the same retail address by one constant per section: only the names of the per-function copies differ)."""
+    if f.get("bucket") == "flags" and f.get("own_mw") and f["own_mw"] != r.get("base_mw"):
+        return "mixed-compiler"
+    if f.get("bucket") == "bound":
+        return "scaffold-copy"
+    return None
+
+
 def apply_triage(result, triage):
-    """Marks the non-matching functions of `result` that the triage lists; returns the STALE keys (listed, but matching or gone)."""
+    """Marks the non-matching functions of `result` that the triage lists (or `auto_triage` decides); returns the STALE keys
+    (listed, but matching or gone)."""
     seen = set()
     for tu, r in result["tus"].items():
         for fn, f in r["funcs"].items():
             e = triage.get((f"src/{tu}", fn))
             if e is None:
+                if f["st"] not in MATCHED and (c := auto_triage(r, f)):
+                    f["triaged"] = c
+                    f["triaged_auto"] = True
                 continue
             seen.add((f"src/{tu}", fn))
             if f["st"] not in MATCHED:
                 f["triaged"] = e["cls"]
+    for r in result["tus"].values():
+        for f in r["funcs"].values():
+            if f["st"] not in MATCHED and "triaged" not in f:
+                if f.get("bucket") == "mapped":
+                    f["triaged"] = "unit-pool-map"
+                elif f.get("bucket") == "flags" and f.get("own_mw"):
+                    f["triaged"] = "compiler-version"
     selected = {f"src/{tu}" for tu in result["tus"]}
     return sorted(f"{k[0]}|{k[1]}" for k in triage if k[0] in selected and (k not in seen or
                   result["tus"][k[0][4:]]["funcs"][k[1]]["st"] in MATCHED))
@@ -909,9 +1003,10 @@ def md_report(result, lost, gained):
          f"Matching under `-inline auto` (tu-check as is) {sum(1 for r in tus.values() for f in r['funcs'].values() if f['st'] in MATCHED and f['cfg'] == 'tu')}, "
          f"only under `-inline on,noauto` {sum(1 for r in tus.values() for f in r['funcs'].values() if f['st'] in MATCHED and f['cfg'] == 'on')}.", ""]
     causes = Counter(f["bucket"] for r in tus.values() for f in r["funcs"].values() if f["st"] not in MATCHED)
-    o += [f"Matching, or differing only by data/bss layout or literal pool relocations: {m + causes['layout'] + causes['pool'] + causes['bound']} / {n} "
-          f"({pct(m + causes['layout'] + causes['pool'] + causes['bound'], n)} %) (the displacement words follow the TU's own section layout). "
-          f"`bound` ({causes['bound']}): identical code whose relocations map to retail by one constant per section (names only).", ""]
+    o += [f"Matching, or differing only by data/bss layout or literal pool relocations: {m + causes['layout'] + causes['pool'] + causes['bound'] + causes['mapped']} / {n} "
+          f"({pct(m + causes['layout'] + causes['pool'] + causes['bound'] + causes['mapped'], n)} %) (the displacement words follow the TU's own section layout). "
+          f"`bound` ({causes['bound']}): identical code whose relocations map to retail by one constant per section (names only); "
+          f"`mapped` ({causes['mapped']}): identical code that the unit's own pool map binds to retail (what the link does).", ""]
     o += ["## causes of the non-matching functions", "", "| bucket | functions |", "|---|---|"]
     o += [f"| {c} | {k} |" for c, k in causes.most_common()]
     o.append("")
@@ -945,6 +1040,11 @@ def md_report(result, lost, gained):
         o.append(f"| {tu}{' (does not compile)' if r['compile'] != 'ok' else ''} | {t['n']} | {nmatch(r)} | "
                  f"{pct(nmatch(r), t['n'])} | {t['exact']} | {t['pool']} | {t['reloc']} | {t['diff']} | {t['missing']} | {dominant(r)} |")
     o.append("")
+    fl = [(tu, fn, f["flagdelta"]) for tu, r in sorted(tus.items()) for fn, f in r["funcs"].items() if f.get("flagdelta")]
+    if fl:
+        o += [f"## flags bucket ({len(fl)}): what separates the unit's own compile from the TU's", ""]
+        o += [f"- {tu.split('/')[-1]}:{fn}: {d}" for tu, fn, d in fl]
+        o.append("")
     o += ["## almost there (>= 95 % and not 100 %)", ""]
     any_near = False
     for gap, tu, r in gap_rank(result):
@@ -998,6 +1098,7 @@ def main():
     ap.add_argument("--write-baseline", action="store_true")
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--no-variants", action="store_true", help="skip the own-flags compiles (no `flags` cause)")
+    ap.add_argument("--base-majority", action="store_true", help="compile the TU with the flags of most of its functions, not those of the first unit of units.json")
     ap.add_argument("--head-compare", action="store_true")
     ap.add_argument("--calibrate", action="store_true")
     args = ap.parse_args()

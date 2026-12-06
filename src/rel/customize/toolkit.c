@@ -1509,6 +1509,11 @@ extern void fn_3_15240(void *, s32, s16, u16, s32, s16);
 
 void fn_3_1ACE4(void *data, s32 first_a, s32 second_a, s32 first_b, s32 second_b,
                 u32 *values) {
+    /* The collapsed TU declares fn_3_1B4BC with s16 parameters; this call is undeclared, as in the block compiled alone
+       (block scope: the prologue's prototype stays for the others). */
+#if defined(__MWERKS__) && defined(TOOLKIT_C_PROLOGUE)
+    extern void fn_3_1B4BC();
+#endif
     s16 current;
     s16 limit;
     s16 count;
@@ -1540,6 +1545,10 @@ void fn_3_1ACE4(void *data, s32 first_a, s32 second_a, s32 first_b, s32 second_b
 /* fzgx:begin fn_3_1ADA4 noprologue */
 /* Flips the rectangle vertically by swapping row pairs from the outside in. */
 void fn_3_1ADA4(void *canvas, s32 left, s16 top, s16 right, s16 bottom) {
+    /* The caller-side prototype fn_3_1ACE4's block declares when compiled alone (block scope in the collapsed TU). */
+#if defined(__MWERKS__) && defined(TOOLKIT_C_PROLOGUE)
+    extern void fn_3_15240(void *, s32, s16, u16, s32, s16);
+#endif
     s32 i;
     s16 half;
 

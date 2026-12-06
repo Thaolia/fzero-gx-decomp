@@ -209,6 +209,7 @@ int fn_12_2DABC(MovieModule_u2 *module) {
 /* fzgx:end fn_12_2DABC */
 
 /* fzgx:begin fn_12_2DBD4 */
+#pragma use_lmw_stmw on
 extern const struct fn_12_2DBD4_lbl_12_rodata_E88_pool {
     f32 unk_0;
 } lbl_12_rodata_E88;
@@ -295,6 +296,7 @@ void fn_12_2DBD4(fn_12_2DBD4_MovieModule *module, int arg1, int arg2, int *out, 
 
 #pragma opt_common_subs reset
 #undef g
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_2DBD4 */
 
 /* fzgx:begin fn_12_2DEB0 */
@@ -769,6 +771,9 @@ s32 fn_12_2E714(fn_12_2E714_MovieModuleState *movie, s32 *result, s32 *flag) {
 /* fzgx:end fn_12_2E714 */
 
 /* fzgx:begin fn_12_2E7C8 */
+/* the unit's own flag is -O2: level 2 without the instruction scheduler */
+#pragma optimization_level 2
+#pragma scheduling off
 #pragma use_lmw_stmw on
 
 s32 fn_12_2E7C8(fn_12_2E7C8_MovieModuleState *movie, s32 *time, s32 *unit) {
@@ -806,6 +811,8 @@ s32 fn_12_2E7C8(fn_12_2E7C8_MovieModuleState *movie, s32 *time, s32 *unit) {
     return result;
 }
 #pragma use_lmw_stmw reset
+#pragma scheduling reset
+#pragma optimization_level reset
 /* fzgx:end fn_12_2E7C8 */
 
 /* fzgx:begin fn_12_2E8C8 */

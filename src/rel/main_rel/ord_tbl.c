@@ -28,6 +28,23 @@ OrdTblNode lbl_1_bss_64710[0x1000] __attribute__((aligned(16)));
 #if !FZGX_RETAIL_LAYOUT
 /* sprite.c's draw order list, kept out of the shared cache block on the host (ord_tbl_work.h) */
 u16 fzgx_ord_tbl_order[0x400];
+
+/* The node pool is a frame-long bump arena that _prolog sizes in PowerPC bytes (0x18000: fn_1_54868),
+ * but its nodes hold 8-byte pointers: ObjPutNode is 0xA0 bytes here against 0x78, OrdTblCtxNode 24
+ * against 12, so the same bytes hold a half to three quarters of the nodes, and a full pool drops the
+ * rest of the frame's draws silently (every caller tests for NULL). The host keeps its own, twice as
+ * large pool. */
+extern void OSReport(const char *, ...);
+static u8 fzgx_ord_tbl_pool[0x30000] __attribute__((aligned(16)));
+static u32 fzgx_ord_tbl_full;
+
+static void fzgx_ord_tbl_report_full(u32 size) {
+    /* first failure, then every 1024th: a full pool is a lost draw, not an error to stop on */
+    if ((fzgx_ord_tbl_full++ & 0x3FF) == 0) {
+        OSReport("ord_tbl: node pool full, %u allocation(s) refused (last one %u bytes, %u of %u bytes free)\n",
+                 fzgx_ord_tbl_full, size, lbl_801A66CC->currSize, lbl_801A66CC->initSize);
+    }
+}
 #endif
 
 /* fzgx:begin fn_1_542C4 */
@@ -207,6 +224,10 @@ void fn_1_54848(void) {
 /* fzgx:begin fn_1_54868 */
 /* Sets the node allocator's buffer (SMB1 ord_tbl_init_buffer). */
 void fn_1_54868(void *addr, u32 size) {
+#if !FZGX_RETAIL_LAYOUT
+    addr = fzgx_ord_tbl_pool;
+    size = sizeof(fzgx_ord_tbl_pool);
+#endif
     lbl_801A66CC->initPtr = addr;
     lbl_801A66CC->initSize = size;
     fn_1_54848();
@@ -231,6 +252,9 @@ void *fn_1_548AC(u32 size) {
     size = (size + 7) & ~7u;
 #endif
     if (lbl_801A66CC->currSize < size) {
+#if !FZGX_RETAIL_LAYOUT
+        fzgx_ord_tbl_report_full(size);
+#endif
         return NULL;
     }
     ptr = lbl_801A66CC->currPtr;

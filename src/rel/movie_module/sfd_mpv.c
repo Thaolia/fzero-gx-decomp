@@ -684,6 +684,8 @@ int fn_12_26C2C(void *module) {
 /* fzgx:end fn_12_26C2C */
 
 /* fzgx:begin fn_12_26D24 */
+#pragma use_lmw_stmw on
+#pragma auto_inline on
 void fn_12_26D24(void *movie, int code) {
     switch (code) {
     case -3:
@@ -810,9 +812,13 @@ done:
     }
     return 0;
 }
+#pragma auto_inline reset
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_26D68 */
 
 /* fzgx:begin fn_12_270AC */
+#pragma use_lmw_stmw on
+#pragma auto_inline on
 int fn_12_270AC(fn_12_270AC_MovieObject *movie) {
     SfmpvWork *movie_data;
     MPVContext_u1 *movie_slot;
@@ -949,9 +955,13 @@ s32 fn_12_27224(void *arg0, MPVPictureAttributes *arg1, MPVFrameBuffers *arg2, S
 }
 
 #pragma opt_common_subs reset
+#pragma auto_inline reset
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_27224 */
 
 /* fzgx:begin fn_12_27478 */
+#pragma use_lmw_stmw on
+#pragma auto_inline on
 /* sfmpv_DecodeFrm (sfd_mpv.c, CRI Sofdec), GX layout */
 
 static inline void sfmpv_SetVofst(fn_12_27478_SfdHandle *handle) {
@@ -1234,9 +1244,13 @@ int fn_12_27884(MovieModule *arg0, SJCK *arg1) {
 }
 #pragma opt_propagation reset
 #undef I
+#pragma auto_inline reset
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_27884 */
 
 /* fzgx:begin fn_12_27C58 */
+#pragma use_lmw_stmw on
+#pragma auto_inline on
 /* --- rel/movie_module/fn_12_27C58.c --- */
 
 
@@ -1414,6 +1428,8 @@ void fn_12_2814C(s32 value, s32 index, s32 drop, s32 offset, SfdTimeCode *out) {
     out->seconds = seconds;
     out->frames = fraction;
 }
+#pragma auto_inline reset
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_2814C */
 
 /* fzgx:begin fn_12_28304 */

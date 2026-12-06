@@ -140,6 +140,9 @@
  "lbl_1_data_3EFA8": {
   "type": "uptr"
  },
+ "lbl_1_data_3EFB0": {
+  "type": "u32[2]"
+ },
  "lbl_1_bss_7ACF0": {
   "type": "uptr"
  },

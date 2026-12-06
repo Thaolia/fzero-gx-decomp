@@ -226,7 +226,7 @@ def run_spec(spec, mode, files, jobs, timeout, outdir):
 
 def load_known():
     try:
-        return set(json.loads(KNOWN.read_text())["keys"])
+        return {A.canon_key(k) for k in json.loads(KNOWN.read_text())["keys"]}   # the keys of an older spelling still match
     except (OSError, ValueError, KeyError):
         return None
 

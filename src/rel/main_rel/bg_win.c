@@ -893,6 +893,7 @@ f32 fn_1_15C5A4(void *arg0, void *arg1) {
 /* fzgx:end fn_1_15C5A4 */
 
 /* fzgx:begin fn_1_15C6C0 */
+#pragma fp_contract off
 typedef struct { s32 x,y,w,h; } Strip;
 typedef struct { Strip strips[6]; } Strips;
 #pragma section code_type ".fzgxpool"
@@ -1294,6 +1295,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
 #undef CONVERT
 #undef SET_COLOR
 #undef SET_VALUE
+#pragma fp_contract reset
 /* fzgx:end fn_1_15C6C0 */
 
 /* fzgx:begin fn_1_15DD7C */

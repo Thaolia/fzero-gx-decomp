@@ -9,6 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import _clang
+import _digest
 
 ci, K = _clang.ci, _clang.K
 TK = ci.TypeKind
@@ -26,7 +27,8 @@ def _scan_env(salt):
     part of the job itself."""
     h = hashlib.sha1()
     for p in (Path(__file__), Path(_clang.__file__)):
-        h.update(p.read_bytes())
+        h.update(_digest.module_digest(p).encode())
+    h.update(f"v{_clang.SCAN_CACHE_VERSION}".encode())
     lib = getattr(_clang, "_lib", None)
     h.update(repr((_clang.ARGS, str(lib), os.stat(lib).st_mtime_ns if lib else 0, str(salt))).encode())
     return h.hexdigest()

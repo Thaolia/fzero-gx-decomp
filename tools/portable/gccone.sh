@@ -22,6 +22,7 @@ PAT=warning; PF=()
 # GCC_WARN=alias also drops -fno-strict-aliasing, which makes -Wstrict-aliasing report.
 [ -n "$GCC_WARN" ] && { W="$GCC_WARN_FLAGS"; PAT='warning|note:'; PF=(--consumer gccone-warn); [ "$GCC_WARN" = alias ] && PF+=(--exclude -fno-strict-aliasing); }
 declare -A FLS
+GCC_ID=
 while [ $# -gt 0 ]; do
   case "$1" in
     --warn) W="-Wint-to-pointer-cast -Wpointer-to-int-cast -Wincompatible-pointer-types -Wint-conversion"; shift ;;
@@ -30,19 +31,56 @@ while [ $# -gt 0 ]; do
   esac
 done
 rc=0; E=$(mktemp -d)
+cc_run() { # cc_run VERSION SRC LABEL [DEPFILE]: compile, print OK/FAIL and what follows it
+  local ver=$1 src=$2 label=$3 dep=$4
+  local INC=$D/.fzgx/portable/port_include/$ver
+  local o=$E/$(basename "$src" .c).o
+  local FL; eval "FL=(${FLS[$ver]})"
+  local MD=(); [ -n "$dep" ] && MD=(-MD -MF "$dep")
+  # -w is replaced by $W (the warning set of the mode), the rest is the port's list
+  if "$G/aarch64-none-elf-gcc" "${FL[@]}" $W -I "$D/include" -I "$INC" "${MD[@]}" -c "$src" -o "$o" 2>"$E/err"; then
+    echo "OK $label"; grep -E "$PAT" "$E/err"
+    "$G/aarch64-none-elf-nm" -u "$o" | grep -E 'fzgx|offset|primer' | sed 's/^/   undefined: /'
+  else echo "FAIL $label"; head -40 "$E/err"; rc=1; fi
+}
+# FZGX_GCC_CACHE=DIR (auditall.py's gccall): a source that compiled OK is not compiled again while its command line, the compiler
+# and every file GCC read for it (-MD, content sha1) are unchanged: the output is replayed. A failure is never kept (an include that
+# was missing is not in the dependency list), nor a generated regional unit (a temporary path).
 cc() { # cc VERSION SRC LABEL
   local ver=$1 src=$2 label=$3
   local INC=$D/.fzgx/portable/port_include/$ver
   mkdir -p "$INC"
   cp -u "$D/build/$ver/include/sdk_addresses.h" "$INC/" || { echo "run configure.py first"; exit 2; }
-  local o=$E/$(basename "$src" .c).o
-  # -w is replaced by $W (the warning set of the mode), the rest is the port's list
-  [ -n "${FLS[$ver]}" ] || FLS[$ver]=$(python3 "$S/portflags.py" --shell --version "$ver" --port "$P" --exclude -w "${PF[@]}") || exit 2
-  local FL; eval "FL=(${FLS[$ver]})"
-  if "$G/aarch64-none-elf-gcc" "${FL[@]}" $W -I "$D/include" -I "$INC" -c "$src" -o "$o" 2>"$E/err"; then
-    echo "OK $label"; grep -E "$PAT" "$E/err"
-    "$G/aarch64-none-elf-nm" -u "$o" | grep -E 'fzgx|offset|primer' | sed 's/^/   undefined: /'
-  else echo "FAIL $label"; head -40 "$E/err"; rc=1; fi
+  local C=${FZGX_GCC_CACHE:-} key=
+  if [ -z "${FLS[$ver]}" ]; then
+    # the flag list is a function of portflags.py/.json, the version, the port path and the mode: kept next to the outputs, so that a
+    # warm run does not start a Python per source
+    local fk=
+    if [ -n "$C" ]; then
+      mkdir -p "$C"
+      fk=$C/flags.$(cat "$S/portflags.py" "$S/portflags.json" <(printf '%s\n' "$ver" "$P" "${PF[@]}") | sha1sum | cut -c1-16)
+      [ -f "$fk" ] && FLS[$ver]=$(cat "$fk")
+    fi
+    if [ -z "${FLS[$ver]}" ]; then
+      FLS[$ver]=$(python3 "$S/portflags.py" --shell --version "$ver" --port "$P" --exclude -w "${PF[@]}") || exit 2
+      [ -n "$fk" ] && printf '%s' "${FLS[$ver]}" > "$fk"
+    fi
+  fi
+  if [ -n "$C" ] && [ "$src" = "$D/$label" ]; then
+    [ -n "$GCC_ID" ] || GCC_ID=$("$G/aarch64-none-elf-gcc" --version | head -1; "$G/aarch64-none-elf-nm" --version | head -1)
+    key=$(printf '%s\n' "$GCC_ID" "$ver" "$W" "$PAT" "${FLS[$ver]}" "$D" "$src" | sha1sum | cut -c1-40)
+    if [ -f "$C/$key.out" ] && [ -f "$C/$key.dep" ] && sha1sum -c --quiet "$C/$key.dep" >/dev/null 2>&1; then
+      cat "$C/$key.out"; return
+    fi
+  fi
+  if [ -z "$key" ]; then cc_run "$ver" "$src" "$label"; return; fi
+  mkdir -p "$C"
+  cc_run "$ver" "$src" "$label" "$E/dep.d" > "$E/out"
+  cat "$E/out"
+  if [ "$(head -c 3 "$E/out")" = OK\  ]; then
+    sed -e 's/^[^:]*://' -e 's/\\$//' "$E/dep.d" | tr -s ' \n' '\n\n' | grep -v '^$' | sort -u | xargs sha1sum > "$E/dep.sha" 2>/dev/null \
+      && cp "$E/dep.sha" "$C/$key.dep.$$" && cp "$E/out" "$C/$key.out.$$" && mv "$C/$key.dep.$$" "$C/$key.dep" && mv "$C/$key.out.$$" "$C/$key.out"
+  fi
 }
 for f in "$@"; do
   case "$f" in

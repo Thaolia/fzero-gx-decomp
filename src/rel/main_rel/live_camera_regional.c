@@ -3,6 +3,7 @@
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/live_camera.h"
+#include "fzgx_ppcfp.h"
 
 extern s32 fn_1_40BB4(void);
 extern u32 lbl_801A63C0;
@@ -128,9 +129,9 @@ extern void lbl_8006DB30(void);
 
 /* moves dst toward src by rate * f of the difference, per component */
 static inline void fn_1_11C08_follow(fn_1_11C08_Vec *dst, f32 *src, f32 rate, f32 f) {
-    dst->x = dst->x + f * (rate * (src[0] - dst->x));
-    dst->y = dst->y + f * (rate * (src[1] - dst->y));
-    dst->z = dst->z + f * (rate * (src[2] - dst->z));
+    dst->x = dst->x + FZGX_FMULS(f, rate * (src[0] - dst->x));
+    dst->y = dst->y + FZGX_FMULS(f, rate * (src[1] - dst->y));
+    dst->z = dst->z + FZGX_FMULS(f, rate * (src[2] - dst->z));
 }
 #include "mathutil_mtxA_set_translate.h"
 

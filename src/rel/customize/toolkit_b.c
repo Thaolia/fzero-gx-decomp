@@ -4727,8 +4727,8 @@ void fn_3_23A1C(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4) {
  u32 color1,color2;
  v3=arg3;
  while ((s16)v4 < 4) {
-  loc_10.a[0]=fn_3_23A1C__fzgx_pool_table_3b4[0];
-  loc_10.a[1]=fn_3_23A1C__fzgx_pool_table_3b8[0];
+  FZGX_BE32_STORE(&loc_10.a[0], fn_3_23A1C__fzgx_pool_table_3b4[0]); /* the s16 view below reads retail's big-endian halves */
+  FZGX_BE32_STORE(&loc_10.a[1], fn_3_23A1C__fzgx_pool_table_3b8[0]);
   loc_58=(*(struct fn_3_23A1C_Copy88 *)&lbl_1_rodata_26F8);
   xBase=arg0;
   x=xBase+v4*v3;
@@ -4770,7 +4770,7 @@ void fn_3_23A1C(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4) {
   case 0: default: fn_1_49590(0.5f); break;
   case 5: break;
   }
-  fn_1_4AE0C((char *)fn_3_2B750(((s16 *)loc_10.a)[v4],v1));
+  fn_1_4AE0C((char *)fn_3_2B750(FZGX_BE16S_LOAD((s16 *)loc_10.a + v4),v1));
   fn_1_49410();
   fn_1_495C8(1);
   fn_1_495B0(0x80000000);

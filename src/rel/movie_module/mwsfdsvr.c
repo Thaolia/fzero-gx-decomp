@@ -150,6 +150,8 @@ void fn_12_3A960(MwsPlayer *object, u32 value) {
 /* fzgx:end fn_12_3A960 */
 
 /* fzgx:begin fn_12_3A968 */
+#pragma use_lmw_stmw off
+#pragma auto_inline off
 /* --- rel/movie_module/fn_12_3A968.c --- */
 /* --- rel/movie_module/fn_12_3A968.c --- */
 void fn_12_3A968(MwsPlayer *self, s32 value) {
@@ -366,6 +368,8 @@ s32 fn_12_3ACD0(fn_12_3ACD0_2_MovieObject *self) {
     return result;
 }
 #pragma opt_lifetimes reset
+#pragma auto_inline reset
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_3ACD0 */
 
 /* fzgx:begin fn_12_3ADC4 */
