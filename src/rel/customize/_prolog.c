@@ -1,6 +1,11 @@
 #include "types.h"
 /* a block compiled without this prologue (noprologue) keeps its own object views; the whole file declares the objects once */
 #define PROLOG_C_PROLOGUE
+#ifdef __MWERKS__
+/* globals.h declares lbl_3_bss_0 as its own 8 bytes; here it starts the .bss run fn_3_368C reaches (see the declaration
+   after the includes) */
+#define lbl_3_bss_0 lbl_3_bss_0_hdr
+#endif
 #include "rel/main_rel/task_pool.h"
 #include "fzgx_interior.h"
 #include "fzgx_run.h"
@@ -12,6 +17,20 @@
 #include "rel/main_rel/static_disp_record.h"
 #include "rel/main_rel/game_mode.h"
 #include "fzgx_layout.h"
+#ifdef __MWERKS__
+#undef lbl_3_bss_0
+/* the head of the .bss run: lbl_3_bss_0, then lbl_3_bss_F0 and lbl_3_bss_120 behind it, as one declared object (the
+   scheduler orders their accesses by the declared object) */
+typedef struct {
+    u32 unk_0;
+    u32 unk_4;
+    u8 pad_8[0xE8];
+    u32 unk_F0;
+    u8 pad_F4[0x2C];
+    u32 unk_120;
+} CustomizeBss0Run;
+extern CustomizeBss0Run lbl_3_bss_0;
+#endif
 
 /* one static-display set (0xA20 on PowerPC): a literal multiplier is scheduled differently from a sizeof expression */
 #if FZGX_RETAIL_LAYOUT

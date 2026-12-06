@@ -1,4 +1,9 @@
 #include "types.h"
+#ifdef __MWERKS__
+/* archive.h declares lbl_1_bss_8CA40 as the u32 the other files read; here it starts the memory-card task run,
+   which the scheduler needs as one declared object (see the declaration after the includes) */
+#define lbl_1_bss_8CA40 lbl_1_bss_8CA40_u32
+#endif
 #include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
@@ -13,6 +18,12 @@
 #include "fzgx_endian.h"
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/memcard_task.h"
+#ifdef __MWERKS__
+#undef lbl_1_bss_8CA40
+extern MemcardTask lbl_1_bss_8CA40;
+/* the u32 every other block reads is the run's first member */
+#define lbl_1_bss_8CA40 (lbl_1_bss_8CA40.unk_0)
+#endif
 #include "rel/main_rel/archive_state.h"
 #include "rel/main_rel/car_panel.h"
 #include "game/main_rel/car_types.h"

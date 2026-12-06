@@ -85,11 +85,11 @@ def _rev_main(argv):
 if __name__ == "__main__" and "--rev" in sys.argv:
     sys.exit(_rev_main(sys.argv))
 
-from _clang import ARGS, K, parse_memo, rel, scan, source_files  # noqa: E402
+from _clang import ARGS, K, parse_memo, ppc_args, rel, scan, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 import hdr_audit  # noqa: E402
 
-PPC_ARGS = ["--target=powerpc-none-eabi" if a.startswith("--target=") else a for a in ARGS]
+PPC_ARGS = ppc_args(ARGS)
 
 
 def _size(t):

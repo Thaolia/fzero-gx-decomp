@@ -393,7 +393,8 @@ CALL = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
 NOT_FN = {"__attribute__", "__declspec", "sizeof", "__asm__", "asm", "if", "while", "for", "switch", "return", "__typeof__",
           "typeof", "_Alignof", "__alignof__", "_Static_assert", "__extension__"}
 FUSED_LEAF = {"__fmadds": "fmadds", "__builtin_fmaf": "fmadds", "__builtin_fma": "fmadd", "fzgx_fmadds": "fmadds", "fzgx_fmsubs": "fmsubs", "fzgx_fnmadds": "fnmadds", "fzgx_fnmsubs": "fnmsubs",
-              "fzgx_fmadds_wide": "fmadds", "fzgx_fmsubs_wide": "fmsubs"}
+              "fzgx_fmadds_wide": "fmadds", "fzgx_fmsubs_wide": "fmsubs",
+              "fzgx_fmadds_widep": "fmadds", "fzgx_fmsubs_widep": "fmsubs"}
 PLAIN_LEAF = {"fzgx_fmuls": "fmuls", "fzgx_fadds": "fadds", "fzgx_fsubs": "fsubs"}   # fmuls compiles to an fma with a -0 addend
 KERNEL = re.compile(r"^fzgx_ppc_\w+$|^fzgx_frsqrte$|^fzgx_fres\w*$|^fzgx_f\w+$")
 SQRT_CALL = re.compile(r"^(sqrt|sqrtf|__builtin_sqrt\w*|fsqrt\w*|__fsqrt\w*|__sqrt\w*)$")
@@ -434,7 +435,8 @@ def split_functions(pp):
         if c == "{":
             if depth == 0:
                 start = m.start()
-                header = pp[last:m.start()]
+                # a `#pragma name(...)` line before the definition (inline_max_size(2000)) is not part of its declaration
+                header = re.sub(r"^[ \t]*#[^\n]*$", "", pp[last:m.start()], flags=re.M)
             depth += 1
         elif c == "}":
             depth -= 1

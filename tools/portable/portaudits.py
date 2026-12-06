@@ -6,7 +6,7 @@ the current directory as the tree).
 Every audit that bit the port is run on the change and its rows are compared with what is already known:
 
   baseline audits (stride evalorder localinit libembed numconv byteorder extsize padptr rawoff blobstruct gccall
-  protomatch rawgaps ptrwalk fmtargs initview textword threadsites idxunder regread heapbudget leakpair viewshift fpfuse shortarr swapcover bitfield, and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
+  protomatch rawgaps ptrwalk fmtargs initview textword threadsites idxunder regread heapbudget leakpair viewshift fpfuse staleobj shortarr swapcover bitfield, and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
   `tool|class|file|function|message` (its adapters, no line numbers) and compared with
   state/portable/audit_baseline.json. A key that is not in the baseline and has severity med or higher is NEW and
   fails; known keys pass. The baseline file is never written.
@@ -108,6 +108,7 @@ SPECS = [
     _spec("heapbudget", "tree", None),
     _spec("leakpair", "tree", None),
     _spec("fpfuse", "files", "files"),
+    _spec("staleobj", "tree", None),
     _spec("viewshift", "tree", None),
     _spec("shortarr", "tree", None),
     _spec("swapcover", "tree", None),

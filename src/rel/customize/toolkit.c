@@ -1551,12 +1551,11 @@ void fn_3_1ADA4(void *canvas, s32 left, s16 top, s16 right, s16 bottom) {
 /* fzgx:end fn_3_1ADA4 */
 
 /* fzgx:begin fn_3_1AE40 noprologue */
-/* Caller-side spelling that sets this block's argument extension; the collapsed TU keeps the prologue prototypes. */
-#if defined(__MWERKS__) && !defined(TOOLKIT_C_PROLOGUE)
-extern void fn_3_14E18(void *, u32, u32, s16, u32);
-#endif
-
 void fn_3_1AE40(void *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
+    /* Caller-side spelling that sets this block's argument extension (block scope: the prologue's prototype stays for the others). */
+#ifdef __MWERKS__
+    extern void fn_3_14E18(void *, u32, u32, s16, u32);
+#endif
     s16 v1;
     u32 v0;
     u32 v3;
@@ -1611,12 +1610,12 @@ static inline EmbColor emb_texel(u32 w) {
 #endif
 #endif
 
-#if defined(__MWERKS__) && !defined(TOOLKIT_C_PROLOGUE)
-extern EmbColor fn_3_149AC(void *, u32, u32);
-extern void fn_3_14794(void *, u32, s16, u32 *);
-#endif
-
 void fn_3_1AEE4(void *data, u32 x1, u32 y1, u32 x2, u32 y2) {
+    /* Caller-side spelling that sets this block's argument extension (block scope: the prologue's prototypes stay for the others). */
+#ifdef __MWERKS__
+    extern EmbColor fn_3_149AC(void *, u32, u32);
+    extern void fn_3_14794(void *, u32, s16, u32 *);
+#endif
     s16 width;
     s16 height;
     u32 copy_x;
@@ -1687,12 +1686,12 @@ static inline EmbColor emb_texel(u32 w) {
 #endif
 #endif
 
-#if defined(__MWERKS__) && !defined(TOOLKIT_C_PROLOGUE)
-extern EmbColor fn_3_149AC(void *, u32, u32);
-extern void fn_3_14794(void *, s16, u32, u32 *);
-#endif
-
 void fn_3_1B008(void *data, u32 x1, u32 y1, u32 x2, u32 y2) {
+    /* Caller-side spelling that sets this block's argument extension (block scope: the prologue's prototypes stay for the others). */
+#ifdef __MWERKS__
+    extern EmbColor fn_3_149AC(void *, u32, u32);
+    extern void fn_3_14794(void *, s16, u32, u32 *);
+#endif
     u32 copy_y;
     s16 width;
     s16 height;

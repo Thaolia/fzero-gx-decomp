@@ -10,6 +10,7 @@
 #include "mmu_addr.h"
 #include "fzgx_endian.h"
 #include "fzgx_ppcfp_expr.h"
+#include "fzgx_ppcfp_muleq.h"
 #include "rel/main_rel/game_mode.h"
 
 
@@ -725,8 +726,8 @@ void fn_1_102750(void) {
         dp->y = y;
         dp->z = z;
         d = x * x;
-        d += y * y;
-        d += z * z;
+        FZGX_MADD_EQ(d, y, y);
+        FZGX_MADD_EQ(d, z, z);
         len = d;
         if (len - 0.0001f > e->unk_8) {
             f32 inv, r, s, k, wa, wb;
@@ -740,12 +741,12 @@ void fn_1_102750(void) {
             k = 1.0f / (a->unk_40 + b->unk_40);
             wa = a->unk_40 * k;
             wb = b->unk_40 * k;
-            a->unk_10.x -= (f32)(dp->x * wa);
-            a->unk_10.y -= (f32)(dp->y * wa);
-            a->unk_10.z -= (f32)(dp->z * wa);
-            b->unk_10.x += (f32)(dp->x * wb);
-            b->unk_10.y += (f32)(dp->y * wb);
-            b->unk_10.z += (f32)(dp->z * wb);
+            a->unk_10.x -= FZGX_FMULS_CAST(dp->x, wa);
+            a->unk_10.y -= FZGX_FMULS_CAST(dp->y, wa);
+            a->unk_10.z -= FZGX_FMULS_CAST(dp->z, wa);
+            b->unk_10.x += FZGX_FMULS_CAST(dp->x, wb);
+            b->unk_10.y += FZGX_FMULS_CAST(dp->y, wb);
+            b->unk_10.z += FZGX_FMULS_CAST(dp->z, wb);
         }
     }
     cam = camera_get_state_object();
@@ -763,8 +764,8 @@ void fn_1_102750(void) {
         y = a->unk_10.y - cam->unk_10.y;
         x = a->unk_10.x - cam->unk_10.x;
         d = x * x;
-        d += y * y;
-        d += z * z;
+        FZGX_MADD_EQ(d, y, y);
+        FZGX_MADD_EQ(d, z, z);
         da = lbl_8006D0B4(d);
         z = b->unk_10.z - cam->unk_10.z;
         /* a compound subtraction here: it gives retail's float registers for this distance */
@@ -772,8 +773,8 @@ void fn_1_102750(void) {
         y -= cam->unk_10.y;
         x = b->unk_10.x - cam->unk_10.x;
         d = x * x;
-        d += y * y;
-        d += z * z;
+        FZGX_MADD_EQ(d, y, y);
+        FZGX_MADD_EQ(d, z, z);
         db = lbl_8006D0B4(d);
         if (da < 0.55f || db < 0.55f) {
             near = 1;
@@ -785,9 +786,9 @@ void fn_1_102750(void) {
                 v.x = a->unk_10.x - cam->unk_10.x;
                 v.y = a->unk_10.y - cam->unk_10.y;
                 v.z = a->unk_10.z - cam->unk_10.z;
-                v.x *= da;
-                v.y *= da;
-                v.z *= da;
+                FZGX_MUL_EQ(v.x, da);
+                FZGX_MUL_EQ(v.y, da);
+                FZGX_MUL_EQ(v.z, da);
                 a->unk_10.x = v.x + cam->unk_10.x;
                 a->unk_10.y = v.y + cam->unk_10.y;
                 a->unk_10.z = v.z + cam->unk_10.z;
@@ -796,9 +797,9 @@ void fn_1_102750(void) {
                 v.x = b->unk_10.x - cam->unk_10.x;
                 v.y = b->unk_10.y - cam->unk_10.y;
                 v.z = b->unk_10.z - cam->unk_10.z;
-                v.x *= db;
-                v.y *= db;
-                v.z *= db;
+                FZGX_MUL_EQ(v.x, db);
+                FZGX_MUL_EQ(v.y, db);
+                FZGX_MUL_EQ(v.z, db);
                 b->unk_10.x = v.x + cam->unk_10.x;
                 b->unk_10.y = v.y + cam->unk_10.y;
                 b->unk_10.z = v.z + cam->unk_10.z;
@@ -931,8 +932,8 @@ void fn_1_102C08(void) {
         dp->y = y;
         dp->z = z;
         d = x * x;
-        d += y * y;
-        d += z * z;
+        FZGX_MADD_EQ(d, y, y);
+        FZGX_MADD_EQ(d, z, z);
         len = d;
         if (len - 0.0001f > e->unk_8) {
             f32 inv, r, s, k, wa, wb;
@@ -946,12 +947,12 @@ void fn_1_102C08(void) {
             k = 1.0f / (a->unk_40 + b->unk_40);
             wa = a->unk_40 * k;
             wb = b->unk_40 * k;
-            a->unk_10.x -= (f32)(dp->x * wa);
-            a->unk_10.y -= (f32)(dp->y * wa);
-            a->unk_10.z -= (f32)(dp->z * wa);
-            b->unk_10.x += (f32)(dp->x * wb);
-            b->unk_10.y += (f32)(dp->y * wb);
-            b->unk_10.z += (f32)(dp->z * wb);
+            a->unk_10.x -= FZGX_FMULS_CAST(dp->x, wa);
+            a->unk_10.y -= FZGX_FMULS_CAST(dp->y, wa);
+            a->unk_10.z -= FZGX_FMULS_CAST(dp->z, wa);
+            b->unk_10.x += FZGX_FMULS_CAST(dp->x, wb);
+            b->unk_10.y += FZGX_FMULS_CAST(dp->y, wb);
+            b->unk_10.z += FZGX_FMULS_CAST(dp->z, wb);
         }
     }
     for (i = 0, n = st->unk_18; i < st->unk_1C; i++, n++) {

@@ -1,6 +1,7 @@
 
 #include "types.h"
 #include "fzgx_f64_words.h"
+#include "fzgx_ppcfp_fma64.h"
 
 static const double one = 1.00000000000000000000e+00;
 
@@ -29,16 +30,16 @@ double __kernel_cos(double x, double y) {
             return one;
     }
     z = x * x;
-    r = z * (C1 + z * (C2 + z * (C3 + z * (C4 + z * (C5 + z * C6)))));
+    r = z * FZGX_DADD_MUL(C1, z, FZGX_DADD_MUL(C2, z, FZGX_DADD_MUL(C3, z, FZGX_DADD_MUL(C4, z, FZGX_DADD_MUL(C5, z, C6)))));
     if (ix < 0x3fd33333)
-        return one - (0.5 * z - (z * r - x * y));
+        return one - FZGX_DMUL_SUB(0.5, z, FZGX_DMUL_SUB(z, r, FZGX_DMUL(x, y)));
     if (ix > 0x3fe90000) {
         qx = 0.28125;
     } else {
         FZGX_F64_HI(qx) = ix - 0x00200000;
         FZGX_F64_LO(qx) = 0;
     }
-    hz = 0.5 * z - qx;
+    hz = FZGX_DMUL_SUB(0.5, z, qx);
     a = one - qx;
-    return a - (hz - (z * r - x * y));
+    return a - (hz - FZGX_DMUL_SUB(z, r, FZGX_DMUL(x, y)));
 }

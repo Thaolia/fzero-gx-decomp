@@ -1,6 +1,7 @@
 
 #include "types.h"
 #include "fzgx_f64_words.h"
+#include "fzgx_ppcfp_fma64.h"
 
 extern int __kernel_rem_pio2(double *, double *, int, int, int, const int *);
 
@@ -68,10 +69,10 @@ int __ieee754_rem_pio2(double x, double *y) {
     }
     if (ix <= 0x413921fb) {
         t = __fabs(x);
-        n = (int)(t * invpio2 + half);
+        n = (int)FZGX_DMUL_ADD(t, invpio2, half);
         fn = (double)n;
-        r = t - fn * pio2_1;
-        w = fn * pio2_1t;
+        r = FZGX_DNMSUB(fn, pio2_1, t);
+        w = FZGX_DMUL(fn, pio2_1t);
         if (n < 32 && ix != lbl_80095510[n - 1]) {
             y[0] = r - w;
         } else {
@@ -80,15 +81,15 @@ int __ieee754_rem_pio2(double x, double *y) {
             i = j - ((FZGX_F64_HI(y[0]) >> 20) & 0x7ff);
             if (i > 16) {
                 t = r;
-                r = t - fn * pio2_2;
-                w = fn * pio2_2t - ((t - r) - fn * pio2_2);
+                r = t - FZGX_DMUL(fn, pio2_2);
+                w = FZGX_DMUL_SUB(fn, pio2_2t, ((t - r) - FZGX_DMUL(fn, pio2_2)));
                 y[0] = r - w;
                 i = j - ((FZGX_F64_HI(y[0]) >> 20) & 0x7ff);
                 if (i > 49) {
                     t = r;
-                    w = fn * pio2_3;
+                    w = FZGX_DMUL(fn, pio2_3);
                     r = t - w;
-                    w = fn * pio2_3t - ((t - r) - w);
+                    w = FZGX_DMUL_SUB(fn, pio2_3t, ((t - r) - w));
                     y[0] = r - w;
                 }
             }

@@ -14,6 +14,9 @@
  "lbl_1_bss_26314": {
   "type": "CarProgress[4]"
  },
+ "lbl_1_bss_1010": {
+  "type": "struct CameraGlobals"
+ },
  "lbl_1_bss_10D8": {
   "self": "CameraParameters"
  },

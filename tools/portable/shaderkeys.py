@@ -48,6 +48,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import portflags  # noqa: E402
 
 KEY_LINE = re.compile(r"gx_dk: (tev|xf) key ([0-9a-f]{16}) (\d+)/(\d+):((?: [0-9a-f]{1,8})+)\s*$")
 WORDS = {"tev": 96, "xf": 26}
@@ -252,14 +254,12 @@ def _expand_one(arg):
 
 # ------------------------------------------------------------------------------------------------------ harness build
 
-GAME_FLAGS = [
-    "-std=gnu11", "-O1", "-g0", "-fsigned-char", "-fno-strict-aliasing", "-fno-aggressive-loop-optimizations",
-    "-fno-delete-null-pointer-checks", "-fwrapv", "-fno-math-errno", "-fPIE", "-fcommon", "-D__SWITCH__", "-nostdinc",
-    "-ffreestanding", "-fno-builtin", "-w", "-Werror=implicit-function-declaration", "-DBUILD_VERSION=0", "-DVERSION_GFZE01",
-    "-DNDEBUG=1", "-D__declspec(x)=",
-]
-PORT_FLAGS = ["-std=gnu11", "-O1", "-w", "-fno-strict-aliasing", "-fsigned-char", "-fwrapv", "-fcommon", "-D__SWITCH__",
-              "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)="]
+# The port's GCC flags (portflags.json) for this x86 harness: -O1 and none of the target's code-generation flags (the "arch" group
+# without -fPIE, the section flags); the language, semantic, environment and version flags are the port's own.
+GAME_FLAGS = portflags.gcc_flags("aarch64", "GFZE01", exclude=("opt", "sections", "arch")) + ["-O1", *portflags.pick("-g0", "-fPIE")]
+PORT_FLAGS = [*portflags.pick("-std=gnu11"), "-O1", *portflags.pick("-w", "-fno-strict-aliasing", "-fsigned-char", "-fwrapv", "-fcommon",
+                                                                    "-D__SWITCH__"), *portflags.version_defines("GFZE01")]
+HARNESS_FLAGS = [*portflags.pick("-std=gnu11"), "-O1", *portflags.pick("-w", "-fno-strict-aliasing", "-fsigned-char", "-fcommon")]
 PORT_SRC = ["gx/gx_api.c", "gx/gx_fifo.c", "gx/gx_platform.c", "gx/gx_addr.c", "gx/gx_gp.c", "gx/gx_tev.c", "gx/gx_xf.c",
             "gx/gx_misc.c", "os/os_mmu.c", "mtx/mtx.c"]
 
@@ -303,10 +303,10 @@ def build_harness(port, work, jobs, paths_c=None):
     (stubinc / "gx_game.h").write_text("void fzgx_gx_game_flush(void);\nvoid fzgx_gx_game_abort(void);\n")
     (stubinc / "os_port.h").write_text("#define FZGX_TRACE_ONCE(...) ((void)0)\n")
     compat = port / "src" / "compat"
-    intr = compat / "mwcc_intrinsics.h"
-    game_fl = GAME_FLAGS + ["-include", str(intr), "-I", str(compat), "-I", str(ROOT / "include"), "-I", str(inc)]
+    include_intr = portflags.intrinsics(port)[:2]    # -include mwcc_intrinsics.h; the -I of compat is named where the order matters
+    game_fl = GAME_FLAGS + [*include_intr, "-I", str(compat), "-I", str(ROOT / "include"), "-I", str(inc)]
     plat = port / "src" / "platform"
-    port_fl = PORT_FLAGS + ["-include", str(intr), "-I", str(stubinc), "-I", str(plat / "gx"), "-I", str(plat / "os"),
+    port_fl = PORT_FLAGS + [*include_intr, "-I", str(stubinc), "-I", str(plat / "gx"), "-I", str(plat / "os"),
                             "-I", str(compat), "-I", str(ROOT / "include"), "-I", str(inc)]
 
     srcs = sorted(str(p) for p in (ROOT / "src" / "dol").rglob("*.c"))
@@ -353,7 +353,7 @@ def build_harness(port, work, jobs, paths_c=None):
                 raise SystemExit("shaderkeys: generated paths do not compile:\n" + r.stderr[:2000])
             extra = [str(work / "paths.o")]
         ho = work / (name + ".o")
-        r = run(["gcc", "-std=gnu11", "-O1", "-w", "-fno-strict-aliasing", "-fsigned-char", "-fcommon", *defs, "-I", str(stubinc),
+        r = run(["gcc", *HARNESS_FLAGS, *defs, "-I", str(stubinc),
                  "-I", str(plat / "gx"), "-I", str(inc), "-I", str(work), "-c", str(hsrc), "-o", str(ho)])
         if r.returncode:
             raise SystemExit("shaderkeys: harness does not compile:\n" + r.stderr[:2000])

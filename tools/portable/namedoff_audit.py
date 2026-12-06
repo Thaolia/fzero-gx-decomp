@@ -112,7 +112,7 @@ from _clang import K, scan, source_files  # noqa: E402
 ci = C.ci
 TK = ci.TypeKind
 ROOT = C.ROOT
-PPC_ARGS = ["--target=powerpc-none-eabi" if a.startswith("--target=") else a for a in C.ARGS] + ["-ferror-limit=0"]
+PPC_ARGS = C.ppc_args() + ["-ferror-limit=0"]
 
 # prefixes whose hex tail is a retail offset by the decomp's own convention (the other `<prefix>_<HEX>` prefixes must
 # prove it by agreeing with the retail layout, see agreement())

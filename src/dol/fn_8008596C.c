@@ -1,6 +1,6 @@
 #include "types.h"
 #include "fzgx_f64_words.h"
-#include "fzgx_ppcfp_f64.h"
+#include "fzgx_ppcfp_fma64.h"
 #include <types.h>
 
 
@@ -81,28 +81,28 @@ double fn_8008596C(double x) {
         if (ix <= 0x3c600000)
             return pio2_hi + pio2_lo;
         z = x * x;
-        p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 + z * pS5)))));
-        q = one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
+        p = z * FZGX_DADD_MUL(pS0, z, FZGX_DADD_MUL(pS1, z, FZGX_DADD_MUL(pS2, z, FZGX_DADD_MUL(pS3, z, FZGX_DADD_MUL(pS4, z, pS5)))));
+        q = FZGX_DADD_MUL(one, z, FZGX_DADD_MUL(qS1, z, FZGX_DADD_MUL(qS2, z, FZGX_DADD_MUL(qS3, z, qS4))));
         r = p / q;
-        return pio2_hi - (x - (pio2_lo - x * r));
+        return pio2_hi - (x - FZGX_DNMSUB(x, r, pio2_lo));
     } else if (hx < 0) {
         z = (one + x) * 0.5;
-        p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 + z * pS5)))));
-        q = one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
+        p = z * FZGX_DADD_MUL(pS0, z, FZGX_DADD_MUL(pS1, z, FZGX_DADD_MUL(pS2, z, FZGX_DADD_MUL(pS3, z, FZGX_DADD_MUL(pS4, z, pS5)))));
+        q = FZGX_DADD_MUL(one, z, FZGX_DADD_MUL(qS1, z, FZGX_DADD_MUL(qS2, z, FZGX_DADD_MUL(qS3, z, qS4))));
         s = sqrt(z);
         r = p / q;
-        w = r * s - pio2_lo;
-        return pi - 2.0 * (s + w);
+        w = FZGX_DMUL_SUB(r, s, pio2_lo);
+        return FZGX_DNMSUB(2.0, (s + w), pi);
     } else {
         z = (one - x) * 0.5;
         s = sqrt(z);
         df = s;
         FZGX_F64_LO(df) = 0;
-        c = (z - df * df) / (s + df);
-        p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 + z * pS5)))));
-        q = one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
+        c = FZGX_DNMSUB(df, df, z) / (s + df);
+        p = z * FZGX_DADD_MUL(pS0, z, FZGX_DADD_MUL(pS1, z, FZGX_DADD_MUL(pS2, z, FZGX_DADD_MUL(pS3, z, FZGX_DADD_MUL(pS4, z, pS5)))));
+        q = FZGX_DADD_MUL(one, z, FZGX_DADD_MUL(qS1, z, FZGX_DADD_MUL(qS2, z, FZGX_DADD_MUL(qS3, z, qS4))));
         r = p / q;
-        w = r * s + c;
+        w = FZGX_DMUL_ADD(r, s, c);
         return 2.0 * (df + w);
     }
 }

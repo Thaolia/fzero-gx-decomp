@@ -105,7 +105,7 @@ SEV = {"HIGH": "high", "MED": "med", "triaged": "info", "LOW": "low", "coinciden
 CLASSES = ("B-cast", "B-union", "B-raw", "B-sizeof", "B-mask", "B-name")
 sys.setrecursionlimit(20000)
 
-PPC_ARGS = [a if not a.startswith("--target=") else "--target=powerpc-none-eabi" for a in C.ARGS] + ["-D__MWERKS__", "-ferror-limit=0"]
+PPC_ARGS = C.ppc_args() + ["-D__MWERKS__", "-ferror-limit=0"]
 ARRAYS = {TK.CONSTANTARRAY, TK.INCOMPLETEARRAY, TK.VARIABLEARRAY}
 RECORDS = {K.STRUCT_DECL, K.UNION_DECL}
 INTEGERS = {TK.INT, TK.UINT, TK.LONG, TK.ULONG, TK.LONGLONG, TK.ULONGLONG, TK.SHORT, TK.USHORT}

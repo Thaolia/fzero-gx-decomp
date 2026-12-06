@@ -442,7 +442,7 @@ def per_file(tu, path):
                 except Exception:
                     pass
             cstatic = callee is not None and callee.storage_class == ci.StorageClass.STATIC
-            ckey = (lab(callee.location.file.name) + "::" if cstatic and callee.location.file else "") + name
+            ckey = ((lab(callee.location.file.name) or callee.location.file.name) + "::" if cstatic and callee.location.file else "") + name
             rec = {"callee": name, "ckey": ckey, "argi": argi, "off": o, "ptype": ptype, "pconst": pconst,
                    "line": call.location.line}
             if ro[0] == "P":

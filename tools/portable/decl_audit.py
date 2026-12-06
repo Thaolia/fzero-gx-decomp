@@ -41,7 +41,7 @@ import json
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from _clang import ARGS, K, ROOT, parse_memo, rel, scan, source_files  # noqa: E402
+from _clang import ARGS, K, ROOT, parse_memo, ppc_args, rel, scan, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 
 
@@ -138,7 +138,7 @@ def per_file(tu, path):
     return path, decls, paths
 
 
-PPC_ARGS = ["--target=powerpc-none-eabi" if a.startswith("--target=") else a for a in ARGS]
+PPC_ARGS = ppc_args(ARGS)
 
 
 def _flatten(t, base, path, out, budget=2000):

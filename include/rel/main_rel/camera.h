@@ -36,8 +36,8 @@ typedef struct {
 } GameCameraEntry;
 extern GameCameraEntry *game_camera_entries;  // array of 0x1FC-byte records
 
-// lbl_1_bss_1010: .bss size 0x4, 9 refs from camera.c
-extern f32 lbl_1_bss_1010;
+// lbl_1_bss_1010: .bss size 0x4, 0 refs from camera.c
+extern struct CameraGlobals lbl_1_bss_1010;
 
 // camera_state: .bss size 0x24, 9 refs from camera.c
 typedef struct {

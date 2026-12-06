@@ -63,7 +63,7 @@ lib.clang_EvalResult_getAsLongLong.argtypes = [ctypes.c_void_p]
 lib.clang_EvalResult_getAsLongLong.restype = ctypes.c_longlong
 lib.clang_EvalResult_dispose.argtypes = [ctypes.c_void_p]
 
-PPC_ARGS = [("--target=powerpc-none-eabi" if a.startswith("--target=") else a) for a in C.ARGS]
+PPC_ARGS = C.ppc_args()
 ALLOC_RE = re.compile(r"alloc|memset|memcpy|memmove|memclr|bzero|DCFlush|DCInvalidate|DCStore|DCZero|"
                       r"Zero|Fill|Clear|Copy", re.I)
 ALLOC_NAMES = {"fn_1_4630", "fn_1_548AC"}

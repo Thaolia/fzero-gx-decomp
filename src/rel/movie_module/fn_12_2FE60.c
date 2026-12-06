@@ -1,6 +1,7 @@
 #include "types.h"
 #include "sofdec/sfd.h"
 #include "sofdec/sftst.h"
+#include "fzgx_ppcfp_fma64.h"
 
 /* --- rel/movie_module/fn_12_2FE60.c --- */
 typedef struct Sig_fn_12_2FE60_Int64Pair {
@@ -196,7 +197,7 @@ void fn_12_2FE60(Sig_fn_12_2FE60_State *state, Sig_fn_12_2FE60_Int64Pair *arg1, 
         scale = state->external.b;
         denom = fn_80079D74(scale);
         time = state->external.a;
-        value = lbl_12_rodata_1020 * (fn_80079D74(time) / denom) + lbl_12_rodata_1018;
+        value = FZGX_DMUL_ADD(lbl_12_rodata_1020, (fn_80079D74(time) / denom), lbl_12_rodata_1018);
         if ((s32)value > value) {
             rounded = (s32)value - 1;
         } else {

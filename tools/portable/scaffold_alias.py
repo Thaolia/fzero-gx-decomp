@@ -677,8 +677,7 @@ def main():
         for path, sizes, err, data in ex.map(gcc_probe, jobs):
             gcc[rel(path)] = (sizes, err)
             init[rel(path)] = data
-    _clang.ARGS = [a if a != "--target=aarch64-none-elf" else "--target=powerpc-none-eabi"
-                   for a in _clang.ARGS]
+    _clang.ARGS = _clang.ppc_args(_clang.ARGS)
     ppc = {rel(p): s for p, s in scan([str(ROOT / f) for f in sorted(need)], ppc_sizes, label="ppc files")}
     for row in rows:
         if row["verdict"] != "candidate":

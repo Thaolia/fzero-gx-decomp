@@ -4,6 +4,7 @@
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/coli_work.h"
 #include "rel/main_rel/game_task.h"
+#include "fzgx_ppcfp.h"
 
 typedef struct GXColor {
     u8 r;
@@ -376,8 +377,8 @@ static inline f32 storyDistanceSquared(const Vec *a, const Vec *b) {
     y -= b->y;
     z -= b->z;
     result = x*x;
-    result += y*y;
-    result += z*z;
+    FZGX_MADD_EQ(result, y, y);
+    FZGX_MADD_EQ(result, z, z);
     return result;
 }
 

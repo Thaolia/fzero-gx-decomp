@@ -1,6 +1,7 @@
 #include "sasnd/sasnd.h"
 #include "fzgx_endian.h"
 #include "fzgx_ppcfp_f64.h"
+#include "fzgx_ppcfp_fma64.h"
 #pragma use_lmw_stmw on
 
 extern f64 fn_80088578(f64 x);
@@ -149,6 +150,14 @@ void fn_8006060C(u32 arg0) {
         dst = -904;                                                      \
     }
 
+/* `q / 256.0`, which MWCC turns into the multiply by 2^-8 that retail keeps separate from the add after it (fmul, fadd);
+ * GCC would contract it into that add (the FZGX_DDIV2 case, for 2^-8). */
+#ifdef __MWERKS__
+#define SND_DIV256(q) ((q) / 256.0)
+#else
+#define SND_DIV256(q) __builtin_fma((q), 0.00390625, -0.0)
+#endif
+
 static s16 GetZoneLevel(SndRegion *region, s32 k, u8 key) {
     SndZoneList *list = region->zone;
     SndZone *z = (SndZone *)((u8 *)list + list[k].offset);
@@ -162,7 +171,7 @@ static s16 GetZoneLevel(SndRegion *region, s32 k, u8 key) {
         }
         low = z->key + 1;
     }
-    t = FZGX_BE16S_LOAD(&z->slope) * (key - low) / 256.0;
+    t = SND_DIV256(FZGX_BE16S_LOAD(&z->slope) * (key - low));
     return z->val + t;
 }
 
@@ -322,14 +331,14 @@ static f64 GetZonePitch(SndRegion *region, u8 key) {
         }
         low = z->key + 1;
     }
-    t = FZGX_BE16S_LOAD(&z->slope) * (key - low) / 256.0;
-    return 3.125 * ((FZGX_BE16_LOAD(&z->val) - 0xC00) + t);
+    t = SND_DIV256(FZGX_BE16S_LOAD(&z->slope) * (key - low));
+    return FZGX_DMUL(3.125, ((FZGX_BE16_LOAD(&z->val) - 0xC00) + t));
 }
 
 static f64 GetPitchRatio(SndRegion *region, u8 key, u8 track) {
     f64 cents = GetZonePitch(region, key);
 
-    cents += 100.0 * (lbl_80192D68[track].coarse - 64) + 1.5625 * (lbl_80192D68[track].fine - 64);
+    cents += FZGX_DADD_MUL(FZGX_DMUL(100.0, (lbl_80192D68[track].coarse - 64)), 1.5625, (lbl_80192D68[track].fine - 64));
     if (cents) {
         cents /= 1200.0;
     }
@@ -430,14 +439,14 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
         if (lbl_801A6C80->unk_462 == 0) {
             if (wave->stereo == 1) {
                 pan = 0x40;
-                vol = 0.75f * (left + right) + vol;
+                vol = FZGX_ADD_MUL(vol, 0.75f, (left + right));
             } else {
                 x = (127 - (s16)pan) / 127;
                 left = -20.0 * fn_80088578(sqrt(x));
                 x = (s16)pan / 127;
                 right = 20.0 * fn_80088578(sqrt(x));
                 pan = 0x40;
-                vol = 0.75f * (left + right) + vol;
+                vol = FZGX_ADD_MUL(vol, 0.75f, (left + right));
             }
         }
         fader = lbl_80092B38[region->fader];

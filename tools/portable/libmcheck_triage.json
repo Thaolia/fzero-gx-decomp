@@ -1,0 +1,12 @@
+[
+ {
+  "fn": "log10",
+  "why": "OPEN (r570, port side): the decomp C is exact (100% x86/x86f/a64 since __ieee754_log and __ieee754_log10 use the fzgx_ppcfp_fma64.h macros); the port drops dol/__ieee754_log10.c (newlib defines the symbol) and newlib's e_log10 calls newlib's log, not MSL's: port 99.17% (max 2 ulp). Bind the decomp's __ieee754_log10 (rename its symbols at pack time, or keep the TU) instead of dropping it",
+  "col": "port"
+ },
+ {
+  "fn": "modf",
+  "col": "port",
+  "why": "OPEN (r560): the port drops dol/modf.c (newlib defines modf); retail's MSL modf(NaN) returns 0.0 and stores the NaN, newlib returns NaN: only inputs that are NaN differ. The decomp C is 100%: bind it instead of dropping it (the same rename as for __ieee754_log10)"
+ }
+]

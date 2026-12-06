@@ -2791,8 +2791,8 @@ void fn_1_107B8(fn_1_107B8_Sig_fn_1_101D0_Fn_1_101D0_State *cam) {
         dy -= pos.y;
         dz -= pos.z;
         bestd = dx * dx;
-        bestd += dy * dy;
-        bestd += dz * dz;
+        FZGX_MADD_EQ(bestd, dy, dy);
+        FZGX_MADD_EQ(bestd, dz, dz);
         for (i.value = 1; i.value < nball; i.value++) {
             dz = ball[i.value].z;
             dy = ball[i.value].y;
@@ -2801,8 +2801,8 @@ void fn_1_107B8(fn_1_107B8_Sig_fn_1_101D0_Fn_1_101D0_State *cam) {
             dy -= pos.y;
             dx -= pos.x;
             d = dx * dx;
-            d += dy * dy;
-            d += dz * dz;
+            FZGX_MADD_EQ(d, dy, dy);
+            FZGX_MADD_EQ(d, dz, dz);
             if (!(bestd < d)) {
                 bestd = d;
                 best = i.value;
@@ -2855,8 +2855,8 @@ void fn_1_107B8(fn_1_107B8_Sig_fn_1_101D0_Fn_1_101D0_State *cam) {
     dy -= target.y;
     dx -= target.x;
     d = dx * dx;
-    d += dy * dy;
-    d += dz * dz;
+    FZGX_MADD_EQ(d, dy, dy);
+    FZGX_MADD_EQ(d, dz, dz);
     fn_1_107B8__lbl_1_bss_17D0__fzgx_offset_18 = d;
     fn_1_107B8__lbl_1_bss_17D0__fzgx_offset_1C = d;
     switch (rec->unk_24) {

@@ -55,6 +55,7 @@ Under MWCC none of these exist: the sources are retail-sized and big-endian. A f
 | 35 | A tool that compiles with its own list of flags and so does not see what the port does (`-fno-aggressive-loop-optimizations` missing from `gccone.sh` and `linkcheck.py`, `-fno-strict-aliasing` from `gccone.sh`) | r450 (flags analysis) | a verdict of a tool that is not the port's | `portflags.py --check` (r500); every flag list of a tool comes from `portflags.py` |
 | 36 | A record that holds pointers, passed to a callback that names its fields by raw PowerPC offset (the material hook record: `state` at 0xC, 0x18 on the host) | r550 (found while checking the 438 stage keys) | the hook reads and writes the halves of the `material` and `args` pointers instead of the stage counts | `AV_HOOK_STATE_OFS` with an `offsetof` check; the views audits (`view`, `viewshift`) when the record is a struct |
 | 37 | A `u32 y = a - 1` or `n--` index whose subtrahend is a variable and whose sign test is on the wrong width | r490 (`ghost.c` `fn_1_EB8F4`, M-058 shape) | an index near 2^32 on AArch64, retail reads the last words of the table | `idxunder_audit.py` (r340, r490) |
+| 38 | A module global that retail gets fresh at every entry (the REL is read and linked again: bss zero, data pristine) and the port keeps from the previous entry (`OSLink` clears the bss buffer only); a "current/last" object set only in a loop | r560 (`pilotpoint` `pp_fade`/`pp_reward`/`pp_closed`; M-134 `lbl_1_data_3EFA8`) | a second entry into a mode starts mid-animation, skips a once-only step, or uses the last entry's pointer | `staleobj_audit.py` S-first / S-cur; the fix is one platform step (snapshot the module's `.data`/`.bss` at registration, restore at `OSLink`) or a reset in `_prolog` |
 
 M-137 is not a defect (retail strings, a disc without the file). M-129..M-131 (story movie) mixed classes 5, 8
 and the port's own Sofdec code; M-134 is class 8 plus the gap "stale object" below.
@@ -134,8 +135,17 @@ Found by running the port, by reading retail assembly, or by luck. Do not rely o
   modules (0x173C retail, 0x2968 host for 0x80 nodes) leak on retail as well until the heap 1 is recreated (`fn_1_451C`), so they are a budget, not a defect;
   only the port's `mem:` log (free bytes of heap 1 per entry) can confirm it. Open: init/exit pairs registered in tables, the `main_rel` modes, the heap
   actually aimed at, loop counts, sizes decided at run time.
-- **Stale or uninitialised objects.** M-134: retail reused the texture object of the part drawn last (a stale pointer
-  when none was drawn); the host had another object. No audit follows an object's lifetime.
+- **Stale or uninitialised objects.** M-134: retail reused the texture object of the part drawn last (a stale pointer when none was drawn); the
+  host had another object. r560: `staleobj_audit.py` follows a global's life: `S-cur` (an address set only in a loop or a branch, read through
+  elsewhere with no test), `S-uaf` (a read after the release, in the function or in a callee called after it; a free with no reset that another
+  function tests; a module allocation kept in a main_rel/DOL global), `S-first` (module state that retail gets fresh from the REL relink at each
+  entry and the host keeps: `OSLink` of the port clears the bss buffer only, "the module's own variables are already in the executable").
+  Witness: M-134 pre-fix text, `S-cur|...|fn_1_FD3A8|lbl_1_data_3EFA8` HIGH. Not covered: a function reached through a table or a function
+  pointer (only the functions a module's dispatch tables list are taken as callbacks of its init closure, without telling the init half from the
+  update half), a test through a companion flag, an allocation stored through a temporary, a pointer reset through a local, members reached
+  through a pointer (`p->field`), the heap reset of `fn_1_451C` as an implicit free-all, the byte-offset and the member spelling of one object
+  as two locations, the initial value of a REL `.data` object, and any restore the port may do by other means than `OSLink`. The order
+  constraints of an SDK `Init` (`OSInitFont`, `PADSetSpec`, `AXRNA_Init`) are triaged by hand: the audit cannot see the order.
 - **Value-dependent index arithmetic.** `idxunder_audit.py` (r340, class 27) finds `E - K` reaching an index without a lower-bound
   test (M-058 on its pre-fix text). Not covered: a subtrahend that is not a constant (`a - b`), a value forwarded through more than
   one local, `--n`/`n--` as the index, and every row it ranks `triaged` rests on a data contract read by a person (a count that is

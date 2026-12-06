@@ -1,6 +1,7 @@
 
 #include "types.h"
 #include "fzgx_f64_words.h"
+#include "fzgx_ppcfp_fma64.h"
 
 extern double __ieee754_log(double);
 
@@ -46,6 +47,6 @@ double __ieee754_log10(double x) {
     hx = (hx & 0x000fffff) | ((0x3ff - i) << 20);
     y = (double)(k + i);
     FZGX_F64_HI(x) = hx;
-    z = y * log10_2lo + ivln10 * __ieee754_log(x);
-    return z + y * log10_2hi;
+    z = FZGX_DMUL_ADD(y, log10_2lo, FZGX_DMUL(ivln10, __ieee754_log(x)));
+    return FZGX_DMUL_ADD(y, log10_2hi, z);
 }

@@ -9096,17 +9096,17 @@ extern const f32 lbl_3_rodata_768[1];
 #endif
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);
-/* Caller-side prototype: retail extends x as s16 and passes idx unextended, the reverse of the
-   definition fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected); this is why the block stays
-   noprologue. The collapsed TU keeps the definition's prototype. */
-#if defined(__MWERKS__) && !defined(TOOLKIT_B_C_PROLOGUE)
-extern u32 fn_3_2B778(s16, u32, u32, u32, u32);
-#endif
 extern const FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_133DBC(s32);
 extern void fn_1_138120(void *);
 
 void fn_3_2C164(void) {
+    /* Caller-side prototype: retail extends x as s16 and passes idx unextended, the reverse of the
+       definition fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected); it is scoped to this function
+       so the definition's prototype stays for the rest of the file. */
+#ifdef __MWERKS__
+    extern u32 fn_3_2B778(s16, u32, u32, u32, u32);
+#endif
     f32 fzgx_live;
     Obj_3_bss_F0 *p_lbl_3_bss_F0;
     struct fn_3_2C164_Pool768 *p_lbl_3_rodata_768;

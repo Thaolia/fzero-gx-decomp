@@ -2,6 +2,7 @@
 #include "game/vec3.h"
 #include "dolphin/hw_regs.h"
 #include "fzgx_ppcfp.h"
+#include "fzgx_ppcfp_wide.h"
 
 /* Engine math library (mathutil.c, shared with the Monkey Ball engine). Most routines are
  * CodeWarrior asm functions in the original: they work on the locked-cache matrix stack with
@@ -2784,15 +2785,15 @@ void mathutil_mtxA_from_quat(const void *quat) {
 /* dst = a * b (Hamilton product, (x, y, z, w) order); dst may be a or b. Retail's first four products
  * are double-precision multiplies (exact for two singles) that the first fmsubs/fmadds of each
  * component fuses onto, so the first term of x, y, z and w rounds once from an exact difference
- * (fzgx_fmsubs_wide); the other terms follow as single-precision fused multiply-adds. */
+ * (fzgx_fmsubs_widep, whose products no contraction touches); the other terms follow as single-precision fused multiply-adds. */
 void mathutil_quat_mult(void *dst, const void *a, const void *b) {
     const f32 *p = a;
     const f32 *q = b;
     f32 *out = dst;
-    f32 x = fzgx_fmsubs_wide(p[1], q[2], (f64)p[2] * q[1]);
-    f32 y = fzgx_fmsubs_wide(p[2], q[0], (f64)p[0] * q[2]);
-    f32 z = fzgx_fmsubs_wide(p[0], q[1], (f64)p[1] * q[0]);
-    f32 w = fzgx_fmadds_wide(p[1], q[1], (f64)p[2] * q[2]);
+    f32 x = fzgx_fmsubs_widep(p[1], q[2], FZGX_DMUL((f64)p[2], (f64)q[1]));
+    f32 y = fzgx_fmsubs_widep(p[2], q[0], FZGX_DMUL((f64)p[0], (f64)q[2]));
+    f32 z = fzgx_fmsubs_widep(p[0], q[1], FZGX_DMUL((f64)p[1], (f64)q[0]));
+    f32 w = fzgx_fmadds_widep(p[1], q[1], FZGX_DMUL((f64)p[2], (f64)q[2]));
 
     x = fzgx_fmadds(p[0], q[3], x);
     y = fzgx_fmadds(p[1], q[3], y);

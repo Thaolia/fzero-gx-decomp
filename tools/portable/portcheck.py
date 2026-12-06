@@ -36,7 +36,7 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
          (`python3 tools/portable/auditall.py` runs all of them, ~30 min niced).
   audits all   (`--audits all`) the audits that bit the port, on the change and against the baseline: stride evalorder
          localinit libembed numconv byteorder extsize padptr rawoff blobstruct protomatch rawgaps ptrwalk fmtargs initview textword
-         idxunder threadsites regread heapbudget leakpair viewshift shortarr swapcover bitfield unionview fpfuse gccall (twin with a *_regional.c) are
+         idxunder threadsites regread heapbudget leakpair viewshift shortarr swapcover bitfield unionview fpfuse staleobj gccall (twin with a *_regional.c) are
          compared with state/portable/audit_baseline.json by auditall.py's keys (`tool|class|file|function|message`,
          no line numbers); stream (stream_audit.py) and ctxview (ctxview_audit.py), which have no baseline, are
          compared with their own triage files. FAIL only for a NEW key of severity med or higher; known keys pass.
@@ -224,9 +224,9 @@ def gcc_check(f, port, head_inc, ver=None):
 
 
 def ppc_cmd(port, f, ver="GFZE01", num=0, inc="include"):
-    return ["clang", "--target=powerpc-none-eabi", "-fsyntax-only", "-std=gnu11", "-ffreestanding", "-nostdinc",
-            "-fno-builtin", "-fdeclspec", "-Wno-everything", "-I", inc, "-I", port + "/build/probe/include",
-            f"-DBUILD_VERSION={num}", f"-DVERSION_{ver}", "-DNDEBUG=1", f]
+    import portflags   # the flags are the port's (portflags.json); `num` is the version's index there
+    return ["clang", *portflags.probe32(), "-I", inc, "-I", port + "/build/probe/include",
+            *portflags.version_defines(ver, declspec=False), f]
 
 
 def ppc_check(f, port):

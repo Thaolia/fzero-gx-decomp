@@ -179,10 +179,6 @@
       "why": "--asm compares a compile with and without -fno-aggressive-loop-optimizations to see whether GCC cuts a loop: the base compile must not have it"
     }
   },
-  "known_hardcoded": {
-    "tools/portable/portcheck.py": "pending wiring (the 32-bit probe command; wiring.md)",
-    "tools/portable/leakpair_audit.py": "new file of another lot: its `common` list is clang_front(port) + version_defines (the same conversion as the other audits)",
-    "tools/portable/shaderkeys.py": "builds an x86 host harness (-O1, -nostdinc, -ffreestanding) that executes the game C and the port's gx_*.c to read shader keys; its semantic flags (-fwrapv -fno-strict-aliasing ...) are the port's, kept by hand; a port flag change needs a recheck of the key recall"
-  },
+  "known_hardcoded": {},
   "fp_contract": "left at GCC's default by the port (owner's decision pending): neither the port nor this file sets -ffp-contract"
 }

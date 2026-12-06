@@ -2113,12 +2113,12 @@ __declspec(section ".fzgxpool") static void fn_1_E3C38_fzgx_pool_keep6(void) { c
 
 static inline f32 fn_1_E3C38_len2(E3C38Vec *v) {
     f32 x = v->x;
-    f32 sq = x * x;
+    f32 sq = FZGX_FMULS(x, x);
     f32 y = v->y;
     f32 z = v->z;
 
-    sq = y * y + sq;
-    sq = z * z + sq;
+    sq = FZGX_FMADDS(y, y, sq);
+    sq = FZGX_FMADDS(z, z, sq);
     return sq;
 }
 
@@ -2138,9 +2138,9 @@ static inline f32 fn_1_E3C38_dot(E3C38Vec *a, E3C38Vec *b) {
     by = *(volatile f32 *)&b->y;  /* fzgx-allow: S2 volatile view keeps the verified load order */
     az = a->z;
     bz = b->z;
-    result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    result = FZGX_FMULS(ax, bx);
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -2157,12 +2157,12 @@ static inline void fn_1_E3C38_cross(E3C38Vec *a, E3C38Vec *b, E3C38Vec *out) {
     f32 z;
 
     by = b->y;
-    y = az * bx;
-    y -= ax * bz;
-    z = ax * by;
-    z -= ay * bx;
-    x = ay * bz;
-    x -= az * by;
+    y = FZGX_FMULS(az, bx);
+    FZGX_MSUB_EQ(y, ax, bz);
+    z = FZGX_FMULS(ax, by);
+    FZGX_MSUB_EQ(z, ay, bx);
+    x = FZGX_FMULS(ay, bz);
+    FZGX_MSUB_EQ(x, az, by);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -2269,7 +2269,7 @@ static inline void fn_1_E3C38_move(E3C38Obj *obj) {
                     /* fzgx-allow: S2 volatile view keeps the verified load order */
                     k = -(((obj->unk_138 & 0x10000000) != 0) ? *(volatile f32 *)&obj->unk_20 : obj->unk_24);
                     push = dot * (k * len);
-                    side = lbl_8006D0B4(1.0f - (f32)(dot * dot));
+                    side = lbl_8006D0B4(1.0f - FZGX_FMULS_CAST(dot, dot));
                     fn_1_E3C38_bounce(obj, &v, &c, len, side);
                     if ((obj->unk_138 & 0x10000000) != 0) {
                         lbl_8006D5F0(&obj->unk_2C, &tmp, -push);
@@ -4175,9 +4175,9 @@ static inline E7764Entry *E7764Base(s16 id) {
 static inline void E7764Place(E7764Entry *e, f32 scale) {
     f32 k = 5.0f;
 
-    e->unk_54 = (f32)(scale * (e->unk_8 % 5)) - 0.5f * scale * k;
+    e->unk_54 = FZGX_FMULS_CAST(scale, (e->unk_8 % 5)) - FZGX_FMULS(0.5f * scale, k);
     e->unk_58 = scale * (e->unk_8 / 25);
-    e->unk_5C = (f32)(scale * ((e->unk_8 % 25) / 5)) - 0.5f * scale * k;
+    e->unk_5C = FZGX_FMULS_CAST(scale, ((e->unk_8 % 25) / 5)) - FZGX_FMULS(0.5f * scale, k);
     fn_80008BA8(e->unk_60, &e->unk_54, 0xC);
 }
 
@@ -4820,7 +4820,7 @@ void fn_1_E828C(void) {
     f32 mtx[3][4];
     s16 group;
 
-    fn_1_E828C__fn_1_E828C_lbl_1_bss_7B14C__fzgx_offset_2C += (f32)(5.0f * lbl_1_bss_BF0[8]);
+    fn_1_E828C__fn_1_E828C_lbl_1_bss_7B14C__fzgx_offset_2C += FZGX_FMULS_CAST(5.0f, lbl_1_bss_BF0[8]);
     fn_1_E828C__fn_1_E828C_lbl_1_bss_7B14C__fzgx_offset_2C = (fn_1_E828C__fn_1_E828C_lbl_1_bss_7B14C__fzgx_offset_2C + 360) % 360;
     lbl_8006D7DC(&lbl_1_data_3E184);
     mathutil_mtxA_rotate_z(182.04444885253906f * fn_1_E828C__fn_1_E828C_lbl_1_bss_7B14C__fzgx_offset_2C);

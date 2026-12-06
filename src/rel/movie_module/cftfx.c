@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_endian.h"
+#include "fzgx_ppcfp_expr.h"
 
 typedef unsigned char CFTConvTable[256];
 
@@ -191,16 +192,16 @@ void fn_12_3D968(void* table)
     u_offset = 128.0f * u_coefficient;
     v_offset = 128.0f * v_coefficient;
     for (index = 0; index < 256; index++) {
-        value = y_coefficient * (float)cft_conv_y_itbl[index] + 16.5f;
+        value = FZGX_FMADDS(y_coefficient, (float)cft_conv_y_itbl[index], 16.5f);
         CFT_CLIP255(value);
         converted = (u32)value;
         alpha_high[index] = converted << 24;
         alpha_low[index] = converted << 8;
-        value = 128.5f + (u_coefficient * (float)cft_conv_u_itbl[index] - u_offset);
+        value = 128.5f + FZGX_FMSUBS(u_coefficient, (float)cft_conv_u_itbl[index], u_offset);
         CFT_CLIP255(value);
         converted = (u32)value;
         chroma_high[index] = converted << 16;
-        value = 128.5f + (v_coefficient * (float)cft_conv_v_itbl[index] - v_offset);
+        value = 128.5f + FZGX_FMSUBS(v_coefficient, (float)cft_conv_v_itbl[index], v_offset);
         CFT_CLIP255(value);
         converted = (u32)value;
         chroma_low[index] = converted;

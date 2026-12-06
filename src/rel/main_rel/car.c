@@ -5736,8 +5736,8 @@ f32 fn_1_86A2C(CarBody *car) {
                     dz = target[2];
                     dz = dz - car->pos.z;
                     dist = dx * dx;
-                    dist += dy * dy;
-                    dist += dz * dz;
+                    FZGX_MADD_EQ(dist, dy, dy);
+                    FZGX_MADD_EQ(dist, dz, dz);
                     result = CLAMP(CLAMP(dist - 2.3f, 0.0f, 17.0f) / 14.7f, 0.0f, 1.0f);
                 } else {
                     f32 dz2;
@@ -5762,8 +5762,8 @@ f32 fn_1_86A2C(CarBody *car) {
                     dz2 = cam[2];
                     dz2 = dz2 - ofs[2];
                     dist2 = x * x;
-                    dist2 += dy2 * dy2;
-                    dist2 += dz2 * dz2;
+                    FZGX_MADD_EQ(dist2, dy2, dy2);
+                    FZGX_MADD_EQ(dist2, dz2, dz2);
                     result = CLAMP(CLAMP(dist2 - 2.3f, 0.0f, 10.0f) / 7.7f, 0.0f, 1.0f);
                 }
             }

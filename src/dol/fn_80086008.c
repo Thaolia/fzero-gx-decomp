@@ -10,7 +10,7 @@
  */
 #include "types.h"
 #include "fzgx_f64_words.h"
-#include "fzgx_ppcfp_f64.h"
+#include "fzgx_ppcfp_fma64.h"
 
 /* MSL __float_nan / __float_huge */
 extern unsigned long lbl_801A6648[];
@@ -195,9 +195,9 @@ double fn_80086008(double x, double y)
 		/* now |1-x| is tiny <= 2**-20, suffice to compute
 		   log(x) by x-x^2/2+x^3/3-x^4/4 */
 		t        = x - 1; /* t has 20 trailing zeros */
-		w        = (t * t) * (0.5 - t * (0.3333333333333333333333 - t * 0.25));
-		u        = ivln2_h * t; /* ivln2_h has 21 sig. bits */
-		v        = t * ivln2_l - w * ivln2;
+		w        = (t * t) * FZGX_DNMSUB(t, FZGX_DNMSUB(t, 0.25, 0.3333333333333333333333), 0.5);
+		u        = FZGX_DMUL(ivln2_h, t); /* ivln2_h has 21 sig. bits */
+		v        = FZGX_DMUL_SUB(t, ivln2_l, FZGX_DMUL(w, ivln2));
 		t1       = u + v;
 		__LO(t1) = 0;
 		t2       = v - (t1 - u);
@@ -228,31 +228,31 @@ double fn_80086008(double x, double y)
 		/* compute s = s_h+s_l = (x-1)/(x+1) or (x-1.5)/(x+1.5) */
 		u         = ax - bp[k]; /* bp[0]=1.0, bp[1]=1.5 */
 		v         = one / (ax + bp[k]);
-		s         = u * v;
+		s         = FZGX_DMUL(u, v);
 		s_h       = s;
 		__LO(s_h) = 0;
 		/* t_h=ax+bp[k] High */
 		t_h       = zero;
 		__HI(t_h) = ((ix >> 1) | 0x20000000) + 0x00080000 + (k << 18);
 		t_l       = ax - (t_h - bp[k]);
-		s_l       = v * ((u - s_h * t_h) - s_h * t_l);
+		s_l       = v * FZGX_DNMSUB(s_h, t_l, FZGX_DNMSUB(s_h, t_h, u));
 		/* compute log(ax) */
 		s2 = s * s;
-		r  = s2 * s2 * (L1 + s2 * (L2 + s2 * (L3 + s2 * (L4 + s2 * (L5 + s2 * L6)))));
-		r += s_l * (s_h + s);
-		s2        = s_h * s_h;
+		r  = s2 * s2 * FZGX_DADD_MUL(L1, s2, FZGX_DADD_MUL(L2, s2, FZGX_DADD_MUL(L3, s2, FZGX_DADD_MUL(L4, s2, FZGX_DADD_MUL(L5, s2, L6)))));
+		FZGX_DMADD_EQ(r, s_l, (s_h + s));
+		s2        = FZGX_DMUL(s_h, s_h);
 		t_h       = 3.0 + s2 + r;
 		__LO(t_h) = 0;
 		t_l       = r - ((t_h - 3.0) - s2);
 		/* u+v = s*(1+...) */
-		u = s_h * t_h;
-		v = s_l * t_h + t_l * s;
+		u = FZGX_DMUL(s_h, t_h);
+		v = FZGX_DMUL_ADD(s_l, t_h, FZGX_DMUL(t_l, s));
 		/* 2/(3log2)*(s+...) */
 		p_h       = u + v;
 		__LO(p_h) = 0;
 		p_l       = v - (p_h - u);
-		z_h       = cp_h * p_h; /* cp_h+cp_l = 2/(3*log2) */
-		z_l       = cp_l * p_h + p_l * cp + dp_l[k];
+		z_h       = FZGX_DMUL(cp_h, p_h); /* cp_h+cp_l = 2/(3*log2) */
+		z_l       = FZGX_DMUL_ADD(cp_l, p_h, FZGX_DMUL(p_l, cp)) + dp_l[k];
 		/* log2(ax) = (s+..)*2/(3*log2) = n + dp_h + z_h + z_l */
 		t        = (double)n;
 		t1       = (((z_h + z_l) + dp_h[k]) + t);
@@ -267,8 +267,8 @@ double fn_80086008(double x, double y)
 	/* split up y into y1+y2 and compute (y1+y2)*(t1+t2) */
 	y1       = y;
 	__LO(y1) = 0;
-	p_l      = (y - y1) * t1 + y * t2;
-	p_h      = y1 * t1;
+	p_l      = FZGX_DMUL_ADD((y - y1), t1, FZGX_DMUL(y, t2));
+	p_h      = FZGX_DMUL(y1, t1);
 	z        = p_l + p_h;
 	j        = __HI(z);
 	i        = __LO(z);
@@ -305,13 +305,13 @@ double fn_80086008(double x, double y)
 	}
 	t       = p_l + p_h;
 	__LO(t) = 0;
-	u       = t * lg2_h;
-	v       = (p_l - (t - p_h)) * lg2 + t * lg2_l;
+	u       = FZGX_DMUL(t, lg2_h);
+	v       = FZGX_DMUL_ADD((p_l - (t - p_h)), lg2, FZGX_DMUL(t, lg2_l));
 	z       = u + v;
 	w       = v - (z - u);
 	t       = z * z;
-	t1      = z - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
-	r       = (z * t1) / (t1 - two) - (w + z * w);
+	t1      = z - FZGX_DMUL(t, FZGX_DADD_MUL(P1, t, FZGX_DADD_MUL(P2, t, FZGX_DADD_MUL(P3, t, FZGX_DADD_MUL(P4, t, P5)))));
+	r       = (z * t1) / (t1 - two) - FZGX_DADD_MUL(w, z, w);
 	z       = one - (r - z);
 	j       = __HI(z);
 	j += (n << 20);

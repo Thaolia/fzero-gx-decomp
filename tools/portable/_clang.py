@@ -23,11 +23,36 @@ if _lib:
 
 K = ci.CursorKind
 ROOT = Path.cwd().resolve()
-# the port's front-end flags (portflags.json). Not the port's whole parse: no -fsigned-char, -D__SWITCH__ or mwcc_intrinsics.h
-# (the audits that need them add them, or the AST would change for every audit built on this list)
-ARGS = ["--target=aarch64-none-elf", *portflags.pick("-std=gnu11", "-ffreestanding", "-nostdinc", "-fno-builtin"),
+
+
+def _port_root():
+    """The port checkout the parse takes its compat header from: `--port` of the command line, $FZGX_PORT, the local link
+    (of the working directory, else of the repository this script is in: a `--rev` run works in a copy of the tree)."""
+    a = sys.argv
+    given = a[a.index("--port") + 1] if "--port" in a[:-1] else None
+    link = Path(".fzgx/portable/port")
+    return Path(given or os.environ.get("FZGX_PORT")
+                or next((r / link for r in (ROOT, Path(__file__).resolve().parents[2]) if (r / link).exists()), ROOT / link)).resolve()
+
+
+# The port's parse (portflags.clang_front: -fsigned-char, -D__SWITCH__, mwcc_intrinsics.h) on the aarch64 target. Without the
+# checkout (no mwcc_intrinsics.h to include) the front end loses the header only; every other flag is the port's.
+_PORT = _port_root()
+ARGS = ["--target=aarch64-none-elf",
+        *portflags.clang_front(_PORT if (_PORT / "src/compat/mwcc_intrinsics.h").exists() else None),
         "-fdeclspec", "-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"),
         *portflags.version_defines("GFZE01", declspec=False)]
+
+
+def ppc_args(args=None):
+    """`args` (default ARGS) for the 32-bit parse of retail's layout: the powerpc target without -fsigned-char and -D__SWITCH__,
+    which the port's own probe32 does not have either (MWCC's plain char is unsigned). The compat header stays: it only
+    declares the intrinsics the decomp calls (`#ifndef __MWERKS__`), which would be implicit declarations otherwise."""
+    port_only = portflags.pick("-fsigned-char", "-D__SWITCH__")
+    return ["--target=powerpc-none-eabi" if a.startswith("--target=") else a
+            for a in (ARGS if args is None else args) if a not in port_only]
+
+
 PTRISH = {ci.TypeKind.POINTER, ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETEARRAY,
           ci.TypeKind.FUNCTIONPROTO, ci.TypeKind.FUNCTIONNOPROTO, ci.TypeKind.VARIABLEARRAY}
 

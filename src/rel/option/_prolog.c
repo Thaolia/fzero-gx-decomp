@@ -5,6 +5,7 @@
 #include "dolphin/gx_wgpipe.h"
 #include "font.h"
 #include "game/pad.h"
+#include "fzgx_ppcfp.h"
 #include "dolphin/hw_regs.h"
 #include "rel/main_rel/game_mode.h"
 
@@ -1283,11 +1284,11 @@ void fn_4_EF8(s32 port) {
             sy = y;
             len = x;
             gate_len *= gate_len;
-            gate_len += gy * gy;
+            FZGX_MADD_EQ(gate_len, gy, gy);
             len *= len;
-            len += sy * sy;
+            FZGX_MADD_EQ(len, sy, sy);
             far_len *= far_len;
-            far_len += fy * fy;
+            FZGX_MADD_EQ(far_len, fy, fy);
         }
         if (gate_len < len) {
             fn_4_EF8_set_gate(i, x, y);

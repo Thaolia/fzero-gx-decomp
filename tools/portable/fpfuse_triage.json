@@ -50,5 +50,26 @@
   "fn": "fn_1_6AF70",
   "cls": "F-helper",
   "why": "GCC merges identical helper calls (CSE): the source has retail's 10 explicit fused operations (fzgx_f*), the host emits 6 instructions in all three modes; the values are pinned by the helpers, no contraction"
+ },
+ {
+  "file": "src/rel/main_rel/camera_b.c",
+  "fn": "fn_1_90E0",
+  "cls": "F-helper",
+  "why": "count artifact, same value: retail multiplies the f32 product by 0.5 (`/ 2.0` in double, fmul) and adds it (fadd); GCC turns `/ 2.0` into the multiply by 0.5 and contracts it into the add (fma). Halving a double that is the promotion of an f32 product is exact (no subnormal case), so fma(t, 0.5, a) and a + t * 0.5 are bit-identical in every mode. FZGX_DDIV2 (fzgx_ppcfp_f64.h) closes the count if the owner of the file prefers it to this entry"
+ },
+ {
+  "file": "src/rel/movie_module/dct_ac.c",
+  "fn": "fn_12_4A38",
+  "why": "MWCC unrolls the loop; every source site is an explicit fma (FZGX_DMADD_EQ / FZGX_MADD_EQ), GCC does not unroll: a counting artefact, not a value difference (r580)"
+ },
+ {
+  "file": "src/rel/movie_module/MWSST_StartSj.c",
+  "fn": "fn_12_3B65C",
+  "why": "MWCC unrolls the loop; every source site is an explicit fma (FZGX_DMADD_EQ / FZGX_MADD_EQ), GCC does not unroll: a counting artefact, not a value difference (r580)"
+ },
+ {
+  "file": "src/rel/main_rel/coli_b.c",
+  "fn": "fn_1_25A14",
+  "why": "MWCC unrolls the loop; every source site is an explicit fma (FZGX_DMADD_EQ / FZGX_MADD_EQ), GCC does not unroll: a counting artefact, not a value difference (r580)"
  }
 ]

@@ -120,6 +120,7 @@ import multiprocessing  # noqa: E402
 
 import _clang as C  # noqa: E402
 import heapbudget_audit as HB  # noqa: E402
+import portflags  # noqa: E402
 from _clang import K, ci  # noqa: E402
 
 ROOT = C.ROOT
@@ -801,10 +802,9 @@ def main():
     port = Path(opt("--port") or os.environ.get("FZGX_PORT") or ROOT / ".fzgx/portable/port")
     valued = {"--only", "--jobs", "--json", "--md", "--rev", "--triage", "--port", "--trace", "--raw", "--from-raw"}
     explicit = [a for i, a in enumerate(sys.argv[1:], 1) if a.endswith(".c") and sys.argv[i - 1] not in valued]
-    common = ["-std=gnu11", "-ffreestanding", "-nostdinc", "-fno-builtin", "-fsigned-char", "-D__SWITCH__",
-              "-include", str(port / "src/compat/mwcc_intrinsics.h"), "-I", str(port / "src/compat"),
+    common = portflags.clang_front(port) + [
               "-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"), "-I", str(port / "build/probe/include"),
-              "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=", "-ferror-limit=0", "-w"]
+              *portflags.version_defines("GFZE01"), "-ferror-limit=0", "-w"]
     allf = [f for f in C.source_files([], data=False) if f.startswith("src/rel/")]
     if explicit:
         mods = {module_of(f) for f in explicit}

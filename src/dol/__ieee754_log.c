@@ -1,6 +1,7 @@
 
 #include "types.h"
 #include "fzgx_f64_words.h"
+#include "fzgx_ppcfp_fma64.h"
 
 extern int lbl_801A6DE0;
 
@@ -68,13 +69,13 @@ double __ieee754_log(double x) {
             if (k == 0)
                 return lbl_801A6DF0;
             dk = (double)k;
-            return dk * ln2_hi + dk * ln2_lo;
+            return FZGX_DMUL_ADD(dk, ln2_hi, FZGX_DMUL(dk, ln2_lo));
         }
-        R = f * f * (0.5 - 0.33333333333333333 * f);
+        R = f * f * FZGX_DNMSUB(0.33333333333333333, f, 0.5);
         if (k == 0)
             return f - R;
         dk = (double)k;
-        return dk * ln2_hi - ((R - dk * ln2_lo) - f);
+        return FZGX_DMUL_SUB(dk, ln2_hi, (FZGX_DNMSUB(dk, ln2_lo, R) - f));
     }
     s = f / (2.0 + f);
     dk = (double)k;
@@ -82,17 +83,17 @@ double __ieee754_log(double x) {
     i = hx - 0x6147a;
     w = z * z;
     j = 0x6b851 - hx;
-    t1 = w * (Lg2 + w * (Lg4 + w * Lg6));
-    t2 = z * (Lg1 + w * (Lg3 + w * (Lg5 + w * Lg7)));
+    t1 = FZGX_DMUL(w, FZGX_DADD_MUL(Lg2, w, FZGX_DADD_MUL(Lg4, w, Lg6)));
+    t2 = FZGX_DMUL(z, FZGX_DADD_MUL(Lg1, w, FZGX_DADD_MUL(Lg3, w, FZGX_DADD_MUL(Lg5, w, Lg7))));
     i |= j;
     R = t2 + t1;
     if (i > 0) {
         hfsq = 0.5 * f * f;
         if (k == 0)
-            return f - (hfsq - s * (hfsq + R));
-        return dk * ln2_hi - ((hfsq - (s * (hfsq + R) + dk * ln2_lo)) - f);
+            return f - FZGX_DNMSUB(s, hfsq + R, hfsq);
+        return FZGX_DMUL_SUB(dk, ln2_hi, ((hfsq - FZGX_DMUL_ADD(s, hfsq + R, FZGX_DMUL(dk, ln2_lo))) - f));
     }
     if (k == 0)
-        return f - s * (f - R);
-    return dk * ln2_hi - ((s * (f - R) - dk * ln2_lo) - f);
+        return FZGX_DNMSUB(s, f - R, f);
+    return FZGX_DMUL_SUB(dk, ln2_hi, (FZGX_DMUL_SUB(s, f - R, FZGX_DMUL(dk, ln2_lo)) - f));
 }

@@ -1,0 +1,42 @@
+[
+  {
+    "file": "src/dol/adx/ax_rna.c",
+    "fn": "axrna_flash",
+    "cls": "S-cur",
+    "detail": "lbl_80190C7C",
+    "rank": "MED",
+    "why": "AXRNA_Init sets the flash buffer on its first call (`if (axrna_init_cnt == 0)`) and the flash runs after the init; the DOL is never relinked, so retail and host see the same value"
+  },
+  {
+    "file": "src/dol/os/OSFont.c",
+    "fn": "fn_8000D1F0",
+    "cls": "S-cur",
+    "detail": "lbl_801A67A0",
+    "rank": "MED",
+    "why": "the width table pointer is set by fn_8000CEBC (OSInitFont) together with the font header, before any glyph read (SDK init-before-use contract); the DOL is never relinked, same on retail and host"
+  },
+  {
+    "file": "src/dol/os/OSFont.c",
+    "fn": "fn_8000D1F0",
+    "cls": "S-cur",
+    "detail": "lbl_801A6798",
+    "rank": "MED",
+    "why": "the font header is set by fn_8000CEBC (OSInitFont) when the font loads, before any glyph read (SDK init-before-use contract); the DOL is never relinked, same on retail and host"
+  },
+  {
+    "file": "src/rel/movie_module/sfd_lib.c",
+    "fn": "fn_12_24A88",
+    "cls": "S-cur",
+    "detail": "callback_object",
+    "rank": "MED",
+    "why": "read only inside `if (error_info.callback != 0)`: the object is only dereferenced when the setter fn_12_249BC stored its callback (companion test the audit does not follow)"
+  },
+  {
+    "file": "src/rel/pilotpoint/pilotpoint.c",
+    "fn": "fn_14_8A54",
+    "cls": "S-cur",
+    "detail": "lbl_14_bss_18",
+    "rank": "MED",
+    "why": "fn_14_8A54 is the main of the `machine_get` PPScene {init fn_14_8600, main fn_14_8A54, exit fn_14_A1F4} (lbl_14_data_308) whose init sets it: it runs after the init on retail and host; the stale value on module re-entry is the S-first row of fn_14_8600"
+  }
+]

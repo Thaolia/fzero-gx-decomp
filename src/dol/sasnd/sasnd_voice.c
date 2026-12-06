@@ -1,6 +1,7 @@
 #include "sasnd/sasnd.h"
 #include "fzgx_endian.h"
 #include "fzgx_ppcfp_f64.h"
+#include "fzgx_ppcfp_fma64.h"
 #pragma use_lmw_stmw on
 
 /* MSL __float_nan / __float_huge */
@@ -269,7 +270,7 @@ static inline s16 Pitch(u8 slot, u8 *seq, u8 key, SndHeader *hdr, s16 *rnd, SndN
     detune = fn_80063EF4(slot, hdr->unk_19, hdr->unk_1A);
     fine += (detune >> 2) & 0x3F;
     coarse += detune >> 8;
-    return 100.0 * coarse + 1.5625 * fine;
+    return FZGX_DADD_MUL(FZGX_DMUL(100.0, coarse), 1.5625, fine);
 }
 
 void fn_8005C478(u32 voice) {
@@ -328,8 +329,8 @@ static inline void fn_8005C7C0_levels(u8 *tbl, s16 arg0, f32 arg1, s16 arg2, s32
     a = arg1 + (f32)(20.0 * fn_80088578((f32)lbl_800929F8[idx] / 255.0f));
     b = arg1 + (f32)(20.0 * fn_80088578((f32)lbl_80092A18[idx] / 255.0f));
 
-    *arg3 = (s32)((f32)arg2 + 10.0f * a);
-    *arg4 = (s32)((f32)arg2 + 10.0f * b);
+    *arg3 = (s32)FZGX_ADD_MUL((f32)arg2, 10.0f, a);
+    *arg4 = (s32)FZGX_ADD_MUL((f32)arg2, 10.0f, b);
 
     if ((s16)*arg3 < -960) {
         *arg3 = -960;
@@ -390,8 +391,8 @@ static inline void fn_8005C9D8_levels(u8 *tbl, s16 arg0, f32 arg1, s16 arg2, s32
     a = arg1 + (f32)(20.0 * fn_80088578((f32)lbl_800929F8[idx] / 255.0f));
     b = arg1 + (f32)(20.0 * fn_80088578((f32)lbl_80092A18[idx] / 255.0f));
 
-    *arg3 = (s32)((f32)arg2 + 10.0f * a);
-    *arg4 = (s32)((f32)arg2 + 10.0f * b);
+    *arg3 = (s32)FZGX_ADD_MUL((f32)arg2, 10.0f, a);
+    *arg4 = (s32)FZGX_ADD_MUL((f32)arg2, 10.0f, b);
 
     if ((s16)*arg3 < -960) {
         *arg3 = -960;
@@ -838,8 +839,8 @@ void fn_8005DB68(s16 arg0, f32 arg1, s16 arg2, s16 *arg3, s16 *arg4) {
     a = arg1 + (f32)(20.0 * fn_80088578(lbl_800929F8[idx] / 255.0f));
     b = arg1 + (f32)(20.0 * fn_80088578(lbl_80092A18[idx] / 255.0f));
 
-    *arg3 = (s16)(s32)((f32)arg2 + 10.0f * a);
-    *arg4 = (s16)(s32)((f32)arg2 + 10.0f * b);
+    *arg3 = (s16)(s32)FZGX_ADD_MUL((f32)arg2, 10.0f, a);
+    *arg4 = (s16)(s32)FZGX_ADD_MUL((f32)arg2, 10.0f, b);
 
     if (*arg3 < -960) {
         *arg3 = -960;
@@ -857,8 +858,8 @@ static inline void StereoLevels(s16 arg0, f32 arg1, s16 arg2, s16 *arg3, s16 *ar
     a = arg1 + (f32)(20.0 * fn_80088578((f32)lbl_800929F8[idx] / 255.0f));
     b = arg1 + (f32)(20.0 * fn_80088578((f32)lbl_80092A18[idx] / 255.0f));
 
-    *arg3 = (f32)arg2 + 10.0f * a;
-    *arg4 = (f32)arg2 + 10.0f * b;
+    *arg3 = FZGX_ADD_MUL((f32)arg2, 10.0f, a);
+    *arg4 = FZGX_ADD_MUL((f32)arg2, 10.0f, b);
 
     if (*arg3 < -960) {
         *arg3 = -960;
@@ -1058,7 +1059,7 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     detune = fn_80063EF4(arg1, hdr->unk_19, hdr->unk_1A);
     fine += (detune >> 2) & 0x3F;
     coarse += detune >> 8;
-    cents = 100.0 * coarse + 1.5625 * fine;
+    cents = FZGX_DADD_MUL(FZGX_DMUL(100.0, coarse), 1.5625, fine);
     pitch = cents << 16;
     if (pitch > 2400 << 16) {
         lbl_801A6C80->unk_46C = lbl_801A6C80->command;
@@ -1158,12 +1159,12 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     if (lbl_801A6C80->unk_462 == 0) {
         if (wave->stereo == 1) {
             pan = 0x40;
-            vol = (s16)(0.75f * (left + right) + vol);
+            vol = (s16)FZGX_ADD_MUL(vol, 0.75f, (left + right));
         } else {
             left = -20.0 * fn_80088578(sqrt((f32)((127 - pan) / 127)));
             right = 20.0 * fn_80088578(sqrt((f32)(pan / 127)));
             pan = 0x40;
-            vol = (s16)(0.75f * (left + right) + vol);
+            vol = (s16)FZGX_ADD_MUL(vol, 0.75f, (left + right));
         }
     }
 

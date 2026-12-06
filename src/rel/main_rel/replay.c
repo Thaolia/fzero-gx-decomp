@@ -5,6 +5,7 @@
 #include "fzgx_interior.h"
 #include "layout_check.h"
 #include "rel/title/title_garage.h"
+#include "fzgx_ppcfp_expr.h"
 
 extern u32 OSGetTick(void);
 
@@ -763,8 +764,8 @@ dy = dy - pos.y;
 dz = other.z;
 dz = dz - pos.z;
 dx = dx * dx;
-dx = dy * dy + dx;
-dx = dz * dz + dx;
+dx = FZGX_FMADDS(dy, dy, dx);
+dx = FZGX_FMADDS(dz, dz, dx);
 if (dx < 25.0f) {
 if (fn_1_8CAF4(k, j) < 5.0f) {
 fn_1_F3574(state, i, j, 2, value);

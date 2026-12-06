@@ -1,12 +1,11 @@
 #include "types.h"
-/* a block compiled without this prologue (noprologue) declares lbl_1_bss_1010 as its own cluster; the whole file views camera.h's object */
-#define CAMERA_C_C_PROLOGUE
 #include "mmu_addr.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
 #include "dolphin/hw_regs.h"
 #include "psvec.h"
+#include "fzgx_ppcfp.h"
 
 typedef struct {
     f32 x, y, z;
@@ -206,8 +205,8 @@ void fn_1_B724(CamVec *pos, CamVec *at, s16 roll, f32 fov) {
     dy -= fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_10.y;
     dz -= fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_10.z;
     dx *= dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_1C = fov;
     fn_1_B724__fn_1_B724_fzgx_obj_camera_state.unk_20 = roll;
     fn_1_B724__fn_1_B724_lbl_1_bss_103C = lbl_8006D0B4(dx);
@@ -395,9 +394,9 @@ void fn_1_B870(void) {
         tmp.z = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.z - fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.z;
         if (__fmadds(tmp.z, tmp.z, __fmadds(tmp.y, tmp.y, tmp.x * tmp.x)) < 0.09) {
             scale = 0.3 * lbl_8006D0E8(__fmadds(tmp.z, tmp.z, __fmadds(tmp.y, tmp.y, tmp.x * tmp.x)));
-            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.x = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.x + (f32)(tmp.x * scale);
-            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.y = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.y + (f32)(tmp.y * scale);
-            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.z = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.z + (f32)(tmp.z * scale);
+            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.x = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.x + (f32)FZGX_FMULS(tmp.x, scale);
+            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.y = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.y + (f32)FZGX_FMULS(tmp.y, scale);
+            fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.lookAt.z = fn_1_B870__fn_1_B870_camera_state__fzgx_offset_0.pos.z + (f32)FZGX_FMULS(tmp.z, scale);
         }
     }
     {
@@ -410,8 +409,8 @@ void fn_1_B870(void) {
         dy -= lookAt->y;
         dz -= lookAt->z;
         dx = dx * dx;
-        dx = dy * dy + dx;
-        dx = dz * dz + dx;
+        FZGX_MADD_EQ(dx, dy, dy);
+        FZGX_MADD_EQ(dx, dz, dz);
         fn_1_B870_fzgx_obj_lbl_1_bss_103C = lbl_8006D0B4(dx);
     }
     if (((((B870Bss_9F8 *)&lbl_1_bss_9F8)->unk_2 >> 9) & 1) && fn_1_B870__fn_1_B870_camera_flag_1__fzgx_offset_0 != 0) {
@@ -933,6 +932,8 @@ void fn_1_C304(const char *arg) {
 /* fzgx:begin camera_snapshot noprologue */
 #include "types.h"
 
+#ifdef __MWERKS__
+/* camera.h declares lbl_1_bss_1010 as this struct: the camera .bss cluster behind it, as one object */
 typedef struct CameraGlobals {
     u8 pad_00[0x08];
     u32 unk_08;
@@ -957,13 +958,7 @@ typedef struct CameraGlobals {
     u32 unk_E4;
     u32 unk_E8;
 } CameraGlobals;
-
-#ifdef __MWERKS__
-#ifndef CAMERA_C_C_PROLOGUE
 extern CameraGlobals lbl_1_bss_1010;
-#else
-#define lbl_1_bss_1010 (*(CameraGlobals *)&lbl_1_bss_1010)
-#endif
 
 // Copies the live camera state into its snapshot and resets the snapshot flag.
 void camera_snapshot(void) {
@@ -978,9 +973,6 @@ void camera_snapshot(void) {
     lbl_1_bss_1010.unk_28 = lbl_1_bss_1010.unk_E8;
     lbl_1_bss_1010.unk_3C = 0;
 }
-#ifdef CAMERA_C_C_PROLOGUE
-#undef lbl_1_bss_1010
-#endif
 #else
 /* The cluster members are separate objects here: cluster offsets 0x08, 0x3C and 0xC8 are
  * camera_state, lbl_1_bss_104C and lbl_1_bss_10D8. */
