@@ -7,7 +7,7 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview (the `*_audit.py`
 scripts, each started with `--json`), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
 source). textword is textword_audit.py's source mode (W/A rows), textobj its `--objects --from-source` mode (O rows:
@@ -437,6 +437,23 @@ def ad_viewshift(d):
             for r in rows if r["rank"] in ("proved", "likely", "triaged")]
 
 
+def ad_cbview(d):
+    """cbview_audit.py (class 36, r600): key = check|file|view|`member record`, no line numbers and no link kind (a row that moves from
+    `orphan` to `resolved` keeps its key); K-raw: file|function|`+0xK record`. Coincidence rows (a member nobody accesses) are listed
+    with --all only"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    return [F(r["check"], r["file"], r["view"], "%s %s" % (r["member"], r["record"]), r["sev"], r.get("line"))
+            for r in rows if r["rank"] in ("proved", "likely", "triaged")]
+
+
+def ad_cbsize(d):
+    """cbsize_audit.py (M-101, r600): key = S-over|file of the object|object|record; the callees are in the message of --json only.
+    `info` rows (a record that does not fit the object on retail either) are listed with --all only"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    return [F(r["check"], r["file"], r["object"], r["record"], r["sev"], r.get("line"))
+            for r in rows if r["rank"] in ("proved", "triaged")]
+
+
 def ad_shortarr(d):
     """shortarr_audit.py (r380, the Manager.part defect of bg_cas_c.c): key = class|file|fn|Type.member, no line numbers;
     the LOW rows (index bounded by the dimension, flexible-array idiom, pointer arithmetic) are listed with --all only"""
@@ -558,6 +575,8 @@ TOOLS = {
     "fpfuse": ("fpfuse_audit.py", [], ad_fpfuse, None),
     "staleobj": ("staleobj_audit.py", [], ad_staleobj, None),
     "viewshift": ("viewshift_audit.py", [], ad_viewshift, None),
+    "cbview": ("cbview_audit.py", [], ad_cbview, None),
+    "cbsize": ("cbsize_audit.py", [], ad_cbsize, None),
     "shortarr": ("shortarr_audit.py", [], ad_shortarr, None),
     "swapcover": ("swapcover_audit.py", [], ad_swapcover, None),
     "bitfield": ("bitfield_audit.py", [], ad_bitfield, None),
@@ -577,6 +596,8 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
         "regread": ["regread_triage.json"], "heapbudget": ["heapbudget_triage.json"], "leakpair": ["leakpair_triage.json", "heapbudget_audit.py"],
         "staleobj": ["staleobj_triage.json", "heapbudget_audit.py"],
         "fpfuse": ["fpfuse_triage.json", "linkcheck.py", "portflags.py", "portflags.json"], "viewshift": ["viewshift_triage.json"],
+        "cbview": ["cbview_triage.json", "viewshift_audit.py", "fnptr_audit.py", "stack_audit.py"],
+        "cbsize": ["cbsize_triage.json", "cbview_audit.py", "viewshift_audit.py", "fnptr_audit.py", "stack_audit.py"],
         "shortarr": ["shortarr_triage.json"], "swapcover": ["swapcover_triage.json", "regread_audit.py"],
         "bitfield": ["bitfield_triage.json"], "unionview": ["unionview_triage.json"],
         "ptrwalk": ["ptrwalk_scan.py", "rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "stride_audit.py", "ptrwalk_triage.json"], "imgaddr": ["trunc_audit.py", "imgaddr_triage.json"],
@@ -591,13 +612,13 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
 # --objects mode). `--no-regional` runs without it.
 REGIONAL = {"stack", "stride", "evalorder", "overlay", "handle", "byteorder", "view", "copy", "decl", "hdr", "race", "rodata",
             "fnptr", "trunc", "lp64", "libembed", "localinit", "numconv", "extsize", "protomatch", "rawgaps",
-            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview"}
+            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview"}
 # audits whose own command line has no --jobs (argparse would reject it)
 NO_JOBS = {"twin"}
 # exit statuses that are a report, not a crash (textword_audit exits 1 while a finding remains)
 OK_RC = {"textword": (0, 1), "textobj": (0, 1)}
 # slowest first so that the pool stays full
-ORDER = ["ctxview", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "swapcover", "regread", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
+ORDER = ["ctxview", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "swapcover", "regread", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]

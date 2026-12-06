@@ -34,6 +34,11 @@ Cause (non-matching function; `bucket` in the reports):
   flags      matches under its own unit's flags (the original used #pragma or another TU)
   pool       only literal-pool relocations differ (shared literal pool, @N / .rodata / .sdata2)
   layout     only .data/.bss/.sdata/.sbss relocations differ (the TU's section layout is not retail's)
+  bound      the code words are identical and every relocation that differs maps to the same retail address by ONE constant
+             per section (retail address - offset in our section), the constant being the start of a retail split range of
+             that section: the accessed objects sit at retail's relative positions and only their names differ (a TU that
+             defines the per-function section scaffolding of several functions, each named after its own owner, which the
+             oracle binds one function at a time). Counted apart: st stays `reloc`, so the baseline and the totals are unchanged.
   view       the block names a *_PROLOGUE view macro (r480: `#define x (*(T *)&x)`) and its code differs
   decl       a `noprologue` block (compiled alone, with its own declarations) whose code differs: contested declarations
   codegen    size / opcode / regalloc: the code itself differs (inline choice, scheduling, register allocation)
@@ -49,6 +54,11 @@ Cache: .fzgx/portable/tumatch/cache.json, key = sha256(tool, oracle.py, poolfix.
 the TU and of every included file, the retail unit objects, the module's symbols.txt/splits.txt). A second run takes
 a few seconds. Compiles and objdiff run in --jobs threads (default 4) under `nice -n 15`; the oracle pass (pool
 binding of the code-identical functions) is serial.
+
+Triage tools/portable/tumatch_triage.json ([{file, fn (name or list), cls, why}], same shape as staleobj_triage.json): a function
+that does not match at TU level for a reason that is expected while the unit pipeline's scaffolding lives in the TU (per-function
+copies, anonymous section bases, shared-pool primers) is reported as `triaged` (cls and why) and stays out of the OPEN count; it still
+counts as not matching, and a triaged function that matches now is reported STALE so the entry gets removed.
 
 Baseline state/portable/tumatch_baseline.json: `matched` = {file|function: exact|pool} (no line numbers), `summary` =
 {file: [matched, functions]}. --write-baseline replaces it (with --only, only the selected files).
@@ -75,6 +85,7 @@ TOOL_VERSION = 1
 STATE = ROOT / ".fzgx/portable/tumatch"
 CACHE = STATE / "cache.json"
 BASELINE = ROOT / "state/portable/tumatch_baseline.json"
+TRIAGE = ROOT / "tools/portable/tumatch_triage.json"
 OBJDIFF = ROOT / "build/tools/objdiff-cli"
 INLINE_ON = "-inline on,noauto"
 MATCHED = ("exact", "pool")
@@ -281,19 +292,41 @@ def reloc_name(row, syms):
     return syms[i].get("name", "") if isinstance(i, int) and 0 <= i < len(syms) else ""
 
 
-def reloc_bucket(names):
-    """reloc-pool when only literals / strings (@N, .rodata, .sdata2) are involved, else reloc-data (a .data/.bss/.sdata/
-    .sbss base or a lbl_ object of the DOL)."""
+def reloc_kind(row, syms):
+    """objdiff's kind of the relocation target (SYMBOL_FUNCTION / SYMBOL_OBJECT / None when it is undefined)."""
+    r = row.get("instruction", {}).get("relocation")
+    i = r.get("target_symbol") if r else None
+    return syms[i].get("kind") if isinstance(i, int) and 0 <= i < len(syms) else None
+
+
+POOL_SECTIONS = (".rodata", ".sdata2", ".sbss2")
+
+
+def reloc_bucket(names, section_of=None):
+    """reloc-pool when only literals / strings (@N, .rodata, .sdata2, jump tables) are involved, else reloc-data (a
+    .data/.bss/.sdata/.sbss base or a lbl_ object of the DOL). `section_of(name)` gives the section of a symbol our object
+    defines (a primed literal table of ours is a literal, a `_gap_` filler of the layout scaffolding is data, and only the
+    section tells them apart)."""
     def pool(n):
-        return bool(re.match(r"@\d+$", n)) or "rodata" in n or "sdata2" in n or "sbss2" in n
+        sec = section_of(n) if section_of else None
+        if sec:
+            return sec in POOL_SECTIONS
+        return bool(re.match(r"@\d+$", n)) or "rodata" in n or "sdata2" in n or "sbss2" in n or n.startswith("jumptable_")
     return "reloc-pool" if names and all(pool(n) or not n for n in names) else "reloc-data"
+
+
+def same_callee(a, b, kinds):
+    """Both sides of a differing row name the same function: a call whose callee our TU defines (SYMBOL_FUNCTION) and
+    retail's unit object leaves undefined. It says nothing about the data layout, so it must not turn a literal-pool
+    difference into reloc-data. Decided by the symbol kind, not by the name: data globals are named too."""
+    return bool(a) and a == b and "SYMBOL_FUNCTION" in kinds
 
 
 REG_RE = re.compile(r"\b[rf]\d+\b")
 SPR_RE = re.compile(r"\bcr\d\b")
 
 
-def classify(lrows, rrows, lsyms, rsyms):
+def classify(lrows, rrows, lsyms, rsyms, section_of=None):
     """Raw cause of a function whose code words differ, from objdiff's aligned rows:
     size / opcode (structure), regalloc (a register differs), reloc-data / reloc-pool (only immediates and relocation
     targets differ: a data/bss base or a literal pool that is not retail's: the displacement words follow the base),
@@ -314,16 +347,15 @@ def classify(lrows, rrows, lsyms, rsyms):
             reg = True
         else:
             imm = True
-        for row, syms in ((l, lsyms), (r, rsyms)):
-            n = reloc_name(row, syms)
-            if n:
-                names.append(n)
+        nl, nr = reloc_name(l, lsyms), reloc_name(r, rsyms)
+        if not same_callee(nl, nr, (reloc_kind(l, lsyms), reloc_kind(r, rsyms))):
+            names += [n for n in (nl, nr) if n]
     if op:
         return "opcode"
     if reg:
         return "regalloc"
     if imm or names:
-        return reloc_bucket(names) if names else "imm"
+        return reloc_bucket(names, section_of) if names else "imm"
     return "regalloc"
 
 
@@ -347,6 +379,16 @@ class ObjIndex:
                               for pos in range(rsec["offset"], rsec["offset"] + rsec["size"], 12))
                 self.rel[rsec["info"]] = ([e[0] for e in ents], ents)
         self._poolfix = poolfix
+
+    def locate(self, name):
+        """(section name, offset) of a symbol this object defines, or None."""
+        if not hasattr(self, "_loc"):
+            secs = {s["index"]: s["name"] for s in self.elf.sections}
+            self._loc = {}
+            for sym in self.syms:
+                if sym["shndx"] and sym["shndx"] in secs and sym["name"] not in self._loc:
+                    self._loc[sym["name"]] = (secs[sym["shndx"]], sym["value"])
+        return self._loc.get(name)
 
     def sig(self, name):
         sym = self.funcs.get(name)
@@ -412,6 +454,7 @@ def score_unit(unit, obj, oidx, stats):
     without objdiff; objdiff runs only for a unit with a function that is not exact (percent, rows)."""
     target = ROOT / unit["target"]
     tidx = ObjIndex(target)
+    section_of = lambda n: (oidx.locate(n) or (None,))[0]  # noqa: E731
     sigs = {n: (tidx.sig(n), oidx.sig(n)) for n in unit["symbols"]}
     verdict = {n: quick_verdict(*sigs[n]) for n in unit["symbols"]}
     out = {n: {"st": "exact", "pct": 100.0} for n in unit["symbols"] if verdict[n] == "exact"}
@@ -445,12 +488,15 @@ def score_unit(unit, obj, oidx, stats):
             continue
         lrows, rrows = l.get("instructions", []), r.get("instructions", [])
         if verdict[name] == "codeeq":
-            names = [reloc_name(a, data.left["symbols"]) or "" for a, b in zip(lrows, rrows) if kind(a) != "DIFF_NONE"]
-            names += [reloc_name(b, data.right["symbols"]) or "" for a, b in zip(lrows, rrows) if kind(b) != "DIFF_NONE"]
-            out[name] = {"st": "codeeq", "pct": round(pct, 2), "cause": reloc_bucket(names)}
+            pairs = [(reloc_name(a, data.left["symbols"]) or "", reloc_name(b, data.right["symbols"]) or "", kind(a) != "DIFF_NONE",
+                      kind(b) != "DIFF_NONE", (reloc_kind(a, data.left["symbols"]), reloc_kind(b, data.right["symbols"])))
+                     for a, b in zip(lrows, rrows)]
+            names = [nl for nl, nr, da, db, ks in pairs if da and not same_callee(nl, nr, ks)]
+            names += [nr for nl, nr, da, db, ks in pairs if db and not same_callee(nl, nr, ks)]
+            out[name] = {"st": "codeeq", "pct": round(pct, 2), "cause": reloc_bucket(names, section_of)}
         else:
             out[name] = {"st": "diff", "pct": round(pct, 2),
-                         "cause": classify(lrows, rrows, data.left["symbols"], data.right["symbols"])}
+                         "cause": classify(lrows, rrows, data.left["symbols"], data.right["symbols"], section_of)}
     return out
 
 
@@ -510,6 +556,59 @@ def phase1(tu, info, variants):
 # --------------------------------------------------------------------------------------------------------------------
 
 
+SPLIT_START_RE = re.compile(r"^\s+(\.\w+)\s+start:0x([0-9A-Fa-f]+)")
+_RANGE_STARTS = {}
+
+
+def range_starts(module):
+    """{section: {start of a retail split range}} of a module (config splits.txt)."""
+    if module not in _RANGE_STARTS:
+        out = defaultdict(set)
+        path = ROOT / "config/GFZE01" / module / "splits.txt"
+        for ln in (path.read_text().splitlines() if path.is_file() else []):
+            m = SPLIT_START_RE.match(ln)
+            if m:
+                out[m.group(1)].add(int(m.group(2), 16))
+        _RANGE_STARTS[module] = out
+    return _RANGE_STARTS[module]
+
+
+_OBJ_MEMO = {}
+
+
+def obj_index(path):
+    key = str(path)
+    if key not in _OBJ_MEMO:
+        _OBJ_MEMO[key] = ObjIndex(path)
+    return _OBJ_MEMO[key]
+
+
+def bound_layout(project, module, target, obj, fn):
+    """True when the code of `fn` is identical and every relocation that differs from the retail unit object resolves to
+    the same retail address through one constant per section (see `bound` in the module doc). A literal of ours (@N)
+    or an unknown symbol is not decided here: the function stays a plain reloc."""
+    tsig, osig = obj_index(target).sig(fn), obj_index(obj).sig(fn)
+    if tsig is None or osig is None or tsig[0] != osig[0] or len(tsig[1]) != len(osig[1]):
+        return False
+    syms, ours = project.symbols(module), obj_index(obj)
+    shift = defaultdict(set)
+    for a, b in zip(tsig[1], osig[1]):
+        if a[:2] != b[:2]:
+            return False
+        if a[2] == b[2] and a[3] == b[3]:
+            continue
+        s = syms.get(a[2])
+        if s is None:
+            m = re.fullmatch(r"(.+)_([0-9A-Fa-f]{8})", a[2])
+            s = syms.get(m[1]) if m else None
+        where = None if b[2].startswith("@") else ours.locate(b[2])
+        if s is None or where is None or where[0] != s.section:
+            return False
+        shift[where[0]].add(s.addr + a[3] - (where[1] + b[3]))
+    starts = range_starts(module)
+    return bool(shift) and all(len(k) == 1 and next(iter(k)) in starts[sec] for sec, k in shift.items())
+
+
 def resolve(project, info, module, unit_of, objs, ent, cfg, fn):
     """codeeq -> pool | reloc through oracle._diff (pool / interior / bss binding rules of the per-function check)."""
     from fzgx import oracle
@@ -521,6 +620,8 @@ def resolve(project, info, module, unit_of, objs, ent, cfg, fn):
     d = oracle._diff(project, u["module"], fn, "", 0, target=ROOT / u["target"], base=objs[cfg])
     if d.ok and (d.matched or d.matched_pool):
         return dict(ent, st="pool", pct=round(d.percent_adjusted, 2))
+    if bound_layout(project, module, ROOT / u["target"], objs[cfg], fn):
+        return dict(ent, st="reloc", bound=True)
     return dict(ent, st="reloc")
 
 
@@ -555,6 +656,8 @@ def bucket(f):
         return "missing"
     if c in ("nocompile", "missing", "flags"):
         return c
+    if f.get("bound"):
+        return "bound"
     if c == "reloc-pool":
         return "pool"
     if c == "reloc-data":
@@ -710,6 +813,32 @@ def run(args):
     return result, tus
 
 
+def load_triage():
+    """{(src/<tu>, function): entry} from tools/portable/tumatch_triage.json."""
+    out = {}
+    for e in load_json(TRIAGE, []):
+        fns = e["fn"] if isinstance(e["fn"], list) else [e["fn"]]
+        for fn in fns:
+            out[(e["file"], fn)] = e
+    return out
+
+
+def apply_triage(result, triage):
+    """Marks the non-matching functions of `result` that the triage lists; returns the STALE keys (listed, but matching or gone)."""
+    seen = set()
+    for tu, r in result["tus"].items():
+        for fn, f in r["funcs"].items():
+            e = triage.get((f"src/{tu}", fn))
+            if e is None:
+                continue
+            seen.add((f"src/{tu}", fn))
+            if f["st"] not in MATCHED:
+                f["triaged"] = e["cls"]
+    selected = {f"src/{tu}" for tu in result["tus"]}
+    return sorted(f"{k[0]}|{k[1]}" for k in triage if k[0] in selected and (k not in seen or
+                  result["tus"][k[0][4:]]["funcs"][k[1]]["st"] in MATCHED))
+
+
 def totals(res):
     c = Counter(f["st"] for f in res["funcs"].values())
     return {"n": len(res["funcs"]), "exact": c["exact"], "pool": c["pool"], "reloc": c["reloc"], "diff": c["diff"],
@@ -780,11 +909,16 @@ def md_report(result, lost, gained):
          f"Matching under `-inline auto` (tu-check as is) {sum(1 for r in tus.values() for f in r['funcs'].values() if f['st'] in MATCHED and f['cfg'] == 'tu')}, "
          f"only under `-inline on,noauto` {sum(1 for r in tus.values() for f in r['funcs'].values() if f['st'] in MATCHED and f['cfg'] == 'on')}.", ""]
     causes = Counter(f["bucket"] for r in tus.values() for f in r["funcs"].values() if f["st"] not in MATCHED)
-    o += [f"Matching, or differing only by data/bss layout or literal pool relocations: {m + causes['layout'] + causes['pool']} / {n} "
-          f"({pct(m + causes['layout'] + causes['pool'], n)} %) (the displacement words follow the TU's own section layout).", ""]
+    o += [f"Matching, or differing only by data/bss layout or literal pool relocations: {m + causes['layout'] + causes['pool'] + causes['bound']} / {n} "
+          f"({pct(m + causes['layout'] + causes['pool'] + causes['bound'], n)} %) (the displacement words follow the TU's own section layout). "
+          f"`bound` ({causes['bound']}): identical code whose relocations map to retail by one constant per section (names only).", ""]
     o += ["## causes of the non-matching functions", "", "| bucket | functions |", "|---|---|"]
     o += [f"| {c} | {k} |" for c, k in causes.most_common()]
     o.append("")
+    tri = Counter(f["triaged"] for r in tus.values() for f in r["funcs"].values() if f.get("triaged"))
+    nopen = sum(1 for r in tus.values() for f in r["funcs"].values() if f["st"] not in MATCHED and not f.get("triaged"))
+    o += [f"Triaged (expected while the TU carries the unit pipeline's scaffolding, tumatch_triage.json): {sum(tri.values())} "
+          f"({', '.join(f'{c} {k}' for c, k in tri.most_common())}); OPEN (not triaged): {nopen}.", ""]
     views = [(tu, fn) for tu, r in sorted(tus.items()) for fn, f in r["funcs"].items() if f["bucket"] == "view"]
     o += [f"view bucket ({len(views)}): " + ", ".join(f"{tu.split('/')[-1]}:{fn}" for tu, fn in views), ""]
     o += ["## top 10 TUs by non-matching functions", "",
@@ -845,13 +979,13 @@ def md_report(result, lost, gained):
 def write_csv(result, path):
     with open(path, "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["module", "tu", "function", "unit", "status", "percent", "bucket", "cause", "cfg", "own_flags", "noprologue", "view"])
+        w.writerow(["module", "tu", "function", "unit", "status", "percent", "bucket", "cause", "cfg", "own_flags", "noprologue", "view", "triaged"])
         for tu in sorted(result["tus"]):
             r = result["tus"][tu]
             for fn, f in r["funcs"].items():
                 w.writerow([tu.split("/")[1] if tu.startswith("rel/") else "main", f"src/{tu}", fn, f.get("unit", ""), f["st"],
                             f["pct"], f["bucket"], f.get("cause", ""), f.get("cfg", ""), f.get("own", ""),
-                            int(bool(f.get("np"))), int(bool(f.get("view")))])
+                            int(bool(f.get("np"))), int(bool(f.get("view"))), f.get("triaged", "")])
 
 
 def main():
@@ -877,6 +1011,7 @@ def main():
         return 2
     baseline = load_json(BASELINE, {})
     lost, gained, allnow = compare(result, baseline, tus)
+    stale = apply_triage(result, load_triage())
     if args.write_baseline:
         write_baseline(result, tus)
     if args.json:
@@ -895,6 +1030,11 @@ def main():
           f"({pct(m, tot['n'])} %: exact {tot['exact']}, pool {tot['pool']}; reloc {tot['reloc']}, diff {tot['diff']}, "
           f"missing {tot['missing']}), {result['secs']} s"
           + (f" (compile + objdiff {result['secs_compile_diff']} s, oracle pass the rest)" if "secs_compile_diff" in result else ""))
+    tri = Counter(f["triaged"] for r in result["tus"].values() for f in r["funcs"].values() if f.get("triaged"))
+    nopen = sum(1 for r in result["tus"].values() for f in r["funcs"].values() if f["st"] not in MATCHED and not f.get("triaged"))
+    print(f"triaged {sum(tri.values())} ({', '.join(f'{c} {k}' for c, k in tri.most_common())}), OPEN {nopen}")
+    for k in stale:
+        print(f"STALE triage {k}  (matches now or is gone: remove it from tumatch_triage.json)")
     st = Counter()
     for r in result["tus"].values():
         st.update(r.get("stats", {}))

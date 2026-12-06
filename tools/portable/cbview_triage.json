@@ -1,0 +1,21 @@
+[
+ {
+  "file": "src/rel/main_rel/live_camera.c",
+  "view": "fn_1_EE44_Arg0",
+  "member": [
+   "unk_58",
+   "unk_4C"
+  ],
+  "record": "Target",
+  "rank": "MED",
+  "why": "r600: the task `fn_1_EE44` is registered by alloc.c `fn_1_3F8C(.., fn_1_EE44, FZGX_RUN(state->unk_8, live_camera), 0x14)`: the argument is typed `Target *` only by the placeholder of `State.unk_8`; the object is `live_camera` (`LiveCamera *`, camera.h), not alloc.c's `Target` (the record of `lbl_1_bss_F68`, whose `list0`/`unk_50`/`unk_54` the camera does not have). Same family as viewshift_triage.json `CamRecord` / `Obj_1_bss_F68_Target`"
+ },
+ {
+  "file": "include/rel/main_rel/loadfile.h",
+  "view": "LoadFile",
+  "member": "file",
+  "record": "DVDFileInfo",
+  "rank": "HIGH",
+  "why": "r600: `fn_80070E1C` (dol/fn_80070E1C.c) declares the handle that the module's getter callback returns as `DVDFileInfo *` and only passes it on to the registered callbacks (`fn_1_45730` takes it as `LoadFile *`); it never dereferences it, so the two types of one opaque handle never meet in an access. The real object is the 100-byte `lbl_1_bss_6C7DC` of objput.c (cbsize_audit.py, M-101)"
+ }
+]

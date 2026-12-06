@@ -1,0 +1,44 @@
+[
+  {
+    "file": "src/rel/sel/sel.c",
+    "detail": "lbl_10_data_578",
+    "why": "heap handle: fn_10_C5E0, queued through fn_1_46B44 with `&lbl_10_data_578`, frees the heap and writes -1 (the disc value) back through the pointer; the audit does not follow a store through a callback's parameter (assumes the queued callback runs before the next entry)"
+  },
+  {
+    "file": "src/rel/story/story_mode.c",
+    "detail": "lbl_7_data_12E74",
+    "why": "heap handle: fn_7_4094, queued through fn_1_46B44 with `&lbl_7_data_12E74`, frees the heap and writes -1 back through the pointer (same shape as sel's lbl_10_data_578) (assumes the queued callback runs before the next entry)"
+  },
+  {
+    "file": "src/rel/story/story_mode.c",
+    "detail": "lbl_7_data_12E70",
+    "why": "written in case 1 of fn_7_23A8's state machine before case 3 reads it (state[0] belongs to main_rel and is 0 at each entry): the entry value is never read"
+  },
+  {
+    "file": "src/rel/movie_module/*.c",
+    "detail": [
+      "lbl_12_bss_68F4",
+      "lbl_12_bss_68F8",
+      "lbl_12_bss_68FC",
+      "lbl_12_bss_6900",
+      "lbl_12_bss_6904",
+      "lbl_12_bss_6908",
+      "lbl_12_bss_690C",
+      "lbl_12_bss_6910",
+      "lbl_12_bss_6914",
+      "lbl_12_bss_6918",
+      "lbl_12_bss_691C",
+      "lbl_12_bss_6920",
+      "lbl_12_bss_6924",
+      "lbl_12_bss_6928",
+      "lbl_12_bss_692C",
+      "lbl_12_bss_6930",
+      "lbl_12_bss_6934",
+      "lbl_12_bss_6938",
+      "lbl_12_bss_693C",
+      "lbl_12_bss_6940",
+      "lbl_12_bss_6944"
+    ],
+    "why": "MPVVLC_Init (fn_12_10F3C, mpv_vlc.c) assigns every one of them unconditionally from the rodata VLC tables (or copies of them into the caller's buffer), so a stale copy equals a fresh one as long as Sofdec runs the init at each movie entry; that call goes through Sofdec's function tables and is not visible to the audit (assumption, to check on the port: the init runs at each entry)"
+  }
+]
