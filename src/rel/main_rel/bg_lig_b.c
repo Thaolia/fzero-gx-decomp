@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_lig.h"
 
@@ -62,8 +63,8 @@ static inline f32 dist2_D6748(Vec3_D6748 *a, Vec3_D6748 *b) {
     dy -= b->y;
     dz -= b->z;
     dx *= dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return dx;
 }
 
@@ -106,10 +107,10 @@ void fn_1_D6748(Vec3_D6748 *a, Vec3_D6748 *b, s16 kind) {
         desc.unk_48 = zero;
     }
     /* the casts keep each product unfused: retail has fmul/fadd here, no fmadd */
-    desc.unk_28 = 1.0 + (f64)(0.2 * (rand15_D6748() / 32767.0f - 0.5));
-    desc.unk_30 = 1.0 + (f64)(0.2 * (rand15_D6748() / 32767.0f - 0.5));
+    desc.unk_28 = 1.0 + (f64)FZGX_DMUL(0.2, (rand15_D6748() / 32767.0f - 0.5));
+    desc.unk_30 = 1.0 + (f64)FZGX_DMUL(0.2, (rand15_D6748() / 32767.0f - 0.5));
     desc.unk_B2 = kind;
-    s = 0.8f + (f32)(0.2f * ((u16)fn_1_584AC() / 32767.0f));
+    s = 0.8f + FZGX_FMULS_CAST(0.2f, ((u16)fn_1_584AC() / 32767.0f));
     desc.unk_1C = 255.0f * (0.5f * (1.0f + s)) / 255.0f;
     desc.unk_20 = 224.0f * s / 255.0f;
     desc.unk_24 = 176.0f * s / 255.0f;
@@ -252,8 +253,8 @@ static inline f32 D6C10Distance(Vec3 *a, f32 *b) {
     dy -= b[1];
     dz -= b[2];
     dx *= dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return lbl_8006D0B4(dx);
 }
 
@@ -339,14 +340,14 @@ void fn_1_D6C10(Vec3 *arg0, f32 arg1) {
     v1 = (f32)((v3 & 0xFFFF));
     v1 = ((f32)v1 / (32767.0f));
     v1 = (f64)((v1) - ((0.5)));
-    v1 = (f64)((f64)(fzgx_pool_f32_1) * (f64)(v1));
+    v1 = (f64)FZGX_DMUL((f64)(fzgx_pool_f32_1), (f64)(v1));
     loc_14.unk_3C.x = ((loc_14.unk_3C.x) + v1);
     t9 = fn_1_584AC();
     v3 = t9;
     v1 = (f32)((v3 & 0xFFFF));
     v1 = ((f32)v1 / (32767.0f));
     v1 = (f64)((v1) - ((0.5)));
-    v1 = (f64)((f64)(fzgx_pool_f32_1) * (f64)(v1));
+    v1 = (f64)FZGX_DMUL((f64)(fzgx_pool_f32_1), (f64)(v1));
     loc_14.unk_3C.y = ((loc_14.unk_3C.y) + v1);
     t10 = fn_1_584AC();
     v3 = t10;
@@ -356,12 +357,12 @@ void fn_1_D6C10(Vec3 *arg0, f32 arg1) {
     }
     v1 = ((f32)v1 / (32767.0f));
     v1 = (f64)((v1) - ((0.5)));
-    v1 = (f64)((f64)(fzgx_pool_f32_1) * (f64)(v1));
+    v1 = (f64)FZGX_DMUL((f64)(fzgx_pool_f32_1), (f64)(v1));
     loc_14.unk_3C.z = ((loc_14.unk_3C.z) + v1);
     t11 = fn_1_584AC();
     v3 = t11;
     v32 = (v3 & 0xFFFF) / (32767.0f);
-    v32 = (0.5f) * v32;
+    v32 = FZGX_FMULS((0.5f), v32);
     v32 = (1.5f) + v32;
     v32 = (60.0f) * v32;
     loc_14.unk_10 = v32;
@@ -370,21 +371,21 @@ void fn_1_D6C10(Vec3 *arg0, f32 arg1) {
     v1 = (f32)((v3 & 0xFFFF));
     v1 = ((f32)v1 / (32767.0f));
     v1 = (f64)((v1) - ((0.5)));
-    v1 = (f64)((f64)(fzgx_pool_f32_0) * (f64)(v1));
+    v1 = (f64)FZGX_DMUL((f64)(fzgx_pool_f32_0), (f64)(v1));
     loc_14.unk_48.x = ((loc_14.unk_48.x) + v1);
     t13 = fn_1_584AC();
     v3 = t13;
     v1 = (f32)((v3 & 0xFFFF));
     v1 = ((f32)v1 / (32767.0f));
     v1 = (f64)((v1) - ((0.5)));
-    v1 = (f64)((f64)(fzgx_pool_f32_0) * (f64)(v1));
+    v1 = (f64)FZGX_DMUL((f64)(fzgx_pool_f32_0), (f64)(v1));
     loc_14.unk_48.z = ((loc_14.unk_48.z) + v1);
     t14 = fn_1_584AC();
     {
     v1 = (t14 & 0xFFFF) / 32767.0f;
     loc_14.unk_B2 = 14;
     loc_14.unk_3C.x -= loc_14.unk_48.x;
-    loc_14.unk_48.y += (0.10000000000000001) + (coefficient * (f32)v1);
+    loc_14.unk_48.y += (0.10000000000000001) + FZGX_FMULS(coefficient, (f32)v1);
     loc_14.unk_28 = v8;
     loc_14.unk_2C = ((30.0) * v8);
     }
@@ -393,7 +394,7 @@ void fn_1_D6C10(Vec3 *arg0, f32 arg1) {
     t15 = fn_1_584AC();
     v3 = t15;
     v36 = (v3 & 0xFFFF) / (32767.0f);
-    v36 = (0.200000003f) * v36;
+    v36 = FZGX_FMULS((0.200000003f), v36);
     v36 = (0.800000012f) + v36;
     loc_14.unk_1C = ((221.0f) * ((0.5f) * ((1.0f) + v36))) / (255.0f);
     loc_14.unk_20 = ((221.0f) * v36) / (255.0f);
@@ -401,7 +402,7 @@ void fn_1_D6C10(Vec3 *arg0, f32 arg1) {
     t16 = fn_1_584AC();
     v3 = t16;
     loc_14.unk_8C = (0.200000003f);
-    v1 = (((0.02)) * (((v3 & 0xFFFF) / (32767.0f))));
+    v1 = FZGX_DMUL((0.02), (((v3 & 0xFFFF) / (32767.0f))));
     loc_14.unk_88 = (((0.050000000000000003)) + v1);
     t17 = fn_1_584AC();
     v3 = t17;

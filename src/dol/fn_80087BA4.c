@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_f64_words.h"
+#include "fzgx_ppcfp_fma64.h"
 
 
 /* --- dol/__kernel_rem_pio2.c --- */
@@ -50,15 +51,15 @@ f64 fn_80087BA4(f64 x, f64 y, u32 mode) {
     z = value.d;
     x2 = z * z;
     x3 = x2 * z;
-    p = x2 * ((x2 * ((lbl_801A7858 * x2) + lbl_801A7850)) + lbl_801A7848) + lbl_801A7840;
-    p = x2 * p + lbl_801A7838;
+    p = FZGX_DMUL_ADD(x2, FZGX_DMUL_ADD(x2, FZGX_DMUL_ADD(lbl_801A7858, x2, lbl_801A7850), lbl_801A7848), lbl_801A7840);
+    p = FZGX_DMUL_ADD(x2, p, lbl_801A7838);
 
     if ((s32)mode == 0) {
-        p = x3 * (x2 * p + lbl_801A7860) + z;
+        p = FZGX_DMUL_ADD(x3, FZGX_DMUL_ADD(x2, p, lbl_801A7860), z);
         return p;
     } else {
         f64 t;
         t = x3 * p;
-        return z - ((x2 * (lbl_801A7868 * y - t) - y) - lbl_801A7860 * x3);
+        return z - FZGX_DNMSUB(lbl_801A7860, x3, FZGX_DMUL_SUB(x2, FZGX_DMUL_SUB(lbl_801A7868, y, t), y));
     }
 }

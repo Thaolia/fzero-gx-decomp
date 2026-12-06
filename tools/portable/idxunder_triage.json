@@ -147,17 +147,17 @@
  {
   "file": "src/rel/main_rel/car.c",
   "fn": "fn_1_8B9B8",
-  "why": "r340: the `- 1` is repaid by `pair += j` (j = i + 1) before `pair` is used: the modular arithmetic cancels on both targets"
+  "why": "r340: the `- 1` is repaid by `pair += j` (j = i + 1) before `pair` is used: the modular arithmetic cancels on both targets; r490: `i * 29 - i * (i + 1) / 2` is non-negative for i < 57 (i is a racer slot, at most 30)"
  },
  {
   "file": "src/rel/main_rel/car.c",
   "fn": "fn_1_8CA70",
-  "why": "r340: `a == b` returns first and a <= b after the swap, so `span = b - a >= 1`"
+  "why": "r340: `a == b` returns first and a <= b after the swap, so `span = b - a >= 1`; r490: `total - half` = 30a - a(a+1)/2 is positive for any racer index a < 57 (a is a racer slot, at most 30)"
  },
  {
   "file": "src/rel/main_rel/car.c",
   "fn": "fn_1_8CAF4",
-  "why": "r340: `a == b` returns first and a <= b after the swap, so `span = b - a >= 1`"
+  "why": "r340: `a == b` returns first and a <= b after the swap, so `span = b - a >= 1`; r490: `total - half` = 30a - a(a+1)/2 is positive for any racer index a < 57 (a is a racer slot, at most 30)"
  },
  {
   "file": "src/rel/option/name_entry.c",
@@ -173,5 +173,60 @@
   "file": "src/dol/gx/GXAttr.c",
   "fn": "GXSetArray",
   "why": "r340: the index `regAddr` is tested `>= 0 && < 4` before the access (a wrapped value fails the test on both targets)"
+ },
+ {
+  "file": "include/rel/title/title_snapshot.h",
+  "fn": "title_snap_swap",
+  "why": "r490: the inner loop runs `k < width / 2`, so `width - 1 - k` is only evaluated with width >= 2 and k <= width / 2 - 1: the index stays in [width / 2, width - 2]"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "fn_80025D5C",
+  "why": "r490: `0x7f - x` / `0x7f - y` with the pan values of the MIX channel: set by fn_80026EE0/fn_80026F4C after a clamp to 0..127 and initialised to 0x40/0x7f; fn_80025EF4 takes them from its caller as the SDK's pan range (0..127). Data contract (a pan above 127 would wrap on retail as well)"
+ },
+ {
+  "file": "src/dol/perf/perf.c",
+  "fn": "fn_8003DD48",
+  "why": "r490: `lbl_801A6C50 - 1` is the entry count of the perf buffer set once by the init function (>= 1 by contract: the entries array is indexed `[0 .. count - 1]`); a count of 0 would index `entries[-1]` on retail too"
+ },
+ {
+  "file": "src/dol/perf/perf.c",
+  "fn": "fn_8003E344",
+  "why": "r490: `lbl_801A6C50 - 1` is the entry count of the perf buffer set once by the init function (>= 1 by contract: the entries array is indexed `[0 .. count - 1]`); a count of 0 would index `entries[-1]` on retail too"
+ },
+ {
+  "file": "src/dol/runtime/direct_io.c",
+  "fn": "fn_8007F13C",
+  "why": "r490: `total -= 2` runs in the wide-stream branch of fread, where the callers pass whole 2-byte characters (a data contract); `chunk` is then min(buffer_length, total) and `cursor += chunk` is a byte count, not an index into a table: a wrap would be the same on retail"
+ },
+ {
+  "file": "src/rel/main_rel/_prolog_b.c",
+  "fn": "fn_1_1FE8",
+  "why": "r490: `31 - v3` with v3 = __cntlzw(v6) inside `if (v6)` / `while (v6 != 0)` (the lowest bit is cleared and v3 recomputed): v3 is in 0..31, so the index is 0..31"
+ },
+ {
+  "file": "src/rel/main_rel/_prolog_b.c",
+  "fn": "button_direction",
+  "why": "r490: `31 - n` with n = __cntlzw(bits) inside `while (bits != 0)` (the bit is cleared and n recomputed): n is in 0..31"
+ },
+ {
+  "file": "src/rel/main_rel/_prolog_b.c",
+  "fn": "button_combo",
+  "why": "r490: `31 - n` with n = __cntlzw(bits) inside `while (bits != 0)` (the bit is cleared and n recomputed): n is in 0..31"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "fn": "fn_1_F2F84",
+  "why": "r490: `(v3 + 0x10000) - 270` is the constant offset 0xFEF2 + v3 of the loop counter (starts at 0, `v3 < (s8)fn_1_86624()`): never below 270, and the same value on both targets"
+ },
+ {
+  "file": "src/rel/option/_prolog.c",
+  "fn": "fn_4_4DF8",
+  "why": "r490: `31 - __cntlzw(v)` with v a button/stick mask of the controller configuration (lbl_4_bss_C4, written by the configuration screen as a one-bit mask); 0 would index `[-1]` on retail too. Data contract, not proved here"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_EB8F4",
+  "why": "r490: `courseA - 1` (courseA = row of fn_1_12EF80's table, -1..10; -1 when not found): a negative index is rebuilt outside MWCC from lbl_1_data_3E53C (`(s32)courseIndex < 0` branch, M-058 pattern, retail reads the last words of that table); the lowest index is (-1 - 1) * 6 - 1 = -13, inside the 30 words the branch covers. The audit does not read a signed test of an unsigned index as a guard"
  }
 ]

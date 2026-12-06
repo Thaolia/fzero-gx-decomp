@@ -16,6 +16,7 @@ extern void fn_1_57720(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_1_57CD0(s32 arg0, void *arg1);
 
 /* fzgx:begin fn_1_106084 */
+#include "fzgx_ppcfp_expr.h"
 #include "psvec.h"
 
 typedef struct {
@@ -127,8 +128,8 @@ static inline f32 dist_sq(Vec3 *a, Vec3 *b) {
     dz = a->z;
     dz -= b->z;
     dx *= dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return dx;
 }
 
@@ -139,9 +140,9 @@ static inline void cross(Vec3 *a, Vec3 *b, Vec3 *axb) {
     f32 nx = ay * bz;
     f32 ny = az * bx;
     f32 nz = ax * by;
-    nx -= az * by;
-    ny -= ax * bz;
-    nz -= ay * bx;
+    FZGX_MSUB_EQ(nx, az, by);
+    FZGX_MSUB_EQ(ny, ax, bz);
+    FZGX_MSUB_EQ(nz, ay, bx);
     axb->x = nx;
     axb->y = ny;
     axb->z = nz;
@@ -184,22 +185,22 @@ static inline void fn_1_105CC8_body(Fn106084Entry *entry, Fn106084Slot *p, u8 *c
         c -= 3.0f;
         r = rand15() / 32767.0f;
         k = rand15();
-        dist = c + (f32)(r * (30.0f - c));
+        dist = c + FZGX_FMULS_CAST(r, (30.0f - c));
         psvec_scale_add(&acc, dir, dist, &acc);
         s = (3.0f + dist) * fn_1_A71AC();
-        scale_up = s * ((f32)(2.5f * (k / 32767.0f)) - 1.25f);
+        scale_up = s * (FZGX_FMULS_CAST(2.5f, (k / 32767.0f)) - 1.25f);
         k = rand15();
         psvec_scale_add(&acc, up, scale_up, &acc);
         s = (3.0f + dist) * fn_1_A71AC();
         m = b * s;
-        scale_side = m * ((f32)(2.5f * (k / 32767.0f)) - 1.25f);
+        scale_side = m * (FZGX_FMULS_CAST(2.5f, (k / 32767.0f)) - 1.25f);
         psvec_scale_add(&acc, side, scale_side, &acc);
         entry->unk_0.x = 0.0f;
         entry->unk_0.y = -0.5f;
         entry->unk_0.z = 0.0f;
         entry->unk_C = 45.0f - dist;
         p->unk_0 = acc;
-        s = 1.0f - (f32)(0.3f * r);
+        s = 1.0f - FZGX_FMULS_CAST(0.3f, r);
         p->unk_C[0] = col[0] * s;
         p->unk_C[1] = col[1] * s;
         p->unk_C[2] = col[2] * s;
@@ -248,10 +249,10 @@ void fn_1_106084(u8 *base, s32 index, f32 t, f32 num, f32 den) {
 
     if (fn_1_58C4() <= 2) {
         *(u32 *)(base + 0xC000) = entries_per_view();
-        base[0xC004] = base[0xC005] = base[0xC006] = (f32)(32.0f * t) + (f32)(96.0f * (1.0f - t));
-        base[0xC007] = (48.0f * t) + (f32)(160.0f * (1.0f - t));
-        base[0xC008] = base[0xC009] = base[0xC00A] = (f32)(64.0f * t) + (f32)(128.0f * (1.0f - t));
-        base[0xC00B] = (48.0f * t) + (f32)(192.0f * (1.0f - t));
+        base[0xC004] = base[0xC005] = base[0xC006] = FZGX_FMULS_CAST(32.0f, t) + FZGX_FMULS_CAST(96.0f, (1.0f - t));
+        base[0xC007] = FZGX_FMULS(48.0f, t) + FZGX_FMULS_CAST(160.0f, (1.0f - t));
+        base[0xC008] = base[0xC009] = base[0xC00A] = FZGX_FMULS_CAST(64.0f, t) + FZGX_FMULS_CAST(128.0f, (1.0f - t));
+        base[0xC00B] = FZGX_FMULS(48.0f, t) + FZGX_FMULS_CAST(192.0f, (1.0f - t));
         fn_1_105BD8_body(index, &pos, &up, &dir, &side);
         fn_1_6898(index, &target);
         psvec_sub(&pos, &target, &delta);
@@ -311,6 +312,7 @@ void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2) {
 /* fzgx:end fn_1_1067A8 */
 
 /* fzgx:begin fn_1_105BD8 */
+#include "fzgx_ppcfp_expr.h"
 #include "psvec.h"
 
 typedef struct {
@@ -357,9 +359,9 @@ void fn_1_105BD8(u32 id, u32 *a, u32 *b, u32 *c, u32 *d) {
         cz = ((Vec3 *)c)->z;
         bx = ((Vec3 *)b)->x;
         cx = ((Vec3 *)c)->x;
-        x = (fn_1_105BD8_operand(bz, cy)) - cz * ((Vec3 *)b)->y;
-        y = (f32)(((cz) * bx)) - cx * bz;
-        z = (f32)(cx * ((Vec3 *)b)->y) - cy * bx;
+        x = FZGX_FNMSUBS(cz, ((Vec3 *)b)->y, (fn_1_105BD8_operand(bz, cy)));
+        y = FZGX_FNMSUBS(cx, bz, FZGX_FMULS_CAST((cz), bx));
+        z = FZGX_FNMSUBS(cy, bx, FZGX_FMULS_CAST(cx, ((Vec3 *)b)->y));
         ((Vec3 *)d)->x = x;
         ((Vec3 *)d)->y = y;
         ((Vec3 *)d)->z = z;
@@ -372,6 +374,7 @@ void fn_1_105BD8(u32 id, u32 *a, u32 *b, u32 *c, u32 *d) {
 /* fzgx:end fn_1_105BD8 */
 
 /* fzgx:begin fn_1_105CC8 */
+#include "fzgx_ppcfp_expr.h"
 #include "psvec_madd.h"
 
 typedef struct {
@@ -477,7 +480,7 @@ typedef struct {
 } Color;
 
 static inline f32 spread(s32 k) {
-    return (f32)(2.5f * (k / 32767.0f)) - 1.25f;
+    return FZGX_FMULS_CAST(2.5f, (k / 32767.0f)) - 1.25f;
 }
 
 void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, Vec3 *pos,
@@ -488,7 +491,7 @@ void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, V
         acc = *pos;
         c -= 3.0f;
         r = fn_1_105CC8_rand15() / 32767.0f;
-        dist = c + (f32)(r * (30.0f - c));
+        dist = c + FZGX_FMULS_CAST(r, (30.0f - c));
         psvec_madd(&acc, dir, dist);
         k = fn_1_105CC8_rand15();
         scale_up = (3.0f + dist) * fn_1_A71AC() * spread(k);
@@ -503,7 +506,7 @@ void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, V
         entry->unk_0.z = 0.0f;
         entry->unk_C = 45.0f - dist;
         p->unk_0 = acc;
-        s = 1.0f - (f32)(0.3f * r);
+        s = 1.0f - FZGX_FMULS_CAST(0.3f, r);
         p->unk_C[0] = col.r * s;
         p->unk_C[1] = col.g * s;
         p->unk_C[2] = col.b * s;

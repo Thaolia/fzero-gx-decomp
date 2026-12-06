@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "fzgx_layout.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
@@ -647,8 +648,8 @@ static inline f32 d42dist(D42Vec *a, D42Vec *b) {
     dz = a->z;
     dz -= b->z;
     value = dx*dx;
-    value = value + dy*dy;
-    value = value + dz*dz;
+    value = FZGX_ADD_MUL(value, dy, dy);
+    value = FZGX_ADD_MUL(value, dz, dz);
     return value;
 }
 
@@ -828,8 +829,8 @@ void fn_1_D47F0(void *base, u32 index) {
         entry->unk_4 = (0.0f);
         base_value = *(f32 *)((u8 *)base + 0xc040);
         delta = (1.0f) - base_value;
-        scaled_base = (100.0f) * base_value;
-        scaled_delta = (3000.0f) * delta;
+        scaled_base = FZGX_FMULS((100.0f), base_value);
+        scaled_delta = FZGX_FMULS((3000.0f), delta);
         entry->unk_8 = scaled_delta + scaled_base;
         entry->unk_C = 0x17;
         entry->unk_D = 0x1a;
@@ -1057,9 +1058,9 @@ void fn_1_D523C(void *arg) {
 /* fzgx:begin fn_1_D550C */
 /* pos += dir * len */
 static inline void spark_offset(Vec3 *pos, Vec3 *dir, f32 len) {
-    pos->x += (f32)(dir->x * len);
-    pos->y += (f32)(dir->y * len);
-    pos->z += (f32)(dir->z * len);
+    pos->x += FZGX_FMULS_CAST(dir->x, len);
+    pos->y += FZGX_FMULS_CAST(dir->y, len);
+    pos->z += FZGX_FMULS_CAST(dir->z, len);
 }
 
 /* out = a x b */
@@ -1072,11 +1073,11 @@ static inline void spark_cross(f32 *a, f32 *b, f32 *out) {
     f32 z;
 
     x = a1 * b[2];
-    x -= a2 * b[1];
+    FZGX_MSUB_EQ(x, a2, b[1]);
     y = a2 * b[0];
-    y -= a0 * b[2];
+    FZGX_MSUB_EQ(y, a0, b[2]);
     z = a0 * b[1];
-    z -= a1 * b[0];
+    FZGX_MSUB_EQ(z, a1, b[0]);
     out[0] = x;
     out[1] = y;
     out[2] = z;
@@ -1130,10 +1131,10 @@ void fn_1_D550C(void *arg) {
     lbl_8006D668(&dir);
     fn_1_A714C(&a, &b, &c, &d);
     pos = eye;
-    t = (f32)(1.5f * (spark_rand15() / 32767.0f)) - 0.5f;
+    t = FZGX_FMULS_CAST(1.5f, (spark_rand15() / 32767.0f)) - 0.5f;
     base = fn_1_8652C(mode) / 10.0f;
     r = spark_rand15();
-    dist = base + (c + (f32)(t * (100.0f - c)));
+    dist = base + (c + FZGX_FMULS_CAST(t, (100.0f - c)));
     spark_offset(&pos, &dir, dist);
     spark_rand_range(&s, (dist / 10.0f) * fn_1_A71AC(), r);
     r = spark_rand15();
@@ -1146,7 +1147,7 @@ void fn_1_D550C(void *arg) {
     e->scale.x = size;
     e->scale.y = size;
     e->scale.z = size;
-    e->value = (90.0f + base) * (0.6f + (f32)(0.4f * (spark_rand15() / 32767.0f)));
+    e->value = (90.0f + base) * (0.6f + FZGX_FMULS_CAST(0.4f, (spark_rand15() / 32767.0f)));
     e->phase = spark_rand15();
     e->step = 96.0f * (spark_rand15() / 32767.0f - 0.5f);
     e->count = 20;
@@ -1183,8 +1184,8 @@ static inline f32 distance_squared(f32 *a, f32 *b) {
     f32 dy = a[1];
     f32 dz = a[2];
     dx -= b[0]; dy -= b[1]; dz -= b[2];
-    dx = ((f32)((dx) * dx));
-    dx += dy * dy; dx += dz * dz;
+    dx = (FZGX_FMULS_CAST((dx), dx));
+    FZGX_MADD_EQ(dx, dy, dy); FZGX_MADD_EQ(dx, dz, dz);
     return dx;
 }
 
@@ -1207,9 +1208,9 @@ static inline f32 nearest_player_dist(f32 *pos) {
 
 /* out = base + dir * len */
 static inline void add_scaled(f32 *out, f32 *base, f32 *dir, f32 len) {
-    out[0] = base[0] + (f32)(dir[0] * len);
-    out[1] = base[1] + (f32)(dir[1] * len);
-    out[2] = base[2] + (f32)(dir[2] * len);
+    out[0] = base[0] + FZGX_FMULS_CAST(dir[0], len);
+    out[1] = base[1] + FZGX_FMULS_CAST(dir[1], len);
+    out[2] = base[2] + FZGX_FMULS_CAST(dir[2], len);
 }
 
 void fn_1_D59A8(struct fn_1_D59A8_obj *obj) {

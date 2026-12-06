@@ -45,14 +45,17 @@ Keys are stable (`class|file|fn|Type.member`; no line numbers; the sites of one 
   python3 tools/portable/shortarr_audit.py [FILE.c ...] [--only SUBSTR] [--all] [--rev REV] [--jobs N] [--maxdim N]
         [--json OUT] [--md OUT] [--triage F | --no-triage] [--no-scan-cache] [--asm] [--port DIR]
 
---asm (slow) compiles the files that hold a HIGH row twice with the port's GCC flags (gccone.sh's), with and without
+--asm (slow) compiles the files that hold a HIGH row twice with the port's GCC flags (portflags.json), with and without
 -fno-aggressive-loop-optimizations, and counts the loops (the distinct targets of backward branches) of each function:
 `loop-cut` = fewer loops with the optimisation (the defect is live: the loop of the host asm is gone), `same` = nothing
 cut (the index may still be folded: read the code), `inlined?` = the function is not in the asm. Not compiled: the
 `*_regional.c` fragments.
 --rev REV audits the tree of a git revision (`git archive` into a scratch directory, `build/GFZE01/include` linked from the
-live tree, a private scan cache): `--rev HEAD --only bg_cas_c.c --no-triage --asm` reports `Manager.part` / `fn_1_FCFA4` (HIGH,
-loop-cut) on the text before the fix.
+live tree, a private scan cache): `--rev 84c9b081~1 --only bg_cas_c.c --no-triage --asm` reports `Manager.part` / `fn_1_FCFA4` (HIGH)
+on the text before the fix. With the port's `-fwrapv` (r500) the loop count no longer drops (3 and 3, was 3 and 4: `-fwrapv` alone
+changes the scalar loop count of the compile without the optimisation) and the verdict is `differs, same loop count: read the
+diff`; adding `-fwrapv` to the `shortarr-asm` drop list of portflags.json brings `loop-cut` back, at the cost of a base that is
+not the port's.
 Not handled: a pointer taken to the array first (`p = m->part; p[i]`), an index forwarded through several locals, an array
 reached through a `void *` or a cast, a record whose array is hidden by a macro that is a function call.
 """
@@ -110,6 +113,7 @@ if __name__ == "__main__":
 import ctypes  # noqa: E402
 
 import _clang as C  # noqa: E402
+import portflags  # noqa: E402
 from _clang import K, ci, scan, source_files, strip  # noqa: E402
 
 TK = ci.TypeKind
@@ -565,9 +569,6 @@ def load_triage(path):
 # vector loop and its epilogue disappear while the scalar loop keeps every iteration (r410: game.c, 6 functions, none lost). A
 # real cut shows in the `upper_bound` of -fdump-tree-cunrolli-details or in a missing scalar loop of the host asm.
 
-GCC_FLAGS = ["-std=gnu11", "-O2", "-g0", "-fsigned-char", "-fno-strict-aliasing", "-ffunction-sections", "-fdata-sections",
-             "-march=armv8-a+crc+crypto", "-mtune=cortex-a57", "-mtp=soft", "-fPIE", "-fcommon", "-D__SWITCH__",
-             "-nostdinc", "-ffreestanding", "-fno-builtin"]
 BRANCH = re.compile(r"^\s+(?:b[a-z.]*|cbn?z|tbn?z)\s+.*?(\.L\d+)\s*$")   # gcc prints `bne`, not `b.ne`
 
 
@@ -596,9 +597,10 @@ def loops_of(asm):
 
 
 def compile_s(src, extra, port, incdir):
-    cmd = ["nice", "-n", "15", "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc"] + GCC_FLAGS + extra + [
-        "-w", "-include", str(port / "src/compat/mwcc_intrinsics.h"), "-I", str(port / "src/compat"), "-I", str(ROOT / "include"),
-        "-I", str(incdir), "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=", "-S", str(ROOT / src), "-o", "-"]
+    # the port's flags (portflags.json) but for -fno-aggressive-loop-optimizations: the base compile must not have it, `extra` adds it
+    cmd = ["nice", "-n", "15", "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc"] + portflags.gcc_flags(
+        "aarch64", "GFZE01", port=port, consumer="shortarr-asm") + extra + [
+        "-I", str(ROOT / "include"), "-I", str(incdir), "-S", str(ROOT / src), "-o", "-"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     return r.stdout if r.returncode == 0 else None
 
@@ -606,7 +608,7 @@ def compile_s(src, extra, port, incdir):
 def asm_check(job):
     src, port, incdir = job
     a = compile_s(src, [], Path(port), Path(incdir))
-    b = compile_s(src, ["-fno-aggressive-loop-optimizations"], Path(port), Path(incdir))
+    b = compile_s(src, portflags.pick("-fno-aggressive-loop-optimizations"), Path(port), Path(incdir))
     if a is None or b is None:
         return src, None
     return src, (loops_of(a), loops_of(b), a == b)

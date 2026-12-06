@@ -9,6 +9,7 @@
 #include "fpscr.h"
 #include "mmu_addr.h"
 #include "fzgx_endian.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/game_mode.h"
 
 
@@ -288,8 +289,8 @@ void fn_1_101BC4(uptr arg0) {
                 dy -= FZGX_BE_F32_LOAD((f32 *)(v2 + 4));
                 dz -= FZGX_BE_F32_LOAD((f32 *)(v2 + 8));
                 dx *= dx;
-                dx = dy * dy + dx;
-                dx = dz * dz + dx;
+                dx = FZGX_FMADDS(dy, dy, dx);
+                dx = FZGX_FMADDS(dz, dz, dx);
                 if (dx < v3) {
                     v14 = (sptr)v12;
                     break;
@@ -536,8 +537,8 @@ f32 fn_1_1024C4(const Point1024C4 *a, const Point1024C4 *b) {
     f32 dy = a->v[1] - b->v[1];
     f32 dx = a->v[0] - b->v[0];
     f32 result = dx * dx;
-    result += dy * dy;
-    result += dz * dz;
+    FZGX_MADD_EQ(result, dy, dy);
+    FZGX_MADD_EQ(result, dz, dz);
     return result;
 }
 /* fzgx:end fn_1_1024C4 */

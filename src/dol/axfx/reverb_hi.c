@@ -61,6 +61,7 @@ extern void fn_8002420C(Reverb *rv);
 
 s32 fn_80023684(Reverb *r, f32 room, f32 time, f32 mix, f32 damp, f32 pre, f32 width) {
     u8 i;
+    Reverb *self; /* unused, as in the USA body below: retail's frame holds its 8-byte home */
     u8 j;
     u8 k;
     f32 rate;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "mmu_addr.h"
 #include "game/vec3.h"
 #include "rel/main_rel/globals.h"
@@ -349,9 +350,9 @@ static inline void san_cross(const SanVec *a, const SanVec *b, SanVec *out) {
     x = ay * bz;
     y = az * bx;
     z = ax * by;
-    x = x - az * by;
-    y = y - ax * bz;
-    z = z - ay * bx;
+    x = FZGX_FNMSUBS(az, by, x);
+    y = FZGX_FNMSUBS(ax, bz, y);
+    z = FZGX_FNMSUBS(ay, bx, z);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -372,11 +373,11 @@ static inline void lc_translate(f32 t) {
     f32 tz;
 
     tx = LC_MTX[0];
-    tx = tx * t + LC_MTX[3];
+    tx = FZGX_FMADDS(tx, t, LC_MTX[3]);
     ty = LC_MTX[4];
-    ty = ty * t + LC_MTX[7];
+    ty = FZGX_FMADDS(ty, t, LC_MTX[7]);
     tz = LC_MTX[8];
-    tz = tz * t + LC_MTX[11];
+    tz = FZGX_FMADDS(tz, t, LC_MTX[11]);
     LC_MTX[3] = tx;
     LC_MTX[7] = ty;
     LC_MTX[11] = tz;
@@ -428,9 +429,9 @@ void fn_1_DC764(Handler *handler) {
     d = lbl_8006D6FC(&fwd, &dir);
     sign = (d > 0.0f) ? 1 : -1;
     d2 = lbl_8006D6FC(&side, &dir);
-    wave = 0.85f + (f32)(0.15f * lbl_8006D188(65536.0f * (lbl_801A66A0 % 60) / 60.0f));
+    wave = 0.85f + FZGX_FMULS_CAST(0.15f, lbl_8006D188(65536.0f * (lbl_801A66A0 % 60) / 60.0f));
     base = 0.0f;
-    size = base + (f64)(wave / 2.0f * __fabs(d));
+    size = base + (f64)FZGX_DMUL(wave / 2.0f, __fabs(d));
     scale = size * obj->unk_2264[port] / 30.0f;
     GXGetProjectionv(proj);
     C_MTXOrtho(ortho, 5.0f, -5.0f, -5.0f, 5.0f, 0.1f, 90000.0f);
@@ -440,7 +441,7 @@ void fn_1_DC764(Handler *handler) {
     fn_1_5621C(scale, scale, scale, 1.0f);
     fn_80074A60(1, 1);
     x = -(sign * (d2 + lateral / 60.0f));
-    lbl_8006D860(1.0 / (1.0 + (f64)(3.0 * __fabs(x))), 1.0f, 1.0f);
+    lbl_8006D860(1.0 / (1.0 + (f64)FZGX_DMUL(3.0, __fabs(x))), 1.0f, 1.0f);
     t = (x > 0.0f) ? 0.0f : -(3.0f * x);
     lc_translate(t);
     fn_80072B7C(0);

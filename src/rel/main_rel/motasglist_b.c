@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/motasglist.h"
 #include "game/vec3.h"
@@ -272,9 +273,9 @@ void fn_1_4247C(MotaSkel *object, u8 *entries, u8 *data) {
         {
             f32 square = v->x * v->x;
             vy = v->y;
-            square = vy * vy + square;
+            square = FZGX_FMADDS(vy, vy, square);
             vz = v->z;
-            square = vz * vz + square;
+            square = FZGX_FMADDS(vz, vz, square);
             BONE_4247C(object, offset)->length = lbl_8006D0B4(square);
         }
         BONE_4247C(object, offset)->pos18 = BONE_4247C(object, offset)->pos;
@@ -725,7 +726,7 @@ void fn_1_42AD0(MotaSkel *skel, void *data, u32 arg2, u16 blend, u32 flags) {
         skel->flags |= 0x200;
     }
     if (mode & 1) {
-        f32 offset = new_length * progress;
+        f32 offset = FZGX_FMULS(new_length, progress);
 
         skel->anim.position = skel->anim.start + offset;
     }
@@ -998,15 +999,15 @@ void fn_1_433E0(void *arg) {
             vec.z = object->offset.z * object->scale.z;
             if (!(object->flags & 0x20)) {
                 base = object->prev.x;
-                vec.x = base + (f32)(t * (vec.x - base));
+                vec.x = base + FZGX_FMULS_CAST(t, (vec.x - base));
             }
             if (!(object->flags & 0x40)) {
                 base = object->prev.y;
-                vec.y = base + (f32)(t * (vec.y - base));
+                vec.y = base + FZGX_FMULS_CAST(t, (vec.y - base));
             }
             if (!(object->flags & 0x80)) {
                 base = object->prev.z;
-                vec.z = base + (f32)(t * (vec.z - base));
+                vec.z = base + FZGX_FMULS_CAST(t, (vec.z - base));
             }
         } else {
             if (entry->parent == 0xFFFF) {
@@ -1031,12 +1032,12 @@ void fn_1_433E0(void *arg) {
                 }
                 vec = tmp;
                 if (t < (lbl_1_rodata_F50) && (entry->flags & 0x40)) {
-                    base = entry->prevOffset.x * (entry->prevScale.x / entry->scale.x);
-                    vec.x = base + (f32)(t * (vec.x - base));
-                    base = entry->prevOffset.y * (entry->prevScale.y / entry->scale.y);
-                    vec.y = base + (f32)(t * (vec.y - base));
-                    base = entry->prevOffset.z * (entry->prevScale.z / entry->scale.z);
-                    vec.z = base + (f32)(t * (vec.z - base));
+                    base = FZGX_FMULS(entry->prevOffset.x, (entry->prevScale.x / entry->scale.x));
+                    vec.x = base + FZGX_FMULS_CAST(t, (vec.x - base));
+                    base = FZGX_FMULS(entry->prevOffset.y, (entry->prevScale.y / entry->scale.y));
+                    vec.y = base + FZGX_FMULS_CAST(t, (vec.y - base));
+                    base = FZGX_FMULS(entry->prevOffset.z, (entry->prevScale.z / entry->scale.z));
+                    vec.z = base + FZGX_FMULS_CAST(t, (vec.z - base));
                 }
             }
             lbl_8006E1B0(&vec, &vec);
@@ -1483,18 +1484,18 @@ struct fn_1_442D8_Arg0 { f32 unk_0, unk_4, unk_8; };
                 c = key[1].tanIn;                                                                   \
                 switch (key[0].flags & 3) {                                                         \
                 case 1:                                                                             \
-                    value = value + (f32)(t * (a - value));                                         \
+                    value = value + FZGX_FMULS_CAST(t, (a - value));                                         \
                     break;                                                                          \
                 case 0:                                                                             \
-                    t2 = t * t;                                                                     \
-                    t3 = t2 * t;                                                                    \
-                    three = lbl_1_rodata_F70 * t2;                                                  \
-                    negprod = lbl_1_rodata_F78 * t3;                                                \
-                    value = (f32)(value * (lbl_1_rodata_F50 + ((f32)(2.0f * t3) - three))) +        \
-                            (f32)(a * (negprod + three));                                           \
-                    value = value + (f32)((lbl_1_rodata_F7C * duration) *                      \
-                                          ((f32)(b * (t + (t3 - (f32)(2.0f * t2)))) +               \
-                                           (f32)(c * (t3 - t2))));                                  \
+                    t2 = FZGX_FMULS(t, t);                                                                     \
+                    t3 = FZGX_FMULS(t2, t);                                                                    \
+                    three = FZGX_FMULS(lbl_1_rodata_F70, t2);                                                  \
+                    negprod = FZGX_FMULS(lbl_1_rodata_F78, t3);                                                \
+                    value = FZGX_FMULS_CAST(value, (lbl_1_rodata_F50 + (FZGX_FMULS_CAST(2.0f, t3) - three))) +        \
+                            FZGX_FMULS_CAST(a, (negprod + three));                                  \
+                    value = value + FZGX_FMULS_CAST((lbl_1_rodata_F7C * duration),                      \
+                                          (FZGX_FMULS_CAST(b, (t + (t3 - FZGX_FMULS_CAST(2.0f, t2)))) +               \
+                                           FZGX_FMULS_CAST(c, (t3 - t2))));                         \
                     break;                                                                          \
                 }                                                                                   \
             }                                                                                       \
@@ -1533,11 +1534,11 @@ static inline Vec3 *fn_1_44884_cross(Vec3 *a, Vec3 *b, Vec3 *out) {
     ax = a->x;
 
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -1657,11 +1658,11 @@ static inline fn_1_44A74_Vec3 *fn_1_44A74_cross(fn_1_44A74_Vec3 *a, fn_1_44A74_V
     by = b->y;
 
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -1748,19 +1749,19 @@ void fn_1_44A74(MotaSkel *object, MotaBone *entry) {
     v.x = dx = entry->mtx[0][3] - lbl_801A6D00[3];
     len = dx * dx;
     v.y = dy = entry->mtx[1][3] - lbl_801A6D00[7];
-    len += dy * dy;
+    FZGX_MADD_EQ(len, dy, dy);
     v.z = dz = entry->mtx[2][3] - lbl_801A6D00[11];
-    len += dz * dz;
+    FZGX_MADD_EQ(len, dz, dz);
     len = lbl_8006D0B4(len);
     lbl_8006D668(&v);
     fn_1_44884_inlined(&v);
     if (n > 1) {
         a = chain[0]->length;
         b = entry->length;
-        bb = b * b;
-        x = ((a * a) - bb + (f32)(len * len)) / (lbl_1_rodata_F74 * len);
+        bb = FZGX_FMULS(b, b);
+        x = (FZGX_FMULS(a, a) - bb + FZGX_FMULS_CAST(len, len)) / (lbl_1_rodata_F74 * len);
         if (a > x) {
-            h = lbl_8006D0B4((a * a) - (f32)(x * x));
+            h = lbl_8006D0B4(FZGX_FMULS(a, a) - FZGX_FMULS_CAST(x, x));
         } else {
             x = a;
             h = lbl_1_rodata_F54;
@@ -1788,11 +1789,11 @@ void fn_1_44A74(MotaSkel *object, MotaBone *entry) {
     }
     s = entry->length;
     tx = LC_MTX[0];
-    tx = tx * s + LC_MTX[3];
+    tx = FZGX_FMADDS(tx, s, LC_MTX[3]);
     ty = LC_MTX[4];
-    ty = ty * s + LC_MTX[7];
+    ty = FZGX_FMADDS(ty, s, LC_MTX[7]);
     tz = LC_MTX[8];
-    tz = tz * s + LC_MTX[11];
+    tz = FZGX_FMADDS(tz, s, LC_MTX[11]);
     LC_MTX[3] = tx;
     LC_MTX[7] = ty;
     LC_MTX[11] = tz;

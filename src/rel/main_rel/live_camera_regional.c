@@ -302,6 +302,7 @@ void fn_1_11544(LiveCam *cam) {
 #include "types.h"
 #include "types.h"
 #include "dolphin/hw_regs.h"
+#include "fzgx_ppcfp.h"
 
 #ifndef REL_MAIN_REL_LIVE_CAMERA_H
 #define REL_MAIN_REL_LIVE_CAMERA_H
@@ -361,8 +362,8 @@ static inline f32 fn_1_11E98_dist2(Cam11E98Vec *a, Cam11E98Vec *b) {
     y -= b->y;
     z -= b->z;
     x *= x;
-    x += y * y;
-    x += z * z;
+    FZGX_MADD_EQ(x, y, y);
+    FZGX_MADD_EQ(x, z, z);
     return x;
 }
 

@@ -3956,7 +3956,7 @@ void fn_10_13B24(s16 arg0, u8 arg1, s32 arg2) {
     if (id >= 0x36) {
         for (i = 0; i < 9; i++) {
             u8 *saved = (u8 *)fn_1_12F118();
-            if (memcmp(fn_1_36AD0() + id * 0x81C0 - 0x1B5E80, saved + i * 0x81C0, 0x81C0) == 0) {
+            if (memcmp((void *)((uptr)(fn_1_36AD0() + id * 0x81C0) - 0x1B5E80), saved + i * 0x81C0, 0x81C0) == 0) {
                 id = i + 0x29;
                 break;
             }

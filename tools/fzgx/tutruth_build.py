@@ -72,6 +72,42 @@ def renumber(pool, before, after):
     return result
 
 
+def numbering_includes(units: dict, scratch: Path, base_lines: list, include_lines: list) -> list:
+    """The headers among `include_lines` that renumber the `@N` literals of a unit that does not
+    use them (psvec.h defines 18 in inline code that is dropped): a probe with one literal
+    is compiled under the unit flags with and without each header. A probe that does not
+    compile counts as no shift (the verification of the real units decides)."""
+    version = 'GFZE01'
+    unit = next((u for u in units.values() if unit_matches(u, version)), None)
+    if unit is None:
+        return []
+    meta_path = ROOT / 'build' / version / 'objdiff.json'
+    config = (load_json_retry(meta_path) if meta_path.is_file() else None) or {}
+    metadata = {row['name']: row for row in config.get('units', [])}
+    flags = metadata.get(f"{unit['module']}/{Path(unit['source']).with_suffix('')}", {}).get('scratch', {}).get('c_flags')
+    if not flags:
+        return []
+    mw = unit.get('mw_version') or ('GC/1.2.5n' if unit['module'] == 'main' else 'GC/1.3.2')
+    scratch.mkdir(parents=True, exist_ok=True)
+    path, obj = scratch / 'literal_probe.c', scratch / 'literal_probe.o'
+
+    def first_literal(lines: list) -> int | None:
+        path.write_text('\n'.join(lines) + '\nfloat fzgx_literal_probe(void) { return 0.7390851f; }\n')
+        obj.unlink(missing_ok=True)
+        cmd = [str(ROOT / 'build/tools/wibo'), str(ROOT / 'build/compilers' / mw / 'mwcceppc.exe')]
+        cmd += shlex.split(flags) + ['-i', 'include', '-i', f'build/{version}/include', '-c', str(path), '-o', str(obj)]
+        cp = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=120)
+        if cp.returncode or not obj.is_file():
+            return None
+        numbers = [int(n[1:]) for n, *_ in objsig.sig(obj)['defs'] if _AT.fullmatch(n)]
+        return min(numbers) if numbers else None
+
+    base = first_literal(base_lines)
+    if base is None:
+        return []
+    return [ln for ln in include_lines if first_literal(base_lines + [ln]) not in (None, base)]
+
+
 class RegionalVerifier:
     """Check every matching region against the unit built by the hash gate."""
 

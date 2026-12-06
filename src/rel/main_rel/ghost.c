@@ -15,6 +15,7 @@
 #include "dolphin/arq.h"
 #include "game/vec3.h"
 #include "game/main_rel/car_types.h"
+#include "fzgx_ppcfp_expr.h"
 #ifndef __MWERKS__
 /* ghost_state.h: ghost.c's .bss block is one object, lbl_1_bss_7B180 */
 #include "rel/main_rel/ghost_state.h"
@@ -3580,6 +3581,13 @@ void fn_1_EB8F4(void)
                     fn_1_4AE0C(fzgx_pool_init_lbl_1_data_3E4DC.v[lbl_801A66B4]);
                     fn_1_496FC(lbl_1_rodata_6C44, (row + 105));
                     fn_1_4966C(lbl_1_rodata_6C38, lbl_1_rodata_6B60);
+#ifndef __MWERKS__
+                    /* courseA == 0 (value -1 of fn_1_12EF80's table) indexes below the table, as in fn_1_F2740 (M-058): retail reads
+                       the last words of lbl_1_data_3E53C, which is not adjacent here */
+                    if ((s32)courseIndex < 0 && (s32)courseIndex >= -30)
+                        courseIndex = ((u32 *)lbl_1_data_3E53C)[30 + (s32)courseIndex];
+                    else
+#endif
                     courseIndex = fn_1_EB8F4__lbl_1_data_3E5B4[courseIndex];
                     fn_1_4AE0C(fzgx_pool_init_lbl_1_data_3E718.v, (courseIndex >> 20) & 255, (courseIndex >> 12) & 255, courseIndex & 4095);
                     if (fn_1_F2280(lbl_1_bss_8B3A0.unk_90)) {
@@ -4552,6 +4560,7 @@ packed_flag:
 #include "types.h"
 #include "game/main_rel/car_types.h"
 #include "psvec.h"
+#include "fzgx_ppcfp_expr.h"
 
 
 #ifndef GHOST_C_PROLOGUE
@@ -5030,8 +5039,8 @@ void fn_1_ED540(void) {
                 dz = cam.z;
                 dz -= pos.z;
                 dist = dx * dx;
-                dist += dy * dy;
-                dist += dz * dz;
+                FZGX_MADD_EQ(dist, dy, dy);
+                FZGX_MADD_EQ(dist, dz, dz);
                 fade = gclamp(gfade(dist), lbl_1_rodata_6B60, lbl_1_rodata_6BBC);
             }
             if (fade < lbl_1_rodata_6CFC) {
@@ -5040,8 +5049,8 @@ void fn_1_ED540(void) {
             fn_1_681C((u8)fn_1_5910(), (u32 *)&cam);
             psvec_sub(&pos, &cam, &cam);
             d = cam.x * cam.x;
-            d = cam.y * cam.y + d;
-            d = cam.z * cam.z + d;
+            d = FZGX_FMADDS(cam.y, cam.y, d);
+            d = FZGX_FMADDS(cam.z, cam.z, d);
             len = lbl_8006D0B4(d);
             lbl_8006D668(&cam);
             psvec_scale(&cam, lbl_1_rodata_6CFC, &cam);
@@ -5085,8 +5094,8 @@ void fn_1_ED540(void) {
                 dz = cam.z;
                 dz -= pos.z;
                 dist = dx * dx;
-                dist += dy * dy;
-                dist += dz * dz;
+                FZGX_MADD_EQ(dist, dy, dy);
+                FZGX_MADD_EQ(dist, dz, dz);
                 fade = gclamp(gfade(dist), lbl_1_rodata_6B60, lbl_1_rodata_6BBC);
             }
             lbl_8006DCA4();
@@ -5294,6 +5303,7 @@ void fn_1_EE3F4(void) {
 #include "types.h"
 #include "types.h"
 #include "psvec.h"
+#include "fzgx_ppcfp_expr.h"
 
 /* the ghost .bss run from 0x7B180 as one view (ghost_state.h) */
 #include "rel/main_rel/ghost_state.h"
@@ -5391,8 +5401,8 @@ void fn_1_EE530(void) {
  fn_1_681C((u8)fn_1_5910(),(u32 *)loc_8);
  psvec_sub(loc_14,loc_8,loc_8);
  v12=loc_8[0]*loc_8[0];
- v12=loc_8[1]*loc_8[1]+v12;
- v12=loc_8[2]*loc_8[2]+v12;
+ v12=FZGX_FMADDS(loc_8[1],loc_8[1],v12);
+ v12=FZGX_FMADDS(loc_8[2],loc_8[2],v12);
  v21=lbl_8006D0B4(v12);
  lbl_8006D668(loc_8);
  psvec_scale(loc_8,lbl_1_rodata_6CFC,loc_8);
@@ -5431,8 +5441,8 @@ void fn_1_EE530(void) {
  v30=loc_8[2];
  v30-=loc_14[2];
  v31=dx*dx;
- v31=v29*v29+v31;
- v31=v30*v30+v31;
+ v31=FZGX_FMADDS(v29,v29,v31);
+ v31=FZGX_FMADDS(v30,v30,v31);
  v33=eeclamp(eefade(v31),lbl_1_rodata_6B60,lbl_1_rodata_6BBC);
  lbl_8006DCA4();lbl_8006E0A4(loc_14);lbl_8006DFC4(loc_50);fn_80072558();fn_80074A60(4,1);
  if((sptr)p_lbl_1_bss_7B180->unk_20!=0 && v10==p_lbl_1_bss_7B180->unk_174E-1) {
@@ -8127,8 +8137,8 @@ void fn_1_F143C(fn_1_F143C_FnObject *obj, s32 index, const f32 *a, const f32 *b,
     dz = a[2];
     dz = dz - b[2];
     d2 = dx * dx;
-    d2 = d2 + dy * dy;
-    d2 = d2 + dz * dz;
+    d2 = FZGX_ADD_MUL(d2, dy, dy);
+    d2 = FZGX_ADD_MUL(d2, dz, dz);
 
     if (d2 < lbl_1_rodata_6D38) {
         t = lbl_8006D0B4(d2 / lbl_1_rodata_6D38);

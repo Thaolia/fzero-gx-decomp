@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "gcmf_be.h"
 #include "rel/main_rel/coli_course.h"
 #include "mmu_addr.h"
@@ -4540,7 +4541,7 @@ void fn_1_9AF80(fn_1_9AF80_Obj *obj, s32 count, s32 reset) {
                 t = len;
             }
         } else {
-            t -= (f32)(len * fpscr_floor(t / len));
+            t -= FZGX_FMULS_CAST(len, fpscr_floor(t / len));
         }
         t += anim->start;
         t /= 60.0f;
@@ -5758,8 +5759,8 @@ void fn_1_9CD6C(void *arg0, f32 arg1) {
 
     lbl_8006E1B0(arg0, &value);
     squared = value.x * value.x;
-    squared = value.y * value.y + squared;
-    squared = value.z * value.z + squared;
+    squared = FZGX_FMADDS(value.y, value.y, squared);
+    squared = FZGX_FMADDS(value.z, value.z, squared);
     length = lbl_8006D0B4(squared);
 
     if (length > lbl_1_rodata_4260[0] + arg1) {

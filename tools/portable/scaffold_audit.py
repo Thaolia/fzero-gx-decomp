@@ -48,6 +48,7 @@ import tempfile
 from pathlib import Path
 
 import _clang
+import portflags  # noqa: E402
 from _clang import ci, K
 from pool_order_audit import host_text, strip_comments
 
@@ -587,10 +588,9 @@ def other_users(owners):
 def main():
     port = Path(opt("--port", os.environ.get("FZGX_PORT") or str(ROOT / ".fzgx/portable/port")))
     port_inc = opt("--port-include", str(ROOT / ".fzgx/portable/port_include"))
-    common = ["--target=aarch64-none-elf", "-std=gnu11", "-ffreestanding", "-nostdinc", "-fno-builtin",
-              "-fsigned-char", "-D__SWITCH__", "-include", str(port / "src/compat/mwcc_intrinsics.h"),
-              "-I", str(port / "src/compat"), "-I", str(ROOT / "include"), "-I", port_inc,
-              "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=", "-ferror-limit=0",
+    common = ["--target=aarch64-none-elf", *portflags.clang_front(port),
+              "-I", str(ROOT / "include"), "-I", port_inc,
+              *portflags.version_defines("GFZE01"), "-ferror-limit=0",
               "-w"]
     rels = _clang.source_files(["--only", opt("--only")] if "--only" in sys.argv else [])
     jobs = [(str(ROOT / r), r, common) for r in rels]

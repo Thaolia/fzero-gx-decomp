@@ -253,12 +253,7 @@ extern int __abs(int);
 extern f64 __fabs(f64);
 extern void fn_1_12F4A8(Machine *m);
 extern void fn_1_130C84(Machine *car);
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code */
-extern u32 fn_1_214C4(f32 *out, f32 pos, u32 state);
-#else
 extern s32 fn_1_214C4(f32 *out, s32 start, f32 x);
-#endif
 extern s32 fn_1_3F164(void);
 /* The result is an int for its callers: fn_1_CA2A4 and fn_1_CA690 use r3 as it is (no clrlwi), and face.c and
  * accessory.c declare u32 too. Retail's body (lbz, blr) fits both types. game.c still defines it as u8. */
@@ -2291,8 +2286,11 @@ void fn_1_C4ABC(Machine *car) {
     ai->prev_lateral = ai->lateral;
     ai->lateral = prog->unk_108 * scale;
 #ifdef __MWERKS__
-    /* WARNING: compiler-diff device, not original code */
-    ai->unk_3C = fn_1_214C4(&tmp, prog->unk_100, ai->unk_3C);
+    {
+        /* WARNING: compiler-diff device, not original code */
+        extern u32 fn_1_214C4(f32 *out, f32 pos, u32 state);
+        ai->unk_3C = fn_1_214C4(&tmp, prog->unk_100, ai->unk_3C);
+    }
 #else
     ai->unk_3C = fn_1_214C4(&tmp, ai->unk_3C, prog->unk_100);
 #endif

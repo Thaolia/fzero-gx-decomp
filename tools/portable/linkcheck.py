@@ -71,6 +71,8 @@ from pathlib import Path
 
 os.nice(15)
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import portflags  # noqa: E402  the port's compiler flags, one list (portflags.json)
 
 TOOL_VERSION = "1"
 ROOT = Path.cwd().resolve()
@@ -170,23 +172,17 @@ def file_hash(path):
     return h
 
 
-def game_flags(port, version, tree):
-    num = VERSIONS.index(version)
+def game_flags(port, version, tree, consumer=None):
+    """the port's GCC flags for a game source (portflags.json) and the decomp's include directories"""
     inc = ROOT / "build" / version / "include"
-    return ["-std=gnu11", "-O2", "-g0", "-fsigned-char", "-fno-strict-aliasing", "-ffunction-sections", "-fdata-sections",
-            "-march=armv8-a+crc+crypto", "-mtune=cortex-a57", "-mtp=soft", "-fPIE", "-fcommon", "-D__SWITCH__", "-nostdinc",
-            "-ffreestanding", "-fno-builtin", "-w", "-Werror=implicit-function-declaration",
-            "-include", str(port / "src/compat/mwcc_intrinsics.h"), "-I", str(port / "src/compat"), "-I", "include",
-            "-I", str(inc), f"-DBUILD_VERSION={num}", f"-DVERSION_{version}", "-DNDEBUG=1", "-D__declspec(x)="]
+    return portflags.gcc_flags("aarch64", version, port=port, consumer=consumer) + ["-I", "include", "-I", str(inc)]
 
 
 def port_flags(port, tree, version):
     """The port's NX_CFLAGS without the warnings: every directory with a header, libnx, the decomp headers."""
     dirs = sorted({str(Path(p).parent) for p in glob.glob(str(port / "src/**/*.h"), recursive=True)})
     dirs = [d for d in dirs if "/tools" not in d]
-    f = ["-std=gnu11", "-O2", "-g0", "-fsigned-char", "-ffunction-sections", "-march=armv8-a+crc+crypto",
-         "-mtune=cortex-a57", "-mtp=soft", "-fPIE", "-D__SWITCH__", "-w", "-D_DEFAULT_SOURCE",
-         "-I", str(DEVKITPRO / "libnx/include"), "-I", str(DEVKITPRO / "portlibs/switch/include")]
+    f = portflags.nx_cflags() + ["-I", str(DEVKITPRO / "libnx/include"), "-I", str(DEVKITPRO / "portlibs/switch/include")]
     for d in dirs:
         f += ["-I", d]
     return f + ["-I", str(tree / "include"), "-I", str(ROOT / "build" / version / "include")]
@@ -416,7 +412,7 @@ def real_link(scan, dropped, port_objs, port, scratch, res):
     ra = sh([NM[:-2] + "ar", "rcs", str(lib), f"@{rsp}"])
     if ra.returncode:
         return [], ["ar failed: " + ra.stderr[-300:]], ra.returncode
-    arch = ["-march=armv8-a+crc+crypto", "-mtune=cortex-a57", "-mtp=soft", "-fPIE"]
+    arch = portflags.nx_arch()
     elf = scratch / "game.elf"
     r = sh([GCC, f"-specs={DEVKITPRO}/libnx/switch.specs", "-g", *arch, *port_objs, str(lib),
             f"-L{DEVKITPRO}/libnx/lib", f"-L{DEVKITPRO}/portlibs/switch/lib", "-ldeko3d", "-lnx", "-lm", "-o", str(elf)])

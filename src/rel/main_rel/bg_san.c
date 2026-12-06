@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "mmu_addr.h"
 #include "fzgx_endian.h"
 #include "fzgx_numconv.h"
@@ -351,7 +352,7 @@ void fn_1_D7758(Vec *pos, f32 scale) {
             return;
         }
         if (rec->unk_5C <= 0) {
-            t = 0.7 + 0.3 * (rand() / 32767.0f);
+            t = 0.7 + FZGX_DMUL(0.3, (rand() / 32767.0f));
             rec->unk_30 = pos->x;
             rec->unk_34 = pos->y;
             rec->unk_38 = pos->z;
@@ -361,10 +362,10 @@ void fn_1_D7758(Vec *pos, f32 scale) {
             rec->unk_54 = size;
             rec->unk_58 = 0;
             rec->unk_5A = 512.0 * ((rand() / 32767.0f) - 0.5);
-            rec->unk_5C = scale * (300.0 * (0.7 + 0.3 * (rand() / 32767.0f)));
+            rec->unk_5C = scale * (300.0 * (0.7 + FZGX_DMUL(0.3, (rand() / 32767.0f))));
             rec->unk_3C.x = 0.0f;
             rec->unk_3C.z = speed;
-            rec->unk_3C.y = scale * (17.0 * (0.3 + 0.7 * (rand() / 32767.0f)));
+            rec->unk_3C.y = scale * (17.0 * (0.3 + FZGX_DMUL(0.7, (rand() / 32767.0f))));
             lbl_8006D8D8(3276.8f * n);
             lbl_8006E1C0(&rec->unk_3C, &rec->unk_3C);
             n++;
@@ -427,7 +428,7 @@ void fn_1_D7A10(LigSeg *obj) {
 			obj->f38 = obj->f38 + obj->f44;
 			obj->s58 = obj->s58 + obj->s5a;
 			obj->s5a = (fn_1_D7A10_operand_((0.99), obj->s5a));
-			t = 0.02 * (400.0f - obj->f54);
+			t = FZGX_DMUL(0.02, (400.0f - obj->f54));
 			obj->f54 = obj->f54 + t;
 			if (obj->s5c < 0x50) {
 				f32 t = obj->s5c / 80.0f;
@@ -622,14 +623,14 @@ static inline f32 lig_randf(s32 r) {
 
 // out = base + dir * len
 static inline void lig_offset(Vec3 *out, Vec3 *base, Vec3 *dir, f32 len) {
-    out->x = base->x + (f32)(dir->x * len);
-    out->y = base->y + (f32)(dir->y * len);
-    out->z = base->z + (f32)(dir->z * len);
+    out->x = base->x + FZGX_FMULS_CAST(dir->x, len);
+    out->y = base->y + FZGX_FMULS_CAST(dir->y, len);
+    out->z = base->z + FZGX_FMULS_CAST(dir->z, len);
 }
 
 // max scaled down by t
 static inline f32 lig_fade(f32 t, f32 max) {
-    return max - (f32)(t * max);
+    return max - FZGX_FMULS_CAST(t, max);
 }
 
 // Respawns a lighting entry at a random point in front of the camera.
@@ -676,10 +677,10 @@ void fn_1_D7EF4(LigParticle *e, u32 index) {
     lbl_8006D668(&dir);
     fn_1_A714C(&a, &b, &c, &d);
     pos = eye;
-    t = (f32)(1.5f * (rand15() / 32767.0f)) - 0.5f;
+    t = FZGX_FMULS_CAST(1.5f, (rand15() / 32767.0f)) - 0.5f;
     base = scale / 10.0f;
     r = rand15();
-    dist = base + (c + (f32)(t * (100.0f - c)));
+    dist = base + (c + FZGX_FMULS_CAST(t, (100.0f - c)));
     lig_offset(&pos, &pos, &dir, dist);
     s = (dist / 10.0f) * fn_1_A71AC() * lig_randf(r);
     r = rand15();
@@ -693,7 +694,7 @@ void fn_1_D7EF4(LigParticle *e, u32 index) {
     e->scale.x = 170.0f * k;
     e->scale.y = 120.0f * k;
     e->scale.z = 32.0f * k;
-    e->value = (90.0f + base) * (0.6f + (f32)(0.4f * (rand15() / 32767.0f)));
+    e->value = (90.0f + base) * (0.6f + FZGX_FMULS_CAST(0.4f, (rand15() / 32767.0f)));
     e->phase = rand15();
     e->step = 768.0f * lig_randf(rand15());
     e->count = 15;
@@ -775,16 +776,16 @@ static inline f32 lig_dist(LigParticle *e, LigVec *v) {
     dy -= v->y;
     dz -= v->z;
     dx *= dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return lbl_8006D0B4(dx);
 }
 
 // out = base + dir * len
 static inline void lig_target_offset(LigVec *out, LigVec *base, LigVec *dir, f32 len) {
-    out->x = base->x + (f32)(dir->x * len);
-    out->y = base->y + (f32)(dir->y * len);
-    out->z = base->z + (f32)(dir->z * len);
+    out->x = base->x + FZGX_FMULS_CAST(dir->x, len);
+    out->y = base->y + FZGX_FMULS_CAST(dir->y, len);
+    out->z = base->z + FZGX_FMULS_CAST(dir->z, len);
 }
 
 // Updates the lighting entries and the light target for the current camera.
@@ -819,11 +820,11 @@ void fn_1_D83E4(LigLightObj *obj, u32 index) {
     scale = fn_1_8652C(mode);
     flags = fn_1_1FB80(&cam, 3);
     if (flags & 1) {
-        obj->unk_6c0 = obj->unk_6c0 + (f64)(0.05 * (1.0f - obj->unk_6c0));
+        obj->unk_6c0 = obj->unk_6c0 + (f64)FZGX_DMUL(0.05, (1.0f - obj->unk_6c0));
     } else if (flags & 2) {
-        obj->unk_6c0 = obj->unk_6c0 + (f64)(0.05 * (0.5f - obj->unk_6c0));
+        obj->unk_6c0 = obj->unk_6c0 + (f64)FZGX_DMUL(0.05, (0.5f - obj->unk_6c0));
     } else {
-        obj->unk_6c0 = obj->unk_6c0 + (f64)(0.05 * -obj->unk_6c0);
+        obj->unk_6c0 = obj->unk_6c0 + (f64)FZGX_DMUL(0.05, -obj->unk_6c0);
     }
 
     drift_x = 2.5f;
@@ -996,8 +997,8 @@ extern void fn_800728A8(s32, s32, s32, s32);
         y -= (b)->y;             \
         z -= (b)->z;             \
         len = x * x;           \
-        (len) += y * y;          \
-        (len) += z * z;          \
+        FZGX_MADD_EQ(len, y, y); \
+        FZGX_MADD_EQ(len, z, z); \
     } while (0)
 
 /* distance between two points */
@@ -1011,8 +1012,8 @@ static inline f32 lig_source_dist(LigVec *a, LigVec *b) {
     y -= b->y;
     z -= b->z;
     len = x * x;
-    len += y * y;
-    len += z * z;
+    FZGX_MADD_EQ(len, y, y);
+    FZGX_MADD_EQ(len, z, z);
     return lbl_8006D0B4(len);
 }
 
@@ -1349,8 +1350,8 @@ static inline f32 sqdist_D9224(fn_1_D9224_Vec *a, fn_1_D9224_Vec *b) {
     dy -= FZGX_BE_F32_LOAD(&b->y);
     dz -= FZGX_BE_F32_LOAD(&b->z);
     dx = dx * dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return dx;
 }
 
@@ -1622,16 +1623,16 @@ static inline f64 randf_D9D8C(void) {
 
 static inline f32 sqlen_D9D8C(f32 x, f32 y, f32 z) {
     x *= x;
-    x += y * y;
-    x += z * z;
+    FZGX_MADD_EQ(x, y, y);
+    FZGX_MADD_EQ(x, z, z);
     return x;
 }
 
 /* random push added to a node's velocity */
 static inline void jitter_D9D8C(fn_1_D9D8C_Node *node) {
-    node->unk_34.x += (f64)(0.02f * randf_D9D8C()) - 0.005f;
-    node->unk_34.y += (f32)(0.004f * (f32)randf_D9D8C());
-    node->unk_34.z += (f64)(0.02f * 10.0 * randf_D9D8C()) - 0.02f * 5.0;
+    node->unk_34.x += (f64)FZGX_DMUL(0.02f, randf_D9D8C()) - 0.005f;
+    node->unk_34.y += FZGX_FMULS_CAST(0.004f, (f32)randf_D9D8C());
+    node->unk_34.z += (f64)FZGX_DMUL(0.02f * 10.0, randf_D9D8C()) - 0.02f * 5.0;
 }
 /* Steps the node and link arrays of `state`: moves free nodes by their velocity, relaxes the links four
  * times, damps the velocities and adds a random push, then copies each node's position into the model's
@@ -1690,12 +1691,12 @@ void fn_1_D9D8C(fn_1_D9D8C_State *state, void *model, s32 index) {
                         r = 1.0f / (wa + wb);
                         fa = wa * r;
                         fb = wb * r;
-                        a->unk_10.x -= (f32)(dp->x * fa);
-                        a->unk_10.y -= (f32)(dp->y * fa);
-                        a->unk_10.z -= (f32)(dp->z * fa);
-                        b->unk_10.x += (f32)(dp->x * fb);
-                        b->unk_10.y += (f32)(dp->y * fb);
-                        b->unk_10.z += (f32)(dp->z * fb);
+                        a->unk_10.x -= FZGX_FMULS_CAST(dp->x, fa);
+                        a->unk_10.y -= FZGX_FMULS_CAST(dp->y, fa);
+                        a->unk_10.z -= FZGX_FMULS_CAST(dp->z, fa);
+                        b->unk_10.x += FZGX_FMULS_CAST(dp->x, fb);
+                        b->unk_10.y += FZGX_FMULS_CAST(dp->y, fb);
+                        b->unk_10.z += FZGX_FMULS_CAST(dp->z, fb);
                     }
                 }
             }
@@ -1705,9 +1706,9 @@ void fn_1_D9D8C(fn_1_D9D8C_State *state, void *model, s32 index) {
             node->unk_34.x *= 0.9;
             node->unk_34.y *= 0.9;
             node->unk_34.z *= 0.9;
-            node->unk_34.x += (f64)(0.1 * (node->unk_10.x - node->unk_1C.x));
-            node->unk_34.y += (f64)(0.1 * (node->unk_10.y - node->unk_1C.y));
-            node->unk_34.z += (f64)(0.1 * (node->unk_10.z - node->unk_1C.z));
+            node->unk_34.x += (f64)FZGX_DMUL(0.1, (node->unk_10.x - node->unk_1C.x));
+            node->unk_34.y += (f64)FZGX_DMUL(0.1, (node->unk_10.y - node->unk_1C.y));
+            node->unk_34.z += (f64)FZGX_DMUL(0.1, (node->unk_10.z - node->unk_1C.z));
             /* retail repeats the same push on both paths of index (the loop is compiled twice) */
             if (index == 0) {
                 jitter_D9D8C(node);
@@ -1745,9 +1746,9 @@ static inline void cross(const struct VecLocal *a, const struct VecLocal *b, str
  x = ay * bz;
  y = az * bx;
  z = ax * by;
- x = x - az * by;
- y = y - ax * bz;
- z = z - ay * bx;
+ x = FZGX_FNMSUBS(az, by, x);
+ y = FZGX_FNMSUBS(ax, bz, y);
+ z = FZGX_FNMSUBS(ay, bx, z);
  out->a[0] = x;
  out->a[1] = y;
  out->a[2] = z;

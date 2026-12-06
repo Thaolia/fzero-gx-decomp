@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_f64_words.h"
+#include "fzgx_ppcfp_fma64.h"
 
 
 /* --- dol/fn_80087C44.c --- */
@@ -46,15 +47,15 @@ double fn_80087C44(double x, double y, int iy) {
     }
     z = x * x;
     w = z * z;
-    r = lbl_800955E0[1] + w * (lbl_800955E0[3] + w * (lbl_800955E0[5] + w * (lbl_800955E0[7] + w * (lbl_800955E0[9] + w * lbl_800955E0[11]))));
-    v = z * (lbl_800955E0[2] + w * (lbl_800955E0[4] + w * (lbl_800955E0[6] + w * (lbl_800955E0[8] + w * (lbl_800955E0[10] + w * lbl_800955E0[12])))));
+    r = FZGX_DADD_MUL(lbl_800955E0[1], w, FZGX_DADD_MUL(lbl_800955E0[3], w, FZGX_DADD_MUL(lbl_800955E0[5], w, FZGX_DADD_MUL(lbl_800955E0[7], w, FZGX_DADD_MUL(lbl_800955E0[9], w, lbl_800955E0[11])))));
+    v = FZGX_DMUL(z, FZGX_DADD_MUL(lbl_800955E0[2], w, FZGX_DADD_MUL(lbl_800955E0[4], w, FZGX_DADD_MUL(lbl_800955E0[6], w, FZGX_DADD_MUL(lbl_800955E0[8], w, FZGX_DADD_MUL(lbl_800955E0[10], w, lbl_800955E0[12]))))));
     s = z * x;
-    r = y + z * (s * (r + v) + y);
-    r += lbl_800955E0[0] * s;
+    r = FZGX_DADD_MUL(y, z, FZGX_DMUL_ADD(s, r + v, y));
+    r = FZGX_DADD_MUL(r, lbl_800955E0[0], s);
     w = x + r;
     if (ix >= 0x3FE59428) {
         v = (double)iy;
-        return (double)(1 - ((hx >> 30) & 2)) * (v - 2.0 * (x - (w * w / (w + v) - r)));
+        return (double)(1 - ((hx >> 30) & 2)) * FZGX_DNMSUB(2.0, x - (w * w / (w + v) - r), v);
     }
     if (iy == 1)
         return w;
@@ -66,7 +67,7 @@ double fn_80087C44(double x, double y, int iy) {
         v = r - (z - x);
         t = a = -1.0 / w;
         FZGX_F64_LO(t) = 0;
-        s = 1.0 + t * z;
-        return t + a * (s + t * v);
+        s = FZGX_DADD_MUL(1.0, t, z);
+        return FZGX_DADD_MUL(t, a, FZGX_DADD_MUL(s, t, v));
     }
 }

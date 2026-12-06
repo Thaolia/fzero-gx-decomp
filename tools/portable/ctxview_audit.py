@@ -111,6 +111,7 @@ if __name__ == "__main__" and ("-h" in sys.argv[1:] or "--help" in sys.argv[1:])
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang  # noqa: E402
+import portflags  # noqa: E402
 import ctxview_scan as scan  # noqa: E402
 from ctxview_scan import OFFSET_NAME, OPAQUE, per_file  # noqa: E402
 
@@ -442,10 +443,7 @@ def main():
         scan.REV_TMP.append(tmp)
         subprocess.run("git archive %s include src | tar -x -C %s" % (rev, tmp), shell=True, check=True, cwd=ROOT)
         root = tmp
-    common = ["-std=gnu11", "-ffreestanding", "-nostdinc", "-fno-builtin", "-fsigned-char", "-D__SWITCH__",
-              "-include", str(port / "src/compat/mwcc_intrinsics.h"), "-I", str(port / "src/compat"),
-              "-I", str(root / "include"), "-I", str(port / "build/probe/include"), "-DBUILD_VERSION=0",
-              "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=", "-ferror-limit=0", "-w"]
+    common = portflags.clang_front(port) + ["-I", str(root / "include"), "-I", str(port / "build/probe/include"), *portflags.version_defines("GFZE01"), "-ferror-limit=0", "-w"]
     files = explicit or _clang.source_files([], data=True)
     if opt("--scope") and not explicit:
         files = [f for f in files if opt("--scope") in f]

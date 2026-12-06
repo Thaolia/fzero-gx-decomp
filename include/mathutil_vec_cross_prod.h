@@ -45,17 +45,17 @@ static inline void mathutil_vec_cross_prod(register Vec3 *a, register Vec3 *b, r
 
 #else
 /* Portable C: every component of a and b is read before out is written, so out may alias
- * either input. Each component is a rounded product minus a fused product (fnmsubs), which
- * rounds once to single precision; here the second product is exact in f64 and the difference
- * rounds to f64, then to f32, which can differ from the fused result by one ulp in rare halfway
- * cases. An exactly zero component is +0 here where fnmsubs gives -0. */
+ * either input. Each component is a rounded product (fmuls) minus a fused product (fnmsubs),
+ * as in the asm (fzgx_ppcfp.h). */
+#include "fzgx_ppcfp.h"
+
 static inline void mathutil_vec_cross_prod(Vec3 *a, Vec3 *b, Vec3 *out) {
     f32 ax = a->x, ay = a->y, az = a->z;
     f32 bx = b->x, by = b->y, bz = b->z;
-    f32 x = ay * bz, y = az * bx, z = ax * by;
-    x = (f32)(x - (f64)az * by);
-    y = (f32)(y - (f64)ax * bz);
-    z = (f32)(z - (f64)ay * bx);
+    f32 x = fzgx_fmuls(ay, bz), y = fzgx_fmuls(az, bx), z = fzgx_fmuls(ax, by);
+    x = fzgx_fnmsubs(az, by, x);
+    y = fzgx_fnmsubs(ax, bz, y);
+    z = fzgx_fnmsubs(ay, bx, z);
     out->x = x;
     out->y = y;
     out->z = z;

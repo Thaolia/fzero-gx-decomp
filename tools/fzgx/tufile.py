@@ -109,9 +109,17 @@ def merge_prologue(prologue: str, includes: List[str]) -> str:
     new = [ln.strip() for ln in includes if ln.strip() not in norm]
     if not new:
         return prologue
-    # includes first, in a stable order: types.h, globals.h, then the rest as they come
-    incs = [ln for ln in have if INCLUDE_RE.match(ln)] + new
-    other = [ln for ln in have if not INCLUDE_RE.match(ln)]
+    # includes first, in a stable order: types.h, globals.h, then the rest as they come.
+    # An include under #if/#ifdef/#else stays where it is: hoisting it would show MWCC the
+    # branch it was written to hide (phys.c: the non-MWCC data header over the MWCC extern).
+    depth, top = 0, []
+    for ln in have:
+        d = re.match(r'^\s*#\s*(if|ifdef|ifndef|endif)\b', ln)
+        if d:
+            depth += -1 if d.group(1) == 'endif' else 1
+        top.append(depth == 0 and bool(INCLUDE_RE.match(ln)))
+    incs = [ln for ln, t in zip(have, top) if t] + new
+    other = [ln for ln, t in zip(have, top) if not t]
     key = lambda s: (0 if "types.h" in s else 1 if "globals.h" in s else 2)
     incs = sorted(dict.fromkeys(incs), key=key)
     return "\n".join(incs + ([""] + other if any(o.strip() for o in other) else [])).strip("\n") + "\n"

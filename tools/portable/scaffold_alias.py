@@ -52,6 +52,7 @@ from pathlib import Path
 import clang.cindex as ci
 
 import _clang
+import portflags
 from _clang import K, ROOT, scan, source_files
 
 SCAFFOLD = re.compile(r"(?:^|_)(?:fzgx_obj_)?lbl_(\d+)_(bss|data|rodata|sdata|sbss|sdata2|sbss2)_([0-9A-F]+)"
@@ -329,12 +330,8 @@ def owner_of(table, mod, sec, addr):
 
 
 def gcc_cmd(port, out):
-    return [str(DEVKIT / "aarch64-none-elf-gcc"), "-std=gnu11", "-O2", "-g0", "-fsigned-char",
-            "-ffunction-sections", "-fdata-sections", "-march=armv8-a+crc+crypto", "-mtune=cortex-a57",
-            "-mtp=soft", "-fPIE", "-fcommon", "-D__SWITCH__", "-nostdinc", "-ffreestanding", "-fno-builtin",
-            "-w", "-Werror=implicit-function-declaration", "-include", f"{port}/src/compat/mwcc_intrinsics.h",
-            "-I", f"{port}/src/compat", "-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"),
-            "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=", "-c", "-o", str(out)]
+    return [str(DEVKIT / "aarch64-none-elf-gcc")] + portflags.gcc_flags("aarch64", "GFZE01", port=port) + [
+        "-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"), "-c", "-o", str(out)]
 
 
 def elf_object_bytes(path, names):
@@ -500,7 +497,7 @@ def main():
         excl_ranges.append((int(mod), "." + sec.lstrip("."), int(a, 16), int(b, 16)))
     probe_dir = Path(opt("--probe-dir", tempfile.mkdtemp(prefix="scaffold_alias_")))
     probe_dir.mkdir(parents=True, exist_ok=True)
-    _clang.ARGS += ["-include", f"{port}/src/compat/mwcc_intrinsics.h", "-I", f"{port}/src/compat"]
+    _clang.ARGS += portflags.intrinsics(port)
 
     files = source_files(sys.argv, data=True)
     allfiles = source_files([], data=True) if "--only" in sys.argv else files

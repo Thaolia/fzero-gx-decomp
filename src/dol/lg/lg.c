@@ -3,6 +3,7 @@
 #include "dolphin/hw_regs.h"
 #include "sdk_addresses.h"
 #include "fzgx_layout.h"
+#include "fzgx_ppcfp.h"
 
 /* LGFFData (data_50 below) holds pointers: 0x11F8 bytes on PowerPC, 0x1508 where they are 8 bytes. */
 #if FZGX_RETAIL_LAYOUT
@@ -814,9 +815,9 @@ void fn_8006B99C(void) {
     f32 v1;
     for (v0 = 0; v0 < 129; v0++) {
         if (v0 < 0) {
-            v1 = -(lbl_801A7378 + lbl_801A737C * curve(-v0));
+            v1 = -FZGX_ADD_MUL(lbl_801A7378, lbl_801A737C, curve(-v0));
         } else {
-            v1 = lbl_801A7378 + lbl_801A737C * curve(v0);
+            v1 = FZGX_ADD_MUL(lbl_801A7378, lbl_801A737C, curve(v0));
         }
         lbl_8019DF90[v0] = v1;
     }

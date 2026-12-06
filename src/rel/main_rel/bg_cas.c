@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "dolphin/gx_wgpipe.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
@@ -365,7 +366,7 @@ static inline void visibility(u8 *selected, DrawList *list, Vec3 *pos) {
                 dx = dx - origin->x;
                 dy = pos->y - origin->y;
                 dz = pos->z - origin->z;
-                if ((f32)(dx * dx) + dy * dy + dz * dz < (490000.0f) &&
+                if (FZGX_ADD_MUL(FZGX_ADD_MUL(FZGX_FMULS_CAST(dx, dx), dy, dy), dz, dz) < (490000.0f) &&
                     fn_1_54E34(origin, (20.0f))) {
                     *selected = 0;
                     return;
@@ -640,9 +641,9 @@ static inline void spline_spawn_loop(s16 n) {
 
             /* position: box center offset by a random point of the box */
             psvec_scale(&lbl_1_bss_84428.unk_1C, -0.5f, &tmp);
-            dx = lbl_1_bss_84428.unk_1C * (spline_rand() / 32767.0f);
-            dy = lbl_1_bss_84428.unk_20 * (spline_rand() / 32767.0f);
-            dz = lbl_1_bss_84428.unk_24 * (spline_rand() / 32767.0f);
+            dx = FZGX_FMULS(lbl_1_bss_84428.unk_1C, (spline_rand() / 32767.0f));
+            dy = FZGX_FMULS(lbl_1_bss_84428.unk_20, (spline_rand() / 32767.0f));
+            dz = FZGX_FMULS(lbl_1_bss_84428.unk_24, (spline_rand() / 32767.0f));
             tmp.x += dx;
             tmp.y += dy;
             tmp.z += dz;
@@ -688,7 +689,7 @@ void fn_1_FB18C(void) {
         for (i1 = 0; i1 < n; i1++) {
             obj1 = fn_1_E54A8(4, i1);
             if (fn_1_E5770(obj1, 0x20)) {
-                v = 0.99f * obj1->unk_84 * obj1->unk_F4;
+                v = FZGX_FMULS(0.99f * obj1->unk_84, obj1->unk_F4);
                 if (obj1->unk_58 < base + v) {
                     obj1->unk_58 = base + v;
                     fn_1_DE180(obj1, &up, 0.05f * obj1->unk_18);

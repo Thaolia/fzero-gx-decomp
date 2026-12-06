@@ -120,6 +120,7 @@ if __name__ == "__main__":
 import ctypes  # noqa: E402
 
 import _clang as C  # noqa: E402
+import portflags  # noqa: E402
 from _clang import K, ci, scan, source_files, strip, rel  # noqa: E402
 
 TK = ci.TypeKind
@@ -605,7 +606,7 @@ def measure(zone, tmpdir):
     (d / "run.c").write_text(src)
     (d / "main.c").write_text(HARNESS_MAIN)
     # -O0 and no inlining tricks: the converter runs as written
-    cmd = ["gcc", "-std=gnu11", "-w", "-O1", "-fno-strict-aliasing", "-I", str(ROOT / "include"),
+    cmd = ["gcc", *portflags.gcc_flags("host"), "-O1", "-I", str(ROOT / "include"),
            "-I", str(ROOT / "build/GFZE01/include"), "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1",
            "-o", str(d / "h"), str(d / "run.c"), str(d / "main.c")]
     r = subprocess.run(cmd, capture_output=True, text=True)

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "layout_check.h"
 #include "dolphin/ahx/ahx_types.h"
+#include "fzgx_ppcfp_expr.h"
 
 typedef struct AhxStreamInfo {
     u8 pad_0[4];
@@ -111,18 +112,18 @@ void fn_80050698(AhxBits *arg0, AhxStreamInfo *arg1, void *arg2, void *arg3, s32
                     if (v20 <= 8) {
                         t0 = fn_800501F4(arg0, v20 + (v20 + v20));
                         v22 = lbl_80130B98[v20];
-                        *(f32 *)((u8 *)v11 + 256) = v18 * (f32)(s32)(t0 & v22) + v19;
+                        *(f32 *)((u8 *)v11 + 256) = FZGX_FMADDS(v18, (f32)(s32)(t0 & v22), v19);
                         t0 >>= v20;
-                        *(f32 *)((u8 *)v11 + 128) = v18 * (f32)(s32)(t0 & v22) + v19;
+                        *(f32 *)((u8 *)v11 + 128) = FZGX_FMADDS(v18, (f32)(s32)(t0 & v22), v19);
                         t0 >>= v20;
-                        *(f32 *)v11 = (f32)t0 * v18 + v19;
+                        *(f32 *)v11 = FZGX_FMADDS((f32)t0, v18, v19);
                     } else {
                         t1 = fn_800501F4(arg0, v20);
-                        *(f32 *)v11 = (f32)t1 * v18 + v19;
+                        *(f32 *)v11 = FZGX_FMADDS((f32)t1, v18, v19);
                         t2 = fn_800501F4(arg0, v20);
-                        *(f32 *)((u8 *)v11 + 128) = (f32)t2 * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 128) = FZGX_FMADDS((f32)t2, v18, v19);
                         t3 = fn_800501F4(arg0, v20);
-                        *(f32 *)((u8 *)v11 + 256) = (f32)t3 * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 256) = FZGX_FMADDS((f32)t3, v18, v19);
                     }
                 } else {
                     v26 = *(s32 *)v16;
@@ -130,36 +131,36 @@ void fn_80050698(AhxBits *arg0, AhxStreamInfo *arg1, void *arg2, void *arg3, s32
                     if (v26 == 3) {
                         tp = &lbl_80130C00[t4];
                         b = tp[0];
-                        *(f32 *)v11 = (f32)b * v18 + v19;
+                        *(f32 *)v11 = FZGX_FMADDS((f32)b, v18, v19);
                         b = tp[32];
-                        *(f32 *)((u8 *)v11 + 128) = (f32)b * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 128) = FZGX_FMADDS((f32)b, v18, v19);
                         b = tp[64];
-                        *(f32 *)((u8 *)v11 + 256) = (f32)b * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 256) = FZGX_FMADDS((f32)b, v18, v19);
                     } else if (v26 == 5) {
                         tp = &lbl_80130C60[t4];
                         b = tp[0];
-                        *(f32 *)v11 = (f32)b * v18 + v19;
+                        *(f32 *)v11 = FZGX_FMADDS((f32)b, v18, v19);
                         b = tp[128];
-                        *(f32 *)((u8 *)v11 + 128) = (f32)b * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 128) = FZGX_FMADDS((f32)b, v18, v19);
                         b = tp[256];
-                        *(f32 *)((u8 *)v11 + 256) = (f32)b * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 256) = FZGX_FMADDS((f32)b, v18, v19);
                     } else if (v26 == 9) {
                         tp = &lbl_80130DE0[t4];
                         b = tp[0];
-                        *(f32 *)v11 = (f32)b * v18 + v19;
+                        *(f32 *)v11 = FZGX_FMADDS((f32)b, v18, v19);
                         b = tp[1024];
-                        *(f32 *)((u8 *)v11 + 128) = (f32)b * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 128) = FZGX_FMADDS((f32)b, v18, v19);
                         b = tp[2048];
-                        *(f32 *)((u8 *)v11 + 256) = (f32)b * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 256) = FZGX_FMADDS((f32)b, v18, v19);
                     } else {
                         t1 = t4 % v26;
-                        *(f32 *)v11 = (f32)t1 * v18 + v19;
+                        *(f32 *)v11 = FZGX_FMADDS((f32)t1, v18, v19);
                         t4 /= v26;
                         t1 = t4 % v26;
-                        *(f32 *)((u8 *)v11 + 128) = (f32)t1 * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 128) = FZGX_FMADDS((f32)t1, v18, v19);
                         t4 /= v26;
                         t1 = t4 % v26;
-                        *(f32 *)((u8 *)v11 + 256) = (f32)t1 * v18 + v19;
+                        *(f32 *)((u8 *)v11 + 256) = FZGX_FMADDS((f32)t1, v18, v19);
                     }
                 }
             } else {

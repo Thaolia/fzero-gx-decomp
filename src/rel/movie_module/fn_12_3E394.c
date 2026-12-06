@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 /* WARNING: compiler-diff device, not original code: file-level use_lmw_stmw on (stmw/lmw prologues; 21 of 296 movie_module files carry it, possibly the vendor build setting, circumstantial) */
 
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
@@ -51,20 +52,23 @@ static inline void cftStorePixelQuad(u32 *first_output, u32 *second_output, u32 
 }
 
 /* --- rel/movie_module/fn_12_3E394.c --- */
+/* p0 + p1 + p2 as retail evaluates it: p1 is a plain product (fmuls), p0 and p2 are fused (fmadds) */
+#define MATRIX3_DOT(a0, b0, a1, b1, a2, b2) FZGX_ADD_MUL(FZGX_FMADDS(a0, b0, FZGX_FMULS(a1, b1)), a2, b2)
+
 typedef struct Matrix3 {
     f32 m[9];
 } Matrix3;
 
 void fn_12_3E394(const Matrix3 *a, const Matrix3 *b, Matrix3 *out) {
-    out->m[0] = a->m[0] * b->m[0] + a->m[1] * b->m[3] + a->m[2] * b->m[6];
-    out->m[1] = a->m[0] * b->m[1] + a->m[1] * b->m[4] + a->m[2] * b->m[7];
-    out->m[2] = a->m[0] * b->m[2] + a->m[1] * b->m[5] + a->m[2] * b->m[8];
-    out->m[3] = a->m[3] * b->m[0] + a->m[4] * b->m[3] + a->m[5] * b->m[6];
-    out->m[4] = a->m[3] * b->m[1] + a->m[4] * b->m[4] + a->m[5] * b->m[7];
-    out->m[5] = a->m[3] * b->m[2] + a->m[4] * b->m[5] + a->m[5] * b->m[8];
-    out->m[6] = a->m[6] * b->m[0] + a->m[7] * b->m[3] + a->m[8] * b->m[6];
-    out->m[7] = a->m[6] * b->m[1] + a->m[7] * b->m[4] + a->m[8] * b->m[7];
-    out->m[8] = a->m[6] * b->m[2] + a->m[7] * b->m[5] + a->m[8] * b->m[8];
+    out->m[0] = MATRIX3_DOT(a->m[0], b->m[0], a->m[1], b->m[3], a->m[2], b->m[6]);
+    out->m[1] = MATRIX3_DOT(a->m[0], b->m[1], a->m[1], b->m[4], a->m[2], b->m[7]);
+    out->m[2] = MATRIX3_DOT(a->m[0], b->m[2], a->m[1], b->m[5], a->m[2], b->m[8]);
+    out->m[3] = MATRIX3_DOT(a->m[3], b->m[0], a->m[4], b->m[3], a->m[5], b->m[6]);
+    out->m[4] = MATRIX3_DOT(a->m[3], b->m[1], a->m[4], b->m[4], a->m[5], b->m[7]);
+    out->m[5] = MATRIX3_DOT(a->m[3], b->m[2], a->m[4], b->m[5], a->m[5], b->m[8]);
+    out->m[6] = MATRIX3_DOT(a->m[6], b->m[0], a->m[7], b->m[3], a->m[8], b->m[6]);
+    out->m[7] = MATRIX3_DOT(a->m[6], b->m[1], a->m[7], b->m[4], a->m[8], b->m[7]);
+    out->m[8] = MATRIX3_DOT(a->m[6], b->m[2], a->m[7], b->m[5], a->m[8], b->m[8]);
 }
 
 /* --- rel/movie_module/fn_12_3E500.c --- */
@@ -92,16 +96,17 @@ void fn_12_3E500(CFTMtx3D matrix, CFTMtx3D inverse) {
     h = matrix[2][1];
     i = matrix[2][2];
     scale = 1.0f;
-    determinant = (a * e * i + b * f * g + c * d * h) - (a * f * h + b * d * i + c * e * g);
-    inverse[0][0] = scale * ((e * i - f * h) / determinant);
-    inverse[0][1] = scale * (-(b * i - c * h) / determinant);
-    inverse[0][2] = scale * ((b * f - c * e) / determinant);
-    inverse[1][0] = scale * (-(d * i - f * g) / determinant);
-    inverse[1][1] = scale * ((a * i - c * g) / determinant);
-    inverse[1][2] = scale * (-(a * f - c * d) / determinant);
-    inverse[2][0] = scale * ((d * h - e * g) / determinant);
-    inverse[2][1] = scale * (-(a * h - b * g) / determinant);
-    inverse[2][2] = scale * ((a * e - b * d) / determinant);
+    determinant = FZGX_ADD_MUL(FZGX_FMADDS(FZGX_FMULS(a, e), i, FZGX_FMULS(FZGX_FMULS(b, f), g)), FZGX_FMULS(c, d), h) -
+                  FZGX_ADD_MUL(FZGX_FMADDS(FZGX_FMULS(a, f), h, FZGX_FMULS(FZGX_FMULS(b, d), i)), FZGX_FMULS(c, e), g);
+    inverse[0][0] = scale * (FZGX_FMSUBS(e, i, FZGX_FMULS(f, h)) / determinant);
+    inverse[0][1] = scale * (-FZGX_FMSUBS(b, i, FZGX_FMULS(c, h)) / determinant);
+    inverse[0][2] = scale * ((FZGX_FMULS(b, f) - FZGX_FMULS(c, e)) / determinant);
+    inverse[1][0] = scale * (-FZGX_FMSUBS(d, i, FZGX_FMULS(f, g)) / determinant);
+    inverse[1][1] = scale * (FZGX_FMSUBS(a, i, FZGX_FMULS(c, g)) / determinant);
+    inverse[1][2] = scale * (-(FZGX_FMULS(a, f) - FZGX_FMULS(c, d)) / determinant);
+    inverse[2][0] = scale * (FZGX_FMSUBS(d, h, FZGX_FMULS(e, g)) / determinant);
+    inverse[2][1] = scale * (-FZGX_FMSUBS(a, h, FZGX_FMULS(b, g)) / determinant);
+    inverse[2][2] = scale * ((FZGX_FMULS(a, e) - FZGX_FMULS(b, d)) / determinant);
 }
 
 /* --- rel/movie_module/fn_12_3E688.c --- */

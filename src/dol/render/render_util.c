@@ -1,6 +1,15 @@
 #include "types.h"
 #include "dolphin/gx.h"
 #include "dolphin/gx/GXPriv.h"
+#include "fzgx_ppcfp.h"
+
+/* x / 2^24, an fdivs in retail whose result is subtracted unfused. GCC turns the division by a power of
+   two into the exact multiplication and then fuses it into the subtract; the explicit product cannot be. */
+#ifdef __MWERKS__
+#define RENDER_DIV_2_24(x) ((x) / 16777216.0f)
+#else
+#define RENDER_DIV_2_24(x) fzgx_fmuls((x), 1.0f / 16777216.0f)
+#endif
 
 typedef struct RenderVec {
     f32 x;
@@ -309,7 +318,7 @@ void fn_80008204(GXColor *color) {
     n = proj[6] / proj[5];
     switch ((u32)proj[0]) {
     case 0:
-        z = -(n - (n - proj[6] / (proj[5] - 1.0f)) / 16777216.0f);
+        z = -(n - RENDER_DIV_2_24(n - proj[6] / (proj[5] - 1.0f)));
         sx = z / proj[1];
         x0 = (1.0f - proj[2]) * sx;
         x1 = (-1.0f - proj[2]) * sx;
@@ -318,7 +327,7 @@ void fn_80008204(GXColor *color) {
         y1 = (-1.0f - proj[4]) * sy;
         break;
     default:
-        z = -(n - (n - -(1.0f + proj[6]) / proj[5]) / 16777216.0f);
+        z = -(n - RENDER_DIV_2_24(n - -(1.0f + proj[6]) / proj[5]));
         sx_2 = 1.0f / proj[1];
         x0 = (1.0f - proj[2]) * sx_2;
         x1 = (-1.0f - proj[2]) * sx_2;
@@ -503,12 +512,12 @@ static inline void RenderCross(RenderVec *a, RenderVec *b, RenderVec *out) {
     f32 z;
 
     ax = a->x;
-    x = ay * bz;
-    x -= az * by;
-    y = az * bx;
-    y -= ax * bz;
-    z = ax * by;
-    z -= ay * bx;
+    x = FZGX_FMULS(ay, bz);
+    FZGX_MSUB_EQ(x, az, by);
+    y = FZGX_FMULS(az, bx);
+    FZGX_MSUB_EQ(y, ax, bz);
+    z = FZGX_FMULS(ax, by);
+    FZGX_MSUB_EQ(z, ay, bx);
     out->x = x;
     out->y = y;
     out->z = z;

@@ -137,6 +137,7 @@ import fnmatch  # noqa: E402
 import multiprocessing  # noqa: E402
 
 import _clang as C  # noqa: E402
+import portflags  # noqa: E402
 from _clang import K, ci  # noqa: E402
 
 TK = ci.TypeKind
@@ -967,10 +968,8 @@ def main():
     port = Path(opt("--port") or os.environ.get("FZGX_PORT") or ROOT / ".fzgx/portable/port")
     valued = {"--only", "--scope", "--jobs", "--json", "--md", "--rev", "--triage", "--port", "--raw", "--from-raw"}
     explicit = [a for i, a in enumerate(sys.argv[1:], 1) if a.endswith(".c") and sys.argv[i - 1] not in valued]
-    common = ["-std=gnu11", "-ffreestanding", "-nostdinc", "-fno-builtin", "-fsigned-char", "-D__SWITCH__",
-              "-include", str(port / "src/compat/mwcc_intrinsics.h"), "-I", str(port / "src/compat"),
-              "-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"), "-I", str(port / "build/probe/include"),
-              "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=", "-ferror-limit=0", "-w"]
+    common = portflags.clang_front(port) + ["-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"), "-I", str(port / "build/probe/include"),
+              *portflags.version_defines("GFZE01"), "-ferror-limit=0", "-w"]
     files = explicit or C.source_files([], data=True)
     if opt("--scope") and not explicit:
         files = [f for f in files if opt("--scope") in f]

@@ -51,6 +51,10 @@ Under MWCC none of these exist: the sources are retail-sized and big-endian. A f
 | 31 | A register the retail callee reads without the C declaring it | M-136, `archive.c` `fn_1_12A350` | the host reads an indeterminate value where the console reads a leftover | `regread_audit.py` |
 | 32 | Bitfield order: MWCC allocates from the MSB, GCC little-endian from the LSB, over storage that is shared | M-141 (`ABACByteFlags`: Y/X changed the view), M-143 (replay flags, input bit views) | the wrong button, a wrong replay state, a wrong air-brake sound | `bitfield_audit.py` |
 | 33 | Array member of a too small dimension, not last, indexed past it: GCC cuts the loop (`-faggressive-loop-optimizations`) | M-140 (`Manager.part[1]`: only the first emblem slice drawn) | a loop runs once; no warning | `shortarr_audit.py --asm`, the port builds with `-fno-aggressive-loop-optimizations` |
+| 34 | Floating-point fusion: MWCC fuses `a*b + c` into fmadds/fnmsubs for its own set of expressions (2268 operations in the matched C of retail), GCC for another (4558 under `-ffp-contract=fast`, 0 under `off`); also `x / 2.0` against `x * 0.5`, `x *= c` against `x = x * c` (swapped `fmuls` operands under MWCC) and the estimate of `frsqrte` | owner decision 2026-12-05 (exact port); files converted with `include/fzgx_ppcfp*.h` | a one-ulp difference grows in the physics and the collision code until a replay of a console run diverges; no warning | `fpfuse_audit.py` (r520, r540) |
+| 35 | A tool that compiles with its own list of flags and so does not see what the port does (`-fno-aggressive-loop-optimizations` missing from `gccone.sh` and `linkcheck.py`, `-fno-strict-aliasing` from `gccone.sh`) | r450 (flags analysis) | a verdict of a tool that is not the port's | `portflags.py --check` (r500); every flag list of a tool comes from `portflags.py` |
+| 36 | A record that holds pointers, passed to a callback that names its fields by raw PowerPC offset (the material hook record: `state` at 0xC, 0x18 on the host) | r550 (found while checking the 438 stage keys) | the hook reads and writes the halves of the `material` and `args` pointers instead of the stage counts | `AV_HOOK_STATE_OFS` with an `offsetof` check; the views audits (`view`, `viewshift`) when the record is a struct |
+| 37 | A `u32 y = a - 1` or `n--` index whose subtrahend is a variable and whose sign test is on the wrong width | r490 (`ghost.c` `fn_1_EB8F4`, M-058 shape) | an index near 2^32 on AArch64, retail reads the last words of the table | `idxunder_audit.py` (r340, r490) |
 
 M-137 is not a defect (retail strings, a disc without the file). M-129..M-131 (story movie) mixed classes 5, 8
 and the port's own Sofdec code; M-134 is class 8 plus the gap "stale object" below.
@@ -126,12 +130,19 @@ Found by running the port, by reading retail assembly, or by luck. Do not rely o
   allocations of a function and its callees against the host heap (M-105, M-066); runtime counts and the growth of
   per-menu leaks (task pools of the `_prolog` files never freed by their `_epilog`: 0x2968 bytes on the host against
   0x173C) need a port-side log of the free bytes of heap 1.
+  r500: `leakpair_audit.py` lists by module the blocks `_prolog` takes and `_epilog` does not give back, with the retail and host sizes: the task pools of nine
+  modules (0x173C retail, 0x2968 host for 0x80 nodes) leak on retail as well until the heap 1 is recreated (`fn_1_451C`), so they are a budget, not a defect;
+  only the port's `mem:` log (free bytes of heap 1 per entry) can confirm it. Open: init/exit pairs registered in tables, the `main_rel` modes, the heap
+  actually aimed at, loop counts, sizes decided at run time.
 - **Stale or uninitialised objects.** M-134: retail reused the texture object of the part drawn last (a stale pointer
   when none was drawn); the host had another object. No audit follows an object's lifetime.
 - **Value-dependent index arithmetic.** `idxunder_audit.py` (r340, class 27) finds `E - K` reaching an index without a lower-bound
   test (M-058 on its pre-fix text). Not covered: a subtrahend that is not a constant (`a - b`), a value forwarded through more than
   one local, `--n`/`n--` as the index, and every row it ranks `triaged` rests on a data contract read by a person (a count that is
   at least 2 by the file format, a caller that passes a constant): a changed data file can break it silently.
+  r490: the audit now also covers `a - b` (a subtrahend that is not a constant), `--n` / `n -= k` / `n--` read through a variable and a value forwarded
+  through several locals, parameters, members and globals of the same function (`ghost.c` `fn_1_EB8F4` fixed). Still not covered: a value passed through a call
+  argument whose callee indexes with the parameter, a callee that returns `a - 1`, and a write killed by a later write.
 - **Registers the callee reads without declaring them** (K&R or `asm` entry points, a value left in r3/r4/f1 by an
   earlier call): `lp64_audit.py` P-count and `fmtargs_audit.py` MISSING see only calls whose callee declares the
   parameter or is a printf-family function. The value itself (M-136's `(u8)to` in r6) needs the retail disassembly.

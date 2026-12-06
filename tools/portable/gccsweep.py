@@ -5,7 +5,9 @@
 were all within reach of the compiler's own diagnostics (M-136 `sprintf(buf, "%s_cv%d.tpl", buf)`: -Wformat "expects a
 matching 'int' argument" and -Wrestrict; M-135/M-133 views past their object: -Warray-bounds / -Wstringop-overflow), but nobody
 read them because the output was neither structured nor keyed. This tool compiles every C source of the host build
-(linkcheck.py's selection) with the port's flags (`-O2 -fno-strict-aliasing`, as src/tools/compile_game.py of the port) plus
+(linkcheck.py's selection) with the port's flags (portflags.json: `-O2 -fno-strict-aliasing -fwrapv ...` as src/tools/compile_game.py of the port, but for
+`-fno-aggressive-loop-optimizations` and `-fno-delete-null-pointer-checks`, which hide what -Waggressive-loop-optimizations and
+-Wnull-dereference report) plus
 the classes of GROUPS below, parses GCC's output into rows and ranks them.
 
 Differences from the port's compile, on purpose (diagnostics only, nothing is linked):
@@ -283,7 +285,8 @@ def fragment_units(lc, tree, version, scratch):
 
 def sweep_flags(lc, port, version, tree, groups, const=False):
     """linkcheck's port flags, `-w` and `-ffreestanding -fno-builtin` replaced by the warning classes (see the docstring)."""
-    base = [f for f in lc.game_flags(port, version, tree) if f not in ("-w", "-ffreestanding", "-fno-builtin")]
+    # the port's flags but for the two that switch off warnings of the `flow` class (portflags consumer gccsweep)
+    base = [f for f in lc.game_flags(port, version, tree, consumer="gccsweep") if f not in ("-w", "-ffreestanding", "-fno-builtin")]
     warn = ["-fmessage-length=0", "-fno-diagnostics-show-caret", "-fno-diagnostics-color", "-fno-diagnostics-show-labels"]
     for g in groups:
         warn += GROUPS[g]

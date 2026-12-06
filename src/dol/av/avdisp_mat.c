@@ -1,4 +1,6 @@
 #include "fzgx_layout.h"
+#include "layout_check.h"
+#include "dol/av_callbacks.h"
 #include "types.h"
 #include "dolphin/os/OSArena.h"
 #include "dol/avdisp_diagnostics.h"
@@ -10,6 +12,7 @@
 #include "psvec.h"
 #include "mmu_addr.h"
 #include "fzgx_endian.h"
+#include "fzgx_ppcfp.h"
 extern u8 lbl_8019F130[];
 typedef struct AvDispVectorStorage {
     Vec3 position;
@@ -104,6 +107,8 @@ struct fn_80075908_State { u32 a[11]; };
 /* Record handed to the material hook (AvMaterialHook): the hooks read the material and the state
    argument as pointers, so they are pointer members (offsets 4 and 8 on the 32-bit retail layout). */
 struct fn_80075908_Callback { u32 a0; void *material; void *args; struct fn_80075908_State state; };
+/* The hooks in the stage modules name `state` by raw offset: AV_HOOK_STATE_OFS (av_callbacks.h). */
+typedef char fn_80075908_Callback_state_ofs[(LAYOUT_OFFSETOF(struct fn_80075908_Callback, state) == AV_HOOK_STATE_OFS) ? 1 : -1];
 typedef void (*fn_80075908_Fn0)(void *);
 extern u32 fn_80072168(u32);
 extern void fn_80074D88(uptr, uptr, void *);
@@ -598,12 +603,12 @@ void fn_80076790(void) {
     scale = lbl_801A74A0;
     loc_20 = *(Vec3 *)lbl_8019F14C;
     loc_14 = lbl_801A3220.unk_50;
-    loc_14.x = loc_14.x * scale;
-    loc_14.y = loc_14.y * scale;
-    loc_14.z = loc_14.z * scale;
-    loc_20.x = lbl_801A748C * (loc_14.x + loc_20.x);
-    loc_20.y = lbl_801A748C * (loc_14.y + loc_20.y);
-    loc_20.z = lbl_801A748C * (loc_14.z + loc_20.z);
+    loc_14.x = FZGX_FMULS(loc_14.x, scale);
+    loc_14.y = FZGX_FMULS(loc_14.y, scale);
+    loc_14.z = FZGX_FMULS(loc_14.z, scale);
+    loc_20.x = FZGX_FMULS(lbl_801A748C, loc_14.x + loc_20.x);
+    loc_20.y = FZGX_FMULS(lbl_801A748C, loc_14.y + loc_20.y);
+    loc_20.z = FZGX_FMULS(lbl_801A748C, loc_14.z + loc_20.z);
     loc_8.x = loc_20.x - loc_14.x;
     loc_8.y = loc_20.y - loc_14.y;
     loc_8.z = loc_20.z - loc_14.z;
@@ -1796,6 +1801,21 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
 /* Portable C for the assembly units fn_80078538, fn_80078884 and fn_80078944
    (src/dol/<name>.s), which MWCC builds from the .s files. */
 
+/* One matrix row applied to a position, as the paired-single code does: ps_mul of the x and y terms
+   (rounded), ps_madd fusing the z term onto the x lane and the translation (times the constant 1.0)
+   onto the y lane, then ps_sum0. */
+static f32 avdisp_skin_pos(const f32 *r, const f32 *v) {
+    f32 lo = fzgx_fmadds(r[2], v[2], fzgx_fmuls(r[0], v[0]));
+    f32 hi = fzgx_fmadds(r[3], 1.0f, fzgx_fmuls(r[1], v[1]));
+
+    return fzgx_fadds(lo, hi);
+}
+
+/* The same row applied to a normal: all products rounded (ps_mul), summed by ps_sum1/ps_sum0. */
+static f32 avdisp_skin_nrm(const f32 *r, const f32 *v) {
+    return fzgx_fadds(fzgx_fmuls(r[2], v[5]), fzgx_fadds(fzgx_fmuls(r[0], v[3]), fzgx_fmuls(r[1], v[4])));
+}
+
 /* Envelope skinning. hdr: +0 output vertex count, +4 offset of the influence records,
    +8 offset of the 0x40-byte output vertices (+0 position, +0xC normal, +0x34 u8 record
    count). A record (0x20 bytes) holds a position, a normal, a u16 index into the matrix
@@ -1826,12 +1846,12 @@ s32 fn_80078538(u8 *hdr) {
             for (k = 0; k < 6; k++) {
                 v[k] = FZGX_BE_F32_LOAD(rec + k * 4);
             }
-            px += ((m[0] * v[0] + m[2] * v[2]) + (m[1] * v[1] + m[3])) * w;
-            py += ((m[4] * v[0] + m[6] * v[2]) + (m[5] * v[1] + m[7])) * w;
-            pz += ((m[8] * v[0] + m[10] * v[2]) + (m[9] * v[1] + m[11])) * w;
-            nx += m[2] * v[5] + (m[0] * v[3] + m[1] * v[4]);
-            ny += m[6] * v[5] + (m[4] * v[3] + m[5] * v[4]);
-            nz += m[10] * v[5] + (m[8] * v[3] + m[9] * v[4]);
+            px = fzgx_fmadds(avdisp_skin_pos(m + 0, v), w, px);
+            py = fzgx_fmadds(avdisp_skin_pos(m + 4, v), w, py);
+            pz = fzgx_fmadds(avdisp_skin_pos(m + 8, v), w, pz);
+            nx = fzgx_fadds(avdisp_skin_nrm(m + 0, v), nx);
+            ny = fzgx_fadds(avdisp_skin_nrm(m + 4, v), ny);
+            nz = fzgx_fadds(avdisp_skin_nrm(m + 8, v), nz);
             rec += 0x20;
             cursor = (cursor + 0x20) & 0x7FF;
         } while (--n > 0);

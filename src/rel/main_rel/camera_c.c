@@ -1,4 +1,6 @@
 #include "types.h"
+/* a block compiled without this prologue (noprologue) declares lbl_1_bss_1010 as its own cluster; the whole file views camera.h's object */
+#define CAMERA_C_C_PROLOGUE
 #include "mmu_addr.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
@@ -957,7 +959,11 @@ typedef struct CameraGlobals {
 } CameraGlobals;
 
 #ifdef __MWERKS__
+#ifndef CAMERA_C_C_PROLOGUE
 extern CameraGlobals lbl_1_bss_1010;
+#else
+#define lbl_1_bss_1010 (*(CameraGlobals *)&lbl_1_bss_1010)
+#endif
 
 // Copies the live camera state into its snapshot and resets the snapshot flag.
 void camera_snapshot(void) {
@@ -972,6 +978,9 @@ void camera_snapshot(void) {
     lbl_1_bss_1010.unk_28 = lbl_1_bss_1010.unk_E8;
     lbl_1_bss_1010.unk_3C = 0;
 }
+#ifdef CAMERA_C_C_PROLOGUE
+#undef lbl_1_bss_1010
+#endif
 #else
 /* The cluster members are separate objects here: cluster offsets 0x08, 0x3C and 0xC8 are
  * camera_state, lbl_1_bss_104C and lbl_1_bss_10D8. */

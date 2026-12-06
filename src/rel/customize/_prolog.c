@@ -1,4 +1,6 @@
 #include "types.h"
+/* a block compiled without this prologue (noprologue) keeps its own object views; the whole file declares the objects once */
+#define PROLOG_C_PROLOGUE
 #include "rel/main_rel/task_pool.h"
 #include "fzgx_interior.h"
 #include "fzgx_run.h"
@@ -803,7 +805,7 @@ int fn_3_AF8(Fn3AF8Arg *arg) {
 /* fzgx:end fn_3_AF8 */
 
 /* fzgx:begin fn_3_B30 */
-s32 fn_3_B30(Fn3AF8Arg *data) {
+int fn_3_B30(Fn3AF8Arg *data) {
     s16 index = data->index;
     u32 *entry = (u32 *)((*(u8 (*)[132868])&lbl_3_bss_140) + index * 0x81c0);
     *entry |= (u32)1 << 31;
@@ -1424,7 +1426,6 @@ extern char lbl_3_data_15D4[];
 /* WARNING: compiler-diff device, not original code: MWCC keeps the blend as a packed word, but AAPCS64
    returns the 4-byte colour in a register the same way only as a struct. */
 #ifdef __MWERKS__
-extern u32 fn_800081C8(fn_3_10A4_Color a, fn_3_10A4_Color b, f32 t);
 typedef u32 fn_3_10A4_Blend;
 #define FN_3_10A4_SET(col, tmp) ((col).v = (tmp))
 #else
@@ -1447,6 +1448,9 @@ extern void fn_1_4D4C8(fn_3_10A4_Color c, f32, f32);
 extern void fn_1_49528(fn_3_10A4_Color c);
 
 void fn_3_10A4(u8 *arg0) {
+#ifdef __MWERKS__
+    extern u32 fn_800081C8(fn_3_10A4_Color a, fn_3_10A4_Color b, f32 t);
+#endif
     /* Interpret the packed interpolation result as RGBA bytes. */
     union {
         fn_3_10A4_Color c;
@@ -2878,7 +2882,7 @@ struct fn_3_368C_lbl_3_bss_0 {
 };
 
 /* Block-local views of the retail TU clusters; the collapsed TU already declares these objects. */
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(PROLOG_C_PROLOGUE)
 extern struct fn_3_368C_lbl_3_bss_0 lbl_3_bss_0;
 extern struct fn_3_368C_lbl_3_data_0 lbl_3_data_0;
 #endif
@@ -3695,7 +3699,7 @@ void fn_3_3AE8(s16 arg0, fn_3_3AE8_MenuEntry *arg1, s16 arg2) {
 
 extern uptr lbl_3_bss_20850;
 /* Block-local views of the retail TU clusters; the collapsed TU already declares these objects. */
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(PROLOG_C_PROLOGUE)
 extern struct fn_3_3E58_lbl_3_data_0 lbl_3_data_0;
 #endif
 extern s32 fn_1_3F8C(char *, void *, void *, u32);
@@ -3757,7 +3761,7 @@ void fn_3_3E58(void) {
 /* fzgx:begin fn_3_3F20 */
 
 extern u32 lbl_801A66A8;
-extern s32 fn_1_4C10(void);
+extern int fn_1_4C10(void);
 extern void fn_1_4A00(s32, u8, void *);
 extern void fn_1_A2D84(u32);
 
@@ -3913,7 +3917,7 @@ void fn_3_4218(void) {
 #include "types.h"
 
 /* Block-local views of the retail TU clusters; the collapsed TU already declares these objects. */
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(PROLOG_C_PROLOGUE)
 extern u8 lbl_3_bss_140;
 extern struct fn_3_4380_lbl_3_data_0 lbl_3_data_0;
 #endif
@@ -5298,7 +5302,7 @@ void fn_3_5500(void) {
 
 /* fzgx:begin fn_3_5A50 */
 extern void fn_3_5E88(s16);
-extern void fn_1_48140(s32);
+extern void fn_1_48140(int);
 extern void fn_1_7F3AC(void *);
 
 struct fn_3_5A50_InitData { u32 words[41]; };
@@ -6448,7 +6452,7 @@ s16 fn_3_6AC4(void) {
 /* fzgx:end fn_3_6AC4 */
 
 /* fzgx:begin fn_3_6D2C */
-extern s32 fn_1_4C10(void);
+extern int fn_1_4C10(void);
 extern s16 fn_3_6AC4(void);
 
 extern void fn_1_4A00(s32, u8, void *);
@@ -7143,7 +7147,7 @@ s16 fn_3_7360(void) {
 /* fzgx:end fn_3_7360 */
 
 /* fzgx:begin fn_3_7594 */
-extern s32 fn_1_4C10(void);
+extern int fn_1_4C10(void);
 extern s16 fn_3_7360(void);
 
 
@@ -7964,11 +7968,6 @@ extern u32 lbl_801A66A8;
 extern u32 lbl_3_bss_243C0[8304];
 extern s16 lbl_3_bss_7EBB0[41];
 extern s16 lbl_3_bss_7EC02;
-/* Argument extension in this block follows these spellings; the collapsed TU keeps the earlier prototypes. */
-#ifdef __MWERKS__
-extern void fn_3_BD00(s16, u32, u32, u32);
-extern u32 fn_1_151BE8(s16, s32);
-#endif
 extern void fn_1_A2D84(u32);
 extern s16 fn_1_14F118(s16, s16);
 extern void fn_80008BA8(void *, void *, u32);
@@ -8002,6 +8001,11 @@ static inline s16 fn_3_83CC_find_part(fn_3_83CC_CustomizePanel *panel)
 
 s16 fn_3_83CC(void)
 {
+    /* Argument extension in this function follows these spellings; the file-scope prototypes differ. */
+#ifdef __MWERKS__
+    extern void fn_3_BD00(s16, u32, u32, u32);
+    extern u32 fn_1_151BE8(s16, s32);
+#endif
     s16 result;
     s16 controller;
     s16 slot;
@@ -8746,7 +8750,7 @@ static union { char v[8]; u32 w[2]; } fzgx_pool_init_lbl_3_data_15CC = {"SLOT"};
 /* lbl_3_bss_140 as its 0x81C0-byte save slots */
 #define fn_3_8A90_saves ((fn_3_8A90_Save *)&lbl_3_bss_140)
 
-extern s32 fn_3_B30(struct Fn3AF8Arg *);
+extern int fn_3_B30(struct Fn3AF8Arg *);
 extern void fn_3_BFC(char *, void *, const char *, const char *);
 extern void fn_3_E64(u8 *);
 extern s16 fn_3_83CC(void);
@@ -8865,7 +8869,7 @@ FZGX_OWNER(lbl_3_bss_20850);
 #endif
 static u8 fn_3_8A90__fzgx_pool_lbl_3_bss_20854[0x3B20];
 #ifdef __MWERKS__
-s32 (*lbl_3_bss_24370__fzgx_offset_4)(struct Fn3AF8Arg *);
+int (*lbl_3_bss_24370__fzgx_offset_4)(Fn3AF8Arg *);
 static void *fn_3_8A90__lbl_3_bss_24370__fzgx_offset_8;
 #else
 #define fn_3_8A90__lbl_3_bss_24370__fzgx_offset_8 (lbl_3_bss_24370.arg)
@@ -11074,7 +11078,7 @@ static union { char v[8]; u32 w[2]; } fn_3_A12C__fzgx_pool_init_lbl_3_data_15CC 
 /* lbl_3_bss_140 as its 0x81C0-byte save slots */
 #define fn_3_A12C_saves ((fn_3_A12C_Save *)&lbl_3_bss_140)
 
-extern s32 fn_3_B30(struct Fn3AF8Arg *);
+extern int fn_3_B30(struct Fn3AF8Arg *);
 extern void fn_3_BFC(char *, void *, const char *, const char *);
 extern void fn_3_E64(u8 *);
 extern s32 fn_3_9CA8(void);
@@ -11190,7 +11194,7 @@ FZGX_OWNER(lbl_3_bss_20850);
 #endif
 static u8 fn_3_A12C__fzgx_pool_lbl_3_bss_20854[0x3B20];
 #ifdef __MWERKS__
-s32 (*lbl_3_bss_24370__fzgx_offset_4)(struct Fn3AF8Arg *);
+int (*lbl_3_bss_24370__fzgx_offset_4)(Fn3AF8Arg *);
 static void *fn_3_A12C__lbl_3_bss_24370__fzgx_offset_8;
 #else
 #define fn_3_A12C__lbl_3_bss_24370__fzgx_offset_8 (lbl_3_bss_24370.arg)

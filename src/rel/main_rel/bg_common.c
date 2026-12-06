@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/game_task.h"
 #include "mmu_addr.h"
 #include "gcmf_be.h"
@@ -346,16 +347,16 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
     loc_8.y = v11;
     loc_8.x = v10;
     loc_8.z = v11;
-    if (fn_1_54E34(&loc_8, v10 + (f32)(p_lbl_1_rodata_78D0->unk_1C * v6)) == 0) {
+    if (fn_1_54E34(&loc_8, v10 + FZGX_FMULS_CAST(p_lbl_1_rodata_78D0->unk_1C, v6)) == 0) {
         v14 = arg0->unk_6C;
-        arg0->unk_6C = v14 + (f32)(p_lbl_1_rodata_78D0->unk_20 * (f32)(p_lbl_1_rodata_78D0->unk_24 - v14));
+        arg0->unk_6C = v14 + FZGX_FMULS_CAST(p_lbl_1_rodata_78D0->unk_20, (f32)(p_lbl_1_rodata_78D0->unk_24 - v14));
     } else {
         v12 = p_lbl_1_rodata_78D0->unk_18;
         lbl_8006E1F0(&loc_20, p_lbl_1_rodata_78D0->unk_10, v12, v12);
         psvec_set(&loc_8, mathutilData->mtxA[2][3], mathutilData->mtxA[1][3], mathutilData->mtxA[0][3]);
         v16 = loc_8.z;
         if (v16 < p_lbl_1_rodata_78D0->unk_18) {
-            v17 = (((f32)(p_lbl_1_rodata_78D0->unk_28 * loc_8.x) + (f32)(p_lbl_1_rodata_78D0->unk_2C * loc_8.y)) / v16);
+            v17 = ((FZGX_FMULS_CAST(p_lbl_1_rodata_78D0->unk_28, loc_8.x) + FZGX_FMULS_CAST(p_lbl_1_rodata_78D0->unk_2C, loc_8.y)) / v16);
         } else {
             v17 = 0;
         }
@@ -379,9 +380,9 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
             v26 = 0;
             v27 = p_lbl_1_rodata_78D0->unk_30;
             v28 = p_lbl_1_rodata_78D0->unk_38;
-            for (; v23 < v4; v23 = v23 + (f32)(v28 * v30)) {
+            for (; v23 < v4; v23 = v23 + FZGX_FMULS_CAST(v28, v30)) {
                 v29 = v23 * v5;
-                v30 = v6 * (v25 + (f32)(v27 * v29));
+                v30 = v6 * (v25 + FZGX_FMULS_CAST(v27, v29));
                 if (fn_1_54E34(BGC_MODEL_POS(v3),v30) != 0) {
                     v33 = (v24 + (s32)(p_lbl_1_rodata_78D0->unk_34 * v29));
                     v32 = p_lbl_1_rodata_78D0->unk_10 - v29;
@@ -407,7 +408,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
         v28 = p_lbl_1_rodata_78D0->unk_3C * v6;
         if (fn_1_54E34(BGC_MODEL_POS(v3),v28) != 0) {
             v37 = p_lbl_1_rodata_78D0->unk_10 + loc_20.z;
-            v38 = p_lbl_1_rodata_78D0->unk_20 + (f32)(p_lbl_1_rodata_78D0->unk_40 * v37);
+            v38 = p_lbl_1_rodata_78D0->unk_20 + FZGX_FMULS_CAST(p_lbl_1_rodata_78D0->unk_40, v37);
             fn_1_5621C(loc_14.x * v38, loc_14.y * v38, loc_14.z * v38, v38);
             lbl_8006DAEC();
             lbl_8006D7B0();
@@ -433,7 +434,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
                 v42 = p_lbl_1_rodata_78D0->unk_44;
             }
             v45 = arg0->unk_6C;
-            arg0->unk_6C = v45 + (f32)(p_lbl_1_rodata_78D0->unk_38 * (f32)(v42 - v45));
+            arg0->unk_6C = v45 + FZGX_FMULS_CAST(p_lbl_1_rodata_78D0->unk_38, (f32)(v42 - v45));
             v47 = arg0->count;
             v48 = (Vec3f *)arg0->points3;
             for (; v47 > 0; v47--) {
@@ -449,7 +450,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
                 v5 = v62 * v63;
                 v65 = p_lbl_1_rodata_78D0->unk_40;
                 v2 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 184));
-                v28 = v65 * (v6 * (p_lbl_1_rodata_78D0->unk_10 + (f32)(p_lbl_1_rodata_78D0->unk_50 * v5)));
+                v28 = v65 * (v6 * (p_lbl_1_rodata_78D0->unk_10 + FZGX_FMULS_CAST(p_lbl_1_rodata_78D0->unk_50, v5)));
                 if (fn_1_54E34(BGC_MODEL_POS(v2),v28) != 0) {
                     lbl_8006DAEC();
                     v68 = v5 * arg0->unk_6C;
@@ -475,7 +476,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
                 v73 = v72 / BGC_MODEL_RADIUS(v2);
                 v5 = p_lbl_1_rodata_78D0->unk_58 * v71;
                 fzgx_live = p_lbl_1_rodata_78D0->unk_5C;
-                v28 = fzgx_live * (v6 * (v72 + (f32)(p_lbl_1_rodata_78D0->unk_60 * v5)));
+                v28 = fzgx_live * (v6 * (v72 + FZGX_FMULS_CAST(p_lbl_1_rodata_78D0->unk_60, v5)));
                 if (fn_1_54E34(BGC_MODEL_POS(v2),v28) != 0) {
                     lbl_8006DAEC();
                     v76 = fn_1_103264_operand(arg0->unk_6C, (p_lbl_1_rodata_78D0->unk_14 * v5));
@@ -549,8 +550,9 @@ typedef struct {
     s32 unk_28;
 } BgTexState;
 
+#include "dol/av_callbacks.h"
 typedef struct BgTexObj {
-    u8 pad_0[0xC];
+    u8 pad_0[AV_HOOK_STATE_OFS];   /* the hook record's `state` (avdisp_mat.c) */
     BgTexState state;
 } BgTexObj;
 
@@ -919,10 +921,10 @@ void fn_1_103FCC(void *arg0) {
     if (!(v7 >= -loc_C)) {
         v10 = v5 / v7;
         v11 = (loc_18.y * loc_24.a[3]);
-        v12 = (v10 * (loc_18.x * loc_24.a[1]));
+        v12 = FZGX_FMULS(v10, (loc_18.x * loc_24.a[1]));
         v13 = v0 + t0 * sizeof(Fn1_103D28_Rec) + 2276;
         v14 = loc_24.a[2] + v12;
-        v15 = loc_24.a[4] + (f32)(v10 * v11);
+        v15 = loc_24.a[4] + FZGX_FMULS_CAST(v10, v11);
         t11 = fn_1_9E514(v7 + BGC_MODEL_RADIUS(v3));
         v16 = BG_CHAIN_POINTS(v13);
         v18 = (f32 *)(v0 + t0 * sizeof(Fn1_103D28_Buf) + 964);
@@ -932,15 +934,15 @@ void fn_1_103FCC(void *arg0) {
             if (*(u32 *)(v21 + 4) > t11) {
                 v22 = *(f32 *)v20;
                 v8 = 0.5f;
-                *(f32 *)v20 = v22 + (f32)(v8 * (f32)(((f32 *)((u8 *)v0 + 1284))[t0] - v22));
+                *(f32 *)v20 = v22 + FZGX_FMULS_CAST(v8, (f32)(((f32 *)((u8 *)v0 + 1284))[t0] - v22));
             } else if (*(u8 *)(v21 + 8) == 255) {
                 v23 = *(f32 *)v20;
                 v8 = 0.5f;
-                *(f32 *)v20 = v23 + (f32)(v8 * (f32)(-0.1f - v23));
+                *(f32 *)v20 = v23 + FZGX_FMULS_CAST(v8, (f32)(-0.1f - v23));
             } else {
                 v24 = *(f32 *)v20;
                 v8 = 0.5f;
-                *(f32 *)v20 = v24 + (f32)(v8 * (f32)(-0.1f - v24));
+                *(f32 *)v20 = v24 + FZGX_FMULS_CAST(v8, (f32)(-0.1f - v24));
             }
             v20 += 4;
             v21 += 12;
@@ -981,7 +983,7 @@ void fn_1_103FCC(void *arg0) {
             v41 += 4;
         }
         v38 = 2.0f / v38;
-        v40 *= v38;
+        v40 = FZGX_FMULS(v40, v38);
         v40 -= 0.8f;
         v46 = loc_18.z;
         v43 = loc_18.y;
@@ -998,12 +1000,12 @@ void fn_1_103FCC(void *arg0) {
             v46 = 0.0f;
             if (v44 < v46) v45 = v46;
         }
-        v47 = 1.0f - (f32)(0.7f * v45);
+        v47 = 1.0f - FZGX_FMULS_CAST(0.7f, v45);
         fn_1_56000(1, 3, 0);
         v8 = 8192.0f;
         v48 = 24576.0f;
         v49 = FZGX_MMU_ADDR(*(u32 *)(v0 + 3284));
-        v50 = (v48 + (f32)(v8 * ((f32)(0.7f * v14) + v15)));
+        v50 = (v48 + FZGX_FMULS_CAST(v8, (FZGX_FMULS_CAST(0.7f, v14) + v15)));
         lbl_8006DAEC();
         v51 = ((f32 *)((u8 *)v0 + 1300))[t0];
         v54 = v51 << 16;
@@ -1035,11 +1037,11 @@ void fn_1_103FCC(void *arg0) {
         v8 = 1.0f;
         fn_1_5621C(v8, v8, v8, v8);
         fn_1_56000(1, 3, 1);
-        v8 = 0.5f * v15;
+        v8 = FZGX_FMULS(0.5f, v15);
         v62 = 4096.0f;
         v63 = 24576.0f;
         v64 = FZGX_MMU_ADDR(*(u32 *)(v0 + 3284));
-        v65 = (v63 + (f32)(v62 * (v14 + v8)));
+        v65 = (v63 + FZGX_FMULS_CAST(v62, (v14 + v8)));
         if (v44 > 0.0f) {
             fn_1_56000(1, 3, 0);
             mathutil_mtxA_rotate_z((s16)v65);
@@ -1137,15 +1139,15 @@ void fn_1_104730(int index, int use_matrix) {
         break;
     }
 
-    entry->near_.x = pos.x + (f32)(entry->basis.dir.x * a) + (f32)(entry->basis.up.x * b);
-    entry->near_.y = pos.y + (f32)(entry->basis.dir.y * a) + (f32)(entry->basis.up.y * b);
-    entry->near_.z = pos.z + (f32)(entry->basis.dir.z * a) + (f32)(entry->basis.up.z * b);
-    entry->mid.x = pos.x + (f32)(c->mid_dir * entry->basis.dir.x) + (f32)(c->mid_up * entry->basis.up.x);
-    entry->mid.y = pos.y + (f32)(c->mid_dir * entry->basis.dir.y) + (f32)(c->mid_up * entry->basis.up.y);
-    entry->mid.z = pos.z + (f32)(c->mid_dir * entry->basis.dir.z) + (f32)(c->mid_up * entry->basis.up.z);
-    entry->far_.x = pos.x + (f32)(entry->basis.dir.x * c->far_dir) + (f32)(entry->basis.up.x * c->far_up);
-    entry->far_.y = pos.y + (f32)(entry->basis.dir.y * c->far_dir) + (f32)(entry->basis.up.y * c->far_up);
-    entry->far_.z = pos.z + (f32)(entry->basis.dir.z * c->far_dir) + (f32)(entry->basis.up.z * c->far_up);
+    entry->near_.x = pos.x + FZGX_FMULS_CAST(entry->basis.dir.x, a) + FZGX_FMULS_CAST(entry->basis.up.x, b);
+    entry->near_.y = pos.y + FZGX_FMULS_CAST(entry->basis.dir.y, a) + FZGX_FMULS_CAST(entry->basis.up.y, b);
+    entry->near_.z = pos.z + FZGX_FMULS_CAST(entry->basis.dir.z, a) + FZGX_FMULS_CAST(entry->basis.up.z, b);
+    entry->mid.x = pos.x + FZGX_FMULS_CAST(c->mid_dir, entry->basis.dir.x) + FZGX_FMULS_CAST(c->mid_up, entry->basis.up.x);
+    entry->mid.y = pos.y + FZGX_FMULS_CAST(c->mid_dir, entry->basis.dir.y) + FZGX_FMULS_CAST(c->mid_up, entry->basis.up.y);
+    entry->mid.z = pos.z + FZGX_FMULS_CAST(c->mid_dir, entry->basis.dir.z) + FZGX_FMULS_CAST(c->mid_up, entry->basis.up.z);
+    entry->far_.x = pos.x + FZGX_FMULS_CAST(entry->basis.dir.x, c->far_dir) + FZGX_FMULS_CAST(entry->basis.up.x, c->far_up);
+    entry->far_.y = pos.y + FZGX_FMULS_CAST(entry->basis.dir.y, c->far_dir) + FZGX_FMULS_CAST(entry->basis.up.y, c->far_up);
+    entry->far_.z = pos.z + FZGX_FMULS_CAST(entry->basis.dir.z, c->far_dir) + FZGX_FMULS_CAST(entry->basis.up.z, c->far_up);
     fn_1_627C(id);
 }
 #pragma opt_propagation reset
@@ -1374,16 +1376,16 @@ void fn_1_1049E0(void *arg0, f32 arg1) {
             rest = span - elapsed;
             switch (phase) {
             case 1:
-                rec->pos[0] = ((f32)(rec->start[0] * elapsed) + (f32)(rec->middle[0] * rest)) / span;
-                rec->pos[1] = ((f32)(rec->start[1] * elapsed) + (f32)(rec->middle[1] * rest)) / span;
-                rec->pos[2] = ((f32)(rec->start[2] * elapsed) + (f32)(rec->middle[2] * rest)) / span;
+                rec->pos[0] = (FZGX_FMULS_CAST(rec->start[0], elapsed) + FZGX_FMULS_CAST(rec->middle[0], rest)) / span;
+                rec->pos[1] = (FZGX_FMULS_CAST(rec->start[1], elapsed) + FZGX_FMULS_CAST(rec->middle[1], rest)) / span;
+                rec->pos[2] = (FZGX_FMULS_CAST(rec->start[2], elapsed) + FZGX_FMULS_CAST(rec->middle[2], rest)) / span;
                 rec->unk_80 = rec->unk_82 * elapsed + (elapsed * (rec->unk_84 * elapsed)) / 2 + (elapsed * (elapsed * (rec->unk_86 * elapsed))) / 6;
                 break;
             case 2:
                 rec->pos[0] = rec->middle[0];
                 rec->pos[1] = rec->middle[1];
                 rec->pos[2] = rec->middle[2];
-                rec->unk_78 = ((f32)(-20.0f * elapsed) + (f32)(15.0f * rest)) / span;
+                rec->unk_78 = (FZGX_FMULS_CAST(-20.0f, elapsed) + FZGX_FMULS_CAST(15.0f, rest)) / span;
                 if (lbl_1_bss_6F239 == 0) {
                     fn_1_A2D84(0xA9091800);
                     lbl_1_bss_6F239 = 1;
@@ -1395,9 +1397,9 @@ void fn_1_1049E0(void *arg0, f32 arg1) {
                 rec->pos[2] = rec->middle[2];
                 break;
             case 4:
-                rec->pos[0] = ((f32)(rec->middle[0] * elapsed) + (f32)(rec->end[0] * rest)) / span;
-                rec->pos[1] = ((f32)(rec->middle[1] * elapsed) + (f32)(rec->end[1] * rest)) / span;
-                rec->pos[2] = ((f32)(rec->middle[2] * elapsed) + (f32)(rec->end[2] * rest)) / span;
+                rec->pos[0] = (FZGX_FMULS_CAST(rec->middle[0], elapsed) + FZGX_FMULS_CAST(rec->end[0], rest)) / span;
+                rec->pos[1] = (FZGX_FMULS_CAST(rec->middle[1], elapsed) + FZGX_FMULS_CAST(rec->end[1], rest)) / span;
+                rec->pos[2] = (FZGX_FMULS_CAST(rec->middle[2], elapsed) + FZGX_FMULS_CAST(rec->end[2], rest)) / span;
                 rec->unk_80 = rec->unk_82 * rest + (rest * (rec->unk_84 * rest)) / 2 + (rest * (rest * (rec->unk_86 * rest))) / 6;
                 fn_1_A2D84(0xA9091900);
                 break;
@@ -1808,9 +1810,9 @@ void fn_1_105BD8(u32 id, u32 *a, u32 *b, u32 *c, u32 *d) {
         cz = ((Vec3 *)c)->z;
         bx = ((Vec3 *)b)->x;
         cx = ((Vec3 *)c)->x;
-        x = (fn_1_105BD8_operand(bz, cy)) - cz * ((Vec3 *)b)->y;
-        y = (f32)(((cz) * bx)) - cx * bz;
-        z = (f32)(cx * ((Vec3 *)b)->y) - cy * bx;
+        x = FZGX_FNMSUBS(cz, ((Vec3 *)b)->y, (fn_1_105BD8_operand(bz, cy)));
+        y = FZGX_FNMSUBS(cx, bz, FZGX_FMULS_CAST((cz), bx));
+        z = FZGX_FNMSUBS(cy, bx, FZGX_FMULS_CAST(cx, ((Vec3 *)b)->y));
         ((Vec3 *)d)->x = x;
         ((Vec3 *)d)->y = y;
         ((Vec3 *)d)->z = z;
@@ -1900,7 +1902,7 @@ static inline s32 fn_1_105CC8_rand15(void) {
 }
 
 static inline f32 spread(s32 k) {
-    return (f32)(2.5f * (k / 32767.0f)) - 1.25f;
+    return FZGX_FMULS_CAST(2.5f, (k / 32767.0f)) - 1.25f;
 }
 
 void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, Vec3 *pos,
@@ -1911,7 +1913,7 @@ void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, V
         acc = *pos;
         c -= 3.0f;
         r = fn_1_105CC8_rand15() / 32767.0f;
-        dist = c + (f32)(r * (30.0f - c));
+        dist = c + FZGX_FMULS_CAST(r, (30.0f - c));
         psvec_madd(&acc, dir, dist);
         k = fn_1_105CC8_rand15();
         scale_up = (3.0f + dist) * fn_1_A71AC() * spread(k);
@@ -1926,7 +1928,7 @@ void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, V
         entry->unk_0.z = 0.0f;
         entry->unk_C = 45.0f - dist;
         p->unk_0 = acc;
-        s = 1.0f - (f32)(0.3f * r);
+        s = 1.0f - FZGX_FMULS_CAST(0.3f, r);
         p->unk_C[0] = col.r * s;
         p->unk_C[1] = col.g * s;
         p->unk_C[2] = col.b * s;
@@ -2028,8 +2030,8 @@ static inline f32 dist_sq(Vec3 *a, Vec3 *b) {
     dz = a->z;
     dz -= b->z;
     dx *= dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return dx;
 }
 
@@ -2040,9 +2042,9 @@ static inline void cross(Vec3 *a, Vec3 *b, Vec3 *axb) {
     f32 nx = ay * bz;
     f32 ny = az * bx;
     f32 nz = ax * by;
-    nx -= az * by;
-    ny -= ax * bz;
-    nz -= ay * bx;
+    FZGX_MSUB_EQ(nx, az, by);
+    FZGX_MSUB_EQ(ny, ax, bz);
+    FZGX_MSUB_EQ(nz, ay, bx);
     axb->x = nx;
     axb->y = ny;
     axb->z = nz;
@@ -2085,22 +2087,22 @@ static inline void fn_1_105CC8_body(Fn106084Entry *entry, Fn106084Slot *p, u8 *c
         c -= 3.0f;
         r = fn_1_106084_rand15() / 32767.0f;
         k = fn_1_106084_rand15();
-        dist = c + (f32)(r * (30.0f - c));
+        dist = c + FZGX_FMULS_CAST(r, (30.0f - c));
         psvec_scale_add(&acc, dir, dist, &acc);
         s = (3.0f + dist) * fn_1_A71AC();
-        scale_up = s * ((f32)(2.5f * (k / 32767.0f)) - 1.25f);
+        scale_up = s * (FZGX_FMULS_CAST(2.5f, (k / 32767.0f)) - 1.25f);
         k = fn_1_106084_rand15();
         psvec_scale_add(&acc, up, scale_up, &acc);
         s = (3.0f + dist) * fn_1_A71AC();
         m = b * s;
-        scale_side = m * ((f32)(2.5f * (k / 32767.0f)) - 1.25f);
+        scale_side = m * (FZGX_FMULS_CAST(2.5f, (k / 32767.0f)) - 1.25f);
         psvec_scale_add(&acc, side, scale_side, &acc);
         entry->unk_0.x = 0.0f;
         entry->unk_0.y = -0.5f;
         entry->unk_0.z = 0.0f;
         entry->unk_C = 45.0f - dist;
         p->unk_0 = acc;
-        s = 1.0f - (f32)(0.3f * r);
+        s = 1.0f - FZGX_FMULS_CAST(0.3f, r);
         p->unk_C[0] = col[0] * s;
         p->unk_C[1] = col[1] * s;
         p->unk_C[2] = col[2] * s;
@@ -2149,10 +2151,10 @@ void fn_1_106084(u8 *base, s32 index, f32 t, f32 num, f32 den) {
 
     if (fn_1_58C4() <= 2) {
         *(u32 *)(base + 0xC000) = entries_per_view();
-        base[0xC004] = base[0xC005] = base[0xC006] = (f32)(32.0f * t) + (f32)(96.0f * (1.0f - t));
-        base[0xC007] = (48.0f * t) + (f32)(160.0f * (1.0f - t));
-        base[0xC008] = base[0xC009] = base[0xC00A] = (f32)(64.0f * t) + (f32)(128.0f * (1.0f - t));
-        base[0xC00B] = (48.0f * t) + (f32)(192.0f * (1.0f - t));
+        base[0xC004] = base[0xC005] = base[0xC006] = FZGX_FMULS_CAST(32.0f, t) + FZGX_FMULS_CAST(96.0f, (1.0f - t));
+        base[0xC007] = FZGX_FMULS(48.0f, t) + FZGX_FMULS_CAST(160.0f, (1.0f - t));
+        base[0xC008] = base[0xC009] = base[0xC00A] = FZGX_FMULS_CAST(64.0f, t) + FZGX_FMULS_CAST(128.0f, (1.0f - t));
+        base[0xC00B] = FZGX_FMULS(48.0f, t) + FZGX_FMULS_CAST(192.0f, (1.0f - t));
         fn_1_105BD8_body(index, &pos, &up, &dir, &side);
         fn_1_6898(index, &target);
         psvec_sub(&pos, &target, &delta);

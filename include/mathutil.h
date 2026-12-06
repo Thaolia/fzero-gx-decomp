@@ -27,13 +27,13 @@ static inline f32 mathutil_sum_of_sq_3(register f32 a, register f32 b, register 
 }
 
 #else
-/* Portable C. fmadds rounds a*b + c once to single precision; here the product is exact in f64
- * and the sum rounds to f64, then to f32, which can differ from the fused result by one ulp in
- * rare halfway cases. */
+/* Portable C: the same fmuls, fmadds, fmadds, each rounded as on Gekko (fzgx_ppcfp.h). */
+#include "fzgx_ppcfp.h"
+
 static inline f32 mathutil_sum_of_sq_3(f32 a, f32 b, f32 c) {
-    f32 s = a * a;
-    s = (f32)((f64)b * b + s);
-    s = (f32)((f64)c * c + s);
+    f32 s = fzgx_fmuls(a, a);
+    s = fzgx_fmadds(b, b, s);
+    s = fzgx_fmadds(c, c, s);
     return s;
 }
 #endif /* __MWERKS__ */

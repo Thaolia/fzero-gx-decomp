@@ -1,0 +1,188 @@
+{
+  "_doc": "The Switch port's compiler flags, in one place (tools/portable/portflags.py reads this file; every tool that compiles or parses the game C takes its flags from there). Edit here when the port changes, then run `python3 tools/portable/portflags.py --check`.",
+  "source": {
+    "repository": "fzero-gx-port",
+    "commit": "f073ac7",
+    "gcc": "src/tools/compile_game.py: gcc_flags()",
+    "probe32": "src/probe_build.py: compile_one()",
+    "nx": "Makefile: NX_ARCH, NX_CFLAGS (the port's own code, not the game's)"
+  },
+  "gcc": {
+    "lang": [
+      "-std=gnu11"
+    ],
+    "opt": [
+      "-O2",
+      "-g0"
+    ],
+    "semantics": [
+      "-fsigned-char",
+      "-fno-strict-aliasing",
+      "-fno-aggressive-loop-optimizations",
+      "-fno-delete-null-pointer-checks",
+      "-fwrapv",
+      "-fno-math-errno"
+    ],
+    "sections": [
+      "-ffunction-sections",
+      "-fdata-sections"
+    ],
+    "arch": [
+      "-march=armv8-a+crc+crypto",
+      "-mtune=cortex-a57",
+      "-mtp=soft",
+      "-fPIE"
+    ],
+    "env": [
+      "-fcommon",
+      "-D__SWITCH__",
+      "-nostdinc",
+      "-ffreestanding",
+      "-fno-builtin"
+    ],
+    "diag": [
+      "-w",
+      "-Werror=implicit-function-declaration"
+    ],
+    "defines": [
+      "-DNDEBUG=1",
+      "-D__declspec(x)="
+    ]
+  },
+  "version_defines": [
+    "-DBUILD_VERSION={num}",
+    "-DVERSION_{version}"
+  ],
+  "versions": [
+    "GFZE01",
+    "GFZP01",
+    "GFZJ01"
+  ],
+  "intrinsics": {
+    "include": "{port}/src/compat/mwcc_intrinsics.h",
+    "dir": "{port}/src/compat"
+  },
+  "arches": {
+    "aarch64": {
+      "groups": [
+        "lang",
+        "opt",
+        "semantics",
+        "sections",
+        "arch",
+        "env",
+        "diag"
+      ],
+      "defines": true,
+      "port_includes": true
+    },
+    "host": {
+      "groups": [
+        "lang",
+        "semantics",
+        "diag"
+      ],
+      "diag": [
+        "-w"
+      ],
+      "defines": false,
+      "port_includes": false,
+      "why": "an x86 harness that runs decomp code (swapcover): the language and the semantic flags of the port, not its target"
+    }
+  },
+  "clang_front": {
+    "from_gcc": [
+      "-std=gnu11",
+      "-ffreestanding",
+      "-nostdinc",
+      "-fno-builtin",
+      "-fsigned-char",
+      "-D__SWITCH__"
+    ],
+    "why": "what libclang needs to read the port's text the way GCC does (the AST does not depend on the code-generation flags)"
+  },
+  "probe32": {
+    "frontend": [
+      "-fsyntax-only",
+      "-std=gnu11",
+      "-ffreestanding",
+      "-nostdinc",
+      "-fno-builtin",
+      "-fdeclspec"
+    ],
+    "cosmetic": [
+      "-ferror-limit=0",
+      "-fno-caret-diagnostics",
+      "-fno-color-diagnostics"
+    ],
+    "diag": [
+      "-Wno-everything",
+      "-Wpointer-to-int-cast",
+      "-Wint-to-pointer-cast",
+      "-Wint-conversion",
+      "-Wincompatible-pointer-types",
+      "-Wincompatible-function-pointer-types",
+      "-Wunknown-pragmas"
+    ],
+    "defines": [
+      "-DNDEBUG=1"
+    ],
+    "target": "powerpc-none-eabi",
+    "why": "the port's 32-bit probe (retail's layout): no -fsigned-char, no -D__SWITCH__, no intrinsics; tools that only want errors take `frontend` and `-Wno-everything`"
+  },
+  "nx": {
+    "arch": [
+      "-march=armv8-a+crc+crypto",
+      "-mtune=cortex-a57",
+      "-mtp=soft",
+      "-fPIE"
+    ],
+    "tool_only": [
+      "-g0",
+      "-w",
+      "-D_DEFAULT_SOURCE"
+    ],
+    "why": "the port's own sources (linkcheck's whitelist of provided symbols): NX_CFLAGS without its warnings and -Werror",
+    "cflags": [
+      "-std=gnu11",
+      "-O2",
+      "-g0",
+      "-fsigned-char",
+      "-ffunction-sections",
+      "-march=armv8-a+crc+crypto",
+      "-mtune=cortex-a57",
+      "-mtp=soft",
+      "-fPIE",
+      "-D__SWITCH__",
+      "-w",
+      "-D_DEFAULT_SOURCE"
+    ]
+  },
+  "consumers": {
+    "gccone-warn": {
+      "exclude": [
+        "-fno-aggressive-loop-optimizations"
+      ],
+      "why": "GCC_WARN=1 lists -Waggressive-loop-optimizations: the port's flag switches that warning off, and the warning is what finds the array read past its end"
+    },
+    "gccsweep": {
+      "exclude": [
+        "-fno-aggressive-loop-optimizations",
+        "-fno-delete-null-pointer-checks"
+      ],
+      "why": "its `flow` class asks for -Waggressive-loop-optimizations and -Wnull-dereference, which only fire while the optimisation they report is enabled; the sweep reports the defect the port's flags hide"
+    },
+    "shortarr-asm": {
+      "exclude": [
+        "-fno-aggressive-loop-optimizations"
+      ],
+      "why": "--asm compares a compile with and without -fno-aggressive-loop-optimizations to see whether GCC cuts a loop: the base compile must not have it"
+    }
+  },
+  "known_hardcoded": {
+    "tools/portable/portcheck.py": "pending wiring (the 32-bit probe command; wiring.md)",
+    "tools/portable/leakpair_audit.py": "new file of another lot: its `common` list is clang_front(port) + version_defines (the same conversion as the other audits)",
+    "tools/portable/shaderkeys.py": "builds an x86 host harness (-O1, -nostdinc, -ffreestanding) that executes the game C and the port's gx_*.c to read shader keys; its semantic flags (-fwrapv -fno-strict-aliasing ...) are the port's, kept by hand; a port flag change needs a recheck of the key recall"
+  },
+  "fp_contract": "left at GCC's default by the port (owner's decision pending): neither the port nor this file sets -ffp-contract"
+}

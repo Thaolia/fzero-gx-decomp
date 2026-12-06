@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_f64_words.h"
+#include "fzgx_ppcfp_f64.h"
 #include <types.h>
 
 
@@ -40,11 +41,11 @@ static const double qS4 = 7.70381505559019352791e-02;
 
 static inline double sqrt(double x) {
     if (x > 0.0) {
-        double guess = __frsqrte(x);
-        guess = .5 * guess * (3.0 - guess * guess * x);
-        guess = .5 * guess * (3.0 - guess * guess * x);
-        guess = .5 * guess * (3.0 - guess * guess * x);
-        guess = .5 * guess * (3.0 - guess * guess * x);
+        double guess = FZGX_FRSQRTE(x);
+        guess = .5 * guess * FZGX_DNMSUB(guess * guess, x, 3.0);
+        guess = .5 * guess * FZGX_DNMSUB(guess * guess, x, 3.0);
+        guess = .5 * guess * FZGX_DNMSUB(guess * guess, x, 3.0);
+        guess = .5 * guess * FZGX_DNMSUB(guess * guess, x, 3.0);
         return x * guess;
     } else if (x == 0) {
         return 0;

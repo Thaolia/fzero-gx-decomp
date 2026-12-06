@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_common.h"
@@ -245,7 +246,7 @@ static void fzgx_pool_primer(volatile f64 *d, volatile f32 *f) {  /* fzgx-allow:
  p##x=m[0][c]; p##y=m[1][c]; p##z=m[2][c]; \
  p##wz=m[2][3]; p##wy=m[1][3]; p##wx=m[0][3]; \
  p##s=sc; \
- p##z=p##z*p##s+p##wz; p##y=p##y*p##s+p##wy; p##x=p##x*p##s+p##wx; \
+ p##z=FZGX_FMADDS(p##z,p##s,p##wz); p##y=FZGX_FMADDS(p##y,p##s,p##wy); p##x=FZGX_FMADDS(p##x,p##s,p##wx); \
  m[0][3]=p##x; m[1][3]=p##y; m[2][3]=p##z
 #pragma opt_lifetimes off
 #pragma opt_dead_assignments off
@@ -297,9 +298,9 @@ u32 fn_1_1071E8(u8 *arg0,u32 arg1,void *arg2,void *arg3,void *arg4) {
   if(__fabs(pos)<width) {
    lbl_8006E0B4(pos*t2,(0.5*-*(f32*)((u8*)v4+0x40)),0.0f);
   } else if(__fabs(pos)>0.5-width) {
-   lbl_8006E0B4((t2*((f64)(0.5*sign)-pos)),(0.5**(f32*)((u8*)v4+0x40)),0.0f);
+   lbl_8006E0B4((t2*((f64)FZGX_DMUL(0.5,sign)-pos)),(0.5**(f32*)((u8*)v4+0x40)),0.0f);
   } else {
-   f=(pos-(f32)(sign*width))/(0.5-(f64)(2.0*width));
+   f=(pos-FZGX_FMULS_CAST(sign,width))/(0.5-(f64)FZGX_DMUL(2.0,width));
    TRANSLATE_COL(c, 0, (0.5*(sign*v4->scl_x)));
    mathutil_mtxA_rotate_z((32768.0f*f));
    TRANSLATE_COL(d, 1, (0.5*-*(f32*)((u8*)v4+0x40)));

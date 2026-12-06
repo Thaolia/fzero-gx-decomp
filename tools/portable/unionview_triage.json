@@ -1,0 +1,131 @@
+[
+ {
+  "file": "include/dolphin/os/OSModule.h",
+  "cls": "U-trunc",
+  "rank": "HIGH",
+  "why": "r450: the offset fields of the REL module header (impOffset, sectionInfoOffset, relOffset, fixSize, nameOffset, OSImportInfo.offset, OSSectionInfo.offset) are file offsets that OSLink.c turns into addresses in place (`+= (uptr)moduleHeader`) and reads back as `(OSRel *)`. That is the console's dynamic linker: the port replaces dol/os/OSLink.c by src/platform/os/os_module.c (probe_build.py PORT_REPLACED), the RELs are compiled into the executable and nothing relocates a module in place on the host"
+ },
+ {
+  "file": "include/sofdec/mpv_context.h",
+  "name": "MPVConditionState",
+  "cls": "U-overlap",
+  "member": "conditions~decoder",
+  "rank": "HIGH",
+  "why": "r450: conditions[8]/[9] are the decoder callback and its argument (pointers on the host, retail's 32-bit slots 8 and 9). The writer the audit sees, fn_12_CAE4's `conditions[index] = callback`, is the else branch of `index == 8` / `index == 9` (mpv_lib.c, ca022ea9 added the second one: before it conditions[9] was written over the high half of callback_argument; `--rev ca022ea9~1` reports this row at HIGH too, the variable index hides the guard), and fn_12_CCC4 copies the defaults per slot then stores the two pointers last. conditions[10]/[11] overlay callback_argument and nothing reads them by index (fn_12_CAE4 is called for conditions 1..9)"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "name": "DrawPacket",
+  "cls": "U-cast",
+  "rank": "MED",
+  "why": "r450: DRAW_PACKET_FROM_TEMPLATE copies retail's 0x58-byte template (`DrawTemplate`, 22 floats) over the first 0x58 bytes of the packet and then stores 0 to pixels, secondary, vertex_callback and unk_54 (`#if !FZGX_RETAIL_LAYOUT`), so the 8-byte pointers hold NULL, not template words"
+ },
+ {
+  "file": "src/rel/movie_module/mpv_dec.c",
+  "name": "fn_12_8F80_SJ",
+  "cls": "U-cast",
+  "rank": "MED",
+  "why": "r450: `(SJ *)((fn_12_8F80_SJ *)(SJ *)arg1)` is a round trip between the two names of one SJ handle (`view_interface.interface` is its only pointer member; `padding_extent[4]` only keeps retail's 4-byte size and is never accessed): the record is read through its member, no bytes are reinterpreted"
+ },
+ {
+  "file": "src/rel/movie_module/mpvabdec.c",
+  "name": "MPVConditionState",
+  "cls": "U-cast",
+  "rank": "MED",
+  "why": "r450: MPVABDEC_DECODE_MODE reads the picture type through the real MPVContext_u1 on the host (include/sofdec/mpvabdec.h): the prefix view MPVABDECContext is checked member by member against the context (MPVABDEC_PREFIX_CHECK) and only reaches its non-pointer prefix; condition_state is reached by name"
+ },
+ {
+  "file": "src/rel/story/story_mode_b.c",
+  "name": "StoryWord",
+  "cls": "U-overlap",
+  "rank": "MED",
+  "why": "r450: variant record by opcode, not a mixed access: a trigger operand is an integer for most opcodes and an address for a few (the readers of those opcodes use `.p`: unk_4.p, unk_8.p, unk_10.p); the data table (story_mode.c StoryTrigger) holds the operand in an `sptr` slot, so `.i` reads the low half of an integer that was stored whole (little-endian host) and `.p` the whole address"
+ },
+ {
+  "file": "include/dolphin/dvd.h",
+  "name": "DVDFileInfo.startAddr",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r450: startAddr is a disc position (dvdfs.c: parentOrPosition of the file entry), not an address: fn_80006DFC returns it as the file's position and its only caller (load.c fn_1_45B68) converts it back to u32"
+ },
+ {
+  "file": "include/dolphin/os/OSContext.h",
+  "name": "OSContext.gpr",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r450: gpr[] is the PowerPC register image of a thread context (r1 is the stack pointer there: OSDumpContext walks the frame chain of a console thread); a context holds 32-bit register values by definition and the host has no register file to dump"
+ },
+ {
+  "file": "include/rel/main_rel/burner_fx_entry.h",
+  "name": "BurnerFxEntry.unk_8",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r450: documented in burner_fx_entry.h: the third word is the integer 1 in the narrow data tables (lbl_1_data_2C870/2C890/2C8B0/2C8D0) and a real pointer only in the stage model tables, which use BurnerFxFrame (void * member); fn_1_7A240_data_table converts the narrow words with BURNER_FX_SLOT_PTR"
+ },
+ {
+  "file": "include/rel/main_rel/data/lbl_1_data_2AF68.h",
+  "name": "Data_lbl_1_data_2AF68.at_C",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r450: at_C is the 0 of the name list of background 0 (`(0: none)`, comment at the readers): the data unit initialises it with 0 and the other entries (at_10..) are real `u8 *` members"
+ },
+ {
+  "file": "include/sofdec/mws_player.h",
+  "name": "MwsPlayer.file_offset",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r450: file_offset is a number handed to fn_12_34F04, whose third parameter is typed `void *`; no address is stored in it (the tree has no writer of the field by name)"
+ },
+ {
+  "file": "include/sofdec/sfd_timer_state.h",
+  "name": "external_clock_slot",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r450: documented at the field: a callback in retail, but the game never installs one (always 0); the call is guarded by `== 0` (sfd_tim.c)"
+ },
+ {
+  "file": "include/sofdec/sfx.h",
+  "name": "SFXFrameInfo.color_adjustment",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r450: color_adjustment is the colour-adjust mode number (mwsfdsfx.c copies the movie's s32 into it) and the SFX hooks fn_12_34E4/fn_12_3508 take it in a `void *` parameter; it is a number on both sides, no address is stored"
+ },
+ {
+  "file": "src/dol/trk/targimpl.c",
+  "name": "Default_PPC.GPR",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r450: GPR[] is the PowerPC register image of the TRK debugger stub (gTRKCPUState); r4 is the message pointer of a debugger request, a 32-bit register value; the host has no TRK debugger link"
+ },
+ {
+  "file": "src/rel/profile/profile.c",
+  "name": "fn_16_1038_State.arg68",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r450: arg68 is the context word of the callback registered by fn_1_46B44; the writer found by name in the tree is profile.c's `lbl_1_bss_8B614.unk_68 = 0` (a NULL context; other views of the object name the word differently and were not followed), the callback pointer next to it (arg64) is a real function pointer member"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "name": "DrawPacket",
+  "cls": "U-overlap",
+  "rank": "LOW",
+  "why": "r450: the numeric views (floats/words/shorts/colors, 22 elements = retail's 0x58 bytes) reach the pointers at 0x48..0x57 only through offsets the code never uses: every PW/PF/PH/PC access of ghost.c is below 0x48 and the pointers are written through .packet (NULL after DRAW_PACKET_FROM_TEMPLATE)"
+ },
+ {
+  "file": "src/rel/movie_module/mpv_dec.c",
+  "name": "fn_12_8F80_SJ.fields",
+  "cls": "U-overlap",
+  "rank": "LOW",
+  "why": "r450: padding_extent only gives the union retail's size; nothing reads it"
+ },
+ {
+  "file": "src/rel/*",
+  "name": [
+   "pool_init",
+   "pool_data"
+  ],
+  "cls": "U-overlap",
+  "rank": "LOW",
+  "why": "r450: `union { T *v[N]; u32 w[N]; ... }` pool objects of the data scaffolding (fzgx_pool_init_*, fzgx_pool_data_*): retail's initialiser words (w) and the host's typed list (v/r) of one table. The initialiser is written once at its declaration through the first member and the readers use v or r by name; `w` is never read or written by name (the audit finds no access of it)"
+ }
+]

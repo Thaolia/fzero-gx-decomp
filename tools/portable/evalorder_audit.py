@@ -41,6 +41,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang as C  # noqa: E402
+import portflags  # noqa: E402
 
 ci = C.ci
 K = C.K
@@ -467,7 +468,7 @@ def main():
             files = C.source_files(sys.argv, data=True)
     if opt("--include-dir"):
         C.ARGS[0:0] = ["-I", str(Path(opt("--include-dir")).resolve())]
-    C.ARGS.extend(["-Wunsequenced", "-fsigned-char"])
+    C.ARGS.extend(["-Wunsequenced", *portflags.pick("-fsigned-char")])
     results = list(C.scan([str(Path(f).resolve()) for f in files], scan_file, label="files", cache=True))
     summ = {}
     for r in results:

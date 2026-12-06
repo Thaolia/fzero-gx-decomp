@@ -43,6 +43,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import portflags  # noqa: E402
+
 ROOT = Path.cwd()
 TEXTISH = re.compile(r"(name|text|str|msg|message|title|comment|label|path|file|date|word|caption)", re.I)
 HEX8 = re.compile(r"(?<![\w(])0x([0-9A-Fa-f]{8})(?:[UuLl]{1,2})?\b")
@@ -248,11 +251,7 @@ def host_compile(src, outdir, ver="GFZE01"):
     if gen.exists() and (not (inc / gen.name).exists() or gen.stat().st_mtime > (inc / gen.name).stat().st_mtime):
         shutil.copy2(gen, inc / gen.name)
     o = os.path.join(outdir, ver + "_" + src.replace("/", "_") + ".o")
-    cmd = [gcc, "-std=gnu11", "-O2", "-g0", "-fsigned-char", "-ffunction-sections", "-fdata-sections",
-           "-march=armv8-a+crc+crypto", "-mtune=cortex-a57", "-mtp=soft", "-fPIE", "-fcommon", "-D__SWITCH__", "-nostdinc",
-           "-ffreestanding", "-fno-builtin", "-w", "-include", port + "/src/compat/mwcc_intrinsics.h", "-I", port + "/src/compat",
-           "-I", str(ROOT / "include"), "-I", str(inc), "-DBUILD_VERSION=%d" % VERSIONS[ver], "-DVERSION_" + ver, "-DNDEBUG=1",
-           "-D__declspec(x)=", "-c", src, "-o", o]
+    cmd = [gcc] + portflags.gcc_flags("aarch64", ver, port=port) + ["-I", str(ROOT / "include"), "-I", str(inc), "-c", src, "-o", o]
     r = subprocess.run(cmd, capture_output=True, text=True)
     return o if r.returncode == 0 else None
 

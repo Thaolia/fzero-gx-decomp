@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/sfx.h"
+#include "fzgx_ppcfp_fma64.h"
 #ifdef __MWERKS__
 extern f64 lbl_12_bss_798[8][8];
 #else
@@ -36,7 +37,7 @@ for (fzgx_loop_i_142 = 0; fzgx_loop_i_142 < 8; fzgx_loop_i_142++) {
         for (j = 0; j < 8; j++) {
             s = 0.0;
             for (k = 0; k < 8; k++) {
-                s += arg2[k][j] * arg0[fzgx_loop_i_142 * 8 + k];
+                FZGX_DMADD_EQ(s, arg2[k][j], arg0[fzgx_loop_i_142 * 8 + k]);
             }
             tmp[fzgx_loop_i_142 * 8 + j] = s;
         }
@@ -48,7 +49,7 @@ for (fzgx_loop_i_142 = 0; fzgx_loop_i_142 < 8; fzgx_loop_i_142++) {
         for (j = 0; j < 8; j++) {
             s = 0.0;
             for (k = 0; k < 8; k++) {
-                s += arg2[k][j] * tmp[i + k * 8];
+                FZGX_DMADD_EQ(s, arg2[k][j], tmp[i + k * 8]);
             }
             arg1[j * 8 + i] = s;
         }

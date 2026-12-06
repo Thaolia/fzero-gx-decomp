@@ -1,5 +1,6 @@
 #include "types.h"
 #include "fzgx_endian.h"
+#include "fzgx_ppcfp_f64.h"
 #include "adx/adx_be.h"
 
 /* --- dol/fn_80046768.c --- */
@@ -405,10 +406,10 @@ extern f64 fn_80087E80(f64);
 
 static f64 fn_80046D94_refine(f64 x) {
     f64 r;
-    r = __frsqrte(x);
-    r = lbl_80090948 * r * (lbl_80090950 - x * (r * r));
-    r = lbl_80090948 * r * (lbl_80090950 - x * (r * r));
-    r = lbl_80090948 * r * (lbl_80090950 - x * (r * r));
+    r = FZGX_FRSQRTE(x);
+    r = lbl_80090948 * r * FZGX_DNMSUB(x, (r * r), lbl_80090950);
+    r = lbl_80090948 * r * FZGX_DNMSUB(x, (r * r), lbl_80090950);
+    r = lbl_80090948 * r * FZGX_DNMSUB(x, (r * r), lbl_80090950);
     return x * r;
 }
 

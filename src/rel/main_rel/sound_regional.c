@@ -451,6 +451,7 @@ void fn_1_A358C(s32 arg0) {
 
 /* fzgx:begin fn_1_A3D5C noprologue */
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "dolphin/os/OSFastCast.h"
 
 typedef struct {
@@ -519,8 +520,8 @@ u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
         dz = cam.z;
         dz -= pos.z;
         distSq = dx * dx;
-        distSq += dy * dy;
-        distSq += dz * dz;
+        FZGX_MADD_EQ(distSq, dy, dy);
+        FZGX_MADD_EQ(distSq, dz, dz);
     }
     if (distSq > 90000.0f) {
         *pan = 0;
@@ -592,6 +593,7 @@ u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
 
 /* fzgx:begin fn_1_A47F4 noprologue */
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "game/vec3.h"
 #include "dolphin/os/OSFastCast.h"
 #include "mathutil_vec_distance_sq.h"
@@ -674,7 +676,7 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
     } else {
         faster = 0;
     }
-    base = 1.7322835f * __OSu8tof32(&vol);
+    base = FZGX_FMULS(1.7322835f, __OSu8tof32(&vol));
     base = 220.0f + base;
     rel = dist - speed;
     if (speed >= 1025.0f) {
@@ -700,7 +702,7 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
             scale = 1.0f;
         }
     }
-    bend = base * (dist / (speed * scale));
+    bend = FZGX_FMULS(base, (dist / (speed * scale)));
     bend = (bend - base) / 1.0594631;
     bend = 0.01f * bend;
     bend = CLAMP(bend, -3.0f, 32.0f);

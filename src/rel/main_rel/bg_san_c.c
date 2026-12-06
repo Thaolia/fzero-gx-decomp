@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "mmu_addr.h"
 #include "fzgx_layout.h"
 #include "game/vec3.h"
@@ -280,8 +281,8 @@ void fn_1_DB268(BgSanTrailEntry *effect) {
     vecs[1].y = dy;
     vecs[1].z = dz;
     dist = dx * dx;
-    dist += dy * dy;
-    dist += dz * dz;
+    FZGX_MADD_EQ(dist, dy, dy);
+    FZGX_MADD_EQ(dist, dz, dz);
     dist = lbl_8006D0B4(dist);
     trail->head = (trail->head + 1) % 128;
     slot = (BgSanTrail *)((u8 *)trail + trail->head * sizeof(BgSanTrailPoint));
@@ -305,7 +306,7 @@ void fn_1_DB268(BgSanTrailEntry *effect) {
         lbl_8006E1B0(&vecs[0], &vecs[0]);
         slot->lower[0].pos = vecs[0];
     }
-    drop = 0.1f * dist;
+    drop = FZGX_FMULS(0.1f, dist);
     trail->height -= drop;
     slot->upper[0].t = trail->height;
     slot->lower[0].t = trail->height;
@@ -313,8 +314,8 @@ void fn_1_DB268(BgSanTrailEntry *effect) {
     lower = trail->lower;
     for (i = 0; i < 128; i++, upper++, lower++) {
         if (i != trail->head) {
-            upper->t += 0.02f * dist;
-            lower->t += 0.02f * dist;
+            upper->t += FZGX_FMULS(0.02f, dist);
+            lower->t += FZGX_FMULS(0.02f, dist);
         }
     }
     effect->pos = source->pos;
@@ -533,9 +534,9 @@ static inline void DB9B0_cross(Vec3 *a, Vec3 *b, Vec3 *out) {
     f32 x = a->y * b->z;
     f32 y = a->z * b->x;
     f32 z = a->x * b->y;
-    z -= ((a->y) * b->x);
-    x -= a->z * b->y;
-    y -= a->x * b->z;
+    FZGX_MSUB_EQ(z, a->y, b->x);
+    FZGX_MSUB_EQ(x, a->z, b->y);
+    FZGX_MSUB_EQ(y, a->x, b->z);
     out->y = y;
     out->x = x;
     out->z = z;
@@ -675,8 +676,8 @@ static inline f32 distance_squared(Vec3 *a, Vec3 *b) {
     dz -= b->z;
 
     dx = dx * dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return dx;
 }
 

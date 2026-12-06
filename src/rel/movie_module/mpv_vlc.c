@@ -10,7 +10,7 @@ extern signed short *mpvvlc_InitCbpSub2(signed short *output);
 extern void mpvvlc2_InitDcSizY(void);
 extern void mpvvlc2_InitDcSizC(void);
 extern void fn_12_33364(u32 *dst, u32 *src, u32 size);
-extern unsigned int lbl_12_bss_52F0[128];
+extern u32 lbl_12_bss_52F0[128];
 extern s8 lbl_12_bss_54F0[1024];
 extern s8 lbl_12_bss_58F0[1024];
 extern s8 lbl_12_bss_5CF0[128];
@@ -28,7 +28,7 @@ extern s16 lbl_12_bss_6670[0x40];
 extern DivResult fn_8007E914(s32 numer, s32 denom);
 
 /* fzgx:begin fn_12_E0F4 */
-static inline void mpvvlc_fill_u32(unsigned int **output, long count, unsigned int value) {
+static inline void mpvvlc_fill_u32(u32 **output, long count, u32 value) {
     int i;
     for (i = 0; i < count; i++) {
         *(*output)++ = value;
@@ -37,7 +37,7 @@ static inline void mpvvlc_fill_u32(unsigned int **output, long count, unsigned i
 
 #pragma opt_propagation off
 void fn_12_E0F4(void) {
-    unsigned int *output = lbl_12_bss_52F0;
+    u32 *output = lbl_12_bss_52F0;
     int i = 0;
     mpvvlc_fill_u32(&output, 4, 0x00000000);
     mpvvlc_fill_u32(&output, 4, 0x00064040);
@@ -979,7 +979,7 @@ extern void fn_12_ED30(void);           /* mpvvlc_InitDcSizC */
 extern void mpvvlc2_InitDcSizY(void);
 extern void mpvvlc2_InitDcSizC(void);
 extern void fn_12_E0F4(void);           /* mpvvlc_InitIntRunLevel */
-extern void fn_12_33364(unsigned int *destination, unsigned int *source, unsigned int count);
+extern void fn_12_33364(u32 *destination, u32 *source, u32 count);
 
 static inline void mpvvlc_InitCbp(void) {
     s16 *p = fn_12_FA5C(fn_12_10F3C__lbl_12_bss_5D70__fzgx_offset_80);
@@ -1030,47 +1030,47 @@ void fn_12_10F3C(u8 *vlc, void *ixa) {
         p = vlc + MPVVLC_VLC_AREA_SIZE;
         p -= sizeof(lbl_12_bss_52F0);
         lbl_12_bss_68F0 = (u32 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)lbl_12_bss_52F0, sizeof(lbl_12_bss_52F0) / 4);
+        fn_12_33364((u32 *)p, (u32 *)lbl_12_bss_52F0, sizeof(lbl_12_bss_52F0) / 4);
         p -= sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_A0);
         lbl_12_bss_68F4 = (u32 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_A0, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_A0) / 4);
+        fn_12_33364((u32 *)p, (u32 *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_A0, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_A0) / 4);
         p -= sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_80);
         lbl_12_bss_68F8 = (u32 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_80, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_80) / 4);
+        fn_12_33364((u32 *)p, (u32 *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_80, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_80) / 4);
         p -= sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_60);
         lbl_12_bss_68FC = (u32 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_60, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_60) / 4);
+        fn_12_33364((u32 *)p, (u32 *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_60, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_60) / 4);
         p -= sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_40);
         lbl_12_bss_6900 = (u32 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_40, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_40) / 4);
+        fn_12_33364((u32 *)p, (u32 *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_40, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_40) / 4);
         p -= sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_20);
         lbl_12_bss_6904 = (u32 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_20, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_20) / 4);
+        fn_12_33364((u32 *)p, (u32 *)fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_20, sizeof(fn_12_10F3C__lbl_12_rodata_938__fzgx_offset_20) / 4);
         p -= sizeof(lbl_12_rodata_938);
         lbl_12_bss_6908 = (u32 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)lbl_12_rodata_938, sizeof(lbl_12_rodata_938) / 4);
+        fn_12_33364((u32 *)p, (u32 *)lbl_12_rodata_938, sizeof(lbl_12_rodata_938) / 4);
         rl = p;
         p -= sizeof(lbl_12_bss_5D70);
         lbl_12_bss_6918 = (s8 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)lbl_12_bss_5D70, sizeof(lbl_12_bss_5D70) / 4);
+        fn_12_33364((u32 *)p, (u32 *)lbl_12_bss_5D70, sizeof(lbl_12_bss_5D70) / 4);
         p = rl - (sizeof(lbl_12_bss_5D70) + sizeof(lbl_12_bss_5CF0));
         lbl_12_bss_6914 = (s8 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)lbl_12_bss_5CF0, sizeof(lbl_12_bss_5CF0) / 4);
+        fn_12_33364((u32 *)p, (u32 *)lbl_12_bss_5CF0, sizeof(lbl_12_bss_5CF0) / 4);
         p = rl - (sizeof(lbl_12_bss_5D70) + sizeof(lbl_12_bss_5CF0) + sizeof(lbl_12_bss_6230));
         lbl_12_bss_6924 = (s16 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)lbl_12_bss_6230, sizeof(lbl_12_bss_6230) / 4);
+        fn_12_33364((u32 *)p, (u32 *)lbl_12_bss_6230, sizeof(lbl_12_bss_6230) / 4);
         p = rl - (sizeof(lbl_12_bss_5D70) + sizeof(lbl_12_bss_5CF0) + sizeof(lbl_12_bss_6230) +
                   sizeof(lbl_12_bss_61F0));
         lbl_12_bss_6920 = (s16 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)lbl_12_bss_61F0, sizeof(lbl_12_bss_61F0) / 4);
+        fn_12_33364((u32 *)p, (u32 *)lbl_12_bss_61F0, sizeof(lbl_12_bss_61F0) / 4);
         p = rl - (sizeof(lbl_12_bss_5D70) + sizeof(lbl_12_bss_5CF0) + sizeof(lbl_12_bss_6230) +
                   sizeof(lbl_12_bss_61F0) + sizeof(lbl_12_bss_63B0));
         lbl_12_bss_692C = (s16 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)lbl_12_bss_63B0, sizeof(lbl_12_bss_63B0) / 4);
+        fn_12_33364((u32 *)p, (u32 *)lbl_12_bss_63B0, sizeof(lbl_12_bss_63B0) / 4);
         p = rl - (sizeof(lbl_12_bss_5D70) + sizeof(lbl_12_bss_5CF0) + sizeof(lbl_12_bss_6230) +
                   sizeof(lbl_12_bss_61F0) + sizeof(lbl_12_bss_63B0) + sizeof(lbl_12_bss_6330));
         lbl_12_bss_6928 = (s16 *)p;
-        fn_12_33364((unsigned int *)p, (unsigned int *)lbl_12_bss_6330, sizeof(lbl_12_bss_6330) / 4);
+        fn_12_33364((u32 *)p, (u32 *)lbl_12_bss_6330, sizeof(lbl_12_bss_6330) / 4);
     }
 }
 /* fzgx:end fn_12_10F3C */

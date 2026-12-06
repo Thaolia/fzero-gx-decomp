@@ -13,6 +13,7 @@
 #include "rel/main_rel/car_test.h"
 #include "game/vec3.h"
 #include "mathutil_vec_dot_prod.h"
+#include "fzgx_ppcfp_expr.h"
 #include "mathutil_lc.h"
 #include "rel/main_rel/game_mode.h"
 
@@ -759,8 +760,8 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
         y = arg0->m110.m[1][3];
         z = arg0->m110.m[2][0];
         sum = x * x;
-        sum += y * y;
-        sum += z * z;
+        FZGX_MADD_EQ(sum, y, y);
+        FZGX_MADD_EQ(sum, z, z);
         length = lbl_8006D0B4(sum);
         if (!(__fabs(length) < 1.1920928955078125e-07)) {
             fn_8006EE70((const Vec3 *)&arg0->m110.m[1][2], angles);
@@ -834,11 +835,11 @@ static inline void fn_1_DDF80_cross(Vec *a, Vec *b, Vec *out) {
     ax = a->x;
 
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -859,8 +860,8 @@ static inline f32 fn_1_DDF80_dot(Vec *a, Vec *b) {
     az = a->z;
     bz = b->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -876,7 +877,7 @@ void fn_1_DDF80(Vec *a, Vec *b, Vec *along, Vec *side, f32 along_scale, f32 side
     f32 s;
 
     c = lbl_8006D534(a, b);
-    s = lbl_8006D0B4(pool->one - (f32)(c * c));
+    s = lbl_8006D0B4(pool->one - FZGX_FMULS_CAST(c, c));
     fn_80008BA8(along, b, sizeof(Vec));
     lbl_8006D5F0(along, along, along_scale * c);
     fn_80008BA8(&pos, a, sizeof(Vec));
@@ -928,11 +929,11 @@ static inline void fn_1_DE180_cross(Vec3 *a, Vec3 *b, Vec3 *out) {
     f32 y;
     by = b->y;
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -953,8 +954,8 @@ static inline f32 fn_1_DE180_dot(Vec3 *a, Vec3 *b) {
     az = a->z;
     bz = b->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -1002,7 +1003,7 @@ void fn_1_DE180(fn_1_DE180_Obj *obj, Vec3 *dir, f32 radius) {
     if (dist > pool->zero) {
         return;
     }
-    s = lbl_8006D0B4(pool->one - (f32)(dist * dist));
+    s = lbl_8006D0B4(pool->one - FZGX_FMULS_CAST(dist, dist));
     k = obj->unk_50;
     scale = k * -obj->unk_18;
     fn_80008BA8(&push, dir, sizeof(Vec3));
@@ -1111,11 +1112,11 @@ static inline void DE4B0_cross(DE4B0Vec *a, DE4B0Vec *b, DE4B0Vec *out) {
     ax = a->x;
 
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     dst[0] = x;
     dst[1] = y;
     dst[2] = z;
@@ -1136,8 +1137,8 @@ static inline f32 DE4B0_dot(DE4B0Vec *a, DE4B0Vec *b) {
     az = a->z;
     bz = b->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -1355,8 +1356,8 @@ void fn_1_DE9C4(struct fn_1_DE9C4_Arg0 *arg0) {
             v18 = *(f32 *)((u8 *)t19 + 128) - arg0->unk_58;
             dz = *(f32 *)((u8 *)t19 + 132) - arg0->unk_5C;
             dx = dx * dx;
-            dx = dx + v18 * v18;
-            dx = dx + dz * dz;
+            dx = FZGX_ADD_MUL(dx, v18, v18);
+            dx = FZGX_ADD_MUL(dx, dz, dz);
             v19 = dx;
 }
             if (v19 < 1000000.0f) {
@@ -1454,7 +1455,7 @@ static inline s16 unit_sign(f32 c) {
 static inline f32 xz_sq(Vec3 *v) {
     f32 r;
     r = v->x * v->x;
-    r += v->z * v->z;
+    FZGX_MADD_EQ(r, v->z, v->z);
     return r;
 }
 
@@ -1498,14 +1499,14 @@ s32 fn_1_DEDC4(Vec3 *a, Vec3 *b, void *mtx, Vec3 *point, Vec3 *normal, Vec3 *hit
         az = a->z;
         bz = b->z;
         dot_point = nx * point->x;
-        dot_point += ny * point->y;
-        dot_point += nz * point->z;
+        FZGX_MADD_EQ(dot_point, ny, point->y);
+        FZGX_MADD_EQ(dot_point, nz, point->z);
         dot_a = nx * ax;
-        dot_a += ny * ay;
-        dot_a += nz * az;
+        FZGX_MADD_EQ(dot_a, ny, ay);
+        FZGX_MADD_EQ(dot_a, nz, az);
         dot_b = nx * bx;
-        dot_b += ny * by;
-        dot_b += nz * bz;
+        FZGX_MADD_EQ(dot_b, ny, by);
+        FZGX_MADD_EQ(dot_b, nz, bz);
         ofs = -dot_point;
         side = (ofs + dot_a) * (ofs + dot_b);
     }
@@ -1540,7 +1541,7 @@ s32 fn_1_DEDC4(Vec3 *a, Vec3 *b, void *mtx, Vec3 *point, Vec3 *normal, Vec3 *hit
         nrm.y = 0.0f;
         lbl_8006D668( (Vec *)(Vec3 *)(&nrm));
         psvec_scale(&nrm, radius, out);
-        if (d * ((f32)(nrm.x * out->x) + (f32)(nrm.z * out->z) - d) > 0.0f) {
+        if (d * (FZGX_FMULS_CAST(nrm.x, out->x) + FZGX_FMULS_CAST(nrm.z, out->z) - d) > 0.0f) {
             fn_1_DEDC4_flip(out);
         }
         lbl_8006E1C0( (void *)(Vec3 *)(out), (void *)(Vec3 *)(&pos));
@@ -1553,7 +1554,7 @@ s32 fn_1_DEDC4(Vec3 *a, Vec3 *b, void *mtx, Vec3 *point, Vec3 *normal, Vec3 *hit
         lbl_8006D668( (Vec *)(Vec3 *)(&nrm));
         psvec_scale(&nrm, radius, out);
         if (reach <= radius) {
-            if (cross_d * ((f32)(nrm.x * out->x) + (f32)(nrm.z * out->z) - cross_d) <= 0.0f) {
+            if (cross_d * (FZGX_FMULS_CAST(nrm.x, out->x) + FZGX_FMULS_CAST(nrm.z, out->z) - cross_d) <= 0.0f) {
                 fn_1_DEDC4_flip(out);
             }
         } else {
@@ -1587,8 +1588,8 @@ static inline void vec_dot(DF2A4Vec *a, DF2A4Vec *b, f32 *dot) {
     by = b->y;
     ay = a->y;
     bx = ax * bx;
-    bx += ay * by;
-    bx += a->z * b->z;
+    FZGX_MADD_EQ(bx, ay, by);
+    FZGX_MADD_EQ(bx, a->z, b->z);
     *dot = bx;
 }
 
@@ -1607,8 +1608,8 @@ static inline void vec_dot_plane(DF2A4Vec *a, DF2A4Vec *b, f32 *dot) {
     bz = b->z;
     az = a->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     *dot = result;
 }
 
@@ -1629,7 +1630,7 @@ static inline void plane_distance_second(DF2A4Vec *a, DF2A4Vec *b, DF2A4Vec *nor
 
 static inline void fn_1_DF2A4_bound(f32 radius, f32 height, f32 *bound) {
     f32 result = radius * radius;
-    result += height * height;
+    FZGX_MADD_EQ(result, height, height);
     *bound = result;
 }
 #define fn_1_DF2A4_operand(left, right) ((f32)((f32)(*(&(left))) * (f32)(right)))
@@ -1697,14 +1698,14 @@ s16 fn_1_DF2A4(DF2A4Vec *pos, DF2A4Vec * __restrict prev, void *mtx, DF2A4Vec *p
         ty = p68.y;
         nz = normal->z;
         dotPoint = nx * point->x;
-        dotPoint += ny * point->y;
-        dotPoint += nz * point->z;
+        FZGX_MADD_EQ(dotPoint, ny, point->y);
+        FZGX_MADD_EQ(dotPoint, nz, point->z);
         dotPos = nx * sx;
-        dotPos += ny * sy;
-        dotPos += nz * p5c.z;
+        FZGX_MADD_EQ(dotPos, ny, sy);
+        FZGX_MADD_EQ(dotPos, nz, p5c.z);
         dotPrev = nx * tx;
-        dotPrev += ny * ty;
-        dotPrev += nz * p68.z;
+        FZGX_MADD_EQ(dotPrev, ny, ty);
+        FZGX_MADD_EQ(dotPrev, nz, p68.z);
         dd = -dotPoint;
         side = (dd + dotPos) * (dd + dotPrev);
         }
@@ -1780,11 +1781,11 @@ static inline void fn_1_DF6AC_cross(Vec *a, Vec *b, Vec *out) {
     ax = a->x;
 
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -1805,8 +1806,8 @@ static inline f32 fn_1_DF6AC_dot(Vec *a, Vec *b) {
     az = a->z;
     bz = b->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -1835,7 +1836,7 @@ static inline void fn_1_DF6AC_split(const f32 *pool, Vec *a, Vec *b, Vec *along,
     f32 s;
 
     c = lbl_8006D534(a, b);
-    s = lbl_8006D0B4(pool[10] - (f32)(c * c));
+    s = lbl_8006D0B4(pool[10] - FZGX_FMULS_CAST(c, c));
     fn_80008BA8(along, b, sizeof(Vec));
     lbl_8006D5F0(along, along, along_scale * c);
     fn_80008BA8(&pos, a, sizeof(Vec));
@@ -1865,8 +1866,8 @@ void fn_1_DF6AC(Vec *a, Vec *b, Vec *c, Vec *out_b, Vec *out_c, f32 scale_b, f32
     len_c = lbl_8006D0B4(fn_1_DF6AC_dot(&along_c, &along_c));
     /* the (f32) casts keep each product a separate fmuls, as retail has no fmadds here */
     weight = pool[10] + k2;
-    t = ((f32)(len_b * (weight * k0)) + (f32)(len_c * (k1 - (f32)(k0 * k2)))) / (k0 + k1);
-    u = t + (f32)(-k2 * (len_b - len_c));
+    t = (FZGX_FMULS_CAST(len_b, (weight * k0)) + FZGX_FMULS_CAST(len_c, (k1 - FZGX_FMULS_CAST(k0, k2)))) / (k0 + k1);
+    u = t + FZGX_FMULS_CAST(-k2, (len_b - len_c));
     src = &along_b;
     if (fn_1_DF6AC_dot(src, src) != pool[8]) {
         fn_80008BA8(&dir, src, sizeof(Vec));
@@ -2024,11 +2025,11 @@ static inline void cross(Vec *a, Vec *b, Vec *out) {
     ax = a->x;
 
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -2049,8 +2050,8 @@ static inline f32 dot(Vec *a, Vec *b) {
     az = a->z;
     bz = b->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -2076,7 +2077,7 @@ static inline void split(Vec *a, Vec *b, Vec *along, Vec *side, f32 along_scale,
     f32 s;
 
     c = lbl_8006D534(a, b);
-    s = lbl_8006D0B4(1.0f - (f32)(c * c));
+    s = lbl_8006D0B4(1.0f - FZGX_FMULS_CAST(c, c));
     fn_80008BA8(along, b, sizeof(Vec));
     lbl_8006D5F0(along, along, along_scale * c);
     fn_80008BA8(&pos, a, sizeof(Vec));
@@ -2094,8 +2095,8 @@ static inline f32 sqmag(Vec *v) {
     f32 z = v->z;
 
     r = x * x;
-    r += y * y;
-    r += z * z;
+    FZGX_MADD_EQ(r, y, y);
+    FZGX_MADD_EQ(r, z, z);
     return r;
 }
 
@@ -2111,9 +2112,9 @@ static inline BOOL sweep(Vec *start, Vec *move, f32 radius, f32 *t) {
     if (a < 1.1920928955078125e-07f) {
         return FALSE;
     }
-    c = sqmag(start) - (f32)(radius * radius);
+    c = sqmag(start) - FZGX_FMULS_CAST(radius, radius);
     b = dot(start, move);
-    disc = (f32)(b * b) - (f32)(a * c);
+    disc = FZGX_FMULS_CAST(b, b) - FZGX_FMULS_CAST(a, c);
     if (disc < 0.0f) {
         return FALSE;
     }
@@ -2244,7 +2245,7 @@ s32 fn_1_DFBBC(DFBBCCar *car, DFBBCObj *obj) {
     if ((car->flags & 8) && (flags & 0x400) != 0) {
         boost = 1;
     }
-    radius = (f32)(0.99f * obj->unk_84 * obj->unk_F4) + (f32)(2.0f * (boost ? 2.0f : 1.0f));
+    radius = FZGX_FMULS_CAST(0.99f * obj->unk_84, obj->unk_F4) + FZGX_FMULS_CAST(2.0f, (boost ? 2.0f : 1.0f));
 
     psvec_sub(&obj->prev_pos, &car->prev_pos, &start);
     psvec_sub(&obj->pos, &car->pos, &move);
@@ -2399,11 +2400,11 @@ static inline void fn_1_E07B8_cross(Vec *a, Vec *b, Vec *out) {
     ax = a->x;
 
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -2424,8 +2425,8 @@ static inline f32 fn_1_E07B8_dot(Vec *a, Vec *b) {
     az = a->z;
     bz = b->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -2487,7 +2488,7 @@ static inline void slide(const f32 *pool, Obj *obj, Vec *dir, f32 radius) {
     if (dist > pool[8]) {
         return;
     }
-    s = lbl_8006D0B4(pool[10] - (f32)(dist * dist));
+    s = lbl_8006D0B4(pool[10] - FZGX_FMULS_CAST(dist, dist));
     k = obj->unk_50;
     fn_1_E07B8_split(pool, &obj->pos, dir, &push, &side, k * -obj->unk_18, k, dist, s);
     if (clamp(pool, &push, radius) == TRUE) {
@@ -2636,8 +2637,8 @@ static inline s32 E1408_sweep(const E1408Pool *pool, E1408Vec *dp, E1408Vec *dv,
     f32 z = dp->z;
 
     A = x * x;
-    A += y * y;
-    A += z * z;
+    FZGX_MADD_EQ(A, y, y);
+    FZGX_MADD_EQ(A, z, z);
     if (A < pool->unk_7C) {
         return 0;
     }
@@ -2648,15 +2649,15 @@ static inline s32 E1408_sweep(const E1408Pool *pool, E1408Vec *dp, E1408Vec *dv,
         /* WARNING: compiler-diff device, not original code: volatile first load; a plain dv->x changes 12 disassembly lines */
         u = *(volatile f32 *)&dv->x;  /* fzgx-allow: S2 volatile view keeps the verified load order */
         length = u * u;
-        length += v * v;
-        length += w * w;
+        FZGX_MADD_EQ(length, v, v);
+        FZGX_MADD_EQ(length, w, w);
         B = u * x;
-        B += v * y;
-        B += w * z;
-        C = length - (f32)(r * r);
+        FZGX_MADD_EQ(B, v, y);
+        FZGX_MADD_EQ(B, w, z);
+        C = length - FZGX_FMULS_CAST(r, r);
     }
     zero = pool->unk_20;
-    disc = (f32)(B * B) - (f32)(A * C);
+    disc = FZGX_FMULS_CAST(B, B) - FZGX_FMULS_CAST(A, C);
     if (disc < zero) {
         return 0;
     }
@@ -2721,7 +2722,7 @@ s32 fn_1_E1408(E1408Object *a, E1408Object *b) {
     psvec_sub(&a->vel, &b->vel, &dv);
     psvec_sub(&a->pos, &b->pos, &dp);
     psvec_sub(&dp, &dv, &dp);
-    r = (f32)(pool->unk_CC * a->field84 * fn_1_E1408_read_pointer(a)) + (f32)(pool->unk_CC * b->field84 * fn_1_E1408_read_pointer(b));
+    r = FZGX_FMULS_CAST(pool->unk_CC * a->field84, fn_1_E1408_read_pointer(a)) + FZGX_FMULS_CAST(pool->unk_CC * b->field84, fn_1_E1408_read_pointer(b));
     if (E1408_sweep(pool, &dp, &dv, r, &t) == 0) {
         return 0;
     }

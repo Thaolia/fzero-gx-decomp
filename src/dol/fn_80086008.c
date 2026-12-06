@@ -10,6 +10,7 @@
  */
 #include "types.h"
 #include "fzgx_f64_words.h"
+#include "fzgx_ppcfp_f64.h"
 
 /* MSL __float_nan / __float_huge */
 extern unsigned long lbl_801A6648[];
@@ -62,11 +63,11 @@ ivln2_l  =  1.92596299112661746887e-08;
 
 static inline double sqrt(double x) {
     if (x > 0.0) {
-        double guess = __frsqrte(x);
-        guess = .5 * guess * (3.0 - guess * guess * x);
-        guess = .5 * guess * (3.0 - guess * guess * x);
-        guess = .5 * guess * (3.0 - guess * guess * x);
-        guess = .5 * guess * (3.0 - guess * guess * x);
+        double guess = FZGX_FRSQRTE(x);
+        guess = .5 * guess * FZGX_DNMSUB(guess * guess, x, 3.0);
+        guess = .5 * guess * FZGX_DNMSUB(guess * guess, x, 3.0);
+        guess = .5 * guess * FZGX_DNMSUB(guess * guess, x, 3.0);
+        guess = .5 * guess * FZGX_DNMSUB(guess * guess, x, 3.0);
         return x * guess;
     } else if (x == 0) {
         return 0;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game/vec3.h"
 #include "dolphin/hw_regs.h"
+#include "fzgx_ppcfp.h"
 
 /* Engine math library (mathutil.c, shared with the Monkey Ball engine). Most routines are
  * CodeWarrior asm functions in the original: they work on the locked-cache matrix stack with
@@ -105,12 +106,23 @@ void mathutil_mtxA_rotate_z_s_c(void);
 #include "mathutil_lc.h"
 #include "mathutil_entry.h"
 
-/* Portable C for the asm routines below, for compilers other than MWCC: scalar code computing
- * the same results. Gekko refines a frsqrte estimate where this takes an exact square root, and
- * a fused multiply-add rounds once on Gekko where it may round twice here. The matrices are
+/* Portable C for the asm routines below, for compilers other than MWCC: scalar code performing
+ * the same floating-point operations in the same order and with the same roundings as the asm
+ * (fzgx_ppcfp.h: fmuls, fmadds, frsqrte and the Newton steps built on it), so that its results
+ * are bit-identical to the console's whatever the compiler's contraction mode. The matrices are
  * matrix A and B of the locked cache (mathutil_lc.h). */
 
 typedef f32 MathutilRow[4];
+
+/* One row of a matrix A transform, as the asm builds it: the x and y products are rounded
+ * (ps_mul), the z and w products fused onto them (ps_madd), and the two lanes added (ps_sum0):
+ * (r2 * z + r0 * x) + (r3 * w + r1 * y). */
+static f32 mathutil_row_dot4(const f32 *r, f32 x, f32 y, f32 z, f32 w) {
+    f32 lo = fzgx_fmadds(r[2], z, fzgx_fmuls(r[0], x));
+    f32 hi = fzgx_fmadds(r[3], w, fzgx_fmuls(r[1], y));
+
+    return fzgx_fadds(lo, hi);
+}
 
 /* The locked-cache layout. Retail keeps the matrix stack pointer in the word at 0x94; this C keeps it
  * in mathutil_stack_top_ptr (mathutil_lc.h). Each push stores matrix A below it. */
@@ -121,8 +133,6 @@ typedef struct MathutilLockedCache {
 } MathutilLockedCache;
 
 #define mathutilLC ((MathutilLockedCache *)LC_BASE)
-/* The sqrt routines treat zero, negative and denormal inputs alike (FPSCR class and sign). */
-#define MATHUTIL_FLT_MIN 1.17549435e-38f
 #define MATHUTIL_INF __builtin_inff()
 
 extern void lbl_8006E0C8(void *vector);
@@ -460,49 +470,107 @@ static int mathutil_is_inf(f32 x) {
     return x == MATHUTIL_INF || x == -MATHUTIL_INF;
 }
 
-/* sqrt: NaN and +inf return themselves, zero, negative, denormal and -inf give 0. */
+/* The class retail's sqrt kernels branch on: FPSCR[FPRF] after frsp of the (single) argument. */
+enum {
+    MATHUTIL_FP_NAN,
+    MATHUTIL_FP_PINF,
+    MATHUTIL_FP_NINF,
+    MATHUTIL_FP_NONPOS, /* zero, denormal or negative: FPRF C bit, FL or FE */
+    MATHUTIL_FP_POS     /* positive normal: the only class that is computed */
+};
+
+static u32 mathutil_bits(f32 x) {
+    union {
+        f32 f;
+        u32 u;
+    } v;
+
+    v.f = x;
+    return v.u;
+}
+
+static f32 mathutil_from_bits(u32 bits) {
+    union {
+        f32 f;
+        u32 u;
+    } v;
+
+    v.u = bits;
+    return v.f;
+}
+
+static s32 mathutil_fp_class(f32 x) {
+    u32 b = mathutil_bits(x);
+
+    if (((b >> 23) & 0xFF) == 0xFF) {
+        if (b & 0x7FFFFF) {
+            return MATHUTIL_FP_NAN;
+        }
+        return (b >> 31) ? MATHUTIL_FP_NINF : MATHUTIL_FP_PINF;
+    }
+    if (((b >> 23) & 0xFF) == 0 || (b >> 31)) {
+        return MATHUTIL_FP_NONPOS;
+    }
+    return MATHUTIL_FP_POS;
+}
+
+/* What float_return_values / _return_zero / _return_inf give: retail's NaN for a NaN, never the input. */
+#define MATHUTIL_NAN_RESULT mathutil_from_bits(0x7FFF0000)
+
+static f32 mathutil_sqrt_special(s32 cls) {
+    if (cls == MATHUTIL_FP_NAN) {
+        return MATHUTIL_NAN_RESULT;
+    }
+    return cls == MATHUTIL_FP_PINF ? MATHUTIL_INF : 0.0f;
+}
+
+static f32 mathutil_rsqrt_special(s32 cls) {
+    if (cls == MATHUTIL_FP_NAN) {
+        return MATHUTIL_NAN_RESULT;
+    }
+    return cls == MATHUTIL_FP_PINF ? 0.0f : MATHUTIL_INF;
+}
+
+/* sqrt as retail computes it: x * (frsqrte estimate refined by two Newton steps), fzgx_ppc_rsqrt.
+ * NaN gives retail's NaN, +inf itself, zero, negative, denormal and -inf give 0. */
 f32 lbl_8006D0B4(f32 x) {
-    if (x != x || x == MATHUTIL_INF) {
-        return x;
+    s32 cls = mathutil_fp_class(x);
+
+    if (cls != MATHUTIL_FP_POS) {
+        return mathutil_sqrt_special(cls);
     }
-    if (!(x >= MATHUTIL_FLT_MIN)) {
-        return 0.0f;
-    }
-    return __builtin_sqrtf(x);
+    return fzgx_fmuls(fzgx_ppc_rsqrt(x), x);
 }
 
-/* 1/sqrt: NaN returns itself, +inf gives 0, zero, negative, denormal and -inf give +inf. */
+/* 1/sqrt: NaN gives retail's NaN, +inf gives 0, zero, negative, denormal and -inf give +inf. */
 f32 lbl_8006D0E8(f32 x) {
-    if (x != x) {
-        return x;
+    s32 cls = mathutil_fp_class(x);
+
+    if (cls != MATHUTIL_FP_POS) {
+        return mathutil_rsqrt_special(cls);
     }
-    if (x == MATHUTIL_INF) {
-        return 0.0f;
-    }
-    if (!(x >= MATHUTIL_FLT_MIN)) {
-        return MATHUTIL_INF;
-    }
-    return 1.0f / __builtin_sqrtf(x);
+    return fzgx_ppc_rsqrt(x);
 }
 
-/* sqrt to *sqrt_out and 1/sqrt as the result. Retail gives +inf the zero input's pair (0, +inf). */
+/* 1/sqrt as the result and sqrt to *sqrt_out. Retail gives +inf the zero input's pair (0, +inf). */
 f32 lbl_8006D118(f32 x, f32 *sqrt_out) {
+    s32 cls = mathutil_fp_class(x);
     f32 rsqrt;
 
-    if (x != x) {
-        *sqrt_out = x;
-        return x;
+    if (cls == MATHUTIL_FP_NAN) {
+        *sqrt_out = MATHUTIL_NAN_RESULT;
+        return MATHUTIL_NAN_RESULT;
     }
-    if (x == -MATHUTIL_INF) {
+    if (cls == MATHUTIL_FP_NINF) {
         *sqrt_out = MATHUTIL_INF;
         return 0.0f;
     }
-    if (x == MATHUTIL_INF || !(x >= MATHUTIL_FLT_MIN)) {
+    if (cls != MATHUTIL_FP_POS) {
         *sqrt_out = 0.0f;
         return MATHUTIL_INF;
     }
-    rsqrt = 1.0f / __builtin_sqrtf(x);
-    *sqrt_out = rsqrt * x;
+    rsqrt = fzgx_ppc_rsqrt(x);
+    *sqrt_out = fzgx_fmuls(rsqrt, x);
     return rsqrt;
 }
 
@@ -595,11 +663,12 @@ s32 lbl_8006D24C(f32 y, f32 x) {
     }
     signs_differ = (y < 0.0f) != (x < 0.0f);
     if (mathutil_is_inf(x) && !mathutil_is_inf(y)) {
-        /* Retail: 0 or -0x8000 by the sign of y, whatever the sign of x. */
-        return y < 0.0f ? -0x8000 : 0;
+        /* Retail: -0x8000 when the signs of y and x differ (a zero or denormal y counts as positive), else 0. */
+        return signs_differ ? -0x8000 : 0;
     }
     if (mathutil_is_inf(y) && !mathutil_is_inf(x)) {
-        return y < 0.0f ? -0x4000 : 0x4000;
+        /* Retail mirrors the quarter turn when x is negative. */
+        return signs_differ ? -0x4000 : 0x4000;
     }
     if (x == 0.0f && y == 0.0f) {
         return 0;
@@ -668,7 +737,7 @@ s16 lbl_8006D3D0(f32 x) {
         }
         return -0x4000;
     }
-    c = lbl_8006D0B4(1.0f - x * x);
+    c = lbl_8006D0B4(1.0f - FZGX_FMULS(x, x));
     if (c > 1.1920929e-07f) {
         return lbl_8006D2AC(x / c);
     }
@@ -695,7 +764,7 @@ s16 lbl_8006D46C(f32 x) {
             angle = -0x4000;
         }
     } else {
-        c = lbl_8006D0B4(1.0f - x * x);
+        c = lbl_8006D0B4(1.0f - FZGX_FMULS(x, x));
         if (c > 1.1920929e-07f) {
             angle = lbl_8006D2AC(x / c);
         } else if (x > 0.0f) {
@@ -741,32 +810,39 @@ asm void lbl_8006D534(void) {
     blr
 }
 #else
-/* Cosine of the angle between a and b: dot(a, b) / sqrt(|a|^2 |b|^2), with lbl_8006D0B4's special
- * cases for that product (0 when it is zero, +inf when it is +inf, NaN for NaN). */
+/* Cosine of the angle between a and b: dot(a, b) * rsqrt(|a|^2 |b|^2), with lbl_8006D0B4's special
+ * cases for that product (0 when it is zero, +inf when it is +inf, NaN for NaN). The three sums of
+ * products are fmuls then two fmadds, interleaved as the asm does. */
 f32 lbl_8006D534(const void *a, const void *b) {
     const f32 *u = a;
     const f32 *v = b;
-    f32 uu = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
-    f32 vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    f32 dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-    f32 product = uu * vv;
+    f32 uu = fzgx_fmuls(u[0], u[0]);
+    f32 vv = fzgx_fmuls(v[0], v[0]);
+    f32 dot = fzgx_fmuls(u[0], v[0]);
+    f32 product;
+    s32 cls;
 
-    if (product != product || product == MATHUTIL_INF) {
-        return product;
+    uu = fzgx_fmadds(u[1], u[1], uu);
+    vv = fzgx_fmadds(v[1], v[1], vv);
+    dot = fzgx_fmadds(u[1], v[1], dot);
+    uu = fzgx_fmadds(u[2], u[2], uu);
+    vv = fzgx_fmadds(v[2], v[2], vv);
+    dot = fzgx_fmadds(u[2], v[2], dot);
+    product = fzgx_fmuls(uu, vv);
+    cls = mathutil_fp_class(product);
+    if (cls != MATHUTIL_FP_POS) {
+        return mathutil_sqrt_special(cls);
     }
-    if (!(product >= MATHUTIL_FLT_MIN)) {
-        return 0.0f;
-    }
-    return dot / __builtin_sqrtf(product);
+    return fzgx_fmuls(fzgx_ppc_rsqrt(product), dot);
 }
 #endif
 
 /* WARNING: compiler-diff device, not original code: without fp_contract off lbl_8006D5A4 differs by 6 instructions (a + t * (b - a) fuses to fmadds) */
 #pragma fp_contract off
 void lbl_8006D5A4(Vec3 *a, Vec3 *b, Vec3 *out, f32 t) {
-    out->x = a->x + t * (b->x - a->x);
-    out->y = a->y + t * (b->y - a->y);
-    out->z = a->z + t * (b->z - a->z);
+    out->x = a->x + FZGX_FMULS(t, b->x - a->x);
+    out->y = a->y + FZGX_FMULS(t, b->y - a->y);
+    out->z = a->z + FZGX_FMULS(t, b->z - a->z);
 }
 #pragma fp_contract reset
 
@@ -2033,7 +2109,11 @@ static void mathutil_mtx_identity(MathutilRow *m) {
     mathutil_row(m[2], 0.0f, 0.0f, 1.0f, 0.0f);
 }
 
-/* dst = l * r (3x4 matrices with an implicit last row 0 0 0 1); dst may be l or r. */
+/* dst = l * r (3x4 matrices with an implicit last row 0 0 0 1); dst may be l or r. Each element is
+ * l[i][0] * r[0][j] (fmuls), then l[i][1] * r[1][j] and l[i][2] * r[2][j] fused in (ps_madds), and
+ * for the translation column the last row's 1 times l[i][3] fused in (ps_madd with the (0, 1) pair);
+ * the rotation columns get a multiply by 0 of l[i][2] there, which only matters for signed zeros
+ * and non-finite values. */
 static void mathutil_mtx_mult(MathutilRow *l, MathutilRow *r, MathutilRow *dst) {
     f32 out[3][4];
     s32 i;
@@ -2041,64 +2121,87 @@ static void mathutil_mtx_mult(MathutilRow *l, MathutilRow *r, MathutilRow *dst) 
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 4; j++) {
-            out[i][j] = l[i][0] * r[0][j] + l[i][1] * r[1][j] + l[i][2] * r[2][j];
+            f32 t = fzgx_fmuls(r[0][j], l[i][0]);
+
+            t = fzgx_fmadds(r[1][j], l[i][1], t);
+            t = fzgx_fmadds(r[2][j], l[i][2], t);
+            if (j == 3) {
+                t = fzgx_fmadds(1.0f, l[i][3], t);
+            } else if (j == 2) {
+                t = fzgx_fmadds(0.0f, l[i][2], t);
+            }
+            out[i][j] = t;
         }
-        out[i][3] += l[i][3];
     }
     mathutil_mtx_copy(dst, out);
 }
 
-/* Normalises v * length into out (out = 0 when |v|^2 is not a positive normal number). */
+/* out = v * length / |v|, built as retail does: the squared length (fmuls, fmadds, fmadds), the
+ * rsqrt of it times length, then each component times that. out = 0 when |v|^2 is not a positive
+ * normal number (NaN, infinity, zero, denormal). */
 void lbl_8006D5F0(const void *v, void *out, f32 length) {
     const f32 *src = v;
     f32 *dst = out;
     f32 x = src[0];
     f32 y = src[1];
     f32 z = src[2];
-    f32 sq = x * x + y * y + z * z;
+    f32 sq = fzgx_fmuls(x, x);
     f32 scale;
 
-    if (sq == MATHUTIL_INF || !(sq >= MATHUTIL_FLT_MIN)) {
+    sq = fzgx_fmadds(y, y, sq);
+    sq = fzgx_fmadds(z, z, sq);
+    if (mathutil_fp_class(sq) != MATHUTIL_FP_POS) {
         dst[0] = 0.0f;
         dst[1] = 0.0f;
         dst[2] = 0.0f;
         return;
     }
-    scale = length / __builtin_sqrtf(sq);
-    dst[0] = x * scale;
-    dst[1] = y * scale;
-    dst[2] = z * scale;
+    scale = fzgx_fmuls(fzgx_ppc_rsqrt(sq), length);
+    dst[0] = fzgx_fmuls(x, scale);
+    dst[1] = fzgx_fmuls(y, scale);
+    dst[2] = fzgx_fmuls(z, scale);
 }
 
 /* Normalises v in place and returns its former length (v = 0 and 0 when |v|^2 is not a
- * positive normal number). */
+ * positive normal number); the length is rsqrt * |v|^2. */
 f32 lbl_8006D668(void *v) {
     f32 *vec = v;
-    f32 sq = vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2];
+    f32 x = vec[0];
+    f32 y = vec[1];
+    f32 z = vec[2];
+    f32 sq = fzgx_fmuls(x, x);
     f32 rsqrt;
 
-    if (sq == MATHUTIL_INF || !(sq >= MATHUTIL_FLT_MIN)) {
+    sq = fzgx_fmadds(y, y, sq);
+    sq = fzgx_fmadds(z, z, sq);
+    if (mathutil_fp_class(sq) != MATHUTIL_FP_POS) {
         vec[0] = 0.0f;
         vec[1] = 0.0f;
         vec[2] = 0.0f;
         return 0.0f;
     }
-    rsqrt = 1.0f / __builtin_sqrtf(sq);
-    vec[0] *= rsqrt;
-    vec[1] *= rsqrt;
-    vec[2] *= rsqrt;
-    return rsqrt * sq;
+    rsqrt = fzgx_ppc_rsqrt(sq);
+    vec[0] = fzgx_fmuls(x, rsqrt);
+    vec[1] = fzgx_fmuls(y, rsqrt);
+    vec[2] = fzgx_fmuls(z, rsqrt);
+    return fzgx_fmuls(rsqrt, sq);
 }
 
 /* lbl_8006D534 without the special cases. */
 f32 lbl_8006D6FC(const void *a, const void *b) {
     const f32 *u = a;
     const f32 *v = b;
-    f32 uu = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
-    f32 vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    f32 dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    f32 uu = fzgx_fmuls(u[0], u[0]);
+    f32 vv = fzgx_fmuls(v[0], v[0]);
+    f32 dot = fzgx_fmuls(u[0], v[0]);
 
-    return dot * (1.0f / __builtin_sqrtf(uu * vv));
+    uu = fzgx_fmadds(u[1], u[1], uu);
+    vv = fzgx_fmadds(v[1], v[1], vv);
+    dot = fzgx_fmadds(u[1], v[1], dot);
+    uu = fzgx_fmadds(u[2], u[2], uu);
+    vv = fzgx_fmadds(v[2], v[2], vv);
+    dot = fzgx_fmadds(u[2], v[2], dot);
+    return fzgx_fmuls(fzgx_ppc_rsqrt(fzgx_fmuls(uu, vv)), dot);
 }
 
 /* Matrix A = identity. */
@@ -2251,7 +2354,7 @@ void lbl_8006D9E8(f32 x, f32 y, f32 z) {
         a[i][0] = b[i][0];
         a[i][1] = b[i][1];
         a[i][2] = b[i][2];
-        a[i][3] = (b[i][0] * x + b[i][2] * z) + (b[i][1] * y + b[i][3]);
+        a[i][3] = mathutil_row_dot4(b[i], x, y, z, 1.0f);
     }
 }
 
@@ -2261,17 +2364,22 @@ void lbl_8006D9D8(const void *translation) {
     lbl_8006D9E8(t[0], t[1], t[2]);
 }
 
-/* Normalises the three basis columns of matrix A. */
+/* Normalises the three basis columns of matrix A: each column's squared length is a fmuls and two
+ * fmadds, the factor is the Newton-refined rsqrt of it. */
 void lbl_8006DA50(void) {
     MathutilRow *a = mathutilData->mtxA;
     s32 i;
     s32 j;
 
     for (j = 0; j < 3; j++) {
-        f32 rsqrt = 1.0f / __builtin_sqrtf(a[0][j] * a[0][j] + a[1][j] * a[1][j] + a[2][j] * a[2][j]);
+        f32 sq = fzgx_fmuls(a[0][j], a[0][j]);
+        f32 rsqrt;
 
+        sq = fzgx_fmadds(a[1][j], a[1][j], sq);
+        sq = fzgx_fmadds(a[2][j], a[2][j], sq);
+        rsqrt = fzgx_ppc_rsqrt(sq);
         for (i = 0; i < 3; i++) {
-            a[i][j] *= rsqrt;
+            a[i][j] = fzgx_fmuls(a[i][j], rsqrt);
         }
     }
 }
@@ -2356,29 +2464,47 @@ void *lbl_8006DD48(void *src, void *dst) {
     return src;
 }
 
+/* c = a * b - c * d with the second product rounded first (fmuls, then fmsubs), as the asm does. */
+#define MATHUTIL_CROSS(a, b, c, d) fzgx_fmsubs((a), (b), fzgx_fmuls((c), (d)))
+
 /* Matrix A = its inverse (general 3x4: adjugate over determinant). */
 void lbl_8006DD7C(void) {
     MathutilRow *a = mathutilData->mtxA;
-    f32 c00 = a[1][1] * a[2][2] - a[2][1] * a[1][2];
-    f32 c01 = a[2][1] * a[0][2] - a[0][1] * a[2][2];
-    f32 c02 = a[0][1] * a[1][2] - a[1][1] * a[0][2];
-    f32 c10 = a[1][2] * a[2][0] - a[2][2] * a[1][0];
-    f32 c11 = a[2][2] * a[0][0] - a[0][2] * a[2][0];
-    f32 c12 = a[0][2] * a[1][0] - a[1][2] * a[0][0];
-    f32 c20 = a[1][0] * a[2][1] - a[2][0] * a[1][1];
-    f32 c21 = a[2][0] * a[0][1] - a[0][0] * a[2][1];
-    f32 c22 = a[0][0] * a[1][1] - a[1][0] * a[0][1];
-    f32 t0 = -(a[0][3] * c00 + a[1][3] * c01 + a[2][3] * c02);
-    f32 t1 = -(a[0][3] * c10 + a[1][3] * c11 + a[2][3] * c12);
-    f32 t2 = -(a[0][3] * c20 + a[1][3] * c21 + a[2][3] * c22);
-    f32 inv_det = 1.0f / (a[0][0] * c00 + a[1][0] * c01 + a[2][0] * c02);
+    f32 c00 = MATHUTIL_CROSS(a[1][1], a[2][2], a[2][1], a[1][2]);
+    f32 c01 = MATHUTIL_CROSS(a[2][1], a[0][2], a[0][1], a[2][2]);
+    f32 c02 = MATHUTIL_CROSS(a[0][1], a[1][2], a[1][1], a[0][2]);
+    f32 c10 = MATHUTIL_CROSS(a[1][2], a[2][0], a[2][2], a[1][0]);
+    f32 c11 = MATHUTIL_CROSS(a[2][2], a[0][0], a[0][2], a[2][0]);
+    f32 c12 = MATHUTIL_CROSS(a[0][2], a[1][0], a[1][2], a[0][0]);
+    f32 c20 = MATHUTIL_CROSS(a[1][0], a[2][1], a[2][0], a[1][1]);
+    f32 c21 = MATHUTIL_CROSS(a[2][0], a[0][1], a[0][0], a[2][1]);
+    f32 c22 = MATHUTIL_CROSS(a[0][0], a[1][1], a[1][0], a[0][1]);
+    f32 det = fzgx_fmuls(a[0][0], c00);
+    f32 t0 = fzgx_fmuls(a[0][3], c00);
+    f32 t1 = fzgx_fmuls(a[0][3], c10);
+    f32 t2 = fzgx_fmuls(a[0][3], c20);
+    f32 inv_det;
 
-    mathutil_row(a[0], c00 * inv_det, c01 * inv_det, c02 * inv_det, t0 * inv_det);
-    mathutil_row(a[1], c10 * inv_det, c11 * inv_det, c12 * inv_det, t1 * inv_det);
-    mathutil_row(a[2], c20 * inv_det, c21 * inv_det, c22 * inv_det, t2 * inv_det);
+    det = fzgx_fmadds(a[1][0], c01, det);
+    t0 = fzgx_fmadds(a[1][3], c01, t0);
+    det = fzgx_fmadds(a[2][0], c02, det);
+    t1 = fzgx_fmadds(a[1][3], c11, t1);
+    t2 = fzgx_fmadds(a[1][3], c21, t2);
+    inv_det = 1.0f / det;
+    t0 = fzgx_fnmadds(a[2][3], c02, t0);
+    t1 = fzgx_fnmadds(a[2][3], c12, t1);
+    t2 = fzgx_fnmadds(a[2][3], c22, t2);
+
+    mathutil_row(a[0], fzgx_fmuls(c00, inv_det), fzgx_fmuls(c01, inv_det), fzgx_fmuls(c02, inv_det),
+                 fzgx_fmuls(t0, inv_det));
+    mathutil_row(a[1], fzgx_fmuls(c10, inv_det), fzgx_fmuls(c11, inv_det), fzgx_fmuls(c12, inv_det),
+                 fzgx_fmuls(t1, inv_det));
+    mathutil_row(a[2], fzgx_fmuls(c20, inv_det), fzgx_fmuls(c21, inv_det), fzgx_fmuls(c22, inv_det),
+                 fzgx_fmuls(t2, inv_det));
 }
 
-/* Matrix A = its inverse as a rigid transform: transposed rotation, translation -R^T t. */
+/* Matrix A = its inverse as a rigid transform: transposed rotation, translation -R^T t, each
+ * component fmuls, fmadds, then the fused negated add of the last term. */
 void lbl_8006DF44(void) {
     MathutilRow *a = mathutilData->mtxA;
     f32 r[3][3];
@@ -2393,10 +2519,14 @@ void lbl_8006DF44(void) {
         }
     }
     for (i = 0; i < 3; i++) {
+        f32 tr;
+
         for (j = 0; j < 3; j++) {
             a[i][j] = r[j][i];
         }
-        a[i][3] = -(t[0] * r[0][i] + t[1] * r[1][i] + t[2] * r[2][i]);
+        tr = fzgx_fmuls(t[0], r[0][i]);
+        tr = fzgx_fmadds(t[1], r[1][i], tr);
+        a[i][3] = fzgx_fnmadds(t[2], r[2][i], tr);
     }
 }
 
@@ -2427,7 +2557,7 @@ void lbl_8006E0B4(f32 x, f32 y, f32 z) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        a[i][3] = (a[i][0] * x + a[i][2] * z) + (a[i][1] * y + a[i][3]);
+        a[i][3] = mathutil_row_dot4(a[i], x, y, z, 1.0f);
     }
 }
 
@@ -2477,7 +2607,7 @@ static void mathutil_mtxA_transform(f32 x, f32 y, f32 z, f32 w, f32 *dst) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        out[i] = (a[i][0] * x + a[i][2] * z) + (a[i][1] * y + a[i][3] * w);
+        out[i] = mathutil_row_dot4(a[i], x, y, z, w);
     }
     dst[0] = out[0];
     dst[1] = out[1];
@@ -2508,14 +2638,17 @@ void *lbl_8006E1F0(void *dst, f32 x, f32 y, f32 z) {
     return dst;
 }
 
-/* dst = transpose(rotation of matrix A) * (x, y, z), its inverse rotation when A is rigid. */
+/* dst = transpose(rotation of matrix A) * (x, y, z), its inverse rotation when A is rigid: fmuls,
+ * then the y and z products fused in. */
 static void mathutil_mtxA_inverse_rotate(f32 x, f32 y, f32 z, f32 *dst) {
     MathutilRow *a = mathutilData->mtxA;
     f32 out[3];
     s32 j;
 
     for (j = 0; j < 3; j++) {
-        out[j] = a[0][j] * x + a[1][j] * y + a[2][j] * z;
+        out[j] = fzgx_fmuls(a[0][j], x);
+        out[j] = fzgx_fmadds(a[1][j], y, out[j]);
+        out[j] = fzgx_fmadds(a[2][j], z, out[j]);
     }
     dst[0] = out[0];
     dst[1] = out[1];
@@ -2552,7 +2685,8 @@ void lbl_8006E2C0(void *dst, f32 x, f32 y, f32 z) {
     mathutil_mtxA_inverse_rotate(x, y, z, dst);
 }
 
-/* Matrix A = matrix A * rotation about X by angle. */
+/* Matrix A = matrix A * rotation about X by angle. Each element is the sum of two rounded products
+ * (ps_mul, ps_sum0). */
 void mathutil_mtxA_rotate_x_s_c(f32 sine, f32 cosine) {
     MathutilRow *a = mathutilData->mtxA;
     s32 i;
@@ -2561,8 +2695,8 @@ void mathutil_mtxA_rotate_x_s_c(f32 sine, f32 cosine) {
         f32 y = a[i][1];
         f32 z = a[i][2];
 
-        a[i][1] = y * cosine + z * sine;
-        a[i][2] = z * cosine - y * sine;
+        a[i][1] = fzgx_fadds(fzgx_fmuls(y, cosine), fzgx_fmuls(z, sine));
+        a[i][2] = fzgx_fadds(fzgx_fmuls(y, -sine), fzgx_fmuls(z, cosine));
     }
 }
 
@@ -2586,8 +2720,8 @@ void mathutil_mtxA_rotate_y(s16 angle) {
         f32 x = a[i][0];
         f32 z = a[i][2];
 
-        a[i][2] = x * sine + z * cosine;
-        a[i][0] = x * cosine - z * sine;
+        a[i][2] = fzgx_fadds(fzgx_fmuls(x, sine), fzgx_fmuls(z, cosine));
+        a[i][0] = fzgx_fadds(fzgx_fmuls(x, cosine), fzgx_fmuls(z, -sine));
     }
 }
 
@@ -2600,8 +2734,8 @@ void mathutil_mtxA_rotate_z_s_c(f32 sine, f32 cosine) {
         f32 x = a[i][0];
         f32 y = a[i][1];
 
-        a[i][0] = x * cosine + y * sine;
-        a[i][1] = y * cosine - x * sine;
+        a[i][0] = fzgx_fadds(fzgx_fmuls(x, cosine), fzgx_fmuls(y, sine));
+        a[i][1] = fzgx_fadds(fzgx_fmuls(x, -sine), fzgx_fmuls(y, cosine));
     }
 }
 
@@ -2613,7 +2747,9 @@ void mathutil_mtxA_rotate_z(s16 angle) {
     mathutil_mtxA_rotate_z_s_c(sine, cosine);
 }
 
-/* Matrix A = rotation of the unit quaternion (x, y, z, w), no translation. */
+/* Matrix A = rotation of the unit quaternion (x, y, z, w), no translation. Diagonal: 1 - 2 * (sum of
+ * two squares, the second fused in); off-diagonal: a product of w and the doubled axis rounded, then
+ * the sum or difference of the other pair fused onto it. */
 void mathutil_mtxA_from_quat(const void *quat) {
     MathutilRow *a = mathutilData->mtxA;
     const f32 *q = quat;
@@ -2621,25 +2757,51 @@ void mathutil_mtxA_from_quat(const void *quat) {
     f32 y = q[1];
     f32 z = q[2];
     f32 w = q[3];
+    f32 zx = fzgx_fmadds(z, z, fzgx_fmuls(x, x));
+    f32 xy = fzgx_fmadds(x, x, fzgx_fmuls(y, y));
+    f32 yz = fzgx_fmadds(y, y, fzgx_fmuls(z, z));
+    f32 x2 = x + x;
+    f32 y2 = y + y;
+    f32 z2 = z + z;
+    f32 wx = fzgx_fmuls(w, x2);
+    f32 wy = fzgx_fmuls(w, y2);
+    f32 wz = fzgx_fmuls(w, z2);
 
-    mathutil_row(a[0], 1.0f - 2.0f * (z * z + y * y), x * 2.0f * y - w * 2.0f * z,
-                 x * 2.0f * z + w * 2.0f * y, 0.0f);
-    mathutil_row(a[1], x * 2.0f * y + w * 2.0f * z, 1.0f - 2.0f * (x * x + z * z),
-                 y * 2.0f * z - w * 2.0f * x, 0.0f);
-    mathutil_row(a[2], x * 2.0f * z - w * 2.0f * y, y * 2.0f * z + w * 2.0f * x,
-                 1.0f - 2.0f * (y * y + x * x), 0.0f);
+    a[0][3] = 0.0f;
+    a[1][3] = 0.0f;
+    a[2][3] = 0.0f;
+    a[1][1] = fzgx_fnmsubs(zx, 2.0f, 1.0f);
+    a[2][2] = fzgx_fnmsubs(xy, 2.0f, 1.0f);
+    a[0][0] = fzgx_fnmsubs(yz, 2.0f, 1.0f);
+    a[1][2] = fzgx_fmsubs(y, z2, wx);
+    a[2][1] = fzgx_fmadds(y, z2, wx);
+    a[2][0] = fzgx_fmsubs(x, z2, wy);
+    a[0][2] = fzgx_fmadds(x, z2, wy);
+    a[0][1] = fzgx_fmsubs(x, y2, wz);
+    a[1][0] = fzgx_fmadds(x, y2, wz);
 }
 
-/* dst = a * b (Hamilton product, (x, y, z, w) order); dst may be a or b. */
+/* dst = a * b (Hamilton product, (x, y, z, w) order); dst may be a or b. Retail's first four products
+ * are double-precision multiplies (exact for two singles) that the first fmsubs/fmadds of each
+ * component fuses onto, so the first term of x, y, z and w rounds once from an exact difference
+ * (fzgx_fmsubs_wide); the other terms follow as single-precision fused multiply-adds. */
 void mathutil_quat_mult(void *dst, const void *a, const void *b) {
     const f32 *p = a;
     const f32 *q = b;
     f32 *out = dst;
-    f32 x = p[3] * q[0] + p[0] * q[3] + p[1] * q[2] - p[2] * q[1];
-    f32 y = p[3] * q[1] + p[1] * q[3] + p[2] * q[0] - p[0] * q[2];
-    f32 z = p[3] * q[2] + p[2] * q[3] + p[0] * q[1] - p[1] * q[0];
-    f32 w = p[3] * q[3] - (p[0] * q[0] + p[1] * q[1] + p[2] * q[2]);
+    f32 x = fzgx_fmsubs_wide(p[1], q[2], (f64)p[2] * q[1]);
+    f32 y = fzgx_fmsubs_wide(p[2], q[0], (f64)p[0] * q[2]);
+    f32 z = fzgx_fmsubs_wide(p[0], q[1], (f64)p[1] * q[0]);
+    f32 w = fzgx_fmadds_wide(p[1], q[1], (f64)p[2] * q[2]);
 
+    x = fzgx_fmadds(p[0], q[3], x);
+    y = fzgx_fmadds(p[1], q[3], y);
+    z = fzgx_fmadds(p[2], q[3], z);
+    w = fzgx_fmadds(p[0], q[0], w);
+    x = fzgx_fmadds(p[3], q[0], x);
+    y = fzgx_fmadds(p[3], q[1], y);
+    z = fzgx_fmadds(p[3], q[2], z);
+    w = fzgx_fmsubs(p[3], q[3], w);
     out[0] = x;
     out[1] = y;
     out[2] = z;
@@ -2647,16 +2809,17 @@ void mathutil_quat_mult(void *dst, const void *a, const void *b) {
 }
 
 /* dst = (x, y, z, w) * (x^2 + y^2 + z^2 + w^2). Retail takes the four values in f0-f3, an entry no
- * C caller reaches (no caller exists); here they are ordinary arguments. */
+ * C caller reaches (no caller exists); here they are ordinary arguments. The sum is
+ * (z^2 + x^2) + (w^2 + y^2): a product rounded, the second fused onto it, the two pairs added. */
 void func_80008378(void *dst, f32 x, f32 y, f32 z, f32 w) {
     f32 *out = dst;
-    f32 sq = x * x + z * z + (y * y + w * w);
+    f32 sq = fzgx_fadds(fzgx_fmadds(z, z, fzgx_fmuls(x, x)), fzgx_fmadds(w, w, fzgx_fmuls(y, y)));
 
     if (!(sq < 0.0f)) {
-        x *= sq;
-        y *= sq;
-        z *= sq;
-        w *= sq;
+        x = fzgx_fmuls(x, sq);
+        y = fzgx_fmuls(y, sq);
+        z = fzgx_fmuls(z, sq);
+        w = fzgx_fmuls(w, sq);
     }
     out[0] = x;
     out[1] = y;
@@ -2718,8 +2881,8 @@ void fn_8006E7E4(Vec4 *arg0, Vec3 *arg1, s32 arg2) {
     f32 length_squared = arg1->x * arg1->x;
     f32 scale;
 
-    length_squared += arg1->y * arg1->y;
-    length_squared += arg1->z * arg1->z;
+    FZGX_MADD_EQ(length_squared, arg1->y, arg1->y);
+    FZGX_MADD_EQ(length_squared, arg1->z, arg1->z);
 
     if (length_squared < lbl_801A73D0) {
         arg0->x = lbl_801A73D4;
@@ -2743,7 +2906,7 @@ void fn_8006E7E4(Vec4 *arg0, Vec3 *arg1, s32 arg2) {
 #pragma fp_contract off
 void fn_8006E8DC(Vec4 *arg0) {
     f32 scale = lbl_801A73D4;
-    f32 length_squared = (arg0->x * arg0->x) + (arg0->y * arg0->y) + (arg0->z * arg0->z) + (arg0->w * arg0->w);
+    f32 length_squared = FZGX_FMULS(arg0->x, arg0->x) + FZGX_FMULS(arg0->y, arg0->y) + FZGX_FMULS(arg0->z, arg0->z) + FZGX_FMULS(arg0->w, arg0->w);
 
     if (length_squared > scale) {
         scale = lbl_8006D0E8(length_squared);
@@ -2768,7 +2931,7 @@ void fn_8006E978(f32 *arg0, Vec3 *arg1, Vec3 *arg2) {
     f32 n;
     f32 s;
 
-    dot = arg1->x * arg2->x + arg1->y * arg2->y + arg1->z * arg2->z;
+    dot = FZGX_FMULS(arg1->x, arg2->x) + FZGX_FMULS(arg1->y, arg2->y) + FZGX_FMULS(arg1->z, arg2->z);
     if (dot > lbl_801A73E0) {
         arg0[2] = lbl_801A73D4;
         arg0[1] = lbl_801A73D4;
@@ -2778,12 +2941,12 @@ void fn_8006E978(f32 *arg0, Vec3 *arg1, Vec3 *arg2) {
         ay = arg1->x;
         az = -arg1->y;
         ax = lbl_801A73D4;
-        if (lbl_8006D0B4(arg1->x * arg1->x + az * az) < lbl_801A73E8) {
+        if (lbl_8006D0B4(FZGX_FMULS(arg1->x, arg1->x) + FZGX_FMULS(az, az)) < lbl_801A73E8) {
             ax = -arg1->z;
             ay = lbl_801A73D4;
             az = arg1->x;
         }
-        n = lbl_8006D0E8(ax * ax + ay * ay + az * az);
+        n = lbl_8006D0E8(FZGX_FMULS(ax, ax) + FZGX_FMULS(ay, ay) + FZGX_FMULS(az, az));
         ax = ax * n;
         ay = ay * n;
         az = az * n;
@@ -2792,10 +2955,10 @@ void fn_8006E978(f32 *arg0, Vec3 *arg1, Vec3 *arg2) {
         arg0[2] = az;
         arg0[3] = lbl_801A73D4;
     } else {
-        cx = arg1->y * arg2->z - arg1->z * arg2->y;
-        cy = arg1->z * arg2->x - arg1->x * arg2->z;
-        cz = arg1->x * arg2->y - arg1->y * arg2->x;
-        n = lbl_8006D0E8(cx * cx + cy * cy + cz * cz);
+        cx = FZGX_FMULS(arg1->y, arg2->z) - FZGX_FMULS(arg1->z, arg2->y);
+        cy = FZGX_FMULS(arg1->z, arg2->x) - FZGX_FMULS(arg1->x, arg2->z);
+        cz = FZGX_FMULS(arg1->x, arg2->y) - FZGX_FMULS(arg1->y, arg2->x);
+        n = lbl_8006D0E8(FZGX_FMULS(cx, cx) + FZGX_FMULS(cy, cy) + FZGX_FMULS(cz, cz));
         cx = cx * n;
         cy = cy * n;
         cz = cz * n;
@@ -2822,7 +2985,7 @@ void fn_8006EB4C(Vec4 *arg0, const Vec4 *arg1, const Vec4 *arg2, f32 arg3) {
     f32 s;
 
     bx = arg2->x;
-    dot = arg1->w * (bw = arg2->w) + (arg1->z * (bz = arg2->z) + (arg1->x * bx + arg1->y * (by = arg2->y)));
+    dot = FZGX_FMULS(arg1->w, (bw = arg2->w)) + (FZGX_FMULS(arg1->z, (bz = arg2->z)) + (FZGX_FMULS(arg1->x, bx) + FZGX_FMULS(arg1->y, (by = arg2->y))));
     if (dot < lbl_801A73D4) {
         dot = -dot;
         bx = -bx;
@@ -2840,10 +3003,10 @@ void fn_8006EB4C(Vec4 *arg0, const Vec4 *arg1, const Vec4 *arg2, f32 arg3) {
         w0 = lbl_801A73D8 - arg3;
         w1 = arg3;
     }
-    arg0->x = w0 * arg1->x + w1 * bx;
-    arg0->y = w0 * arg1->y + w1 * by;
-    arg0->z = w0 * arg1->z + w1 * bz;
-    arg0->w = w0 * arg1->w + w1 * bw;
+    arg0->x = FZGX_FMULS(w0, arg1->x) + FZGX_FMULS(w1, bx);
+    arg0->y = FZGX_FMULS(w0, arg1->y) + FZGX_FMULS(w1, by);
+    arg0->z = FZGX_FMULS(w0, arg1->z) + FZGX_FMULS(w1, bz);
+    arg0->w = FZGX_FMULS(w0, arg1->w) + FZGX_FMULS(w1, bw);
 }
 #pragma fp_contract reset
 
@@ -2857,7 +3020,7 @@ void fn_8006ED0C(Vec3 *arg0, Vec3 *arg1, s16 *arg2) {
     dz = arg0->z - arg1->z;
     dy = arg1->y - arg0->y;
     sum = dx * dx;
-    sum += dz * dz;
+    FZGX_MADD_EQ(sum, dz, dz);
     arg2[0] = lbl_8006D24C(dy, lbl_8006D0B4(sum));
     arg2[1] = lbl_8006D24C(dx, dz);
     arg2[2] = 0;
@@ -2873,7 +3036,7 @@ void fn_8006EDBC(Vec3 *arg0, Vec3 *arg1, s16 *arg2, s16 *arg3) {
     dy = arg1->y - arg0->y;
     dz = arg0->z - arg1->z;
     dist = dx * dx;
-    dist += dz * dz;
+    FZGX_MADD_EQ(dist, dz, dz);
     *arg2 = lbl_8006D24C(dy, lbl_8006D0B4(dist));
     *arg3 = lbl_8006D24C(dx, dz);
 }
@@ -2890,7 +3053,7 @@ void fn_8006EE70(const Vec3 *input, s16 *output) {
     y = input->y;
     z = -input->z;
     sum = x * x;
-    sum += z * z;
+    FZGX_MADD_EQ(sum, z, z);
     dst[0] = lbl_8006D24C(y, lbl_8006D0B4(sum));
     dst[1] = lbl_8006D24C(x, z);
     dst[2] = 0;
@@ -2906,7 +3069,7 @@ void fn_8006EF10(void *arg0, s16 *arg1, s16 *arg2) {
     temp_f30 = *(f32 *)((u8 *)(arg0) + 4);
     temp_f29 = -(*(f32 *)((u8 *)(arg0) + 8));
     temp_sum = temp_f31 * temp_f31;
-    temp_sum += temp_f29 * temp_f29;
+    FZGX_MADD_EQ(temp_sum, temp_f29, temp_f29);
     (*arg1) = lbl_8006D24C(temp_f30, (lbl_8006D0B4(temp_sum)));
     (*arg2) = lbl_8006D24C(temp_f31, temp_f29);
 }
@@ -2946,7 +3109,7 @@ void fn_8006F038(Vec3 *arg0, Vec3 *arg1, s16 arg2) {
     dy = arg1->y - arg0->y;
     dz = arg0->z - arg1->z;
     distance = dx * dx;
-    distance += dz * dz;
+    FZGX_MADD_EQ(distance, dz, dz);
     distance = lbl_8006D0B4(distance);
     angle_x = lbl_8006D24C(dy, distance);
     angle_y = lbl_8006D24C(dx, dz);
@@ -2968,7 +3131,7 @@ void fn_8006F120(Vec3 *arg0, Vec3 *arg1) {
     dy = arg1->y - arg0->y;
     dz = arg0->z - arg1->z;
     distance = dx * dx;
-    distance += dz * dz;
+    FZGX_MADD_EQ(distance, dz, dz);
     distance = lbl_8006D0B4(distance);
     angle_x = lbl_8006D24C(dy, distance);
     angle_y = lbl_8006D24C(dx, dz);
@@ -2990,11 +3153,11 @@ static inline void mathutil_cross3(Vec3 *a, Vec3 *b, Vec3 *out) {
 
     ax = a->x;
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -3090,7 +3253,7 @@ void fn_8006F3E4(s16 *arg0, s16 *arg1, s16 *arg2) {
     x = vec.dir.x;
     z = vec.dir.z;
     sum = x * x;
-    sum += z * z;
+    FZGX_MADD_EQ(sum, z, z);
     *arg1 = lbl_8006D24C(vec.dir.y, lbl_8006D0B4(sum));
     *arg0 = lbl_8006D24C(vec.dir.x, (vec.dir.z)) + -32768;
 
@@ -3132,7 +3295,7 @@ void fn_8006F4E0(s16 *arg0) {
         x = v.dir.x;
         z = v.dir.z;
         magnitude = x * x;
-        magnitude += z * z;
+        FZGX_MADD_EQ(magnitude, z, z);
         arg0[0] = lbl_8006D24C(v.dir.y, lbl_8006D0B4(magnitude));
     }
     arg0[1] = lbl_8006D24C(v.dir.x, v.dir.z) - 0x8000;
@@ -3172,7 +3335,7 @@ void fn_8006F5C4(s16 *arg0, s16 *arg1, s16 *arg2) {
         y = vec0.y;
         x = vec0.x;
         magnitude = y * y;
-        magnitude += x * x;
+        FZGX_MADD_EQ(magnitude, x, x);
         *arg1 = -lbl_8006D24C(vec0.z, lbl_8006D0B4(magnitude));
     }
 
@@ -3213,7 +3376,7 @@ void fn_8006F6A8(EulerAngles *self) {
     self->angle_z = lbl_8006D24C(vec_a.y, vec_a.x);
     sum = vec_a.y;
     sum = sum * vec_a.y;
-    self->angle_x = -lbl_8006D24C(vec_a.z, lbl_8006D0B4(sum + vec_a.x * vec_a.x));
+    self->angle_x = -lbl_8006D24C(vec_a.z, lbl_8006D0B4(FZGX_ADD_MUL(sum, vec_a.x, vec_a.x)));
 
     lbl_8006D91C(self->angle_z);
     mathutil_mtxA_rotate_y(self->angle_x);
@@ -3240,9 +3403,9 @@ void fn_8006F78C(void *arg0, Vec3 *arg1, f32 arg2) {
     value2 = arg1->z;
     if (__fabsf(value2) > lbl_801A7400) {
         factor = lbl_801A661C / (value2 * arg2);
-        value0 = -arg1->x * factor;
+        value0 = FZGX_FMULS(-arg1->x, factor);
         arg1->x = lbl_801A6618 + value0;
-        value1 = arg1->y * factor;
+        value1 = FZGX_FMULS(arg1->y, factor);
         arg1->y = lbl_801A661C + value1;
     } else {
         arg1->x = lbl_801A7408;
@@ -3262,9 +3425,9 @@ void fn_8006F828(void *arg0, Vec3 *arg1, f32 arg2) {
     value2 = arg1->z;
     if (__fabsf(value2) > lbl_801A7400) {
         factor = lbl_801A661C / (value2 * arg2);
-        value0 = -arg1->x * factor;
+        value0 = FZGX_FMULS(-arg1->x, factor);
         arg1->x = lbl_801A6618 + value0;
-        value1 = arg1->y * factor;
+        value1 = FZGX_FMULS(arg1->y, factor);
         arg1->y = lbl_801A661C + value1;
         cur0 = arg1->x;
         if (cur0 < lbl_801A740C * lbl_801A6618 && cur0 > lbl_801A73F0) {
@@ -3323,11 +3486,11 @@ static inline void mathutil_cross4(Vec4 *a, Vec4 *b, Vec4 *out) {
     f32 y;
     f32 z;
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     out->x = x;
     out->y = y;
     out->z = z;

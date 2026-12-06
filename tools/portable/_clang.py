@@ -12,6 +12,9 @@ from pathlib import Path
 
 import clang.cindex as ci
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import portflags  # noqa: E402
+
 _DEFAULTS = ["/usr/lib/llvm-21/lib/libclang-21.so.1", "/usr/lib/llvm-22/lib/libclang-22.so.1",
              "/usr/lib/llvm-19/lib/libclang-19.so.1"]
 _lib = os.environ.get("FZGX_LIBCLANG") or next((p for p in _DEFAULTS if Path(p).exists()), None)
@@ -20,9 +23,11 @@ if _lib:
 
 K = ci.CursorKind
 ROOT = Path.cwd().resolve()
-ARGS = ["--target=aarch64-none-elf", "-std=gnu11", "-ffreestanding", "-nostdinc", "-fno-builtin",
+# the port's front-end flags (portflags.json). Not the port's whole parse: no -fsigned-char, -D__SWITCH__ or mwcc_intrinsics.h
+# (the audits that need them add them, or the AST would change for every audit built on this list)
+ARGS = ["--target=aarch64-none-elf", *portflags.pick("-std=gnu11", "-ffreestanding", "-nostdinc", "-fno-builtin"),
         "-fdeclspec", "-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"),
-        "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1"]
+        *portflags.version_defines("GFZE01", declspec=False)]
 PTRISH = {ci.TypeKind.POINTER, ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETEARRAY,
           ci.TypeKind.FUNCTIONPROTO, ci.TypeKind.FUNCTIONNOPROTO, ci.TypeKind.VARIABLEARRAY}
 

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/camera_preset.h"
@@ -495,11 +496,11 @@ const f64 fn_1_8B10__fzgx_pool_fzgx_camera_half[1] = {0.5};
     dist = *(volatile f32 *)fn_1_8B10__fzgx_pool_fzgx_camera_distance; \
     /* Preserve locked-cache matrix access order. */ \
     x = mathutilDataV->mtxA[0][2]; \
-    x = x * dist + mathutilData->mtxA[0][3]; \
+    x = FZGX_FMADDS(x, dist, mathutilData->mtxA[0][3]); \
     y = mathutilData->mtxA[1][2]; \
-    y = y * dist + mathutilData->mtxA[1][3]; \
+    y = FZGX_FMADDS(y, dist, mathutilData->mtxA[1][3]); \
     z = mathutilData->mtxA[2][2]; \
-    z = z * dist + mathutilData->mtxA[2][3]; \
+    z = FZGX_FMADDS(z, dist, mathutilData->mtxA[2][3]); \
     cam->look.x = x; \
     cam->look.y = y; \
     cam->look.z = z; \
@@ -647,8 +648,8 @@ void fn_1_8D08(fn_1_8D08_Camera *cam, f32 arg1) {
     cam->lerp = fn_1_A888( (void *)(fn_1_8D08_Camera *)(cam));
     cam->unk_78 = 0;
     if (cam->mode < 5) {
-        cam->target.y = cam->target.y + (f32)(cam->lerp * (out.x2 - cam->target.y));
-        cam->target.z = cam->target.z + (f32)(cam->lerp * (out.y2 - cam->target.y));
+        cam->target.y = cam->target.y + FZGX_FMULS_CAST(cam->lerp, (out.x2 - cam->target.y));
+        cam->target.z = cam->target.z + FZGX_FMULS_CAST(cam->lerp, (out.y2 - cam->target.y));
         {
             f64 angle = cam->angle;
             f32 delta;
@@ -657,7 +658,7 @@ void fn_1_8D08(fn_1_8D08_Camera *cam, f32 arg1) {
             f64 half;
             delta = out.flags2 - cam->angle;
             step = weight * delta;
-            half = step * fn_1_8B10__fzgx_pool_fzgx_camera_half[0];
+            half = FZGX_DMUL(step, fn_1_8B10__fzgx_pool_fzgx_camera_half[0]);
             cam->angle = angle + half;
         }
         lbl_8006DC6C(fn_1_8D08_read_pointer__(cam));
@@ -694,14 +695,14 @@ void fn_1_8D08(fn_1_8D08_Camera *cam, f32 arg1) {
             dist = *(volatile f32 *)fn_1_8B10__fzgx_pool_fzgx_camera_distance;
             /* Preserve locked-cache matrix access order. */
             x = mathutilDataV->mtxA[0][2];
-            x = x * dist + mathutilData->mtxA[0][3];
+            x = FZGX_FMADDS(x, dist, mathutilData->mtxA[0][3]);
             y = mathutilData->mtxA[1][2];
             /* Preserve matrix-column load order. */
             /* Preserve locked-cache matrix access order. */
             z = mathutilDataV->mtxA[1][3];
-            y = y * dist + z;
+            y = FZGX_FMADDS(y, dist, z);
             look_z = mathutilData->mtxA[2][2];
-            look_z = look_z * dist + mathutilData->mtxA[2][3];
+            look_z = FZGX_FMADDS(look_z, dist, mathutilData->mtxA[2][3]);
             cam->look.x = x;
             cam->look.y = y;
             cam->look.z = look_z;
@@ -1122,7 +1123,7 @@ v->y = y;
 v->z = z;
 }
 /* eased approach rate: shrinks as `cur` nears 3.0, clamped to [0.08, hi] */
-#define RATE90(cur) (0.2 - 0.04 * (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_98) - (cur)))
+#define RATE90(cur) (0.2 - FZGX_DMUL(0.04, (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_98) - (cur))))
 #define CLAMP90(cur, hi) ((RATE90(cur) < 0.08) ? 0.08 : (RATE90(cur) > (hi)) ? (hi) : RATE90(cur))
 /* speed-dependent fov blend rate, clamped to [0.01, 0.05] */
 #define FOVRATE90(speed) (0.05 - 4e-5f * (speed))
@@ -1201,10 +1202,10 @@ fn_1_8B10((fn_1_8B10_CameraObject *)arg0, (CameraOutput *)&loc_110);
 fovt = ((t7) < (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230))) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230)) : (t7) > (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_90)) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_90)) : (t7) ;
 if (bad90(fovt)) fovt = P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_230) ;
 fovt /= P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_90) ;
-fov = P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_94) * (f32)(fovt * fovt);
-x = loc_110.x0 + (fovt * (loc_110.x1 - loc_110.x0));
-y = loc_110.y0 + (fovt * (loc_110.y1 - loc_110.y0));
-angle = loc_110.a0 + (fovt * (loc_110.a1 - loc_110.a0));
+fov = P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_94) * FZGX_FMULS_CAST(fovt, fovt);
+x = loc_110.x0 + FZGX_FMULS(fovt, (loc_110.x1 - loc_110.x0));
+y = loc_110.y0 + FZGX_FMULS(fovt, (loc_110.y1 - loc_110.y0));
+angle = loc_110.a0 + FZGX_FMULS(fovt, (loc_110.a1 - loc_110.a0));
 if ((s8)camera_get_state() == 1) fov /= P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_98) ;
 fov = 55.0f + fov;
 if (arg0->unk_A4 == 3) {
@@ -1215,45 +1216,45 @@ angle = loc_110.a0;
 }
 if (arg0->unk_A4 < 5) {
 fn_1_A888(arg0);
-x += (arg0->unk_70 * (loc_110.x2 - x));
-y += (arg0->unk_70 * (loc_110.y2 - y));
+x += FZGX_FMULS(arg0->unk_70, (loc_110.x2 - x));
+y += FZGX_FMULS(arg0->unk_70, (loc_110.y2 - y));
 angle = angle + (arg0->unk_70 * (loc_110.a2 - angle)) / 2.0;
 }
 rate = (FOVRATE90(t7) < P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_9C)) ? P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_9C) : (FOVRATE90(t7) > 0.05) ? 0.05 : FOVRATE90(t7);
 if (t8 & 0x400040) {
-arg0->unk_74 = (((f32)(arg0->unk_8 * P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B4))) < (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_AC)) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_AC)) : ((f32)(arg0->unk_8 * P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B4))) > (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B0)) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B0)) : ((f32)(arg0->unk_8 * P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B4)))) ;
+arg0->unk_74 = ((FZGX_FMULS_CAST(arg0->unk_8, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B4))) < (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_AC)) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_AC)) : (FZGX_FMULS_CAST(arg0->unk_8, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B4))) > (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B0)) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B0)) : (FZGX_FMULS_CAST(arg0->unk_8, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B4)))) ;
 if ((s8)camera_get_state() == 1)
-arg0->unk_74 = (((f32)(arg0->unk_8 * P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_BC))) < (arg0->unk_8) ? (arg0->unk_8) : ((f32)(arg0->unk_8 * P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_BC))) > (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B8)) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B8)) : ((f32)(arg0->unk_8 * P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_BC)))) ;
+arg0->unk_74 = ((FZGX_FMULS_CAST(arg0->unk_8, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_BC))) < (arg0->unk_8) ? (arg0->unk_8) : (FZGX_FMULS_CAST(arg0->unk_8, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_BC))) > (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B8)) ? (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_B8)) : (FZGX_FMULS_CAST(arg0->unk_8, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_BC)))) ;
 } else if ((t8 & 0x20) && arg0->unk_A4 != 3) {
 if (arg0->unk_88 < 20) arg0->unk_88++;
 if (arg0->unk_88 > 10) {
 if (arg0->unk_84 < t7)
-arg0->unk_8 = ((arg0->unk_8) + (f32)((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0)) * ((arg0->unk_74) - (arg0->unk_8)))) ;
+arg0->unk_8 = ((arg0->unk_8) + FZGX_FMULS_CAST((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0)), ((arg0->unk_74) - (arg0->unk_8)))) ;
 else
-arg0->unk_8 = ((f32)((arg0->unk_8) + ((fov) - (arg0->unk_8)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C8)))) ;
+arg0->unk_8 = ((f32)((arg0->unk_8) + FZGX_DMUL(((fov) - (arg0->unk_8)), P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C8)))) ;
 arg0->unk_84 = t7;
 } else {
 if (arg0->unk_A4 == 2)
-arg0->unk_8 = ((arg0->unk_8) + (f32)((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D0)) * ((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_AC)) - (arg0->unk_8)))) ;
+arg0->unk_8 = ((arg0->unk_8) + FZGX_FMULS_CAST((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D0)), ((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_AC)) - (arg0->unk_8)))) ;
 else
-arg0->unk_8 = ((arg0->unk_8) + (f32)((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D4)) * ((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_AC)) - (arg0->unk_8)))) ;
+arg0->unk_8 = ((arg0->unk_8) + FZGX_FMULS_CAST((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D4)), ((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_AC)) - (arg0->unk_8)))) ;
 if ((s8)camera_get_state() == 1)
-arg0->unk_8 = ((arg0->unk_8) + (f32)((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D4)) * ((fov) - (arg0->unk_8)))) ;
+arg0->unk_8 = ((arg0->unk_8) + FZGX_FMULS_CAST((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D4)), ((fov) - (arg0->unk_8)))) ;
 }
 } else {
 if (arg0->unk_88 > 0) arg0->unk_88--;
 if (arg0->unk_88 > 10) {
 if (arg0->unk_84 < t7)
-arg0->unk_8 = ((arg0->unk_8) + (f32)((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0)) * ((arg0->unk_74) - (arg0->unk_8)))) ;
+arg0->unk_8 = ((arg0->unk_8) + FZGX_FMULS_CAST((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0)), ((arg0->unk_74) - (arg0->unk_8)))) ;
 else
-arg0->unk_8 = ((f32)((arg0->unk_8) + ((fov) - (arg0->unk_8)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C8)))) ;
+arg0->unk_8 = ((f32)((arg0->unk_8) + FZGX_DMUL(((fov) - (arg0->unk_8)), P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C8)))) ;
 arg0->unk_84 = t7;
 } else
-arg0->unk_8 = ((arg0->unk_8) + ((rate) * ((fov) - arg0->unk_8))) ;
+arg0->unk_8 = ((arg0->unk_8) + FZGX_FMULS((rate), ((fov) - arg0->unk_8))) ;
 }
-arg0->unk_8C.y = ((f32)((arg0->unk_8C.y) + ((x) - (arg0->unk_8C.y)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D8)))) ;
-arg0->unk_8C.z = ((f32)((arg0->unk_8C.z) + ((y) - (arg0->unk_8C.z)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D8)))) ;
-arg0->unk_6 = arg0->unk_6 + P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D8) * (angle - arg0->unk_6);
+arg0->unk_8C.y = ((f32)((arg0->unk_8C.y) + FZGX_DMUL(((x) - (arg0->unk_8C.y)), P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D8)))) ;
+arg0->unk_8C.z = ((f32)((arg0->unk_8C.z) + FZGX_DMUL(((y) - (arg0->unk_8C.z)), P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D8)))) ;
+arg0->unk_6 = arg0->unk_6 + FZGX_DMUL(P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D8), (angle - arg0->unk_6));
 camera_get_position_delta((u8)arg0->unk_2, (camera_get_position_delta_2_Vec3 *)&loc_B0);
 if (!v1 && fn_1_8677C(arg0->unk_2) == 1 && arg0->unk_A4 != 0 && !(t8 & 0x100)) {
 fn_80008C20(&arg0->unk_10, &arg0->unk_64, &loc_B0);
@@ -1329,45 +1330,45 @@ if (special) {
 special_camera90:
 switch (arg0->unk_A4) {
 case 4:
-arg0->unk_7C += (-P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_130) - arg0->unk_7C) * CLAMP90(arg0->unk_7C, 0.2);
-arg0->unk_80 += (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_130) - arg0->unk_80) * CLAMP90(arg0->unk_80, 0.2);
+arg0->unk_7C += FZGX_DMUL((-P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_130) - arg0->unk_7C), CLAMP90(arg0->unk_7C, 0.2));
+arg0->unk_80 += FZGX_DMUL((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_130) - arg0->unk_80), CLAMP90(arg0->unk_80, 0.2));
 break;
 case 1:
-arg0->unk_7C += (-P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_140) - arg0->unk_7C) * CLAMP90(arg0->unk_7C, 0.1);
-arg0->unk_80 += (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_140) - arg0->unk_80) * CLAMP90(arg0->unk_80, 0.1);
+arg0->unk_7C += FZGX_DMUL((-P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_140) - arg0->unk_7C), CLAMP90(arg0->unk_7C, 0.1));
+arg0->unk_80 += FZGX_DMUL((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_140) - arg0->unk_80), CLAMP90(arg0->unk_80, 0.1));
 break;
 case 2:
-arg0->unk_7C += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) * (-P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_7C));
-arg0->unk_80 += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) * (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_80));
+arg0->unk_7C += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0), (-P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_7C));
+arg0->unk_80 += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0), (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_80));
 break;
 default:
-arg0->unk_7C += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) * (-P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_7C));
-arg0->unk_80 += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) * (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_80));
+arg0->unk_7C += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0), (-P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_7C));
+arg0->unk_80 += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0), (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_80));
 break;
 }
 } else {
 switch (arg0->unk_A4) {
 case 4:
-arg0->unk_7C += (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_130) - arg0->unk_7C) * CLAMP90(arg0->unk_7C, 0.2);
-arg0->unk_80 += (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_130) - arg0->unk_80) * CLAMP90(arg0->unk_80, 0.2);
+arg0->unk_7C += FZGX_DMUL((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_130) - arg0->unk_7C), CLAMP90(arg0->unk_7C, 0.2));
+arg0->unk_80 += FZGX_DMUL((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_130) - arg0->unk_80), CLAMP90(arg0->unk_80, 0.2));
 break;
 case 1:
-arg0->unk_7C += (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_140) - arg0->unk_7C) * CLAMP90(arg0->unk_7C, 0.2);
-arg0->unk_80 += (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_140) - arg0->unk_80) * CLAMP90(arg0->unk_80, 0.2);
+arg0->unk_7C += FZGX_DMUL((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_140) - arg0->unk_7C), CLAMP90(arg0->unk_7C, 0.2));
+arg0->unk_80 += FZGX_DMUL((P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_140) - arg0->unk_80), CLAMP90(arg0->unk_80, 0.2));
 break;
 case 2:
-arg0->unk_7C += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) * (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_7C));
-arg0->unk_80 += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) * (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_80));
+arg0->unk_7C += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0), (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_7C));
+arg0->unk_80 += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0), (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_80));
 break;
 default:
-arg0->unk_7C += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) * (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_7C));
-arg0->unk_80 += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) * (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_80));
+arg0->unk_7C += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0), (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_7C));
+arg0->unk_80 += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0), (P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_144) - arg0->unk_80));
 break;
 }
 }
 } else {
-arg0->unk_7C += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D0) * -arg0->unk_7C);
-arg0->unk_80 += (f32)(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D0) * -arg0->unk_80);
+arg0->unk_7C += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D0), -arg0->unk_7C);
+arg0->unk_80 += FZGX_FMULS_CAST(P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_D0), -arg0->unk_80);
 }
 lbl_8006DC6C(&arg0->unk_34);
 trans90((fn_1_90E0_V90 *)&loc_D4);
@@ -1375,7 +1376,7 @@ loc_A4 = arg0->unk_8C;
 loc_A4.y -= arg0->unk_7C;
 lbl_8006E1B0(&loc_A4, &arg0->unk_10);
 fn_8006E250(&arg0->unk_28, &loc_A4);
-loc_A4.y -= (f32)(arg0->unk_80 * P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_148) );
+loc_A4.y -= FZGX_FMULS_CAST(arg0->unk_80, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_148));
 lbl_8006E1B0(&loc_A4, &arg0->unk_28);
 }
 if (fn_1_58C4() == 1 && fn_1_F2F34() == 0) fn_1_FA450(arg0->unk_A6);
@@ -1391,7 +1392,7 @@ lbl_8006DC6C(&loc_134);
 trans90((fn_1_90E0_V90 *)&loc_D4);
 lbl_8006E1B0(entry, &arg0->unk_10);
 lbl_8006E1B0(entry + 0xC, &arg0->unk_28);
-arg0->unk_8 = ((f32)((arg0->unk_8) + ((P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_150)))) ;
+arg0->unk_8 = ((f32)((arg0->unk_8) + FZGX_DMUL(((P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)), (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_150))))) ;
 break;
 case 2:
 if (!arg0->unk_1E0) camera_reset_transition((camera_reset_transition_Camera *)arg0);
@@ -1435,7 +1436,7 @@ lbl_8006D5A4(&arg0->unk_1E4, &loc_BC, &arg0->unk_10, arg0->unk_1F0);
 lbl_8006D5A4(&arg0->unk_28, &loc_98, &arg0->unk_28, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) );
 lbl_8006D5A4(&arg0->unk_64, &loc_C8, &arg0->unk_64, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) );
 lbl_8006DD14((entry + (sptr)&((fn_1_90E0_Sig_camera_get_target_orientation_camera_get_target_orientation_CameraObject *)0)->unk_EC), &arg0->unk_34);
-arg0->unk_8 = ((f32)((arg0->unk_8) + ((P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_150)))) ;
+arg0->unk_8 = ((f32)((arg0->unk_8) + FZGX_DMUL(((P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)), (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_150))))) ;
 break;
 }
 }
@@ -1483,7 +1484,7 @@ lbl_8006D5A4(&arg0->unk_1E4, &loc_BC, &arg0->unk_10, arg0->unk_1F0);
 lbl_8006D5A4(&arg0->unk_28, &loc_74, &arg0->unk_28, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) );
 lbl_8006D5A4(&arg0->unk_64, &loc_C8, &arg0->unk_64, P32(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_C0) );
 lbl_8006DD14(&t3->unk_EC, &arg0->unk_34);
-arg0->unk_8 = ((f32)((arg0->unk_8) + ((P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)) * (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_150)))) ;
+arg0->unk_8 = ((f32)((arg0->unk_8) + FZGX_DMUL(((P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_158)) - (arg0->unk_8)), (P64(fn_1_90E0__fzgx_pool_rodata_lbl_1_rodata_200_150))))) ;
 fn_1_B4D4((LiveCamera_fn_1_B4D4 *)arg0);
 break;
 }
@@ -1691,7 +1692,7 @@ f32 fn_1_A888(void *arg0) {
         res = ro_pool->c_0;
     }
     cur = self->fov;
-    scaled = (ro_pool->c_118) * (res - cur);
+    scaled = FZGX_FMULS((ro_pool->c_118), (res - cur));
     self->fov = (cur + scaled);
     lbl_8006DB30();
     return res;
@@ -2077,7 +2078,7 @@ void fn_1_AFC8(Camera *cam) {
             t = 1.0 - (f32)cam->unk_78 / preset->unk_0;
             lbl_8006D5A4(&from.pos, &to.pos, &cam->unk_8C, t);
             lbl_8006D5A4(&from.at, &to.at, &cam->unk_98, t);
-            cam->unk_8 = from.unk_1C + (f32)(t * (to.unk_1C - from.unk_1C));
+            cam->unk_8 = from.unk_1C + FZGX_FMULS_CAST(t, (to.unk_1C - from.unk_1C));
             cam->unk_1FA = from.unk_20 + (s16)(t * (to.unk_20 - from.unk_20));
             break;
         case 3:
@@ -2093,13 +2094,13 @@ void fn_1_AFC8(Camera *cam) {
             t = cam->unk_1F0;
             lbl_8006D5A4(&from.pos, &to.pos, &cam->unk_8C, t);
             lbl_8006D5A4(&from.at, &to.at, &cam->unk_98, t);
-            cam->unk_8 = from.unk_1C + (f32)(t * (to.unk_1C - from.unk_1C));
+            cam->unk_8 = from.unk_1C + FZGX_FMULS_CAST(t, (to.unk_1C - from.unk_1C));
             cam->unk_1FA = from.unk_20 + (s16)(t * (to.unk_20 - from.unk_20));
             break;
         case 2:
             lbl_8006D5A4(&cam->unk_8C, &to.pos, &cam->unk_8C, preset->unk_4);
             lbl_8006D5A4(&cam->unk_98, &to.at, &cam->unk_98, preset->unk_4);
-            cam->unk_8 += (f32)(preset->unk_4 * (to.unk_1C - cam->unk_8));
+            cam->unk_8 += FZGX_FMULS_CAST(preset->unk_4, (to.unk_1C - cam->unk_8));
             cam->unk_1FA += (s32)(preset->unk_4 * (to.unk_20 - cam->unk_1FA));
             break;
         }
@@ -2159,7 +2160,7 @@ void fn_1_B4D4(LiveCamera_fn_1_B4D4 *camera) {
             scale = (0.80000000000000004);
             scale2 = (0.71999999999999997);
             for (i = 0; i < 3; i++) {
-                product = damping * (*((camera->offset.values) + i));
+                product = FZGX_FMULS(damping, (*((camera->offset.values) + i)));
                 camera->velocity.values[i] =
                     ((*((camera->velocity.values) + i)) - product);
             }
@@ -2174,7 +2175,7 @@ void fn_1_B4D4(LiveCamera_fn_1_B4D4 *camera) {
             {
     u32 fzgx_loop_i_7616;
 for (fzgx_loop_i_7616 = 0; fzgx_loop_i_7616 < 3; fzgx_loop_i_7616++) {
-                product_2 = scale2 * (*((camera->offset2.values) + fzgx_loop_i_7616));
+                product_2 = FZGX_FMULS(scale2, (*((camera->offset2.values) + fzgx_loop_i_7616)));
                 camera->velocity2.values[fzgx_loop_i_7616] =
                     ((*((camera->velocity2.values) + fzgx_loop_i_7616)) - product_2);
             }

@@ -27,6 +27,9 @@ Run from anywhere (it moves to the repository root). Full gate, in order:
   portcheck  `portcheck.py --skip unit FILES` (the MWCC bytes are checked above) on the src/ and include/ files
            that differ from HEAD (tracked changes + untracked). Skipped when none, or with --no-portcheck.
            --portcheck-arg passes more options, e.g. --portcheck-arg=--audits --portcheck-arg=all.
+  tucensus `tucensus.py` (every TU with fzgx blocks compiled as one unit, compared with
+           state/portable/tucensus_baseline.json): FAIL on a new failure; --quick runs --prevent-only.
+  portflags `portflags.py --check`: the flag list the tools use equals the port's (SKIP without a port checkout).
   linkcheck  `linkcheck.py --staged` when the index is not empty.
   devices  number of "compiler-diff device" lines in src include, working tree against --devices N or HEAD:
            FAIL if it grew.
@@ -261,6 +264,15 @@ class Gate:
         return self.finish_step("lint", rc, secs, "lint.log", "0 finding(s)", ok,
                                 f"rc={rc}, {m[-1] if m else '?'} finding(s)")
 
+    def step_tucensus(self, prevent_only=False):
+        cmd = [sys.executable, "tools/portable/tucensus.py", "--jobs", "4"] + (["--prevent-only"] if prevent_only else [])
+        rc, secs = self.run("tucensus", cmd, "tucensus.log")
+        return self.finish_step("tucensus", rc, secs, "tucensus.log", "no new TU failure")
+
+    def step_portflags(self):
+        rc, secs = self.run("portflags", [sys.executable, "tools/portable/portflags.py", "--check"], "portflags.log")
+        return self.finish_step("portflags", rc, secs, "portflags.log", "flags as the port")
+
     def configure(self, version):
         if getattr(self, "configured", None) == version:
             return True
@@ -390,6 +402,10 @@ class Gate:
         try:
             if not self.step_lint() or self.stop:
                 return
+            if not self.step_tucensus() or self.stop:
+                return
+            if not self.step_portflags() or self.stop:
+                return
             for lk in locks:
                 lk.acquire()
             say("locks held: build.lock, unitcheck.lock")
@@ -414,6 +430,10 @@ class Gate:
 
     def quick(self):
         if not self.step_lint() or self.stop:
+            return
+        if not self.step_tucensus(prevent_only=True) or self.stop:
+            return
+        if not self.step_portflags() or self.stop:
             return
         self.step_portcheck("reg,frag,gcc,ppc,link")
         if not self.stop:

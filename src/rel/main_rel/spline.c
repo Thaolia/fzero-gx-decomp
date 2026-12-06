@@ -8,6 +8,7 @@ struct fn_1_F65A0_Arg0;
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
 #include "rel/main_rel/game_task.h"
+#include "fzgx_ppcfp.h"
 
 /* begin game/main_rel/car_test_types.h (fork-deltawave784/windows-and-types@f88123fa) */
 #ifndef GAME_MAIN_REL_CAR_TEST_TYPES_H
@@ -548,8 +549,8 @@ static inline f32 fn_1_F5D94_distance(fn_1_9CCE8_Vec3 *a, fn_1_9CCE8_Vec3 *b) {
     dy -= b->y;
     dz -= b->z;
     dx = (dx * dx);
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return lbl_8006D0B4(dx);
 }
 
@@ -560,7 +561,7 @@ static inline f32 fn_1_F5D94_clamp(f32 value, f32 low, f32 high) {
 }
 
 static inline f32 fn_1_F5D94_reciprocal(f32 value) {
-    return 1.0f / (1.0f + (f32)(2.5f * value));
+    return 1.0f / (1.0f + (f32)FZGX_FMULS(2.5f, value));
 }
 void fn_1_F5D94(void *arg0) {
     f32 v5;
@@ -579,7 +580,7 @@ void fn_1_F5D94(void *arg0) {
     fn_8006E294(&loc_14);
     HEAD(unk_8) = fn_1_F5D94_distance(&loc_14, &loc_8);
     v2 = HEAD(unk_C);
-    HEAD(unk_C) = v2 + (f32)(0.1f * (1.0f - v2));
+    HEAD(unk_C) = v2 + (f32)FZGX_FMULS(0.1f, (1.0f - v2));
     v5 = HEAD(unk_8);
     v8 = (36.0f * HEAD(unk_C));
     if (v5 > 0.5) {
@@ -598,42 +599,42 @@ void fn_1_F5D94(void *arg0) {
             F(4) = 6.0f * RND();
             F(8) = 6.0f * RND();
             *(fn_1_9CCE8_Vec3 *)((u8 *)v13 + 12) = *(fn_1_9CCE8_Vec3 *)v13;
-            F(24) = v21 + (f32)(0.4f * (RND() - 0.5f));
-            F(28) = 0.1f + (f32)(0.2f * RND());
-            F(32) = v21 + (f32)(0.4f * (RND() - 0.5f));
+            F(24) = v21 + (f32)FZGX_FMULS(0.4f, (RND() - 0.5f));
+            F(28) = 0.1f + (f32)FZGX_FMULS(0.2f, RND());
+            F(32) = v21 + (f32)FZGX_FMULS(0.4f, (RND() - 0.5f));
             F(36) = v21;
             F(40) = 0.02f * (1.0f + RND());
             F(44) = 0.02f * (1.0f + RND());
             F(40) = F(44);
-            I(48) = (30.0f + (f32)(180.0f * RND()));
+            I(48) = (30.0f + (f32)FZGX_FMULS(180.0f, RND()));
         }
         if (I(48) > 0) {
             v0 = F(24);
             v1 = F(28);
             v2 = F(32);
             v0 = (f32)(v0 * v0);
-            v0 += v1 * v1;
-            v0 += v2 * v2;
+            FZGX_MADD_EQ(v0, v1, v1);
+            FZGX_MADD_EQ(v0, v2, v2);
             v5 = fn_1_F5D94_reciprocal(v36 = lbl_8006D0B4(v0));
-            F(40) = (1.0f - (f32)(v5 * RND())) * F(44);
+            F(40) = (1.0f - (f32)FZGX_FMULS(v5, RND())) * F(44);
             v0 = RND();
-            F(24) = F(24) + (f32)(0.025f * (v36 * (v0 - 0.5f)));
+            F(24) = F(24) + (f32)FZGX_FMULS(0.025f, (v36 * (v0 - 0.5f)));
             v0 = RND();
-            F(28) = F(28) + (f32)(0.025f * (v36 * (v0 - 0.5f)));
+            F(28) = F(28) + (f32)FZGX_FMULS(0.025f, (v36 * (v0 - 0.5f)));
             v0 = RND();
-            F(32) += (f32)(0.025f * (v36 * (v0 - 0.5f)));
+            F(32) += (f32)FZGX_FMULS(0.025f, (v36 * (v0 - 0.5f)));
             v21 = 0.0f;
             F(28) += 0.0005f;
-            F(24) += (f32)(0.04f * (v21 - F(24)));
-            F(28) += (f32)(0.04f * (0.2f - F(28)));
-            F(32) += (f32)(0.04f * (v21 - F(32)));
+            F(24) += (f32)FZGX_FMULS(0.04f, (v21 - F(24)));
+            F(28) += (f32)FZGX_FMULS(0.04f, (0.2f - F(28)));
+            F(32) += (f32)FZGX_FMULS(0.04f, (v21 - F(32)));
             *(fn_1_9CCE8_Vec3 *)((u8 *)v13 + 12) = *(fn_1_9CCE8_Vec3 *)v13;
             v0 = RND();
-            F(0) = F(0) + (F(24) + (f32)(0.05f * (v0 - 0.5f)));
+            F(0) = F(0) + (F(24) + (f32)FZGX_FMULS(0.05f, (v0 - 0.5f)));
             v0 = RND();
-            F(4) = F(4) + (F(28) + (f32)(0.05f * (v0 - 0.5f)));
+            F(4) = F(4) + (F(28) + (f32)FZGX_FMULS(0.05f, (v0 - 0.5f)));
             v0 = RND();
-            F(8) = F(8) + (F(32) + (f32)(0.05f * (v0 - 0.5f)));
+            F(8) = F(8) + (F(32) + (f32)FZGX_FMULS(0.05f, (v0 - 0.5f)));
             while (F(0) < 0.0f) F(0) += 6.0f;
             while (F(0) > 6.0f) F(0) -= 6.0f;
             while (F(4) < 0.0f) F(4) += 6.0f;
@@ -644,7 +645,7 @@ void fn_1_F5D94(void *arg0) {
             if (I(48) < 15.0f) {
                 F(36) = F(36) * ((f32)I(48) / (I(48) + 1));
             } else {
-                F(36) = F(36) + (f32)(0.2f * (1.0f - F(36)));
+                F(36) = F(36) + (f32)FZGX_FMULS(0.2f, (1.0f - F(36)));
             }
             if (I(48) <= 0) {
                 F(36) = 0.0f;
@@ -809,12 +810,12 @@ static void fzgx_pool_primer(f32 *f, f64 *g) {
 #define CUR(i) (((u8 *)&cur)[i])
 
 static inline f32 F65Scale(f32 factor, f32 age) {
-    return 1.0f - (f32)((age - 1.0f) * factor);
+    return 1.0f - (f32)FZGX_FMULS((age - 1.0f), factor);
 }
 
 
 static inline f32 F65SquareAdd(f32 value, f32 sum) {
-    return sum + value * value;
+    return FZGX_ADD_MUL(sum, value, value);
 }
 
 
@@ -925,7 +926,7 @@ void fn_1_F65A0(struct fn_1_F65A0_Arg0 *obj) {
                         goto next; /* Keep the verified branch to next. */
                     }
                     size = 2.0f * node->size;
-                    ratio = (f32)(3.8f * arg0->unk_8) + 1.0f;
+                    ratio = (f32)FZGX_FMULS(3.8f, arg0->unk_8) + 1.0f;
                     grow = ratio < 1.0f ? 1.0f : ratio > 20.0f ? 20.0f : ratio;
                     lbl_8006DBAC((Vec3 *)&mtxC);
                     if (fn_1_54E34(node, size * grow) == 0) {
@@ -937,7 +938,7 @@ void fn_1_F65A0(struct fn_1_F65A0_Arg0 *obj) {
                     }
                     dist = pos.x * pos.x;
                     dist = F65SquareAdd(pos.y, dist);
-                    dist += pos.z * pos.z;
+                    FZGX_MADD_EQ(dist, pos.z, pos.z);
                     dist = lbl_8006D0B4(dist);
                     if (dist > 10.0f) {
                         goto next; /* goto: loop step */
@@ -985,10 +986,10 @@ void fn_1_F65A0(struct fn_1_F65A0_Arg0 *obj) {
                         snap[2] = 0.0f;
                         len = lbl_8006D668(snap);
                         width = 2.0f * size;
-                        pos.x -= (f32)(size * snap[0]);
-                        pos.y -= (f32)(size * snap[1]);
-                        dir.x += (f32)(size * snap[0]);
-                        dir.y += (f32)(size * snap[1]);
+                        pos.x -= (f32)FZGX_FMULS(size, snap[0]);
+                        pos.y -= (f32)FZGX_FMULS(size, snap[1]);
+                        dir.x += (f32)FZGX_FMULS(size, snap[0]);
+                        dir.y += (f32)FZGX_FMULS(size, snap[1]);
                         len += width;
                         angle = lbl_8006D24C(snap[1], snap[0]);
                         lbl_8006D7DC(&pos);

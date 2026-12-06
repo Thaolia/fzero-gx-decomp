@@ -1,4 +1,7 @@
 #include "types.h"
+#include "fzgx_layout.h"
+#include "dol/av_callbacks.h"
+#include "layout_check.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
@@ -347,8 +350,12 @@ typedef struct CasState {
     u32 unk_0;
     CasOwner *owner; // 0x4
     u32 unk_8;
+#if !FZGX_RETAIL_LAYOUT
+    u32 pad_14;      /* the hook record's `state` is at AV_HOOK_STATE_OFS (0x18) */
+#endif
     CasAlloc alloc;  // 0xc
 } CasState;
+typedef char CasState_alloc_ofs[(LAYOUT_OFFSETOF(CasState, alloc) == AV_HOOK_STATE_OFS) ? 1 : -1];
 
 
 void fn_1_FBFE4(CasState *state) {

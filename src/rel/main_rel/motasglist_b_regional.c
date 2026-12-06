@@ -9,6 +9,7 @@ extern void lbl_8006DB74(void *value);
 extern const f32 lbl_1_rodata_F50;
 
 /* fzgx:begin fn_1_442D8 */
+#include "fzgx_ppcfp_expr.h"
 typedef struct fn_1_442D8_Key {
     u16 flags;
     u16 frame;
@@ -51,18 +52,18 @@ extern const f32 lbl_1_rodata_F50, lbl_1_rodata_F70, lbl_1_rodata_F74, lbl_1_rod
                 c = key[1].tanIn;                                                                   \
                 switch (key[0].flags & 3) {                                                         \
                 case 1:                                                                             \
-                    value = value + (f32)(t * (a - value));                                         \
+                    value = value + FZGX_FMULS_CAST(t, (a - value));                                         \
                     break;                                                                          \
                 case 0:                                                                             \
-                    t2 = t * t;                                                                     \
-                    t3 = t2 * t;                                                                    \
-                    three = lbl_1_rodata_F70 * t2;                                                  \
-                    negprod = lbl_1_rodata_F78 * t3;                                                \
-                    value = (f32)(value * (lbl_1_rodata_F50 + ((f32)(2.0f * t3) - three))) +        \
-                            (f32)(a * (negprod + three));                                           \
-                    value = value + (f32)((lbl_1_rodata_F7C * duration) *                      \
-                                          ((f32)(b * (t + (t3 - (f32)(2.0f * t2)))) +               \
-                                           (f32)(c * (t3 - t2))));                                  \
+                    t2 = FZGX_FMULS(t, t);                                                                     \
+                    t3 = FZGX_FMULS(t2, t);                                                                    \
+                    three = FZGX_FMULS(lbl_1_rodata_F70, t2);                                                  \
+                    negprod = FZGX_FMULS(lbl_1_rodata_F78, t3);                                                \
+                    value = FZGX_FMULS_CAST(value, (lbl_1_rodata_F50 + (FZGX_FMULS_CAST(2.0f, t3) - three))) +        \
+                            FZGX_FMULS_CAST(a, (negprod + three));                                  \
+                    value = value + FZGX_FMULS_CAST((lbl_1_rodata_F7C * duration),                      \
+                                          (FZGX_FMULS_CAST(b, (t + (t3 - FZGX_FMULS_CAST(2.0f, t2)))) +               \
+                                           FZGX_FMULS_CAST(c, (t3 - t2))));                         \
                     break;                                                                          \
                 }                                                                                   \
             }                                                                                       \
@@ -82,6 +83,7 @@ s32 fn_1_442D8(struct fn_1_442D8_Arg0 *arg0, MotaBone *arg1, u32 arg2, f32 arg3)
 /* fzgx:end fn_1_442D8 */
 
 /* fzgx:begin fn_1_44884 */
+#include "fzgx_ppcfp_expr.h"
 extern void lbl_8006D668(void *vector);
 extern f32 *lbl_801A6D00;
 
@@ -110,11 +112,11 @@ static inline Vec3 *fn_1_44884_cross(Vec3 *a, Vec3 *b, Vec3 *out) {
     ax = a->x;
 
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     out->x = x;
     out->y = y;
     out->z = z;

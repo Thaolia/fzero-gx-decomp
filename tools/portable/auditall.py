@@ -7,7 +7,7 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget viewshift shortarr swapcover bitfield initview textword textobj imgaddr stream ctxview (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse viewshift shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview (the `*_audit.py`
 scripts, each started with `--json`), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
 source). textword is textword_audit.py's source mode (W/A rows), textobj its `--objects --from-source` mode (O rows:
@@ -404,6 +404,23 @@ def ad_heapbudget(d):
             for r in rows if r["rank"] in sev]
 
 
+def ad_leakpair(d):
+    """leakpair_audit.py (r500): key = class|file|fn|detail, no line numbers; INFO rows are not keys"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"HIGH": "high", "MED": "med", "LOW": "low", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
+def ad_fpfuse(d):
+    """fpfuse_audit.py (r520): key = class|file|fn|detail, no counts and no line numbers; LOW and INFO rows are listed
+    with --all only. A `skipped` JSON (no port checkout or no retail asm) has no rows"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"HIGH": "high", "MED": "med", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
 def ad_viewshift(d):
     """viewshift_audit.py (M-138): key = check|file|view|member (R-raw: fn|+0xK); the coincidence rows (struct shape without the
     record's name) are listed with --all only"""
@@ -436,6 +453,15 @@ def ad_bitfield(d):
     rows = d["findings"] if isinstance(d, dict) else d
     sev = {"HIGH": "high", "MED": "med", "triaged": "info"}
     return [F(r["cls"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
+def ad_unionview(d):
+    """unionview_audit.py (r450): key = class|file|union or Record.field|detail, no line numbers; the LOW rows (one
+    member of the pair used, or none) and the coincidence rows (U-grow) are listed with --all only"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"HIGH": "high", "MED": "med", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["name"], r["detail"], sev[r["rank"]], r.get("line"))
             for r in rows if r["rank"] in sev]
 
 
@@ -520,10 +546,13 @@ TOOLS = {
     "threadsites": ("threadsites_audit.py", [], ad_threadsites, None),
     "regread": ("regread_audit.py", [], ad_regread, None),
     "heapbudget": ("heapbudget_audit.py", [], ad_heapbudget, None),
+    "leakpair": ("leakpair_audit.py", [], ad_leakpair, None),
+    "fpfuse": ("fpfuse_audit.py", [], ad_fpfuse, None),
     "viewshift": ("viewshift_audit.py", [], ad_viewshift, None),
     "shortarr": ("shortarr_audit.py", [], ad_shortarr, None),
     "swapcover": ("swapcover_audit.py", [], ad_swapcover, None),
     "bitfield": ("bitfield_audit.py", [], ad_bitfield, None),
+    "unionview": ("unionview_audit.py", [], ad_unionview, None),
     "textword": ("textword_audit.py", [], ad_textword, None),
     "textobj": ("textword_audit.py", ["--objects", "--from-source"], ad_textobj, None),
     "imgaddr": ("imgaddr_audit.py", [], ad_imgaddr, None),
@@ -536,9 +565,10 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
         "padptr": ["padview_audit.py"], "rawgaps": ["rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "rawgaps_triage.json"],
         "initview": ["localinit_audit.py", "initview_triage.json"], "fmtargs": ["fmtargs_triage.json"],
         "idxunder": ["idxunder_triage.json"], "threadsites": ["idxunder_audit.py", "threadsites_triage.json"],
-        "regread": ["regread_triage.json"], "heapbudget": ["heapbudget_triage.json"], "viewshift": ["viewshift_triage.json"],
+        "regread": ["regread_triage.json"], "heapbudget": ["heapbudget_triage.json"], "leakpair": ["leakpair_triage.json", "heapbudget_audit.py"],
+        "fpfuse": ["fpfuse_triage.json", "linkcheck.py", "portflags.py", "portflags.json"], "viewshift": ["viewshift_triage.json"],
         "shortarr": ["shortarr_triage.json"], "swapcover": ["swapcover_triage.json", "regread_audit.py"],
-        "bitfield": ["bitfield_triage.json"],
+        "bitfield": ["bitfield_triage.json"], "unionview": ["unionview_triage.json"],
         "ptrwalk": ["ptrwalk_scan.py", "rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "stride_audit.py", "ptrwalk_triage.json"], "imgaddr": ["trunc_audit.py", "imgaddr_triage.json"],
         "stream": ["stream_triage.json"], "ctxview": ["ctxview_scan.py", "ctxview_triage.json"],
         "linkcheck": ["mwcc_objs.py", "extsize_audit.py"]}
@@ -551,13 +581,13 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
 # --objects mode). `--no-regional` runs without it.
 REGIONAL = {"stack", "stride", "evalorder", "overlay", "handle", "byteorder", "view", "copy", "decl", "hdr", "race", "rodata",
             "fnptr", "trunc", "lp64", "libembed", "localinit", "numconv", "extsize", "protomatch", "rawgaps",
-            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "shortarr", "bitfield", "textobj", "imgaddr", "stream", "ctxview"}
+            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "textobj", "imgaddr", "stream", "ctxview"}
 # audits whose own command line has no --jobs (argparse would reject it)
 NO_JOBS = {"twin"}
 # exit statuses that are a report, not a crash (textword_audit exits 1 while a finding remains)
 OK_RC = {"textword": (0, 1), "textobj": (0, 1)}
 # slowest first so that the pool stays full
-ORDER = ["ctxview", "libembed", "heapbudget", "viewshift", "swapcover", "regread", "shortarr", "bitfield", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
+ORDER = ["ctxview", "fpfuse", "libembed", "heapbudget", "leakpair", "viewshift", "swapcover", "regread", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]
@@ -842,7 +872,7 @@ def main(argv):
     if use_cache and not files:
         base = stamp(("src", "include", "config"))
         for t in names:
-            extra = [PORT / TOOLS[t][0], PORT / "_clang.py", PORT / "auditall.py"] + [PORT / x for x in DEPS.get(t, [])]
+            extra = [PORT / TOOLS[t][0], PORT / "_clang.py", PORT / "auditall.py", PORT / "portflags.py", PORT / "portflags.json"] + [PORT / x for x in DEPS.get(t, [])]
             if t == "gccall":
                 extra += [PORT / "gccone.sh", PORT / "regunits.py"]
             pstamp = ""

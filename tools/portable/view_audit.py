@@ -81,6 +81,7 @@ import clang.cindex as ci
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang  # noqa: E402,F401  (sets up the libclang library)
+import portflags  # noqa: E402
 import lp64_audit as la  # noqa: E402
 from _clang import K, ROOT  # noqa: E402
 
@@ -907,10 +908,7 @@ def main():
     port = Path(opt("--port") or os.environ.get("FZGX_PORT") or ROOT / ".fzgx/portable/port")
     root = Path(opt("--root", str(ROOT))).resolve()
     port_inc = opt("--port-include", str(port / "build/probe/include"))
-    common = ["-std=gnu11", "-ffreestanding", "-nostdinc", "-fno-builtin", "-fsigned-char", "-D__SWITCH__",
-              "-include", str(port / "src/compat/mwcc_intrinsics.h"), "-I", str(port / "src/compat"),
-              "-I", str(root / "include"), "-I", port_inc, "-DBUILD_VERSION=0", "-DVERSION_GFZE01",
-              "-DNDEBUG=1", "-D__declspec(x)=", "-ferror-limit=0", "-w"]
+    common = portflags.clang_front(port) + ["-I", str(root / "include"), "-I", port_inc, *portflags.version_defines("GFZE01"), "-ferror-limit=0", "-w"]
     extra, index = opts("--file"), opt("--index")
     jobs, results, report_files = [], [], None
     if extra:

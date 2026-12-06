@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "fzgx_rgba8.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
@@ -439,12 +440,12 @@ void fn_1_988DC(BurnerObj *arg0, BurnerType *type) {
             break;
         }
         if ((u32)arg0->unk_40 == 2) {
-            scale = 0.8 * ratio;
+            scale = FZGX_DMUL(0.8, ratio);
             old = arg0->unk_74;
             v = (old * (1.0 + scale));
             arg0->unk_74 = v;
         } else {
-            scale = 0.1 * ratio;
+            scale = FZGX_DMUL(0.1, ratio);
             old = arg0->unk_74;
             v = (old * (1.0 + scale));
             arg0->unk_74 = v;
@@ -516,15 +517,15 @@ void fn_1_988DC(BurnerObj *arg0, BurnerType *type) {
     }
     if (i != 0) {
         if ((u32)arg0->unk_40 == 2) {
-            scale = 0.8 * ratio;
+            scale = FZGX_DMUL(0.8, ratio);
             var_f4 = (var_f4 * (1.0 + scale));
         } else {
-            scale = 0.1 * ratio;
+            scale = FZGX_DMUL(0.1, ratio);
             var_f4 = (var_f4 * (1.0 + scale));
         }
     }
     old = arg0->unk_74;
-    v = 0.15f * (var_f4 - old);
+    v = FZGX_FMULS(0.15f, (var_f4 - old));
 }
     arg0->unk_74 = old + v;
     v = arg0->unk_74;
@@ -538,13 +539,13 @@ void fn_1_988DC(BurnerObj *arg0, BurnerType *type) {
         tgt = arg0->unk_28;
     }
     old = arg0->unk_468.x;
-    v = 0.1f * (tgt.x - old);
+    v = FZGX_FMULS(0.1f, (tgt.x - old));
     arg0->unk_468.x = old + v;
     old = arg0->unk_468.y;
-    v = 0.11f * (tgt.y - old);
+    v = FZGX_FMULS(0.11f, (tgt.y - old));
     arg0->unk_468.y = old + v;
     old = arg0->unk_468.z;
-    v = 0.12f * (tgt.z - old);
+    v = FZGX_FMULS(0.12f, (tgt.z - old));
     arg0->unk_468.z = old + v;
     arg0->unk_58 = newPos;
     arg0->unk_64 = delta;
@@ -667,9 +668,9 @@ void fn_1_98E18(BurnerObj *b, BurnerType *type) {
 
     p = b->unk_58;
     r = 0.5f * (10.0f * (b->unk_74 / 0.5f));
-    p.x = p.x + (f32)(b->unk_4C.x * r);
-    p.y = p.y + (f32)(b->unk_4C.y * r);
-    p.z = p.z + (f32)(b->unk_4C.z * r);
+    p.x = p.x + FZGX_FMULS_CAST(b->unk_4C.x, r);
+    p.y = p.y + FZGX_FMULS_CAST(b->unk_4C.y, r);
+    p.z = p.z + FZGX_FMULS_CAST(b->unk_4C.z, r);
     r += 1.7f;
 
     lbl_8006DCA4();
@@ -824,7 +825,7 @@ void fn_1_98F28(BurnerEvent *event) {
     if (b->unk_4A8) {
         size *= 1.0f + (b->unk_4A8 * b->unk_4A8) / 900.0f / 5.0f;
     }
-    fade = 1.0f - (f32)(0.05f * (b->unk_44 & 1));
+    fade = 1.0f - FZGX_FMULS_CAST(0.05f, (b->unk_44 & 1));
     dist = fn_1_A71AC();
     dir = b->unk_4C;
     lbl_8006DCA4();
@@ -924,7 +925,7 @@ void fn_1_98F28(BurnerEvent *event) {
             emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0xb8));
             lbl_8006D9D8(&b->unk_58);
             lbl_8006D7B0();
-            sz = 0.24f + (f32)(0.64f * fwd.z);
+            sz = 0.24f + FZGX_FMULS_CAST(0.64f, fwd.z);
             psvec_set(&pos, LC_MTX[11], LC_MTX[7], LC_MTX[3]);
             if (pos.z < 0.0f) {
                 sz = dist * (sz * (-0.2f * pos.z));
@@ -940,7 +941,7 @@ void fn_1_98F28(BurnerEvent *event) {
                     t = (2.0f * ex) / (-0.2f * pos.z);
                     fn_1_98F28_min(&t, 0.5f);
                     t = t * fwd.z;
-                    t = t * (0.5f + (f32)(0.5f * (b->unk_44 & 1)));
+                    t = t * (0.5f + FZGX_FMULS_CAST(0.5f, (b->unk_44 & 1)));
                     c.x = bright * (color.x * t);
                     c.y = bright * (color.y * t);
                     c.z = bright * (color.z * t);
@@ -950,9 +951,9 @@ void fn_1_98F28(BurnerEvent *event) {
                     p.color.a = 255;
                     lbl_8006E15C(1.0f, 0.6f, 1.0f);
                     psvec_set(&pos, LC_MTX[11], LC_MTX[7], LC_MTX[3]);
-                    p.rot = ((f32)(32768.0f * pos.x) + (f32)(24576.0f * pos.y)) / pos.z;
+                    p.rot = (FZGX_FMULS_CAST(32768.0f, pos.x) + FZGX_FMULS_CAST(24576.0f, pos.y)) / pos.z;
                     fn_1_9EA94(&p);
-                    p.rot = (s16)(((f32)(53248.0f * pos.x) + (f32)(40960.0f * pos.y)) / pos.z) + 0x6000;
+                    p.rot = (s16)((FZGX_FMULS_CAST(53248.0f, pos.x) + FZGX_FMULS_CAST(40960.0f, pos.y)) / pos.z) + 0x6000;
                     p.size *= 0.75f;
                     fn_1_9EA94(&p);
                 }
@@ -970,7 +971,7 @@ void fn_1_98F28(BurnerEvent *event) {
         lbl_8006DCA4();
         lbl_8006E1B0(&b->unk_58, &pos);
         edge = (1.0 - __fabs(lbl_8006D534(&pos, &fwd)));
-        fa = 0.11313709f * (10.0f + (f32)(80.0f * edge));
+        fa = 0.11313709f * (10.0f + FZGX_FMULS_CAST(80.0f, edge));
         fa = -(fa * size / (pos.z * dist));
         if (fa > 0.05f) {
             fn_1_98F28_Color col;
@@ -990,7 +991,7 @@ void fn_1_98F28(BurnerEvent *event) {
             rem = b->unk_74;
             cy = color.y;
             cz = color.z;
-            sz = 0.11313709f * (1.0f + (f32)(0.9f * rem));
+            sz = 0.11313709f * (1.0f + FZGX_FMULS_CAST(0.9f, rem));
             sz *= size;
             em = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x168));
             c.x = bright * (color.x * g);
@@ -1010,9 +1011,9 @@ void fn_1_98F28(BurnerEvent *event) {
             while (rem > 0.0f) {
                 lbl_8006E1B0(&pos, &b->unk_78[lbl_1_bss_6EA08][n]);
                 pp->pos = pos;
-                pp->pos.x += (f32)(0.2f * ((u16)fn_1_584AC() / 32767.0f - 0.5f));
-                pp->pos.y += (f32)(0.2f * ((u16)fn_1_584AC() / 32767.0f - 0.5f));
-                pp->pos.z += (f32)(0.2f * ((u16)fn_1_584AC() / 32767.0f - 0.5f));
+                pp->pos.x += FZGX_FMULS_CAST(0.2f, ((u16)fn_1_584AC() / 32767.0f - 0.5f));
+                pp->pos.y += FZGX_FMULS_CAST(0.2f, ((u16)fn_1_584AC() / 32767.0f - 0.5f));
+                pp->pos.z += FZGX_FMULS_CAST(0.2f, ((u16)fn_1_584AC() / 32767.0f - 0.5f));
                 pp->size = 0.70710677f * sz;
                 pp->rot = ang;
                 if (rem < 4.0f) {
@@ -1028,9 +1029,9 @@ void fn_1_98F28(BurnerEvent *event) {
                 }
                 rem -= 0.5f;
                 pp++;
-                pos.x += (f32)(0.4f * (dir.x * sz));
-                pos.y += (f32)(0.4f * (dir.y * sz));
-                pos.z += (f32)(0.4f * (dir.z * sz));
+                pos.x += FZGX_FMULS_CAST(0.4f, (dir.x * sz));
+                pos.y += FZGX_FMULS_CAST(0.4f, (dir.y * sz));
+                pos.z += FZGX_FMULS_CAST(0.4f, (dir.z * sz));
                 n++;
                 ang += 0x2345;
                 sz *= 0.95f;
@@ -1071,7 +1072,7 @@ void fn_1_98F28(BurnerEvent *event) {
                         rem = b->unk_74;
                         g = 1.0f;
                         em = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x168));
-                        sz = 0.11313709f * (1.0f + (f32)(0.9f * rem));
+                        sz = 0.11313709f * (1.0f + FZGX_FMULS_CAST(0.9f, rem));
             sz *= size;
                         if (i < (s32)lbl_1_bss_6EA08) {
                             age = i + 4;
@@ -1107,16 +1108,16 @@ void fn_1_98F28(BurnerEvent *event) {
                             dy -= prev->y;
                             dz -= prev->z;
                             d2 = dx * dx;
-                            d2 += dy * dy;
-                            d2 += dz * dz;
+                            FZGX_MADD_EQ(d2, dy, dy);
+                            FZGX_MADD_EQ(d2, dz, dz);
                             if (d2 < 0.05) {
                                 continue;
                             }
                             {
                                 lbl_8006E1B0(cur, pp);
-                                pp->pos.x += (f32)(0.15f * ((u16)fn_1_584AC() / 32767.0f - 0.5f));
-                                pp->pos.y += (f32)(0.15f * ((u16)fn_1_584AC() / 32767.0f - 0.5f));
-                                pp->pos.z += (f32)(0.15f * ((u16)fn_1_584AC() / 32767.0f - 0.5f));
+                                pp->pos.x += FZGX_FMULS_CAST(0.15f, ((u16)fn_1_584AC() / 32767.0f - 0.5f));
+                                pp->pos.y += FZGX_FMULS_CAST(0.15f, ((u16)fn_1_584AC() / 32767.0f - 0.5f));
+                                pp->pos.z += FZGX_FMULS_CAST(0.15f, ((u16)fn_1_584AC() / 32767.0f - 0.5f));
                                 pp->size = 0.70710677f * sz * fn_1_98F28_clamp(2.0f * d2, 0.1f, 1.0f);
                                 pp->rot = ang;
                                 if (rem < 4.0f) {
@@ -1132,9 +1133,9 @@ void fn_1_98F28(BurnerEvent *event) {
                                 }
                                 ang += 0x2345;
                                 n++;
-                                pos.x += (f32)(0.4f * (dir.x * sz));
-                                pos.y += (f32)(0.4f * (dir.y * sz));
-                                pos.z += (f32)(0.4f * (dir.z * sz));
+                                pos.x += FZGX_FMULS_CAST(0.4f, (dir.x * sz));
+                                pos.y += FZGX_FMULS_CAST(0.4f, (dir.y * sz));
+                                pos.z += FZGX_FMULS_CAST(0.4f, (dir.z * sz));
                                 pp++;
                                 sz *= 0.95f;
                             }
@@ -1189,8 +1190,8 @@ f32 fn_1_9A0A8(CarBody *p)
             c = v[2];
             c = c - p->pos.z;
             d = a * a;
-            d = d + b * b;
-            d = d + c * c;
+            d = FZGX_ADD_MUL(d, b, b);
+            d = FZGX_ADD_MUL(d, c, c);
             if (clampz(d - 15.0f) / 35.0f < 0.0f) {
                 r = 0.0f;
             } else if (clampz(d - 15.0f) / 35.0f > 1.0f) {

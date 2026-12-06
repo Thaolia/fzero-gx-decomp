@@ -1,4 +1,6 @@
 #include "types.h"
+/* a noprologue block is compiled alone and keeps its own declarations; the whole file takes globals.h's */
+#define INTERVIEW_C_PROLOGUE
 #include "gcmf_be.h"
 #include "rel/main_rel/task_pool.h"
 #include "fzgx_interior.h"
@@ -131251,7 +131253,9 @@ void fn_17_66C0(void *obj) {
 
 /* The scalar spelling keeps retail's unfolded state + 0xd8 addressing; globals.h declares the whole .bss. */
 #ifdef __MWERKS__
+#ifndef INTERVIEW_C_PROLOGUE
 extern u8 lbl_17_bss_0;
+#endif
 #define IV_BSS_67C4(view, object) (view)
 #else
 /* the objects themselves (rel/interview/interview_state.h), not their link order */

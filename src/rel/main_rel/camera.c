@@ -1,4 +1,6 @@
 #include "types.h"
+/* a block compiled without this prologue (noprologue) declares lbl_1_bss_F68 as its own cluster; the whole file views globals.h's object */
+#define CAMERA_C_PROLOGUE
 #include "fzgx_interior.h"
 #include "fzgx_run.h"
 #include "rel/main_rel/globals.h"
@@ -1672,7 +1674,11 @@ typedef struct {
  * cluster; the scheduler needs the whole cluster as one declared object, so this block keeps its
  * own declaration until the header carries the real extent. */
 #ifdef __MWERKS__
+#ifndef CAMERA_C_PROLOGUE
 extern fn_1_847C_State lbl_1_bss_F68;
+#else
+#define lbl_1_bss_F68 (*(fn_1_847C_State *)&lbl_1_bss_F68)
+#endif
 #endif
 extern s8 fn_1_86624(void);
 extern u8 fn_1_86634(int index);
@@ -1707,6 +1713,9 @@ void fn_1_847C(s8 mode) {
     }
 }
 #pragma opt_propagation reset
+#ifdef CAMERA_C_PROLOGUE
+#undef lbl_1_bss_F68
+#endif
 #else
 /* The cluster members are separate objects here: lbl_1_bss_F68, game_camera_entries, live_camera
  * and the s8 at lbl_1_bss_F78 + 4 (cluster offset 0x14). */

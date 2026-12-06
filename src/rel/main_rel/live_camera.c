@@ -15,6 +15,8 @@
 #include "fzgx_numconv.h"
 #include "rel/main_rel/data/lbl_1_data_4568.h"
 #include "rel/main_rel/live_camera_state.h"
+#include "fzgx_ppcfp.h"
+#include "fzgx_ppcfp_f64.h"
 
 /* Retail addresses lbl_1_data_44F4 (the three file counts and the current track, +0x13C..+0x14E) off
  * lbl_1_data_43B8. Elsewhere the views start at lbl_1_data_44F4 and the offsets drop the 0x13C. */
@@ -3146,8 +3148,8 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
         dy -= pos.y;
         dz -= pos.z;
         bestd = dx * dx;
-        bestd += dy * dy;
-        bestd += dz * dz;
+        FZGX_MADD_EQ(bestd, dy, dy);
+        FZGX_MADD_EQ(bestd, dz, dz);
         for (i.value = 1; i.value < nball; i.value++) {
             dz = ball[i.value].z;
             dy = ball[i.value].y;
@@ -3156,8 +3158,8 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
             dy -= pos.y;
             dx -= pos.x;
             d = dx * dx;
-            d += dy * dy;
-            d += dz * dz;
+            FZGX_MADD_EQ(d, dy, dy);
+            FZGX_MADD_EQ(d, dz, dz);
             if (!(bestd < d)) {
                 bestd = d;
                 best = i.value;
@@ -3206,12 +3208,12 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
         dy -= target.y;
         dz -= target.z;
         d = dx * dx;
-        d += dy * dy;
-        d += dz * dz;
+        FZGX_MADD_EQ(d, dy, dy);
+        FZGX_MADD_EQ(d, dz, dz);
         if (d > fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18) {
-            cam->unk_58 = cam->unk_58 + (f64)(0.02 * (65.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
+            cam->unk_58 = cam->unk_58 + (f64)FZGX_DMUL(0.02 * (65.0 - cam->unk_58), __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
         } else if (d != fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18) {
-            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (10.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
+            cam->unk_58 = cam->unk_58 + (f64)FZGX_DMUL(0.05 * (10.0 - cam->unk_58), __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
         }
         fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_18 = d;
         break;
@@ -3225,8 +3227,8 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
             dy -= pos3.y;
             dz -= pos3.z;
             d = dx * dx;
-            d += dy * dy;
-            d += dz * dz;
+            FZGX_MADD_EQ(d, dy, dy);
+            FZGX_MADD_EQ(d, dz, dz);
             d = lbl_8006D0B4(d);
             if (d < 7.0f) {
                 tmp = live_camera_zero;
@@ -3255,9 +3257,9 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
             lbl_8006D5A4(&rec->unk_4, &rec->unk_10, &cam->unk_1C, fn_1_10AF0_fzgx_obj_lbl_1_bss_17D0.unk_0);
         } else {
             frames.value = fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0;
-            cam->unk_1C.x = cam->unk_1C.x + (f32)(frames.value * (0.01f * (rec->unk_10.x - cam->unk_1C.x)));
-            cam->unk_1C.y = cam->unk_1C.y + (f32)(frames.value * (0.01f * (rec->unk_10.y - cam->unk_1C.y)));
-            cam->unk_1C.z = cam->unk_1C.z + (f32)(frames.value * (0.01f * (rec->unk_10.z - cam->unk_1C.z)));
+            cam->unk_1C.x = cam->unk_1C.x + (f32)FZGX_FMULS(frames.value, (0.01f * (rec->unk_10.x - cam->unk_1C.x)));
+            cam->unk_1C.y = cam->unk_1C.y + (f32)FZGX_FMULS(frames.value, (0.01f * (rec->unk_10.y - cam->unk_1C.y)));
+            cam->unk_1C.z = cam->unk_1C.z + (f32)FZGX_FMULS(frames.value, (0.01f * (rec->unk_10.z - cam->unk_1C.z)));
         }
         cam->unk_4C = target;
         dz = cam->unk_1C.z;
@@ -3267,21 +3269,21 @@ void fn_1_10AF0(fn_1_10AF0_LiveCamState *cam) {
         dy -= target.y;
         dz -= target.z;
         d = dx * dx;
-        d += dy * dy;
-        d += dz * dz;
+        FZGX_MADD_EQ(d, dy, dy);
+        FZGX_MADD_EQ(d, dz, dz);
         fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C = MIN(fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C, d);
         if (rec->unk_24 == 5) {
             break;
         }
         if (rec->unk_24 == 1) {
-            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (4.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
+            cam->unk_58 = cam->unk_58 + (f64)FZGX_DMUL(0.05 * (4.0 - cam->unk_58), __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
             if (cam->unk_58 <= 4.0) {
                 cam->unk_58 = 4.0f;
             }
         } else if (d > fn_1_10AF0__fn_1_10AF0_lbl_1_bss_17D0__fzgx_offset_1C) {
-            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (65.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
+            cam->unk_58 = cam->unk_58 + (f64)FZGX_DMUL(0.05 * (65.0 - cam->unk_58), __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
         } else {
-            cam->unk_58 = cam->unk_58 + (f64)(0.05 * (10.0 - cam->unk_58) * __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
+            cam->unk_58 = cam->unk_58 + (f64)FZGX_DMUL(0.05 * (10.0 - cam->unk_58), __abs(fn_1_10AF0_fzgx_obj_lbl_1_data_4484.unk_0));
         }
         break;
     }
@@ -3720,8 +3722,8 @@ static inline f32 fn_1_11E98_dist2(Cam11E98Vec *a, Cam11E98Vec *b) {
     y -= b->y;
     z -= b->z;
     x *= x;
-    x += y * y;
-    x += z * z;
+    FZGX_MADD_EQ(x, y, y);
+    FZGX_MADD_EQ(x, z, z);
     return x;
 }
 
@@ -3863,17 +3865,17 @@ static inline f32 Lc1212C_Dist2(Lc1212CVec *a, Lc1212CVec *b) {
     z -= b->z;
     {
         f32 d = x * x;
-        d += y * y;
-        d += z * z;
+        FZGX_MADD_EQ(d, y, y);
+        FZGX_MADD_EQ(d, z, z);
         return d;
     }
 }
 
 /* Move dst a frame-scaled step toward src. */
 static inline void Lc1212C_Follow(Lc1212CVec *dst, Lc1212CVec *src, f32 rate) {
-    dst->x = dst->x + (f32)(rate * (0.01f * (src->x - dst->x)));
-    dst->y = dst->y + (f32)(rate * (0.01f * (src->y - dst->y)));
-    dst->z = dst->z + (f32)(rate * (0.01f * (src->z - dst->z)));
+    dst->x = dst->x + (f32)FZGX_FMULS(rate, (0.01f * (src->x - dst->x)));
+    dst->y = dst->y + (f32)FZGX_FMULS(rate, (0.01f * (src->y - dst->y)));
+    dst->z = dst->z + (f32)FZGX_FMULS(rate, (0.01f * (src->z - dst->z)));
 }
 
 /* The point to track, falling back to the camera's own look-at point. */
@@ -3979,7 +3981,7 @@ void fn_1_1212C(Lc1212C *cam) {
         if (cam->unk_4 == 3) {
             Lc1212CVec v = {0.0f, 0.0f, 0.0f};
             b = v;
-            h = t / 2.0;
+            h = FZGX_DDIV2(t);
             b.y = h - 0.3;
             b.z = 2.0 + t;
             up = b;

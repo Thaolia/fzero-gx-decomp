@@ -1,0 +1,54 @@
+[
+ {
+  "file": "src/dol/mtx/mtx.c",
+  "fn": "*",
+  "why": "linkcheck L-dropped (2026-12-05): the port drops this TU from the link, the port or newlib defines the same symbols; the decomp C does not run on the host. What replaces it (newlib libm, the port's own code) is its own exactness question, not a fusion defect of this file"
+ },
+ {
+  "file": "src/dol/__ieee754_log10.c",
+  "fn": "*",
+  "why": "linkcheck L-dropped (2026-12-05): the port drops this TU from the link, the port or newlib defines the same symbols; the decomp C does not run on the host. What replaces it (newlib libm, the port's own code) is its own exactness question, not a fusion defect of this file"
+ },
+ {
+  "file": "src/dol/__ieee754_rem_pio2.c",
+  "fn": "*",
+  "why": "linkcheck L-dropped (2026-12-05): the port drops this TU from the link, the port or newlib defines the same symbols; the decomp C does not run on the host. What replaces it (newlib libm, the port's own code) is its own exactness question, not a fusion defect of this file"
+ },
+ {
+  "file": "src/dol/__kernel_cos.c",
+  "fn": "*",
+  "why": "linkcheck L-dropped (2026-12-05): the port drops this TU from the link, the port or newlib defines the same symbols; the decomp C does not run on the host. What replaces it (newlib libm, the port's own code) is its own exactness question, not a fusion defect of this file"
+ },
+ {
+  "file": "src/dol/__kernel_rem_pio2.c",
+  "fn": "*",
+  "why": "linkcheck L-dropped (2026-12-05): the port drops this TU from the link, the port or newlib defines the same symbols; the decomp C does not run on the host. What replaces it (newlib libm, the port's own code) is its own exactness question, not a fusion defect of this file"
+ },
+ {
+  "file": "src/dol/axfx/reverb_hi.c",
+  "fn": "*",
+  "why": "linkcheck L-dropped (2026-12-05): the port drops this TU from the link, the port or newlib defines the same symbols; the decomp C does not run on the host. What replaces it (newlib libm, the port's own code) is its own exactness question, not a fusion defect of this file"
+ },
+ {
+  "file": "src/dol/axfx/reverb_std.c",
+  "fn": "*",
+  "why": "linkcheck L-dropped (2026-12-05): the port drops this TU from the link, the port or newlib defines the same symbols; the decomp C does not run on the host. What replaces it (newlib libm, the port's own code) is its own exactness question, not a fusion defect of this file"
+ },
+ {
+  "file": "src/dol/axfx/chorus.c",
+  "fn": "*",
+  "why": "linkcheck L-dropped (2026-12-05): the port drops this TU from the link, the port or newlib defines the same symbols; the decomp C does not run on the host. What replaces it (newlib libm, the port's own code) is its own exactness question, not a fusion defect of this file"
+ },
+ {
+  "file": "src/rel/main_rel/effect.c",
+  "fn": "fn_1_5DFA4",
+  "cls": "F-helper",
+  "why": "GCC merges identical helper calls (CSE): the source has retail's 8 explicit fused operations (fzgx_f*), the host emits 4 instructions in all three modes; the values are pinned by the helpers, no contraction"
+ },
+ {
+  "file": "src/rel/main_rel/effect_car.c",
+  "fn": "fn_1_6AF70",
+  "cls": "F-helper",
+  "why": "GCC merges identical helper calls (CSE): the source has retail's 10 explicit fused operations (fzgx_f*), the host emits 6 instructions in all three modes; the values are pinned by the helpers, no contraction"
+ }
+]

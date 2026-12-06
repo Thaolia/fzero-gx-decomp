@@ -1,5 +1,6 @@
 #include "fzgx_endian.h"
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
 #include "fzgx_layout.h"
@@ -214,9 +215,9 @@ void fn_1_158984(void) {
             slot->model->angle_z += (s32)(spin_z * slot->spin.z);
         } else {
             damp = 0.01;
-            slot->model->angle_x = (slot->model->angle_x + (f64)(damp * -slot->model->angle_x));
-            slot->model->angle_y = (slot->model->angle_y + (f64)(damp * -slot->model->angle_y));
-            slot->model->angle_z = (slot->model->angle_z + (f64)(damp * -slot->model->angle_z));
+            slot->model->angle_x = (slot->model->angle_x + (f64)FZGX_DMUL(damp, -slot->model->angle_x));
+            slot->model->angle_y = (slot->model->angle_y + (f64)FZGX_DMUL(damp, -slot->model->angle_y));
+            slot->model->angle_z = (slot->model->angle_z + (f64)FZGX_DMUL(damp, -slot->model->angle_z));
         }
         slot->model->flags &= 0xFEFFFFFF;
         if (slot->active != 0 && ((s32)data->unk_4 == 1 || (s32)data->unk_4 >= 3)) {
@@ -278,8 +279,8 @@ no_wrap:
                     dz = model->position.z;
                     dz -= other_model->position.z;
                     dx *= dx;
-                    dx += dy * dy;
-                    dx += dz * dz;
+                    FZGX_MADD_EQ(dx, dy, dy);
+                    FZGX_MADD_EQ(dx, dz, dz);
                     if (dx <= 40000.0f) {
                         lbl_801A66CC->vector = slot->velocity;
                         slot->velocity = other->velocity;
@@ -414,7 +415,7 @@ s8 fn_1_15906C(u32 arg0, struct RankingEffectObject *arg1, f32 arg2) {
             record->time = 60;
         } else record->flag = 0;
         #pragma fp_contract off
-        magnitude = (10.0 * (0.8 + (random15() / 32767.0f) * 0.2));
+        magnitude = (10.0 * (0.8 + FZGX_DMUL((random15() / 32767.0f), 0.2)));
         axis = random15() % 3;
         switch (axis) {
         case 0: {
@@ -445,10 +446,10 @@ s8 fn_1_15906C(u32 arg0, struct RankingEffectObject *arg1, f32 arg2) {
             s32 iy = record->iy;
             s32 iz = record->iz;
             obj = record->obj;
-            obj->x = (100.0f * ix) - 1000.0f;
-            obj->y = (100.0f * iy) - 1000.0f;
+            obj->x = FZGX_FMULS(100.0f, ix) - 1000.0f;
+            obj->y = FZGX_FMULS(100.0f, iy) - 1000.0f;
             z_component = &obj->z;
-            *z_component = (f32)(100.0f * (f32)iz) - 2000.0f;
+            *z_component = FZGX_FMULS_CAST(100.0f, (f32)iz) - 2000.0f;
         }
         /* The grid begins after the three-word effect-manager header. */
         {

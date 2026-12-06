@@ -8,6 +8,7 @@
 #include "game/pad.h"
 #include "rel/main_rel/phys.h"
 #include "psvec.h"
+#include "fzgx_ppcfp_expr.h"
 #include "game/main_rel/car_types.h"
 #include "rel/main_rel/bg_for.h"
 #include "rel/main_rel/phys_elem.h"
@@ -3410,9 +3411,9 @@ static inline s32 E5CC4_rand(void) {
 }
 
 static inline void E5CC4_place(E5CC4Obj *e, f32 scale, s32 n) {
-    e->unk_54.x = (f32)(scale * (e->unk_8 % n)) - 0.5f * scale * n;
+    e->unk_54.x = (f32)FZGX_FMULS(scale, (e->unk_8 % n)) - FZGX_FMULS(0.5f * scale, n);
     e->unk_54.y = scale * (e->unk_8 / (n * n));
-    e->unk_54.z = (f32)(scale * ((e->unk_8 % (n * n)) / n)) - 0.5f * scale * n;
+    e->unk_54.z = (f32)FZGX_FMULS(scale, ((e->unk_8 % (n * n)) / n)) - FZGX_FMULS(0.5f * scale, n);
     fn_80008BA8(&e->unk_60, &e->unk_54, 0xC);
 }
 
@@ -3422,8 +3423,8 @@ static inline f32 E5CC4_len2(E5CC4Vec *v) {
     f32 y = v->y;
     f32 z = v->z;
 
-    sq = y * y + sq;
-    sq = z * z + sq;
+    sq = FZGX_FMADDS(y, y, sq);
+    sq = FZGX_FMADDS(z, z, sq);
     return sq;
 }
 
@@ -3443,8 +3444,8 @@ static inline f32 E5CC4_dot(E5CC4Vec *a, E5CC4Vec *b) {
     az = a->z;
     bz = b->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -3463,11 +3464,11 @@ static inline void E5CC4_cross(E5CC4Vec *a, E5CC4Vec *b, E5CC4Vec *out) {
 
     by = v->y;
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -3549,7 +3550,7 @@ static inline void E5CC4_land(E5CC4Obj *e, E5CC4Vec *up, E5CC4Vec *push) {
     if ((e->unk_138 & 0x8000) == 0) {
         dot = lbl_8006D534(&e->unk_44, up);
         if (!(dot > 0.0f)) {
-            side = lbl_8006D0B4(1.0f - (f32)(dot * dot));
+            side = lbl_8006D0B4(1.0f - (f32)FZGX_FMULS(dot, dot));
             len = e->unk_50;
             k = len * -e->unk_18;
             fn_80008BA8(&n, up, 12);
@@ -3598,7 +3599,7 @@ static inline void E5CC4_move(E5CC4Obj *e) {
             if (!(dot > 0.0f)) {
                 k = -(((e->unk_138 & 0x10000000) != 0) ? e->unk_20 : e->unk_24);
                 push = dot * (k * len);
-                side = lbl_8006D0B4(1.0f - (f32)(dot * dot));
+                side = lbl_8006D0B4(1.0f - (f32)FZGX_FMULS(dot, dot));
                 E5CC4_deflect(&e->unk_2C, &fn_1_E5CC4__lbl_1_bss_7B14C__fzgx_offset_4, &c, len, side);
                 fn_80008BA8(&e->unk_2C, &c, 12);
                 if ((e->unk_138 & 0x10000000) != 0) {
@@ -4924,8 +4925,9 @@ void fn_1_E87A4(f64 value0, f64 value1) {
 /* fzgx:end fn_1_E87A4 */
 
 /* fzgx:begin fn_1_E87FC */
+#include "dol/av_callbacks.h"
 typedef struct {
-    u8 pad_0[0xC];
+    u8 pad_0[AV_HOOK_STATE_OFS];   /* the hook record's `state` (avdisp_mat.c) */
     u32 unk_C;
     u32 unk_10;
     u32 unk_14;
@@ -5255,8 +5257,8 @@ E8938Vec d;
 f32 r;
 psvec_sub(&a->pos, &b->pos, &d);
 d.y=*(f32 *)(((u8 *)fn_1_E8938__fzgx_pool_rodata_lbl_1_rodata_6780_20));
-r=a->scale*a->sx;
-if ((r+(f32)(b->scale*b->sx))*(r+(f32)(b->scale*b->sx)) >= E8938_lensq(&d)) return 1;
+r=FZGX_FMULS(a->scale,a->sx);
+if ((r+(f32)FZGX_FMULS(b->scale,b->sx))*(r+(f32)FZGX_FMULS(b->scale,b->sx)) >= E8938_lensq(&d)) return 1;
 return 0;
 }
 #pragma opt_lifetimes off

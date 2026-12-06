@@ -84,15 +84,15 @@ static inline void psq3_row(const register void *src, register void *dst) {
  * fzgx_platform_get_gqr at each use (the THP decoder programs GQR2 and GQR7, see gqr_set*_decode;
  * the movie decoder programs GQR3). Pairs are lane 0 then lane 1; every update-form access
  * advances the caller's pointer by 2 before it is used, as psq_lu/psq_stu do. The k operands
- * are scalars, so both lanes of each ps_madd use the same value. ps_madd rounds the fused
- * a * c + b once to single precision; here the product is exact in f64 and the sum rounds to
- * f64, then to f32 (one ulp apart in rare halfway cases). ps_sum0/ps_sum1 are single adds.
+ * are scalars, so both lanes of each ps_madd use the same value. ps_madd is one fused multiply-add
+ * rounded once to single precision (fzgx_fmadds). ps_sum0/ps_sum1 are single adds.
  * The asm's fixed f4..f8 are locals of each expansion; the scale pairs of psq27_merge2_setup
  * are two arrays it declares (psq27_f4, psq27_f5) in the caller's scope, which psq27_merge2
  * reads. The t1..t3 arguments name the asm's register temporaries and are not used here. */
 #include "gqr.h"
+#include "fzgx_ppcfp.h"
 
-#define PSQ_MADD(x, k, k0) ((f32)((f64)(x) * (k) + (k0)))
+#define PSQ_MADD(x, k, k0) fzgx_fmadds((x), (k), (k0))
 #define PSQ_ADVANCE(p) ((p) = (void *)((u8 *)(p) + 2))
 
 static inline void psq3_row(const void *src, void *dst) {

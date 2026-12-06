@@ -86,6 +86,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import portflags
+
 ROOT = Path.cwd()
 HEADER = "include/fzgx_trace.h"
 KEYWORDS = {"return", "goto", "break", "continue", "else", "if", "while", "for", "do", "switch", "case",
@@ -584,9 +586,8 @@ def compile_check(files, header_text, port, tmp, ppc):
         ok = p.stdout.startswith("OK")
         res.append((f"gcc {rel}", "OK" if ok else "FAIL", "" if ok else p.stdout.strip()[:1500], p.stdout))
         if ppc:
-            cmd = ["clang", "--target=powerpc-none-eabi", "-fsyntax-only", "-std=gnu11", "-ffreestanding",
-                   "-nostdinc", "-fno-builtin", "-fdeclspec", "-Wno-everything", "-I", str(root / "include"),
-                   "-I", port + "/build/probe/include", "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1",
+            cmd = ["clang", *portflags.probe32(), "-I", str(root / "include"),
+                   "-I", port + "/build/probe/include", *portflags.version_defines("GFZE01", declspec=False),
                    str(root / rel)]
             q = sh(cmd, cwd=root)
             res.append((f"ppc32 {rel}", "OK" if q.returncode == 0 else "FAIL(info)", (q.stderr or q.stdout)[:800], ""))
@@ -605,9 +606,9 @@ def neutral_check(files, base, header_text, port, tmp):
     for rel in sorted(files):
         outs = []
         for root in res:
-            cmd = [gcc, "-E", "-P", "-D__MWERKS__", "-std=gnu11", "-nostdinc", "-ffreestanding", "-I", str(root / "include"),
-                   "-I", str(Path(tmp) / "cc/.fzgx/portable/port_include/GFZE01"), "-I", port + "/src/compat",
-                   "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=", str(root / rel)]
+            cmd = [gcc, "-E", "-P", "-D__MWERKS__", *portflags.pick("-std=gnu11", "-nostdinc", "-ffreestanding"),
+                   "-I", str(root / "include"), "-I", str(Path(tmp) / "cc/.fzgx/portable/port_include/GFZE01"),
+                   "-I", port + "/src/compat", *portflags.version_defines("GFZE01"), str(root / rel)]
             p = sh(cmd)
             if p.returncode:
                 outs = None

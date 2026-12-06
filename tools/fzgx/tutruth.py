@@ -7,21 +7,54 @@ the most common spelling. A block that declared other parameter types keeps its 
 casting each argument to the type it relied on (`fn((u8)x, y, (u8)z)`): the conversion the
 old prototype implied is now explicit. Every rewritten block is re-verified under the new
 prologue; a block that no longer matches is reverted and reported.
+
+What the pass guarantees (each point was a defect that reverted blocks or broke the file):
+
+* Declarations under `#if/#ifdef` in the prologue are one spelling per build, not candidates:
+  they and their symbols stay as written (`conditional_decls`). A declaration whose types no
+  spelling can name stays in the prologue as written (`kept_decls`).
+* Re-emitted declarations go above the prologue's first definition that has an initializer or a
+  body (a data table naming functions, a static inline helper; `split_before_storage`), as in
+  the committed file, unless they name a type defined below it. They used to follow the whole
+  prologue, so `(EffectHandler)fn_1_59504` in a table preceded its declaration (effect.c).
+* A unit compiles all its blocks together, so a forced repair (every argument cast to the
+  old parameter type) covers every block of the unit, not only its first one (effect.c is one
+  unit of 190 blocks). `uptr`/`sptr` are address-sized integers like `u32`: a pointer passed
+  to one is cast to it, not left to an implicit conversion MWCC rejects.
+* A call result used as an operand (`a == -1 || f(x) == 0`, `x + f(y)`) is cast to the old
+  return type like an assigned one; a bare truth test (`if (f(x))`, `&&`, `||`, `!`) becomes
+  `((T)f(x) != 0)`, because MWCC drops a cast there and compares with the callee's own type
+  (`cmplwi` for `u32` where the block was matched with `s32` and `cmpwi`).
+* A header a block includes joins the prologue (one include set; `tufile.merge_prologue` leaves
+  an include under `#if`/`#else` where it stands, phys.c), unless it renumbers the `@N`
+  literals of the units that do not use it (psvec.h defines 18 in dead inline code; probed by
+  compiling one literal with and without it, `tutruth_build.numbering_includes`): the pool map
+  would keep the link identical, but the unit object would no longer be the one the block was
+  matched with. Such a header stays in the blocks that wrote it (`local_includes`;
+  `renumbered_units` lists the units whose numbering changed anyway).
+* Regions this checkout has not built (no `build/GFZJ01`) make a unit unverifiable and the
+  run write nothing; `--skip-region GFZJ01` names them (reported as `unverified_regions`).
+
+Left as it is: a caller whose retail code extends one argument as `s16` and passes another
+unextended, against a definition that types both `s16` (toolkit_b.c fn_3_29508, fn_3_2C164
+calling fn_3_2B778/fn_3_28EBC): no cast reproduces it under the definition's prototype, so
+the block stays self-contained.
 """
 from __future__ import annotations
 
 import re
 from pathlib import Path
 from collections import Counter, OrderedDict
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from . import oracle, reconcile, tufile, tutidy
 from .original_assembly import masked
 from .project import ROOT, STATE_DIR, Project, dump_units, load_json_retry
+from . import tutruth_build
 from .tutruth_build import RegionalVerifier
 
 SCALAR = {'void', 'int', 'char', 'short', 'long', 'unsigned', 'signed', 'float', 'double',
-          's8', 'u8', 's16', 'u16', 's32', 'u32', 's64', 'u64', 'f32', 'f64', 'BOOL', 'size_t'}
+          's8', 'u8', 's16', 'u16', 's32', 'u32', 's64', 'u64', 'f32', 'f64', 'BOOL', 'size_t', 'uptr', 'sptr'}
 PROTO_RE = re.compile(r'^\s*(?:extern\s+)?(.*?)\b([A-Za-z_]\w*)\s*\(((?:[^()]|\([^()]*\))*)\)\s*(?:,|;)')
 # Blocks reach 96,000 lines (interview.c's camera tables): every helper below that runs once per
 # symbol must not copy or re-split the whole body, or one TU takes hours (measured 2026-11-29).
@@ -255,7 +288,7 @@ def split_args(text: str, start: int) -> Optional[Tuple[List[Tuple[int, int]], i
     return None
 
 
-INTS = {'s8', 'u8', 's16', 'u16', 's32', 'u32', 'int', 'char', 'short', 'long', 'unsigned', 'signed', 'BOOL', 'size_t'}
+INTS = {'s8', 'u8', 's16', 'u16', 's32', 'u32', 'int', 'char', 'short', 'long', 'unsigned', 'signed', 'BOOL', 'size_t', 'uptr', 'sptr'}
 _FLOAT_LITERAL = re.compile(r'(?<![\w.])(?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?[fF]?(?![\w.])|(?<![\w.])\d+[eE][+-]?\d+[fF]?\b')
 _FLOAT_DECL = re.compile(r'\b(?:f32|f64|float|double)\s+([^;(){}]*)')
 _INT_CAST = re.compile(r'\(\s*(?:(?:unsigned|signed)\s+)?(?:' + '|'.join(sorted(INTS)) + r')\s*\)\s*')
@@ -481,6 +514,68 @@ def order_prologue_types(prologue: str) -> str:
     return prologue
 
 
+def defined_type_names(text: str) -> set:
+    """Every type name a prologue fragment defines, forward typedefs included."""
+    return private_type_names(text) | set(re.findall(r'^typedef\s+(?:struct|union|enum)\s+\w+\s+(\w+)\s*;', text, re.M))
+
+
+def split_before_storage(prologue: str) -> Tuple[str, str]:
+    """(head, tail) of a prologue, cut before its first top-level definition that carries an
+    initializer or a body (a data table, a static inline helper). Declarations the tool
+    re-emits go into the head whenever their types are visible there: an initializer naming
+    a function (`(EffectHandler)fn_1_59504`) needs the declaration above it, and the original
+    prologue had it there (effect.c). A cut inside `#if` moves to the outermost `#if`."""
+    lines = prologue.splitlines(keepends=True)
+    depth = 0
+    cond: List[int] = []
+    stmt_start = -1
+    stmt_text = ''
+    in_comment = False
+    for i, ln in enumerate(lines):
+        code = ln
+        if in_comment:
+            if '*/' not in code:
+                continue
+            code = code.split('*/', 1)[1]
+            in_comment = False
+        code = re.sub(r'/\*.*?\*/', ' ', code)
+        if '/*' in code:
+            code = code.split('/*', 1)[0]
+            in_comment = True
+        code = re.sub(r'//.*$', '', code)
+        if depth == 0 and stmt_start < 0:
+            d = re.match(r'^\s*#\s*(\w+)', code)
+            if d:
+                if d.group(1) in ('if', 'ifdef', 'ifndef'):
+                    cond.append(i)
+                elif d.group(1) == 'endif' and cond:
+                    cond.pop()
+                continue
+            if not code.strip():
+                continue
+            stmt_start = i
+            stmt_text = ''
+        stmt_text += code
+        depth += code.count('{') - code.count('}')
+        if depth > 0 or stmt_start < 0:
+            continue
+        done = stmt_text.rstrip().endswith((';', '}'))
+        if not done:
+            continue
+        text = stmt_text.strip()
+        flat = text
+        while re.search(r'\{[^{}]*\}', flat):
+            flat = re.sub(r'\{[^{}]*\}', '', flat)
+        if not re.match(r'(?:typedef|extern)\b', text) and ('=' in flat or text.endswith('}')):
+            cut = cond[0] if cond else stmt_start
+            while cut > 0 and re.match(r'\s*(?:/\*.*\*/|//.*)\s*$', lines[cut - 1]):
+                cut -= 1  # the comment that introduces the definition stays with it
+            return ''.join(lines[:cut]), ''.join(lines[cut:])
+        stmt_start = -1
+        stmt_text = ''
+    return prologue, ''
+
+
 def hoist_private_types(tf: tufile.TuFile, truths: Dict[str, str], report: Dict[str, object]) -> None:
     """Move the definitions of block-private types that a truth names into the prologue,
     dependencies first, when exactly one block defines the type (reconcile prefixed the
@@ -559,13 +654,27 @@ def cast_results(body: str, name: str, old_ret: str) -> str:
             continue
         before = body[line_start:m.start()]
         if not re.search(r'(=|return|\(|,|\?|:)\s*$', before):
-            continue
+            # the call is an operand of a logical, comparison or arithmetic operator
+            # (`a == -1 || f(x) == 0`: the old return type decided signed against unsigned
+            # compare), possibly with the operator on the previous line
+            lead = body[max(0, m.start() - 64):m.start()].rstrip()
+            if not re.search(r'(?:\|\||&&|[=!<>+\-*/%^|&~,(])$', lead) or lead.endswith(('->', '.')):
+                continue
         # the cast covers the whole call: `(T *)f(x)->m` would cast the member, not the result
         # (effect_car.c fn_1_69BCC); measured on `out`, where a nested call may already be cast
         res_out = split_args(out, out.index('(', m.start()))
         if not res_out:
             continue
         close = res_out[1]
+        lead_out = out[max(0, m.start() - 64):m.start()].rstrip()
+        after = out[close + 1:close + 4].lstrip()
+        if (old_ret.split() and old_ret.split()[-1] in INTS and '*' not in old_ret
+                and re.search(r'(?:\b(?:if|while)\s*\(|&&|\|\||!)$', lead_out)
+                and (after[:1] in (')', '?') or after[:2] in ('&&', '||'))):
+            # a truth test: MWCC drops a cast in `if (f())` and compares with the callee's own
+            # type (cmplwi for u32), so the old signedness needs an explicit comparison
+            out = out[:m.start()] + f'(({old_ret})' + out[m.start():close + 1] + ' != 0)' + out[close + 1:]
+            continue
         out = out[:m.start()] + f'(({old_ret})' + out[m.start():close + 1] + ')' + out[close + 1:]
     return out
 
@@ -813,6 +922,19 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
                 seen_decls.setdefault(n, d)
         block_includes = promoted
     if block_includes:
+        # a header that renumbers the literals of every other unit stays in the blocks that wrote
+        # it: their objects are the ones the blocks were matched with
+        local = tutruth_build.numbering_includes(
+            units, STATE_DIR / 'work' / 'tutruth' / module / (Path(tu_source).stem + '_probe'),
+            [ln for ln in tf.prologue.splitlines() if tufile.INCLUDE_RE.match(ln)], block_includes)
+        if local:
+            report['local_includes'] = local
+            for b in tf.blocks:
+                mine = [ln for ln in own_includes[b.name] if ln in local]
+                if mine:
+                    b.body = '\n'.join(mine) + '\n' + b.body
+            block_includes = [ln for ln in block_includes if ln not in local]
+    if block_includes:
         tf.prologue = tufile.merge_prologue(tf.prologue, block_includes)
         report['promoted_includes'] = block_includes
     header_names, header_typedefs = tutidy._header_names(p, tf.prologue)
@@ -978,13 +1100,27 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
         report.setdefault('renamed_statics', []).append(nm)
     pdecl: Dict[str, str] = {}
     kept_pro = []
+    cond_depth = 0
+    cond_decl_names: Set[str] = set()
     for ln in tf.prologue.splitlines():
-        if tutidy.DECL_LINE_RE.match(ln):
+        directive = re.match(r'^\s*#\s*(if|ifdef|ifndef|endif)\b', ln)
+        if directive:
+            cond_depth += -1 if directive.group(1) == 'endif' else 1
+        elif tutidy.DECL_LINE_RE.match(ln):
             n = tutidy._decl_name(ln)
-            if n:
+            if n and cond_depth > 0:
+                # a declaration under #if/#ifdef is one spelling per build, not a candidate:
+                # re-emitting it unconditionally would show MWCC the other branch (a type that
+                # only the non-MWCC branch's header defines). It and its symbol stay as written.
+                cond_decl_names.add(n)
+            elif n:
                 pdecl[n] = ln.strip()
                 continue  # every prologue declaration is re-decided below
         kept_pro.append(ln)
+    for n in cond_decl_names:
+        # an unconditional spelling of the same symbol stays beside the conditional one
+        if n in pdecl:
+            kept_pro.append(pdecl.pop(n))
     base_prologue = '\n'.join(kept_pro).rstrip('\n') + '\n'
     definitions: Dict[str, str] = {}
     for b in tf.blocks:
@@ -998,6 +1134,9 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
         for n, ln in reconcile._decls(b.body):
             variants.setdefault(n, Counter())[ln] += 1
             where.setdefault(n, {})[b.name] = ln
+    for n in cond_decl_names:
+        variants.pop(n, None)
+    report['conditional_decls'] = sorted(cond_decl_names)
     symbols = list(dict.fromkeys(list(variants) + list(pdecl)))
     private_types = set()
     for b in tf.blocks:
@@ -1013,6 +1152,7 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
         return all(w in known_types or w == '...' for w in words)
 
     candidates: Dict[str, List[Tuple[str, str]]] = {}
+    kept_decls: List[str] = []
     external_defs = project_definitions([f.read_text() for f in sorted((ROOT / 'src').rglob('*.c'))],
                                         set(symbols) - definitions.keys())
     for n in symbols:
@@ -1033,6 +1173,10 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
             # every block keeps its own line (reported; usually a broken committed prologue)
             report.setdefault('inadmissible', []).append((n, c[0][1] if c else None))
             candidates[n] = []
+            if n in pdecl:
+                # the prologue's own line was lifted out above; without it a block that relies
+                # on the prologue loses the declaration (an undefined identifier)
+                kept_decls.append(pdecl[n])
             continue
         c = adm
         # a definition's parameter order across register classes is unconstrained by its own
@@ -1214,7 +1358,20 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
             else:
                 lines.append(truth)
         report['knr'] = sorted(knr)
-        return order_prologue_types(base_prologue.rstrip('\n') + '\n' + '\n'.join(dict.fromkeys(lines)) + '\n')
+        emitted = list(dict.fromkeys(kept_decls + lines))
+        head, tail = split_before_storage(base_prologue)
+        if not tail:
+            return order_prologue_types(base_prologue.rstrip('\n') + '\n' + '\n'.join(emitted) + '\n')
+        # the prologue's tables and helpers name functions: the declarations go above the first
+        # of them (as in the committed file) unless they need a type defined below it
+        in_head = defined_type_names(head)
+        later = defined_type_names(tail) - in_head
+        early = [x for x in emitted if not (set(re.findall(r'[A-Za-z_]\w*', x)) & later)]
+        late = [x for x in emitted if x not in early]
+        text = head.rstrip('\n') + '\n' + '\n'.join(early) + '\n\n' + tail.rstrip('\n') + '\n'
+        if late:
+            text += '\n'.join(late) + '\n'
+        return order_prologue_types(text)
 
     before_hoist = tf.prologue
     hoist_private_types(tf, {f'{n}#{k}': t for n in symbols for k, (_, t) in enumerate(candidates[n])}, report)
@@ -1267,13 +1424,16 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
             break
         fixed = False
         trials += 1
-        forced.add(bname)
+        members = units[bname]['symbols']
+        # a unit compiles all its blocks together: forcing only the root leaves the other
+        # blocks' integer-width and signedness conversions implicit (effect.c: 190 blocks)
+        newly_forced = [s for s in members if s not in forced and tf.get(s)]
+        forced.update(newly_forced)
         rebuild()
         if verify([bname]).get(bname):
             fixed = True
         else:
-            forced.discard(bname)
-        members = units[bname]['symbols']
+            forced.difference_update(newly_forced)
         differing = [n for n in symbols if not fixed and len(candidates[n]) > 1
                      and any(s in users[n] and (old_decl_for(s, n) or '').strip() !=
                              candidates[n][choice[n]][1].strip() for s in members)]
@@ -1348,24 +1508,31 @@ def resolve(p: Project, tu_source: str, apply: bool = True,
                 report.setdefault('extra_errors', {})[n_] = res_.error[-300:]
         report['extra_compiles'] = compiles
         report['tu_text'] = tf.render()
+    updates = {}
+    for n, u in units.items():
+        text = tufile.units_gen_text(tf, u['symbols'])
+        maps = {region: regional.maps[(region, n), text] for region, root in regional.profiles
+                if root == n and ((region, n), text) in regional.maps}
+        if any(m != (u.get('pool_for', {}).get(region, u.get('pool')) or {}) for region, m in maps.items()):
+            updates[u['source']] = (u, maps)
+    # units whose literals the new text numbers differently: their object is no longer the
+    # one the block was matched with, though the pool map keeps the link identical
+    report['renumbered_units'] = sorted(u['symbols'][0] for u, _ in updates.values())
     if apply and not report['final_failing']:
-        updates = {}
-        for n, u in units.items():
-            text = tufile.units_gen_text(tf, u['symbols'])
-            maps = {region: regional.maps[(region, n), text] for region, root in regional.profiles if root == n}
-            if any(m != (u.get('pool_for', {}).get(region, u.get('pool')) or {}) for region, m in maps.items()):
-                maps = {**(u.get('pool_for') or {}), **maps}
-                default = maps.pop('GFZE01', u.get('pool') or {})
-                u = {k: v for k, v in u.items() if k not in ('pool', 'pool_for')}
-                if default:
-                    u['pool'] = default
-                regional_maps = {region: m for region, m in maps.items() if m != default}
-                if regional_maps:
-                    u['pool_for'] = regional_maps
-                updates[u['source']] = u
-        if updates:
+        pool_updates = {}
+        for u, maps in updates.values():
+            maps = {**(u.get('pool_for') or {}), **maps}
+            default = maps.pop('GFZE01', u.get('pool') or {})
+            u = {k: v for k, v in u.items() if k not in ('pool', 'pool_for')}
+            if default:
+                u['pool'] = default
+            regional_maps = {region: m for region, m in maps.items() if m != default}
+            if regional_maps:
+                u['pool_for'] = regional_maps
+            pool_updates[u['source']] = u
+        if pool_updates:
             with oracle.build_lock('units.lock'):
-                tufile._write_atomic(p.units_path, dump_units([updates.get(u['source'], u) for u in Project().load_units()]))
-            report['pool_remapped'] = sorted(updates)
+                tufile._write_atomic(p.units_path, dump_units([pool_updates.get(u['source'], u) for u in Project().load_units()]))
+            report['pool_remapped'] = sorted(pool_updates)
         tufile._write_atomic(source, tf.render())
     return report

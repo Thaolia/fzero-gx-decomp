@@ -1,4 +1,6 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
+#include "fzgx_ppcfp_muleq.h"
 #include "game/main_rel/car_types.h"
 #include "mmu_addr.h"
 #include "dolphin/os/OSThread.h"
@@ -278,9 +280,9 @@ static inline void mtxA_translate_y(f32 y) {
     y1 = mtx[7];
     z0 = mtx[9];
     z1 = mtx[11];
-    x0 = x0 * s + x1;
-    y0 = y0 * s + y1;
-    z0 = z0 * s + z1;
+    x0 = FZGX_FMADDS(x0, s, x1);
+    y0 = FZGX_FMADDS(y0, s, y1);
+    z0 = FZGX_FMADDS(z0, s, z1);
     mtx[3] = x0;
     mtx[7] = y0;
     mtx[11] = z0;
@@ -295,7 +297,7 @@ static inline void mtxA_translate_y(f32 y) {
 /* base + x * rate, kept unfused. */
 
 static inline f32 remap(f32 x, f32 base, f32 rate) {
-    return base + (f32)(x * rate);
+    return base + (f32)FZGX_FMULS(x, rate);
 }
 
 void fn_1_12907C(void) {
@@ -386,7 +388,7 @@ void fn_1_12907C(void) {
     y = 445.0f;
     switch (mode) {
     case 0:
-        x = 320.0f + (f32)(20.0f * sx);
+        x = 320.0f + (f32)FZGX_FMULS(20.0f, sx);
         if (x < 15.0f) {
             x = 15.0f;
         } else if (x > 625.0f) {
@@ -397,21 +399,21 @@ void fn_1_12907C(void) {
         switch (player) {
         case 0:
             {
-                f32 t = 320.0f + (f32)(90.0f * sx);
+                f32 t = 320.0f + (f32)FZGX_FMULS(90.0f, sx);
                 x = (t < 15.0f) ? 15.0f : ((t > 625.0f) ? 625.0f : t);
             }
             y = 225.0f;
             break;
         case 1:
             {
-                f32 t = 320.0f + (f32)(90.0f * sx);
+                f32 t = 320.0f + (f32)FZGX_FMULS(90.0f, sx);
                 x = (t < 15.0f) ? 15.0f : ((t > 625.0f) ? 625.0f : t);
             }
             break;
         }
         break;
     case 2:
-        x = 10.0f * sx;
+        x = FZGX_FMULS(10.0f, sx);
         switch (player) {
         case 0:
             x += 160.0f;
@@ -435,21 +437,21 @@ void fn_1_12907C(void) {
         switch (player) {
         case 0:
             {
-                f32 t = 320.0f + (f32)(20.0f * sx);
+                f32 t = 320.0f + (f32)FZGX_FMULS(20.0f, sx);
                 x = (t < 15.0f) ? 15.0f : ((t > 625.0f) ? 625.0f : t);
             }
             y = 225.0f;
             break;
         case 1:
             {
-                f32 t = 160.0f + (f32)(10.0f * sx);
+                f32 t = 160.0f + (f32)FZGX_FMULS(10.0f, sx);
                 x = (t < 10.0f) ? 10.0f : ((t > 310.0f) ? 310.0f : t);
             }
             scale = 0.5f;
             break;
         case 2:
             {
-                f32 t = 480.0f + (f32)(10.0f * sx);
+                f32 t = 480.0f + (f32)FZGX_FMULS(10.0f, sx);
                 x = (t < 330.0f) ? 330.0f : ((t > 630.0f) ? 630.0f : t);
             }
             scale = 0.5f;
@@ -460,21 +462,21 @@ void fn_1_12907C(void) {
         switch (player) {
         case 1:
             {
-                f32 t = 320.0f + (f32)(20.0f * sx);
+                f32 t = 320.0f + (f32)FZGX_FMULS(20.0f, sx);
                 x = (t < 15.0f) ? 15.0f : ((t > 625.0f) ? 625.0f : t);
             }
             y = 225.0f;
             break;
         case 0:
             {
-                f32 t = 160.0f + (f32)(10.0f * sx);
+                f32 t = 160.0f + (f32)FZGX_FMULS(10.0f, sx);
                 x = (t < 10.0f) ? 10.0f : ((t > 310.0f) ? 310.0f : t);
             }
             scale = 0.5f;
             break;
         case 2:
             {
-                f32 t = 480.0f + (f32)(10.0f * sx);
+                f32 t = 480.0f + (f32)FZGX_FMULS(10.0f, sx);
                 x = (t < 330.0f) ? 330.0f : ((t > 630.0f) ? 630.0f : t);
             }
             scale = 0.5f;
@@ -485,21 +487,21 @@ void fn_1_12907C(void) {
         switch (player) {
         case 2:
             {
-                f32 t = 320.0f + (f32)(20.0f * sx);
+                f32 t = 320.0f + (f32)FZGX_FMULS(20.0f, sx);
                 x = (t < 15.0f) ? 15.0f : ((t > 625.0f) ? 625.0f : t);
             }
             y = 225.0f;
             break;
         case 0:
             {
-                f32 t = 160.0f + (f32)(10.0f * sx);
+                f32 t = 160.0f + (f32)FZGX_FMULS(10.0f, sx);
                 x = (t < 10.0f) ? 10.0f : ((t > 310.0f) ? 310.0f : t);
             }
             scale = 0.5f;
             break;
         case 1:
             {
-                f32 t = 480.0f + (f32)(10.0f * sx);
+                f32 t = 480.0f + (f32)FZGX_FMULS(10.0f, sx);
                 x = (t < 330.0f) ? 330.0f : ((t > 630.0f) ? 630.0f : t);
             }
             scale = 0.5f;
@@ -508,7 +510,7 @@ void fn_1_12907C(void) {
         break;
     case 6:
     case 8:
-        x = 20.0f * sx;
+        x = FZGX_FMULS(20.0f, sx);
         scale = 0.5f;
         switch (player) {
         case 0:
@@ -552,10 +554,10 @@ void fn_1_12907C(void) {
     if (m > 0.8f) {
         f32 k = 0.8f / m;
         v.x *= k;
-        v.y *= k;
-        angle = lbl_8006D24C(v.y - (f32)(0.2f * k), v.x) + 0x4000;
+        FZGX_MUL_EQ(v.y, k);
+        angle = lbl_8006D24C(v.y - (f32)FZGX_FMULS(0.2f, k), v.x) + 0x4000;
     } else {
-        angle = lbl_8006D24C(v.y - (f32)(0.2f * m), v.x) + 0x4000;
+        angle = lbl_8006D24C(v.y - (f32)FZGX_FMULS(0.2f, m), v.x) + 0x4000;
     }
     packet = lbl_1_rodata_26F8;
     if (fn_1_485A8(0x94)) {

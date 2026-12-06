@@ -8,6 +8,7 @@
 #include "mmu_addr.h"
 #include "fzgx_endian.h"
 #include "rel/main_rel/fmi_swap.h"
+#include "fzgx_ppcfp_f64.h"
 #define lbl_1_bss_6D820 globals_h_6D820
 #define lbl_1_bss_6D838 globals_h_6D838
 #include "rel/main_rel/globals.h"
@@ -7293,7 +7294,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
     cp = p->unk_140;
     frac = p->unk_144;
     sa = *(Seg892FC **)(lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base) + cp * sizeof(ColiModelRef));
-    dist = sa->unk_40 + (f32)(frac * (sa->unk_44 - sa->unk_40));
+    dist = sa->unk_40 + (f32)FZGX_FMULS(frac, (sa->unk_44 - sa->unk_40));
     if (p->unk_118 > p->unk_154 || p->unk_11C > p->unk_158) {
         dist = 5.0f;
         cp = fn_1_214C4(&frac, cp, dist);
@@ -7355,7 +7356,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
                 frac = 0.0f;
                 cp = next;
                 sa = *(Seg892FC **)(lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base) + cp * sizeof(ColiModelRef));
-                dist = sa->unk_40 + (f32)(frac * (sa->unk_44 - sa->unk_40));
+                dist = sa->unk_40 + (f32)FZGX_FMULS(frac, (sa->unk_44 - sa->unk_40));
                 break;
             }
         }
@@ -7370,13 +7371,13 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
         frac = 0.0f;
         cp = 0x40;
         sa = ((Entry892FC *)lbl_1_bss_3BE0->unk_C)[0x40].unk_4;
-        dist = sa->unk_40 + (f32)(frac * (sa->unk_44 - sa->unk_40));
+        dist = sa->unk_40 + (f32)FZGX_FMULS(frac, (sa->unk_44 - sa->unk_40));
     }
     if (fn_1_7B054() == 0x23 && (cp == 0x90 || (cp == 0x91 && frac < 0.1f))) {
         frac = 0.1f;
         cp = 0x91;
         sa = ((Entry892FC *)lbl_1_bss_3BE0->unk_C)[0x91].unk_4;
-        dist = sa->unk_40 + (f32)(frac * (sa->unk_44 - sa->unk_40));
+        dist = sa->unk_40 + (f32)FZGX_FMULS(frac, (sa->unk_44 - sa->unk_40));
     }
     if (fn_1_7B054() == 9) {
         f32 tbl[4][2] = {{16361.0f, 16361.0f}, {16661.0f, 16661.0f}, {16961.0f, 16961.0f}, {17261.0f, 17261.0f}};
@@ -7385,7 +7386,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
             if (tbl[j][0] - 10.0f < dist && 10.0f + tbl[j][1] > dist) {
                 cp = fn_1_214C4(&frac, cp, 10.0f + tbl[j][1]);
                 sa = ((Entry892FC *)lbl_1_bss_3BE0->unk_C)[cp].unk_4;
-                dist = sa->unk_40 + (f32)(frac * (sa->unk_44 - sa->unk_40));
+                dist = sa->unk_40 + (f32)FZGX_FMULS(frac, (sa->unk_44 - sa->unk_40));
             }
         }
     }
@@ -7397,7 +7398,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
             if (tbl[k][0] - 10.0f < dist && 10.0f + tbl[k][1] > dist) {
                 cp = fn_1_214C4(&frac, cp, 10.0f + tbl[k][1]);
                 sa = ((Entry892FC *)lbl_1_bss_3BE0->unk_C)[cp].unk_4;
-                dist = sa->unk_40 + (f32)(frac * (sa->unk_44 - sa->unk_40));
+                dist = sa->unk_40 + (f32)FZGX_FMULS(frac, (sa->unk_44 - sa->unk_40));
             }
         }
     }
@@ -7552,10 +7553,10 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
             n2z = sb->unk_28.z;
             da = px * n1x;
             db = px * n2x;
-            da += py * n1y;
-            db += py * n2y;
-            da += pz * n1z;
-            db += lbl_801A66CC->unk_D4.z * n2z;
+            FZGX_MADD_EQ(da, py, n1y);
+            FZGX_MADD_EQ(db, py, n2y);
+            FZGX_MADD_EQ(da, pz, n1z);
+            FZGX_MADD_EQ(db, lbl_801A66CC->unk_D4.z, n2z);
             da = s0->unk_8 + da;
             db = sb->unk_24 + db;
             t = da / (da + db);
@@ -7564,7 +7565,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
             } else if (t > 1.0f) {
                 t = 1.0f;
             }
-            x = x - (f64)(x * __fabs((f32)(2.0f * t) - 1.0f));
+            x = x - (f64)FZGX_DMUL(x, __fabs((f32)FZGX_FMULS(2.0f, t) - 1.0f));
         }
     }
     lbl_8006E0B4(x, (lbl_1_bss_960 == 9 && !(car->unk_0 & 0x400)) ? 0.1f : 1.0f, 0.0f);
@@ -7620,8 +7621,8 @@ static inline f32 fn_1_8A1B4_dist2(Vec3 *a, Vec3 *b) {
     t = b->z;
     dz -= t;
     t = dx * dx;
-    t += dy * dy;
-    t += dz * dz;
+    FZGX_MADD_EQ(t, dy, dy);
+    FZGX_MADD_EQ(t, dz, dz);
     return t;
 }
 
@@ -7731,7 +7732,7 @@ static inline s32 fn_1_8A1B4_clear(CarBody *car, s32 *cp, s32 count) {
                     dx -= s->unk_34.x;
                     dy = car->pos.y - s->unk_34.y;
                     dz = car->pos.z - s->unk_34.z;
-                    if ((f32)(dx * dx) + dy * dy + dz * dz <= 40000.0f) {
+                    if (FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(dx * dx), dy, dy), dz, dz) <= 40000.0f) {
                         return 0;
                     }
                 }
@@ -7748,7 +7749,7 @@ static inline s32 fn_1_8A1B4_clear(CarBody *car, s32 *cp, s32 count) {
                     dx -= s->unk_18.x;
                     dy = car->pos.y - s->unk_18.y;
                     dz = car->pos.z - s->unk_18.z;
-                    if ((f32)(dx * dx) + dy * dy + dz * dz <= 40000.0f) {
+                    if (FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(dx * dx), dy, dy), dz, dz) <= 40000.0f) {
                         return 0;
                     }
                 }
@@ -7862,8 +7863,8 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
             if (!(car->unk_0 & 0x20000000) && p->unk_B8[0] < p->unk_D8[0]) {
                 sa = *(Seg8A1B4 **)(lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base) + p->unk_B8[0] * sizeof(ColiModelRef));
                 sb = *(Seg8A1B4 **)(lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base) + p->unk_D8[0] * sizeof(ColiModelRef));
-                a = sa->unk_40 + (f32)(p->unk_C8[0] * (sa->unk_44 - sa->unk_40));
-                b = sb->unk_40 + (f32)(p->unk_E8[0] * (sb->unk_44 - sb->unk_40));
+                a = sa->unk_40 + (f32)FZGX_FMULS(p->unk_C8[0], (sa->unk_44 - sa->unk_40));
+                b = sb->unk_40 + (f32)FZGX_FMULS(p->unk_E8[0], (sb->unk_44 - sb->unk_40));
                 diff = b - a - lbl_8006D0B4(fn_1_8A1B4_dist2(&p->unk_AC, &car->pos));
                 if (fn_1_7B054() == 3) {
                     if (diff > 1500.0f) {
@@ -7928,8 +7929,8 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
                     dz = car->pos.z;
                     dz -= pt.z;
                     d = dx * dx;
-                    d += dy * dy;
-                    d += dz * dz;
+                    FZGX_MADD_EQ(d, dy, dy);
+                    FZGX_MADD_EQ(d, dz, dz);
                     if (best <= 0 || bestDist >= d) {
                         best = i;
                         bestDist = d;
@@ -7968,8 +7969,8 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
                     dz = car->pos.z;
                     dz -= pt2.z;
                     d = dx * dx;
-                    d += dy * dy;
-                    d += dz * dz;
+                    FZGX_MADD_EQ(d, dy, dy);
+                    FZGX_MADD_EQ(d, dz, dz);
                     if (best <= 0 || bestDist2 >= d) {
                         best = i;
                         bestDist2 = d;
@@ -8019,9 +8020,9 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
         w = p->unk_50.x;
         dot = w * lbl_801A66CC->unk_D4.x;
         w = p->unk_50.y;
-        dot += w * lbl_801A66CC->unk_D4.y;
+        FZGX_MADD_EQ(dot, w, lbl_801A66CC->unk_D4.y);
         w = p->unk_50.z;
-        dot += w * lbl_801A66CC->unk_D4.z;
+        FZGX_MADD_EQ(dot, w, lbl_801A66CC->unk_D4.z);
         if (0.0f > dot) {
             p->unk_114++;
         } else {
@@ -8058,7 +8059,7 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
             }
             e = &fn_1_8A1B4_table()[p->unk_B8[branch]];
             sa = &e->unk_4[branch];
-            p->unk_100 = sa->unk_40 + (f32)(p->unk_C8[branch] * (sa->unk_44 - sa->unk_40));
+            p->unk_100 = sa->unk_40 + (f32)FZGX_FMULS(p->unk_C8[branch], (sa->unk_44 - sa->unk_40));
         }
         cur = p->unk_100;
         changed = fn_1_8A1B4_changed(p);
@@ -8085,12 +8086,12 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
                     da = car->pos.x * sb->unk_28.x;
                     w = p->unk_1F0.x;
                     db = w * sb->unk_28.x;
-                    da += car->pos.y * sb->unk_28.y;
-                    db += p->unk_1F0.y * sb->unk_28.y;
+                    FZGX_MADD_EQ(da, car->pos.y, sb->unk_28.y);
+                    FZGX_MADD_EQ(db, p->unk_1F0.y, sb->unk_28.y);
                     w = car->pos.z;
-                    da += w * sb->unk_28.z;
+                    FZGX_MADD_EQ(da, w, sb->unk_28.z);
                     w = p->unk_1F0.z;
-                    db += w * sb->unk_28.z;
+                    FZGX_MADD_EQ(db, w, sb->unk_28.z);
                     w = sb->unk_24;
                     za = w + da;
                     zb = w + db;
@@ -8200,7 +8201,7 @@ void fn_1_8A1B4(CarBody *car, s32 reset, Racer8A1B4 *racer) {
         if (lbl_1_bss_3BE0->unk_7D != 0) {
             p->unk_F8 = p->unk_100;
         } else {
-            p->unk_F8 = p->unk_100 + (f32)(p->unk_FC * p->unk_11C);
+            p->unk_F8 = p->unk_100 + (f32)FZGX_FMULS(p->unk_FC, p->unk_11C);
         }
     }
 

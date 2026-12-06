@@ -1,0 +1,466 @@
+[
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": "(module)",
+  "cls": "L-budget",
+  "rank": "LOW",
+  "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
+ },
+ {
+  "file": "src/rel/option/_prolog.c",
+  "fn": "(module)",
+  "cls": "L-budget",
+  "rank": "LOW",
+  "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
+ },
+ {
+  "file": "src/rel/profile/profile.c",
+  "fn": "(module)",
+  "cls": "L-budget",
+  "rank": "LOW",
+  "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
+ },
+ {
+  "file": "src/rel/story/story_mode.c",
+  "fn": "(module)",
+  "cls": "L-budget",
+  "rank": "LOW",
+  "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
+ },
+ {
+  "file": "src/rel/car_colchg/car_colchg.c",
+  "fn": "(module)",
+  "cls": "L-budget",
+  "rank": "MED",
+  "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "(module)",
+  "cls": "L-budget",
+  "rank": "MED",
+  "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "fn": "(module)",
+  "cls": "L-budget",
+  "rank": "MED",
+  "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "(module)",
+  "cls": "L-budget",
+  "rank": "MED",
+  "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
+ },
+ {
+  "file": "src/rel/title/title.c",
+  "fn": "(module)",
+  "cls": "L-budget",
+  "rank": "MED",
+  "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
+ },
+ {
+  "file": "src/rel/car_colchg/car_colchg.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "MED",
+  "detail": [
+   "heap:lbl_9_bss_10",
+   "heap:lbl_9_bss_C"
+  ],
+  "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "MED",
+  "detail": [
+   "heap:lbl_17_bss_14",
+   "heap:lbl_17_bss_18"
+  ],
+  "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "MED",
+  "detail": [
+   "heap:sHeap0",
+   "heap:sHeap1",
+   "heap:sHeap2",
+   "heap:sHeap3"
+  ],
+  "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
+ },
+ {
+  "file": "src/rel/option/_prolog.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "MED",
+  "detail": [
+   "heap:lbl_4_bss_4",
+   "heap:lbl_4_bss_8"
+  ],
+  "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "MED",
+  "detail": [
+   "heap:lbl_14_bss_1C",
+   "heap:lbl_14_bss_20"
+  ],
+  "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
+ },
+ {
+  "file": "src/rel/profile/profile.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "MED",
+  "detail": [
+   "heap:profile_state.unk_14C",
+   "heap:profile_state.unk_150"
+  ],
+  "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "MED",
+  "detail": [
+   "heap:lbl_10_bss_49384",
+   "heap:lbl_10_bss_49388"
+  ],
+  "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
+ },
+ {
+  "file": "src/rel/story/story_mode.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "MED",
+  "detail": [
+   "heap:lbl_7_bss_18",
+   "heap:lbl_7_bss_1C"
+  ],
+  "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
+ },
+ {
+  "file": "src/rel/title/title.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "MED",
+  "detail": [
+   "heap:TitleState.unk_234",
+   "heap:TitleState.unk_238"
+  ],
+  "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "LOW",
+  "why": "r500: bitmap bank 0xA0: `_prolog` loads it with fn_1_47F74 (`if (object->loaded == 0)`: loaded once, a second entry allocates nothing) and `_epilog` unloads 0x9A and 0x89 only, as retail does; the other release is sel.c's (fn_10_436C), another module. No growth per entry on either target",
+  "detail": [
+   "bitmap:#160"
+  ]
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "LOW",
+  "why": "r500: bitmap bank loaded once (fn_1_47F74 tests `object->loaded`) and unloaded by the customize/other modules' own `_epilog`/exit (same on retail): a hand-off between modules, no growth per entry",
+  "detail": [
+   "bitmap:#48"
+  ]
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "_prolog",
+  "cls": "L-leak",
+  "rank": "LOW",
+  "why": "r500: the working-area block of the selection screen is sized `OSCheckHeap(...) - 0x10000` (the largest free block, run time; heapbudget_triage.json covers the same blocks as R-nofree): retail leaks it too and its size is the heap's, not a record's",
+  "detail": [
+   "heap:lbl_10_data_578"
+  ]
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "_epilog",
+  "cls": "L-free",
+  "rank": "LOW",
+  "why": "r500: bitmap bank 0x95 is unloaded by `sel`'s `_epilog` and loaded by title's fn_8_D034 (operation_b.c) before the module switch: a cross-module hand-off, identical on retail",
+  "detail": [
+   "bitmap:#149"
+  ]
+ },
+ {
+  "file": "src/rel/customize/emb_paste_editor.c",
+  "fn": "fn_3_11FF0",
+  "cls": "L-orphan",
+  "rank": "MED",
+  "why": "r500: false pairing. fn_3_11FF0 (paste editor entry, a table slot of customize.c) is paired with fn_3_12910 (its exit, same table): the StaticDispSet block is stored in `lbl_3_bss_7EDCC->unk_3A0` and freed through it (fn_1_46B4 at line 0xB46), the two banks are freed as `entries[i].data/.items` while fn_3_11FF0 names them `banks[i].unk_4/.unk_8` (another view of lbl_3_bss_87000): a key the audit cannot link. Not a leak; sizes: StaticDispSet 0xA20 -> 0xA80, 0x80 * sizeof(void *) 0x200 -> 0x400, both freed",
+  "detail": [
+   "lbl_3_bss_7EDC8",
+   "banks[].unk_8"
+  ]
+ },
+ {
+  "file": "src/rel/main_rel/_prolog_b.c",
+  "fn": "fn_1_451C",
+  "cls": "L-orphan",
+  "rank": "MED",
+  "why": "r500: fn_1_451C re-creates heap 1 over the same arena range (OSCreateHeap on the previous heap's start, after destroying the heaps above): overwriting the descriptor in lbl_1_bss_DB8 IS the reset that reclaims every leaked block of the modules; nothing to release",
+  "detail": [
+   "heapobj:"
+  ]
+ },
+ {
+  "file": "src/rel/main_rel/car_test.c",
+  "fn": "fn_1_7BF9C",
+  "cls": "L-orphan",
+  "rank": "MED",
+  "why": "r500: the debug car test object (CarTest 0x2C bytes retail, 0x48 on the host, 2 lights 0x18 -> 0x20) is taken once per test-mode entry and kept until heap 1 is re-created, as on retail; 36 bytes of growth per entry, nothing to fix",
+  "detail": [
+   "lbl_1_bss_6D7E8"
+  ]
+ },
+ {
+  "file": "src/rel/customize/emb_paste_editor.c",
+  "fn": [
+   "copy_row",
+   "fn_3_11FF0"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": [
+   "fn_17_72C0"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "fn": [
+   "fn_1_10A8D0",
+   "fn_1_10BA00",
+   "fn_1_10D2F0",
+   "fn_1_10DDE4",
+   "fn_1_110008",
+   "fn_1_111510",
+   "fn_1_112F40",
+   "fn_1_1137E4",
+   "fn_1_1145C8",
+   "fn_1_1177C4",
+   "fn_1_11A158",
+   "fn_1_11B4E4",
+   "fn_1_11BFCC",
+   "fn_1_11D1FC",
+   "fn_1_11ED0C",
+   "fn_1_1201E4",
+   "fn_1_12295C",
+   "fn_1_1244F0",
+   "fn_1_1250D0",
+   "fn_1_1262A4",
+   "fn_1_126DE8"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/background.c",
+  "fn": [
+   "fn_1_9AABC",
+   "fn_1_9D420"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": [
+   "fn_1_8D0A4"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/effect.c",
+  "fn": [
+   "fn_1_61D08"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/enemy_ctrl_c.c",
+  "fn": [
+   "fn_1_D123C"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": [
+   "fn_1_E9770",
+   "fn_1_EA314"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/live_camera.c",
+  "fn": [
+   "fn_1_F6A8"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/phys.c",
+  "fn": [
+   "fn_1_E1C10"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "fn": [
+   "fn_1_F2780"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "fn": [
+   "fn_1_95950",
+   "fn_1_967A8"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b.c",
+  "fn": [
+   "fn_1_7ACDC"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/sound.c",
+  "fn": [
+   "fn_1_A5AA0"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/main_rel/stcoli.c",
+  "fn": [
+   "coli_build_host",
+   "coli_build_node",
+   "coli_build_object",
+   "coli_build_object_effects",
+   "coli_build_sub54"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: the port's host copy of the collision records (coli_host_alloc, M-105) lives on the race heap (lbl_1_bss_25CCC, created per race by fn_1_36330 with the +0x200000 host budget triaged in heapbudget_triage.json); nothing frees it block by block, the heap is re-created for the next race. Sizes are run-time counts"
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": [
+   "fn_5_169C"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/option/name_entry.c",
+  "fn": [
+   "fn_4_BC04"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/sel/name_entry.c",
+  "fn": [
+   "fn_10_2406C"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": [
+   "fn_10_5230",
+   "fn_10_B2C8"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/story/story_mode.c",
+  "fn": [
+   "fn_7_520"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/title/operation_c.c",
+  "fn": [
+   "fn_8_E440",
+   "fn_8_FC5C"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ },
+ {
+  "file": "src/rel/title/title.c",
+  "fn": [
+   "fn_8_1344",
+   "fn_8_663C"
+  ],
+  "cls": "L-orphan",
+  "rank": "LOW",
+  "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
+ }
+]

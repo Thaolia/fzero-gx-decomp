@@ -1,4 +1,6 @@
 #include "types.h"
+/* a block compiled without this prologue (noprologue) keeps its private rodata copies; the whole file reaches the module objects declared below */
+#define MWSFDSET_C_PROLOGUE
 #include "sofdec/mws_player.h"
 
 typedef struct Fn12_3A600_Result {
@@ -701,17 +703,17 @@ typedef struct Fn12_39A68_Result {
 #endif
 
 /* Private copies the matching build binds to the retail rodata; other compilers use the module's object. */
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(MWSFDSET_C_PROLOGUE)
 static const char lbl_12_rodata_2718[212] = { 69, 49, 49, 50, 50, 54, 52, 48, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 83, 102, 100, 72, 110, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 69, 50, 48, 57, 51, 48, 48, 49, 32, 109, 119, 80, 108, 121, 65, 116, 116, 97, 99, 104, 77, 50, 118, 58, 32, 119, 111, 114, 107, 115, 105, 122, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 0, 0, 69, 50, 49, 49, 48, 53, 49, 58, 32, 109, 119, 80, 108, 121, 83, 101, 116, 70, 108, 111, 97, 116, 83, 112, 101, 101, 100, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 0, 0, 0, 0, 63, -32, 0, 0, 0, 0, 0, 0, 68, 122, 0, 0, 0, 0, 0, 0, 67, 48, 0, 0, -128, 0, 0, 0, 69, 51, 48, 50, 50, 53, 49, 58, 32, 109, 119, 80, 108, 121, 83, 101, 116, 83, 112, 101, 101, 100, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 0 };
 #endif
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(MWSFDSET_C_PROLOGUE)
 static const char fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_D4[44] = { 69, 50, 48, 50, 49, 57, 49, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 80, 108, 121, 73, 110, 102, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
 static const char fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_100[48] = { 69, 50, 48, 50, 50, 51, 50, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 78, 117, 109, 68, 114, 111, 112, 70, 114, 109, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
 #else
 #define fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_D4 (lbl_12_rodata_2718 + 0xD4)
 #define fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_100 (lbl_12_rodata_2718 + 0x100)
 #endif
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(MWSFDSET_C_PROLOGUE)
 static const char lbl_12_rodata_2848[49] = { 69, 49, 49, 50, 50, 54, 49, 57, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 78, 117, 109, 83, 107, 105, 112, 68, 101, 99, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
 #endif
 extern void MWSFSVM_Error(const char *format, ...);

@@ -38,14 +38,15 @@ static inline f32 mathutil_vec_sq_distance(register Vec3 *a, register Vec3 *b) {
 }
 
 #else
-/* Portable C: single-precision differences, the x square, then the y and z squares added.
- * fmadds rounds once to single precision; here the product is exact in f64 and the sum rounds
- * to f64, then to f32, which can differ from the fused result by one ulp in rare halfway cases. */
+/* Portable C: single-precision differences, the x square (fmuls), then the y and z squares fused
+ * in (fmadds), as in the asm (fzgx_ppcfp.h). */
+#include "fzgx_ppcfp.h"
+
 static inline f32 mathutil_vec_sq_distance(Vec3 *a, Vec3 *b) {
-    f32 x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
-    f32 s = x * x;
-    s = (f32)((f64)y * y + s);
-    s = (f32)((f64)z * z + s);
+    f32 x = fzgx_fsubs(a->x, b->x), y = fzgx_fsubs(a->y, b->y), z = fzgx_fsubs(a->z, b->z);
+    f32 s = fzgx_fmuls(x, x);
+    s = fzgx_fmadds(y, y, s);
+    s = fzgx_fmadds(z, z, s);
     return s;
 }
 #endif /* __MWERKS__ */

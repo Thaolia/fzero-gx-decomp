@@ -22,6 +22,7 @@
 #include "dolphin/os/OSFastCast.h"
 #include "game/vec3.h"
 #include "mathutil_vec_distance_sq.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/car_test.h"
 
 
@@ -4917,8 +4918,8 @@ u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
         dz = cam.z;
         dz -= pos.z;
         distSq = dx * dx;
-        distSq += dy * dy;
-        distSq += dz * dz;
+        FZGX_MADD_EQ(distSq, dy, dy);
+        FZGX_MADD_EQ(distSq, dz, dz);
     }
     if (distSq > 90000.0f) {
         *pan = 0;
@@ -5136,9 +5137,9 @@ void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u32 arg3) {
         if (fn_1_8652C(SND_CAR_INDEX(arg0)) > lbl_1_rodata_454C && fn_1_3F864() != 0 && (arg1 & 0x880) == 0 && (arg1 & 0x2) != 0) {
             v15 = *(f32 *)((u8 *)v14 + 384);
             if (v15 < lbl_1_rodata_4474) {
-                v1 = lbl_1_rodata_4588 - (f32)(lbl_1_rodata_458C * v15);
+                v1 = lbl_1_rodata_4588 - FZGX_FMULS_CAST(lbl_1_rodata_458C, v15);
             } else {
-                v1 = lbl_1_rodata_4588 + (f32)(lbl_1_rodata_4590 * v15);
+                v1 = lbl_1_rodata_4588 + FZGX_FMULS_CAST(lbl_1_rodata_4590, v15);
             }
             loc_C = __OSf32tou8(v1);
             if (fn_1_A4268__fzgx_pool_obj_sound_enabled != 0) {
@@ -5284,7 +5285,7 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
     } else {
         faster = 0;
     }
-    base = 1.7322835f * __OSu8tof32(&vol);
+    base = FZGX_FMULS(1.7322835f, __OSu8tof32(&vol));
     base = 220.0f + base;
     rel = dist - speed;
     if (speed >= 1025.0f) {
@@ -5310,7 +5311,7 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
             scale = 1.0f;
         }
     }
-    bend = base * (dist / (speed * scale));
+    bend = FZGX_FMULS(base, (dist / (speed * scale)));
     bend = (bend - base) / 1.0594631;
     bend = 0.01f * bend;
     bend = fn_1_A47F4_CLAMP(bend, -3.0f, 32.0f);
@@ -5822,8 +5823,8 @@ void fn_1_A5594(u32 arg0, Fn183D28Vec3 *pos)
     dy = listener[1] - pos->y;
     dz = listener[2] - pos->z;
     distance.value = dx * dx;
-    distance.value = dy * dy + distance.value;
-    distance.value = dz * dz + distance.value;
+    distance.value = FZGX_FMADDS(dy, dy, distance.value);
+    distance.value = FZGX_FMADDS(dz, dz, distance.value);
     if (distance.value > lbl_1_rodata_48C4) {
         return;
     }

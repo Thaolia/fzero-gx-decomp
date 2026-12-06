@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/memcard_card.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/rob_size.h"
@@ -3522,9 +3523,9 @@ static inline void vec_cross(Vec *a, Vec *b, Vec *out) {
     x = ay * bz;
     y = az * bx;
     z = ax * by;
-    x -= az * by;
-    y -= ax * bz;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(x, az, by);
+    FZGX_MSUB_EQ(y, ax, bz);
+    FZGX_MSUB_EQ(z, ay, bx);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -3548,8 +3549,8 @@ static inline f32 vec_dist2(Vec *a, Vec *b) {
     dy -= by;
     dz -= bz;
     d = dx * dx;
-    d += dy * dy;
-    d += dz * dz;
+    FZGX_MADD_EQ(d, dy, dy);
+    FZGX_MADD_EQ(d, dz, dz);
     return d;
 }
 
@@ -3559,8 +3560,8 @@ static inline f32 vec_len2(Vec *v) {
     f32 y = v->y;
     f32 z = v->z;
     d = x * x;
-    d += y * y;
-    d += z * z;
+    FZGX_MADD_EQ(d, y, y);
+    FZGX_MADD_EQ(d, z, z);
     return d;
 }
 
@@ -3654,10 +3655,10 @@ void fn_1_12F4A8(Machine *m) {
         ai->unk_10 = 0.0f;
         if (near && !(m->flags & 0x2800000)) {
             ai->throttle = 0.3f;
-            ai->lateral = -0.42f + (f32)(0.84f * ((m->id >> 1) & 1));
+            ai->lateral = -0.42f + FZGX_FMULS_CAST(0.84f, ((m->id >> 1) & 1));
         } else {
             ai->throttle = 0.3f;
-            ai->lateral = -0.225f + (f32)(0.15f * (m->id % 4));
+            ai->lateral = -0.225f + FZGX_FMULS_CAST(0.15f, (m->id % 4));
         }
         fn_1_130B8C( (struct fn_1_130B8C_p0 *)(CpuBlock *)(ai), (struct fn_1_130B8C_p1 *)(Progress *)(self));
         break;
@@ -3699,7 +3700,7 @@ void fn_1_12F4A8(Machine *m) {
             psvec_add(((Vec *)fn_1_E5748( (u8 *)(void *)(obj))), &ofs, &pt);
             pt.y = 0.00001f + base.y;
             lensq = vec_dist2(&pt, &base);
-            r = 10.0f + (f32)(fn_1_E57E4(obj) * *fn_1_E5768(obj));
+            r = 10.0f + FZGX_FMULS_CAST(fn_1_E57E4(obj), *fn_1_E5768(obj));
             if (lensq < r * r) {
                 psvec_sub(&pt, &base, &diff);
                 vec_cross(&self->unk_5C, &self->unk_50, &cross);
@@ -3719,7 +3720,7 @@ void fn_1_12F4A8(Machine *m) {
                     ai->lateral = pos + r / self->unk_68;
                 }
                 found = 1;
-                ai->throttle = 1.0f + (f32)(0.05f * (ai->mode - 5));
+                ai->throttle = 1.0f + FZGX_FMULS_CAST(0.05f, (ai->mode - 5));
             }
         }
         switch (ai->mode) {
@@ -3739,7 +3740,7 @@ void fn_1_12F4A8(Machine *m) {
                 m->flags |= 8;
             }
             if (ai->mode == 5) {
-                ai->throttle = 0.8f + (f32)(0.05f * level);
+                ai->throttle = 0.8f + FZGX_FMULS_CAST(0.05f, level);
             } else if ((!found && __fabs(self->unk_108 / self->unk_68) < 0.4f) || (pad->flags & 0x20028)) {
                 if (m->unk_17C > 600.0f && leader->unk_F8 < self->unk_F8) {
                     ai->throttle = 0.5f;
@@ -3824,7 +3825,7 @@ void fn_1_12F4A8(Machine *m) {
         if (ai->mode == 17) {
             ai->lateral *= 2.5f;
         }
-        ai->lateral = CLAMP(ai->lateral, -0.45f + 0.1f * lim, 0.45f + 0.1f * lim);
+        ai->lateral = CLAMP(ai->lateral, -0.45f + FZGX_FMULS(0.1f, lim), 0.45f + FZGX_FMULS(0.1f, lim));
         ai->unk_10 = 0.0f;
         if (m->id == 1 || ai->mode != 15) {
             if (pad->flags & 0x20) {
@@ -3905,7 +3906,7 @@ void fn_1_12F4A8(Machine *m) {
         break;
     }
     case 20:
-        near = __fabs(leader->unk_F8 - self->unk_F8) < 120.0f - (f32)(40.0f * level);
+        near = __fabs(leader->unk_F8 - self->unk_F8) < 120.0f - FZGX_FMULS_CAST(40.0f, level);
         far = __fabs(leader->unk_F8 - self->unk_F8) > 1000.0;
         ai->unk_10 = 0.0f;
         if (near && !(m->flags & 0x2800000)) {
@@ -3913,9 +3914,9 @@ void fn_1_12F4A8(Machine *m) {
                 ai->unk_10 = 0.5f;
             }
             ai->throttle = 0.6f;
-            ai->lateral = -0.38f + (f32)(0.76f * ((m->id >> 1) & 1));
+            ai->lateral = -0.38f + FZGX_FMULS_CAST(0.76f, ((m->id >> 1) & 1));
         } else {
-            ai->lateral = -0.225f + (f32)(0.15f * (m->id % 4));
+            ai->lateral = -0.225f + FZGX_FMULS_CAST(0.15f, (m->id % 4));
             if (far) {
                 ai->throttle = 0.5f;
             } else {
@@ -3943,7 +3944,7 @@ void fn_1_12F4A8(Machine *m) {
         } else {
             cpu_pedals(ai, 1.0f, 0.0f);
         }
-        ai->lateral = -0.38f + (f32)(0.76f * ((m->id >> 1) & 1));
+        ai->lateral = -0.38f + FZGX_FMULS_CAST(0.76f, ((m->id >> 1) & 1));
         fn_1_130B8C( (struct fn_1_130B8C_p0 *)(CpuBlock *)(ai), (struct fn_1_130B8C_p1 *)(Progress *)(self));
         break;
     case 25: {
@@ -3953,7 +3954,7 @@ void fn_1_12F4A8(Machine *m) {
         ai->flags &= ~0x08000000;
         ai->unk_24 = 0.0f;
         fn_1_C4ABC(m);
-        ai->throttle *= 1.0 + (f64)(0.02 * level);
+        ai->throttle *= 1.0 + (f64)FZGX_DMUL(0.02, level);
         ai->throttle = mind(ai->throttle, 1.3);
         ai->unk_24 = prev;
         ai->flags |= 1;
@@ -3966,7 +3967,7 @@ void fn_1_12F4A8(Machine *m) {
         ai->flags &= ~0x08000000;
         ai->unk_24 = 0.0f;
         fn_1_C4ABC(m);
-        ai->throttle *= 1.01f + (f64)(0.02 * level);
+        ai->throttle *= 1.01f + (f64)FZGX_DMUL(0.02, level);
         ai->throttle = mind(ai->throttle, 1.3);
         ai->unk_24 = prev;
         ai->flags |= 1;
@@ -3979,7 +3980,7 @@ void fn_1_12F4A8(Machine *m) {
         ai->flags &= ~0x08000000;
         ai->unk_24 = 0.0f;
         fn_1_C4ABC(m);
-        ai->throttle *= 1.02f + (f64)(0.02 * level);
+        ai->throttle *= 1.02f + (f64)FZGX_DMUL(0.02, level);
         if (leader->unk_F8 > self->unk_F8 - 100.0f) {
             ai->throttle *= 1.05f;
         }
@@ -3995,7 +3996,7 @@ void fn_1_12F4A8(Machine *m) {
         ai->flags &= ~0x08000000;
         ai->unk_24 = 0.0f;
         fn_1_C4ABC(m);
-        ai->throttle *= 1.03f + (f64)(0.02 * level);
+        ai->throttle *= 1.03f + (f64)FZGX_DMUL(0.02, level);
         ai->throttle = mind(ai->throttle, 1.3);
         ai->unk_24 = prev;
         ai->flags |= 1;
@@ -4012,7 +4013,7 @@ void fn_1_12F4A8(Machine *m) {
             ai->flags &= ~1;
             ai->unk_24 = 0.0f;
             fn_1_C4ABC(m);
-            ai->throttle *= 1.1f + (f64)(0.05 * level);
+            ai->throttle *= 1.1f + (f64)FZGX_DMUL(0.05, level);
             ai->throttle = mind(ai->throttle, 1.3);
             ai->unk_24 = saved;
             ai->flags |= 1;
@@ -4240,7 +4241,7 @@ void fn_1_130B8C(struct fn_1_130B8C_p0 *p0, struct fn_1_130B8C_p1 *p1) {
         v = 0.0f;
     }
     if ((p0->unk_0 >> 1) & 1) {
-        p0->unk_4 = p0->unk_4 + (f32)(0.2f * (v - p0->unk_4));
+        p0->unk_4 = p0->unk_4 + FZGX_FMULS_CAST(0.2f, (v - p0->unk_4));
     } else {
         p0->unk_4 = v;
     }
@@ -4297,7 +4298,7 @@ void fn_1_130C84(struct fn_1_130C84_Object *obj) {
  if (raw <= 0x8000) angle = raw / 2048.0f;
  else if (raw > 0x8000) angle = -(f32)(0x10000 - raw) / 2048.0f;
  else angle = 0.0f;
- if (((1) & ((state->flags >> 1)))) state->steering = state->steering + (f32)(0.2f * (angle - state->steering));
+ if (((1) & ((state->flags >> 1)))) state->steering = state->steering + FZGX_FMULS_CAST(0.2f, (angle - state->steering));
  else state->steering = angle;
 }
 /* fzgx:end fn_1_130C84 */
@@ -4515,7 +4516,9 @@ extern void OSPanic(const char *arg0, s32 arg1, const char *arg2, ...);
 #endif
 extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
 extern void fn_80008BA8(void *dst, void *src, u32 size);
+#ifndef ARCHIVE_C_PROLOGUE
 extern void fn_80008BEC(void *dst, s32 value, u32 size);
+#endif
 extern void fn_1_AA6D8(s32 arg0, u8 arg1, void *arg2);
 extern int sprintf(char *dst, const char *fmt, ...);
 

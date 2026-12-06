@@ -105,6 +105,7 @@ import clang.cindex as ci
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang  # noqa: E402  (sets up the libclang library)
+import portflags  # noqa: E402
 from _clang import K, ROOT  # noqa: E402
 
 TK = ci.TypeKind
@@ -2826,10 +2827,8 @@ def main():
     port_inc = opt("--port-include")
     if port_inc is None:
         port_inc = str(Path(cg).parent / "include") if cg else str(port / "build/probe/include")
-    common = ["-std=gnu11", "-ffreestanding", "-nostdinc", "-fno-builtin", "-fsigned-char", "-D__SWITCH__",
-              "-include", str(port / "src/compat/mwcc_intrinsics.h"), "-I", str(port / "src/compat"),
-              "-I", str(root / "include"), "-I", port_inc,
-              "-DBUILD_VERSION=0", "-DVERSION_GFZE01", "-DNDEBUG=1", "-D__declspec(x)=",
+    common = portflags.clang_front(port) + ["-I", str(root / "include"), "-I", port_inc,
+              *portflags.version_defines("GFZE01"),
               "-Wshorten-64-to-32", "-Wint-conversion", "-Wno-error=int-conversion",
               "-Wpointer-to-int-cast", "-Wint-to-pointer-cast", "-Wno-error=incompatible-pointer-types",
               "-ferror-limit=0"]

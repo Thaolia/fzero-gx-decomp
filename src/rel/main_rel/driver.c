@@ -15,6 +15,7 @@
 #define DRIVER_C_PROLOGUE
 #include "rel/main_rel/prog.h"
 #include "psvec.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/car.h"
 #include "rel/main_rel/motasglist.h"
 #include "rel/main_rel/driver_model.h"
@@ -1328,9 +1329,9 @@ static inline void mtxA_translate_x(f32 scale) {
     x = MTXA[0][0];
     y = MTXA[1][0];
     z = MTXA[2][0];
-    x = x * scale + MTXA[0][3];
-    y = y * scale + MTXA[1][3];
-    z = z * scale + MTXA[2][3];
+    x = FZGX_FMADDS(x, scale, MTXA[0][3]);
+    y = FZGX_FMADDS(y, scale, MTXA[1][3]);
+    z = FZGX_FMADDS(z, scale, MTXA[2][3]);
     MTXA[0][3] = x;
     MTXA[1][3] = y;
     MTXA[2][3] = z;
@@ -1427,18 +1428,18 @@ void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side) {
     dir.x = delta = distsq - (*((fzgx_Mtx *)lbl_801A6D00))[0][3];
     distsq = (delta * delta);
     dir.y = delta = tipy - (*((fzgx_Mtx *)lbl_801A6D00))[1][3];
-    distsq = delta * delta + distsq;
+    distsq = FZGX_FMADDS(delta, delta, distsq);
     dir.z = delta = tipz - (*((fzgx_Mtx *)lbl_801A6D00))[2][3];
-    dist = lbl_8006D0B4(delta * delta + distsq);
+    dist = lbl_8006D0B4(FZGX_FMADDS(delta, delta, distsq));
     lbl_8006D668(&dir);
     fn_1_44884( (Vec3 *)(void *)(&dir));
 
     r1 = obj->unk_10c;
-    r1sq = r1 * r1;
-    lenDiff = r1sq - (obj->unk_110 * obj->unk_110);
-    x = (lenDiff + (f32)(dist * dist)) / (2.0f * dist);
+    r1sq = FZGX_FMULS(r1, r1);
+    lenDiff = r1sq - FZGX_FMULS(obj->unk_110, obj->unk_110);
+    x = (lenDiff + (f32)FZGX_FMULS(dist, dist)) / (2.0f * dist);
     if (r1 > x) {
-        distsq = lbl_8006D0B4(r1sq - (f32)(x * x));
+        distsq = lbl_8006D0B4(r1sq - (f32)FZGX_FMULS(x, x));
     } else {
         distsq = 0.0f;
         x = r1;

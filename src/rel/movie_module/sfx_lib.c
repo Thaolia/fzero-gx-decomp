@@ -1,4 +1,6 @@
 #include "types.h"
+/* a block compiled without this prologue (noprologue) keeps its private view of the state; the whole file uses SfxLibState */
+#define SFX_LIB_C_PROLOGUE
 #include "sofdec/sfx_handle.h"
 
 #ifndef FZGX_TYPEDEF_MovieInner
@@ -198,7 +200,7 @@ extern void fn_12_4938(void);
 extern void fn_12_35F0(void);
 extern void *memset(void *, int, u32);
 
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(SFX_LIB_C_PROLOGUE)
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 s32 lbl_12_bss_8;
 u32 lbl_12_bss_C;
@@ -233,7 +235,11 @@ static void fzgx_bss_layout(void) {
 #define fn_12_341C__lbl_12_bss_10__fzgx_offset_4A8 lbl_12_bss_10.rodata
 #define SFX_LIB_MAX_SLOTS lbl_12_bss_10.max_slots
 #define SFX_LIB_UNK_14 lbl_12_bss_10.unk_14
+#ifdef __MWERKS__
+#define SFX_LIB_CLEAR_SIZE 0x4a8
+#else
 #define SFX_LIB_CLEAR_SIZE __builtin_offsetof(SfxLibState, rodata)
+#endif
 #endif
 
 void fn_12_341C(void) {

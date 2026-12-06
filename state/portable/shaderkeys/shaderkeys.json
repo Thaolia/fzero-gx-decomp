@@ -1,0 +1,167 @@
+{
+ "stats": {
+  "api_functions": 102,
+  "code_paths": 1472,
+  "code_paths_with_dropped_calls": 380,
+  "code_paths_with_draw": 1095,
+  "decomp_sources_not_compiled_on_host": 4,
+  "gma_files": 1588,
+  "gma_unique": 1244,
+  "gma_failed": 0,
+  "texture_check_gma_with_tpl": 379,
+  "texture_check_key_sets_that_differ_without_the_tpl": 0,
+  "gma_unique_with_own_tpl": 379,
+  "data_draws": 1620992,
+  "draws_issued_by_display_lists": 31663168,
+  "bp_register_writes_inside_display_lists": 0,
+  "state_changes_between_draws_of_one_display_list_call": 0,
+  "data_meshes": 25328,
+  "code_path_crashes": 0
+ },
+ "alpha_compare_values": [
+  12,
+  28,
+  36,
+  63
+ ],
+ "fog_types": [
+  0,
+  2,
+  4,
+  5
+ ],
+ "scenarios": 64,
+ "kinds": {
+  "tev": {
+   "candidates": 10112,
+   "known": 1347,
+   "hit": 684,
+   "recall": 0.5077951002227171,
+   "hit_exact_classes": 114,
+   "exact_classes_keys": 146,
+   "candidates_absent_from_known": 9428,
+   "classes": {
+    "data-base": {
+     "keys": 101,
+     "known_found": 100
+    },
+    "data-closure": {
+     "keys": 3655,
+     "known_found": 603
+    },
+    "closure-fog": {
+     "keys": 6404,
+     "known_found": 66
+    },
+    "code-exact": {
+     "keys": 47,
+     "known_found": 16
+    },
+    "code-partial": {
+     "keys": 20,
+     "known_found": 7
+    }
+   },
+   "unfound_known": 663,
+   "unfound_without_candidate_of_same_shape": 438,
+   "unfound_nearest_candidate_differs_in": {
+    "konst/swap": 93,
+    "combiners + orders + konst/swap": 32,
+    "combiners + konst/swap": 32,
+    "combiners + orders": 24,
+    "combiners + orders + konst/swap + indirect": 13,
+    "combiners + orders + indirect": 11,
+    "combiners": 8,
+    "indirect": 8,
+    "konst/swap + indirect": 2,
+    "genmode + combiners + orders + indirect": 1,
+    "genmode + indirect": 1
+   },
+   "unfound_by_stage_count": {
+    "1": 10,
+    "2": 63,
+    "3": 80,
+    "4": 38,
+    "5": 34,
+    "16": 438
+   },
+   "tiers": {
+    "base": {
+     "keys": 101,
+     "known_found": 100
+    },
+    "exact": {
+     "keys": 146,
+     "known_found": 114
+    },
+    "closure": {
+     "keys": 3708,
+     "known_found": 618
+    },
+    "all": {
+     "keys": 10112,
+     "known_found": 684
+    }
+   }
+  },
+  "xf": {
+   "candidates": 240,
+   "known": 243,
+   "hit": 135,
+   "recall": 0.5555555555555556,
+   "hit_exact_classes": 74,
+   "exact_classes_keys": 115,
+   "candidates_absent_from_known": 105,
+   "classes": {
+    "data-base": {
+     "keys": 102,
+     "known_found": 69
+    },
+    "data-closure": {
+     "keys": 224,
+     "known_found": 133
+    },
+    "closure-fog": {
+     "keys": 0,
+     "known_found": 0
+    },
+    "code-exact": {
+     "keys": 15,
+     "known_found": 6
+    },
+    "code-partial": {
+     "keys": 14,
+     "known_found": 4
+    }
+   },
+   "unfound_known": 108,
+   "unfound_without_candidate_of_same_shape": 0,
+   "unfound_nearest_candidate_differs_in": {
+    "texgens + dual texgens": 42,
+    "colour channels": 41,
+    "colour channels + texgens + dual texgens": 21,
+    "colour channels + vertex colours/lights": 2,
+    "texgens": 1,
+    "dual texgens": 1
+   },
+   "tiers": {
+    "base": {
+     "keys": 102,
+     "known_found": 69
+    },
+    "exact": {
+     "keys": 115,
+     "known_found": 74
+    },
+    "closure": {
+     "keys": 240,
+     "known_found": 135
+    },
+    "all": {
+     "keys": 240,
+     "known_found": 135
+    }
+   }
+  }
+ }
+}

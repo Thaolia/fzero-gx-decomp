@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "fzgx_interior.h"
 #include "fzgx_layout.h"
 #include "dolphin/gx_wgpipe.h"
@@ -840,7 +841,7 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  lbl_8006DB74((void *)(lbl_801A6D00.unk_0+96));
  lbl_8006DD7C(); lbl_8006DB74(&loc_78); lbl_8006DCA4(); lbl_8006DFC4(&loc_78);
  fn_80072558(); fn_1_57720(1,1,1,0);
- {f32 d=lbl_1_bss_850D8-lbl_1_bss_850D4; f32 m=p_pool->unk_C*d; v9=lbl_1_bss_850D4+m;}
+ {f32 d=lbl_1_bss_850D8-lbl_1_bss_850D4; f32 m=FZGX_FMULS(p_pool->unk_C, d); v9=lbl_1_bss_850D4+m;}
  lbl_8006DBAC(&loc_78);
  {
  f32 r0;
@@ -851,9 +852,9 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  r0=mathutilData->mtxA[0][2];
  r1=mathutilData->mtxA[1][2];
  r2=mathutilData->mtxA[2][2];
- r0=((((r0)) * ((t))))+mathutilData->mtxA[0][3];
- r1=r1*t+mathutilData->mtxA[1][3];
- r2=((((r2)) * ((t))))+mathutilData->mtxA[2][3];
+ r0=FZGX_FMADDS(r0, t, mathutilData->mtxA[0][3]);
+ r1=FZGX_FMADDS(r1, t, mathutilData->mtxA[1][3]);
+ r2=FZGX_FMADDS(r2, t, mathutilData->mtxA[2][3]);
  mathutilData->mtxA[0][3]=r0;
  mathutilData->mtxA[1][3]=r1;
  mathutilData->mtxA[2][3]=r2;
@@ -870,9 +871,9 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  r0=mathutilData->mtxA[0][2];
  r1=mathutilData->mtxA[1][2];
  r2=mathutilData->mtxA[2][2];
- r0=((((r0)) * ((t))))+mathutilData->mtxA[0][3];
- r1=r1*t+mathutilData->mtxA[1][3];
- r2=((((r2)) * ((t))))+mathutilData->mtxA[2][3];
+ r0=FZGX_FMADDS(r0, t, mathutilData->mtxA[0][3]);
+ r1=FZGX_FMADDS(r1, t, mathutilData->mtxA[1][3]);
+ r2=FZGX_FMADDS(r2, t, mathutilData->mtxA[2][3]);
  mathutilData->mtxA[0][3]=r0;
  mathutilData->mtxA[1][3]=r1;
  mathutilData->mtxA[2][3]=r2;
@@ -887,7 +888,7 @@ void fn_1_FD3A8(void *arg0, f32 arg1) {
  fn_80074660(1); fn_800745A4(0,0,0,30,0,125); fn_80073678(1); fn_80073898(0); fn_80073C6C(0);
  fn_80072AB0(0,0,0); fn_800734A8(0,0,0,4); fn_80072C24(0,2,8,3,15);
  fn_80072D64(0,0,0,0,1,0); fn_80072CC4(0,7,4,1,7); fn_80072E20(0,0,0,0,1,0);
- {f32 d=lbl_1_bss_850D8-lbl_1_bss_850D4; f32 m=v9*d; f32 n=lbl_1_bss_850D4+m; v9=n/lbl_1_bss_850D4;}
+ {f32 d=lbl_1_bss_850D8-lbl_1_bss_850D4; f32 m=FZGX_FMULS(v9, d); f32 n=lbl_1_bss_850D4+m; v9=n/lbl_1_bss_850D4;}
  fn_8003462C(128,0,4);
  {f32 a=v9*v4; f32 c=v9*v6; f32 d=v9*v3; f32 b=v9*v5;
 #define FIFO(x) GX_FIFO_LITERAL_F32(x)

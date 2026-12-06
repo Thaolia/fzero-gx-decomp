@@ -1,4 +1,6 @@
 #include "types.h"
+/* a block compiled without this prologue (noprologue) keeps its own caller-side prototypes; the whole file does not */
+#define TOOLKIT_B_C_PROLOGUE
 #include "fzgx_endian.h"
 #include "fzgx_f64_words.h"
 #include "fzgx_rgba8.h"
@@ -44,13 +46,6 @@ struct fn_3_1D338_sprite {
     void (*draw)(void *, void *);
     u8 pad54[4];
 };
-
-typedef struct fn_1_568F8_Data {
-    u8 pad_0[0x38c];
-    u8 light_mask;               // 0x38c
-    u8 pad_38d[0x2b];
-    s16 light_param;             // 0x3b8
-} fn_1_568F8_Data;
 
 typedef struct {
     u32 flags;
@@ -497,17 +492,11 @@ typedef struct Sig_fn_8006F038_Vec3 { f32 x,y,z; } Sig_fn_8006F038_Vec3;
 
 typedef s32 (*fn_3_2B268_Sig_fn_1_8D210_fn_1_8D210_callback)(u32);
 
-extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void fn_1_5233C(void *arg0, void *arg1);
-extern uptr lbl_1_bss_38460[7];
-extern u8 lbl_1_data_1E5C0[0x34];
-extern const FontDrawPacket lbl_1_rodata_26F8;
 #ifdef __MWERKS__
 extern const struct fn_3_2C73C_Pool lbl_3_rodata_768;
 #else
 extern const f32 lbl_3_rodata_768[1];
 #endif
-extern const f32 lbl_3_rodata_8F0[28];
 /* fn_3_2BFB4, fn_3_2C164 and fn_3_2C73C read the TU's literal pool through views based at
    lbl_3_rodata_768 (0x768..0xE34); the data unit defines the literals as separate objects, so
    outside MWCC each member names its own object instead of relying on their link order. */
@@ -536,6 +525,95 @@ extern const f32 lbl_3_rodata_E30;
 #define TOOLKIT_B_POOL768_scale_y lbl_3_rodata_E30
 #endif
 #endif
+#ifdef __MWERKS__
+extern s16 lbl_1_bss_962;
+#endif
+#include "font_color.h"
+#include "fzgx_interior.h"
+#include "mmu_addr.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: see font_color.h */
+extern void fn_1_49514(u32 *);
+#endif
+#include "rel/main_rel/data/lbl_1_data_28060.h"
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
+extern void fn_1_AA188(s32, s32, s32, s32, void *, void *, void *, void *);
+#else
+extern void fn_1_AA188(s16, s16, s16, s16, QColor, QColor, QColor, QColor);
+#endif
+#ifdef __MWERKS__
+extern u8 lbl_3_bss_20860[];
+#else
+extern CustomizeEntry lbl_3_bss_20860[];
+#endif
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code */
+extern void fn_3_0(s16);
+#else
+extern void fn_3_0(u32, s32);
+#endif
+extern struct MachineParameterTable lbl_1_data_28060;
+extern s16 lbl_3_bss_7EBAC;
+extern s16 lbl_3_bss_7EBB0[41];
+extern s16 lbl_3_bss_7EC02;
+extern void fn_1_133DBC(s32 arg0);
+extern int fn_3_1F958(void);
+extern void fn_3_24138(u32, u32, u32);
+extern void fn_3_7A08(s16 *arg0, s16 *arg1, int arg2);
+extern uptr fn_3_2B750(s16 arg0, s16 arg1);
+extern void fn_1_138120(void* arg0);
+extern u16 fn_1_A5DB0(void);
+extern s8 fn_1_A5DC4(void);
+extern s16 fn_1_F7B80(void);
+extern s32 fn_1_F7BE4(s16 arg0);
+extern void fn_3_24BC0(s16, u32, u32, u32, f32, f32, f32);
+extern void fn_1_134AD4(void);
+extern s32 fn_3_837C(s16 arg0);
+extern void fn_3_23A1C(s16, u32, u32, s16, s32);
+extern void fn_3_1C278(s16, s16, s16, s16, void *, f32);
+extern const f32 lbl_3_rodata_7DC;
+extern const f32 lbl_3_rodata_C5C;
+extern const f32 lbl_3_rodata_CB0;
+extern const f32 lbl_3_rodata_784;
+extern const f32 lbl_3_rodata_7C8;
+extern const f32 lbl_3_rodata_8E8;
+extern const f32 lbl_3_rodata_AE4;
+extern const f32 lbl_3_rodata_B5C;
+extern const f32 lbl_3_rodata_B6C;
+extern const f32 lbl_3_rodata_C7C;
+extern const f32 lbl_3_rodata_C84;
+extern const f32 lbl_3_rodata_CAC;
+extern const f32 lbl_3_rodata_CCC;
+extern const u32 lbl_3_rodata_D04;
+extern const u32 lbl_3_rodata_D08;
+extern const u32 lbl_3_rodata_D0C;
+extern const u32 lbl_3_rodata_D10;
+extern const f32 lbl_3_rodata_D14;
+extern const f32 lbl_3_rodata_D18;
+extern const f32 lbl_3_rodata_D1C;
+extern const f32 lbl_3_rodata_D20;
+extern const f32 lbl_3_rodata_D24;
+extern const f32 lbl_3_rodata_D28;
+extern const f32 lbl_3_rodata_D2C;
+extern const f32 lbl_3_rodata_D30;
+extern const f32 lbl_3_rodata_D34;
+extern const FontDrawPacket lbl_1_rodata_26F8;
+extern u32 fn_1_8D5F0(s16 index);
+extern void fn_3_2406C(void);
+extern s32 fn_3_20748(struct fn_3_20748_Arg0 *arg0);
+extern u32 fn_1_8D3F8(void *, void *, void *, void *);
+extern void fn_1_13ABA8(u32 arg0);
+extern f32 lbl_8006D188(s16);
+extern void fn_3_28EBC(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, u32 arg7, s16 arg8);
+extern void fn_3_28378(s16, s16, s16, s32);
+extern void fn_3_1C8D0(s16 id, void *color, f32 alpha);
+extern void fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected);
+extern u32 fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+extern void fn_1_5233C(void *arg0, void *arg1);
+extern uptr lbl_1_bss_38460[7];
+extern u8 lbl_1_data_1E5C0[0x34];
+extern const f32 lbl_3_rodata_8F0[28];
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A66A8;
 extern u8 lbl_801A66B4[0x4];
@@ -651,14 +729,9 @@ extern s32 fn_1_F965C(s16 arg0);
 extern s32 fn_1_F9028(s16 arg0);
 extern char *fn_1_F8DC4(s16 index0, s16 index1, void *arg0);
 extern char *fn_1_F8E30(s16 index, s16 category, char *buffer);
-#ifdef __MWERKS__
-extern s16 lbl_1_bss_962;
-#endif
 extern size_t strlen(const char *str);
 extern f32 fn_1_4B040(const char *text);
 extern s16 lbl_3_bss_20844;
-extern void fn_3_1C8D0(s16 id, void *color, f32 alpha);
-extern uptr fn_3_2B750(s16, s16);
 extern void fn_1_49410(void);
 extern void fn_1_495FC(void);
 extern void fn_1_495B0(u32 value);
@@ -672,13 +745,6 @@ extern void fn_1_495A0(f32 value);
 extern char *fn_1_14FEAC(s16 arg0, s16 arg1, s16 arg2, char *out, s16 arg4);
 extern void fn_1_494DC(s16 index);
 extern void fn_1_4962C(void);
-#include "font_color.h"
-#include "fzgx_interior.h"
-#include "mmu_addr.h"
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code: see font_color.h */
-extern void fn_1_49514(u32 *);
-#endif
 extern sptr fn_1_14EE00(s16 arg0, void *arg1, s16 arg2);
 extern s16 fn_1_14EF40(s16 arg0, s16 arg1, s16 arg2);
 extern void *fn_1_14F6F8(s16 arg0, s16 arg1, s16 arg2, void *out);
@@ -688,28 +754,22 @@ extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, 
 extern void fn_1_5158C(FontDrawPacket *packet, u32 color, s16 x, s16 y);
 extern void fn_1_51990(void *obj);
 extern void fn_1_13EF64(u32, u32, u32, char *, u32, fn_3_1C278_Fn3_1C278_Rgba *, void *, f32);
-#include "rel/main_rel/data/lbl_1_data_28060.h"
-extern struct MachineParameterTable lbl_1_data_28060;
 extern void fn_80008BA8(void *dst, void *src, u32 size);
-extern u16 fn_1_A5DB0(void);
-extern s8 fn_1_A5DC4(void);
-extern f32 lbl_8006D188(s16);
-extern void fn_1_50164(FontDrawPacket *packet, f32 width, f32 height, f32 a, f32 b);
+extern void fn_1_50164(FontDrawPacket *packet, f32 a, f32 b, f32 c, f32 d);
 extern void fn_1_49590(f32 value);
 extern void fn_1_4966C(f32 value1, f32 value2);
-extern void fn_3_2406C(void);
 extern void fn_3_240DC(void *arg0, void *arg1);
 extern void fn_80008BEC(void *dest, int value, u32 size);
 extern void fn_8006F038(Vec3 *arg0, Vec3 *arg1, s16 arg2);
 extern void lbl_8006DCDC(void);
 extern void lbl_8006DCA4(void);
-extern void lbl_8006E0B4(f32, f32, f32);
+extern void lbl_8006E0B4(f32 x, f32 y, f32 z);
 extern void fn_1_F7870(void *value);
 extern void mathutil_mtxA_rotate_x(s32);
 extern void mathutil_mtxA_rotate_y(s32);
 extern void fn_3_1F81C(void);
 extern void fn_1_55FF0(f32 scale);
-extern s16 fn_1_14F118(s16 value, s16 kind);
+extern s16 fn_1_14F118(s16 value, s16 table);
 extern void fn_1_14DE80(void *parts, void **out1, void **out2, s16 index, f32 alpha);
 extern void fn_1_14E054(void *parts, void *color, s16 index, f32 alpha);
 extern void fn_1_14E198(void *parts, void *color, s16 index, f32 alpha);
@@ -732,15 +792,8 @@ extern void fn_1_FCFA4(void *arg0);
 extern void fn_1_14E2DC(void *parts, s16 index, f32 alpha);
 extern void fn_1_50190(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);
 extern s32 fn_3_1FF7C(void);
-extern s32 fn_3_837C(s16 arg0);
-extern void fn_3_23A1C(s16 arg0,u32 arg1,u32 arg2,s16 arg3,s32 arg4);
 extern void fn_3_26A34(s16 x, s16 y, s16 z);
-extern void fn_3_1C278(s16 id, s16 a, s16 b, s16 c, void *color, f32 alpha);
-extern void fn_1_133DBC(s32 arg0);
 extern void fn_1_8D1EC(void *, void *, void *);
-extern void fn_1_134AD4(void);
-extern void fn_1_13ABA8(u32 arg0);
-extern void fn_1_138120(void* arg0);
 extern void fn_1_49748(f32 value);
 extern void *fn_1_14EEC4(s16 index, void *obj, s16 subindex);
 extern char * fn_1_14EA74(s16 arg0, char *arg1, s16 arg2);
@@ -748,71 +801,39 @@ extern f32 fn_1_A6FE8(void);
 extern s32 fn_3_1EFE4(void);
 extern u32 lbl_801A66C0[1];
 extern void fn_3_2A2F8(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
-extern void fn_3_7A08(s16 *arg0, s16 *arg1, int arg2);
 extern void fn_3_225F8(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_1_54278(u32 arg0, u32 arg1);
 extern void fn_1_5428C(f32 value);
 extern void fn_1_53BD8(u8 *color, f32 a, f32 b, f32 c, f32 d, f32 e);
-extern void fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected);
-extern void fn_1_870BC(fn_1_568F8_Data *, s8, fn_1_568F8_Data *, s32, u8, f32);
+extern void fn_1_870BC(Car *car, s8 a, sptr b, s16 c, u8 d, f32 x);
 extern void fn_1_5621C(f32 r, f32 g, f32 b, f32 a);
 extern void lbl_8006D7DC(void*);
-extern void lbl_8006DFE8(void*);
-extern void lbl_8006E14C(f32);
+extern void lbl_8006DFE8(void *mtx);
+extern void lbl_8006E14C(f32 scale);
 extern s32 fn_3_1EC2C(void);
 extern void fn_3_23724(s16 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 extern void fn_3_21300(s16 arg0, s16 arg1, s16 arg2);
 extern u32 fn_1_151E20(u32 value, s16 index);
 extern void fn_1_A9868(void);
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code */
-extern void fn_1_AA188(s32, s32, s32, s32, void *, void *, void *, void *);
-#else
-extern void fn_1_AA188(s16, s16, s16, s16, QColor, QColor, QColor, QColor);
-#endif
 extern void fn_1_AA538(void);
 extern void fn_1_4E0F4(void);
 extern s32 lbl_3_bss_24370;
 extern int sprintf(char *s, const char *format, ...);
 extern u8 fn_1_B7C00(void);
-#ifdef __MWERKS__
-extern u8 lbl_3_bss_20860[];
-#else
-extern CustomizeEntry lbl_3_bss_20860[];
-#endif
 extern void lbl_8006E0A4(void *);
 extern char *lbl_1_data_21078[];
 extern char *lbl_1_data_212A8[];
 extern s16 fn_1_12C930(s16 arg0);
-extern s16 lbl_3_bss_7EBAC;
-extern s16 lbl_3_bss_7EBB0[41];
-extern s16 lbl_3_bss_7EC02;
-extern int fn_3_1F958(void);
-extern void fn_3_24138(u32 arg0, u32 arg1, u32 arg2);
-extern s16 fn_1_F7B80(void);
-extern s32 fn_1_F7BE4(s16 arg0);
-extern void fn_3_24BC0(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg5, f32 arg6);
 extern void fn_1_151E74(u32 *value, s16 index, int byte);
 extern void fn_3_268D0(fn_3_268D0_CustomizeObject *self);
 extern s32 fn_1_F7EDC(s16 value);
-extern u32 fn_1_8D5F0(s16 index);
 extern s32 fn_1_F7C48(s16 arg);
 extern s16 fn_1_8D640(s16 index);
 extern s32 fn_3_20374(struct fn_3_20374_Arg0 *arg0);
-extern u32 fn_1_8D3F8(void *, void *, void *, void *);
 extern void fn_3_278F8(s16 x, s16 y, s16 z, s16 value, s16 id, s16 enabled, s16 level, s16 special, u32 icon, s16 left, s16 right);
-extern void fn_3_28378(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-extern s32 fn_3_20748(struct fn_3_20748_Arg0 *arg0);
-extern void fn_3_28EBC(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, u32 arg7, s16 arg8);
 extern s32 fn_3_20B3C(s16 *arg0);
 extern void fn_3_1D338(s16 kind);
 extern f64 __fabs(f64);
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code */
-extern void fn_3_0(s16);
-#else
-extern void fn_3_0(u32, s32);
-#endif
 extern void fn_1_50A90(void *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 extern void fn_80077B04(f32 value);
 extern void fn_3_2C290(fn_3_2C290_Arg *arg0);
@@ -2080,7 +2101,7 @@ s32 fn_3_1EFE4(void) {
                 v44 = 0;
             if (v44 == 0)
                 return 0;
-            fn_1_870BC((fn_1_568F8_Data *)v44, 1, (fn_1_568F8_Data *)v44, 0, 4, 0.5f);
+            fn_1_870BC( (Car *)(v44), 1, (sptr)(v44), 0, 4, 0.5f);
             break;
         case 3:
             lbl_8006DCA4();
@@ -2737,7 +2758,7 @@ v18=0.6274510025978088f;
 fn_1_5621C(v18,v18,v18,0.7529411911964417f);
 }
 v18=1.0f;
-fn_1_870BC((fn_1_568F8_Data *)v28,1,(fn_1_568F8_Data *)v28,0,4,v18);
+fn_1_870BC( (Car *)(v28),1, (sptr)(v28),0,4,v18);
 v18=1.0f;
 fn_1_5621C(v18,v18,v18,v18);
 }
@@ -2948,7 +2969,7 @@ fn_80072558();
 v28=lbl_3_bss_20854.unk_0+v17*CUSTOMIZE_ENTRY_SIZE;
 if(v28==0) return 0;
 v18=1.0f;
-fn_1_870BC((fn_1_568F8_Data *)v28,1,(fn_1_568F8_Data *)v28,0,4,v18);
+fn_1_870BC( (Car *)(v28),1, (sptr)(v28),0,4,v18);
 }
 }
 return 0;
@@ -3126,7 +3147,7 @@ s32 fn_3_20B3C(s16 *arg0) {
             }
         } else {
             mathutil_mtxA_rotate_y(182.04444885253906f * (lbl_801A66A0 % 360));
-            fn_1_870BC((fn_1_568F8_Data *)((u8 *)lbl_3_bss_20860 + i * CUSTOMIZE_ENTRY_SIZE), 1, (fn_1_568F8_Data *)((u8 *)lbl_3_bss_20860 + i * CUSTOMIZE_ENTRY_SIZE), 0, 4, 1.0f);
+            fn_1_870BC( (Car *)(((u8 *)lbl_3_bss_20860 + i * CUSTOMIZE_ENTRY_SIZE)), 1, (sptr)(((u8 *)lbl_3_bss_20860 + i * CUSTOMIZE_ENTRY_SIZE)), 0, 4, 1.0f);
             kind = entry->unk_7;
             if (kind != 0 && kind <= 4) {
                 part = (Obj_3_bss_2C7C0_At0 *)((CustomizeMachineSlot *)((u8 *)&lbl_3_bss_2C7C0 + i * MACHINE_SLOT_STRIDE))->obj;
@@ -4685,7 +4706,7 @@ f32 fzgx_pool_primer_3d4(void) { return 0.4166666567325592f; }
 #pragma section code_type ".text"
 
 
-void fn_3_23A1C(s16 arg0,u32 arg1,u32 arg2,s16 arg3,s32 arg4) {
+void fn_3_23A1C(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4) {
  struct fn_3_23A1C_lbl_3_rodata_768 *p_lbl_3_rodata_768 = &(*(struct fn_3_23A1C_lbl_3_rodata_768 *)&lbl_3_rodata_768);
  Obj_3_bss_F0 *p_lbl_3_bss_F0 = &lbl_3_bss_F0;
  Obj_3_bss_20 *p_lbl_3_bss_20 = &lbl_3_bss_20;
@@ -5402,25 +5423,7 @@ typedef struct {
    CustomizePanel views, and through header members where MWCC must see the declared object
    (the choices base at unk_20, machine at 0xCE past unk_2C). */
 
-extern s16 lbl_3_bss_7EBAC;
-extern s16 lbl_3_bss_7EBB0[41];
-extern s16 lbl_3_bss_7EC02;
 
-extern void fn_1_133DBC(s32);
-extern int fn_3_1F958(void);
-extern void fn_3_24138(u32, u32, u32);
-extern void fn_3_7A08(s16 *, s16 *, int);
-extern uptr fn_3_2B750(s16, s16);
-extern void fn_1_138120(void *);
-extern u16 fn_1_A5DB0(void);
-extern s8 fn_1_A5DC4(void);
-extern s16 fn_1_F7B80(void);
-extern s32 fn_1_F7BE4(s16);
-extern void fn_3_24BC0(s16, u32, u32, u32, f32, f32, f32);
-extern void fn_1_134AD4(void);
-extern s32 fn_3_837C(s16);
-extern void fn_3_23A1C(s16, u32, u32, s16, s32);
-extern void fn_3_1C278(s16, s16, s16, s16, void *, f32);
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
@@ -5769,9 +5772,6 @@ typedef union Color {
 #ifdef __MWERKS__
 #define FN_3_268D0_POOL(table, i, obj) (table)[i]
 #else
-extern const f32 lbl_3_rodata_7DC;
-extern const f32 lbl_3_rodata_C5C;
-extern const f32 lbl_3_rodata_CB0;
 #define FN_3_268D0_POOL(table, i, obj) (obj)
 #endif
 void fn_3_268D0(fn_3_268D0_CustomizeObject *self) {
@@ -6116,31 +6116,8 @@ struct Sig_fn_1_8D1EC_fn_1_8D210_car;
 #ifdef __MWERKS__
 #define FN_3_273F4_POOL(p, m) (p)->m
 #else
-extern const f32 lbl_3_rodata_784;
-extern const f32 lbl_3_rodata_7C8;
-extern const f32 lbl_3_rodata_8E8;
 extern const f32 lbl_3_rodata_994;
-extern const f32 lbl_3_rodata_AE4;
-extern const f32 lbl_3_rodata_B5C;
-extern const f32 lbl_3_rodata_B6C;
 extern const f32 lbl_3_rodata_B80;
-extern const f32 lbl_3_rodata_C7C;
-extern const f32 lbl_3_rodata_C84;
-extern const f32 lbl_3_rodata_CAC;
-extern const f32 lbl_3_rodata_CCC;
-extern const u32 lbl_3_rodata_D04;
-extern const u32 lbl_3_rodata_D08;
-extern const u32 lbl_3_rodata_D0C;
-extern const u32 lbl_3_rodata_D10;
-extern const f32 lbl_3_rodata_D14;
-extern const f32 lbl_3_rodata_D18;
-extern const f32 lbl_3_rodata_D1C;
-extern const f32 lbl_3_rodata_D20;
-extern const f32 lbl_3_rodata_D24;
-extern const f32 lbl_3_rodata_D28;
-extern const f32 lbl_3_rodata_D2C;
-extern const f32 lbl_3_rodata_D30;
-extern const f32 lbl_3_rodata_D34;
 #define FN_3_273F4_POOL(p, m) FN_3_273F4_POOL_##m
 #define FN_3_273F4_POOL_unk_1C lbl_3_rodata_784
 #define FN_3_273F4_POOL_unk_60 lbl_3_rodata_7C8
@@ -6568,9 +6545,7 @@ __declspec(section ".fzgxpool") static void fn_3_278F8_fzgx_pool_prime39(void) {
 }
 #pragma section code_type ".text"
 
-void fn_3_278F8(s16 x, s16 y, s16 z, s16 value, s16 id, s16 enabled, s16 level, s16 special,
-                u32 icon, s16 left, s16 right) {
-    FontDrawPacket pkt;
+void fn_3_278F8(s16 x, s16 y, s16 z, s16 value, s16 id, s16 enabled, s16 level, s16 special, u32 icon, s16 left, s16 right) { FontDrawPacket pkt;
     f32 back;
     s16 digit;
     void (*cb)(void);
@@ -7521,7 +7496,7 @@ extern void fn_3_7A08(s16 *, s16 *, int);
 extern f32 lbl_8006D188(s16);
 /* the definition types these u32 but casts each to s16 (all but arg6); retail passes y unextended until the call.
    This caller-side prototype is why the block stays noprologue: the retail caller extends arg1 and arg7 as s16. */
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(TOOLKIT_B_C_PROLOGUE)
 extern void fn_3_28EBC(s16, s16, s16, s16, s16, s16, u32, s16, s16);
 #endif
 extern void fn_3_28378(s16, s16, s16, s32);
@@ -7895,7 +7870,6 @@ void fn_3_29C94(void) {
 /* fzgx:end fn_3_29C94 */
 
 /* fzgx:begin fn_3_2A2F8 */
-
 void fn_3_2A2F8(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
     s32 digit;
     s32 value;
@@ -9125,7 +9099,7 @@ extern void fn_1_13ABA8(u32 arg0);
 /* Caller-side prototype: retail extends x as s16 and passes idx unextended, the reverse of the
    definition fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected); this is why the block stays
    noprologue. The collapsed TU keeps the definition's prototype. */
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(TOOLKIT_B_C_PROLOGUE)
 extern u32 fn_3_2B778(s16, u32, u32, u32, u32);
 #endif
 extern const FontDrawPacket lbl_1_rodata_26F8;
@@ -9174,7 +9148,6 @@ void fn_3_2C164(void) {
 
 /* fzgx:begin fn_3_2C290 */
 #include "psvec.h"
-
 /* begin game/main_rel/shadowmap_types.h (deltawave784/fzgx, CC0) */
 #ifndef GAME_MAIN_REL_SHADOWMAP_TYPES_H
 #define GAME_MAIN_REL_SHADOWMAP_TYPES_H
@@ -9512,7 +9485,7 @@ void fn_3_2C290(fn_3_2C290_Arg *arg0) {
         fn_1_FCFA4(arg0);
     } else {
         mathutil_mtxA_rotate_y(182.04445f * (lbl_801A66A0 % 360));
-        fn_1_870BC((fn_1_568F8_Data *)racer, 0, (fn_1_568F8_Data *)racer, 0, 4, 1.0f);
+        fn_1_870BC( (Car *)(racer), 0, (sptr)(racer), 0, 4, 1.0f);
         fn_1_FCFA4(arg0);
     }
 }

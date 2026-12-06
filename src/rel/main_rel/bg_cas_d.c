@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
 #include "rel/main_rel/spline.h"
@@ -329,17 +330,17 @@ void fn_1_FE7D8(u8 *arg0, s32 arg1) {
     e += (u16)fn_1_584AC() % (s32)COLI_HDR->unk_A4;
     p->active = arg1;
     if (arg1 != 0) {
-        p->life = 100.0f + 300.0f * RANDF();
+        p->life = 100.0f + FZGX_FMULS(300.0f, RANDF());
         p->pos = e->from;
         p->prev = p->pos;
         d.x = e->to.x - e->from.x;
         d.y = e->to.y - e->from.y;
         d.z = e->to.z - e->from.z;
-        lbl_8006D5F0(&d, &p->vel, (e->unk_E >> 7) * (15.0f + 4.0f * RANDF()) / 10.0f);
-        p->size = 2.0f + 2.0f * RANDF();
+        lbl_8006D5F0(&d, &p->vel, (e->unk_E >> 7) * (15.0f + FZGX_FMULS(4.0f, RANDF())) / 10.0f);
+        p->size = 2.0f + FZGX_FMULS(2.0f, RANDF());
         p->size *= (e->unk_C >> 7) / 10.0f;
     } else {
-        p->life = 200.0f + 400.0f * RANDF();
+        p->life = 200.0f + FZGX_FMULS(400.0f, RANDF());
         {
             FE7D8_Vec dir = {0.0f, 0.0f, -1.0f};
 
@@ -347,12 +348,12 @@ void fn_1_FE7D8(u8 *arg0, s32 arg1) {
         }
         lbl_8006D8D8(fn_1_584AC());
         lbl_8006E1C0(&d, &d);
-        lbl_8006D5F0(&d, &p->pos, 2500.0f + 1000.0f * RANDF());
-        p->pos.y = 1400.0f + 300.0f * RANDF();
+        lbl_8006D5F0(&d, &p->pos, 2500.0f + FZGX_FMULS(1000.0f, RANDF()));
+        p->pos.y = 1400.0f + FZGX_FMULS(300.0f, RANDF());
         p->vel.x = RANDF() - 0.5 - 5.0;
-        p->vel.y = -(4.0f + 7.0f * RANDF());
+        p->vel.y = -(4.0f + FZGX_FMULS(7.0f, RANDF()));
         p->vel.z = RANDF() - 0.5;
-        p->size = 2.0f + 2.5f * RANDF();
+        p->size = 2.0f + FZGX_FMULS(2.5f, RANDF());
     }
     p->rot_x = fn_1_584AC();
     p->rot_y = fn_1_584AC();
@@ -428,7 +429,7 @@ void fn_1_FED34(BgCasDWork *arg0) {
     }
     temp_f3 = BG_CAS_D_MEMBER(arg0, f32, unk_430);
     var_r30 = 0;
-    temp_delta = (0.100000001f) * (var_f31 - temp_f3);
+    temp_delta = FZGX_FMULS((0.100000001f), (var_f31 - temp_f3));
     temp_f1 = (100.0f);
     BG_CAS_D_MEMBER(arg0, f32, unk_430) = temp_f3 + temp_delta;
     var_r29 = (temp_f1 * BG_CAS_D_MEMBER(arg0, f32, unk_430));
@@ -533,9 +534,9 @@ void fn_1_FF038(BgCasDWork *owner) {
             } else {
                 len = 30.0f * e->size / 4.0f;
             }
-            end.x = e->pos.x - (f32)(e->vel.x * len);
-            end.y = e->pos.y - (f32)(e->vel.y * len);
-            end.z = e->pos.z - (f32)(e->vel.z * len);
+            end.x = e->pos.x - FZGX_FMULS_CAST(e->vel.x, len);
+            end.y = e->pos.y - FZGX_FMULS_CAST(e->vel.y, len);
+            end.z = e->pos.z - FZGX_FMULS_CAST(e->vel.z, len);
             a = end;
             b = e->pos;
             mid.x = 0.5f * (a.x + b.x);
@@ -545,8 +546,8 @@ void fn_1_FF038(BgCasDWork *owner) {
             dy = a.y - b.y;
             dz = a.z - b.z;
             dist = dx * dx;
-            dist = dy * dy + dist;
-            dist = dz * dz + dist;
+            dist = FZGX_FMADDS(dy, dy, dist);
+            dist = FZGX_FMADDS(dz, dz, dist);
             dist = 0.9 * lbl_8006D0B4(dist);
             if (fn_1_54E34(&mid, dist)) {
                 lbl_8006E1B0(&mid, &mid);
@@ -563,7 +564,7 @@ void fn_1_FF038(BgCasDWork *owner) {
                 memset(&sprite, 0, sizeof(sprite));
                 lbl_8006DB74(sprite.mtx);
                 {
-                    k = 0.6f + (f32)(0.4f * ((u16)fn_1_584AC() / 32767.0f));
+                    k = 0.6f + FZGX_FMULS_CAST(0.4f, ((u16)fn_1_584AC() / 32767.0f));
                     cr = 255.0f * (0.5f * (1.0f + k));
                     cg = 255.0f * (0.8f * k);
                     cb = 255.0f * (0.3f * k);
@@ -654,7 +655,7 @@ typedef struct {
 #define RAND_FRAC() ((f32)(u16)fn_1_584AC() / 32767.0f)
 
 /* velocity jittered by up to 10%; the casts keep retail's separate fmul/fadd */
-#define JITTER(v) ((f64)(0.9 * (v)) + (f64)(0.1 * (v) * RAND_FRAC()))
+#define JITTER(v) ((f64)FZGX_DMUL(0.9, (v)) + (f64)FZGX_DMUL(0.1 * (v), RAND_FRAC()))
 
 void fn_1_FF420(void *em_raw) {
     CasEmitter *em = (CasEmitter *)em_raw;
@@ -665,7 +666,7 @@ void fn_1_FF420(void *em_raw) {
     p = em->particles;
     memset(p, 0, sizeof(em->particles));
     for (i = 0; i < 20; i++, p++) {
-        p->life = (30.0f + (f32)(10.0f * RAND_FRAC()));
+        p->life = (30.0f + FZGX_FMULS_CAST(10.0f, RAND_FRAC()));
         p->pos = em->pos;
         p->prev = em->pos;
         v = em->vel.x;
@@ -695,7 +696,7 @@ void fn_1_FF6B8(void *em_raw) {
             p->life--;
         }
         if (p->life <= 0 && em->active > 0) {
-            p->life = (30.0f + (f32)(10.0f * RAND_FRAC()));
+            p->life = (30.0f + FZGX_FMULS_CAST(10.0f, RAND_FRAC()));
             p->pos = em->pos;
             p->prev = em->pos;
             v = em->vel.x;
@@ -735,7 +736,7 @@ typedef struct {
 } CasDrawParams;
 #define cas_set_color(P, S, A, Z) do { \
     f32 r, g, b; \
-    S = 0.2f * S; \
+    S = FZGX_FMULS(0.2f, S); \
     S = 0.8f + S; \
     r = 0.5f * (1.0f + S); \
     g = 0.8f * S; \
@@ -776,8 +777,8 @@ void fn_1_FFA0C(void *em_raw) {
                     f32 y = vec[1];
                     f32 z = *(f32 *)(LC_BASE + 0x2C);
                     x = x * x;
-                    x = y * y + x;
-                    x = z * z + x;
+                    x = FZGX_FMADDS(y, y, x);
+                    x = FZGX_FMADDS(z, z, x);
                     dist = lbl_8006D0B4(x);
                 }
                 if (dist > 0.1f + size) {
@@ -954,8 +955,8 @@ void fn_1_FFE7C(BgCasDWork *arg0) {
     v2 -= loc_14.y;
     v1 -= loc_14.z;
     v0 = v0 * v0;
-    v0 = v2 * v2 + v0;
-    v0 = v1 * v1 + v0;
+    v0 = FZGX_FMADDS(v2, v2, v0);
+    v0 = FZGX_FMADDS(v1, v1, v0);
     t4 = lbl_8006D0B4(v0);
     BG_CAS_D_MEMBER(arg0, f32, unk_8) = t4;
     fn_1_681C(0, (u32 *)(void *)(loc_8));
@@ -968,7 +969,7 @@ void fn_1_FFE7C(BgCasDWork *arg0) {
     v2 = BG_CAS_D_MEMBER(arg0, f32, unk_C);
     v3 = 0.5;
     v4 = 20.0f;
-    BG_CAS_D_MEMBER(arg0, f32, unk_C) = (f32)(v2 + (f32)(0.15f * (f32)(v6 - v2)));
+    BG_CAS_D_MEMBER(arg0, f32, unk_C) = (f32)(v2 + FZGX_FMULS_CAST(0.15f, (f32)(v6 - v2)));
     v5 = BG_CAS_D_MEMBER(arg0, f32, unk_8);
     v6 = (v4 * *(u8 *)&BG_CAS_D_MEMBER(arg0, f32, unk_C));
     v7 = t6;
@@ -993,15 +994,15 @@ void fn_1_FFE7C(BgCasDWork *arg0) {
     *(f32 *)((u8 *)v14 + 4) = 6.0f * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
     *(f32 *)((u8 *)v14 + 8) = 6.0f * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
     *(fn_1_9CCE8_Vec3 *)((u8 *)v14 + 12) = *(fn_1_9CCE8_Vec3 *)v14;
-    *(f32 *)((u8 *)v14 + 24) = -0.075f + (f32)(0.4f * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f));
-    *(f32 *)((u8 *)v14 + 28) = -0.1f + (f32)(0.4f * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f));
+    *(f32 *)((u8 *)v14 + 24) = -0.075f + FZGX_FMULS_CAST(0.4f, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f));
+    *(f32 *)((u8 *)v14 + 28) = -0.1f + FZGX_FMULS_CAST(0.4f, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f));
     v16 = 0.0f;
-    *(f32 *)((u8 *)v14 + 32) = v16 + (f32)(0.4f * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f));
+    *(f32 *)((u8 *)v14 + 32) = v16 + FZGX_FMULS_CAST(0.4f, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f));
     *(f32 *)((u8 *)v14 + 36) = v16;
     *(f32 *)((u8 *)v14 + 40) = 0.02f * (f32)(1.0f + (f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
     *(f32 *)((u8 *)v14 + 44) = 0.02f * (f32)(1.0f + (f32)(fn_1_584AC() & 0xFFFF) / 32767.0f);
     *(f32 *)((u8 *)v14 + 40) = *(f32 *)((u8 *)v14 + 44);
-    *(u32 *)((u8 *)v14 + 48) = (s32)(30.0f + (f32)(180.0f * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f)));
+    *(u32 *)((u8 *)v14 + 48) = (s32)(30.0f + FZGX_FMULS_CAST(180.0f, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f)));
     }
 active:
     if ((s32)*(u32 *)((u8 *)v14 + 48) > 0) {
@@ -1009,15 +1010,15 @@ active:
     v41 = *(f32 *)((u8 *)v14 + 28);
     v38 = *(f32 *)((u8 *)v14 + 32);
     v0 = v40 * v40;
-    v0 = v41 * v41 + v0;
-    v0 = v38 * v38 + v0;
+    v0 = FZGX_FMADDS(v41, v41, v0);
+    v0 = FZGX_FMADDS(v38, v38, v0);
     t16 = lbl_8006D0B4(v0);
     v38 = (f32)(t16);
     v43 = v38;
-    *(f32 *)((u8 *)v14 + 40) = *(f32 *)((u8 *)v14 + 44) * (f32)(1.0f - (f32)((f32)(1.0f / (f32)(1.0f + (f32)(2.5f * v43))) * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f)));
-    *(f32 *)((u8 *)v14 + 24) += (f32)(0.04f * (f32)(v43 * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
-    *(f32 *)((u8 *)v14 + 28) += (f32)(0.04f * (f32)(v43 * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
-    *(f32 *)((u8 *)v14 + 32) += (f32)(0.04f * (f32)(v43 * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
+    *(f32 *)((u8 *)v14 + 40) = *(f32 *)((u8 *)v14 + 44) * (f32)(1.0f - FZGX_FMULS_CAST((f32)(1.0f / (f32)(1.0f + FZGX_FMULS_CAST(2.5f, v43))), (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f)));
+    *(f32 *)((u8 *)v14 + 24) += FZGX_FMULS_CAST(0.04f, FZGX_FMULS_CAST(v43, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
+    *(f32 *)((u8 *)v14 + 28) += FZGX_FMULS_CAST(0.04f, FZGX_FMULS_CAST(v43, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
+    *(f32 *)((u8 *)v14 + 32) += FZGX_FMULS_CAST(0.04f, FZGX_FMULS_CAST(v43, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
     v52 = 0.04f;
     v38 = -0.2f;
     v55 = (-0.15f);
@@ -1026,18 +1027,18 @@ active:
     v58 = *(f32 *)((u8 *)v14 + 28);
     *(f32 *)((u8 *)v14 + 28) = (f32)(v58 - v57);
     v59 = *(f32 *)((u8 *)v14 + 24);
-    *(f32 *)((u8 *)v14 + 24) = (f32)(v59 + (f32)(v52 * (f32)(v55 - v59)));
+    *(f32 *)((u8 *)v14 + 24) = (f32)(v59 + FZGX_FMULS_CAST(v52, (f32)(v55 - v59)));
     v60 = *(f32 *)((u8 *)v14 + 28);
     v38 = (f32)((v38 - v60));
-    v38 = ((v52 * v38));
+    v38 = (FZGX_FMULS(v52, v38));
     v38 = ((v60 + v38));
     *(f32 *)((u8 *)v14 + 28) = v38;
     v38 = (*(f32 *)((u8 *)v14 + 32));
-    *(f32 *)((u8 *)v14 + 32) = (f32)(v38 + (f32)(v52 * (f32)(v56 - v38)));
+    *(f32 *)((u8 *)v14 + 32) = (f32)(v38 + FZGX_FMULS_CAST(v52, (f32)(v56 - v38)));
     *(fn_1_9CCE8_Vec3 *)((u8 *)v14 + 12) = *(fn_1_9CCE8_Vec3 *)v14;
-    *(f32 *)((u8 *)v14 + 0) += (f32)(*(f32 *)((u8 *)v14 + 24) + (f32)(0.05f * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
-    *(f32 *)((u8 *)v14 + 4) += (f32)(*(f32 *)((u8 *)v14 + 28) + (f32)(0.05f * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
-    *(f32 *)((u8 *)v14 + 8) += (f32)(*(f32 *)((u8 *)v14 + 32) + (f32)(0.05f * (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
+    *(f32 *)((u8 *)v14 + 0) += (f32)(*(f32 *)((u8 *)v14 + 24) + FZGX_FMULS_CAST(0.05f, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
+    *(f32 *)((u8 *)v14 + 4) += (f32)(*(f32 *)((u8 *)v14 + 28) + FZGX_FMULS_CAST(0.05f, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
+    *(f32 *)((u8 *)v14 + 8) += (f32)(*(f32 *)((u8 *)v14 + 32) + FZGX_FMULS_CAST(0.05f, (f32)((f32)(fn_1_584AC() & 0xFFFF) / 32767.0f - 0.5f)));
     v70 = 6.0f;
     v71 = 0.0f;
     while (*(f32 *)(v14) < v71) {
@@ -1065,7 +1066,7 @@ active:
     } else {
     v81 = *(f32 *)((u8 *)v14 + 36);
     v38 = (0.2f);
-    *(f32 *)((u8 *)v14 + 36) = (f32)(v81 + (f32)(v38 * (f32)(1.0f - v81)));
+    *(f32 *)((u8 *)v14 + 36) = (f32)(v81 + FZGX_FMULS_CAST(v38, (f32)(1.0f - v81)));
     }
     if ((s32)*(u32 *)((u8 *)v14 + 48) <= 0) {
     *(f32 *)((u8 *)v14 + 36) = 0.0f;
@@ -1152,11 +1153,11 @@ static inline F65Color F65AssignColor(F65Color *dst, F65Color src) {
 #define CUR(i) (((u8 *)&cur)[i])
 
 static inline f32 F65Scale(f32 factor, f32 age) {
-    return 1.0f - (f32)((age - 1.0f) * factor);
+    return 1.0f - FZGX_FMULS_CAST((age - 1.0f), factor);
 }
 
 static inline f32 F65SquareAdd(f32 value, f32 sum) {
-    return sum + value * value;
+    return FZGX_ADD_MUL(sum, value, value);
 }
 void fn_1_10069C(void *obj_raw) {
     struct fn_1_10069C_Arg0 *obj = (struct fn_1_10069C_Arg0 *)obj_raw;
@@ -1266,7 +1267,7 @@ void fn_1_10069C(void *obj_raw) {
                         goto next; /* Keep the verified branch to next. */
                     }
                     size = 2.0f * node->size;
-                    ratio = (f32)(3.8f * arg0->unk_8) + 1.0f;
+                    ratio = FZGX_FMULS_CAST(3.8f, arg0->unk_8) + 1.0f;
                     grow = ratio < 1.0f ? 1.0f : ratio > 20.0f ? 20.0f : ratio;
                     lbl_8006DBAC((Vec3 *)&mtxC);
                     if (fn_1_54E34(node, size * grow) == 0) {
@@ -1278,7 +1279,7 @@ void fn_1_10069C(void *obj_raw) {
                     }
                     dist = pos.x * pos.x;
                     dist = F65SquareAdd(pos.y, dist);
-                    dist += pos.z * pos.z;
+                    FZGX_MADD_EQ(dist, pos.z, pos.z);
                     dist = lbl_8006D0B4(dist);
                     if (dist > 10.0f) {
                         goto next; /* goto: loop step */
@@ -1325,10 +1326,10 @@ void fn_1_10069C(void *obj_raw) {
                     if (0.0f != snap[0] || 0.0f != snap[1]) {
                         snap[2] = 0.0f;
                         len = lbl_8006D668(snap);
-                        pos.x -= (f32)(size * snap[0]);
-                        pos.y -= (f32)(size * snap[1]);
-                        dir.x += (f32)(size * snap[0]);
-                        dir.y += (f32)(size * snap[1]);
+                        pos.x -= FZGX_FMULS_CAST(size, snap[0]);
+                        pos.y -= FZGX_FMULS_CAST(size, snap[1]);
+                        dir.x += FZGX_FMULS_CAST(size, snap[0]);
+                        dir.y += FZGX_FMULS_CAST(size, snap[1]);
                         width = 2.0f * size;
                         len += width;
                         lbl_8006D7DC(&pos);

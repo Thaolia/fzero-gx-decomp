@@ -50,6 +50,16 @@ distributing assets or binaries, changing retail behaviour, or completing other 
 | Compiler-diff devices (R6) | 95 marked spots; 821 unmarked optimizer pragma setters |
 | Naming (R7) | 6,440 of 7,351 functions still `fn_` named |
 
+## TU-level measure (2026-12-06)
+
+`tools/portable/tucensus.py` (compiles) and `tools/portable/tumatch.py` (compares with retail) measure R1 at function level. All 158 TUs with fzgx blocks
+compile as one unit, and 4,358 of their 4,868 functions (89.5%) are identical to the retail object of their unit once compiled together: 3,961 exact and
+397 identical but for the pool or `.bss` binding. 89 TUs are at 100%. 95.2% of the functions are identical or differ only by the layout of the TU's sections.
+What is left: `.data`/`.bss` layout (182 functions: the `fzgx_obj_*` copies, section bases) and the shared literal pool (94), which are R2; codegen (163);
+unit-specific flags (42); the r480 views over objects the header declares too small (21: `fn_1_847C` 96.9%, `camera_snapshot` 26.1%, exact when the
+real extent of the cluster is declared); `-inline auto` costs 9 functions that need `-inline on,noauto`. A function counted exact is verified by objdiff only,
+which does not prove the identity of the data sections.
+
 ## Work order
 
 1. **TU map.** Assign every function and data object to its retail TU, DOL first (it has none).

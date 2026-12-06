@@ -24,6 +24,8 @@
 #include "dolphin/hw_regs.h"
 #include "game/vec3.h"
 #include "psvec.h"
+#include "fzgx_ppcfp_expr.h"
+#include "fzgx_ppcfp_muleq.h"
 #include "psvec_set_xyz.h"
 #include "mathutil.h"
 #include "mathutil_mtxA_translate_col.h"
@@ -3362,8 +3364,8 @@ void fn_1_107C74(BgOwner *owner) {
                 b.y = dy;
                 b.z = dz;
                 distance = dx * dx;
-                distance = dy * dy + distance;
-                distance = dz * dz + distance;
+                distance = FZGX_FMADDS(dy, dy, distance);
+                distance = FZGX_FMADDS(dz, dz, distance);
                 lbl_1_bss_88B4C = 1;
                 if (distance > 0.01f) {
                     fn_1_107E90((void *)entry);
@@ -3503,9 +3505,9 @@ static inline void fn_1_108128_cross(Vec3 *a, Vec3 *b, Vec3 *axb) {
     f32 nx = ay * bz;
     f32 ny = az * bx;
     f32 nz = ax * by;
-    nx -= az * by;
-    ny -= ax * bz;
-    nz -= ay * bx;
+    FZGX_MSUB_EQ(nx, az, by);
+    FZGX_MSUB_EQ(ny, ax, bz);
+    FZGX_MSUB_EQ(nz, ay, bx);
     axb->x = nx;
     axb->y = ny;
     axb->z = nz;
@@ -3592,8 +3594,8 @@ static inline f32 distSq10846C(Vec3 *a, Vec3 *b) {
     dy -= FZGX_BE_F32_LOAD(&b->y);
     dz -= FZGX_BE_F32_LOAD(&b->z);
     dx = dx * dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return dx;
 }
 
@@ -3611,8 +3613,8 @@ static inline f32 distSqModel10846C(Vec3 *a, Vec3 *b) {
     dy -= FZGX_BE_F32_LOAD(&b->y);
     dz -= FZGX_BE_F32_LOAD(&b->z);
     dx = dx * dx;
-    dx += dy * dy;
-    dx += dz * dz;
+    FZGX_MADD_EQ(dx, dy, dy);
+    FZGX_MADD_EQ(dx, dz, dz);
     return dx;
 }
 #endif
@@ -3833,8 +3835,8 @@ void fn_1_108A90(fn_1_108A90_Self *self, s32 idx, f32 radius, f32 cx, f32 cy, f3
         dz = (*e).vec.z;
         dz = dz - center.z;
         d2 = (dx * dx);
-        d2 = d2 + dy * dy;
-        d2 = d2 + dz * dz;
+        d2 = FZGX_ADD_MUL(d2, dy, dy);
+        d2 = FZGX_ADD_MUL(d2, dz, dz);
         if (d2 < sq) {
             psvec_sub_scale_add(&e->vec, &center, r * lbl_8006D0E8(d2), &d, &e->vec);
         }
@@ -3901,8 +3903,8 @@ void fn_1_108BD0(Fn1108BD0_Object *object, s32 joint_index, f32 margin, f32 x, f
         dy = sum.y - pos.y;
         dist = sum.x - pos.x;
         dist *= dist;
-        dist += dy * dy;
-        dist += dz * dz;
+        FZGX_MADD_EQ(dist, dy, dy);
+        FZGX_MADD_EQ(dist, dz, dz);
         dist = lbl_8006D0B4(dist);
         if (radius + margin > dist) {
             margin = radius + margin - dist;
@@ -3967,16 +3969,16 @@ void fn_1_108EEC(fn_1_108EEC_Arg *arg0, s32 arg5, s32 arg6, f32 arg1, f32 arg2, 
             len2 = (dx * dx);
             dy = n->unk_10.y - v.y;
             c.y = dy;
-            len2 = len2 + dy * dy;
+            len2 = FZGX_ADD_MUL(len2, dy, dy);
             dz = n->unk_10.z - v.z;
             c.z = dz;
-            len2 = len2 + dz * dz;
+            len2 = FZGX_ADD_MUL(len2, dz, dz);
             if (len2 < rad2) {
                 scale = arg1 / lbl_8006D0B4(len2);
                 fzgx_live = c.x;
-                c.x = (f32)(fzgx_live * scale) + v.x;
-                c.y = (f32)(c.y * scale) + v.y;
-                c.z = (f32)(c.z * scale) + v.z;
+                c.x = (f32)FZGX_FMULS(fzgx_live, scale) + v.x;
+                c.y = (f32)FZGX_FMULS(c.y, scale) + v.y;
+                c.z = (f32)FZGX_FMULS(c.z, scale) + v.z;
                 lbl_8006DBAC(p->mtx);
                 fn_8006E250(&c, &c);
                 fn_8006E250(&b, &b);
@@ -4296,9 +4298,9 @@ void fn_1_10976C(RopeWork *arg0) {
         for (i2 = 0, n2 = arg0->nodes; i2 < arg0->count; i2++, n2++) {
             if (!(n2->flags & 1)) {
                 n2->prev = n2->pos;
-                n2->pos.x += n2->vel.x + g.x * 0.5f;
-                n2->pos.y += n2->vel.y + g.y * 0.5f;
-                n2->pos.z += n2->vel.z + g.z * 0.5f;
+                n2->pos.x += n2->vel.x + FZGX_FMULS(g.x, 0.5f);
+                n2->pos.y += n2->vel.y + FZGX_FMULS(g.y, 0.5f);
+                n2->pos.z += n2->vel.z + FZGX_FMULS(g.z, 0.5f);
                 n2->vel.x += g.x;
                 n2->vel.y += g.y;
                 n2->vel.z += g.z;
@@ -4327,7 +4329,7 @@ void fn_1_10976C(RopeWork *arg0) {
                 v.y = y;
                 z = a->pos.z - b->pos.z;
                 v.z = z;
-                len = (f32)(x * x) + y * y + z * z;
+                len = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
                 if (len - 0.0001f > l->length) {
                     inv = lbl_8006D118(len, &len);
                     r = lbl_8006D0B4(l->length);
@@ -4338,12 +4340,12 @@ void fn_1_10976C(RopeWork *arg0) {
                     r = 1.0f / (a->weight + b->weight);
                     fa = a->weight * r;
                     fb = b->weight * r;
-                    a->pos.x -= (f32)(v.x * fa);
-                    a->pos.y -= (f32)(v.y * fa);
-                    a->pos.z -= (f32)(v.z * fa);
-                    b->pos.x += (f32)(v.x * fb);
-                    b->pos.y += (f32)(v.y * fb);
-                    b->pos.z += (f32)(v.z * fb);
+                    a->pos.x -= (f32)FZGX_FMULS(v.x, fa);
+                    a->pos.y -= (f32)FZGX_FMULS(v.y, fa);
+                    a->pos.z -= (f32)FZGX_FMULS(v.z, fa);
+                    b->pos.x += (f32)FZGX_FMULS(v.x, fb);
+                    b->pos.y += (f32)FZGX_FMULS(v.y, fb);
+                    b->pos.z += (f32)FZGX_FMULS(v.z, fb);
                     a->vel.x = a->pos.x - a->prev.x;
                     a->vel.y = a->pos.y - a->prev.y;
                     a->vel.z = a->pos.z - a->prev.z;
@@ -4366,16 +4368,16 @@ void fn_1_10976C(RopeWork *arg0) {
             d = x * x;
             y = n4->pos.y - t.y;
             dif.y = y;
-            d += y * y;
+            FZGX_MADD_EQ(d, y, y);
             z = n4->pos.z - t.z;
             dif.z = z;
-            d += z * z;
+            FZGX_MADD_EQ(d, z, z);
             len = d;
             if (len > 0.0004f) {
                 len = lbl_8006D0B4(0.0004f / len);
-                n4->pos.x = t.x + (f32)(dif.x * len);
-                n4->pos.y = t.y + (f32)(dif.y * len);
-                n4->pos.z = t.z + (f32)(dif.z * len);
+                n4->pos.x = t.x + (f32)FZGX_FMULS(dif.x, len);
+                n4->pos.y = t.y + (f32)FZGX_FMULS(dif.y, len);
+                n4->pos.z = t.z + (f32)FZGX_FMULS(dif.z, len);
                 n4->prev = n4->pos;
             }
         }
@@ -4398,10 +4400,10 @@ void fn_1_10976C(RopeWork *arg0) {
                 d = x * x;
                 y = n5->pos.y - v.y;
                 dif.y = y;
-                d += y * y;
+                FZGX_MADD_EQ(d, y, y);
                 z = n5->pos.z - v.z;
                 dif.z = z;
-                d += z * z;
+                FZGX_MADD_EQ(d, z, z);
                 len = d;
                 if (len < 0.065f * 0.065f) {
                     RopeVec c;
@@ -4435,9 +4437,9 @@ void fn_1_10976C(RopeWork *arg0) {
                         c.x += p5->pos.x;
                         c.y += p5->pos.y;
                         c.z += p5->pos.z;
-                        c.x *= 0.5f;
-                        c.y *= 0.5f;
-                        c.z *= 0.5f;
+                        FZGX_MUL_EQ(c.x, 0.5f);
+                        FZGX_MUL_EQ(c.y, 0.5f);
+                        FZGX_MUL_EQ(c.z, 0.5f);
                         c.x -= n5->pos.x;
                         c.y -= n5->pos.y;
                         c.z -= n5->pos.z;
@@ -4446,9 +4448,9 @@ void fn_1_10976C(RopeWork *arg0) {
                         lbl_8006D668(&t);
                         len = 0.065f + 0.01 - lbl_8006D0B4(len);
                         len *= 0.3;
-                        n5->pos.x += (f32)(t.x * len);
-                        n5->pos.y += (f32)(t.y * len);
-                        n5->pos.z += (f32)(t.z * len);
+                        n5->pos.x += (f32)FZGX_FMULS(t.x, len);
+                        n5->pos.y += (f32)FZGX_FMULS(t.y, len);
+                        n5->pos.z += (f32)FZGX_FMULS(t.z, len);
                         n5->prev = n5->pos;
                         i5--;
                         n5--;
@@ -4476,10 +4478,10 @@ void fn_1_10976C(RopeWork *arg0) {
                 d = x * x;
                 y = n6->pos.y - v.y;
                 dif.y = y;
-                d += y * y;
+                FZGX_MADD_EQ(d, y, y);
                 z = n6->pos.z - v.z;
                 dif.z = z;
-                d += z * z;
+                FZGX_MADD_EQ(d, z, z);
                 len = d;
                 if (len < 0.031f * 0.031f) {
                     RopeVec c;
@@ -4513,9 +4515,9 @@ void fn_1_10976C(RopeWork *arg0) {
                         c.x += p6->pos.x;
                         c.y += p6->pos.y;
                         c.z += p6->pos.z;
-                        c.x *= 0.5f;
-                        c.y *= 0.5f;
-                        c.z *= 0.5f;
+                        FZGX_MUL_EQ(c.x, 0.5f);
+                        FZGX_MUL_EQ(c.y, 0.5f);
+                        FZGX_MUL_EQ(c.z, 0.5f);
                         c.x -= n6->pos.x;
                         c.y -= n6->pos.y;
                         c.z -= n6->pos.z;
@@ -4524,9 +4526,9 @@ void fn_1_10976C(RopeWork *arg0) {
                         lbl_8006D668(&t);
                         len = 0.031f + 0.01 - lbl_8006D0B4(len);
                         len *= 0.3;
-                        n6->pos.x += (f32)(t.x * len);
-                        n6->pos.y += (f32)(t.y * len);
-                        n6->pos.z += (f32)(t.z * len);
+                        n6->pos.x += (f32)FZGX_FMULS(t.x, len);
+                        n6->pos.y += (f32)FZGX_FMULS(t.y, len);
+                        n6->pos.z += (f32)FZGX_FMULS(t.z, len);
                         n6->prev = n6->pos;
                         i6--;
                         n6--;
@@ -4809,7 +4811,7 @@ void fn_1_10A8D0(Graph_10A8D0 *g) {
     for (i = g->nodeCount / 2; i < g->nodeCount; i++, p++) {
         half = g->nodeCount / 2;
         p->value = -1.0 * __fabs(lbl_8006D188((s16)(((i - half) << 15) / half + 0x4000)));
-        p->value *= 0.75f;
+        FZGX_MUL_EQ(p->value, 0.75f);
         p->value -= 0.25f;
     }
 }
@@ -4926,7 +4928,7 @@ void fn_1_10AD18(Work *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -4938,12 +4940,12 @@ void fn_1_10AD18(Work *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -4952,9 +4954,9 @@ void fn_1_10AD18(Work *arg0) {
  if(!(n6->flags&1)) {
  lbl_8006DBAC((void *)((Vec3 *)(model6->mtx)));
  lbl_8006E1B0((void *)&n6->local,(void *)&target);
- dif.x=0.5f*((-0.25f/n6->weight)*(target.x-n6->pos.x));
- dif.y=(-0.25f/n6->weight)*(target.y-n6->pos.y);
- dif.z=0.5f*((-0.25f/n6->weight)*(target.z-n6->pos.z));
+ dif.x=FZGX_FMULS(0.5f,((-0.25f/n6->weight)*(target.x-n6->pos.x)));
+ dif.y=FZGX_FMULS((-0.25f/n6->weight),(target.y-n6->pos.y));
+ dif.z=FZGX_FMULS(0.5f,((-0.25f/n6->weight)*(target.z-n6->pos.z)));
  n6->pos.x+=dif.x;
  n6->pos.y+=dif.y;
  n6->pos.z+=dif.z;
@@ -4972,12 +4974,12 @@ void fn_1_10AD18(Work *arg0) {
  y=n5->pos.y-target.y;
  z=n5->pos.z-target.z;
  dif.x=x; dif.y=y; dif.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len>0.0004f) {
  len=lbl_8006D0B4(0.0004f/len);
- n5->pos.x=target.x+(f32)(dif.x*len);
- n5->pos.y=target.y+(f32)(dif.y*len);
- n5->pos.z=target.z+(f32)(dif.z*len);
+ n5->pos.x=target.x+(f32)FZGX_FMULS(dif.x,len);
+ n5->pos.y=target.y+(f32)FZGX_FMULS(dif.y,len);
+ n5->pos.z=target.z+(f32)FZGX_FMULS(dif.z,len);
  n5->prev=n5->pos;
  }
  }
@@ -5410,10 +5412,10 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
  if(!(n2->flags&1)) {
  n2->prev=n2->pos;
  n2->pos.x+=n2->vel.x;
- n2->pos.y+=(f32)(n2->vel.y*-n2->weight);
+ n2->pos.y+=(f32)FZGX_FMULS(n2->vel.y,-n2->weight);
  n2->pos.z+=n2->vel.z;
- n2->pos.y-=(f64)(0.0013611111376020642*(0.05/-n2->weight));
- n2->vel.y-=(f64)(0.0027222223579883575*(0.05/-n2->weight));
+ n2->pos.y-=(f64)FZGX_DMUL(0.0013611111376020642,(0.05/-n2->weight));
+ n2->vel.y-=(f64)FZGX_DMUL(0.0027222223579883575,(0.05/-n2->weight));
  }
  }
  model3 = arg0->owner->model->entries + INDEX(arg0->index);
@@ -5434,7 +5436,7 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- len=(f32)(x*x)+y*y+z*z;
+ len=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -5446,12 +5448,12 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -5459,12 +5461,12 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
  for(i6=0,n6=arg0->nodes;i6<arg0->count;i6++,n6++) {
  lbl_8006DBAC((void *)((Vec3 *)(model6->mtx)));
  lbl_8006E1B0((void *)&n6->local,(void *)&target);
- dif.x=0.25f*(target.x-n6->pos.x);
- dif.y=0.5f*(target.y-n6->pos.y);
+ dif.x=FZGX_FMULS(0.25f,(target.x-n6->pos.x));
+ dif.y=FZGX_FMULS(0.5f,(target.y-n6->pos.y));
  if(dif.y<0.0f) {
  dif.y*=0.02;
  }
- dif.z=0.25f*(target.z-n6->pos.z);
+ dif.z=FZGX_FMULS(0.25f,(target.z-n6->pos.z));
  n6->pos.x+=dif.x;
  n6->pos.y+=dif.y;
  n6->pos.z+=dif.z;
@@ -5481,12 +5483,12 @@ void fn_1_10BE3C(Work_10BE3C *arg0) {
  y=n5->pos.y-target.y;
  z=n5->pos.z-target.z;
  dif.x=x; dif.y=y; dif.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len>0.0004f) {
  len=lbl_8006D0B4(0.0004f/len);
- n5->pos.x=target.x+(f32)(dif.x*len);
- n5->pos.y=target.y+(f32)(dif.y*len);
- n5->pos.z=target.z+(f32)(dif.z*len);
+ n5->pos.x=target.x+(f32)FZGX_FMULS(dif.x,len);
+ n5->pos.y=target.y+(f32)FZGX_FMULS(dif.y,len);
+ n5->pos.z=target.z+(f32)FZGX_FMULS(dif.z,len);
  n5->prev=n5->pos;
  }
  }
@@ -5859,14 +5861,14 @@ void fn_1_10CC38(Rope *arg0) {
  dx=q->pos.x-loc_8.x; loc_14.x=dx;
  len=dx*dx;
  dy=q->pos.y-loc_8.y; loc_14.y=dy;
- len+=dy*dy;
+ FZGX_MADD_EQ(len, dy, dy);
  dz=q->pos.z-loc_8.z; loc_14.z=dz;
- len+=dz*dz;
+ FZGX_MADD_EQ(len, dz, dz);
  if(len>limit) {
  scale=lbl_8006D0B4(limit/len);
- q->pos.x=loc_8.x+(f32)(loc_14.x*scale);
- q->pos.y=loc_8.y+(f32)(loc_14.y*scale);
- q->pos.z=loc_8.z+(f32)(loc_14.z*scale);
+ q->pos.x=loc_8.x+(f32)FZGX_FMULS(loc_14.x, scale);
+ q->pos.y=loc_8.y+(f32)FZGX_FMULS(loc_14.y, scale);
+ q->pos.z=loc_8.z+(f32)FZGX_FMULS(loc_14.z, scale);
  q->prev=q->pos;
  }
  }
@@ -5885,14 +5887,14 @@ void fn_1_10CC38(Rope *arg0) {
  if(!(q->flags&1)) {
  dx_r2=q->pos.x-loc_20.x; loc_14.x=dx_r2;
  dy_r2=q->pos.y-loc_20.y; loc_14.y=dy_r2;
- len_r2=dy_r2*dy_r2+(dx_r2*dx_r2);
+ len_r2=FZGX_FMADDS(dy_r2, dy_r2, (dx_r2*dx_r2));
  dz_r2=q->pos.z-loc_20.z;
- len_r2=dz_r2*dz_r2+len_r2; loc_14.z=dz_r2;
+ len_r2=FZGX_FMADDS(dz_r2, dz_r2, len_r2); loc_14.z=dz_r2;
  if(len_r2<0.0025000002f) {
  scale_r2=0.05f/lbl_8006D0B4(len_r2);
- q->pos.x=loc_20.x+(f32)(loc_14.x*scale_r2);
- q->pos.y=loc_20.y+(f32)(loc_14.y*scale_r2);
- q->pos.z=loc_20.z+(f32)(loc_14.z*scale_r2);
+ q->pos.x=loc_20.x+(f32)FZGX_FMULS(loc_14.x, scale_r2);
+ q->pos.y=loc_20.y+(f32)FZGX_FMULS(loc_14.y, scale_r2);
+ q->pos.z=loc_20.z+(f32)FZGX_FMULS(loc_14.z, scale_r2);
  }
  }
  }
@@ -6148,7 +6150,7 @@ void fn_1_10D7D4(Work_10D7D4 *arg0) {
  if(!(n2->flags&1)) {
  n2->prev=n2->pos;
  n2->pos.x+=n2->vel.x;
- n2->pos.y+=(f32)(n2->vel.y*-n2->weight);
+ n2->pos.y+=(f32)FZGX_FMULS(n2->vel.y,-n2->weight);
  n2->pos.z+=n2->vel.z;
  accessory_node_fall(&n2->pos, &n2->vel);
  }
@@ -6171,7 +6173,7 @@ void fn_1_10D7D4(Work_10D7D4 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -6183,12 +6185,12 @@ void fn_1_10D7D4(Work_10D7D4 *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -6204,22 +6206,22 @@ void fn_1_10D7D4(Work_10D7D4 *arg0) {
  y=n5->pos.y-target.y;
  z=n5->pos.z-target.z;
  dif.x=x; dif.y=y; dif.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len>0.000225f) {
  len=lbl_8006D0B4(0.000225f/len);
- n5->pos.x=target.x+(f32)(dif.x*len);
- n5->pos.y=target.y+(f32)(dif.y*len);
- n5->pos.z=target.z+(f32)(dif.z*len);
+ n5->pos.x=target.x+(f32)FZGX_FMULS(dif.x,len);
+ n5->pos.y=target.y+(f32)FZGX_FMULS(dif.y,len);
+ n5->pos.z=target.z+(f32)FZGX_FMULS(dif.z,len);
  n5->prev=n5->pos;
  }
  }
  for(vi=0,vn=arg0->nodes;vi<arg0->count;vi++,vn++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  vn->vel.x*=0.2; vn->vel.y*=0.2; vn->vel.z*=0.2;
- vn->vel.x+=(f64)(0.8*(vn->pos.x-vn->prev.x));
- vn->vel.y+=(f64)(0.8*(vn->pos.y-vn->prev.y));
- vn->vel.z+=(f64)(0.8*(vn->pos.z-vn->prev.z));
- vn->vel.x+=(f64)(0.5*random.x); vn->vel.y+=(f64)(0.5*random.y); vn->vel.z+=(f64)(0.5*random.z);
+ vn->vel.x+=(f64)FZGX_DMUL(0.8,(vn->pos.x-vn->prev.x));
+ vn->vel.y+=(f64)FZGX_DMUL(0.8,(vn->pos.y-vn->prev.y));
+ vn->vel.z+=(f64)FZGX_DMUL(0.8,(vn->pos.z-vn->prev.z));
+ vn->vel.x+=(f64)FZGX_DMUL(0.5,random.x); vn->vel.y+=(f64)FZGX_DMUL(0.5,random.y); vn->vel.z+=(f64)FZGX_DMUL(0.5,random.z);
  }
  fmodel=(u8 *)((sptr)fn_80077B14((void *)arg0->obj));
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
@@ -6377,7 +6379,7 @@ static inline void fn_1_10E3B4_sphere(Work_10E3B4 *arg0, u32 bone, f32 cx, f32 c
    f32 x, y, z, r;
    x = kn->pos.x; y = kn->pos.y; z = kn->pos.z;
    x -= center.x; y -= center.y; z -= center.z;
-   r = (f32)(x * x) + y * y + z * z;
+   r = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
    if (r < radius) {
     psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
    }
@@ -6398,7 +6400,7 @@ static inline void fn_1_10E3B4_spherec(Work_10E3B4 *arg0, u32 *count, u32 bone, 
    f32 x, y, z, r;
    x = kn->pos.x; y = kn->pos.y; z = kn->pos.z;
    x -= center.x; y -= center.y; z -= center.z;
-   r = (f32)(x * x) + y * y + z * z;
+   r = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
    if (r < radius) {
     psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
    }
@@ -6419,7 +6421,7 @@ static inline void fn_1_10E3B4_spherex(Work_10E3B4 *arg0, u32 bone, f32 cx, f32 
    f32 x, y, z, r;
    x = kn->pos.x; y = kn->pos.y; z = kn->pos.z;
    x -= center.x; y -= center.y; z -= center.z;
-   r = (f32)(x * x) + y * y + z * z;
+   r = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
    if (r < radius) {
     psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
    }
@@ -6440,7 +6442,7 @@ static inline void fn_1_10E3B4_sphere4(Work_10E3B4 *arg0, u32 count, u32 bone, f
    f32 x, y, z, r;
    x = kn->pos.x; y = kn->pos.y; z = kn->pos.z;
    x -= center.x; y -= center.y; z -= center.z;
-   r = (f32)(x * x) + y * y + z * z;
+   r = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
    if (r < radius) {
     psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
    }
@@ -6464,7 +6466,7 @@ static inline void fn_1_10E3B4_sphere4(Work_10E3B4 *arg0, u32 count, u32 bone, f
 
 static inline f32 fn_1_10E3B4_randf(f32 scale) {
  lbl_801A63C0 = lbl_801A63C0 * 0x676A4B6B + 0x33CB;
- return scale * ((s32)((lbl_801A63C0 >> 16) & 0x7FFF) / 32767.0f);
+ return FZGX_FMULS(scale, ((s32)((lbl_801A63C0 >> 16) & 0x7FFF) / 32767.0f));
 }
 
 static inline f32 fn_1_10E3B4_rand(void) {
@@ -6567,7 +6569,7 @@ void fn_1_10E3B4(Work_10E3B4 *arg0) {
      f32 x, y, z;
      psvec_sub(&a->pos, &b->pos, &delta);
      x = delta.x; y = delta.y; z = delta.z;
-     len = (f32)(x * x) + y * y + z * z;
+     len = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
      if (len - 0.0001f > l->length) LINKFIX
      if (len + 0.001f < l->length && (s32)li < lim) LINKFIX
      if ((y = a->pos.y) < 0.01f || b->pos.y < 0.01f) {
@@ -6575,8 +6577,8 @@ void fn_1_10E3B4(Work_10E3B4 *arg0) {
       if (b->pos.y < 0.01f) b->pos.y = 0.01f;
       psvec_sub(&a->pos, &b->pos, &delta);
       x = delta.x * delta.x;
-      x += delta.y * delta.y;
-      x += delta.z * delta.z;
+      FZGX_MADD_EQ(x, delta.y, delta.y);
+      FZGX_MADD_EQ(x, delta.z, delta.z);
       len = x;
       LINKFIX
      }
@@ -6619,15 +6621,15 @@ void fn_1_10E3B4(Work_10E3B4 *arg0) {
 #endif
     }
     wn->vel.x *= 0.8; wn->vel.y *= 0.8; wn->vel.z *= 0.8;
-    wn->vel.x += (f64)(0.2 * (wn->pos.x - wn->prev.x));
-    wn->vel.y += (f64)(0.2 * (wn->pos.y - wn->prev.y));
-    wn->vel.z += (f64)(0.2 * (wn->pos.z - wn->prev.z));
-    wn->vel.x -= (f32)(w1 * fn_1_10E3B4_randf(0.0012f));
-    wn->vel.y += (f32)(w1 * (fn_1_10E3B4_randf(0.0048f) - 0.001f));
-    wn->vel.z += (f32)(w1 * (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((wi + lbl_801A66A0) % 39)) / 39.0f))));
-    wn->vel.z += (f32)(w2 * (0.0012f * fn_1_10E3B4_rand()));
-    wn->vel.y += (f32)(w2 * (0.002f * fn_1_10E3B4_rand()));
-    wn->vel.x += (f32)(w2 * (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((wi + lbl_801A66A0) % 29)) / 29.0f))));
+    wn->vel.x += (f64)FZGX_DMUL(0.2, (wn->pos.x - wn->prev.x));
+    wn->vel.y += (f64)FZGX_DMUL(0.2, (wn->pos.y - wn->prev.y));
+    wn->vel.z += (f64)FZGX_DMUL(0.2, (wn->pos.z - wn->prev.z));
+    wn->vel.x -= (f32)FZGX_FMULS(w1, fn_1_10E3B4_randf(0.0012f));
+    wn->vel.y += (f32)FZGX_FMULS(w1, (fn_1_10E3B4_randf(0.0048f) - 0.001f));
+    wn->vel.z += (f32)FZGX_FMULS(w1, (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((wi + lbl_801A66A0) % 39)) / 39.0f))));
+    wn->vel.z += (f32)FZGX_FMULS(w2, (0.0012f * fn_1_10E3B4_rand()));
+    wn->vel.y += (f32)FZGX_FMULS(w2, (0.002f * fn_1_10E3B4_rand()));
+    wn->vel.x += (f32)FZGX_FMULS(w2, (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((wi + lbl_801A66A0) % 29)) / 29.0f))));
    }
   } else {
    if (lbl_801A66A0 % 60 < 20) {
@@ -6848,7 +6850,7 @@ static inline void fn_1_110478_sphere(Work_110478 *arg0, u32 bone, f32 cx, f32 c
  f32 x,y,z,r;
  x=kn->pos.x; y=kn->pos.y; z=kn->pos.z;
  x-=center.x; y-=center.y; z-=center.z;
- r=(f32)(x*x)+y*y+z*z;
+ r=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(r<radius) {
  psvec_sub_scale_add(&kn->pos,&center,strength*lbl_8006D0E8(r),&diff,&kn->pos);
  }
@@ -6866,7 +6868,7 @@ static inline f32 fn_1_110478_measure(Node *a, Node *b, Vec3 *dp) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  (*dp).x=x; (*dp).y=y; (*dp).z=z;
- { f32 d; d=x*x; d+=y*y; d+=z*z; return d; }
+ { f32 d; d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); return d; }
 }
 
 #define delta (*dp)
@@ -6893,12 +6895,12 @@ static inline void fn_1_110478_constrain(Node *a, Node *b, Link *l, f32 *len, Ve
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=(1.0f)/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
 }
 
 #define LINKFIX { fn_1_110478_constrain(a,b,l,&len,dp); }
@@ -7009,7 +7011,7 @@ void fn_1_110478(Work_110478 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- len=(f32)(x*x)+y*y+z*z;
+ len=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(len-(0.0001f)>l->length) LINKFIX
  if((y=a->pos.y)<(0.0f) || b->pos.y<(0.0f)) {
  if(y<(0.0f)) a->pos.y=(1e-05f);
@@ -7034,15 +7036,15 @@ void fn_1_110478(Work_110478 *arg0) {
  w2=(0.2f)+((0.8f)*m)/(9.0f);
  w1=(0.2f)+((0.8f)*(9-m))/(9.0f);
  wn->vel.x*=(0.8); wn->vel.y*=(0.8); wn->vel.z*=(0.8);
- wn->vel.x+=(f64)((0.2)*(wn->pos.x-wn->prev.x));
- wn->vel.y+=(f64)((0.2)*(wn->pos.y-wn->prev.y));
- wn->vel.z+=(f64)((0.2)*(wn->pos.z-wn->prev.z));
- wn->vel.x-=(f32)(w1*fn_1_110478_randf(0.0012f));
- wn->vel.y+=(f32)(w1*fn_1_110478_randf(0.0028f));
- wn->vel.z+=(f32)(w1*((0.0006f)*lbl_8006D188(((-32768.0f)+((65536.0f)*((wi+lbl_801A66A0)%39))/(39.0f)))));
- wn->vel.z+=(f32)(w2*fn_1_110478_randf(0.0012f));
- wn->vel.y+=(f32)(w2*fn_1_110478_randf(0.0023f));
- wn->vel.x+=(f32)(w2*((0.0006f)*lbl_8006D188(((-32768.0f)+((65536.0f)*((wi+lbl_801A66A0)%29))/(29.0f)))));
+ wn->vel.x+=(f64)FZGX_DMUL(0.2,(wn->pos.x-wn->prev.x));
+ wn->vel.y+=(f64)FZGX_DMUL(0.2,(wn->pos.y-wn->prev.y));
+ wn->vel.z+=(f64)FZGX_DMUL(0.2,(wn->pos.z-wn->prev.z));
+ wn->vel.x-=(f32)FZGX_FMULS(w1,fn_1_110478_randf(0.0012f));
+ wn->vel.y+=(f32)FZGX_FMULS(w1,fn_1_110478_randf(0.0028f));
+ wn->vel.z+=(f32)FZGX_FMULS(w1,((0.0006f)*lbl_8006D188(((-32768.0f)+((65536.0f)*((wi+lbl_801A66A0)%39))/(39.0f)))));
+ wn->vel.z+=(f32)FZGX_FMULS(w2,fn_1_110478_randf(0.0012f));
+ wn->vel.y+=(f32)FZGX_FMULS(w2,fn_1_110478_randf(0.0023f));
+ wn->vel.x+=(f32)FZGX_FMULS(w2,((0.0006f)*lbl_8006D188(((-32768.0f)+((65536.0f)*((wi+lbl_801A66A0)%29))/(29.0f)))));
  }
  } else {
  if(lbl_801A66A0%60<20) {
@@ -7055,18 +7057,18 @@ void fn_1_110478(Work_110478 *arg0) {
  push.y=n6->pos.y-target.y;
  push.z=n6->pos.z-target.z;
  lbl_8006D668(&push);
- n6->vel.x-=(f32)((0.001f)*push.x);
- n6->vel.y-=(f32)((0.001f)*push.y);
- n6->vel.z-=(f32)((0.001f)*push.z);
+ n6->vel.x-=(f32)FZGX_FMULS((0.001f),push.x);
+ n6->vel.y-=(f32)FZGX_FMULS((0.001f),push.y);
+ n6->vel.z-=(f32)FZGX_FMULS((0.001f),push.z);
  }
  }
  for(vi=0,vn=arg0->nodes;vi<arg0->count;vi++,vn++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  vn->vel.x*=(0.8); vn->vel.y*=(0.8); vn->vel.z*=(0.8);
- vn->vel.x+=(f64)((0.2)*(vn->pos.x-vn->prev.x));
- vn->vel.y+=(f64)((0.2)*(vn->pos.y-vn->prev.y));
- vn->vel.z+=(f64)((0.2)*(vn->pos.z-vn->prev.z));
- vn->vel.x+=(f64)((0.5)*random.x); vn->vel.y+=(f64)((0.5)*random.y); vn->vel.z+=(f64)((0.5)*random.z);
+ vn->vel.x+=(f64)FZGX_DMUL(0.2,(vn->pos.x-vn->prev.x));
+ vn->vel.y+=(f64)FZGX_DMUL(0.2,(vn->pos.y-vn->prev.y));
+ vn->vel.z+=(f64)FZGX_DMUL(0.2,(vn->pos.z-vn->prev.z));
+ vn->vel.x+=(f64)FZGX_DMUL(0.5,random.x); vn->vel.y+=(f64)FZGX_DMUL(0.5,random.y); vn->vel.z+=(f64)FZGX_DMUL(0.5,random.z);
  }
  }
  fn_1_108128((void *)arg0,9);
@@ -7267,7 +7269,7 @@ static inline void fn_1_111980_sphere(Work_111980 *arg0, u32 bone, f32 cx, f32 c
  f32 x,y,z,r;
  x=kn->pos.x; y=kn->pos.y; z=kn->pos.z;
  x-=center.x; y-=center.y; z-=center.z;
- r=(f32)(x*x)+y*y+z*z;
+ r=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(r<radius) {
  psvec_sub_scale_add(&kn->pos,&center,strength*lbl_8006D0E8(r),&diff,&kn->pos);
  }
@@ -7285,7 +7287,7 @@ static inline f32 fn_1_111980_measure(Node *a, Node *b, Vec3 *dp) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  (*dp).x=x; (*dp).y=y; (*dp).z=z;
- { f32 d; d=x*x; d+=y*y; d+=z*z; return d; }
+ { f32 d; d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); return d; }
 }
 
 #define delta (*dp)
@@ -7312,12 +7314,12 @@ static inline void fn_1_111980_constrain(Node *a, Node *b, Link *l, f32 *len, Ve
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=(1.0f)/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
 }
 
 #define LINKFIX { fn_1_111980_constrain(a,b,l,&len,dp); }
@@ -7431,7 +7433,7 @@ void fn_1_111980(Work_111980 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- len=(f32)(x*x)+y*y+z*z;
+ len=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(len-(0.0001f)>l->length) LINKFIX
  if((y=a->pos.y)<(0.0f) || b->pos.y<(0.0f)) {
  if(y<(0.0f)) a->pos.y=(1e-05f);
@@ -7462,15 +7464,15 @@ void fn_1_111980(Work_111980 *arg0) {
  w2=(0.2f)+((0.8f)*m)/(9.0f);
  w1=(0.2f)+((0.8f)*(9-m))/(9.0f);
  wn->vel.x*=(0.8); wn->vel.y*=(0.8); wn->vel.z*=(0.8);
- wn->vel.x+=(f64)((0.2)*(wn->pos.x-wn->prev.x));
- wn->vel.y+=(f64)((0.2)*(wn->pos.y-wn->prev.y));
- wn->vel.z+=(f64)((0.2)*(wn->pos.z-wn->prev.z));
- wn->vel.x-=(f32)(w1*fn_1_111980_randf(0.0012f));
- wn->vel.y+=(f32)(w1*fn_1_111980_randf(0.0028f));
- wn->vel.z+=(f32)(w1*((0.0006f)*lbl_8006D188(((-32768.0f)+((65536.0f)*((wi+lbl_801A66A0)%39))/(39.0f)))));
- wn->vel.z+=(f32)(w2*fn_1_111980_randf(0.0012f));
- wn->vel.y+=(f32)(w2*fn_1_111980_randf(0.0023f));
- wn->vel.x+=(f32)(w2*((0.0006f)*lbl_8006D188(((-32768.0f)+((65536.0f)*((wi+lbl_801A66A0)%29))/(29.0f)))));
+ wn->vel.x+=(f64)FZGX_DMUL(0.2,(wn->pos.x-wn->prev.x));
+ wn->vel.y+=(f64)FZGX_DMUL(0.2,(wn->pos.y-wn->prev.y));
+ wn->vel.z+=(f64)FZGX_DMUL(0.2,(wn->pos.z-wn->prev.z));
+ wn->vel.x-=(f32)FZGX_FMULS(w1,fn_1_111980_randf(0.0012f));
+ wn->vel.y+=(f32)FZGX_FMULS(w1,fn_1_111980_randf(0.0028f));
+ wn->vel.z+=(f32)FZGX_FMULS(w1,((0.0006f)*lbl_8006D188(((-32768.0f)+((65536.0f)*((wi+lbl_801A66A0)%39))/(39.0f)))));
+ wn->vel.z+=(f32)FZGX_FMULS(w2,fn_1_111980_randf(0.0012f));
+ wn->vel.y+=(f32)FZGX_FMULS(w2,fn_1_111980_randf(0.0023f));
+ wn->vel.x+=(f32)FZGX_FMULS(w2,((0.0006f)*lbl_8006D188(((-32768.0f)+((65536.0f)*((wi+lbl_801A66A0)%29))/(29.0f)))));
  }
  } else {
  if(lbl_801A66A0%90<20) {
@@ -7483,18 +7485,18 @@ void fn_1_111980(Work_111980 *arg0) {
  push.y=n6->pos.y-target.y;
  push.z=n6->pos.z-target.z;
  lbl_8006D668(&push);
- n6->vel.x-=(f32)((0.001f)*push.x);
- n6->vel.y-=(f32)((0.001f)*push.y);
- n6->vel.z-=(f32)((0.001f)*push.z);
+ n6->vel.x-=(f32)FZGX_FMULS((0.001f),push.x);
+ n6->vel.y-=(f32)FZGX_FMULS((0.001f),push.y);
+ n6->vel.z-=(f32)FZGX_FMULS((0.001f),push.z);
  }
  }
  for(vi=0,vn=arg0->nodes;vi<arg0->count;vi++,vn++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  vn->vel.x*=(0.8); vn->vel.y*=(0.8); vn->vel.z*=(0.8);
- vn->vel.x+=(f64)((0.2)*(vn->pos.x-vn->prev.x));
- vn->vel.y+=(f64)((0.2)*(vn->pos.y-vn->prev.y));
- vn->vel.z+=(f64)((0.2)*(vn->pos.z-vn->prev.z));
- vn->vel.x+=(f64)((0.5)*random.x); vn->vel.y+=(f64)((0.5)*random.y); vn->vel.z+=(f64)((0.5)*random.z);
+ vn->vel.x+=(f64)FZGX_DMUL(0.2,(vn->pos.x-vn->prev.x));
+ vn->vel.y+=(f64)FZGX_DMUL(0.2,(vn->pos.y-vn->prev.y));
+ vn->vel.z+=(f64)FZGX_DMUL(0.2,(vn->pos.z-vn->prev.z));
+ vn->vel.x+=(f64)FZGX_DMUL(0.5,random.x); vn->vel.y+=(f64)FZGX_DMUL(0.5,random.y); vn->vel.z+=(f64)FZGX_DMUL(0.5,random.z);
  }
  }
  fn_1_108128((void *)arg0,9);
@@ -8046,7 +8048,7 @@ void fn_1_1132E4(Work_1132E4 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -8058,12 +8060,12 @@ void fn_1_1132E4(Work_1132E4 *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -8079,12 +8081,12 @@ void fn_1_1132E4(Work_1132E4 *arg0) {
  y=n5->pos.y-target.y;
  z=n5->pos.z-target.z;
  dif.x=x; dif.y=y; dif.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len>0.0004f) {
  len=lbl_8006D0B4(0.0004f/len);
- n5->pos.x=target.x+(f32)(dif.x*len);
- n5->pos.y=target.y+(f32)(dif.y*len);
- n5->pos.z=target.z+(f32)(dif.z*len);
+ n5->pos.x=target.x+(f32)FZGX_FMULS(dif.x,len);
+ n5->pos.y=target.y+(f32)FZGX_FMULS(dif.y,len);
+ n5->pos.z=target.z+(f32)FZGX_FMULS(dif.z,len);
  n5->prev=n5->pos;
  }
  }
@@ -8185,7 +8187,7 @@ void fn_1_1137E4(Rope_1137E4 *rope) {
                 b->mass = 0.0f;
             } else {
                 b->mass = (i + 1) / (f32)rows;
-                b->mass *= -(1.0 - (f64)(0.8 * lbl_8006D188(32768.0f * m / 12.0f)));
+                b->mass *= -(1.0 - (f64)FZGX_DMUL(0.8, lbl_8006D188(32768.0f * m / 12.0f)));
             }
         }
     }
@@ -8465,12 +8467,12 @@ void fn_1_113C58(AccessoryObjectLocal *arg0) {
         p->unk_34.x *= damping;
         p->unk_34.y *= damping;
         p->unk_34.z *= damping;
-        p->unk_34.x += (f64)(response * (p->unk_10.x - p->unk_1C.x));
-        p->unk_34.y += (f64)(response * (p->unk_10.y - p->unk_1C.y));
-        p->unk_34.z += (f64)(response * (p->unk_10.z - p->unk_1C.z));
-        p->unk_34.x += (f64)(noiseScale * noise.x);
-        p->unk_34.y += (f64)(noiseScale * noise.y);
-        p->unk_34.z += (f64)(noiseScale * noise.z);
+        p->unk_34.x += (f64)FZGX_DMUL(response, (p->unk_10.x - p->unk_1C.x));
+        p->unk_34.y += (f64)FZGX_DMUL(response, (p->unk_10.y - p->unk_1C.y));
+        p->unk_34.z += (f64)FZGX_DMUL(response, (p->unk_10.z - p->unk_1C.z));
+        p->unk_34.x += (f64)FZGX_DMUL(noiseScale, noise.x);
+        p->unk_34.y += (f64)FZGX_DMUL(noiseScale, noise.y);
+        p->unk_34.z += (f64)FZGX_DMUL(noiseScale, noise.z);
     }
     }
     fn_1_109114((void *)obj);
@@ -8641,7 +8643,7 @@ static inline f32 fn_1_11492C_rand01(void) {
 }
 
 static inline f32 fn_1_11492C_randf(f32 scale) {
- return scale * fn_1_11492C_rand01();
+ return FZGX_FMULS(scale, fn_1_11492C_rand01());
 }
 
 void fn_1_11492C(Work_11492C *arg0) {
@@ -8717,7 +8719,7 @@ void fn_1_11492C(Work_11492C *arg0) {
      d->x = dx;
      d->y = dy;
      d->z = dz;
-     len = (f32)(dx * dx) + dy * dy + dz * dz;
+     len = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(dx * dx), dy, dy), dz, dz);
      if (len - 0.0001f > l->length) {
       f32 inv;
       f32 r;
@@ -8736,12 +8738,12 @@ void fn_1_11492C(Work_11492C *arg0) {
       r = 1.0f / (wa + wb);
       ra = wa * r;
       rb = wb * r;
-      a->pos.x -= (f32)(d->x * ra);
-      a->pos.y -= (f32)(d->y * ra);
-      a->pos.z -= (f32)(d->z * ra);
-      b->pos.x += (f32)(d->x * rb);
-      b->pos.y += (f32)(d->y * rb);
-      b->pos.z += (f32)(d->z * rb);
+      a->pos.x -= (f32)FZGX_FMULS(d->x, ra);
+      a->pos.y -= (f32)FZGX_FMULS(d->y, ra);
+      a->pos.z -= (f32)FZGX_FMULS(d->z, ra);
+      b->pos.x += (f32)FZGX_FMULS(d->x, rb);
+      b->pos.y += (f32)FZGX_FMULS(d->y, rb);
+      b->pos.z += (f32)FZGX_FMULS(d->z, rb);
      }
     }
    }
@@ -8820,22 +8822,22 @@ void fn_1_11492C(Work_11492C *arg0) {
    n6->vel.x *= 0.8;
    n6->vel.y *= 0.8;
    n6->vel.z *= 0.8;
-   n6->vel.x += (f64)(0.2 * (n6->pos.x - n6->prev.x));
-   n6->vel.y += (f64)(0.2 * (n6->pos.y - n6->prev.y));
-   n6->vel.z += (f64)(0.2 * (n6->pos.z - n6->prev.z));
+   n6->vel.x += (f64)FZGX_DMUL(0.2, (n6->pos.x - n6->prev.x));
+   n6->vel.y += (f64)FZGX_DMUL(0.2, (n6->pos.y - n6->prev.y));
+   n6->vel.z += (f64)FZGX_DMUL(0.2, (n6->pos.z - n6->prev.z));
    kind6 = arg0->owner->kind;
    if (kind6 == 4 || kind6 == 35) {
-    n6->vel.x += (f64)(__fabs(random.x) * fn_1_11492C_rand01());
+    n6->vel.x += (f64)FZGX_DMUL(__fabs(random.x), fn_1_11492C_rand01());
     n6->vel.y += fn_1_11492C_randf(0.0035f);
-    n6->vel.z += (f64)(__fabs(random.z) * fn_1_11492C_rand01());
+    n6->vel.z += (f64)FZGX_DMUL(__fabs(random.z), fn_1_11492C_rand01());
    } else if (kind6 == 21 || kind6 == 33 || kind6 == 41 || kind6 == 42 || kind6 == 43 || kind6 == 36) {
     n6->vel.x += fn_1_11492C_randf(0.001f);
     n6->vel.y += fn_1_11492C_randf(0.0041f);
-    n6->vel.z += 0.0f * fn_1_11492C_rand01();
+    n6->vel.z += FZGX_FMULS(0.0f, fn_1_11492C_rand01());
    } else {
-    n6->vel.x += (f64)(0.5 * random.x);
-    n6->vel.y += (f64)(0.5 * random.y);
-    n6->vel.z += (f64)(0.5 * random.z);
+    n6->vel.x += (f64)FZGX_DMUL(0.5, random.x);
+    n6->vel.y += (f64)FZGX_DMUL(0.5, random.y);
+    n6->vel.z += (f64)FZGX_DMUL(0.5, random.z);
    }
   }
   fn_1_109114((void *)arg0);
@@ -9027,7 +9029,7 @@ static inline void fn_1_115BE8_sphere(Work_115B58 *arg0, f32 cx, f32 radius) {
    f32 x, y, z, r;
    x = kn->pos.x; y = kn->pos.y; z = kn->pos.z;
    x -= center.x; y -= center.y; z -= center.z;
-   r = (f32)(x * x) + y * y + z * z;
+   r = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
    if (r < radius * radius) {
     psvec_sub_scale_add(&kn->pos, &center, radius * lbl_8006D0E8(r), &diff, &kn->pos);
    }
@@ -9146,13 +9148,13 @@ void fn_1_115BE8(Work_115B58 *arg0) {
    d->y = dy;
    d->z = dz;
    len = dx * dx;
-   len += dy * dy;
-   len += dz * dz;
+   FZGX_MADD_EQ(len, dy, dy);
+   FZGX_MADD_EQ(len, dz, dz);
    if (len > 0.0036f) {
     f32 s = lbl_8006D0B4(0.0036f / len);
-    n->pos.x = target.x + (f32)(d->x * s);
-    n->pos.y = target.y + (f32)(d->y * s);
-    n->pos.z = target.z + (f32)(d->z * s);
+    n->pos.x = target.x + (f32)FZGX_FMULS(d->x, s);
+    n->pos.y = target.y + (f32)FZGX_FMULS(d->y, s);
+    n->pos.z = target.z + (f32)FZGX_FMULS(d->z, s);
     n->prev = n->pos;
    }
   }
@@ -9171,9 +9173,9 @@ void fn_1_115BE8(Work_115B58 *arg0) {
    n->vel.x *= 0.8;
    n->vel.y *= 0.8;
    n->vel.z *= 0.8;
-   n->vel.x += (f64)(0.2 * (n->pos.x - n->prev.x));
-   n->vel.y += (f64)(0.2 * (n->pos.y - n->prev.y));
-   n->vel.z += (f64)(0.2 * (n->pos.z - n->prev.z));
+   n->vel.x += (f64)FZGX_DMUL(0.2, (n->pos.x - n->prev.x));
+   n->vel.y += (f64)FZGX_DMUL(0.2, (n->pos.y - n->prev.y));
+   n->vel.z += (f64)FZGX_DMUL(0.2, (n->pos.z - n->prev.z));
   }
   }
   fn_1_115BE8_skin((fn_1_115BE8_AccessoryObject *)arg0);
@@ -9387,18 +9389,18 @@ void fn_1_11677C(void *arg0) {
     v49 = *(f32 *)(v3 + 24) - loc_50.a[2];
     v50 = v47 * v47;
     loc_5C.a[0] = v47;
-    v50 = v48 * v48 + v50;
+    v50 = FZGX_FMADDS(v48, v48, v50);
     loc_5C.a[1] = v48;
     loc_5C.a[2] = v49;
-    v50 = v49 * v49 + v50;
+    v50 = FZGX_FMADDS(v49, v49, v50);
     if (v50 > v45) {
     f32 sx;
     v1 = lbl_8006D0B4(v45 / v50);
-    sx = loc_5C.a[0] * v1;
+    sx = FZGX_FMULS(loc_5C.a[0], v1);
     sx = fn_1_11677C_operand(sx, loc_50.a[0]);
     *(f32 *)((u8 *)v3 + 16) = sx;
-    *(f32 *)((u8 *)v3 + 20) = loc_50.a[1] + (f32)(loc_5C.a[1] * v1);
-    *(f32 *)((u8 *)v3 + 24) = (f32)(loc_5C.a[2] * v1) + loc_50.a[2];
+    *(f32 *)((u8 *)v3 + 20) = loc_50.a[1] + (f32)FZGX_FMULS(loc_5C.a[1], v1);
+    *(f32 *)((u8 *)v3 + 24) = (f32)FZGX_FMULS(loc_5C.a[2], v1) + loc_50.a[2];
     *(struct fn_1_11677C_Copy12 *)((u8 *)v3 + 28) =
         *(struct fn_1_11677C_Copy12 *)((u8 *)v3 + 16);
     }
@@ -9424,8 +9426,8 @@ void fn_1_11677C(void *arg0) {
     v55 = *(f32 *)(v2 + 20) - loc_38.a[1];
     v56 = *(f32 *)(v2 + 24) - loc_38.a[2];
     v1 *= v1;
-    v1 = v55 * v55 + v1;
-    v1 = v56 * v56 + v1;
+    v1 = FZGX_FMADDS(v55, v55, v1);
+    v1 = FZGX_FMADDS(v56, v56, v1);
     if (v1 < 0.00774399982765317f) {
     v1 = lbl_8006D0E8(v1);
     psvec_sub_scale_add((u8 *)v2 + 16, &loc_38, 0.08799999952316284f * v1, &loc_44, (u8 *)v2 + 16);
@@ -9452,8 +9454,8 @@ void fn_1_11677C(void *arg0) {
     v57 = *(f32 *)(v2 + 20) - loc_20.a[1];
     v58 = *(f32 *)(v2 + 24) - loc_20.a[2];
     v1 *= v1;
-    v1 = v57 * v57 + v1;
-    v1 = v58 * v58 + v1;
+    v1 = FZGX_FMADDS(v57, v57, v1);
+    v1 = FZGX_FMADDS(v58, v58, v1);
     if (v1 < 0.006888999603688717f) {
     v1 = lbl_8006D0E8(v1);
     psvec_sub_scale_add((u8 *)v2 + 16, &loc_20, 0.08299999684095383f * v1, &loc_2C, (u8 *)v2 + 16);
@@ -9480,8 +9482,8 @@ void fn_1_11677C(void *arg0) {
     v59 = *(f32 *)(v2 + 20) - loc_8.a[1];
     v60 = *(f32 *)(v2 + 24) - loc_8.a[2];
     v1 *= v1;
-    v1 = v59 * v59 + v1;
-    v1 = v60 * v60 + v1;
+    v1 = FZGX_FMADDS(v59, v59, v1);
+    v1 = FZGX_FMADDS(v60, v60, v1);
     if (v1 < 0.00608400022611022f) {
     v1 = lbl_8006D0E8(v1);
     psvec_sub_scale_add((u8 *)v2 + 16, &loc_8, 0.07800000160932541f * v1, &loc_14, (u8 *)v2 + 16);
@@ -9516,9 +9518,9 @@ void fn_1_11677C(void *arg0) {
     *(f32 *)((u8 *)v72 + 52) *= v70;
     *(f32 *)((u8 *)v72 + 56) *= v70;
     *(f32 *)((u8 *)v72 + 60) *= v70;
-    *(f32 *)((u8 *)v72 + 52) += (f64)(v71 * (f32)(*(f32 *)((u8 *)v72 + 16) - *(f32 *)((u8 *)v72 + 28)));
-    *(f32 *)((u8 *)v72 + 56) += (f64)(v71 * (f32)(*(f32 *)((u8 *)v72 + 20) - *(f32 *)((u8 *)v72 + 32)));
-    *(f32 *)((u8 *)v72 + 60) += (f64)(v71 * (f32)(*(f32 *)((u8 *)v72 + 24) - *(f32 *)((u8 *)v72 + 36)));
+    *(f32 *)((u8 *)v72 + 52) += (f64)FZGX_DMUL(v71, (f32)(*(f32 *)((u8 *)v72 + 16) - *(f32 *)((u8 *)v72 + 28)));
+    *(f32 *)((u8 *)v72 + 56) += (f64)FZGX_DMUL(v71, (f32)(*(f32 *)((u8 *)v72 + 20) - *(f32 *)((u8 *)v72 + 32)));
+    *(f32 *)((u8 *)v72 + 60) += (f64)FZGX_DMUL(v71, (f32)(*(f32 *)((u8 *)v72 + 24) - *(f32 *)((u8 *)v72 + 36)));
     v72 += 68;
     }
     v0 = (uptr)((AccessoryRaw *)arg0)->model;
@@ -10004,12 +10006,12 @@ void fn_1_117D5C(Rope_117D5C *rope) {
                         r = 1.0f / (wa + wb);
                         sa = wa * r;
                         sb = wb * r;
-                        a->pos.x -= (f32)(dp->x * sa);
-                        a->pos.y -= (f32)(dp->y * sa);
-                        a->pos.z -= (f32)(dp->z * sa);
-                        b->pos.x += (f32)(dp->x * sb);
-                        b->pos.y += (f32)(dp->y * sb);
-                        b->pos.z += (f32)(dp->z * sb);
+                        a->pos.x -= (f32)FZGX_FMULS(dp->x, sa);
+                        a->pos.y -= (f32)FZGX_FMULS(dp->y, sa);
+                        a->pos.z -= (f32)FZGX_FMULS(dp->z, sa);
+                        b->pos.x += (f32)FZGX_FMULS(dp->x, sb);
+                        b->pos.y += (f32)FZGX_FMULS(dp->y, sb);
+                        b->pos.z += (f32)FZGX_FMULS(dp->z, sb);
                     }
                     if (len - 0.001f < l->length) {
                         f32 dy;
@@ -10039,12 +10041,12 @@ void fn_1_117D5C(Rope_117D5C *rope) {
                         r = 1.0f / (wa + wb);
                         sa = wa * r;
                         sb = wb * r;
-                        a->pos.x -= (f32)(dp->x * sa);
-                        a->pos.y -= (f32)(dp->y * sa);
-                        a->pos.z -= (f32)(dp->z * sa);
-                        b->pos.x += (f32)(dp->x * sb);
-                        b->pos.y += (f32)(dp->y * sb);
-                        b->pos.z += (f32)(dp->z * sb);
+                        a->pos.x -= (f32)FZGX_FMULS(dp->x, sa);
+                        a->pos.y -= (f32)FZGX_FMULS(dp->y, sa);
+                        a->pos.z -= (f32)FZGX_FMULS(dp->z, sa);
+                        b->pos.x += (f32)FZGX_FMULS(dp->x, sb);
+                        b->pos.y += (f32)FZGX_FMULS(dp->y, sb);
+                        b->pos.z += (f32)FZGX_FMULS(dp->z, sb);
                     }
                 }
             }
@@ -10634,7 +10636,7 @@ static inline void fn_1_1192D0_sphere(Work_1192D0 *arg0, s32 bone, f32 cx, f32 c
  f32 x,y,z,r;
  x=kn->pos.x; y=kn->pos.y; z=kn->pos.z;
  x-=center.x; y-=center.y; z-=center.z;
- r=(f32)(x*x)+y*y+z*z;
+ r=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(r<ro) {
  scale=so*lbl_8006D0E8(r);
  psvec_sub_scale_add(&kn->pos,&center,scale,&diff,&kn->pos);
@@ -10678,12 +10680,12 @@ static inline void fn_1_1192D0_constrain(Node *a, Node *b, Link *l, f32 *len, Ve
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
 }
 
 #undef delta
@@ -10767,7 +10769,7 @@ void fn_1_1192D0(Work_1192D0 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len-0.0001f>l->length) fn_1_1192D0_constrain(a,b,l,&len,dp);
  }
  }
@@ -10782,9 +10784,9 @@ void fn_1_1192D0(Work_1192D0 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(model6->mtx)));
  lbl_8006E1B0((void *)&n6->local,(void *)&target);
  kk=-0.25f/n6->weight;
- x=kk*(target.x-n6->pos.x);
- y=kk*(target.y-n6->pos.y);
- z=kk*(target.z-n6->pos.z);
+ x=FZGX_FMULS(kk,(target.x-n6->pos.x));
+ y=FZGX_FMULS(kk,(target.y-n6->pos.y));
+ z=FZGX_FMULS(kk,(target.z-n6->pos.z));
  n6->pos.x+=x;
  n6->pos.y+=y;
  n6->pos.z+=z;
@@ -10806,10 +10808,10 @@ void fn_1_1192D0(Work_1192D0 *arg0) {
  for(vi=0,vn=arg0->nodes;vi<arg0->count;vi++,vn++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  vn->vel.x*=0.8; vn->vel.y*=0.8; vn->vel.z*=0.8;
- vn->vel.x+=(f64)(0.2*(vn->pos.x-vn->prev.x));
- vn->vel.y+=(f64)(0.2*(vn->pos.y-vn->prev.y));
- vn->vel.z+=(f64)(0.2*(vn->pos.z-vn->prev.z));
- vn->vel.x+=(f64)(0.5*random.x); vn->vel.y+=(f64)(0.5*random.y); vn->vel.z+=(f64)(0.5*random.z);
+ vn->vel.x+=(f64)FZGX_DMUL(0.2,(vn->pos.x-vn->prev.x));
+ vn->vel.y+=(f64)FZGX_DMUL(0.2,(vn->pos.y-vn->prev.y));
+ vn->vel.z+=(f64)FZGX_DMUL(0.2,(vn->pos.z-vn->prev.z));
+ vn->vel.x+=(f64)FZGX_DMUL(0.5,random.x); vn->vel.y+=(f64)FZGX_DMUL(0.5,random.y); vn->vel.z+=(f64)FZGX_DMUL(0.5,random.z);
  }
  fmodel=(u8 *)((sptr)fn_80077B14((void *)arg0->obj));
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
@@ -11008,7 +11010,7 @@ void fn_1_11A158(fn_1_10D2F0_Obj *obj) {
  f32 x,z,y,r; \
  x=kn->pos.x; y=kn->pos.y; z=kn->pos.z; \
  x-=center.x; y-=center.y; z-=center.z; \
- r=(f32)(x*x)+y*y+z*z; \
+ r=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z); \
  if(r<RADIUS) { \
  scale=STRENGTH*lbl_8006D0E8(r); \
  psvec_sub_scale_add(&kn->pos,&center,scale,&diff,&kn->pos); \
@@ -11041,12 +11043,12 @@ static inline void fn_1_11A774_constrain(Node *a, Node *b, Link *l, f32 *len, Ve
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
 }
 
 #undef delta
@@ -11137,7 +11139,7 @@ void fn_1_11A774(Work_11A774 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- len=(f32)(x*x)+y*y+z*z;
+ len=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(len-0.0001f>l->length) LINKFIX
  if(0.001f+len<l->length) LINKFIX
  }
@@ -11154,10 +11156,10 @@ void fn_1_11A774(Work_11A774 *arg0) {
  for(vi=0,vn=arg0->nodes;vi<arg0->count;vi++,vn++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  vn->vel.x*=0.8; vn->vel.y*=0.8; vn->vel.z*=0.8;
- vn->vel.x+=(f64)(0.2*(vn->pos.x-vn->prev.x));
- vn->vel.y+=(f64)(0.2*(vn->pos.y-vn->prev.y));
- vn->vel.z+=(f64)(0.2*(vn->pos.z-vn->prev.z));
- vn->vel.x+=(f64)(0.5*random.x); vn->vel.y+=(f64)(0.5*random.y); vn->vel.z+=(f64)(0.5*random.z);
+ vn->vel.x+=(f64)FZGX_DMUL(0.2,(vn->pos.x-vn->prev.x));
+ vn->vel.y+=(f64)FZGX_DMUL(0.2,(vn->pos.y-vn->prev.y));
+ vn->vel.z+=(f64)FZGX_DMUL(0.2,(vn->pos.z-vn->prev.z));
+ vn->vel.x+=(f64)FZGX_DMUL(0.5,random.x); vn->vel.y+=(f64)FZGX_DMUL(0.5,random.y); vn->vel.z+=(f64)FZGX_DMUL(0.5,random.z);
  }
  fmodel=(u8 *)((sptr)fn_80077B14((void *)arg0->obj));
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
@@ -11385,9 +11387,9 @@ void fn_1_11B958(Work_11B958 *arg0) {
  if(!(n2->flags&1)) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  n2->prev=n2->pos;
- n2->pos.x+=n2->vel.x+(f64)(0.5*random.x);
- n2->pos.y+=n2->vel.y+(f64)(0.5*random.y);
- n2->pos.z+=n2->vel.z+(f64)(0.5*random.z);
+ n2->pos.x+=n2->vel.x+(f64)FZGX_DMUL(0.5,random.x);
+ n2->pos.y+=n2->vel.y+(f64)FZGX_DMUL(0.5,random.y);
+ n2->pos.z+=n2->vel.z+(f64)FZGX_DMUL(0.5,random.z);
  n2->pos.y-=0.0013611111376020642;
  n2->vel.x+=random.x;
  n2->vel.y+=random.y;
@@ -11414,7 +11416,7 @@ void fn_1_11B958(Work_11B958 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -11426,12 +11428,12 @@ void fn_1_11B958(Work_11B958 *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -11463,12 +11465,12 @@ void fn_1_11B958(Work_11B958 *arg0) {
  y=n5->pos.y-target.y;
  z=n5->pos.z-target.z;
  dif.x=x; dif.y=y; dif.z=z;
- d=x*x; d+=y*y; d+=z*z;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
- n5->pos.x=target.x+(f32)(dif.x*d);
- n5->pos.y=target.y+(f32)(dif.y*d);
- n5->pos.z=target.z+(f32)(dif.z*d);
+ n5->pos.x=target.x+(f32)FZGX_FMULS(dif.x,d);
+ n5->pos.y=target.y+(f32)FZGX_FMULS(dif.y,d);
+ n5->pos.z=target.z+(f32)FZGX_FMULS(dif.z,d);
  n5->prev=n5->pos;
  }
  }
@@ -11715,9 +11717,9 @@ void fn_1_11C440(Work_11C440 *arg0) {
  if(!(n2->flags&1)) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  n2->prev=n2->pos;
- n2->pos.x+=n2->vel.x+(f64)(0.5*random.x);
- n2->pos.y+=n2->vel.y+(f64)(0.5*random.y);
- n2->pos.z+=n2->vel.z+(f64)(0.5*random.z);
+ n2->pos.x+=n2->vel.x+(f64)FZGX_DMUL(0.5,random.x);
+ n2->pos.y+=n2->vel.y+(f64)FZGX_DMUL(0.5,random.y);
+ n2->pos.z+=n2->vel.z+(f64)FZGX_DMUL(0.5,random.z);
  n2->pos.y-=0.0013611111376020642;
  n2->vel.x+=random.x;
  n2->vel.y+=random.y;
@@ -11744,7 +11746,7 @@ void fn_1_11C440(Work_11C440 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -11756,12 +11758,12 @@ void fn_1_11C440(Work_11C440 *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -11793,12 +11795,12 @@ void fn_1_11C440(Work_11C440 *arg0) {
  y=n5->pos.y-target.y;
  z=n5->pos.z-target.z;
  dif.x=x; dif.y=y; dif.z=z;
- d=x*x; d+=y*y; d+=z*z;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
- n5->pos.x=target.x+(f32)(dif.x*d);
- n5->pos.y=target.y+(f32)(dif.y*d);
- n5->pos.z=target.z+(f32)(dif.z*d);
+ n5->pos.x=target.x+(f32)FZGX_FMULS(dif.x,d);
+ n5->pos.y=target.y+(f32)FZGX_FMULS(dif.y,d);
+ n5->pos.z=target.z+(f32)FZGX_FMULS(dif.z,d);
  n5->prev=n5->pos;
  }
  }
@@ -11842,8 +11844,8 @@ static inline f32 nodeset_vec_mag(Vec3 *v) {
     f32 z = p[2];
     f32 sum;
     sum = x * x;
-    sum += y * y;
-    sum += z * z;
+    FZGX_MADD_EQ(sum, y, y);
+    FZGX_MADD_EQ(sum, z, z);
     return lbl_8006D0B4(sum);
 }
 
@@ -12000,7 +12002,7 @@ void fn_1_11CD3C(Work_11CD3C *arg0) {
  if(!(n6->flags&1)) {
  lbl_8006DBAC((void *)((Vec3 *)(model6->mtx)));
  lbl_8006E1B0((void *)&n6->local,(void *)&target);
-#define KK (1.0499999523162842-(f64)(0.7*__fabs(n6->weight)))
+#define KK (1.0499999523162842-(f64)FZGX_DMUL(0.7,__fabs(n6->weight)))
  dif.x=(target.x-n6->pos.x)*KK;
  dif.y=0.76*(target.y-n6->pos.y);
  dif.z=(target.z-n6->pos.z)*KK;
@@ -12021,12 +12023,12 @@ void fn_1_11CD3C(Work_11CD3C *arg0) {
  y=n5->pos.y-target.y;
  z=n5->pos.z-target.z;
  dif.x=x; dif.y=y; dif.z=z;
- d=x*x; d+=y*y; d+=z*z;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
- n5->pos.x=target.x+(f32)(dif.x*d);
- n5->pos.y=target.y+(f32)(dif.y*d);
- n5->pos.z=target.z+(f32)(dif.z*d);
+ n5->pos.x=target.x+(f32)FZGX_FMULS(dif.x,d);
+ n5->pos.y=target.y+(f32)FZGX_FMULS(dif.y,d);
+ n5->pos.z=target.z+(f32)FZGX_FMULS(dif.z,d);
  n5->prev=n5->pos;
  }
  }
@@ -12323,7 +12325,7 @@ static inline f32 link_measure(Node_11DE2C *a, Node_11DE2C *b, Vec3 *dp) {
     y = a->pos.y - b->pos.y;
     z = a->pos.z - b->pos.z;
     (*dp).x = x; (*dp).y = y; (*dp).z = z;
-    { f32 d; d = x * x; d += y * y; d += z * z; return d; }
+    { f32 d; d = x * x; FZGX_MADD_EQ(d, y, y); FZGX_MADD_EQ(d, z, z); return d; }
 }
 
 #define delta (*dp)
@@ -12350,12 +12352,12 @@ static inline void link_constrain(Node_11DE2C *a, Node_11DE2C *b, Link_11DE2C *l
     delta.x = cx; delta.y = cy; delta.z = cz;
     r = 1.0f / (wa + wb);
     fa = wa * r; fb = wb * r;
-    a->pos.x = x - (f32)(cx * fa);
-    a->pos.y -= (f32)(cy * fa);
-    a->pos.z -= (f32)(cz * fa);
-    b->pos.x += (f32)(cx * fb);
-    b->pos.y += (f32)(cy * fb);
-    b->pos.z += (f32)(cz * fb);
+    a->pos.x = x - (f32)FZGX_FMULS(cx, fa);
+    a->pos.y -= (f32)FZGX_FMULS(cy, fa);
+    a->pos.z -= (f32)FZGX_FMULS(cz, fa);
+    b->pos.x += (f32)FZGX_FMULS(cx, fb);
+    b->pos.y += (f32)FZGX_FMULS(cy, fb);
+    b->pos.z += (f32)FZGX_FMULS(cz, fb);
 }
 
 #undef delta
@@ -12377,12 +12379,12 @@ static inline void link_constrain(Node_11DE2C *a, Node_11DE2C *b, Link_11DE2C *l
             y = kn->pos.y - center.y; \
             z = kn->pos.z - center.z; \
             qp->x = x; qp->y = y; qp->z = z; \
-            r = (f32)(x * x) + y * y + z * z; \
+            r = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z); \
             if (r < RADIUS) { \
                 s = STRENGTH / lbl_8006D0B4(r); \
-                kn->pos.x = center.x + (f32)(qp->x * s); \
-                kn->pos.y = center.y + (f32)(qp->y * s); \
-                kn->pos.z = center.z + (f32)(qp->z * s); \
+                kn->pos.x = center.x + (f32)FZGX_FMULS(qp->x, s); \
+                kn->pos.y = center.y + (f32)FZGX_FMULS(qp->y, s); \
+                kn->pos.z = center.z + (f32)FZGX_FMULS(qp->z, s); \
             } \
         } \
     } \
@@ -12481,7 +12483,7 @@ void fn_1_11DE2C(Work_11DE2C *arg0) {
                     y = a->pos.y - b->pos.y;
                     z = a->pos.z - b->pos.z;
                     delta.x = x; delta.y = y; delta.z = z;
-                    len = (f32)(x * x) + y * y + z * z;
+                    len = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
                     if (len - 0.0001f > l->length) LINKFIX
                     if (len - 0.001f < l->length && li >= 10) {
                         if (a->pos.y < 0.0f) a->pos.y = 0.00001f;
@@ -12729,7 +12731,7 @@ void fn_1_11ED0C(fn_1_10D2F0_Obj *obj) {
  f32 x,z,y,r; \
  x=kn->pos.x; y=kn->pos.y; z=kn->pos.z; \
  x-=center.x; y-=center.y; z-=center.z; \
- r=(f32)(x*x)+y*y+z*z; \
+ r=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z); \
  if(r<RADIUS) { \
  scale=STRENGTH*lbl_8006D0E8(r); \
  psvec_sub_scale_add(&kn->pos,&center,scale,&diff,&kn->pos); \
@@ -12746,7 +12748,7 @@ static inline f32 fn_1_11F250_measure(Node *a, Node *b, Vec3 *dp) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  (*dp).x=x; (*dp).y=y; (*dp).z=z;
- { f32 d; d=x*x; d+=y*y; d+=z*z; return d; }
+ { f32 d; d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); return d; }
 }
 
 #define delta (*dp)
@@ -12773,12 +12775,12 @@ static inline void fn_1_11F250_constrain(Node *a, Node *b, Link *l, f32 *len, Ve
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
 }
 
 #define LINKFIX { fn_1_11F250_constrain(a,b,l,&len,dp); }
@@ -12883,7 +12885,7 @@ void fn_1_11F250(Work_11F250 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- len=(f32)(x*x)+y*y+z*z;
+ len=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(len-0.0001f>l->length) LINKFIX
  if(0.001f+len<(l->length) && li<20) LINKFIX
  if((y=a->pos.y)<0.0f || b->pos.y<0.0f) {
@@ -12912,18 +12914,18 @@ void fn_1_11F250(Work_11F250 *arg0) {
  push.y=n6->pos.y-target.y;
  push.z=n6->pos.z-target.z;
  lbl_8006D668(&push);
- n6->vel.x-=(f32)(0.001f*push.x);
- n6->vel.y-=(f32)(0.001f*push.y);
- n6->vel.z-=(f32)(0.001f*push.z);
+ n6->vel.x-=(f32)FZGX_FMULS(0.001f,push.x);
+ n6->vel.y-=(f32)FZGX_FMULS(0.001f,push.y);
+ n6->vel.z-=(f32)FZGX_FMULS(0.001f,push.z);
  }
  }
  for(vi=0,vn=arg0->nodes;vi<arg0->count;vi++,vn++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  vn->vel.x*=0.8; vn->vel.y*=0.8; vn->vel.z*=0.8;
- vn->vel.x+=(f64)(0.2*(vn->pos.x-vn->prev.x));
- vn->vel.y+=(f64)(0.2*(vn->pos.y-vn->prev.y));
- vn->vel.z+=(f64)(0.2*(vn->pos.z-vn->prev.z));
- vn->vel.x+=(f64)(0.5*random.x); vn->vel.y+=(f64)(0.5*random.y); vn->vel.z+=(f64)(0.5*random.z);
+ vn->vel.x+=(f64)FZGX_DMUL(0.2,(vn->pos.x-vn->prev.x));
+ vn->vel.y+=(f64)FZGX_DMUL(0.2,(vn->pos.y-vn->prev.y));
+ vn->vel.z+=(f64)FZGX_DMUL(0.2,(vn->pos.z-vn->prev.z));
+ vn->vel.x+=(f64)FZGX_DMUL(0.5,random.x); vn->vel.y+=(f64)FZGX_DMUL(0.5,random.y); vn->vel.z+=(f64)FZGX_DMUL(0.5,random.z);
  }
  fmodel=(u8 *)((sptr)fn_80077B14((void *)arg0->obj));
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
@@ -13112,7 +13114,7 @@ static inline void fn_1_120804_sphere(AccWork *arg0, u32 bone, f32 cx, f32 cy, f
             x -= center.x;
             y -= center.y;
             z -= center.z;
-            r = (f32)(x * x) + y * y + z * z;
+            r = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
             if (r < radius) {
                 psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
             }
@@ -13137,7 +13139,7 @@ static inline void fn_1_120804_sphere0(AccWork *arg0, u32 bone, f32 radius, f32 
             x -= center.x;
             y -= center.y;
             z -= center.z;
-            r = (f32)(x * x) + y * y + z * z;
+            r = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x * x), y, y), z, z);
             if (r < radius) {
                 psvec_sub_scale_add(&kn->pos, &center, strength * lbl_8006D0E8(r), &diff, &kn->pos);
             }
@@ -13269,21 +13271,21 @@ void fn_1_120804(AccWork *arg0) {
                 psvec_scale(&wn->vel, 0.8f, &wn->vel);
                 psvec_sub(&wn->pos, &wn->prev, &d);
                 psvec_scale_add(&wn->vel, &d, 0.2f, &wn->vel);
-                wn->vel.z += (f32)(w1 * (0.0012f * fn_1_120804_rand()));
+                wn->vel.z += (f32)FZGX_FMULS(w1, (0.0012f * fn_1_120804_rand()));
                 if (wi < arg0->count / 2) {
-                    wn->vel.y += (f32)(w1 * ((f32)((0.0038f + (0.001f * wi) / (arg0->count / 2)) * fn_1_120804_rand()) - 0.001f));
+                    wn->vel.y += (f32)FZGX_FMULS(w1, ((f32)FZGX_FMULS((0.0038f + (0.001f * wi) / (arg0->count / 2)), fn_1_120804_rand()) - 0.001f));
                 } else {
-                    wn->vel.y += (f32)(w1 * ((f32)((0.0038f + (0.001f * (arg0->count - wi)) / (arg0->count / 2)) * fn_1_120804_rand()) - 0.001f));
+                    wn->vel.y += (f32)FZGX_FMULS(w1, ((f32)FZGX_FMULS((0.0038f + (0.001f * (arg0->count - wi)) / (arg0->count / 2)), fn_1_120804_rand()) - 0.001f));
                 }
                 q = wi / 4;
-                wn->vel.x += (f32)(w1 * (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((q + lbl_801A66A0) % 39)) / 39.0f))));
-                wn->vel.x += (f32)(w2 * (0.0012f * fn_1_120804_rand()));
+                wn->vel.x += (f32)FZGX_FMULS(w1, (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((q + lbl_801A66A0) % 39)) / 39.0f))));
+                wn->vel.x += (f32)FZGX_FMULS(w2, (0.0012f * fn_1_120804_rand()));
                 if (wi < arg0->count / 2) {
-                    wn->vel.y += (f32)(w2 * ((0.0015f + (0.0005f * wi) / (arg0->count / 2)) * fn_1_120804_rand()));
+                    wn->vel.y += (f32)FZGX_FMULS(w2, ((0.0015f + (0.0005f * wi) / (arg0->count / 2)) * fn_1_120804_rand()));
                 } else {
-                    wn->vel.y += (f32)(w2 * ((0.0015f + (0.0005f * (arg0->count - wi)) / (arg0->count / 2)) * fn_1_120804_rand()));
+                    wn->vel.y += (f32)FZGX_FMULS(w2, ((0.0015f + (0.0005f * (arg0->count - wi)) / (arg0->count / 2)) * fn_1_120804_rand()));
                 }
-                wn->vel.z -= (f32)(w2 * (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((q + lbl_801A66A0) % 29)) / 29.0f))));
+                wn->vel.z -= (f32)FZGX_FMULS(w2, (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((q + lbl_801A66A0) % 29)) / 29.0f))));
             }
         } else {
             for (wi = 0, wn = arg0->nodes; wi < arg0->count; wi++, wn++) {
@@ -13297,21 +13299,21 @@ void fn_1_120804(AccWork *arg0) {
                 psvec_scale(&wn->vel, 0.8f, &wn->vel);
                 psvec_sub(&wn->pos, &wn->prev, &d);
                 psvec_scale_add(&wn->vel, &d, 0.2f, &wn->vel);
-                wn->vel.x -= (f32)(w1 * (0.0012f * fn_1_120804_rand()));
+                wn->vel.x -= (f32)FZGX_FMULS(w1, (0.0012f * fn_1_120804_rand()));
                 if (wi < arg0->count / 2) {
-                    wn->vel.y += (f32)(w1 * ((f32)((0.0038f + (0.001f * wi) / (arg0->count / 2)) * fn_1_120804_rand()) - 0.001f));
+                    wn->vel.y += (f32)FZGX_FMULS(w1, ((f32)FZGX_FMULS((0.0038f + (0.001f * wi) / (arg0->count / 2)), fn_1_120804_rand()) - 0.001f));
                 } else {
-                    wn->vel.y += (f32)(w1 * ((f32)((0.0038f + (0.001f * (arg0->count - wi)) / (arg0->count / 2)) * fn_1_120804_rand()) - 0.001f));
+                    wn->vel.y += (f32)FZGX_FMULS(w1, ((f32)FZGX_FMULS((0.0038f + (0.001f * (arg0->count - wi)) / (arg0->count / 2)), fn_1_120804_rand()) - 0.001f));
                 }
                 q = wi / 4;
-                wn->vel.z += (f32)(w1 * (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((q + lbl_801A66A0) % 39)) / 39.0f))));
-                wn->vel.z += (f32)(w2 * (0.0012f * fn_1_120804_rand()));
+                wn->vel.z += (f32)FZGX_FMULS(w1, (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((q + lbl_801A66A0) % 39)) / 39.0f))));
+                wn->vel.z += (f32)FZGX_FMULS(w2, (0.0012f * fn_1_120804_rand()));
                 if (wi < arg0->count / 2) {
-                    wn->vel.y += (f32)(w2 * ((0.0015f + (0.0005f * wi) / (arg0->count / 2)) * fn_1_120804_rand()));
+                    wn->vel.y += (f32)FZGX_FMULS(w2, ((0.0015f + (0.0005f * wi) / (arg0->count / 2)) * fn_1_120804_rand()));
                 } else {
-                    wn->vel.y += (f32)(w2 * ((0.0015f + (0.0005f * (arg0->count - wi)) / (arg0->count / 2)) * fn_1_120804_rand()));
+                    wn->vel.y += (f32)FZGX_FMULS(w2, ((0.0015f + (0.0005f * (arg0->count - wi)) / (arg0->count / 2)) * fn_1_120804_rand()));
                 }
-                wn->vel.x += (f32)(w2 * (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((q + lbl_801A66A0) % 29)) / 29.0f))));
+                wn->vel.x += (f32)FZGX_FMULS(w2, (0.0006f * lbl_8006D188((-32768.0f + (65536.0f * ((q + lbl_801A66A0) % 29)) / 29.0f))));
             }
         }
     } else {
@@ -13689,8 +13691,8 @@ void fn_1_12295C(Rope_10DDE4 *rope) {
 
 static inline f32 sim_dot(const Vec3 *v) {
     f32 result = v->x * v->x;
-    result += v->y * v->y;
-    result += v->z * v->z;
+    FZGX_MADD_EQ(result, v->y, v->y);
+    FZGX_MADD_EQ(result, v->z, v->z);
     return result;
 }
 
@@ -13710,8 +13712,8 @@ static inline void sim_sphere(SimRope *r, s32 bone, f32 x, f32 y, f32 z,
             dy = n->pos.y - center.y;
             dz = n->pos.z - center.z;
             len *= len;
-            len += dy * dy;
-            len += dz * dz;
+            FZGX_MADD_EQ(len, dy, dy);
+            FZGX_MADD_EQ(len, dz, dz);
             if (len < radius2) {
                 f32 s = radius * lbl_8006D0E8(len);
                 psvec_sub_scale_add(&n->pos, &center, s, &delta, &n->pos);
@@ -13775,9 +13777,9 @@ static inline void sim_pull(SimRope *r, MotaBone *unused_bone, SimNode *unused_n
         diff->y = pos_y - anchor->y;
         diff->z = n->pos.z - anchor->z;
         lbl_8006D668(diff);
-        n->vel.x -= (f32)(0.001f * diff->x);
-        n->vel.y -= (f32)(0.001f * diff->y);
-        n->vel.z -= (f32)(0.001f * diff->z);
+        n->vel.x -= (f32)FZGX_FMULS(0.001f, diff->x);
+        n->vel.y -= (f32)FZGX_FMULS(0.001f, diff->y);
+        n->vel.z -= (f32)FZGX_FMULS(0.001f, diff->z);
     }
 }
 
@@ -13841,7 +13843,7 @@ void fn_1_123050(SimRope *r) {
                 delta.x = dx;
                 delta.y = dy;
                 delta.z = dz;
-                length = (f32)(dx * dx) + dy * dy + dz * dz;
+                length = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(dx * dx), dy, dy), dz, dz);
                 if (length - 0.0001f > link->length) {
                     f32 inv = lbl_8006D118(&length);
                     f32 rest = lbl_8006D0B4(link->length);
@@ -13935,13 +13937,13 @@ void fn_1_123050(SimRope *r) {
         n->vel.x *= 0.59;
         n->vel.y *= 0.59;
         n->vel.z *= 0.59;
-        n->vel.x += (f64)(0.4 * (n->pos.x - n->prev.x));
+        n->vel.x += (f64)FZGX_DMUL(0.4, (n->pos.x - n->prev.x));
         fzgx_live = n->pos.y;
-        n->vel.y += (f64)(0.4 * (fzgx_live - n->prev.y));
-        n->vel.z += (f64)(0.4 * (n->pos.z - n->prev.z));
-        n->vel.x += (f64)(0.5 * noise.x);
-        n->vel.y += (f64)(0.5 * noise.y);
-        n->vel.z += (f64)(0.5 * noise.z);
+        n->vel.y += (f64)FZGX_DMUL(0.4, (fzgx_live - n->prev.y));
+        n->vel.z += (f64)FZGX_DMUL(0.4, (n->pos.z - n->prev.z));
+        n->vel.x += (f64)FZGX_DMUL(0.5, noise.x);
+        n->vel.y += (f64)FZGX_DMUL(0.5, noise.y);
+        n->vel.z += (f64)FZGX_DMUL(0.5, noise.z);
     }
     fn_1_108128((void *)r, ndiv);
     vertices = (u8 *)((sptr)fn_80077B14(r->mesh));
@@ -14212,7 +14214,7 @@ void fn_1_124AD4(Work_124AD4 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- len=(f32)(x*x)+y*y+z*z;
+ len=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -14225,12 +14227,12 @@ void fn_1_124AD4(Work_124AD4 *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -14242,7 +14244,7 @@ void fn_1_124AD4(Work_124AD4 *arg0) {
  f32 x,z,y,r;
  x=kn->pos.x; y=kn->pos.y; z=kn->pos.z;
  x-=center.x; y-=center.y; z-=center.z;
- r=(f32)(x*x)+y*y+z*z;
+ r=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(r<0.006561f) {
  scale=0.081f*lbl_8006D0E8(r);
  psvec_sub_scale_add(&kn->pos,&center,scale,&diff,&kn->pos);
@@ -14253,10 +14255,10 @@ void fn_1_124AD4(Work_124AD4 *arg0) {
  for(vi=0,vn=arg0->nodes;vi<arg0->count;vi++,vn++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  vn->vel.x*=0.8; vn->vel.y*=0.8; vn->vel.z*=0.8;
- vn->vel.x+=(f64)(0.2*(vn->pos.x-vn->prev.x));
- vn->vel.y+=(f64)(0.2*(vn->pos.y-vn->prev.y));
- vn->vel.z+=(f64)(0.2*(vn->pos.z-vn->prev.z));
- vn->vel.x+=(f64)(0.5*random.x); vn->vel.y+=(f64)(0.5*random.y); vn->vel.z+=(f64)(0.5*random.z);
+ vn->vel.x+=(f64)FZGX_DMUL(0.2,(vn->pos.x-vn->prev.x));
+ vn->vel.y+=(f64)FZGX_DMUL(0.2,(vn->pos.y-vn->prev.y));
+ vn->vel.z+=(f64)FZGX_DMUL(0.2,(vn->pos.z-vn->prev.z));
+ vn->vel.x+=(f64)FZGX_DMUL(0.5,random.x); vn->vel.y+=(f64)FZGX_DMUL(0.5,random.y); vn->vel.z+=(f64)FZGX_DMUL(0.5,random.z);
  }
  fmodel=(u8 *)((sptr)fn_80077B14((void *)arg0->obj));
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
@@ -14519,7 +14521,7 @@ void fn_1_1256EC(Work_1256EC *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- len=(f32)(x*x)+y*y+z*z;
+ len=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -14532,12 +14534,12 @@ void fn_1_1256EC(Work_1256EC *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -14549,7 +14551,7 @@ void fn_1_1256EC(Work_1256EC *arg0) {
  f32 x,z,y,r;
  x=kn->pos.x; y=kn->pos.y; z=kn->pos.z;
  x-=center.x; y-=center.y; z-=center.z;
- r=(f32)(x*x)+y*y+z*z;
+ r=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(r<0.0047609997f) {
  scale=0.069f*lbl_8006D0E8(r);
  psvec_sub_scale_add(&kn->pos,&center,scale,&diff,&kn->pos);
@@ -14560,10 +14562,10 @@ void fn_1_1256EC(Work_1256EC *arg0) {
  for(vi=0,vn=arg0->nodes;vi<arg0->count;vi++,vn++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  vn->vel.x*=0.8; vn->vel.y*=0.8; vn->vel.z*=0.8;
- vn->vel.x+=(f64)(0.2*(vn->pos.x-vn->prev.x));
- vn->vel.y+=(f64)(0.2*(vn->pos.y-vn->prev.y));
- vn->vel.z+=(f64)(0.2*(vn->pos.z-vn->prev.z));
- vn->vel.x+=(f64)(0.5*random.x); vn->vel.y+=(f64)(0.5*random.y); vn->vel.z+=(f64)(0.5*random.z);
+ vn->vel.x+=(f64)FZGX_DMUL(0.2,(vn->pos.x-vn->prev.x));
+ vn->vel.y+=(f64)FZGX_DMUL(0.2,(vn->pos.y-vn->prev.y));
+ vn->vel.z+=(f64)FZGX_DMUL(0.2,(vn->pos.z-vn->prev.z));
+ vn->vel.x+=(f64)FZGX_DMUL(0.5,random.x); vn->vel.y+=(f64)FZGX_DMUL(0.5,random.y); vn->vel.z+=(f64)FZGX_DMUL(0.5,random.z);
  }
  fmodel=(u8 *)((sptr)fn_80077B14((void *)arg0->obj));
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
@@ -14710,9 +14712,9 @@ void fn_1_125DF0(Work_125DF0 *arg0) {
  for(i2=0,n2=arg0->nodes;i2<arg0->count;i2++,n2++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  n2->prev=n2->pos;
- n2->pos.x+=n2->vel.x+(f64)(0.5*random.x);
- n2->pos.y+=n2->vel.y+(f64)(0.5*random.y);
- n2->pos.z+=n2->vel.z+(f64)(0.5*random.z);
+ n2->pos.x+=n2->vel.x+(f64)FZGX_DMUL(0.5,random.x);
+ n2->pos.y+=n2->vel.y+(f64)FZGX_DMUL(0.5,random.y);
+ n2->pos.z+=n2->vel.z+(f64)FZGX_DMUL(0.5,random.z);
  n2->vel.x+=random.x;
  n2->vel.y+=random.y;
  n2->vel.z+=random.z;
@@ -14727,9 +14729,9 @@ void fn_1_125DF0(Work_125DF0 *arg0) {
  lbl_8006DBAC((void *)((Vec3 *)(model6->mtx)));
  lbl_8006E1B0((void *)&n6->local,(void *)&target2);
  { f32 x,y,z;
- x=s*(target2.x-n6->pos.x);
+ x=FZGX_FMULS(s,(target2.x-n6->pos.x));
  y=0.98*(target2.y-n6->pos.y);
- z=s*(target2.z-n6->pos.z);
+ z=FZGX_FMULS(s,(target2.z-n6->pos.z));
  n6->pos.x+=x;
  n6->pos.y+=y;
  n6->pos.z+=z; }
@@ -14746,12 +14748,12 @@ void fn_1_125DF0(Work_125DF0 *arg0) {
  y=n5->pos.y-target.y;
  z=n5->pos.z-target.z;
  dif.x=x; dif.y=y; dif.z=z;
- d=x*x; d+=y*y; d+=z*z;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
- n5->pos.x=target.x+(f32)(dif.x*d);
- n5->pos.y=target.y+(f32)(dif.y*d);
- n5->pos.z=target.z+(f32)(dif.z*d);
+ n5->pos.x=target.x+(f32)FZGX_FMULS(dif.x,d);
+ n5->pos.y=target.y+(f32)FZGX_FMULS(dif.y,d);
+ n5->pos.z=target.z+(f32)FZGX_FMULS(dif.z,d);
  n5->prev=n5->pos;
  }
  }
@@ -15010,9 +15012,9 @@ void fn_1_126774(Work_126774 *arg0) {
  if(!(n2->flags&1)) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  n2->prev=n2->pos;
- n2->pos.x+=n2->vel.x+(f64)(0.5*random.x);
- n2->pos.y+=n2->vel.y+(f64)(0.5*random.y);
- n2->pos.z+=n2->vel.z+(f64)(0.5*random.z);
+ n2->pos.x+=n2->vel.x+(f64)FZGX_DMUL(0.5,random.x);
+ n2->pos.y+=n2->vel.y+(f64)FZGX_DMUL(0.5,random.y);
+ n2->pos.z+=n2->vel.z+(f64)FZGX_DMUL(0.5,random.z);
  n2->pos.y-=0.0013611111376020642;
  n2->vel.x+=random.x;
  n2->vel.y+=random.y;
@@ -15039,7 +15041,7 @@ void fn_1_126774(Work_126774 *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- d=x*x; d+=y*y; d+=z*z; len=d;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z); len=d;
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -15051,12 +15053,12 @@ void fn_1_126774(Work_126774 *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -15088,12 +15090,12 @@ void fn_1_126774(Work_126774 *arg0) {
  y=n5->pos.y-target.y;
  z=n5->pos.z-target.z;
  dif.x=x; dif.y=y; dif.z=z;
- d=x*x; d+=y*y; d+=z*z;
+ d=x*x; FZGX_MADD_EQ(d,y,y); FZGX_MADD_EQ(d,z,z);
  if(d>0.0004f) {
  d=lbl_8006D0B4(0.0004f/d);
- n5->pos.x=target.x+(f32)(dif.x*d);
- n5->pos.y=target.y+(f32)(dif.y*d);
- n5->pos.z=target.z+(f32)(dif.z*d);
+ n5->pos.x=target.x+(f32)FZGX_FMULS(dif.x,d);
+ n5->pos.y=target.y+(f32)FZGX_FMULS(dif.y,d);
+ n5->pos.z=target.z+(f32)FZGX_FMULS(dif.z,d);
  n5->prev=n5->pos;
  }
  }
@@ -15287,7 +15289,7 @@ void fn_1_126DE8(Sig_fn_1_10846C_Obj10846C_126DE8 *obj) {
  f32 x,z,y,r; \
  x=kn->pos.x; y=kn->pos.y; z=kn->pos.z; \
  x-=center.x; y-=center.y; z-=center.z; \
- r=(f32)(x*x)+y*y+z*z; \
+ r=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z); \
  if(r<RADIUS) { \
  scale=STRENGTH*lbl_8006D0E8(r); \
  psvec_sub_scale_add(&kn->pos,&center,scale,&diff,&kn->pos); \
@@ -15370,7 +15372,7 @@ void fn_1_12744C(Work_12744C *arg0) {
  y=a->pos.y-b->pos.y;
  z=a->pos.z-b->pos.z;
  delta.x=x; delta.y=y; delta.z=z;
- len=(f32)(x*x)+y*y+z*z;
+ len=FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(x*x),y,y),z,z);
  if(len-0.0001f>l->length) {
  inv=lbl_8006D118(len,&len);
  r=lbl_8006D0B4(l->length);
@@ -15382,12 +15384,12 @@ void fn_1_12744C(Work_12744C *arg0) {
  delta.x=cx; delta.y=cy; delta.z=cz;
  r=1.0f/(wa+wb);
  fa=wa*r; fb=wb*r;
- a->pos.x=x-(f32)(cx*fa);
- a->pos.y-=(f32)(cy*fa);
- a->pos.z-=(f32)(cz*fa);
- b->pos.x+=(f32)(cx*fb);
- b->pos.y+=(f32)(cy*fb);
- b->pos.z+=(f32)(cz*fb);
+ a->pos.x=x-(f32)FZGX_FMULS(cx,fa);
+ a->pos.y-=(f32)FZGX_FMULS(cy,fa);
+ a->pos.z-=(f32)FZGX_FMULS(cz,fa);
+ b->pos.x+=(f32)FZGX_FMULS(cx,fb);
+ b->pos.y+=(f32)FZGX_FMULS(cy,fb);
+ b->pos.z+=(f32)FZGX_FMULS(cz,fb);
  }
  }
  }
@@ -15406,10 +15408,10 @@ void fn_1_12744C(Work_12744C *arg0) {
  for(vi=0,vn=arg0->nodes;vi<arg0->count;vi++,vn++) {
  fn_1_1286F4((void *)((Sig_fn_1_1286F4_Vec3f *)&random));
  vn->vel.x*=0.8; vn->vel.y*=0.8; vn->vel.z*=0.8;
- vn->vel.x+=(f64)(0.2*(vn->pos.x-vn->prev.x));
- vn->vel.y+=(f64)(0.2*(vn->pos.y-vn->prev.y));
- vn->vel.z+=(f64)(0.2*(vn->pos.z-vn->prev.z));
- vn->vel.x+=(f64)(0.5*random.x); vn->vel.y+=(f64)(0.5*random.y); vn->vel.z+=(f64)(0.5*random.z);
+ vn->vel.x+=(f64)FZGX_DMUL(0.2,(vn->pos.x-vn->prev.x));
+ vn->vel.y+=(f64)FZGX_DMUL(0.2,(vn->pos.y-vn->prev.y));
+ vn->vel.z+=(f64)FZGX_DMUL(0.2,(vn->pos.z-vn->prev.z));
+ vn->vel.x+=(f64)FZGX_DMUL(0.5,random.x); vn->vel.y+=(f64)FZGX_DMUL(0.5,random.y); vn->vel.z+=(f64)FZGX_DMUL(0.5,random.z);
  }
  fmodel=(u8 *)((sptr)fn_80077B14((void *)arg0->obj));
  lbl_8006DBAC((void *)((Vec3 *)(arg0->owner->model->entries[INDEX(arg0->index)].mtx)));
@@ -15619,13 +15621,13 @@ void fn_1_1286F4(Vec3 *out) {
         b = lbl_801A63C0;
         lbl_801A63C0 = lbl_801A63C0 * 0x676A4B6B + 0x33CB;
         c = lbl_801A63C0;
-        fx = -0.00019999999494757503f + (f32)(0.00039999998989515007f * ((s32)((a >> 16) & 0x7FFF) / 32767.0f));
+        fx = -0.00019999999494757503f + (f32)FZGX_FMULS(0.00039999998989515007f, ((s32)((a >> 16) & 0x7FFF) / 32767.0f));
         lbl_1_bss_88B40.x = fx;
-        fy = -9.999999747378752e-05f + (f32)(0.00019999999494757503f * ((s32)((b >> 16) & 0x7FFF) / 32767.0f));
+        fy = -9.999999747378752e-05f + (f32)FZGX_FMULS(0.00019999999494757503f, ((s32)((b >> 16) & 0x7FFF) / 32767.0f));
         lbl_1_bss_88B40.y = fy;
-        fz = -0.00019999999494757503f + (f32)(0.00039999998989515007f * ((s32)((c >> 16) & 0x7FFF) / 32767.0f));
+        fz = -0.00019999999494757503f + (f32)FZGX_FMULS(0.00039999998989515007f, ((s32)((c >> 16) & 0x7FFF) / 32767.0f));
         lbl_1_bss_88B40.z = fz;
-        len = (f32)(fx * fx) + fy * fy + fz * fz;
+        len = FZGX_ADD_MUL(FZGX_ADD_MUL((f32)(fx * fx), fy, fy), fz, fz);
         if (len > 1.6000001778593287e-05f) {
             f32 s = 0.004000000189989805f / lbl_8006D0B4(len);
             lbl_1_bss_88B40.x *= s;
@@ -15678,8 +15680,8 @@ f32 fn_1_1289BC(const Point1024C4 *a, const Point1024C4 *b) {
     f32 dy = a->v[1] - b->v[1];
     f32 dx = a->v[0] - b->v[0];
     f32 result = dx * dx;
-    result += dy * dy;
-    result += dz * dz;
+    FZGX_MADD_EQ(result, dy, dy);
+    FZGX_MADD_EQ(result, dz, dz);
     return result;
 }
 /* fzgx:end fn_1_1289BC */
@@ -15696,10 +15698,10 @@ f32 fn_1_1289F0(Vec3 *a, Vec3 *b, Vec3 *c) {
     psvec_sub(b, a, &ab);
     ab.x = lbl_8006D6FC(&ac, &ab);
     cosine = ac.x * ac.x;
-    cosine = ac.y * ac.y + cosine;
-    cosine = ac.z * ac.z + cosine;
+    cosine = FZGX_FMADDS(ac.y, ac.y, cosine);
+    cosine = FZGX_FMADDS(ac.z, ac.z, cosine);
     length = lbl_8006D0B4(cosine);
-    return length * lbl_8006D0B4(1.0f - (f32)(ab.x * ab.x));
+    return length * lbl_8006D0B4(1.0f - (f32)FZGX_FMULS(ab.x, ab.x));
 }
 /* fzgx:end fn_1_1289F0 */
 

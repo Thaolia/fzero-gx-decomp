@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/background.h"
 
@@ -67,11 +68,11 @@ f32 fn_1_9DDA8(s32 count, BackgroundCurveKey *keys, s32 derivative, f32 t) {
             a = t - p->time;
             dt = keys->time - p->time;
             d = p->value - keys->value;
-            m0 = (dt * p->tanOut);
+            m0 = FZGX_FMULS(dt, p->tanOut);
             u = a / dt;
-            s = m0 + (dt * keys->tanIn);
-            return m0 + (((u * u) * (((2.0f * d) + s) / 3.0f))
-                         - (u * ((m0 + ((3.0f * d) + s)) / 2.0f)));
+            s = m0 + FZGX_FMULS(dt, keys->tanIn);
+            return m0 + (FZGX_FMULS((u * u), ((FZGX_FMULS(2.0f, d) + s) / 3.0f))
+                         - FZGX_FMULS(u, ((m0 + (FZGX_FMULS(3.0f, d) + s)) / 2.0f)));
         }
     } else {
         switch (p->type) {
@@ -81,19 +82,19 @@ f32 fn_1_9DDA8(s32 count, BackgroundCurveKey *keys, s32 derivative, f32 t) {
             dt = keys->time - p->time;
             a = t - p->time;
             u = a / dt;
-            lin = p->value * (1.0 - u);
+            lin = FZGX_DMUL(p->value, (1.0 - u));
             return lin + (keys->value * u);
         default:
             a = t - p->time;
             dt = keys->time - p->time;
             u = a / dt;
-            u2 = (u * u);
-            u3 = (u2 * u);
+            u2 = FZGX_FMULS(u, u);
+            u3 = FZGX_FMULS(u2, u);
             w = u3 - u2;
-            e = (2.0f * w) - u2;
+            e = FZGX_FMULS(2.0f, w) - u2;
             b = u + (w - u2);
-            return (((1.0f + e) * p->value) - (e * keys->value))
-                   + (dt * ((p->tanOut * b) + (w * keys->tanIn)));
+            return (FZGX_FMULS((1.0f + e), p->value) - FZGX_FMULS(e, keys->value))
+                   + FZGX_FMULS(dt, (FZGX_FMULS(p->tanOut, b) + FZGX_FMULS(w, keys->tanIn)));
         }
     }
 }
@@ -275,14 +276,15 @@ f32 fn_1_9DFB8(s32 count, const BackgroundCurveKey *keys, s32 *cursor, s32 deriv
         dt = next->time - p->time;
         u = (t - p->time) / dt;
         if (p->type == 1) {
-            return p->value * (1.0f - u) + next->value * u;
+            return fzgx_fmadds(p->value, (1.0f - u), fzgx_fmuls(next->value, u));
         }
-        u2 = u * u;
-        w = u * u2 - u2;
-        e = (1.0f + 1.0f) * w - u2;
+        /* the retail asm fuses the first product of each sum and keeps the other one a plain fmuls */
+        u2 = fzgx_fmuls(u, u);
+        w = fzgx_fmuls(u, u2) - u2;
+        e = fzgx_fmsubs((1.0f + 1.0f), w, u2);
         b = (w - u2) + u;
-        return (p->value * (e + 1.0f) - e * next->value)
-               + (p->tanOut * b + w * next->tanIn) * dt;
+        return fzgx_fmadds(fzgx_fmadds(p->tanOut, b, fzgx_fmuls(w, next->tanIn)), dt,
+                           fzgx_fmsubs(p->value, (e + 1.0f), fzgx_fmuls(e, next->value)));
     }
     if (derivative > 0) {
         return result;

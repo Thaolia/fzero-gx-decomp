@@ -84,6 +84,7 @@ extern void lbl_8006D5A4(Vec3 *a, Vec3 *b, Vec3 *out, f32 t);
 extern void fn_1_DF6AC(Vec *, Vec *, Vec *, Vec *, Vec *, f32, f32, f32, f32, f32, f32);
 
 /* fzgx:begin fn_1_DDF80 */
+#include "fzgx_ppcfp_expr.h"
 /* bg_for.c's literal pool: -1.0f at 0x0, 0.0f at 0x20, 1.0f at 0x28 */
 typedef struct {
     f32 neg_one;
@@ -120,11 +121,11 @@ static inline void cross(Vec *a, Vec *b, Vec *out) {
     ax = a->x;
 
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -145,8 +146,8 @@ static inline f32 dot(Vec *a, Vec *b) {
     az = a->z;
     bz = b->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -162,7 +163,7 @@ void fn_1_DDF80(Vec *a, Vec *b, Vec *along, Vec *side, f32 along_scale, f32 side
     f32 s;
 
     c = lbl_8006D534(a, b);
-    s = lbl_8006D0B4(pool->one - (f32)(c * c));
+    s = lbl_8006D0B4(pool->one - FZGX_FMULS_CAST(c, c));
     fn_80008BA8(along, b, sizeof(Vec));
     lbl_8006D5F0(along, along, along_scale * c);
     fn_80008BA8(&pos, a, sizeof(Vec));
@@ -182,6 +183,7 @@ void fn_1_DDF80(Vec *a, Vec *b, Vec *along, Vec *side, f32 along_scale, f32 side
 /* fzgx:end fn_1_DDF80 */
 
 /* fzgx:begin fn_1_DE180 */
+#include "fzgx_ppcfp_expr.h"
 typedef struct fn_1_DE180_Obj {
     u8 pad_0[0x18];
     f32 unk_18;
@@ -214,11 +216,11 @@ static inline void fn_1_DE180_cross(Vec3 *a, Vec3 *b, Vec3 *out) {
     f32 y;
     by = b->y;
     y = az * bx;
-    y -= ax * bz;
+    FZGX_MSUB_EQ(y, ax, bz);
     z = ax * by;
-    z -= ay * bx;
+    FZGX_MSUB_EQ(z, ay, bx);
     x = ay * bz;
-    x -= az * by;
+    FZGX_MSUB_EQ(x, az, by);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -239,8 +241,8 @@ static inline f32 fn_1_DE180_dot(Vec3 *a, Vec3 *b) {
     az = a->z;
     bz = b->z;
     result = ax * bx;
-    result += ay * by;
-    result += az * bz;
+    FZGX_MADD_EQ(result, ay, by);
+    FZGX_MADD_EQ(result, az, bz);
     return result;
 }
 
@@ -288,7 +290,7 @@ void fn_1_DE180(fn_1_DE180_Obj *obj, Vec3 *dir, f32 radius) {
     if (dist > pool->zero) {
         return;
     }
-    s = lbl_8006D0B4(pool->one - (f32)(dist * dist));
+    s = lbl_8006D0B4(pool->one - FZGX_FMULS_CAST(dist, dist));
     k = obj->unk_50;
     scale = k * -obj->unk_18;
     fn_80008BA8(&push, dir, sizeof(Vec3));
@@ -317,6 +319,7 @@ void fn_1_DE180(fn_1_DE180_Obj *obj, Vec3 *dir, f32 radius) {
 /* fzgx:end fn_1_DE180 */
 
 /* fzgx:begin fn_1_E1408 */
+#include "fzgx_ppcfp_expr.h"
 typedef struct {
     f32 unk_0;
     u8 pad4[0x1c];
@@ -350,8 +353,8 @@ static inline s32 E1408_sweep(const E1408Pool *pool, E1408Vec *dp, E1408Vec *dv,
     f32 z = dp->z;
 
     A = x * x;
-    A += y * y;
-    A += z * z;
+    FZGX_MADD_EQ(A, y, y);
+    FZGX_MADD_EQ(A, z, z);
     if (A < pool->unk_7C) {
         return 0;
     }
@@ -362,15 +365,15 @@ static inline s32 E1408_sweep(const E1408Pool *pool, E1408Vec *dp, E1408Vec *dv,
         /* WARNING: compiler-diff device, not original code: volatile first load; a plain dv->x changes 12 disassembly lines */
         u = *(volatile f32 *)&dv->x;  /* fzgx-allow: S2 volatile view keeps the verified load order */
         length = u * u;
-        length += v * v;
-        length += w * w;
+        FZGX_MADD_EQ(length, v, v);
+        FZGX_MADD_EQ(length, w, w);
         B = u * x;
-        B += v * y;
-        B += w * z;
-        C = length - (f32)(r * r);
+        FZGX_MADD_EQ(B, v, y);
+        FZGX_MADD_EQ(B, w, z);
+        C = length - FZGX_FMULS_CAST(r, r);
     }
     zero = pool->unk_20;
-    disc = (f32)(B * B) - (f32)(A * C);
+    disc = FZGX_FMULS_CAST(B, B) - FZGX_FMULS_CAST(A, C);
     if (disc < zero) {
         return 0;
     }
@@ -435,7 +438,7 @@ s32 fn_1_E1408(E1408Object *a, E1408Object *b) {
     psvec_sub(&a->vel, &b->vel, &dv);
     psvec_sub(&a->pos, &b->pos, &dp);
     psvec_sub(&dp, &dv, &dp);
-    r = (f32)(pool->unk_CC * a->field84 * fn_1_E1408_read_pointer(a)) + (f32)(pool->unk_CC * b->field84 * fn_1_E1408_read_pointer(b));
+    r = FZGX_FMULS_CAST(pool->unk_CC * a->field84, fn_1_E1408_read_pointer(a)) + FZGX_FMULS_CAST(pool->unk_CC * b->field84, fn_1_E1408_read_pointer(b));
     if (E1408_sweep(pool, &dp, &dv, r, &t) == 0) {
         return 0;
     }

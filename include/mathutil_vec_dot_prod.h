@@ -36,13 +36,13 @@ static inline f32 mathutil_vec_dot_prod(register Vec3 *a, register Vec3 *b) {
 }
 
 #else
-/* Portable C: x1 * x2, then the y and z products added in that order.
- * fmadds rounds once to single precision; here the product is exact in f64 and the sum rounds
- * to f64, then to f32, which can differ from the fused result by one ulp in rare halfway cases. */
+/* Portable C: fmuls x1 * x2, then the y and z products fused in that order (fzgx_ppcfp.h). */
+#include "fzgx_ppcfp.h"
+
 static inline f32 mathutil_vec_dot_prod(Vec3 *a, Vec3 *b) {
-    f32 result = a->x * b->x;
-    result = (f32)((f64)a->y * b->y + result);
-    result = (f32)((f64)a->z * b->z + result);
+    f32 result = fzgx_fmuls(a->x, b->x);
+    result = fzgx_fmadds(a->y, b->y, result);
+    result = fzgx_fmadds(a->z, b->z, result);
     return result;
 }
 #endif /* __MWERKS__ */
