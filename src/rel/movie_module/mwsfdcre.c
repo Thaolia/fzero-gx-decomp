@@ -100,7 +100,7 @@ typedef struct MwsCreateData {
 extern MwsCreateData lbl_12_data_D38;
 #endif
 extern void fn_12_3ABE0(void);
-extern void fn_12_3AA58(void);
+extern u32 fn_12_3AA58(MwsPlayer *self);
 extern void mwSfdDestroy(MwsPlayer *player);
 extern void fn_12_39930(void *object, void *argument);
 extern void fn_12_3901C(void *module);
@@ -729,7 +729,7 @@ static const char lbl_12_rodata_21F4[0x28] = "E20010703D mwPlyCreateSofdec: set 
 #ifdef __MWERKS__
 MwsPlayerInterfaceTable lbl_12_data_D38 = {
     {0, 0, 0},
-    {fn_12_3ABE0, fn_12_3AA58, (void (*)(void))mwSfdDestroy, (void (*)(void))fn_12_39930, (void (*)(void))fn_12_3901C,
+    {fn_12_3ABE0, (void (*)(void))fn_12_3AA58, (void (*)(void))mwSfdDestroy, (void (*)(void))fn_12_39930, (void (*)(void))fn_12_3901C,
      (void (*)(void))fn_12_3A264, (void (*)(void))fn_12_39F48, (void (*)(void))mwSfdPause, (void (*)(void))fn_12_39EF8,
      (void (*)(void))fn_12_39EA4, (void (*)(void))fn_12_39E54, (void (*)(void))fn_12_39E00, (void (*)(void))fn_12_3916C,
      (void (*)(void))fn_12_393F0}};
