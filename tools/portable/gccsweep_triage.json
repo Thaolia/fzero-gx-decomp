@@ -18,13 +18,13 @@
   "why": "r315: the original call passes one argument more than its format converts (retail evaluates and ignores it, `INT_FACE_TEST`, `---`, `%s%d\\201c`): harmless, no conversion lost"
  },
  {
-  "file": "src/rel/option/_prolog.c",
+  "file": "src/rel/option/_prolog_b.c",
   "fn": "fn_4_2394",
   "class": "format-extra-args",
   "why": "r315: the original call passes one argument more than its format converts (retail evaluates and ignores it, `INT_FACE_TEST`, `---`, `%s%d\\201c`): harmless, no conversion lost"
  },
  {
-  "file": "src/rel/option/_prolog.c",
+  "file": "src/rel/option/_prolog_b.c",
   "fn": "fn_4_40C4",
   "class": "format-extra-args",
   "why": "r315: the original call passes one argument more than its format converts (retail evaluates and ignores it, `INT_FACE_TEST`, `---`, `%s%d\\201c`): harmless, no conversion lost"

@@ -22,6 +22,11 @@ the header declares against the type now defined, the new symbol names). The MWC
 --check compiles the rewritten TU as one object (tools/fzgx tutrial) and prints the section sizes, the objects in layout
 order and the scaffolding left; then run tools/consolidate/rel_hoist.py, unitcheck / tumatch and the link.
 
+--check ends with a numbered TO DO list (the only part to read): what stays manual from the rewrite (pool objects, aggregates, header types,
+scaffolding left) and what the whole-TU object measures against retail through rel_hoist.diagnose (a section that differs, with the retail
+object it falls in; a restarted literal pool and the function that begins the second one; neighbour functions that read a symbol of the
+range; an import unit that straddles it, with the rel_data_split.py command), or `READY: ...` with the command to run.
+
 Unsupported scaffolding (`fzgx_pool_*`, `fzgx_pad` of aggregates, struct-typed owners) is listed, not guessed: those
 need the hand work described in docs/TU_COLLAPSE.md ("Hoist").  --static-helpers turns `static inline` helpers into plain
 `static` (the pilot measured that the .rodata literal order of retail needs the helper pooled at its definition).
@@ -36,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 OWNER = r"lbl_\d+_(?:bss|data|rodata)_[0-9A-Fa-f]+"
 # `fn__fzgx_obj_OWNER`, `fn__fzgx_pad_ADDR`, `[fn__]OWNER__fzgx_offset_N` and the older `fn__OWNER` copies
-ALIAS = re.compile(rf"\b(?P<fn>\w+?)__fzgx_(?P<kind>obj|pad)_(?P<rest>\w+)\b|\b(?:\w+?__)?(?P<owner>{OWNER})__fzgx_offset_(?P<off>[0-9A-Fa-f]+)\b"
+ALIAS = re.compile(rf"\b(?P<fn>\w+?)__fzgx_(?P<kind>obj|pad)_(?P<rest>\w+)\b|\b(?:\w+?__)?(?P<owner>[A-Za-z_]\w*?)__fzgx_offset_(?P<off>[0-9A-Fa-f]+)\b"
                    rf"|\b(?P<fn3>fn_\d+_[0-9A-Fa-f]+)__(?P<own3>{OWNER})\b")
 RETAIL = re.compile(r"^lbl_(?P<m>\d+)_(?P<sec>bss|data|rodata)_(?P<addr>[0-9A-Fa-f]+)$")
 GROUP = re.compile(r"#ifdef __MWERKS__\n(?P<a>(?:(?!#if|#endif|#else).*\n)*?)#else\n(?P<b>(?:(?!#if|#endif|#else).*\n)*?)#endif\n")
@@ -98,6 +103,8 @@ def analyse(text, syms, mod_name):
     objs, unsupported = {}, []
 
     def obj_for(addr, sec):
+        if sec not in (".rodata", ".data", ".bss"):
+            return None  # a view of code (jump table owner, function interior): nothing to define
         key = (sec, addr)
         if key not in objs:
             # the retail symbol that holds the address names it; an inner address gets the dtk name for it
@@ -110,6 +117,10 @@ def analyse(text, syms, mod_name):
         return objs[key]
 
     def resolve(alias):
+        o = resolve_any(alias)
+        return o if o is None or o.sec in (".rodata", ".data", ".bss") else None
+
+    def resolve_any(alias):
         m = ALIAS.fullmatch(alias)
         if not m:
             return None
@@ -125,6 +136,8 @@ def analyse(text, syms, mod_name):
         r = RETAIL.match(rest)
         if m["kind"] == "obj" and r:
             return obj_for(int(r["addr"], 16), SEC[r["sec"]])
+        if m["kind"] == "obj" and rest in by_name:
+            return obj_for(by_name[rest][1], by_name[rest][0])
         if m["kind"] == "pad":
             addr = int(rest, 16)
             home = next((n for n, (s, a, z) in by_name.items() if a <= addr < a + max(z, 1) and s in (".bss", ".data", ".rodata")), None)
@@ -176,7 +189,23 @@ def analyse(text, syms, mod_name):
     return objs, defs, aliases, sorted(set(unsupported))
 
 
-def rewrite(text, objs, defs, aliases, syms, static_helpers):
+def import_defs(module, names):
+    """{name: (plain definition text, include/extern lines)} from the data-import units (rel_import_defs.py)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    sys.path.insert(0, str(ROOT / "tools/consolidate"))
+    import rel_import_defs
+    from fzgx.project import Project
+    p = Project()
+    out = {}
+    for n in names:
+        found, _ = rel_import_defs.collect(p, module, [], {n})
+        if found:
+            inc, ext, _ = rel_import_defs.render_block(found, None)
+            out[n] = (found[0][0].render(), inc + ext)
+    return out
+
+
+def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None):
     notes = []
     # a type seen on an `extern` line of the file wins over the scaffold's (the code is written against it)
     by_name = {n for n, *_ in syms}
@@ -214,17 +243,33 @@ def rewrite(text, objs, defs, aliases, syms, static_helpers):
         text = re.sub(r"^static inline ", "static ", text, flags=re.M)
     block = ["/* The objects of this TU, in retail order. MWCC lays zero initialised objects out in definition order",
              " * (uninitialised ones follow their first use), so every scalar carries `= 0`. */"]
-    bad = []
+    bad, imported, pre_lines = [], [], []
+    imp = import_defs(module, [o.name for o in objs.values() if o.definition() is None]) if module else {}
     for o in sorted(objs.values(), key=lambda o: ((".rodata", ".data", ".bss").index(o.sec), o.addr)):
+        if re.search(rf"^(?!extern\b|static\b|return\b|goto\b|else\b|case\b|typedef\b)[A-Za-z_][\w \t\*]*?\b{re.escape(o.name)}\b\s*(?:\[[^\]]*\])*\s*(?:=|;)", text, re.M):
+            notes.append(f"{o.name}: the file already defines it under its retail name (kept in place, its order decides)")
+            continue
         d = o.definition()
+        if d is None and o.name in imp:
+            d, inc = imp[o.name]
+            d = d.rstrip("\n")
+            pre_lines += [i for i in inc if i not in pre_lines and i not in text]
+            imported.append(o.name)
+            if o.sec == ".bss" and "=" not in d:
+                bad.append(o.name)  # an uninitialised aggregate: MWCC orders it by first use, the byte comparison decides
         if d is None:
             bad.append(o.name)
             d = f"/* TODO {o.sec} array/aggregate {o.name}: no definition order available for it */"
         block.append(d)
-    m = re.match(r"(?:(?:#include[^\n]*|extern[^\n]*|)\n)*", text)
-    end = m.end()
-    # keep one blank line between the run and the block
-    text = text[:end] + ("\n" if not text[:end].endswith("\n\n") else "") + "\n".join(block) + "\n\n" + text[end:].lstrip("\n")
+    notes.append(f"{len(imported)} aggregate definitions taken from the data imports (rel_import_defs.py): " + ", ".join(imported[:8]) + (" ..." if len(imported) > 8 else "")) if imported else None
+    # the block goes where the prologue's types are all known: right before the first function block
+    k = text.find("/* fzgx:begin")
+    if k >= 0:
+        text = text[:k] + "".join(i + "\n" for i in pre_lines) + "\n".join(block) + "\n\n" + text[k:]
+    else:
+        m = re.match(r"(?:(?:#include[^\n]*|extern[^\n]*|)\n)*", text)
+        end = m.end()
+        text = text[:end] + ("\n" if not text[:end].endswith("\n\n") else "") + "".join(i + "\n" for i in pre_lines) + "\n".join(block) + "\n\n" + text[end:].lstrip("\n")
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text, notes, bad
 
@@ -242,47 +287,76 @@ def main():
     a = ap.parse_args()
     path = Path(a.file) if a.file else ROOT / "src" / a.tu
     module = a.tu.split("/")[1]
-    text = path.read_text()
+    original = text = path.read_text()
+    # older generations spell the copies `fn_X__fn_X_NAME` and `fn_X_fzgx_obj_NAME`: bring them to `fn_X__NAME` / `fn_X__fzgx_obj_NAME`
+    text = re.sub(r"\b(fn_\d+_[0-9A-Fa-f]+)__\1_(?=\w)", r"\1__", text)
+    text = re.sub(r"\b(fn_\d+_[0-9A-Fa-f]+)_fzgx_(obj|pad)_", r"\1__fzgx_\2_", text)
     syms = load_symbols(a.symbols or ROOT / "config/GFZE01" / module / "symbols.txt")
     objs, defs, aliases, unsupported = analyse(text, syms, module)
-    new, notes, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers)
+    new, notes, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers, module)
     for o in sorted(objs.values(), key=lambda o: (o.sec, o.addr)):
         print(f"{o.sec:7} {o.addr:#09x} {o.name:24} {(o.type or '?')}{o.arr} <- {', '.join(sorted(o.aliases))}", file=sys.stderr)
     for n in notes:
         print("note:", n, file=sys.stderr)
-    if unsupported:
-        print("MANUAL (unsupported scaffolding):", ", ".join(unsupported), file=sys.stderr)
-    if bad:
-        print("MANUAL (aggregate in .bss/.data has no definition-order spelling):", ", ".join(bad), file=sys.stderr)
     hdir = Path(a.headers) if a.headers else ROOT / "include/rel" / module
+    mismatched = {}  # object -> (header declaration, new type, [headers])
     for o in sorted(objs.values(), key=lambda o: o.addr):
+        mine = (o.type or "").replace("static ", "").strip() + o.arr
+        if not mine:
+            continue  # no definition emitted for it (listed under MANUAL)
         for h in sorted(hdir.glob("*.h")):
             ht = h.read_text()
             m = re.search(rf"^extern\s+(?:const\s+)?(\w[\w\s]*?\s*\**)\s*\b{re.escape(o.name)}\b\s*(\[[^\]]*\])?;", ht, re.M)
             struct = re.search(rf"^typedef struct \{{.*?\}} (Obj_\w+);\n(?:[^\n]*\n)*?extern \1 {re.escape(o.name)};", ht, re.M | re.S)
             decl = (m[1].strip() + (m[2] or "")) if m else (struct[1] if struct else None)
-            mine = (o.type or "").replace("static ", "").strip() + o.arr
             if decl and decl.replace(" ", "") != mine.replace(" ", ""):
-                print(f"header: {h.name} declares {o.name} as `{decl}`, now defined as `{mine}`: set \"{o.name}\": {{\"type\": \"{mine}\"}} in "
-                      f"config/GFZE01/{module}/typedefs.json, then `fzgx headers --module {module} --tu {a.tu.split('/', 2)[2]} --only {o.name} --write` "
-                      f"(inside flock .fzgx/portable/headers.lock) and unitcheck every includer", file=sys.stderr)
+                mismatched.setdefault(o.name, (decl, mine, []))[2].append(h.name)
+    todo = []
+    for name, (decl, mine, headers) in mismatched.items():
+        print(f"header: {', '.join(headers)} declare {name} as `{decl}`, now defined as `{mine}`", file=sys.stderr)
+    if mismatched:
+        names = " ".join(f"--only {n}" for n in list(mismatched)[:3])
+        todo.append(f"{len(mismatched)} header type(s) disagree with the definitions now emitted ({', '.join(list(mismatched)[:5])}{'...' if len(mismatched) > 5 else ''}): "
+                    f"either the definition takes the header's type, or set each in config/GFZE01/{module}/typedefs.json (`\"NAME\": {{\"type\": \"T\"}}`) "
+                    f"and run `fzgx headers --module {module} --tu {a.tu.split('/', 2)[2]} {names} --write` inside `flock .fzgx/portable/headers.lock`, then unitcheck every includer")
+    if unsupported:
+        print("MANUAL (unsupported scaffolding):", ", ".join(unsupported), file=sys.stderr)
+        todo.append("scaffolding the rewrite cannot place: " + ", ".join(unsupported[:8])
+                    + " (`fzgx_pool_gap_*`: a retail object the TU never names, define it as `lbl_<m>_<section>_<ADDR>` with the size symbols.txt gives; "
+                    "`fzgx_pool_rodata_*`/`_data_*`/`_table_*`/`_color*`: literals and tables the functions' own constants regenerate once the TU is one unit, "
+                    "else define each under its retail name)")
+    if bad:
+        print("MANUAL (aggregate in .bss/.data has no definition-order spelling):", ", ".join(bad), file=sys.stderr)
+        todo.append("an aggregate in .bss/.data goes to .data under MWCC and an uninitialised one follows its first use: place " + ", ".join(bad[:8])
+                    + " by hand (retail order = the order its first users appear in the TU; see docs/TU_COLLAPSE.md, Hoist)")
     left = sorted(set(re.findall(r"\b\w*__fzgx_\w+\b", new)))
     if left:
         print("scaffolding still in the text:", ", ".join(left[:12]), file=sys.stderr)
+        todo.append("scaffolding still in the text (unrecognised alias forms): " + ", ".join(left[:8]) + ": map each to its retail object by hand")
+    views = [n.split(":")[0] for n in notes if "taken from a view declaration" in n]
+    if views:
+        todo.append(f"{len(views)} object(s) get their type from a view declaration only, no definition was seen ({', '.join(views[:5])}{'...' if len(views) > 5 else ''}): "
+                    "check each type (an `u8[]` placeholder is not an object layout) against the retail size in symbols.txt")
     if a.apply:
         path.write_text(new)
     elif a.out:
         Path(a.out).write_text(new)
     else:
-        sys.stdout.writelines(difflib.unified_diff(text.splitlines(True), new.splitlines(True), f"a/src/{a.tu}", f"b/src/{a.tu}"))
+        sys.stdout.writelines(difflib.unified_diff(original.splitlines(True), new.splitlines(True), f"a/src/{a.tu}", f"b/src/{a.tu}"))
     if a.check:
         sys.path.insert(0, str(ROOT / "tools"))
+        sys.path.insert(0, str(ROOT / "tools/consolidate"))
+        import rel_hoist
         from fzgx import poolfix, tutrial
         from fzgx.project import Project
         p = Project()
         obj, msg = tutrial.compile_tu(p, a.tu, text=new)
         if not obj:
-            sys.exit("rewritten TU does not compile:\n" + msg)
+            todo.insert(0, "the rewritten TU does not compile (fix the manual items below first, then re-run --check):\n" + msg.strip()[-600:])
+            print(f"\nTO DO before rel_hoist.py ({len(todo)}):", file=sys.stderr)
+            for n, item in enumerate(todo, 1):
+                print(f" {n}. " + item.replace("\n", "\n    "), file=sys.stderr)
+            sys.exit(1)
         e = poolfix.Elf(obj.read_bytes())
         for s in e.sections:
             if s["size"] and s["name"] in (".text", ".rodata", ".data", ".bss"):
@@ -290,6 +364,19 @@ def main():
         for s in sorted((s for s in e.symbols() if 0 < s["shndx"] < len(e.sections) and e.sections[s["shndx"]]["name"] in (".data", ".bss", ".rodata") and s["name"] and not s["name"].startswith((".", "@"))),
                         key=lambda s: (e.sections[s["shndx"]]["name"], s["value"])):
             print(f"  {e.sections[s['shndx']]['name']:8} {s['value']:#06x} {s['size']:#x} {s['name']}", file=sys.stderr)
+        try:
+            found = rel_hoist.diagnose(p, a.tu, text=new)
+        except ValueError as exc:
+            found = [str(exc)]
+        todo += found
+        print("", file=sys.stderr)
+        if todo:
+            print(f"TO DO before rel_hoist.py ({len(todo)}):", file=sys.stderr)
+            for n, item in enumerate(todo, 1):
+                print(f" {n}. " + item.replace("\n", "\n    "), file=sys.stderr)
+        else:
+            print(f"READY: the whole-TU object lands in retail; next `python3 tools/consolidate/rel_hoist.py {a.tu} --symbols --patch OUT.patch` "
+                  f"(--apply to link) then tumatch --only {Path(a.tu).name}", file=sys.stderr)
 
 
 if __name__ == "__main__":

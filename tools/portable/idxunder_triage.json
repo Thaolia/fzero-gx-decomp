@@ -220,7 +220,7 @@
   "why": "r490: `(v3 + 0x10000) - 270` is the constant offset 0xFEF2 + v3 of the loop counter (starts at 0, `v3 < (s8)fn_1_86624()`): never below 270, and the same value on both targets"
  },
  {
-  "file": "src/rel/option/_prolog.c",
+  "file": "src/rel/option/_prolog_b.c",
   "fn": "fn_4_4DF8",
   "why": "r490: `31 - __cntlzw(v)` with v a button/stick mask of the controller configuration (lbl_4_bss_C4, written by the configuration screen as a one-bit mask); 0 would index `[-1]` on retail too. Data contract, not proved here"
  },

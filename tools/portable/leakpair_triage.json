@@ -7,7 +7,7 @@
   "why": "r500: sum of the module's leaked task pool blocks (the L-leak rows of the same file): retail leaks them too, the host leaks 1.7x as much per entry; reclaimed when heap 1 is re-created (fn_1_451C). A budget question: compare with the port's `mem:` log (free bytes of heap 1 per entry of the module) before acting"
  },
  {
-  "file": "src/rel/option/_prolog.c",
+  "file": "src/rel/option/_prolog_b.c",
   "fn": "(module)",
   "cls": "L-budget",
   "rank": "LOW",
@@ -98,7 +98,7 @@
   "why": "r500: task pool block of the module's task manager, taken in `_prolog` (TASK_POOL_SIZE(n): 0x173C bytes on retail for 0x80 nodes, 0x2968 on the host) and never freed: `_epilog` selects the pool with fn_1_435C and tears its tasks down with fn_1_41A8, nothing frees the block, and the retail parse leaks it too (the same row with the smaller size), so this is the budget question already triaged in heapbudget_triage.json (R-nofree), not a port defect: the block lives until heap 1 is re-created (fn_1_451C). The growth per entry is in the module's L-budget row; the port's `mem:` log (free bytes of heap 1 across entries of the module) settles it. Not freed in the source: lbl_1_bss_DAC still names the pool after `_epilog` (fn_1_435C only stores it), so a host-only free is a use-after-free risk and a behaviour change"
  },
  {
-  "file": "src/rel/option/_prolog.c",
+  "file": "src/rel/option/_prolog_b.c",
   "fn": "_prolog",
   "cls": "L-leak",
   "rank": "MED",

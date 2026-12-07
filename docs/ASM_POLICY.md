@@ -99,6 +99,12 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
   changes identify themselves in commit and PR titles.
 - Assembly inserted solely to steer the compiler, such as dead register writes,
   is not original assembly. A scoped original-assembly entry cannot legitimize it.
+- Layout placeholders (owner, 2026-12-07): an invented, never-called `static` function whose only purpose
+  is to make MWCC lay out a TU's `.bss` in retail order is a device and carries the marker comment. It is
+  accepted for a TU hoist only when the hoist lowers the total number of devices (the TU's own removed
+  devices exceed the placeholders it adds, as `main_rel/load.c`: 7 devices become 4). Decide per TU; the
+  gate's device count (`grep -r "compiler-diff device" src include | wc -l`, 841 at 2026-12-07) must go down,
+  never up, and a placeholder that only moves the count is refused.
 - Removing a device is real remaining work. Replacements still need the full
   compiler, object, relocation, lint and sixteen-target hash gates.
 

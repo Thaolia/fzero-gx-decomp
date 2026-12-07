@@ -1,7 +1,6 @@
 #include "types.h"
 #include "sofdec/mwsst.h"
 #include "sofdec/sfd_adxt.h"
-#include "fzgx_interior.h"
 #include "fzgx_run.h"
 #include "sofdec/mwsfdlib_state.h"
 #include "sofdec/mws_player.h"
@@ -27,16 +26,6 @@ typedef void (*SfdErrorCallback)(SfdCallbackObject object, int error);
 
 typedef struct SfxHandle SFXHandle;
 
-struct mwsfdcre____rodata_0 {
-    unsigned char padding_0[580];
-    const char picture_user_internal_error[54];
-    unsigned char padding_670[2];
-    const char create_picture_short_message[58];
-    unsigned char padding_730[162];
-    const char reset_stop_failed[49];
-    unsigned char padding_937[3];
-    const char reset_error_callback_failed[53];
-};
 
 
 
@@ -98,7 +87,17 @@ extern void fn_12_353FC(MwsPlayer *player);
 #ifdef __MWERKS__
 extern MwsPlayerInterfaceTable lbl_12_data_D38;
 #else
-#include "rel/movie_module/data/lbl_12_data_D38.h"
+/* Outside MWCC the retail range D38..E90 is one object with real members; the retail names of the presets
+ * (lbl_12_data_D7C ...) are macros onto them. The offsets are checked where the object is defined. */
+typedef struct MwsCreateData {
+    MwsPlayerInterfaceTable table;
+    SfdCreateConfig create[3];
+    SfdMpvParameters mpv;
+    SfdAdxtParameters adxt;
+    s32 ring_alignment;
+    s32 at_154;
+} MwsCreateData;
+extern MwsCreateData lbl_12_data_D38;
 #endif
 extern void fn_12_3ABE0(void);
 extern void fn_12_3AA58(void);
@@ -128,22 +127,38 @@ extern const SfdTransportInterface lbl_12_rodata_B90;
 extern const SfdTransportInterface lbl_12_rodata_BD8;
 extern const SfdTransportInterface lbl_12_rodata_E90;
 extern const SfdTransportInterface lbl_12_rodata_EC8;
-extern char lbl_12_rodata_1DF4[33];
 extern s32 fn_12_2B188(void *, void *);
-extern char lbl_12_rodata_221C[33];
-extern char lbl_12_rodata_2240[45];
 extern int fn_12_38704(MwsCreateParams *params);
 extern int fn_12_35DB4(int width, int height);
 extern s32 fn_12_35548(MwsCreateParams *);
-extern char lbl_12_rodata_1E18[40];
-extern char lbl_12_rodata_1E40[41];
 extern void fn_12_23E0C(void *, s32, SfdMediaInfo *);
 extern void fn_12_336CC(const void *data, u32 size, void *out);
-extern const char lbl_12_rodata_1E6C[0x20];
-extern const char lbl_12_rodata_1E8C[];
-extern char lbl_12_rodata_1D88[];
 extern s32 fn_12_2B358(uptr arg0);
-extern const char lbl_12_rodata_2184[];
+
+#pragma readonly_strings on
+
+static const SfdTransportSetup lbl_12_rodata_1D88 = {{
+    &lbl_12_rodata_B58, &lbl_12_rodata_B90, &lbl_12_rodata_BD8, &lbl_12_rodata_A18,
+    0, 0, &lbl_12_rodata_EC8, &lbl_12_rodata_A80, &lbl_12_rodata_E90}};
+static const SfdTransportSetup lbl_12_rodata_1DAC = {{
+    &lbl_12_rodata_B58, 0, &lbl_12_rodata_BD8, 0, 0, 0, &lbl_12_rodata_EC8, 0, 0}};
+static const SfdTransportSetup lbl_12_rodata_1DD0 = {{
+    &lbl_12_rodata_B58, &lbl_12_rodata_B90, &lbl_12_rodata_BD8, 0, 0, 0,
+    &lbl_12_rodata_EC8, 0, &lbl_12_rodata_E90}};
+static const char lbl_12_rodata_1DF4[] = "E2053001 MWSFD_Malloc: cnt over.";
+static const char lbl_12_rodata_1E18[0x28] = "E204161: mwPlyGetHdrInf(): NULL pointer";
+static const char lbl_12_rodata_1E40[] = "E204162: mwPlyGetHdrInf(): bufsize error";
+static const char lbl_12_rodata_1E6C[0x20] = "E20010703E MWSFCRE_DestroySfd: ";
+static const char lbl_12_rodata_1E8C[] = "E2053005: forgot free.";
+static const char lbl_12_rodata_1EA4[0x24] = "E2053003: not enough work: sfx_wk";
+static const char lbl_12_rodata_1EC8[0x28] = "E2053004: not enough work: ainfsj_buf";
+static const char lbl_12_rodata_1EF0[0x24] = "E3012102: Buffer format is invalid.";
+static const char lbl_12_rodata_1F14[] = "E1122612 mwPlyCreateSofdec : cprm is NULL.";
+static const char lbl_12_rodata_1F40[] = "W2000 mwPlyCreateSofdec:can't create handle";
+static const char lbl_12_rodata_1F6C[] = "E2053006 mwPlyCreateSofdec: Didn't set malloc/free func.";
+static const char lbl_12_rodata_1FA8[] = "E2012 mwPlyCreate:can't create SFD";
+static const char lbl_12_rodata_1FCC[] = "E02120501: Internal Error: mwsfcre_AttachPicUsrBuf().";
+static const char lbl_12_rodata_2004[] = "E02120502: mwsfcre_AttachPicUsrBuf(): usrdatbuf is short.";
 
 static inline void mwsfcre_FreeAll(MwsPlayer *player) {
     MwsLibraryWork *work;
@@ -177,6 +192,7 @@ static inline int mwsfcre_CalcFrameSize(int source_width, int source_height) {
 }
 
 /* fzgx:begin fn_12_35E34 */
+#pragma use_lmw_stmw on
 /* --- rel/movie_module/fn_12_35DDC.c --- */
 
 /* --- rel/movie_module/fn_12_35E34.c --- */
@@ -313,7 +329,7 @@ s32 fn_12_36208(MwsPlayer *m) {
     void *ptr;
     s32 off;
     s32 i = 0;
-    const char *base = lbl_12_rodata_1D88;
+    const char *base = (const char *)(uptr)&lbl_12_rodata_1D88;
     MsgRef msg;
     ModRef mm;
     const char * lab_t0;
@@ -351,7 +367,7 @@ s32 fn_12_36208(MwsPlayer *m) {
     }
 
     if (ptr == 0) {
-        lab_t0 = FZGX_RUN_ADDR(msg.value + 0x11c, lbl_12_rodata_1E8C + 0x18);
+        lab_t0 = FZGX_RUN_ADDR(msg.value + 0x11c, lbl_12_rodata_1EA4);
         MWSFSVM_Error(lab_t0);
         for (i = 0; i < 32; i++) {
             slot = &mm.value->allocations[31 - i];
@@ -399,7 +415,7 @@ s32 fn_12_36208(MwsPlayer *m) {
         }
 
         if (ptr2 == 0) {
-            lab_t0 = FZGX_RUN_ADDR(msg.value + 0x140, lbl_12_rodata_1E8C + 0x3c);
+            lab_t0 = FZGX_RUN_ADDR(msg.value + 0x140, lbl_12_rodata_1EC8);
             MWSFSVM_Error(lab_t0);
             for (i = 0; i < 32; i++) {
                 slot_2 = &mm.value->allocations[31 - i];
@@ -430,53 +446,6 @@ s32 fn_12_36208(MwsPlayer *m) {
 /* fzgx:end fn_12_36208 */
 
 /* fzgx:begin fn_12_364CC */
-#pragma readonly_strings on
-
-static const SfdTransportSetup fn_12_364CC__fn_12_364CC_lbl_12_rodata_1D88 = {{
-    &lbl_12_rodata_B58, &lbl_12_rodata_B90, &lbl_12_rodata_BD8, &lbl_12_rodata_A18,
-    0, 0, &lbl_12_rodata_EC8, &lbl_12_rodata_A80, &lbl_12_rodata_E90}};
-static const SfdTransportSetup fn_12_364CC__fn_12_364CC_lbl_12_rodata_1DAC = {{
-    &lbl_12_rodata_B58, 0, &lbl_12_rodata_BD8, 0, 0, 0, &lbl_12_rodata_EC8, 0, 0}};
-static const SfdTransportSetup fn_12_364CC__fn_12_364CC_lbl_12_rodata_1DD0 = {{
-    &lbl_12_rodata_B58, &lbl_12_rodata_B90, &lbl_12_rodata_BD8, 0, 0, 0,
-    &lbl_12_rodata_EC8, 0, &lbl_12_rodata_E90}};
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1DF4[] = "E2053001 MWSFD_Malloc: cnt over.";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E18[0x28] = "E204161: mwPlyGetHdrInf(): NULL pointer";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E40[] = "E204162: mwPlyGetHdrInf(): bufsize error";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E6C[0x20] = "E20010703E MWSFCRE_DestroySfd: ";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C[] = "E2053005: forgot free.";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_18[0x24] = "E2053003: not enough work: sfx_wk";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_3C[0x28] = "E2053004: not enough work: ainfsj_buf";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_64[0x24] = "E3012102: Buffer format is invalid.";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_88[] = "E1122612 mwPlyCreateSofdec : cprm is NULL.";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_B4[] = "W2000 mwPlyCreateSofdec:can't create handle";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_E0[] = "E2053006 mwPlyCreateSofdec: Didn't set malloc/free func.";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_11C[] = "E2012 mwPlyCreate:can't create SFD";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_140[] = "E02120501: Internal Error: mwsfcre_AttachPicUsrBuf().";
-static const char fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_178[] = "E02120502: mwsfcre_AttachPicUsrBuf(): usrdatbuf is short.";
-
-#pragma section code_type ".fzgxpool"
-static void fn_12_364CC_mwsfdcre_layout(void) {
-    const void *volatile object; /* fzgx-allow: S2 readonly object first-access order */
-    object = &fn_12_364CC__fn_12_364CC_lbl_12_rodata_1D88;
-    object = &fn_12_364CC__fn_12_364CC_lbl_12_rodata_1DAC;
-    object = &fn_12_364CC__fn_12_364CC_lbl_12_rodata_1DD0;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1DF4;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E18;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E40;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E6C;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_18;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_3C;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_64;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_88;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_B4;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_E0;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_11C;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_140;
-    object = fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_178;
-}
-#pragma section code_type ".text"
 
 static inline void fn_12_364CC_MWSFCRE_DestroySfd(MwsPlayer *player) {
     if (player->loader != 0) fn_80057114((uptr)player->loader);
@@ -488,12 +457,12 @@ static inline void fn_12_364CC_MWSFCRE_DestroySfd(MwsPlayer *player) {
     if (player->sfd != 0) {
         if (fn_12_2B6B0((uptr)player->sfd) != 0) {
             fn_12_38A0C(-0x132);
-            MWSFSVM_Error(fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E6C);
+            MWSFSVM_Error(lbl_12_rodata_1E6C);
         }
     }
     fn_12_3B15C(&player->sound);
     mwsfcre_FreeAll(player);
-    if (player->allocation_count != 0) MWSFSVM_Error(fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C);
+    if (player->allocation_count != 0) MWSFSVM_Error(lbl_12_rodata_1E8C);
     memset(player, 0, sizeof(*player));
     player->active = 0;
     player->interface = &lbl_12_data_D38;
@@ -514,7 +483,7 @@ static inline void fn_12_364CC_mwSfdDestroy(MWPLY handle) {
 static inline int mwsfcre_IsValidBufFmt(const MwsCreateParams *params) {
     int valid = 1;
     if (params->buffer_format != 0 && params->buffer_format != 3) {
-        MWSFSVM_Error(fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_64);
+        MWSFSVM_Error(lbl_12_rodata_1EF0);
         valid = 0;
     }
     return valid;
@@ -548,7 +517,7 @@ static inline void mwsfcre_AttachPictureUser(MwsPlayer *player, const char *shor
     int element_size;
     int skip_count;
     if (config == 0) {
-        MWSFSVM_Error(fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_140);
+        MWSFSVM_Error(lbl_12_rodata_1FCC);
     } else {
         skip_count = player->create.frame_count;
         element_size = config->element_size;
@@ -600,7 +569,7 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     int file_type;
 
     if (params == 0) {
-        MWSFSVM_Error(fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_88);
+        MWSFSVM_Error(lbl_12_rodata_1F14);
         return 0;
     }
     if (mwsfcre_IsValidBufFmt(params) != 1) {
@@ -613,11 +582,11 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     }
     if (index == 8) {
         fn_12_38A0C(-0xB);
-        MWSFSVM_Error(fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_B4);
+        MWSFSVM_Error(lbl_12_rodata_1F40);
         return 0;
     }
     if (mwsfcre_ChkMallocFn(params) == -1) {
-        MWSFSVM_Error(fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_E0);
+        MWSFSVM_Error(lbl_12_rodata_1F6C);
         return 0;
     }
 
@@ -627,11 +596,11 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     sfd = fn_12_3763C(player, params);
     player->sfd = sfd;
     if (player->sfd == 0) {
-        MWSFSVM_Error(fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_11C);
+        MWSFSVM_Error(lbl_12_rodata_1FA8);
         fn_12_364CC_mwSfdDestroy((MWPLY)player);
         return 0;
     }
-    mwsfcre_AttachPictureUser(player, fn_12_364CC__fn_12_364CC_lbl_12_rodata_1E8C__fzgx_offset_178);
+    mwsfcre_AttachPictureUser(player, lbl_12_rodata_2004);
 
     sector_count = params->decoder_count;
     file_type = params->file_type;
@@ -712,13 +681,12 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     player->active = 1;
     return player;
 }
-#pragma readonly_strings reset
 /* fzgx:end fn_12_364CC */
 
 /* fzgx:begin MWSFCRE_ResetSfdHn */
+static const char lbl_12_rodata_20E0[0x34] = "E0203261: MWSFCRE_ResetSfdHn: SFD_Stop() failed.";
+static const char lbl_12_rodata_2114[0x38] = "E0203262: MWSFCRE_ResetSfdHn: SFD_SetErrFn() failed.";
 int MWSFCRE_ResetSfdHn(MwsPlayer *player) {
-    struct mwsfdcre____rodata_0 *data = &(*((struct mwsfdcre____rodata_0 *)&lbl_12_rodata_1D88));
-
     MwsPictureUserConfig *config;
     int frame_count;
     int element_size;
@@ -726,23 +694,23 @@ int MWSFCRE_ResetSfdHn(MwsPlayer *player) {
     SfdHandle *sfd;
     sfd = player->sfd;
     if (fn_12_2B358((uptr)sfd) != 0) {
-        MWSFSVM_Error(FZGX_RUN_ADDR(data->reset_stop_failed + 0, lbl_12_rodata_1E8C + 0x254));
+        MWSFSVM_Error(lbl_12_rodata_20E0);
         return -1;
     }
     if (fn_12_249BC(sfd, fn_12_388C4, player) != 0) {
         fn_12_38A0C(-0x12F);
-        MWSFSVM_Error(FZGX_RUN_ADDR(data->reset_error_callback_failed + 0, lbl_12_rodata_1E8C + 0x288));
+        MWSFSVM_Error(lbl_12_rodata_2114);
         return -1;
     }
     config = player->picture_user;
     if (config == 0) {
-        MWSFSVM_Error(FZGX_RUN_ADDR(data->picture_user_internal_error + 0, lbl_12_rodata_1E8C + 0x140));
+        MWSFSVM_Error(lbl_12_rodata_1FCC);
     } else {
         frame_count = player->create.frame_count;
         element_size = config->element_size;
         buffer = config->buffer;
         if (config->buffer_size < (frame_count + 3) * element_size) {
-            MWSFSVM_Error(FZGX_RUN_ADDR(data->create_picture_short_message + 0, lbl_12_rodata_1E8C + 0x178));
+            MWSFSVM_Error(lbl_12_rodata_2004);
         } else if (((int)fn_12_38AE0()) == 1) {
             fn_12_2A434(player->sfd, buffer, frame_count + 3, element_size);
         }
@@ -752,158 +720,84 @@ int MWSFCRE_ResetSfdHn(MwsPlayer *player) {
 /* fzgx:end MWSFCRE_ResetSfdHn */
 
 /* fzgx:begin fn_12_3763C */
-#pragma readonly_strings on
-
-static const SfdTransportSetup fn_12_3763C__fn_12_3763C_lbl_12_rodata_1D88 = {{
-    &lbl_12_rodata_B58, &lbl_12_rodata_B90, &lbl_12_rodata_BD8, &lbl_12_rodata_A18,
-    0, 0, &lbl_12_rodata_EC8, &lbl_12_rodata_A80, &lbl_12_rodata_E90}};
-static const SfdTransportSetup fn_12_3763C__fn_12_3763C_lbl_12_rodata_1DAC = {{
-    &lbl_12_rodata_B58, 0, &lbl_12_rodata_BD8, 0, 0, 0, &lbl_12_rodata_EC8, 0, 0}};
-static const SfdTransportSetup fn_12_3763C__fn_12_3763C_lbl_12_rodata_1DD0 = {{
-    &lbl_12_rodata_B58, &lbl_12_rodata_B90, &lbl_12_rodata_BD8, 0, 0, 0,
-    &lbl_12_rodata_EC8, 0, &lbl_12_rodata_E90}};
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1DF4[] = "E2053001 MWSFD_Malloc: cnt over.";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E18[0x28] = "E204161: mwPlyGetHdrInf(): NULL pointer";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E40[] = "E204162: mwPlyGetHdrInf(): bufsize error";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E6C[0x20] = "E20010703E MWSFCRE_DestroySfd: ";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C[] = "E2053005: forgot free.";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_18[0x24] = "E2053003: not enough work: sfx_wk";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_3C[0x28] = "E2053004: not enough work: ainfsj_buf";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_64[0x24] = "E3012102: Buffer format is invalid.";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_88[] = "E1122612 mwPlyCreateSofdec : cprm is NULL.";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_B4[] = "W2000 mwPlyCreateSofdec:can't create handle";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_E0[] = "E2053006 mwPlyCreateSofdec: Didn't set malloc/free func.";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_11C[] = "E2012 mwPlyCreate:can't create SFD";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_140[] = "E02120501: Internal Error: mwsfcre_AttachPicUsrBuf().";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_178[] = "E02120502: mwsfcre_AttachPicUsrBuf(): usrdatbuf is short.";
-
+static const char lbl_12_rodata_214C[0x38] = "E02120503: mwPlyAttachPicUsrBuf(): bufsize is short.";
+static const char lbl_12_rodata_2184[0x28] = "E206011: MwsfdCrePrm: illigal buffmt.";
+static const char lbl_12_rodata_21AC[0x1C] = "E2053002: not enough work";
+static const char lbl_12_rodata_21C8[0x2C] = "E20010703C mwPlyCreateSofdec: create error";
+static const char lbl_12_rodata_21F4[0x28] = "E20010703D mwPlyCreateSofdec: set errcb";
 
 #ifdef __MWERKS__
-static MwsPlayerInterfaceTable fn_12_3763C__fn_12_3763C_lbl_12_data_D38 = {
+MwsPlayerInterfaceTable lbl_12_data_D38 = {
     {0, 0, 0},
     {fn_12_3ABE0, fn_12_3AA58, (void (*)(void))mwSfdDestroy, (void (*)(void))fn_12_39930, (void (*)(void))fn_12_3901C,
      (void (*)(void))fn_12_3A264, (void (*)(void))fn_12_39F48, (void (*)(void))mwSfdPause, (void (*)(void))fn_12_39EF8,
      (void (*)(void))fn_12_39EA4, (void (*)(void))fn_12_39E54, (void (*)(void))fn_12_39E00, (void (*)(void))fn_12_3916C,
      (void (*)(void))fn_12_393F0}};
-static SfdCreateConfig fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_44 = {
-    {&fn_12_3763C__fn_12_3763C_lbl_12_rodata_1D88, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
+SfdCreateConfig lbl_12_data_D7C = {
+    {&lbl_12_rodata_1D88, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
     3, 0x2D0, 0x240, 3, 0, 0};
-static SfdCreateConfig fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_88 = {
-    {&fn_12_3763C__fn_12_3763C_lbl_12_rodata_1DAC, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
+SfdCreateConfig lbl_12_data_DC0 = {
+    {&lbl_12_rodata_1DAC, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
     3, 0x2D0, 0x240, 3, 0, 0};
-static SfdCreateConfig fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_CC = {
-    {&fn_12_3763C__fn_12_3763C_lbl_12_rodata_1DD0, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
+SfdCreateConfig lbl_12_data_E04 = {
+    {&lbl_12_rodata_1DD0, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
     3, 0x2D0, 0x240, 3, 0, 0};
-static SfdMpvParameters fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110 = {0xC0, 0xF0, 0x160, 0x1E0, 0, 0x160, 0x1E0, 4, 0};
-static SfdAdxtParameters fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134 = {0x5DCC, 0x120, 0, 2, 0xBB80, 0xC1C0, 0};
-static s32 fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150 = 0x800;
+SfdMpvParameters lbl_12_data_E48 = {0xC0, 0xF0, 0x160, 0x1E0, 0, 0x160, 0x1E0, 4, 0};
+SfdAdxtParameters lbl_12_data_E6C = {0x5DCC, 0x120, 0, 2, 0xBB80, 0xC1C0, 0};
+s32 lbl_12_data_E88 = 0x800;
 #else
-/* views of lbl_12_data_D38 itself (its data unit holds the same values) */
-#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38 (lbl_12_data_D38.table)
-#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_44 (lbl_12_data_D38.create[0])
-#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_88 (lbl_12_data_D38.create[1])
-#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_CC (lbl_12_data_D38.create[2])
-#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110 (lbl_12_data_D38.mpv)
-#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134 (lbl_12_data_D38.adxt)
-#define fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150 (lbl_12_data_D38.ring_alignment)
+#include "layout_check.h"
+CHECK_OFFSET(MwsCreateData, create[0], 0x44);
+CHECK_OFFSET(MwsCreateData, create[1], 0x88);
+CHECK_OFFSET(MwsCreateData, create[2], 0xCC);
+CHECK_OFFSET(MwsCreateData, mpv, 0x110);
+CHECK_OFFSET(MwsCreateData, adxt, 0x134);
+CHECK_OFFSET(MwsCreateData, ring_alignment, 0x150);
+CHECK_SIZE(MwsCreateData, 0x158);
+/* One object with the real members: the retail names of the presets are its members. */
+MwsCreateData lbl_12_data_D38 = {
+    {{0, 0, 0},
+     {fn_12_3ABE0, (void (*)(void))fn_12_3AA58, (void (*)(void))mwSfdDestroy, (void (*)(void))fn_12_39930,
+      (void (*)(void))fn_12_3901C, (void (*)(void))fn_12_3A264, (void (*)(void))fn_12_39F48,
+      (void (*)(void))mwSfdPause, (void (*)(void))fn_12_39EF8, (void (*)(void))fn_12_39EA4,
+      (void (*)(void))fn_12_39E54, (void (*)(void))fn_12_39E00, (void (*)(void))fn_12_3916C,
+      (void (*)(void))fn_12_393F0}},
+    {
+        {{(const SfdTransportSetup *)&lbl_12_rodata_1D88, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
+         3, 0x2D0, 0x240, 3, 0, 0},
+        {{(const SfdTransportSetup *)&lbl_12_rodata_1DAC, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
+         3, 0x2D0, 0x240, 3, 0, 0},
+        {{(const SfdTransportSetup *)&lbl_12_rodata_1DD0, 0, {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, 0, 0x800},
+         3, 0x2D0, 0x240, 3, 0, 0}},
+    {0xC0, 0xF0, 0x160, 0x1E0, 0, 0x160, 0x1E0, 4, 0},
+    {0x5DCC, 0x120, 0, 2, 0xBB80, 0xC1C0, 0},
+    0x800,
+    0
+};
+#define lbl_12_data_D7C (lbl_12_data_D38.create[0])
+#define lbl_12_data_DC0 (lbl_12_data_D38.create[1])
+#define lbl_12_data_E04 (lbl_12_data_D38.create[2])
+#define lbl_12_data_E48 (lbl_12_data_D38.mpv)
+#define lbl_12_data_E6C (lbl_12_data_D38.adxt)
+#define lbl_12_data_E88 (lbl_12_data_D38.ring_alignment)
 #endif
 
-static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0;
-#ifdef __MWERKS__
-static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4;
-static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_8;
-static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_C;
-static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10;
-static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14;
-#else
-FZGX_OWNER(lbl_12_bss_1B9B0);
-#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x4))
-#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_8 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x8))
-#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_C (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0xC))
-#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x10))
-#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14 (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x14))
-#endif
-#ifdef __MWERKS__
-static s32 fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18;
-static int fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C;
-#else
-FZGX_OWNER(lbl_12_bss_1B9B0);
-#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 (*(s32 *)(lbl_12_bss_1B9B0__fzgx_owner + 0x18))
-#define fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C (*(int *)(lbl_12_bss_1B9B0__fzgx_owner + 0x1C))
-#endif
-static unsigned char *fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_20;
-
-static const u32 fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_1B4[2] = {0x3FE00000, 0}; /* 0.5 */
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_1BC[] = "E2013 mwPlyCreate:can't create SJ";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_1E0[] = "E2020 mwPlyCreate:can't create SJ";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_204[] = "E201185: can't create SfxHn";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_220[] = "E201212 mwPlyCreate: can't set AddInfSJ";
-static const u32 fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_248[3] = {0, 0x43300000, 0x80000000}; /* pad + int-to-double bias */
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_254[] = "E0203261: MWSFCRE_ResetSfdHn: SFD_Stop() failed.";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_288[] = "E0203262: MWSFCRE_ResetSfdHn: SFD_SetErrFn() failed.";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_2C0[0x38] = "E02120503: mwPlyAttachPicUsrBuf(): bufsize is short.";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184[0x28] = "E206011: MwsfdCrePrm: illigal buffmt.";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184__fzgx_offset_28[0x1C] = "E2053002: not enough work";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184__fzgx_offset_44[0x2C] = "E20010703C mwPlyCreateSofdec: create error";
-static const char fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184__fzgx_offset_70[0x28] = "E20010703D mwPlyCreateSofdec: set errcb";
-
-#pragma section code_type ".fzgxpool"
-static void fn_12_3763C_mwsfdcre_layout(void) {
-    const void *volatile object; /* fzgx-allow: S2 readonly object first-access order */
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_rodata_1D88;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_rodata_1DAC;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_rodata_1DD0;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1DF4;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E18;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E40;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E6C;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_18;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_3C;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_64;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_88;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_B4;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_E0;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_11C;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_140;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_178;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_1B4;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_1BC;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_1E0;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_204;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_220;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_248;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_254;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_288;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_1E8C__fzgx_offset_2C0;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184__fzgx_offset_28;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184__fzgx_offset_44;
-    object = fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184__fzgx_offset_70;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_8;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_C;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_20;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_data_D38;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_44;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_88;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_CC;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134;
-    object = &fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150;
-}
-#pragma section code_type ".text"
+/* Retail's .bss of this TU: 3763C's working sizes. A scalar with an initialiser is laid out in definition order. */
+int lbl_12_bss_1B9B0 = 0;
+int lbl_12_bss_1B9B4 = 0;
+int lbl_12_bss_1B9B8 = 0;
+int lbl_12_bss_1B9BC = 0;
+int lbl_12_bss_1B9C0 = 0;
+int lbl_12_bss_1B9C4 = 0;
+s32 lbl_12_bss_1B9C8 = 0;
+int lbl_12_bss_1B9CC = 0;
+unsigned char *lbl_12_bss_1B9D0 = 0;
 
 static inline void *mwsfcre_Alloc(MwsPlayer *player, s32 size) {
     MwsLibraryWork *work;
     void *memory;
     if (player->allocation_count >= 32) {
-        MWSFSVM_Error(fn_12_3763C__fn_12_3763C_lbl_12_rodata_1DF4);
+        MWSFSVM_Error(lbl_12_rodata_1DF4);
         return 0;
     }
     if (size < 0) return 0;
@@ -934,7 +828,7 @@ static inline int mwsfcre_CnvBufFmt(int format) {
     case 2: result = 2; break;
     case 3: result = 3; break;
     default:
-        MWSFSVM_Error(fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184);
+        MWSFSVM_Error(lbl_12_rodata_2184);
         result = 3;
         break;
     }
@@ -952,7 +846,7 @@ static inline int mwsfcre_MallocFrmTbl(MwsPlayer *player, const MwsCreateParams 
     width = params->width;
     height = params->height;
     if (params->buffer_format >= 4 || params->buffer_format < 0)
-        MWSFSVM_Error(fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184);
+        MWSFSVM_Error(lbl_12_rodata_2184);
     frame_size = mwsfcre_CalcFrameSize(width, height);
     for (index = 0; index < frame_count; index++) {
         frame_buffers[index] = mwsfcre_Alloc(player, frame_size);
@@ -1013,48 +907,48 @@ SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params) {
         sector_count = 1;
     }
     if (file_type == 2) {
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C = sector_count * (bps / 8 / 0x800 * 0x800);
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 = 0;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14 = 0;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10 = 0;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0 = 0;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4 = 0;
+        lbl_12_bss_1B9CC = sector_count * (bps / 8 / 0x800 * 0x800);
+        lbl_12_bss_1B9C8 = 0;
+        lbl_12_bss_1B9C4 = 0;
+        lbl_12_bss_1B9C0 = 0;
+        lbl_12_bss_1B9B0 = 0;
+        lbl_12_bss_1B9B4 = 0;
     } else if (file_type == 3) {
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C = sector_count * (bps / 8 / 0x800 * 0x800);
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14 = bps / 8 / 0x800 * 0x800 / 2 + 0x800;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 = 0;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10 = 0;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0 = 0;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4 = 0;
+        lbl_12_bss_1B9CC = sector_count * (bps / 8 / 0x800 * 0x800);
+        lbl_12_bss_1B9C4 = bps / 8 / 0x800 * 0x800 / 2 + 0x800;
+        lbl_12_bss_1B9C8 = 0;
+        lbl_12_bss_1B9C0 = 0;
+        lbl_12_bss_1B9B0 = 0;
+        lbl_12_bss_1B9B4 = 0;
     } else {
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C = sector_count * (bps / 8 / 0x800 * 0x800);
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14 = bps / 8 / 0x800 * 0x800 / 2 + 0x800;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 = 0;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10 = 0x5DCC;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0 = 0x5F0C;
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4 = 0xC1C0;
+        lbl_12_bss_1B9CC = sector_count * (bps / 8 / 0x800 * 0x800);
+        lbl_12_bss_1B9C4 = bps / 8 / 0x800 * 0x800 / 2 + 0x800;
+        lbl_12_bss_1B9C8 = 0;
+        lbl_12_bss_1B9C0 = 0x5DCC;
+        lbl_12_bss_1B9B0 = 0x5F0C;
+        lbl_12_bss_1B9B4 = 0xC1C0;
     }
 
     table_frames = params->frame_count;
     frame_width = params->width;
     frame_height = params->height;
     if (params->buffer_format >= 4 || params->buffer_format < 0) {
-        MWSFSVM_Error(fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184);
+        MWSFSVM_Error(lbl_12_rodata_2184);
     }
     frame_size = mwsfcre_CalcFrameSize(frame_width, frame_height);
-    fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_C = frame_size * 2;
-    fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_8 = table_frames * frame_size;
+    lbl_12_bss_1B9BC = frame_size * 2;
+    lbl_12_bss_1B9B8 = table_frames * frame_size;
 
-    allocation_size = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 + fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14 + fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10 + 0x20;
+    allocation_size = lbl_12_bss_1B9C8 + lbl_12_bss_1B9C4 + lbl_12_bss_1B9C0 + 0x20;
     shared_work = mwsfcre_Alloc(player, allocation_size);
-    allocation_size = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C + 0x40;
+    allocation_size = lbl_12_bss_1B9CC + 0x40;
     stream_work = mwsfcre_Alloc(player, allocation_size);
     rfb_result = fn_12_38340(player, params, &references);
     frame_result = mwsfcre_MallocFrmTbl(player, params, frame_buffers);
 
-    allocation_size = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0;
+    allocation_size = lbl_12_bss_1B9B0;
     audio_stream_buffer = mwsfcre_Alloc(player, allocation_size);
-    allocation_size = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_4;
+    allocation_size = lbl_12_bss_1B9B4;
     audio_decoder_work = mwsfcre_Alloc(player, allocation_size);
     picture_user_work = mwsfcre_MallocX(player, sizeof(*picture_user_work));
     decoder_work = mwsfcre_MallocWk(player, SFD_HANDLE_MEMORY_SIZE);
@@ -1064,66 +958,66 @@ SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params) {
         frame_result != 0 || audio_stream_buffer == 0 || audio_decoder_work == 0 ||
         picture_user_work == 0 || decoder_work == 0 ||
         filename_work == 0 || video_work == 0) {
-        MWSFSVM_Error(fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184__fzgx_offset_28);
+        MWSFSVM_Error(lbl_12_rodata_21AC);
         mwsfcre_FreeAll(player);
         return 0;
     }
 
-    fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_20 = (unsigned char *)(((uptr)stream_work + 0x3F) & ~(uptr)0x3F);
+    lbl_12_bss_1B9D0 = (unsigned char *)(((uptr)stream_work + 0x3F) & ~(uptr)0x3F);
     current_width = params->width;
     current_height = params->height;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110.chroma_width = (((current_width / 2) + 31) / 32) * 32;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110.chroma_height = current_height / 2;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110.width = current_width;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110.height = current_height;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110.reference_buffer = 0;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110.maximum_width = current_width;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110.maximum_height = current_height;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110.frame_count = frame_count;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110.frame_buffer = 0;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134.stream_buffer = audio_stream_buffer;
-    fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134.decoder_buffer = audio_decoder_work;
+    lbl_12_data_E48.chroma_width = (((current_width / 2) + 31) / 32) * 32;
+    lbl_12_data_E48.chroma_height = current_height / 2;
+    lbl_12_data_E48.width = current_width;
+    lbl_12_data_E48.height = current_height;
+    lbl_12_data_E48.reference_buffer = 0;
+    lbl_12_data_E48.maximum_width = current_width;
+    lbl_12_data_E48.maximum_height = current_height;
+    lbl_12_data_E48.frame_count = frame_count;
+    lbl_12_data_E48.frame_buffer = 0;
+    lbl_12_data_E6C.stream_buffer = audio_stream_buffer;
+    lbl_12_data_E6C.decoder_buffer = audio_decoder_work;
 
     switch (file_type) {
     case 1:
-        create = fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_44;
-        player->input_buffer = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_20;
-        player->input_buffer_size = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C - 0x800;
+        create = lbl_12_data_D7C;
+        player->input_buffer = lbl_12_bss_1B9D0;
+        player->input_buffer_size = lbl_12_bss_1B9CC - 0x800;
         player->input_buffer_extra_size = 0x800;
         break;
     case 2:
-        create = fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_88;
-        player->input_buffer = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_20;
-        player->input_buffer_size = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C - 0x800;
+        create = lbl_12_data_DC0;
+        player->input_buffer = lbl_12_bss_1B9D0;
+        player->input_buffer_size = lbl_12_bss_1B9CC - 0x800;
         player->input_buffer_extra_size = 0x800;
         break;
     case 3:
-        create = fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_CC;
-        player->input_buffer = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_20;
-        player->input_buffer_size = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_1C - 0x800;
+        create = lbl_12_data_E04;
+        player->input_buffer = lbl_12_bss_1B9D0;
+        player->input_buffer_size = lbl_12_bss_1B9CC - 0x800;
         player->input_buffer_extra_size = 0x800;
         break;
     }
-    create.buffer.ring_alignment = fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150;
-    if (fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 != 0) {
-        fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 - fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18 % fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_150;
+    create.buffer.ring_alignment = lbl_12_data_E88;
+    if (lbl_12_bss_1B9C8 != 0) {
+        lbl_12_bss_1B9C8 = lbl_12_bss_1B9C8 - lbl_12_bss_1B9C8 % lbl_12_data_E88;
     }
 
     output_format = mwsfcre_CnvBufFmt(params->buffer_format);
     create.buffer.memory = shared_work;
-    create.buffer.buffer_sizes[0] = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_18;
-    create.buffer.buffer_sizes[1] = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_14;
-    create.buffer.buffer_sizes[2] = fn_12_3763C__fn_12_3763C_lbl_12_bss_1B9B0__fzgx_offset_10;
+    create.buffer.buffer_sizes[0] = lbl_12_bss_1B9C8;
+    create.buffer.buffer_sizes[1] = lbl_12_bss_1B9C4;
+    create.buffer.buffer_sizes[2] = lbl_12_bss_1B9C0;
     create.picture_user_buffer_minimum = frame_count;
     create.maximum_width = width;
     create.maximum_height = height;
     create.video_output_format = output_format;
     create.handle_memory = decoder_work;
     create.handle_memory_size = SFD_HANDLE_MEMORY_SIZE;
-    fn_12_2A6FC(&fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_110, (uptr *)references.buffers, (uptr *)frame_buffers);
+    fn_12_2A6FC(&lbl_12_data_E48, (uptr *)references.buffers, (uptr *)frame_buffers);
     switch (file_type) {
     case 1:
-        fn_12_2145C(&fn_12_3763C__fn_12_3763C_lbl_12_data_D38__fzgx_offset_134);
+        fn_12_2145C(&lbl_12_data_E6C);
         break;
     case 2:
     case 3:
@@ -1132,12 +1026,12 @@ SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params) {
     sfd = fn_12_2BCF4(&create, 0);
     if (sfd == 0) {
         fn_12_38A0C(-0x131);
-        MWSFSVM_Error(fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184__fzgx_offset_44);
+        MWSFSVM_Error(lbl_12_rodata_21C8);
         return 0;
     }
     if (fn_12_249BC(sfd, fn_12_388C4, player) != 0) {
         fn_12_38A0C(-0x12F);
-        MWSFSVM_Error(fn_12_3763C__fn_12_3763C_lbl_12_rodata_2184__fzgx_offset_70);
+        MWSFSVM_Error(lbl_12_rodata_21F4);
         return 0;
     }
     player->filename = filename_work;
@@ -1154,10 +1048,13 @@ SfdHandle *fn_12_3763C(MwsPlayer *player, MwsCreateParams *params) {
     return sfd;
 }
 #pragma opt_dead_assignments reset
-#pragma readonly_strings reset
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_3763C */
 
 /* fzgx:begin fn_12_38340 */
+static const char lbl_12_rodata_221C[] = "E20010703B MWSFCRE_SetSupplySj: ";
+static const char lbl_12_rodata_2240[0x30] = "E1122613 mwPlyCalcWorkCprmSfd: cprm is NULL.";
+
 static inline void *fn_12_38340_mwsfcre_Alloc(MwsPlayer *player, s32 size) {
     MwsLibraryWork *work;
     void *memory;

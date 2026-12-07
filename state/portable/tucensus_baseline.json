@@ -149,6 +149,7 @@
   "src/rel/movie_module/sud_lib.c": "pass",
   "src/rel/movie_module/uty_tmr.c": "pass",
   "src/rel/option/_prolog.c": "pass",
+  "src/rel/option/_prolog_c.c": "pass",
   "src/rel/option/name_entry.c": "pass",
   "src/rel/pilotpoint/pilotpoint.c": "pass",
   "src/rel/profile/profile.c": "pass",

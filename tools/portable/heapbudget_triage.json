@@ -35,7 +35,7 @@
   "why": "r350: TASK_POOL_SIZE block of the module's task manager, read in movie.c `_epilog` (sHeap0..sHeap3): `_epilog` runs `fn_1_435C(pool); fn_1_41A8()` (task teardown) and never frees the block; there is no host `#if` at the site, so retail leaks it too. On the host the block is TASK_POOL_SIZE(n) (0x2968 for 0x80 nodes against 0x173C), 1.7x retail's, kept until heap 1 is re-created (fn_1_451C: game.c fn_1_36330, ranking.c, driver.c; heap 1 spans the rest of the arena). A budget question, not a defect: the port should log heap 1's free bytes across menu entries"
  },
  {
-  "file": "src/rel/option/_prolog.c",
+  "file": "src/rel/option/_prolog_b.c",
   "fn": "_prolog",
   "cls": "R-nofree",
   "rank": "LOW",

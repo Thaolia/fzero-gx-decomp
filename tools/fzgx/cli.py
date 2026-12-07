@@ -612,10 +612,13 @@ def cmd_tu_collapse(a, p):
     from . import collapse  # scoped: compiles the whole TU; only when asked
     if a.dry_run:
         r = collapse.plan(p, a.tu, base=a.base, keep_tu=a.keep_tu, measure_equiv=a.equiv)
-        for k in ("base_unit", "text", "old_sources", "unit_source"):
+        if a.patch and r.get("ok"):
+            old = [u for u in p.load_units() if u.get("tu") == a.tu]
+            Path(a.patch).write_text(collapse.make_patch(p, r, old, a.keep_tu, a.patch_base))
+        for k in ("base_unit", "text", "old_sources", "unit_source", "source_text"):
             r.pop(k, None)
     else:
-        r = collapse.collapse(p, a.tu, base=a.base, keep_tu=a.keep_tu, measure_equiv=a.equiv)
+        r = collapse.collapse(p, a.tu, base=a.base, keep_tu=a.keep_tu, measure_equiv=a.equiv, patch=a.patch, patch_base=a.patch_base)
     _print(r, a.json); return 0 if r.get("ok") else 1
 
 
@@ -847,6 +850,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--base", choices=["auto", "first", "majority"], default="auto", help="command line of the collapsed unit when the units differ")
     s.add_argument("--equiv", action=argparse.BooleanOptionalAction, default=True, help="a unit whose object is unchanged under the base flags needs no pragma (measured); --no-equiv writes every flag difference as a pragma")
     s.add_argument("--keep-tu", action=argparse.BooleanOptionalAction, default=True, help="keep the `tu` key and the generated-unit source on the record (tu-check and tumatch still see the TU)")
+    s.add_argument("--patch", metavar="OUT.patch", help="also write the collapse (units.json record by span, splits block, TU file) as one minimal patch against --patch-base; with --dry-run from the plan")
+    s.add_argument("--patch-base", default="HEAD", metavar="REV|DIR", help="the pristine state the patch is made against: a git revision or a directory laid out like the repository")
     s = sub.add_parser("tu-finish", help="one pass over every TU of a module: include, tidy, hoist, reflag, collapse complete TUs; prints the revise queue"); s.set_defaults(fn=cmd_tu_finish)
     s.add_argument("--module", default="main_rel"); s.add_argument("-v", "--verbose", action="store_true")
     s = sub.add_parser("sdkimport", help="import saved SDK C signatures with shared declarations and verified relocation bindings"); s.set_defaults(fn=cmd_sdkimport)

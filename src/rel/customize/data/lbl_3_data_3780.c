@@ -4,54 +4,8 @@
 #include "rel/customize/data/lbl_3_data_3A24.h"
 #include "rel/customize/data/lbl_3_data_3C94.h"
 
-extern char lbl_3_data_3780[5];
-extern u8 lbl_3_data_3788[4];
-extern char lbl_3_data_378C[16];
-extern char lbl_3_data_379C[6];
-extern char lbl_3_data_37A4[16];
-extern char lbl_3_data_37B4[5];
-extern char lbl_3_data_37BC[16];
-extern char lbl_3_data_37CC[12];
-extern char lbl_3_data_37D8[16];
-extern char lbl_3_data_37E8[14];
-extern char lbl_3_data_37F8[16];
-extern char lbl_3_data_3808[17];
-extern char lbl_3_data_381C[20];
-extern char lbl_3_data_3830[24];
-extern char lbl_3_data_3848[28];
-extern char lbl_3_data_3864[23];
-extern char lbl_3_data_387C[28];
-extern char lbl_3_data_3898[26];
-extern char lbl_3_data_38B4[32];
-extern char lbl_3_data_38D4[14];
-extern char lbl_3_data_38E4[24];
-extern char lbl_3_data_38FC[14];
-extern char lbl_3_data_390C[24];
-extern char lbl_3_data_3924[14];
-extern char lbl_3_data_3934[24];
-extern char lbl_3_data_394C[13];
-extern char lbl_3_data_395C[24];
-extern char lbl_3_data_3974[15];
-extern char lbl_3_data_3984[20];
-extern char lbl_3_data_3998[15];
-extern char lbl_3_data_39A8[24];
-extern char lbl_3_data_39C0[12];
-extern char lbl_3_data_39CC[28];
-extern char lbl_3_data_39E8[12];
-extern char lbl_3_data_39F4[28];
-extern char lbl_3_data_3A10[17];
 #include "rel/customize/data/lbl_3_data_3A24.h"
-extern char lbl_3_data_3BEC[18];
-extern char lbl_3_data_3C00[28];
-extern char lbl_3_data_3C1C[24];
-extern char lbl_3_data_3C34[36];
-extern char lbl_3_data_3C58[15];
-extern char lbl_3_data_3C68[28];
-extern char lbl_3_data_3C84[4];
-extern char lbl_3_data_3C88[8];
-extern char lbl_3_data_3C90[3];
 #include "rel/customize/data/lbl_3_data_3C94.h"
-extern u8 lbl_3_data_3D14[0x3C];
 extern char lbl_3_data_3D50[9];
 extern u8 lbl_3_data_3D5C[4];
 extern char lbl_3_data_3D60[12];
@@ -157,493 +111,97 @@ extern char lbl_3_data_463C[11];
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3780[5] __attribute__((aligned(8))) = "Draw";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") u8 lbl_3_data_3788[4] __attribute__((aligned(8))) = {
-    0x00U, 0x00U, 0x00U, 0x00U
-};
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_378C[16] __attribute__((aligned(4))) = "\223_\202\360\202\251\202\253\202\334\202\267\000\000\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_379C[6] __attribute__((aligned(4))) = "Erase";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_37A4[16] __attribute__((aligned(4))) = "\223_\202\360\217\301\202\265\202\334\202\267\000\000\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_37B4[5] __attribute__((aligned(4))) = "Fill";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_37BC[16] __attribute__((aligned(4))) = "\202\312\202\350\202\302\202\324\202\265\202\334\202\267\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_37CC[12] __attribute__((aligned(4))) = "Draw a Line";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_37D8[16] __attribute__((aligned(8))) = "\220\374\202\360\210\370\202\253\202\334\202\267\000\000\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_37E8[14] __attribute__((aligned(8))) = "Draw a Circle";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_37F8[16] __attribute__((aligned(8))) = "\211~\202\360\202\251\202\253\202\334\202\267\000\000\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3808[17] __attribute__((aligned(8))) = "Draw a Rectangle";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_381C[20] __attribute__((aligned(4))) = "\216l\212p\214`\202\360\202\251\202\253\202\334\202\267\000\000\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3830[24] __attribute__((aligned(8))) = "Enlarge the Edit Screen";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3848[28] __attribute__((aligned(8))) = "\203G\203f\203B\203b\203g\211\346\226\312\202\360\212g\221\345\202\265\202\334\202\267\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3864[23] __attribute__((aligned(4))) = "Draw and Fill a Circle";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_387C[28] __attribute__((aligned(4))) = "\211~\202\360\202\251\202\242\202\304\202\312\202\350\202\302\202\324\202\265\202\334\202\267"
-    "\000\000\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3898[26] __attribute__((aligned(8))) = "Draw and Fill a Rectangle";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_38B4[32] __attribute__((aligned(4))) = "\216l\212p\214`\202\360\202\251\202\242\202\304\202\312\202\350\202\302\202\324\202\265\202\334"
-    "\202\267\000\000\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_38D4[14] __attribute__((aligned(4))) = "Rotate Emblem";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_38E4[24] __attribute__((aligned(4))) = "\203G\203\223\203u\203\214\203\200\202\360\211\361\223]\202\265\202\334\202\267\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_38FC[14] __attribute__((aligned(4))) = "Invert Emblem";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_390C[24] __attribute__((aligned(4))) = "\203G\203\223\203u\203\214\203\200\202\360\224\275\223]\202\265\202\334\202\267\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3924[14] __attribute__((aligned(4))) = "Load a Sample";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3934[24] __attribute__((aligned(4))) = "\203T\203\223\203v\203\213\202\360\203\215\201[\203h\202\265\202\334\202\267\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_394C[13] __attribute__((aligned(4))) = "Clear Emblem";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_395C[24] __attribute__((aligned(4))) = "\203G\203\223\203u\203\214\203\200\202\360\217\301\202\265\202\334\202\267\000\000\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3974[15] __attribute__((aligned(4))) = "Undo Operation";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3984[20] __attribute__((aligned(4))) = "\221\200\215\354\202\360\216\346\202\350\217\301\202\265\202\334\202\267\000";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3998[15] __attribute__((aligned(8))) = "Redo Operation";
-#pragma explicit_zero_data reset
 
 
 
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_39A8[24] __attribute__((aligned(8))) = "\221\200\215\354\216\346\202\350\217\301\202\265\202\360\226\337\202\265\202\334\202\267\000";
-#pragma explicit_zero_data reset
 
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_39C0[12] __attribute__((aligned(8))) = "Load Emblem";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_39CC[28] __attribute__((aligned(4))) = "\203G\203\223\203u\203\214\203\200\202\360\203\215\201[\203h\202\265\202\334\202\267\000\000\000";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_39E8[12] __attribute__((aligned(8))) = "Save Emblem";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_39F4[28] __attribute__((aligned(4))) = "\203G\203\223\203u\203\214\203\200\202\360\203Z\201[\203u\202\265\202\334\202\267\000\000\000";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3A10[17] __attribute__((aligned(8))) = "Close the Editor";
-#pragma explicit_zero_data reset
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") Data_lbl_3_data_3A24 lbl_3_data_3A24 __attribute__((aligned(4))) = {
-    FZGX_BE32_WORD(0x83478366U),
-    FZGX_BE32_WORD(0x8342835EU),
-    FZGX_BE32_WORD(0x82F08F49U),
-    FZGX_BE32_WORD(0x97B982B5U),
-    FZGX_BE32_WORD(0x82DC82B7U),
-    FZGX_BE32_WORD(0x00000000U),
-    (u8 *)&lbl_3_data_3780,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_378C,
-    (u8 *)&lbl_3_data_379C,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_37A4,
-    (u8 *)&lbl_3_data_37B4,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_37BC,
-    (u8 *)&lbl_3_data_37CC,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_37D8,
-    (u8 *)&lbl_3_data_37E8,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_37F8,
-    (u8 *)&lbl_3_data_3808,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_381C,
-    (u8 *)&lbl_3_data_3830,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3848,
-    (u8 *)&lbl_3_data_3864,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_387C,
-    (u8 *)&lbl_3_data_3898,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_38B4,
-    (u8 *)&lbl_3_data_38D4,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_38E4,
-    (u8 *)&lbl_3_data_38FC,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_390C,
-    (u8 *)&lbl_3_data_3924,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3934,
-    (u8 *)&lbl_3_data_394C,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_395C,
-    (u8 *)&lbl_3_data_3974,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3984,
-    (u8 *)&lbl_3_data_3998,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_39A8,
-    (u8 *)&lbl_3_data_39C0,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_39CC,
-    (u8 *)&lbl_3_data_39E8,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_39F4,
-    (u8 *)&lbl_3_data_3A10,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3A24
-};
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3BEC[18] __attribute__((aligned(4))) = "Is it OK to quit\077";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3C00[28] __attribute__((aligned(8))) = "\217I\227\271\202\265\202\304\202\340\202\346\202\353\202\265\202\242\202\305\202\267\202\251"
-    "\201H\000";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3C1C[24] __attribute__((aligned(4))) = "OK to erase the emblem\077";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3C34[36] __attribute__((aligned(4))) = "\203G\203\223\203u\203\214\203\200\202\360\217\301\202\265\202\304\202\346\202\353\202\265\202"
-    "\242\202\305\202\267\202\251\201H\000";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3C58[15] __attribute__((aligned(8))) = "Load a sample\077";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3C68[28] __attribute__((aligned(8))) = "\203T\203\223\203v\203\213\202\360\203\215\201[\203h\202\265\202\334\202\267\202\251\201H\000";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3C84[4] __attribute__((aligned(4))) = "YES";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3C88[8] __attribute__((aligned(8))) = "\202\315\202\242\000\000\000";
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") char lbl_3_data_3C90[3] __attribute__((aligned(8))) = "NO";
-#pragma explicit_zero_data reset
-
-
-
-
-
-
-
-
-
-
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") Data_lbl_3_data_3C94 lbl_3_data_3C94 __attribute__((aligned(4))) = {
-    FZGX_BE32_WORD(0x82A282A2U),
-    FZGX_BE32_WORD(0x82A60000U),
-    (u8 *)&lbl_3_data_3BEC,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3C00,
-    (u8 *)&lbl_3_data_3C1C,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3C34,
-    (u8 *)&lbl_3_data_3C58,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3C68,
-    (u8 *)&lbl_3_data_3C84,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3C88,
-    (u8 *)&lbl_3_data_3C90,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3788,
-    (u8 *)&lbl_3_data_3C94
-};
-#pragma explicit_zero_data reset
-
-
-
-#pragma explicit_zero_data on
-__declspec(section ".data") u8 lbl_3_data_3D14[0x3C] __attribute__((aligned(4))) = {
-    0x74U, 0x6FU, 0x6FU, 0x6CU, 0x6BU, 0x69U, 0x74U, 0x2EU, 0x63U, 0x00U, 0x00U, 0x00U, 0x25U, 0x73U, 0x0AU, 0x00U, 0x2FU, 0x62U, 0x63U, 0x66U, 0x66U, 0x66U, 0x66U, 0x66U, 0x66U, 0x2FU, 0x00U, 0x00U, 0x2FU, 0x62U, 0x63U, 0x66U, 0x66U, 0x66U, 0x32U, 0x30U, 0x30U, 0x2FU, 0x00U, 0x00U, 0x25U, 0x73U, 0x25U, 0x73U, 0x25U, 0x73U, 0x20U, 0x20U, 0x20U, 0x25U, 0x73U, 0x25U, 0x73U, 0x25U, 0x73U, 0x0AU, 0x00U, 0x00U, 0x00U, 0x00U
-};
-#pragma explicit_zero_data reset
 
 
 

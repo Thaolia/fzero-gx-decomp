@@ -517,7 +517,10 @@ rel/main_rel/sel_static_disp_c/fn_1_14ED00.c:
 	.data       start:0x000462B8 end:0x00046300 align:8
 
 rel/main_rel/sel_static_disp_c/fn_1_14FDAC.c:
-	.text       start:0x0014FDAC end:0x001507C4 align:4
+	.text       start:0x0014FDAC end:0x00150500 align:4
+
+rel/main_rel/bg_aur/fn_1_150500.c:
+	.text       start:0x00150500 end:0x001507C4 align:4
 
 
 rel/main_rel/sound/fn_1_A4BC8.c:
@@ -883,7 +886,7 @@ rel/main_rel/enemy_ctrl_b/fn_1_C6F8C.c:
 rel/main_rel/ghost/fn_1_EB4BC.c:
 	.text       start:0x000EB4BC end:0x000EB85C align:4
 
-rel/main_rel/sel_static_disp_c/fn_1_150D3C.c:
+rel/main_rel/bg_aur/fn_1_150D3C.c:
 	.text       start:0x00150D3C end:0x0015176C align:4
 
 
@@ -1375,7 +1378,7 @@ rel/main_rel/effect_car/fn_1_6BFB8.c:
 rel/main_rel/effect_car/fn_1_6AF70.c:
 	.text       start:0x0006AF70 end:0x0006B8A4 align:4
 
-rel/main_rel/sel_static_disp_c/fn_1_1507C4.c:
+rel/main_rel/bg_aur/fn_1_1507C4.c:
 	.text       start:0x001507C4 end:0x00150D3C align:4
 
 rel/main_rel/camera_c/fn_1_C770.c:
@@ -7060,10 +7063,10 @@ rel/main_rel/data/lbl_1_bss_8E518.c:
 rel/main_rel/data/lbl_1_bss_8E550.c:
 	.bss        start:0x0008E550 end:0x0008E560 align:16
 
-rel/main_rel/bg_aur/fn_1_151BDC.c:
+rel/main_rel/bg_aur_b.c:
 	.text       start:0x00151BDC end:0x00153988 align:4
 	.rodata     start:0x0000D048 end:0x0000D508 align:8
-	.bss        start:0x0008ED88 end:0x0008ED90 align:8
+	.bss        start:0x0008ED88 end:0x0008ED90 align:32
 
 rel/main_rel/sel_static_disp/fn_1_14083C.c:
 	.text       start:0x0014083C end:0x00140EE8 align:4

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Give a block-format REL TU file ONE unit that owns its code and its data (the "hoist" step of the TU collapse).
 
-  rel_hoist.py rel/MODULE/TU.c [--symbols] [--apply]
+  rel_hoist.py rel/MODULE/TU.c [--symbols] [--apply] [--patch OUT.patch [--patch-base REV|DIR] [--patch-also PATH...]]
 
 Precondition (done by hand, see docs/TU_COLLAPSE.md "Hoist"): the TU's source defines each owned object ONCE, under its
 retail name, and has no unit-pipeline scaffolding left (no `<fn>__fzgx_obj_*`, `__fzgx_offset_*`, `fzgx_pool_*`, `.fzgxpool`
@@ -35,6 +35,16 @@ What it does, in this order (nothing is written without --apply):
      objects dtk could not see);
   7. configure + `ninja build/<v>/ok` under the build lock; on failure every touched file is put back.
 The link hash is the proof; run tools/consolidate/gate.sh (three regions) and `fzgx lint` afterwards.
+
+--patch OUT writes everything the run changes (configuration files, trimmed/deleted data units, the TU source itself, --patch-also
+files such as typedefs.json) as ONE patch against the pristine state (--patch-base: a git revision or a directory laid out like
+the repository, default HEAD), one line of context, additions placed next to stable neighbours: the patches of two TUs of one
+module apply independently (`tools/fzgx/tu_patch.py check A.patch B.patch` proves it). Without --apply the patch is written from the plan
+(nothing linked: use --symbols so it carries the object sizes); with --apply it is written once the link verified.
+
+A refusal says what to fix: the first differing word of a data section with the retail object it falls in, the earlier literal it
+repeats and the function that begins the second pool (a restarted literal pool: cut the TU in tus.json), the neighbour functions
+that read a symbol inside a range, and the exact rel_data_split.py command for an import unit that straddles a range.
 """
 import argparse
 import json
@@ -47,7 +57,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/consolidate"))
-from fzgx import collapse, oracle, poolfix, tufile, tutrial  # noqa: E402
+import datatext  # noqa: E402
+from fzgx import collapse, oracle, poolfix, tu_patch, tufile, tuboundary, tutrial  # noqa: E402
 from fzgx.project import Project, dump_units, unit_matches, VERSIONS  # noqa: E402
 
 DATA = (".rodata", ".data", ".bss")
@@ -81,6 +92,73 @@ def masked(elf, sec):
     return bytes(data)
 
 
+def _shared_hint(p, module, names, section):
+    """The retail symbols of `section` that the TU's functions read, with the other TUs that read them (why none is the TU's own)."""
+    syms = p.symbols(module)
+    where = tuboundary.tu_of_function(p, module)
+    mine = set(names)
+    seen = {}
+    for fn in p.function_asm(module).values():
+        for r in fn.refs:
+            s = syms.get(r)
+            if s is not None and s.section == section and s.kind == "object":
+                seen.setdefault(r, set()).add(fn.symbol.name)
+    shared = sorted((r for r, u in seen.items() if u & mine), key=lambda r: syms[r].addr)
+    out = [f"{r} also read by {', '.join(sorted({where.get(f, '?') for f in seen[r] - mine})[:3])}" for r in shared if seen[r] - mine]
+    return ("(" + "; ".join(out[:4]) + ")") if out else ""
+
+
+def data_ranges(p, module, elf, names):
+    """([(section, start, end, align)], problems, notes) of the data sections of the whole-TU object `elf`: where each lands in retail, and
+    for each section that does not (bytes differ, end not on a symbol, no exclusive symbol) the measured reason."""
+    excl = collapse._exclusive_symbols(p, module, sorted(names))
+    rsyms = p.symbols(module)
+    ranges, problems, notes = [], [], []
+    for name in DATA:
+        sec = elf.section(name)
+        if not sec or not sec["size"]:
+            continue
+        cands = excl.get(name, [])
+        if not cands:
+            problems.append(f"{name}: the object has {sec['size']:#x} B but no retail symbol of that section is read only by this TU's functions: "
+                            "its objects sit in symbols other TUs read too (the TU map is wrong at that end, or the objects are one shared symbol). "
+                            + _shared_hint(p, module, names, name))
+            continue
+        start = min(s.addr for s in cands)
+        align = max(sec["addralign"], 1)
+        if start % align:
+            problems.append(f"{name}: start {start:#x} violates alignment {align}")
+            continue
+        bounds = {s.addr for s in rsyms.values() if s.section == name} | {s.end for s in rsyms.values() if s.section == name}
+        end = next((start + ((sec["size"] + a - 1) // a) * a for a in (1, 4, 8, 16, 32)
+                    if start + ((sec["size"] + a - 1) // a) * a in bounds), None)
+        if end is None:
+            want_end = start + sec["size"]
+            below = max((b for b in bounds if b <= want_end), default=None)
+            above = min((b for b in bounds if b >= want_end), default=None)
+            problems.append(f"{name}: the object ends at {want_end:#x}, which is not a retail symbol boundary (nearest {below:#x} and {above:#x}): the TU "
+                            f"defines {want_end - below:#x} B more than the objects up to {below:#x} or {above - want_end:#x} B fewer than up to {above:#x}"
+                            if below is not None and above is not None else f"{name}: end {want_end:#x} is not a retail symbol boundary")
+            end = max(want_end, start)
+        notes += tuboundary.foreign_users(p, module, names, name, start, end)
+        if name != ".bss":
+            raw = p._raw_section(module, name)
+            if raw is None:
+                problems.append(f"{name}: no retail bytes")
+                continue
+            want = bytearray(raw[start - p._section_base(module, name):start - p._section_base(module, name) + sec["size"]])
+            have = masked(elf, sec)
+            for off in relocated(elf, sec):
+                want[off:off + 4] = b"\0\0\0\0"
+            if bytes(want) != have:
+                why = tuboundary.rodata_restart(p, module, elf, sorted(names), name, start)
+                problems.append(f"{name}: object differs from retail at {start:#x}" + "".join("\n    " + w for w in why))
+                continue
+        ranges.append((name, start, end, max(align, 8) if name != ".bss" else 32))
+    notes += tuboundary.leading_foreign(p, module, sorted(names), [(n, lo, hi) for n, lo, hi, _ in ranges])
+    return ranges, problems, notes
+
+
 def plan(p, tu, text=None):
     """`text` replaces the file (rel_hoist_src.py --check compiles its proposal this way)."""
     require(tu.startswith("rel/"), "REL TUs only")
@@ -112,34 +190,56 @@ def plan(p, tu, text=None):
     stripped = [s for s in syms if s["shndx"] == text_idx and s["info"] >> 4 == 0 and s["info"] & 15 == 2
                 and s["name"] not in names]
     require(elf.section(".text")["size"] - sum(s["size"] for s in stripped) == hi - lo,
-            f".text: object {elf.section('.text')['size']:#x} - stripped {sum(s['size'] for s in stripped):#x} != {hi - lo:#x}")
+            f".text: object {elf.section('.text')['size']:#x} - stripped {sum(s['size'] for s in stripped):#x} != {hi - lo:#x} (the units' range); "
+            f"local functions of the object that no unit lists (taken as link-stripped): {[s['name'] for s in stripped][:6] or 'none'}: "
+            "a callee MWCC inlined here that retail calls needs `#pragma auto_inline off` or `-inline on,noauto`, a missing helper a definition")
     ranges = [(".text", lo, hi, 4)]
-    excl = collapse._exclusive_symbols(p, module, sorted(names))
     rsyms = p.symbols(module)
-    for name in DATA:
-        sec = elf.section(name)
-        if not sec or not sec["size"]:
-            continue
-        cands = excl.get(name, [])
-        require(cands, f"{name}: no retail symbol that only this TU uses")
-        start = min(s.addr for s in cands)
-        align = max(sec["addralign"], 1)
-        require(start % align == 0, f"{name}: start {start:#x} violates alignment {align}")
-        bounds = {s.addr for s in rsyms.values() if s.section == name} | {s.end for s in rsyms.values() if s.section == name}
-        end = next((start + ((sec["size"] + a - 1) // a) * a for a in (1, 4, 8, 16, 32)
-                    if start + ((sec["size"] + a - 1) // a) * a in bounds), None)
-        require(end is not None, f"{name}: end {start + sec['size']:#x} is not a retail symbol boundary")
-        if name != ".bss":
-            raw = p._raw_section(module, name)
-            require(raw is not None, f"{name}: no retail bytes")
-            want = bytearray(raw[start:start + sec["size"]])
-            have = masked(elf, sec)
-            for off in relocated(elf, sec):
-                want[off:off + 4] = b"\0\0\0\0"
-            require(bytes(want) == have, f"{name}: object differs from retail at {start:#x}")
-        ranges.append((name, start, end, max(align, 8) if name != ".bss" else 32))
-    return dict(module=module, tu=tu, units=units, regions=regions, mixed=mixed, obj=obj, elf=elf, syms=syms, ranges=ranges, stripped=sorted(s["name"] for s in stripped),
+    dranges, problems, notes = data_ranges(p, module, elf, names)
+    if problems:
+        raise ValueError("\n  ".join(problems + (["notes:"] + notes if notes else [])))
+    ranges += dranges
+    return dict(module=module, tu=tu, units=units, regions=regions, mixed=mixed, obj=obj, elf=elf, syms=syms, ranges=ranges, notes=notes, stripped=sorted(s["name"] for s in stripped),
                 names=sorted(names, key=lambda n: rsyms[n].addr if n in rsyms else 0))
+
+
+def diagnose(p, tu, text=None):
+    """[str]: everything that keeps `tu` from being hoisted, measured on its whole-TU object (`text` replaces the file). Unlike plan()
+    it does not stop at the first refusal and does not mind scaffolding: rel_hoist_src.py --check prints it."""
+    module = tu.split("/")[1]
+    units = [u for u in p.load_units() if u.get("tu") == tu]
+    if not units:
+        return [f"{tu}: no block units (already one unit, or not a block TU)"]
+    obj, msg = tutrial.compile_tu(p, tu, text=text)
+    if obj is None:
+        return ["whole-TU compile failed: " + msg[-400:]]
+    elf = poolfix.Elf(obj.read_bytes())
+    names = {s for u in units for s in u["symbols"]}
+    out = []
+    bad = sorted({s["name"] for s in elf.symbols() if SCAFFOLD.search(s["name"])})
+    if bad or (elf.section(".fzgxpool") or {"size": 0})["size"]:
+        out.append(f"scaffolding left in the object: {bad[:6]}: hoist those objects (one definition under the retail name) and drop the primers")
+    sets = {tuple(v for v in VERSIONS if unit_matches(u, v)) for u in units}
+    if len({(u.get("mw_version") or "GC/1.3.2", tuple(u.get("extra_cflags") or [])) for u in units}) > 1:
+        out.append("the units use more than one compiler profile: one pragma-able profile first (flagpragma.py)")
+    if len(sets) > 1:
+        out.append("units differ by region: the hoisted unit is USA-only and the PAL/JP ones become regional fragments (rel_hoist.py handles it)")
+    sp = p.splits(module)
+    text_ranges = sorted((s.start, s.end) for s in sp if s.unit in {u["source"] for u in units} and s.section == ".text")
+    if text_ranges:
+        lo, hi = text_ranges[0][0], text_ranges[-1][1]
+        local = [s for s in elf.symbols() if s["shndx"] == elf.section(".text")["index"] and s["info"] >> 4 == 0 and s["info"] & 15 == 2 and s["name"] not in names]
+        have = elf.section(".text")["size"] - sum(s["size"] for s in local)
+        if have != hi - lo:
+            out.append(f".text: the object holds {have:#x} B of the units' functions, their range is {hi - lo:#x} B "
+                       f"({'a callee MWCC inlined that retail calls: #pragma auto_inline off or -inline on,noauto' if have < hi - lo else 'a function is missing or one is larger'})")
+    if bad or (elf.section(".fzgxpool") or {"size": 0})["size"]:
+        out.append("(the data sections are not compared with retail while scaffolding is in the object: its copies change their size)")
+        return out
+    _, problems, notes = data_ranges(p, module, elf, names)
+    out += problems
+    out += ["note: " + n for n in notes]
+    return out
 
 
 def overlaps(p, pl):
@@ -167,10 +267,12 @@ def overlaps(p, pl):
                 out.append((u, s, "head"))
             elif s.start < lo and hi < s.end:
                 raise ValueError(f"{name} {lo:#x}..{hi:#x} lies inside the data unit {s.unit} ({s.start:#x}..{s.end:#x}): split the unit at "
-                                 f"{lo:#x} and at {hi:#x} first (object boundaries; the part between becomes the TU's), then re-run")
+                                 f"{lo:#x} and at {hi:#x} first (object boundaries; the part between becomes the TU's), then re-run:\n    "
+                                 + tuboundary.split_hint(p, module, s.unit, name, lo, hi))
             else:
-                raise ValueError(f"{s.unit} straddles the range {name} {lo:#x}..{hi:#x}: an object of the unit crosses the boundary "
-                                 f"(a dtk symbol that merges objects of two TUs): cut its definition at the boundary by hand")
+                raise ValueError(f"{s.unit} ({s.start:#x}..{s.end:#x}) straddles the range {name} {lo:#x}..{hi:#x}: an object of the unit crosses the boundary "
+                                 f"(a dtk symbol that merges objects of two TUs): cut it at the boundary by hand or in symbols.txt\n    "
+                                 + tuboundary.split_hint(p, module, s.unit, name, max(lo, s.start), min(hi, s.end)))
     return out
 
 
@@ -212,13 +314,12 @@ def link_other_regions(regions):
     return ok
 
 
-def cut_definition(text, name):
-    """Remove `extern ... name ...;` and the plain importer block that defines `name`."""
-    text = re.sub(rf"^extern [^;\n]*\b{name}\b[^;\n]*;\n", "", text, flags=re.M)
-    text, n = re.subn(rf'\n\n#pragma explicit_zero_data on\n__declspec\(section "[^"]+"\)[^\n]*\b{name}\b.*?#pragma explicit_zero_data reset\n',
-                      "", text, count=1, flags=re.S)
-    require(n == 1, f"cannot find the plain definition of {name}: trim by hand")
-    return text
+def cut_definitions(text, names, unit_symbols, boundary):
+    """Remove the definitions (and `extern` lines) of `names` from a data-import unit text, whatever form they have."""
+    try:
+        return datatext.cut_definitions(text, names, unit_symbols, boundary)
+    except ValueError as exc:
+        raise ValueError(f"cannot trim the import unit: {exc}") from exc
 
 
 def symbol_edits(p, pl, text):
@@ -251,6 +352,17 @@ def symbol_edits(p, pl, text):
     return text, done
 
 
+def stable_strip_line(text, name, tu):
+    """strip_allow.txt text with the line of `name`: after the last line that names the same TU file, else before the first line whose
+    TU file name sorts after ours (never at the end: two TUs of one module would share the last line as context)."""
+    line = f"{name}  # {Path(tu).name}, inlined everywhere (rel_hoist.py)"
+
+    def tu_name(s):
+        m = re.search(r"#\s*([\w.]+\.c)\b", s)
+        return m[1] if m else ""
+    return tu_patch.insert_line(text, line, after_pred=lambda ln: tu_name(ln) == Path(tu).name, key=tu_name)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tu")
@@ -258,6 +370,9 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--regional-from", default="HEAD", metavar="REV|DIR",
                     help="the pre-hoist state the PAL/JP fragments are cut from (git revision or directory; default HEAD)")
+    ap.add_argument("--patch", metavar="OUT.patch", help="write the changes as one patch against --patch-base (see above)")
+    ap.add_argument("--patch-base", default="HEAD", metavar="REV|DIR", help="the pristine state the patch is made against (default HEAD)")
+    ap.add_argument("--patch-also", nargs="*", default=[], metavar="PATH", help="more files (repository-relative) whose current text goes into the patch")
     a = ap.parse_args()
     require(Path.cwd() == ROOT, "run at the repository root")
     p = Project()
@@ -266,6 +381,8 @@ def main():
     ov = overlaps(p, pl)
     print(f"{tu}: ranges " + ", ".join(f"{n} {lo:#x}..{hi:#x}" for n, lo, hi, _ in pl["ranges"]))
     print("stripped by the link:", pl["stripped"] or "-")
+    for n in pl["notes"]:
+        print("  note:", n)
     for u, s, kind in ov:
         print(f"  {kind:5} {s.unit} {s.section} {s.start:#x}..{s.end:#x}")
     frags, regional_text = [], ""
@@ -278,18 +395,10 @@ def main():
             print(f"  {f['source']} {f['matching_for']} {len(f['symbols'])} symbols, split " + "; ".join(x.strip() for x in f["regional_split"]))
     else:
         print("regions: " + ", ".join(pl["regions"]) + " (every unit builds them; the hoisted unit keeps them: run gate.sh)")
-    cfg = p.module_config_dir(mod)
-    files = {cfg / "splits.txt": None, p.units_path: None, IMPORTS: None, HAND: None, HASHES: None,
-             cfg / "strip_allow.txt": None, cfg / "symbols.txt": None}
-    if frags:
-        files[FRAGMENTS] = None
-        files[ROOT / "src" / frags[0]["tu"]] = None
-    for u, s, kind in ov:
-        files[ROOT / "src" / u["source"]] = None
-    for k in files:
-        files[k] = k.read_bytes() if k.exists() else None
-    if not a.apply and not a.symbols:
+    if not (a.apply or a.symbols or a.patch):
         return
+    cfg = p.module_config_dir(mod)
+    st = tu_patch.Staged(ROOT)
     units = p.load_units()
     imports = json.loads(IMPORTS.read_text())
     splits = (cfg / "splits.txt").read_text()
@@ -301,7 +410,9 @@ def main():
                 rec = {"module": mod, "source": tu, "symbols": [s for x in pl["units"] for s in x["symbols"]],
                        "status": "matching", "mw_version": pl["units"][0].get("mw_version"),
                        "extra_cflags": list(pl["units"][0].get("extra_cflags") or []), "collapsed": True}
-                if "matching_for" in pl["units"][0]:  # absent = every region, as the units it replaces
+                if pl["mixed"]:  # the units disagree on regions: the hoisted unit is USA-only, the fragments keep PAL/JP
+                    rec["matching_for"] = ["GFZE01"]
+                elif "matching_for" in pl["units"][0]:  # absent = every region, as the units it replaces
                     rec["matching_for"] = pl["units"][0]["matching_for"]
                 new_units.append(rec)
                 first = False
@@ -354,37 +465,51 @@ def main():
     strip = strip_path.read_text() if strip_path.exists() else ""  # a module without inlined static helpers has none
     for n in pl["stripped"]:
         if not re.search(rf"^{re.escape(n)}\b", strip, re.M):
-            strip = strip.rstrip("\n") + f"\n{n}  # {Path(tu).name}, inlined everywhere (rel_hoist.py)\n"
+            strip = stable_strip_line(strip, n, tu) if strip else f"{n}  # {Path(tu).name}, inlined everywhere (rel_hoist.py)\n"
     sym_text, sym_done = symbol_edits(p, pl, (cfg / "symbols.txt").read_text()) if a.symbols else (None, [])
     for line in sym_done:
         print("  symbols.txt", line)
+    # everything this run writes, staged: --patch needs no more, --apply writes it
+    for src, (u, s, kind) in trims.items():
+        path = ROOT / "src" / src
+        lo, hi = next((l, h) for n, l, h, _ in pl["ranges"] if n == s.section)
+        st.put(path, cut_definitions(path.read_text(), gone_syms.get(src, []), u["symbols"], lo if kind == "tail" else hi))
+    st.put(cfg / "splits.txt", splits)
+    st.put(p.units_path, dump_units(out_units))
+    if frags:
+        cur = FRAGMENTS.read_text()
+        for f in frags:
+            cur = tu_patch.insert_record(cur, f, lambda r: (r.get("module", ""), r.get("source", "")))
+        st.put(FRAGMENTS, cur)
+        st.put(ROOT / "src" / frags[0]["tu"], regional_text)
+    st.put(IMPORTS, json.dumps(imports, indent=2, sort_keys=True) + "\n")
+    if drop_src:
+        alt = "|".join(re.escape(s) for s in sorted(drop_src))
+        st.put(HASHES, re.sub(r'^"src/(%s)": "[0-9a-f]+",?\n' % alt, "", HASHES.read_text(), flags=re.M))
+        st.put(HAND, re.sub(r'^  "(%s)",?\n' % alt, "", HAND.read_text(), flags=re.M))
+    if strip or strip_path.exists():
+        st.put(strip_path, strip)
+    if sym_text is not None:
+        st.put(cfg / "symbols.txt", sym_text)
+    for src in drop_src:
+        st.delete(ROOT / "src" / src)
+
+    def write_patch():
+        if a.patch:
+            read = tu_patch.reader(a.patch_base)
+            # data units this copy created or edited before the hoist (rel_data_split.py) belong to the TU's patch too
+            data = [q for q in tu_patch.changed_files(a.patch_base, f"src/rel/{mod}/data", ROOT) if q not in st.new]
+            text = st.patch(read, also=[ROOT / "src" / tu] + [ROOT / x for x in a.patch_also] + data)
+            Path(a.patch).write_text(text)
+            print(f"patch: {a.patch} ({len(re.findall(r'^@@', text, re.M))} hunks, {len(re.findall(r'^--- ', text, re.M))} files)")
     if not a.apply:
+        write_patch()
         return
+    files = st.snapshot()
     with oracle.build_lock():
         try:
             before = render_regions() if frags else None
-            for src, (u, s, kind) in trims.items():
-                path = ROOT / "src" / src
-                text = path.read_text()
-                for n in gone_syms.get(src, []):
-                    text = cut_definition(text, n)
-                path.write_text(text)
-            (cfg / "splits.txt").write_text(splits)
-            p.units_path.write_text(dump_units(out_units))
-            if frags:
-                FRAGMENTS.write_text(json.dumps(json.loads(FRAGMENTS.read_text()) + frags, indent=2) + "\n")
-                (ROOT / "src" / frags[0]["tu"]).write_text(regional_text)
-            IMPORTS.write_text(json.dumps(imports, indent=2, sort_keys=True) + "\n")
-            if drop_src:
-                alt = "|".join(re.escape(s) for s in sorted(drop_src))
-                HASHES.write_text(re.sub(r'^"src/(%s)": "[0-9a-f]+",?\n' % alt, "", HASHES.read_text(), flags=re.M))
-                HAND.write_text(re.sub(r'^  "(%s)",?\n' % alt, "", HAND.read_text(), flags=re.M))
-            if strip or strip_path.exists():
-                strip_path.write_text(strip)
-            if sym_text is not None:
-                (cfg / "symbols.txt").write_text(sym_text)
-            for src in drop_src:
-                (ROOT / "src" / src).unlink(missing_ok=True)
+            st.apply()
             for u in pl["units"]:
                 tufile.gen_path(p, u["source"]).unlink(missing_ok=True)
             if frags:
@@ -392,7 +517,15 @@ def main():
                 changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
                 require(not changed, "the PAL/JP split files changed: " + ", ".join(changed[:4]))
                 print(f"PAL/JP configure: {len(after)} split files identical to the state before the hoist")
-            ok = oracle.configure(p).returncode == 0 and oracle.relink(p).returncode == 0
+            cfg_r = oracle.configure(p)
+            ok = cfg_r.returncode == 0
+            if not ok:
+                print("configure failed:", (cfg_r.stdout + cfg_r.stderr)[-1500:])
+            if ok:
+                rl = oracle.relink(p)
+                ok = rl.returncode == 0
+                if not ok:
+                    print("relink failed:", (rl.stdout + rl.stderr)[-3000:])
             if ok and not pl["mixed"] and len(pl["regions"]) > 1:
                 ok = link_other_regions(pl["regions"])
                 oracle.configure(p)
@@ -410,6 +543,8 @@ def main():
                 oracle.configure(p)
                 print("link failed: every touched file put back")
     print("linked, build.sha1 verified" if ok else "FAILED")
+    if ok:
+        write_patch()
     sys.exit(0 if ok else 1)
 
 

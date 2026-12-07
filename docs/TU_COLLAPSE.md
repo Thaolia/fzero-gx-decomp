@@ -882,6 +882,8 @@ definition per object under its retail name and makes the TU one unit (`.text/.r
    trimmed, unit + split, symbols, link under the build lock with rollback. Then `tools/consolidate/gate.sh` (three regions),
    `fzgx lint`, unitcheck of every includer, regcheck, gccone.
 
+4. Several TUs of one module at once (r640): run each in its own copy with `--patch OUT.patch` (`rel_hoist.py`, `fzgx tu-collapse`): one patch per TU against the pristine state (`--patch-base`), units.json records replaced by span, one leading and no trailing context line, applied with `git apply --unidiff-zero` and proven order-independent by `python3 tools/fzgx/tu_patch.py check *.patch`; a refusal names the cut (restarted literal pool: the function to cut `tus.json` at; straddling data import: the exact `rel_data_split.py` command; neighbour functions that read a symbol of the range) and `rel_hoist_src.py --check` ends with a TO DO list or `READY`.
+
 MWCC rules that decide whether a TU can be hoisted (measured r630, GC/1.3.2, `-inline auto`):
 
 * A scalar with an initialiser (`int x = 0;`) goes to `.bss` in DEFINITION order, before every uninitialised object. An
@@ -917,3 +919,52 @@ Measured r630: `main_rel/get_line.c` pre-state through `rel_hoist_src.py --stati
 identical to the pilot's hand patch (sections `.text .rodata .data`, `.bss` size). `movie_module/mwsfdlib.c` is hoisted
 (literals in `fn_12_388C4`, plain `static` helpers with `mwPlySfdInit` first, separate error-log objects, the placeholder
 above, the rodata unit `lbl_12_rodata_0.c` cut at `0x2270`/`0x2480`): GFZE01 and GFZP01 link `16 files OK`.
+
+### Import conversion and the five overlapped TUs (r640, 2026-12-07)
+
+`tools/consolidate/rel_import_defs.py` is the bridge between the data imports and a hoisted TU. The importer's text (one
+`__declspec(section ".data") ... __attribute__((aligned(8))) = ...;` per object, pragma wrapped, with the typed headers and
+extern list of its whole unit) is not what MWCC lays out like the original, and the TU kept `fzgx_pool_init_*` / `_native_*`
+unions of the same retail words instead. The tool rewrites each requested object to its plain definition (see the README
+row), falls back to the retail bytes plus the `data:` attribute of symbols.txt when no importer unit exists (rodata float
+tables of enemy_ctrl: `static const f32 lbl_1_rodata_5394[14]`), and `--check` is the fidelity proof of the conversion alone.
+Measured on 120 random importer units of main_rel: 116 reproduce retail exactly (sections, offsets, sizes, bytes); the 4
+others are a `.rodata` scalar pair MWCC reorders (a literal-pool entry: the TU regenerates it, `--skip` it), a `.bss`
+pair whose retail gap is an `aligned(4)` pad (two TUs' objects), a hand-owned unit whose preprocessor trick renames the
+object, and a rodata block ordered by first use. A float/double scalar in `.rodata` and a string pool struct are literals
+the compile regenerates (get_line.c dropped them): the tool marks the scalars, `rel_hoist.py` says when one is surplus.
+`rel_hoist_src.py` now takes the aggregate definitions from it (it printed "no definition-order spelling" before), leaves an
+object the file already defines under its retail name where it is, and inserts the block before the first function block
+(after the prologue's typedefs: `E3C38Vec`/`CpuPairs` were used before their typedef). get_line.c's pre-hoist text gives
+the same object as before.
+
+Measured state of the five TUs (GC/1.3.2 `-inline auto`, GFZE01), none hoistable yet:
+
+* `enemy_ctrl.c`: units mix `-fp_contract off` (fn_1_C47B4) and no flag; the four others compile byte-identically with the
+  MWCC flag `-fp_contract off` (unify the profile in units.json, no device). Blocked by the pool primer: retail `.rodata`
+  holds four f64 literals no retail code reads (0.00390625, 1.2, 1.05, 1.025: statics of the original file inlined into
+  fn_1_C4ABC and stripped by the link), 223 words of fn_1_C4ABC move without it, and the owner has not allowed an invented
+  static function. Also `lbl_1_bss_7AC48` is `CpuSlot *` in the prologue and a pointer/count pair in fn_1_C3A0C (`memcard.h`
+  declares `Obj_1_bss_7AC48`); the strings OVERTAKE..LAP at 0x3D138 lie before the tus.json `.data` window (0x3D230) of the TU
+  and `memcard.h` counts their refs as memcard.c's: the first functions (fn_1_C3A0C..fn_1_C42F4) may belong to another TU.
+* `motasglist_b.c`: the whole scaffolding is the load state of fn_1_442D8 (`lbl_1_bss_384C0..3DD30`, two `fzgx_pool_gap_`
+  objects it does not touch). The headers type it as the structs of load.c (`LoadRun`, `LoadTable` one 0x5800 object where the
+  scaffold has `LoadEntry[0x400]` and `LoadCommand[0x200]` as two), so defining the retail objects changes `load.h` /
+  `load_state.h` for load.c and load_regional.c. Probe (fn_1_442D8's text, objects under their retail names, no primer):
+  with `= 0` scalars all 13 scalars come first (definition order) and the 3 arrays after, with all scalars uninitialised the
+  order is first use (`384D8, 3C4D8, 3DCD8, 3DCDC, 384C8, 384D0, 3DCE0, 384CC, 3DCE4 ...`): neither is retail's interleaving,
+  which only the `fzgx_bss_layout` primer (an invented function) orders. rel_hoist's start (lowest exclusive symbol) is
+  0x384CC, not the first defined object 0x384C0: it needs a `--start SEC=ADDR`.
+* `phys.c`: 18 units (7 all-region, 11 USA), profile ok; 5 header types change (6 header lines: `lbl_1_data_3DC98`, `lbl_1_bss_7AE88`,
+  `7AEB8`, `7B180`, `7B188`) and ~100 `fzgx_pool_*` objects stay manual. tus.json gives the TU `.data` from 0x3DDB4 while its
+  exclusive objects start at 0x3DC98 (inside bg_for's window, whose fn_1_E1A00 unit owns 0x3DCE0..0x3DDA8): a window to recut first.
+* `effect_car.c`: 18 USA units, one profile; 384 `fzgx_pool_table_*` + 192 `fzgx_pool_prime*` + 180 `_keep*` objects are literal
+  pool stand-ins (they vanish only if the code's own literals reproduce `lbl_1_rodata_2D70`; the per-function pool maps are
+  the reason they exist) and `fn_1_6C87C__fzgx_pool_dir_init`, `fn_1_6DD68__fzgx_pool_ofs_init`, `fn_1_6E62C__fzgx_pool_offset_init`
+  are read by the code (real `static const` objects, no importer unit, 3 of them). The TU's exclusive `.bss` objects are
+  `lbl_1_bss_6C878` (its own 0x60 bytes) and `lbl_1_bss_6F3A4` (`f32[30]`, 0x2B2C bytes further, inside the shared import
+  `lbl_1_bss_6F318`): `rel_hoist.py` takes the lowest exclusive symbol as the start and one size, which cannot describe two
+  windows, so it needs a `--start SEC=ADDR` (and, here, `6F3A4` stays an extern of another TU's `.bss`).
+* `sel_static_disp_c.c`: fn_1_14E2DC..fn_1_14EA74 (11 functions) are GC/2.0 and differ under GC/1.3.2 (measured): one TU cannot
+  carry two compilers. Needs those functions to match under 1.3.2 (`tuversion.py`) or a tus.json recut at 0x14E2DC.
+

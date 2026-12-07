@@ -1,7 +1,46 @@
 #include "types.h"
-/* a block compiled without this prologue (noprologue) keeps its private rodata copies; the whole file reaches the module objects declared below */
-#define MWSFDSET_C_PROLOGUE
 #include "sofdec/mws_player.h"
+
+/* The objects of this TU in retail order: .rodata 0x2718..0x2D28. No function of retail's text references 2744..27C0
+ * (the messages of mwPlyAttachM2v, mwPlySetFloatSpeed, mwPlySetSpeed and the constants between them): they are data here,
+ * which MWCC keeps in definition order. */
+static const char lbl_12_rodata_2718[0x2C] = "E1122640: mwPlyGetSfdHn: handle is invalid.";
+static const char lbl_12_rodata_2744[0x30] = "E2093001 mwPlyAttachM2v: worksize is invalid.";
+static const char lbl_12_rodata_2774[0x30] = "E211051: mwPlySetFloatSpeed: handle is invalid.";
+static const double lbl_12_rodata_27A8[1] = {0.5};
+static const float lbl_12_rodata_27B0[1] = {1000.0f};
+static const double lbl_12_rodata_27B8[1] = {4503601774854144.0}; /* int-to-double bias 0x4330000080000000 */
+static const char lbl_12_rodata_27C0[0x2C] = "E302251: mwPlySetSpeed: handle is invalid.";
+static const char lbl_12_rodata_27EC[0x2C] = "E202191: mwPlyGetPlyInf: handle is invalid.";
+static const char lbl_12_rodata_2818[0x30] = "E202232: mwPlyGetNumDropFrm: handle is invalid.";
+static const char lbl_12_rodata_2848[0x34] = "E1122619: mwPlyGetNumSkipDec: handle is invalid.";
+static const char lbl_12_rodata_287C[0x34] = "E1122623: mwPlyGetNumSkipEmptyB: handle is invalid.";
+static const char lbl_12_rodata_28B0[0x30] = "E1122624: mwPlyGetInputSj: handle is invalid.";
+static const char lbl_12_rodata_28E0[0x34] = "E1122627: mwPlySetEmptyBpicSkip: handle is invalid.";
+static const char lbl_12_rodata_2914[0x2C] = "E1122608 mwSfdGetOutPan: handle is invalid.";
+static const char lbl_12_rodata_2940[0x2C] = "E1122607 mwSfdSetOutPan: handle is invalid.";
+static const char lbl_12_rodata_296C[0x2C] = "E1122606 mwSfdGetOutVol: handle is invalid.";
+static const char lbl_12_rodata_2998[0x2C] = "E1122605 mwSfdSetOutVol: handle is invalid.";
+static const char lbl_12_rodata_29C4[0x2C] = "E1122603 mwSfdGetTime; handle is invalid.";
+static const char lbl_12_rodata_29F0[0x24] = "E2006 mwSfdGetTime; can't get time";
+static const char lbl_12_rodata_2A14[0x34] = "E1122620: mwPlyGetNumTotalDec: handle is invalid.";
+static const char lbl_12_rodata_2A48[0x34] = "E1122621: mwPlyGetNumDecPool: handle is invalid.";
+static const char lbl_12_rodata_2A7C[0x1C] = "E1121601 mwPlyGetNumDecPool";
+static const char lbl_12_rodata_2A98[0x30] = "E2010802: mwPlyGetSyncMode: handle is invalid.";
+static const char lbl_12_rodata_2AC8[0x30] = "E2010803: mwPlyGetSyncMode: mode is invalid.";
+static const char lbl_12_rodata_2AF8[0x30] = "E1122626: mwPlySetSyncMode: handle is invalid.";
+static const char lbl_12_rodata_2B28[0x28] = "W2004 mwSfdGetStat: handle is invalid";
+static const char lbl_12_rodata_2B50[0x30] = "E1122625: mwPlySetLimitTime: handle is invalid.";
+static const char lbl_12_rodata_2B80[0x30] = "E2080802 mwPlyGetNumVideoCh: handle is invalid.";
+static const char lbl_12_rodata_2BB0[0x30] = "E2080601 mwPlySetVideoCh: handle is invalid.";
+static const char lbl_12_rodata_2BE0[0x2C] = "E2080602 mwPlySetVideoCh: Invalid ch no.";
+static const char lbl_12_rodata_2C0C[0x30] = "E2080801 mwPlyGetNumAudioCh: handle is invalid.";
+static const char lbl_12_rodata_2C3C[0x30] = "E1122616 mwPlySetAudioCh: handle is invalid.";
+static const char lbl_12_rodata_2C6C[0x28] = "E10911A mwPlySetAudioCh: Invalid ch no.";
+static const char lbl_12_rodata_2C94[0x30] = "E1122628: mwPlySetBpicSkip: handle is invalid.";
+static const char lbl_12_rodata_2CC4[0x30] = "E1122639: mwPlyGetAdxtHn: handle is invalid.";
+static const char lbl_12_rodata_2CF4[0x30] = "E1122617 mwPlySetAudioSw: handle is invalid.";
+
 
 typedef struct Fn12_3A600_Result {
     u8 _pad0[0x04];
@@ -47,53 +86,94 @@ typedef struct Fn12_3A4CC_Result {
 extern void MWSFSVM_Error(const char *format, ...);
 extern s32 fn_12_2D58C(void *data, void *result);
 extern u32 fn_12_33874(uptr arg0);
-extern char lbl_12_rodata_2CC4[45];
-extern char lbl_12_rodata_28B0[46];
-extern char lbl_12_rodata_28E0[52];
-extern char lbl_12_rodata_2718[304];
 extern int fn_12_2D888(u8 *base, int index, int value);
-extern char lbl_12_rodata_287C[52];
-extern char lbl_12_rodata_2914[44];
 extern s32 fn_12_3412C(MwsPlayer *object, void *arg);
-extern char lbl_12_rodata_2940[44];
 extern void fn_12_34150(void *object, void *arg0, void *arg1);
-extern char lbl_12_rodata_296C[44];
 extern s32 fn_12_34174(void *object);
-extern char lbl_12_rodata_2998[44];
 extern void fn_12_34198(void *object, void *arg);
-extern char lbl_12_rodata_29C4[42];
 extern s32 fn_12_2E8C8(void *movie, s32 *time, s32 *unit);
 extern s32 fn_12_38A0C(s32 arg);
-extern char lbl_12_rodata_29F0[35];
-extern char lbl_12_rodata_2A14[50];
-extern char lbl_12_rodata_2A48[49];
 extern int fn_12_2A55C(void *arg0, int *arg1);
-extern char lbl_12_rodata_2A7C[28];
-extern char lbl_12_rodata_2A98[47];
 extern u32 fn_12_2D74C(u8 *base, int index, u32 *out);
-extern char lbl_12_rodata_2AC8[45];
-extern const char lbl_12_rodata_2AF8[47];
-extern const char lbl_12_rodata_2B28[38];
 extern s32 fn_12_2DA6C(void *module);
-extern char lbl_12_rodata_2B50[48];
 #ifdef __MWERKS__
 extern void fn_12_34FA8(void *arg);
 #else
 extern void fn_12_34FA8(void *arg, s32 minimum_size, s32 read_size);
 #endif
 extern void fn_12_3428C(MwsPlayer *object, u32 value);
-extern char lbl_12_rodata_2B80[48];
 extern int fn_12_2D664(u8 *base, u8 *out);
-extern char lbl_12_rodata_2BB0[45];
-extern char lbl_12_rodata_2BE0[41];
 extern int fn_12_2ACA8(void *module, s32 video_id);
-extern char lbl_12_rodata_2C0C[48];
-extern char lbl_12_rodata_2C3C[45];
 extern int fn_12_2AD10(void *module, int argument);
-extern char lbl_12_rodata_2C6C[40];
-extern char lbl_12_rodata_2C94[47];
-extern char lbl_12_rodata_2848[49];
-extern char lbl_12_rodata_2CF4[45];
+
+/* fzgx:begin fn_12_39A68 */
+#pragma use_lmw_stmw on
+typedef struct Fn12_39A68_Out {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+} Fn12_39A68_Out;
+
+static inline s32 ply_is_valid(MwsPlayer *object) {
+    if (object == 0) return 0;
+    return object->active;
+}
+
+static inline void *ply_get_stream(MwsPlayer *object) {
+    if (!ply_is_valid(object)) {
+        MWSFSVM_Error(lbl_12_rodata_2718);
+        return 0;
+    }
+    return (void *)object->sfd;
+}
+
+static inline s32 ply_get_skip_dec(MwsPlayer *object) {
+    Fn12_39A68_Result result;
+    if (!ply_is_valid(object)) {
+        MWSFSVM_Error(lbl_12_rodata_2848);
+        return 0;
+    }
+    fn_12_2D58C(ply_get_stream(object), &result);
+    return result.f04 - result.f10;
+}
+
+static inline s32 ply_get_drop_count(MwsPlayer *object) {
+    s32 skipped;
+    if (!ply_is_valid(object)) {
+        MWSFSVM_Error(lbl_12_rodata_2818);
+        return 0;
+    }
+    skipped = ply_get_skip_dec(object);
+    return skipped + fn_12_33874((uptr)object);
+}
+
+static inline s32 ply_get_empty_b(MwsPlayer *object) {
+    Fn12_39A68_Result result;
+    if (!ply_is_valid(object)) {
+        MWSFSVM_Error(lbl_12_rodata_287C);
+        return 0;
+    }
+    fn_12_2D58C((void *)object->sfd, &result);
+    return result.f10;
+}
+
+void fn_12_39A68(MwsPlayer *object, Fn12_39A68_Out *out) {
+    Fn12_39A68_Result result;
+    if (!ply_is_valid(object)) {
+        MWSFSVM_Error(lbl_12_rodata_27EC);
+        return;
+    }
+    fn_12_2D58C(ply_get_stream(object), &result);
+    out->unk0 = ply_get_drop_count(object);
+    out->unk4 = ply_get_skip_dec(object);
+    out->unk8 = fn_12_33874((uptr)object);
+    out->unkC = ply_get_empty_b(object);
+    out->unk10 = result.f1c;
+}
+#pragma use_lmw_stmw reset
+/* fzgx:end fn_12_39A68 */
 
 /* fzgx:begin fn_12_39CA4 */
 /* --- rel/movie_module/fn_12_39CA4.c --- */
@@ -702,51 +782,14 @@ typedef struct Fn12_39A68_Result {
 } Fn12_39A68_Result;
 #endif
 
-/* Private copies the matching build binds to the retail rodata; other compilers use the module's object. */
-#if defined(__MWERKS__) && !defined(MWSFDSET_C_PROLOGUE)
-static const char lbl_12_rodata_2718[212] = { 69, 49, 49, 50, 50, 54, 52, 48, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 83, 102, 100, 72, 110, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 69, 50, 48, 57, 51, 48, 48, 49, 32, 109, 119, 80, 108, 121, 65, 116, 116, 97, 99, 104, 77, 50, 118, 58, 32, 119, 111, 114, 107, 115, 105, 122, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 0, 0, 69, 50, 49, 49, 48, 53, 49, 58, 32, 109, 119, 80, 108, 121, 83, 101, 116, 70, 108, 111, 97, 116, 83, 112, 101, 101, 100, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 0, 0, 0, 0, 63, -32, 0, 0, 0, 0, 0, 0, 68, 122, 0, 0, 0, 0, 0, 0, 67, 48, 0, 0, -128, 0, 0, 0, 69, 51, 48, 50, 50, 53, 49, 58, 32, 109, 119, 80, 108, 121, 83, 101, 116, 83, 112, 101, 101, 100, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0, 0 };
-#endif
-#if defined(__MWERKS__) && !defined(MWSFDSET_C_PROLOGUE)
-static const char fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_D4[44] = { 69, 50, 48, 50, 49, 57, 49, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 80, 108, 121, 73, 110, 102, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
-static const char fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_100[48] = { 69, 50, 48, 50, 50, 51, 50, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 78, 117, 109, 68, 114, 111, 112, 70, 114, 109, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
-#else
-#define fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_D4 (lbl_12_rodata_2718 + 0xD4)
-#define fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_100 (lbl_12_rodata_2718 + 0x100)
-#endif
-#if defined(__MWERKS__) && !defined(MWSFDSET_C_PROLOGUE)
-static const char lbl_12_rodata_2848[49] = { 69, 49, 49, 50, 50, 54, 49, 57, 58, 32, 109, 119, 80, 108, 121, 71, 101, 116, 78, 117, 109, 83, 107, 105, 112, 68, 101, 99, 58, 32, 104, 97, 110, 100, 108, 101, 32, 105, 115, 32, 105, 110, 118, 97, 108, 105, 100, 46, 0 };
-#endif
 extern void MWSFSVM_Error(const char *format, ...);
 extern s32 fn_12_2D58C(void *data, void *result);
 extern u32 fn_12_33874(uptr arg0);
 
-static inline s32 ply_is_valid(MwsPlayer *object) {
-    if (object == 0) return 0;
-    return object->active;
-}
-
-static inline void *ply_get_stream(MwsPlayer *object) {
-    if (!ply_is_valid(object)) {
-        MWSFSVM_Error(lbl_12_rodata_2718);
-        return 0;
-    }
-    return (void *)object->sfd;
-}
-
-static inline s32 ply_get_skip_dec(MwsPlayer *object) {
-    Fn12_39A68_Result result;
-    if (!ply_is_valid(object)) {
-        MWSFSVM_Error(lbl_12_rodata_2848);
-        return 0;
-    }
-    fn_12_2D58C(ply_get_stream(object), &result);
-    return result.f04 - result.f10;
-}
-
 s32 fn_12_3A69C(MwsPlayer *object) {
     s32 skipped;
     if (!ply_is_valid(object)) {
-        MWSFSVM_Error(fn_12_3A69C__lbl_12_rodata_2718__fzgx_offset_100);
+        MWSFSVM_Error(lbl_12_rodata_2818);
         return 0;
     }
     skipped = ply_get_skip_dec(object);
@@ -757,7 +800,6 @@ s32 fn_12_3A69C(MwsPlayer *object) {
 /* fzgx:begin fn_12_3A784 noprologue */
 /* --- rel/movie_module/fn_12_3A784.c --- */
 
-extern char lbl_12_rodata_2CC4[45];
 
 void *fn_12_3A784(MwsPlayer *object) {
     s32 value;
@@ -778,6 +820,7 @@ void *fn_12_3A784(MwsPlayer *object) {
 /* fzgx:end fn_12_3A784 */
 
 /* fzgx:begin fn_12_3A7D8 */
+#pragma use_lmw_stmw on
 /* --- rel/movie_module/fn_12_3A7D8.c --- */
 /* --- rel/movie_module/fn_12_3A7D8.c --- */
 
@@ -816,4 +859,5 @@ void fn_12_3A82C(MwsPlayer *object, int argument) {
         fn_12_2D888( (u8 *)(void *)(object->sfd), 6, argument);
     }
 }
+#pragma use_lmw_stmw reset
 /* fzgx:end fn_12_3A82C */

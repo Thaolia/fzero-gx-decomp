@@ -37,6 +37,10 @@ def main():
         for ver, num in (("GFZP01", 1), ("GFZJ01", 2)):
             for tu in tus:
                 head = subprocess.run(["git", "show", "HEAD:src/" + tu], capture_output=True, text=True)
+                if head.returncode != 0 and tu.endswith("_regional.c"):
+                    # a regional file created by a hoist: its fragments were the blocks of the TU it was cut from
+                    head = subprocess.run(["git", "show", "HEAD:src/" + tu.removesuffix("_regional.c") + ".c"],
+                                          capture_output=True, text=True)
                 texts = {"work": Path("src/" + tu).read_text()}
                 if head.returncode == 0:
                     texts["head"] = head.stdout

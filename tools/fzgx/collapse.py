@@ -24,6 +24,12 @@ unit is recompiled under its own flags to prove the object does not change, and 
 plan wrote (the file, units.json, splits.txt) is put back if the link fails. A TU whose units
 use different compilers (mixed-compiler) or flags no pragma carries (sdata, other options) is
 refused with that reason.
+
+`collapse(..., patch=OUT)` also writes what the collapse changed (units.json record by span, the TU's splits block, the TU file
+when pragmas were written) as one patch against the pristine state (`patch_base`: a git revision or a directory laid out like
+the repository, default HEAD), one line of context: the patches of several TUs of a module apply independently of each other
+(tools/fzgx/tu_patch.py check). A refusal names what to fix: neighbour functions that read a symbol inside a range, the
+exact rel_data_split.py command for a data import that overlaps one, and the function a restarted literal pool begins at.
 """
 
 from __future__ import annotations
@@ -39,7 +45,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import flagcarry, oracle, poolfix, tufile, tutrial
+from . import flagcarry, oracle, poolfix, tu_patch, tuboundary, tufile, tutrial
 from .project import ROOT, STATE_DIR, Project, VERSIONS, unit_matches
 
 MAX_BASES = 4  # candidate bases measured for a TU whose units differ by flags
@@ -305,7 +311,8 @@ def _plan(p: Project, tu_source: str, base: str, keep_tu: bool, measure_equiv: b
         if applied["skipped"] or not applied["rodata_emptied"]:
             # the mwcc_pool rule of the link fails on exactly this (poolfix exits 1): refuse here, with the symbols
             return {"ok": False, "error": f"pool: poolfix leaves private data (skipped {applied['skipped'][:4]}, "
-                                          f"rodata_emptied {applied['rodata_emptied']})", "notes": notes_for_pool(fixed), "object": p.rel(fixed)}
+                                          f"rodata_emptied {applied['rodata_emptied']})",
+                    "notes": notes_for_pool(fixed) + tuboundary.private_data(p, module, poolfix.Elf(fixed.read_bytes()), funcs), "object": p.rel(fixed)}
         obj = fixed
     secs = _object_sections(obj)
     syms = p.symbols(module)
@@ -343,8 +350,12 @@ def _plan(p: Project, tu_source: str, base: str, keep_tu: bool, measure_equiv: b
     clash = [f"{sec} {lo:#x}..{hi:#x} overlaps {src} {sec} {a:#x}..{b:#x}" for sec, lo, hi, _al in ranges if sec != ".text"
              for src, sec2, a, b in taken if sec2 == sec and a < hi and lo < b]
     if clash:
-        return {"ok": False, "error": "range overlaps a unit that is not part of the TU (a data import: hoist the TU first): " + "; ".join(clash[:3]),
-                "notes": notes, "object": p.rel(obj)}
+        hints = [tuboundary.split_hint(p, module, src, sec, lo, hi) for sec, lo, hi, _al in ranges if sec != ".text"
+                 for src, sec2, a, b in taken if sec2 == sec and a < hi and lo < b and (a < lo or hi < b)]
+        foreign = [x for sec, lo, hi, _al in ranges if sec != ".text" for x in tuboundary.foreign_users(p, module, funcs, sec, lo, hi)]
+        return {"ok": False, "error": "range overlaps a unit that is not part of the TU (a data import: hoist the TU first, "
+                                      "tools/consolidate/rel_hoist.py names the cuts): " + "; ".join(clash[:3]),
+                "notes": notes + hints[:3] + foreign[:3], "object": p.rel(obj)}
     return {"ok": True, "tu": tu_source, "module": module, "functions": funcs, "ranges": ranges,
             "notes": notes, "object": p.rel(obj), "pool": pool, "flags": flags_info, "text": new_text if fp["edits"] else None,
             "base_unit": base_unit, "unit_source": unit_source, "old_sources": [u["source"] for u in old], "source_text": text}
@@ -411,8 +422,50 @@ def _splits_without(text: str, units: List[str], replacement: Optional[str] = No
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out))
 
 
+def collapsed_record(p: Project, pl: Dict[str, object], old: List[dict], keep_tu: bool) -> dict:
+    """The units.json record of the collapsed unit (before save_units normalises `matching_for`)."""
+    base_unit = pl["base_unit"]
+    mw = base_unit.get("mw_version") or next((u.get("mw_version") for u in old if u.get("mw_version")), None)
+    # Flags are ordered option/value pairs, never a set of independent tokens: the base unit's own list.
+    rec = {"module": pl["module"], "source": pl["unit_source"], "symbols": list(pl["functions"]),
+           "status": "matching", "mw_version": mw, "extra_cflags": list(base_unit.get("extra_cflags") or []), "collapsed": True}
+    if keep_tu:
+        rec["tu"] = pl["tu"]
+    if pl.get("pool"):
+        rec["pool"] = dict(pl["pool"])  # ninja retargets the literals after compiling
+    # the TU unit matches where every unit it replaces matched (save_units normalizes)
+    rec["matching_for"] = [v for v in VERSIONS if all(unit_matches(u, v) for u in old)] or [p.version]
+    return rec
+
+
+def splits_block(pl: Dict[str, object]) -> str:
+    return f"{pl['unit_source']}:\n" + "".join(f"\t{sec:<11} start:0x{lo:08X} end:0x{hi:08X} align:{align}\n" for sec, lo, hi, align in pl["ranges"])
+
+
+def make_patch(p: Project, pl: Dict[str, object], old: List[dict], keep_tu: bool = True, base: str = "HEAD", context=(1, 0)) -> str:
+    """The collapse of `pl` (a successful plan; `old` = the TU's units it replaces) as one patch against the pristine state `base` (a git revision or a directory laid out
+    like the repository): the TU's units.json records replaced BY SPAN (the file is not re-sorted, every other record keeps its
+    text), the TU's splits.txt blocks replaced by the unit's, the TU file (pragmas written, or edits made in this copy)."""
+    from .project import dump_units
+    module, tu_source = pl["module"], pl["tu"]
+    read = tu_patch.reader(base)
+    rec = collapsed_record(p, pl, old, keep_tu)
+    if set(rec["matching_for"]) >= set(VERSIONS):
+        del rec["matching_for"]
+    cfg = f"config/{p.version}/{module}/splits.txt"
+    units_rel = "config/GFZE01/units.json"
+    units_old, splits_old = read(units_rel), read(cfg)
+    units_new = tu_patch.units_splice(units_old, lambda r: r.get("tu") == tu_source, rec, dump_units)
+    splits_new = _splits_without(splits_old, pl["old_sources"], splits_block(pl)).rstrip("\n") + splits_old[len(splits_old.rstrip("\n")):]  # the file's own ending
+    src_rel = f"src/{tu_source}"
+    out = [tu_patch.unified(units_rel, units_old, units_new, context), tu_patch.unified(cfg, splits_old, splits_new, context)]
+    new_src = pl["text"] if pl["text"] is not None else pl["source_text"]
+    out.append(tu_patch.unified(src_rel, read(src_rel), new_src, context))
+    return "# apply with: git apply --unidiff-zero THIS.patch (no trailing context: a neighbour another patch changed does not matter)\n" + "".join(out)
+
+
 def collapse(p: Project, tu_source: str, keep_on_failure: bool = False, base: str = "auto", keep_tu: bool = False,
-             measure_equiv: bool = True) -> Dict[str, object]:
+             measure_equiv: bool = True, patch: Optional[str] = None, patch_base: str = "HEAD") -> Dict[str, object]:
     """Replace the TU's per-function units by one unit and verify the link. Reverts on failure.
 
     The collapsed record is compiled from `src/<tu>` itself. With `keep_tu` it keeps the `tu` key and a generated-unit source
@@ -436,11 +489,7 @@ def collapse(p: Project, tu_source: str, keep_on_failure: bool = False, base: st
         old_sources = [u["source"] for u in old]
         if old_sources != pl["old_sources"]:
             return {"ok": False, "error": "the TU's units changed since the plan"}
-        base_unit = pl["base_unit"]
-        mw = base_unit.get("mw_version") or next((u.get("mw_version") for u in old if u.get("mw_version")), None)
-        # Flags are ordered option/value pairs, never a set of independent tokens: the base unit's own list.
-        extra = list(base_unit.get("extra_cflags") or [])
-        unit_source = pl["unit_source"]
+        patch_text = make_patch(p, pl, old, keep_tu, patch_base) if patch else None
         if pl["text"] is not None:
             lock = tufile._lock(tpath)  # the TU file is also edited by submit's splice
             try:
@@ -449,18 +498,10 @@ def collapse(p: Project, tu_source: str, keep_on_failure: bool = False, base: st
                 tufile._write_atomic(tpath, pl["text"])
             finally:
                 lock.close()
-        block = f"{unit_source}:\n" + "".join(f"\t{sec:<11} start:0x{lo:08X} end:0x{hi:08X} align:{align}\n"
-                                              for sec, lo, hi, align in pl["ranges"])
+        block = splits_block(pl)
         spath.write_text(_splits_without(spath.read_text(), old_sources, block).rstrip("\n") + "\n")
         units = [u for u in units if u.get("tu") != tu_source]
-        rec = {"module": module, "source": unit_source, "symbols": list(pl["functions"]),
-               "status": "matching", "mw_version": mw, "extra_cflags": extra, "collapsed": True}
-        if keep_tu:
-            rec["tu"] = tu_source
-        if pl.get("pool"):
-            rec["pool"] = dict(pl["pool"])  # ninja retargets the literals after compiling
-        # the TU unit matches where every unit it replaces matched (save_units normalizes)
-        rec["matching_for"] = [v for v in VERSIONS if all(unit_matches(u, v) for u in old)] or [p.version]
+        rec = collapsed_record(p, pl, old, keep_tu)
         units.append(rec)
         p.save_units(units)
         for src in old_sources:  # the generated per-function units are gone
@@ -474,5 +515,8 @@ def collapse(p: Project, tu_source: str, keep_on_failure: bool = False, base: st
             tufile.regenerate(p)
             oracle.configure(p)
             oracle.relink(p)
+    if ok and patch_text is not None:
+        Path(patch).write_text(patch_text)
     return {"ok": ok, "tu": tu_source, "ranges": pl["ranges"], "notes": pl["notes"], "backup": p.rel(backup), "flags": pl["flags"],
+            "patch": patch if ok and patch_text is not None else None,
             "error": None if ok else "link/hash failed; splits, units and the TU file restored"}
