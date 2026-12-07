@@ -266850,29 +266850,6 @@
     "unit_size": 1512,
     "unit_start": 26496
   },
-  "main_rel:lbl_1_rodata_6D88": {
-    "address": 28040,
-    "align": 4,
-    "declarations": [],
-    "definition": "const f32 lbl_1_rodata_6D88[38]",
-    "method": "float-pool",
-    "module": "main_rel",
-    "references": [
-      "fn_1_F5B88",
-      "fn_1_F5D94",
-      "fn_1_F65A0"
-    ],
-    "relocations": [],
-    "section": ".rodata",
-    "section_size": 152,
-    "sha256": "925d0c21b338527068c4c296352d1e488137b404cf4ce926d6c79be8a2c0bb0e",
-    "size": 152,
-    "source": "rel/main_rel/data/lbl_1_rodata_6D88.c",
-    "symbol": "lbl_1_rodata_6D88",
-    "unit_align": 4,
-    "unit_size": 152,
-    "unit_start": 28040
-  },
   "main_rel:lbl_1_rodata_6E20": {
     "address": 28192,
     "align": 4,

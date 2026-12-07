@@ -1,7 +1,7 @@
 #include "types.h"
 #include "rel/main_rel/globals.h"
-/* The headers declare the loader's state as the structured objects of load_state.h (the views the PAL/JP fragments and
- * motasglist_b.c use); this unit defines the retail objects themselves, so the header names are set aside while they are read. */
+/* The headers declare the loader's state as the structured objects of load_state.h (the views the PAL/JP fragments of
+ * load_regional.c use); this unit defines the retail objects themselves, so the header names are set aside while they are read. */
 #define lbl_1_bss_384C0 lbl_1_bss_384C0_hdr
 #define lbl_1_bss_384C8 lbl_1_bss_384C8_hdr
 #define lbl_1_bss_384CC lbl_1_bss_384CC_hdr
@@ -37,7 +37,7 @@ u32 lbl_1_bss_384C0 = 0;
 u32 lbl_1_bss_384C4 = 0;
 volatile s32 lbl_1_bss_384C8 = 0; /* fzgx-allow: S2 set by the DVD callbacks, polled by fn_1_451E4 */
 volatile s32 lbl_1_bss_384CC = 0; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_451D4 */
-s32 lbl_1_bss_384D0 = 0;
+volatile s32 lbl_1_bss_384D0 = 0; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_45890 */
 u8 lbl_1_bss_384D4 = 0;
 u8 lbl_1_bss_384D5 = 0;
 LoadEntry lbl_1_bss_384D8[0x400];
@@ -55,8 +55,8 @@ ARQRequest lbl_1_bss_3DD94;
 ARQRequest lbl_1_bss_3DDB4[16];
 ARQCallback lbl_1_bss_3DFB4[16];
 u32 lbl_1_bss_3DFF4;
+u32 lbl_1_bss_3DFFC; /* nothing touches these two: MWCC emitted them in reverse definition order here (measured) */
 u32 lbl_1_bss_3DFF8;
-u32 lbl_1_bss_3DFFC;
 #else
 /* One object per structure of load_state.h, under the retail names the other files declare (the asm labels); the retail
  * names this file uses are its members. The two flags the loader polls are signed, as the code tests them. */
@@ -164,6 +164,7 @@ extern void OSReport(const char *msg, ...);
 extern u32 fn_1_467F4(void);
 extern void fn_1_469BC(void);
 extern uptr lbl_1_bss_958[2];
+extern void fn_1_46EB4(u32 value, u32 value2);
 extern void fn_80074918(u8 arg0, s32 arg1, u8 arg2);
 extern void fn_80074788(u32 arg0);
 extern void fn_80074660(u32 arg0);
@@ -181,30 +182,40 @@ extern void fn_80072864(u32 arg0);
 extern void fn_8007245C(u32 value);
 extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
 
-#ifdef __MWERKS__
-/* The retail source is not known to touch these objects first; this placeholder only recreates their .bss order
-   (MWCC lays uninitialised objects out in first-use order; retail has no copy, the link strips it).
-   WARNING: compiler-diff device, not original code */
-static void load_bss_order(void) {
-    lbl_1_bss_384D8[0].flags = 0;
-    lbl_1_bss_3C4D8[0].type = 0;
-    lbl_1_bss_3DCD8 = 0;
-    lbl_1_bss_3DCDC = 0;
+
+/* fzgx:begin fn_1_4502C */
+void fn_1_4502C(void) {
+    s32 i;
+    LoadEntry *p;
+
+    p = lbl_1_bss_384D8;
+    for (i = 0; i < 0x400; i++, p++) {
+        p->flags = 0;
+    }
+    for (i = 0; i < 0x200; i++) {
+        lbl_1_bss_3C4D8[i].type = 0;
+    }
+    fn_1_46EB4(0x704000, 0xF23FFF);
+    lbl_1_bss_3DCD8 = lbl_1_bss_3DCDC;
+    lbl_1_bss_384C8 = 0;
+    lbl_1_bss_384D0 = 0;
     lbl_1_bss_3DCE0 = 0;
-    lbl_1_bss_3DCE4[0] = 0;
+    lbl_1_bss_384CC = 0;
+    for (i = 0; i < 16; i++) {
+        lbl_1_bss_3DCE4[i] = 0;
+    }
     lbl_1_bss_3DD24 = 0;
     lbl_1_bss_3DD28 = 0;
-    lbl_1_bss_3DD2C = 0;
-    lbl_1_bss_3DD30 = 0;
-    lbl_1_bss_3DD34.flags = 0;
-    lbl_1_bss_3DD94.priority = 0;
-    lbl_1_bss_3DDB4[0].priority = 0;
-    lbl_1_bss_3DFB4[0] = 0;
-    lbl_1_bss_3DFF4 = 0;
-    lbl_1_bss_3DFF8 = 0;
-    lbl_1_bss_3DFFC = 0;
+    lbl_1_bss_3DD2C = lbl_1_bss_958[0];
+    lbl_1_bss_3DD30 = 0x1E000;
 }
-#endif
+/* fzgx:end fn_1_4502C */
+
+/* fzgx:begin fn_1_451D4 */
+void fn_1_451D4(void) {
+    lbl_1_bss_384CC = 0;
+}
+/* fzgx:end fn_1_451D4 */
 
 /* fzgx:begin fn_1_451E4 */
 #define sHead (*(s32 *)&lbl_1_bss_384C0)

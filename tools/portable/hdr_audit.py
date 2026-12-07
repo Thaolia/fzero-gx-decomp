@@ -84,7 +84,7 @@ import sys
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from _clang import ARGS, K, ROOT, parse_memo, rel, scan, slotted, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
-from decl_audit import PPC_ARGS, _flatten, _strip, per_file  # noqa: E402
+from decl_audit import PPC_ARGS, _flatten, _strip, def_name, per_file  # noqa: E402
 
 HEADER_PREFIXES = ("include/rel/", "include/dol/")
 
@@ -94,7 +94,7 @@ def _leaves(tu_file, name, args, decl_file=None):
     definition) as `tu_file` sees it."""
     tu = parse_memo(str(ROOT / tu_file), args)
     for c in tu.cursor.get_children():
-        if c.kind != K.VAR_DECL or c.spelling != name:
+        if c.kind != K.VAR_DECL or def_name(c) != name:
             continue
         if decl_file is None:
             if c.storage_class == ci.StorageClass.EXTERN and not c.is_definition():
@@ -422,7 +422,7 @@ def extent_scan(tu, path):
                 and c.storage_class != ci.StorageClass.EXTERN:  # a tentative definition (`T x;`) counts
             t = c.type.get_canonical()
             if t.kind != TK.INCOMPLETEARRAY and _csize(t) > 0:
-                key = c.spelling if c.storage_class != ci.StorageClass.STATIC else f"{path}:{c.spelling}"
+                key = def_name(c) if c.storage_class != ci.StorageClass.STATIC else f"{path}:{c.spelling}"
                 leaves = []
                 _byteleaves(t, 0, leaves)
                 init = any(k.kind in (K.INIT_LIST_EXPR, K.STRING_LITERAL) for k in c.get_children())

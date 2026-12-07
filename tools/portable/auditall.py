@@ -3,7 +3,8 @@
 
   python3 tools/portable/auditall.py [--check] [--only TOOL[,TOOL]] [--jobs N] [--parallel P] [--json OUT]
                                      [--files F.c ...] [--since REV] [--no-cache] [--no-scan-cache] [--no-slots] [--no-regional] [--cache-dir DIR]
-                                     [--from-dir DIR] [--seed-file F.json] [--list-untriaged]
+                                     [--from-dir DIR] [--seed-file F.json] [--list-untriaged [--match RE]]
+  python3 tools/portable/auditall.py --triage-untriaged REASON [--verdict harmless|known|seen-before|unproven] [--match RE] [--dry-run] [--only ...]
   python3 tools/portable/auditall.py --write-baseline [--only ...]      (rewrites state/portable/audit_baseline.json)
   python3 tools/portable/auditall.py --migrate-baseline [--baseline F.json] [--migration-out T.json]   (no audit is run)
   python3 tools/portable/auditall.py [--check|--write-baseline] --migrate-keys T.json [--baseline F.json] [--key-digits N]
@@ -60,8 +61,17 @@ NEW row and kept in `--json`. A new audit, or a new message form, adds its rule 
   state/portable/audit_baseline.json. A key already in the file keeps its verdict/reason; a new key gets the
   seeded triage of docs/PORTABLE_TYPES.md (SEEDS below: tool/class/file patterns -> verdict + reason, each
   naming the round that recorded it), "info" for a row the tool itself calls informational, or the reason
-  "untriaged". With --only, the keys of the other tools are kept. `--list-untriaged` prints the rows still
-  untriaged; edit their verdict/reason in the file by hand (free text; the check only looks at presence).
+  "untriaged". With --only, the keys of the other tools are kept.
+--list-untriaged prints the rows that are untriaged NOW: every current row (any severity: the check prints only med and
+  higher) that is not in the baseline, or is there as "untriaged", and that no SEEDS rule or --seed-file entry judges; i.e. exactly
+  the rows `--write-baseline` would write as "untriaged". Each row: `[sev] key` then the tool, class, file:line, function and the
+  full message. `--match RE` keeps the keys that match RE (re.search), `--only` the tools; `--json OUT` also holds them under
+  "untriaged" (key, tool, cls, file, line, fn, sev, msg, reason, in_baseline). Nothing is written.
+--triage-untriaged REASON: writes those rows (same selection, `--match`, `--only`) into the baseline as
+  {"sev", "verdict" (`--verdict`, default harmless), "reason": REASON}: the existing compact one-key-per-line format, every other key
+  as it is (no fixed key dropped, nothing re-seeded: unlike --write-baseline it never reads a verdict twice). `--dry-run` only
+  prints the keys. Refused with --files/--since and after a failed audit. Read the rows with --list-untriaged first: the reason is
+  the proof, a verdict without one is what the baseline exists to prevent.
 
 An audit that fails is a FAILURE, never zero findings: a non-zero exit status, a Python traceback on its
 stderr, a missing/unreadable/wrongly shaped JSON, or zero rows where the baseline holds five or more keys of
@@ -418,7 +428,7 @@ def med_up(adapter):
 @med_up
 def ad_blobword(d):
     return [F(r["check"], r["file"], r.get("func"), f"{r['object']}" + (f" cast {r['cast']}" if r.get("cast") else ""),
-              sevmap(r.get("sev"), {"high": "high", "info": "info"}), r.get("line")) for r in d]
+              sevmap(r.get("sev"), {"high": "high", "med": "med", "low": "low", "info": "info"}), r.get("line")) for r in d]
 
 
 @med_up
@@ -842,6 +852,9 @@ ORDER = ["ctxview", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", 
 # (tool, class regex, file regex, severity or None, verdict, reason)
 _R130 = "666ade49 (r130): byteorder/evalorder/stack leftovers cleared with evidence"
 SEEDS = [
+    ("blobword", r"^W-float$", r"^src/dol/data/lbl_(?:8012B938|8012D9B8)\.c$", None, "harmless",
+     "r660: the AHX synthesis window and transform tables (lbl_801319E0, lbl_8012B938) are big-endian float bytes by design: "
+     "fn_80053BFC copies them to their aligned host buffers and converts them in place (AHX_TABLE_TO_HOST) before any f32 read"),
     ("fnptr", ".", ".", None, "harmless", "f77bd6b4 (r150): fnptr_audit rows read by hand (sfd_mpv check_time, "
      "avload/fn_80070E1C sizes, scanf/strtold characters; 540 calls through relocation-filled tables unresolvable)"),
     ("rodata", ".", ".", None, "harmless", "f77bd6b4/1ec33e92 (r150): rodata_audit, no write-to-literal site left"),
@@ -1248,6 +1261,23 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="",
     return res
 
 
+def untriaged_rows(current, baseline, extra=None):
+    """The rows no verdict covers: current, absent from the baseline or there as "untriaged", and neither seeded by SEEDS nor by
+    `extra` ({key: [verdict, reason]}): exactly what --write-baseline would write as "untriaged"."""
+    rows = []
+    for k, f in sorted(current.items()):
+        old = baseline.get(k)
+        if old and old.get("verdict") != "untriaged":
+            continue
+        v, why = seed_for(tool_of(k), f)
+        if v == "untriaged" and extra and k in extra:
+            v, why = extra[k]
+        if v == "untriaged":
+            rows.append({"key": k, "tool": tool_of(k), "cls": f["cls"], "file": f["file"], "line": f.get("line", 0), "fn": f["fn"],
+                         "sev": f["sev"], "msg": f["msg"], "reason": "untriaged", "in_baseline": old is not None})
+    return rows
+
+
 def key_of(tool, f):
     return "|".join((tool, f["cls"], f["file"], f["fn"], stable_msg(tool, f["cls"], f["msg"])))
 
@@ -1342,6 +1372,53 @@ def print_scan_report(results):
     if rows:
         print("parse cache (files parsed again / asked):")
         print("\n".join(rows))
+
+
+def select_untriaged(rows, only, match):
+    """--only (tools) and --match (re.search on the key) applied to the rows of untriaged_rows."""
+    rx = re.compile(match) if match else None
+    return [r for r in rows if (not only or r["tool"] in only) and (rx is None or rx.search(r["key"]))]
+
+
+def print_untriaged(rows):
+    if not rows:
+        print("untriaged: none (every current row has a verdict in the baseline or a SEEDS rule)")
+        return
+    print(f"untriaged ({len(rows)} row(s): current, no verdict in the baseline, no SEEDS rule; "
+          f"{sum(1 for r in rows if r['in_baseline'])} of them are in the baseline as \"untriaged\"):")
+    for r in rows:
+        print(f"[{r['sev']}] {r['key']}")
+        print(f"      {r['tool']} {r['cls']} {r['file']}:{r['line']} {r['fn']}: {r['msg']}")
+
+
+def triage_untriaged(argv, opt, results, current, baseline, extra, failed, files, since, only):
+    """--triage-untriaged REASON: the untriaged rows (select_untriaged) get {sev, verdict, reason} in the baseline file."""
+    reason = opt("--triage-untriaged")
+    verdict = opt("--verdict", "harmless")
+    if not reason or reason.startswith("--"):
+        print("auditall: --triage-untriaged needs the reason text (the proof of the verdict)", file=sys.stderr)
+        return 2
+    if verdict not in VERDICT_ORDER or verdict == "untriaged":
+        print(f"auditall: --verdict {verdict!r}: one of {' '.join(v for v in VERDICT_ORDER if v != 'untriaged')}", file=sys.stderr)
+        return 2
+    if files or since or failed:
+        print("auditall: --triage-untriaged needs a complete run of the audits (no --files/--since, no failed audit)", file=sys.stderr)
+        return 2
+    rows = select_untriaged(untriaged_rows(current, baseline, extra), only, opt("--match"))
+    if not rows:
+        print("auditall: --triage-untriaged: no untriaged row (nothing written)")
+        return 0
+    for r in rows:
+        print(f"  {verdict} [{r['sev']}] {r['key']}")
+    if "--dry-run" in argv:
+        print(f"auditall: --dry-run: {len(rows)} key(s) would be written as {verdict} (nothing written)")
+        return 0
+    keys = dict(baseline)
+    for r in rows:
+        keys[r["key"]] = {"sev": r["sev"], "verdict": verdict, "reason": reason}
+    write_baseline_file(keys)
+    print(f"auditall: {len(rows)} key(s) triaged as {verdict}: baseline now {len(keys)} keys")
+    return 0
 
 
 def main(argv):
@@ -1486,14 +1563,17 @@ def main(argv):
         if pairs:
             print(f"auditall: {len(pairs)} baseline key(s) followed their function to another file (--auto-rename)")
 
+    # a seed/override written with an older spelling of a key still applies (same canonical form as the baseline)
+    extra = {canon_key(k): v for k, v in json.loads(Path(opt("--seed-file")).read_text()).items()} if opt("--seed-file") else {}
+    if "--triage-untriaged" in argv:
+        return triage_untriaged(argv, opt, results, current, baseline, extra, failed, files, since, only)
+
     if "--write-baseline" in argv:
         if failed:
             print("auditall: baseline not written (an audit failed)", file=sys.stderr)
             return 2
         ran = {r["tool"] for r in results}
         keys = {k: v for k, v in baseline.items() if tool_of(k) not in ran}
-        # a seed/override written with an older spelling of a key still applies (same canonical form as the baseline)
-        extra = {canon_key(k): v for k, v in json.loads(Path(opt("--seed-file")).read_text()).items()} if opt("--seed-file") else {}
         over = {canon_key(k): v for k, v in json.loads(Path(opt("--override-file")).read_text()).items()} if opt("--override-file") else {}
         for k, f in current.items():
             old = baseline.get(k)
@@ -1531,10 +1611,13 @@ def main(argv):
             print(f"  {pr} {k[:240]}")
     if stale:
         print(f"{stale} baseline key(s) are in an older spelling (read as canonical; `--migrate-baseline` rewrites the file)")
+    untri = select_untriaged(untriaged_rows(current, baseline, extra), only, opt("--match")) if "--list-untriaged" in argv \
+        or "--json" in argv else []
     if "--list-untriaged" in argv:
-        for k, v in sorted(baseline.items()):
-            if v.get("verdict") == "untriaged" and (not only or tool_of(k) in only):
-                print(f"[{v['sev']}] {k}")
+        print_untriaged(untri)
+        seeded = sum(1 for k in current if k not in baseline) - sum(1 for r in untri if not r["in_baseline"])
+        if seeded > 0 and not opt("--match") and not only:
+            print(f"({seeded} other row(s) absent from the baseline are judged by a SEEDS rule: --write-baseline files them)")
     if new:
         print(f"NEW findings ({len(new)}, severity med or higher, not in the baseline):")
         for k, f in sorted(new, key=lambda x: (-SEV[x[1]["sev"]], x[0])):
@@ -1552,7 +1635,7 @@ def main(argv):
     if "--json" in argv:
         Path(opt("--json")).write_text(json.dumps({
             "wall": wall, "failed": [r["tool"] for r in failed], "new": [k for k, _ in new], "fixed": fixed,
-            "skipped": skipped,
+            "skipped": skipped, "untriaged": untri,
             "tools": {r["tool"]: {"ok": r["ok"], "secs": round(r["secs"], 1), "cached": r["cached"],
                                   "rows": len(r["findings"]), "scan": r.get("scan")} for r in results},
             "findings": current}, indent=1))

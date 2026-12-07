@@ -896,6 +896,12 @@ MWCC rules that decide whether a TU can be hoisted (measured r630, GC/1.3.2, `-i
   code, the second is dropped before numbering); what works is a static function BEFORE the first user that touches the
   objects in retail order, the pattern of `sel_static_disp_b.c`'s placeholders (retail has no copy, the link strips it,
   `strip_allow.txt`): only the order of the accesses is known, not a body. Not a marked device; say so in the commit.
+* An uninitialised object that no function names (a retail object the code never touches: `load.c` `3DFF8`, `3DFFC`) goes after
+  all the used ones, in REVERSE definition order (3 probe objects, GC/1.3.2 `-O4,p`, r660): define such objects in descending retail
+  order, no placeholder needed (`rel_bss_order.py` prints it). A TU whose `.bss` needs a placeholder only because its first user is
+  not retail's may have the wrong cut: `tools/fzgx/tuboundary.py --module M` (`neighbour_sharing`) names a tail that reads the
+  neighbour's cluster (r660: `motasglist_b.c`'s `fn_1_4502C`/`fn_1_451D4` initialise load.c's state; moved to `load.c`, whose first
+  user then orders the `.bss` objects by itself and `load_bss_order` (a device) is gone, 836 -> 835).
 * A non-`static` `const` object goes to `.data`; a `static const` one to `.rodata` (data units use
   `__declspec(section ".rodata")`).
 * Objects of a TU's own sections are addressed off ONE base (`...bss.0`, `...rodata.0`, base plus displacement), so a
@@ -915,6 +921,22 @@ MWCC rules that decide whether a TU can be hoisted (measured r630, GC/1.3.2, `-i
   proof; a unit that says `["GFZE01"]` only proves USA. GFZJ01 cannot be linked here (no `orig/GFZJ01`).
 
 The rules are probe results on GC/1.3.2 `-inline auto` (REL flags), 2026-12-06.
+
+Pool creation order (r660, `main_rel/spline_b.c` hoisted without primer: 34 literals in retail order, five functions at 100 %): a `.rodata` literal lands
+in the order MWCC CREATES it, which is not always the order it is written. Four measured rules, each one a source spelling with identical code:
+
+* A plain `static` helper pools its literals where it is DEFINED (above its callers), a `static inline` one where it is expanded: the helper's
+  linkage is part of the order (`--static-helpers` makes every helper plain `static`; flip the ones whose literal retail pools at the use).
+* An inline-expanded call creates its arguments' literals before its body's, whatever the parameter order, and a variable that holds the
+  operand does too: `t = X; r = clamp(t, lo, hi);` and `clamp(X, 1.5f, 2.0f)` create X's literals (`v5 - 2.0f`) before the bounds.
+* A ternary whose first test assigns the operand creates the bounds first: `b = (a = X) < LO ? LO : a > HI ? HI : a;`. The repeated-operand
+  macro `x < lo ? lo : x > hi ? hi : x` does it too but changes registers and the place of the int-to-float conversion that follows (96.4 %).
+* When the operand is itself an inline call (`F(...)`), the call's literals still come first: put the ternary in a plain `static` helper defined
+  above the function (its bounds are created at the definition).
+
+`python3 tools/consolidate/rel_pool_order.py rel/MODULE/TU.c --try --score` measures the order against retail and applies these rewrites
+greedily (measured: all four swaps of spline_b in one run, ~25 s). Not reproducible by it: a literal whose first use retail makes inside
+an expression MWCC lowers in another order (report the lines it prints).
 
 Measured r630: `main_rel/get_line.c` pre-state through `rel_hoist_src.py --static-helpers` gives a TU whose object is byte
 identical to the pilot's hand patch (sections `.text .rodata .data`, `.bss` size). `movie_module/mwsfdlib.c` is hoisted
@@ -996,3 +1018,46 @@ Measured state of the five TUs (GC/1.3.2 `-inline auto`, GFZE01), none hoistable
 * `sel_static_disp_c.c`: fn_1_14E2DC..fn_1_14EA74 (11 functions) are GC/2.0 and differ under GC/1.3.2 (measured): one TU cannot
   carry two compilers. Needs those functions to match under 1.3.2 (`tuversion.py`) or a tus.json recut at 0x14E2DC.
 
+
+### The `head` key in a hoist, `= 0` prefixes and interior views (r660)
+
+Recipe for a retail run that the host builds as ONE object (`T obj __asm__("lbl_...")` plus `#define lbl_... (obj.member)`) and MWCC sees
+as separate objects (the hoisted unit's own definitions), measured on `load.c`'s `LoadRun`:
+
+1. `typedefs.json`: `"lbl_..._HEAD": {"head": {"tag": "T", "host": ["0"], "size": "0x...", "fields": {"0": "u32"}}}` (`host` lists the members
+   every build keeps, the rest of the run exists under `__MWERKS__` only; `symbol_type` then declares `extern T lbl_..._HEAD;`). Drop the
+   hand-written `typedef` and its `extern` from the hand-owned header, and the symbol's entry from `structs.SHARED_TYPE_HEADERS`.
+2. `fzgx headers --module M --tu TU.c --only lbl_..._HEAD --write` inside `flock .fzgx/portable/headers.lock`: the typedef (guarded by
+   `FZGX_TYPEDEF_T`) and the extern are written into the TU's generated header. A file that included only the hand header and used the
+   symbol (a `noprologue` PAL/JP fragment of `*_regional.c`) must include the generated header too: `regcheck.py` says which (`undefined
+   identifier`); `load_regional.c` `fn_1_45E98` was the one.
+3. The host definition of the object stays in the hoisted unit (`T obj __asm__("lbl_...");` and one `#define` per retail name on a member,
+   after the set-aside `#define lbl_... lbl_..._hdr` of the include block): the original text names the retail objects as scalars and
+   arrays, so the host cannot define the run under the name of its head. `head` removes the hand-owned struct and its `#ifdef __MWERKS__`
+   padding, not the host definition.
+
+`rel_bss_order.py` tries, before any placeholder, the spelling that costs no device: MWCC puts a zero initialised scalar before every
+uninitialised object, in definition order, so when retail's FIRST objects are scalars it keeps `= 0` on the first K scalars of retail
+order and removes it from the other ones (smallest K whose object has retail's `.bss` order; `--no-zero-prefix` switches it off).
+It cannot move an aggregate or an object in the middle of retail's order. Probe on `camera_c.c` (r660; a stand-in TU with placeholder types whose functions touch the objects in the TEXT order of the file, to be
+confirmed by `rel_bss_order.py` on the hoisted text, since `-inline auto` can change the IR order): the first uses in the file are
+`camera_state, 103C, 1040, 1044, flag_0, flag_1, 1014, 104C, 1010, 108C, 10C0, 10D8`, retail has `1010, 1014, 1015, camera_state, 103C, ...`;
+`f32 lbl_1_bss_1010 = 0.0f; u8 lbl_1_bss_1014 = 0; u8 lbl_1_bss_1015 = 0;` (the byte at 0x1015 is a real, unnamed object the code
+writes; 0x1016..0x1017 and 0x104A..0x104B are alignment padding) and every other object uninitialised gives retail's 13 offsets in the probe, no
+placeholder. The device total does not change (camera_c.c holds no marker).
+
+`camera_c.c` state (r660, not hoisted): the `.bss` order does not look like the obstacle (probe above). What remains: the 30 functions view
+`camera_state` and `lbl_1_bss_10D8` through 8 different local struct types (`CamKey`, `B870Camera`, `BD54Camera`, `CameraPreset`,
+`C3B8CamKey`, `C770CamKey`...) that need one real `CameraState`/`CameraParameters` (field types `f32` for `Vec3`, `s16` roll) in
+`typedefs.json` and the bodies rewritten against it; `.data` holds `lbl_1_data_4068` (`u16 0xF000`, two bytes of menu state) and the
+format strings of `fn_1_C10C`/`fn_1_CC5C` (about 30 Shift-JIS and ASCII strings that must become literals in first-use order:
+`rel_pool_literals --strings` handles `.rodata` only); `.rodata` window 0x498..0x4E0: with the scaffolding retired the whole-file compile has no literal for the retail words at
+0x4A0..0x4A8 (`3f000000 00000000`) and 0x4B4 (`00000000`) (`rel_pool_literals.py --check`). The 14 units mix `matching_for` (8 GFZE01-only, 6 all
+regions): the PAL/JP ones become fragments of `camera_regional.c`.
+
+`operation.c` measured state (r660): `rel_hoist_src.py --check` stops at 82 unsupported scaffolding names (`fzgx_pool_table*`,
+`fzgx_pool_data_lbl_8_data_7E50*`, `fzgx_pool_lbl_8_bss_3D0_gap_*`, `fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_*` views), 5 `.bss` aggregates, 160 data objects
+typed `u8[]` from a view and the 2,498 scaffolding mentions of 50 functions. The data frontier: `title.c` defines `lbl_8_data_7E50` and
+`7E54` (title.c:10285, 10291; the unit `title/_prolog.c` owns `.data 0..0x7E60`) and `operation.c` only views them, while tus.json starts the
+`operation.c` window at 0x8AD4 and its first own object is `lbl_8_data_7E60` (title.c names no object of 0x7E60..0x8AD4, checked): keep `lbl_8_data_7E50`/`7E54` as `extern` (title.c defines them; `rel_hoist_src.py` has no option for it yet) and recut the
+window at 0x7E60 before counting the data imports.

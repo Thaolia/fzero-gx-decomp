@@ -356,7 +356,7 @@ SHARED_TYPE_HEADERS = {"Vec3": "game/vec3.h", "OSThread": "dolphin/os/OSThread.h
                        "StaticDispSet": "rel/main_rel/static_disp_record.h",
                        "CarProgress": "game/main_rel/car_progress.h",
                        # hand-owned heads of .bss runs that MWCC must see as one declared object (docs/PORTABLE_TYPES.md, cluster extents)
-                       "MemcardTask": "rel/main_rel/memcard_task.h", "LoadRun": "rel/main_rel/load_state.h"}
+                       "MemcardTask": "rel/main_rel/memcard_task.h"}
 
 
 def _include_shared_types(out: List[str]) -> List[str]:

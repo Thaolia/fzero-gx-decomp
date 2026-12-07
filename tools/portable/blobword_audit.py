@@ -22,7 +22,16 @@ The script is a fast textual scan (no libclang; ~10 s over the tree):
                 natively whatever its code looks like).
    A line whose reading expression goes through `FZGX_BE*`, `GCMF_*`, `__builtin_bswap*` or a `*_swap` helper
    is not reported.
-3. Severity: `high` when some aligned group of the object's bytes changes value when byte-swapped (a W-cast or
+3. W-float (object side, r660): a `u8`/`s8`/`char` array whose aligned 4-byte groups, read big-endian, decode as plausible
+   floats (finite, 1e-5..1e7 or zero; at least 3 non-zero groups, 80% of them plausible, not text) and whose definition the host
+   compiles. The reader needs no cast the audit can see: a pointer table (`{lbl_x, ...}`, `(uptr)lbl_x`), a `void *`/`const u8 *`
+   argument, a plain pointer variable or a struct cast later read as `f32` all read the bytes natively, the enemy_ctrl.c
+   `lbl_1_rodata_579C` shape (a `u8` table of big-endian floats read through `f32 *`: wrong on a little-endian host). One row per
+   object (`fn` = the object): `med` when some reference outside its own definition is not written through FZGX_BE*/GCMF_*/
+   `*_to_host`/`*TO_HOST*` (the row lists them; the reader is still to be proved), `low` when every reference is, `low` too when
+   nothing references it (a pool the MWCC code reads as literals). Not reported: a `char` array (a string: the Shift-JIS format
+   primers of camera_c.c decode as plausible floats) and a definition under `#ifdef __MWERKS__` (the host never compiles it).
+4. Severity: `high` when some aligned group of the object's bytes changes value when byte-swapped (a W-cast or
    W-extern then reads a wrong value on the host), `info` when every aligned group is a palindrome (00 00 00 00,
    FF FF FF FF: same value either way), so the read is correct by accident.
 
@@ -42,8 +51,10 @@ Usage (decomp root):
 Exit status: 0 (findings are a report, not a failure).
 """
 import json
+import math
 import os
 import re
+import struct
 import subprocess
 import sys
 from collections import defaultdict
@@ -191,7 +202,8 @@ def collect_objects(files):
             if prev is None or (prev["kind"] != "byte-array" and kind == "byte-array"):
                 objs[name] = dict(name=name, kind=kind, file=path, line=line, nonzero=sum(1 for v in vals if v),
                                   static=bool(re.search(r"\bstatic\b", head)),
-                                  swap_changes=swap_changes(vals) or swap_changes(vals, 2))
+                                  swap_changes=swap_changes(vals) or swap_changes(vals, 2), vals=vals,
+                                  text=bool(re.search(r"\bchar\b", head)))
     return objs
 
 
@@ -277,6 +289,76 @@ def local_uses(lines, no, var):
     return out
 
 
+FLOAT_MIN_GROUPS = 3        # non-zero 4-byte groups a table needs before it is called a float table
+FLOAT_RATIO = 0.8           # share of those groups that decode as plausible floats
+FLOAT_SAFE_RE = re.compile(SAFE_RE.pattern + r"|TO_HOST|to_host|_BE_|FZGX_F32|BE_F32")
+
+
+def plausible_be_float(g):
+    """The 4 bytes `g` read as a big-endian IEEE single are a value a game table holds (zero, or 1e-5..1e7 in magnitude)."""
+    f = struct.unpack(">f", bytes(g))[0]
+    return f == 0 or (not math.isinf(f) and f == f and 1e-5 <= abs(f) <= 1e7)
+
+
+def float_like(vals):
+    """(non-zero groups, plausible groups) when `vals` (the bytes of a table) look like a table of big-endian floats, else None."""
+    groups = [vals[k:k + 4] for k in range(0, len(vals) - 3, 4) if any(vals[k:k + 4])]
+    if len(groups) < FLOAT_MIN_GROUPS:
+        return None
+    nz = [b for b in vals if b]
+    if sum(1 for b in nz if 0x20 <= b < 0x7F) >= 0.85 * len(nz):
+        return None      # text (ASCII, or the Shift-JIS lead bytes next to it)
+    ok = sum(1 for g in groups if plausible_be_float(g))
+    return (len(groups), ok) if ok >= FLOAT_RATIO * len(groups) else None
+
+
+def float_tables(files, objs, only):
+    """W-float rows (see the module docstring): one per float-looking byte table the host compiles, with its references."""
+    cands = {}
+    live_cache = {}
+    for n, o in objs.items():
+        if o["kind"] != "byte-array" or o["text"] or (only and only not in n and only not in o["file"]):
+            continue      # a `char` array is a string (the SJIS format primers of camera_c.c decode as plausible floats)
+        fl = float_like(o["vals"])
+        if fl is None:
+            continue
+        live = live_cache.setdefault(o["file"], {no for no, _ in live_lines(files[o["file"]])})
+        if o["line"] not in live:
+            continue
+        cands[n] = (o, fl)
+    if not cands:
+        return []
+    name_re = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(cands, key=len, reverse=True)) + r")\b")
+    refs = defaultdict(list)
+    for path, text in files.items():
+        if not name_re.search(text):
+            continue
+        for no, line in live_lines(text):
+            line = re.sub(r"/\*.*?\*/|//.*$", "", line)      # a comment that names the object is not a reference
+            for h in name_re.finditer(line):
+                n = h.group(1)
+                o = cands[n][0]
+                if (path == o["file"] and no == o["line"]) or not visible(o, path, text):
+                    continue
+                if re.search(re.escape(n) + r"\s*\[[^\]]*\]\s*(?:__attribute__\s*\(\(.*?\)\)\s*)?=\s*\{?", line) and \
+                        BYTE_DEF_RE.search(line):
+                    continue      # another definition of the same table (a PAL/JP copy)
+                if re.search(r"\bextern\b[^;(]*\b" + re.escape(n) + r"\b\s*(\[[^\]]*\])?\s*;", line) or \
+                        re.match(r"\s*#\s*(?:define|undef)\b", line):
+                    continue      # a declaration (the W-extern check judges a wider one) or a macro that names it
+                refs[n].append((path, no, line.strip(), bool(FLOAT_SAFE_RE.search(line))))
+    out = []
+    for n, (o, (ng, ok)) in sorted(cands.items()):
+        rs = refs.get(n, [])
+        unsafe = [r for r in rs if not r[3]]
+        sev = "med" if unsafe else "low"
+        out.append(dict(check="W-float", file=o["file"], line=o["line"], func=None, object=n, defined=f"{o['file']}:{o['line']}",
+                        kind=o["kind"], sev=sev, groups=ng, plausible=ok, refs=len(rs),
+                        unsafe=[f"{p}:{no}" for p, no, _, _ in unsafe[:6]],
+                        text=(unsafe[0][2] if unsafe else (rs[0][2] if rs else "(no reference outside the definition)"))))
+    return out
+
+
 def scan_readers(files, objs, only):
     names = set(objs)
     if only:
@@ -347,8 +429,9 @@ def main(argv):
     only, rev = opt("--only"), opt("--rev")
     files = read_tree(rev)
     objs = collect_objects(files)
-    findings = scan_readers(files, objs, only)
-    shown = [f for f in findings if "--all" in argv or f["sev"] != "info"]
+    findings = scan_readers(files, objs, only) + float_tables(files, objs, only)
+    findings.sort(key=lambda f: (f["sev"] != "high", f["file"], f["line"]))
+    shown = [f for f in findings if "--all" in argv or f["sev"] not in ("info", "low")]
     for f in shown:
         where = f"{f['file']}:{f['line']}" + (f" {f['func']}" if f.get("func") else "")
         print(f"[{f['sev'].upper()}] {f['check']} {where}: {f['object']} ({f['kind']}, defined {f['defined']})")

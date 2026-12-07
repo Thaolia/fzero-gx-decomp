@@ -12,16 +12,6 @@
  * (src/rel/main_rel/data/lbl_1_bss_*.c); the per-function copies the matching build binds to the
  * retail addresses name these members outside MWCC. */
 
-/* lbl_1_bss_384C0: the head of the loader's run (lbl_1_bss_384C0 .. lbl_1_bss_3DD30). Retail orders the accesses to the
- * whole run by one declared object, so under MWCC the object spans it (the generated load.h declares it with this
- * tag); elsewhere the objects behind the head are separate and only the queue head exists. */
-typedef struct LoadRun {
-    u32 unk_0;  /* load queue: next command to post */
-#ifdef __MWERKS__
-    u8 pad_4[0x586C];
-#endif
-} LoadRun;
-
 /* a request of the load queue (lbl_1_bss_384D8.commands), run by fn_1_451E4: 1-6 open a file
  * (arg0 its id), 7-10 stream it, 11 sets the ARAM cursor (arg0), 12 the work buffer (arg0, arg1
  * its size), 13 calls arg0(arg1), 14 cancelled */
@@ -105,7 +95,6 @@ CHECK_OFFSET(LoadStream, callbacks, 0x28C);
 CHECK_SIZE(LoadStream, 0x2CC);
 CHECK_SIZE(LoadArenaEnd, 0xC);
 
-extern LoadRun lbl_1_bss_384C0;
 extern u32 lbl_1_bss_384C4;  /* next command to run */
 extern u32 lbl_1_bss_384C8;  /* result of the DVD read in flight (DVD callbacks) */
 extern u32 lbl_1_bss_384CC;  /* an ARQ transfer of the stream in flight (fn_1_451D4 clears it) */

@@ -418,7 +418,8 @@ def per_file(job):
             continue
         t = c.type.spelling
         const = (t.startswith("const ") and "*" not in t) or "* const" in t
-        d = {"name": c.spelling, "line": c.location.line, "type": t, "const": const,
+        lab = next((x.spelling for x in c.get_children() if x.kind == K.ASM_LABEL_ATTR), None)
+        d = {"name": lab or c.spelling, "line": c.location.line, "type": t, "const": const,
              "init": init_text(c, lines), "size": c.type.get_size()}
         d["partial"] = partial_init(c, d["init"])
         et = c.type.get_canonical()
@@ -429,7 +430,9 @@ def per_file(job):
         d["wide_leaf"], d["unit"] = leaf_info(c.type)
         d["swapped_init"] = bool(SWAP_INIT.search(d["init"]))
         defs.append(d)
-        if NAME_RE.search(c.spelling) and not SKIP_RE.search(c.spelling):
+        # `T fn__lbl_x __asm__("lbl_x") = ...` is the object lbl_x under its retail name (the host branch of a block that owns
+        # it whole), not a per-function copy of it: it is a definition of the owner, never a candidate
+        if NAME_RE.search(c.spelling) and not SKIP_RE.search(c.spelling) and lab is None:
             cands[c.hash] = d
     prim = pragma_ranges(lines)
     refs, wr, byteview, primer_refs, varreads = {}, set(), {}, {}, {}

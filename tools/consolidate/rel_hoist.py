@@ -148,6 +148,12 @@ def data_ranges(p, module, elf, names):
     excl = collapse._exclusive_symbols(p, module, sorted(names))
     rsyms = p.symbols(module)
     ranges, problems, notes = [], [], []
+    owner = tuboundary.tu_of_function(p, module)
+    here = next((owner[n] for n in sorted(names) if n in owner), None)
+    if here:
+        # the TU's tail (head) may belong to its neighbour even when the TU owns no range of the section at all (r660: motasglist_b's
+        # fn_1_4502C/fn_1_451D4 address load.c's `.bss`): tuboundary.neighbour_sharing names the cut
+        notes += ["boundary: " + h for h in tuboundary.neighbour_sharing(p, module, only=here)]
     for name in DATA:
         sec = elf.section(name)
         if not sec or not sec["size"]:
@@ -276,6 +282,10 @@ def diagnose(p, tu, text=None):
     elf = poolfix.Elf(obj.read_bytes())
     names = {s for u in units for s in u["symbols"]}
     out = []
+    owner = tuboundary.tu_of_function(p, module)
+    here = next((owner[n] for n in sorted(names) if n in owner), None)
+    if here:  # first: with scaffolding in the object the data ranges are not measured, and this is what a scaffolded TU of a wrong cut needs
+        out += ["boundary: " + h for h in tuboundary.neighbour_sharing(p, module, only=here)]
     bad = sorted({s["name"] for s in elf.symbols() if SCAFFOLD.search(s["name"])})
     if bad or (elf.section(".fzgxpool") or {"size": 0})["size"]:
         out.append(f"scaffolding left in the object: {bad[:6]}: hoist those objects (one definition under the retail name) and drop the primers")
@@ -298,7 +308,7 @@ def diagnose(p, tu, text=None):
         return out
     _, problems, notes = data_ranges(p, module, elf, names)
     out += problems
-    out += ["note: " + n for n in notes]
+    out += ["note: " + n for n in notes if not n.startswith("boundary: ")]
     return out
 
 

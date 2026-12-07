@@ -943,8 +943,9 @@ rel/main_rel/spline.c:
 	.rodata     start:0x00006D68 end:0x00006D88 align:8
 	.data       start:0x0003E8E0 end:0x0003E8F0 align:8
 
-rel/main_rel/spline_b/fn_1_F5B88.c:
-	.text       start:0x000F5B88 end:0x000F65A0 align:4
+rel/main_rel/spline_b.c:
+	.text       start:0x000F5B88 end:0x000F70D0 align:4
+	.rodata     start:0x00006D88 end:0x00006E20 align:8
 
 rel/main_rel/live_camera/fn_1_1189C.c:
 	.text       start:0x0001189C end:0x00011ABC align:4
@@ -1256,7 +1257,7 @@ rel/main_rel/effect_car/fn_1_6CF3C.c:
 	.text       start:0x0006CF3C end:0x0006D488 align:4
 
 rel/main_rel/motasglist_b/fn_1_442D8.c:
-	.text       start:0x000442D8 end:0x000451E4 align:4
+	.text       start:0x000442D8 end:0x0004502C align:4
 
 
 rel/main_rel/ghost/fn_1_EE530.c:
@@ -1277,7 +1278,7 @@ rel/main_rel/camera_c/fn_1_B870.c:
 	.text       start:0x0000B870 end:0x0000BD54 align:4
 
 rel/main_rel/load.c:
-	.text       start:0x000451E4 end:0x00047AD4 align:4
+	.text       start:0x0004502C end:0x00047AD4 align:4
 	.rodata     start:0x00000F88 end:0x00000FD0 align:8
 	.data       start:0x00006730 end:0x000067F0 align:8
 	.bss        start:0x000384C0 end:0x0003E000 align:32
@@ -7024,9 +7025,6 @@ rel/main_rel/bg_for/fn_1_DF2A4.c:
 
 
 
-rel/main_rel/spline_b/fn_1_F65A0.c:
-	.text       start:0x000F65A0 end:0x000F70D0 align:4
-
 rel/main_rel/spline_c.c:
 	.text       start:0x000F70D0 end:0x000F75D8 align:4
 	.data       start:0x0003E8F0 end:0x0003E910 align:8
@@ -7266,10 +7264,13 @@ rel/main_rel/bg_san_d/fn_1_DC204.c:
 	.text       start:0x000DC204 end:0x000DCBF4 align:4
 	.rodata     start:0x000066D0 end:0x00006750 align:8
 
-rel/main_rel/bg_for/fn_1_DCBF4.c:
-	.text       start:0x000DCBF4 end:0x000DD890 align:4
-	.rodata     start:0x00006750 end:0x00006780 align:8
+rel/main_rel/bg_san_d/fn_1_DCBF4.c:
+	.text       start:0x000DCBF4 end:0x000DCE60 align:4
 	.data       start:0x0003DC78 end:0x0003DC98 align:8
+
+rel/main_rel/bg_for/fn_1_DCE60.c:
+	.text       start:0x000DCE60 end:0x000DD890 align:4
+	.rodata     start:0x00006750 end:0x00006780 align:8
 	.bss        start:0x0007ADE8 end:0x0007AE88 align:8
 
 rel/main_rel/data/lbl_1_bss_7AE88.c:
@@ -9130,9 +9131,6 @@ rel/main_rel/data/lbl_1_rodata_6358.c:
 
 rel/main_rel/data/lbl_1_rodata_6780.c:
 	.rodata     start:0x00006780 end:0x00006D68 align:8
-
-rel/main_rel/data/lbl_1_rodata_6D88.c:
-	.rodata     start:0x00006D88 end:0x00006E20 align:4
 
 rel/main_rel/data/lbl_1_rodata_6E20.c:
 	.rodata     start:0x00006E20 end:0x00007480 align:8

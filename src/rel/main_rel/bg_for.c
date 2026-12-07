@@ -233,58 +233,6 @@ extern s16 fn_1_DF2A4(Vec *, Vec *, void *, Vec *, Vec *, Vec *, Vec *, f32, f32
 extern void fn_8006F1F0(Vec3 *arg0, Vec3 *arg1, Vec3 *arg2);
 extern BgForCamera lbl_1_bss_7ADE8;
 
-/* fzgx:begin fn_1_DCBF4 */
-BgForCamera lbl_1_bss_7ADE8;
-s32 fn_1_DCBF4(s32 type, void *data) {
-    BgForLightList *list = (BgForLightList *)lbl_1_data_2A7E0.unk_3C;
-
-    switch (type) {
-    case 0:
-        list->unk_1588 = FZGX_MMU_HANDLE(data); /* read back by fn_1_103D28 through FZGX_MMU_ADDR */
-        break;
-    case 1:
-        list->lights[list->count].flags |= 0x40000000;
-        list->lights[list->count].flags |= 0x10000000;
-        list->lights[list->count].light.ptr = data;
-        list->count++;
-        if (list->count >= 32) {
-            OSPanic("bg_for.c", 0x21D, "SPOT LIGHT OVER!");
-        }
-        break;
-    case 2:
-        list->lights[list->count].flags |= 0x40000000;
-        list->lights[list->count].flags |= 0x20000000;
-        list->lights[list->count].light.ptr = data;
-        list->count++;
-        if (list->count >= 32) {
-            OSPanic("bg_for.c", 0x224, "SPOT LIGHT OVER!");
-        }
-        break;
-    case 3:
-        list->lights[list->count].flags |= 0x40000000;
-        list->lights[list->count].flags |= 0x10000000;
-        list->lights[list->count].flags |= 0x08000000;
-        list->lights[list->count].light.ptr = data;
-        list->count++;
-        if (list->count >= 32) {
-            OSPanic("bg_for.c", 0x22C, "SPOT LIGHT OVER!");
-        }
-        break;
-    case 4:
-        list->lights[list->count].flags |= 0x40000000;
-        list->lights[list->count].flags |= 0x20000000;
-        list->lights[list->count].flags |= 0x08000000;
-        list->lights[list->count].light.ptr = data;
-        list->count++;
-        if (list->count >= 32) {
-            OSPanic("bg_for.c", 0x234, "SPOT LIGHT OVER!");
-        }
-        break;
-    }
-    return 1;
-}
-/* fzgx:end fn_1_DCBF4 */
-
 /* fzgx:begin fn_1_DCE60 */
 void fn_1_DCE60(BgForCamera *camera, f32 aspect) {
     camera->pos = (BgForVec){0.0f, 0.0f, 10.0f};

@@ -41,7 +41,7 @@
   "why": "r350: MSL __get_mode, `io_mode` has no default in its switch but `ch` is one of the six handled values after the first switch (it returns 0 otherwise)"
  },
  {
-  "file": "src/rel/main_rel/bg_aur.c",
+  "file": "src/rel/main_rel/bg_aur_b.c",
   "fn": "fn_1_152A28",
   "check": "R-undeclared",
   "reg": "r10",

@@ -1,6 +1,5 @@
 #include "types.h"
 #include "mmu_addr.h"
-#include "fzgx_interior.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
 extern void fn_1_F5D94(void *);
@@ -16,7 +15,6 @@ struct fn_1_F65A0_Arg0;
 
 // Types (and the externs that name them) of car_test.c, hoisted out of its prologue so that
 // a block can compile standalone and under the prologue. Hand-owned (librarian).
-
 
 typedef struct {
     f32 x;
@@ -117,6 +115,9 @@ extern u16 lbl_1_data_414[36];
 extern void PADControlMotor(int index, int value);
 extern u32 lbl_801A66A0;
 
+/* The objects of this TU, in retail order. MWCC lays zero initialised objects out in definition order
+ * (uninitialised ones follow their first use), so every scalar carries `= 0`. */
+
 /* fzgx:begin fn_1_F5B88 */
 extern u32 lbl_801A63C0;
 
@@ -146,7 +147,7 @@ typedef struct {
     u32 unk_A0;
 } NodeContainer;
 
-static inline int rand_next(void) {
+static int rand_next(void) {
     lbl_801A63C0 = lbl_801A63C0 * 0x676A4B6B + 0x33CB;
     return (lbl_801A63C0 >> 16) & 0x7FFF;
 }
@@ -212,7 +213,6 @@ extern void fn_8006E294(fn_1_9CCE8_Vec3 *);
 // live_camera each carried an identical private copy); Vec3f likewise (car, screen_effect,
 // stcoli). Hand-owned (librarian).
 
-
 typedef struct Vec3 {
     f32 x;
     f32 y;
@@ -228,26 +228,16 @@ extern struct Transform *lbl_801A6D00;
 extern struct CameraStateLocal *lbl_801A66CC;
 extern void lbl_8006DBAC(Vec3 *);
 
-#pragma section code_type ".fzgxpool"
-void fzgx_fn_1_F5D94_pool_primer(volatile f32 *p, volatile f64 *q) {  /* fzgx-allow: S2 volatile keeps the verified access order */
-    *p = 0.0f; *p = 6.0f; *p = 32767.0f; *p = 0.02f;
-    *p = 1.0f; *p = 15.0f; *q = 4503601774854144.0;
-    *p = 0.1f; *p = 36.0f; *q = 0.5; *p = 1.5f; *p = 2.0f;
-    *p = 0.4f; *p = 0.5f; *p = 0.2f; *p = 30.0f; *p = 180.0f;
-    *p = 2.5f; *p = 0.025f; *p = 0.0005f; *p = 0.04f; *p = 0.05f;
-}
-#pragma section code_type ".text"
-
 #define HEAD(m) (((struct fn_1_F65A0_Arg0 *)v13)->m)
 #define F(o) (*(f32 *)((u8 *)v13 + (o)))
 #define I(o) (*(s32 *)((u8 *)v13 + (o)))
-static inline s32 fn_1_F5D94_rnd(void) {
+static s32 fn_1_F5D94_rnd(void) {
     lbl_801A63C0 = lbl_801A63C0 * 0x676A4B6B + 0x33CB;
     return (lbl_801A63C0 >> 16) & 0x7FFF;
 }
 #define RND() ((f32)fn_1_F5D94_rnd() / 32767.0f)
 
-static inline f32 fn_1_F5D94_distance(fn_1_9CCE8_Vec3 *a, fn_1_9CCE8_Vec3 *b) {
+static f32 fn_1_F5D94_distance(fn_1_9CCE8_Vec3 *a, fn_1_9CCE8_Vec3 *b) {
     f32 dx = a->x;
     f32 dy = a->y;
     f32 dz = a->z;
@@ -258,12 +248,6 @@ static inline f32 fn_1_F5D94_distance(fn_1_9CCE8_Vec3 *a, fn_1_9CCE8_Vec3 *b) {
     FZGX_MADD_EQ(dx, dy, dy);
     FZGX_MADD_EQ(dx, dz, dz);
     return lbl_8006D0B4(dx);
-}
-
-static inline f32 fn_1_F5D94_clamp(f32 value, f32 low, f32 high) {
-    if (value < low) return low;
-    if (value > high) return high;
-    return value;
 }
 
 static inline f32 fn_1_F5D94_reciprocal(f32 value) {
@@ -291,9 +275,7 @@ void fn_1_F5D94(void *arg0) {
     v8 = (36.0f * HEAD(unk_C));
     if (v5 > 0.5) {
         v9 = 2.0f;
-        v6 = 1.5f;
-        v10 = v5 - v9;
-        v6 = fn_1_F5D94_clamp(v10, v6, v9);
+        v6 = (v10 = v5 - v9) < 1.5f ? 1.5f : v10 > v9 ? v9 : v10;
         v11 = 1.0f / v6;
         v8 = (v8 * v11);
     }
@@ -389,7 +371,6 @@ extern void fn_8006E294(fn_1_9CCE8_Vec3 *);
 #ifndef GAME_MAIN_REL_CAMERA_TYPES_H
 #define GAME_MAIN_REL_CAMERA_TYPES_H
 
-
 typedef struct Transform {
     u8 pad_08[0x8];
     f32 unk_08;
@@ -415,7 +396,6 @@ extern CameraStateLocal *lbl_801A66CC;
 #endif  // GAME_MAIN_REL_CAMERA_TYPES_H
 
 /* end game/main_rel/camera_types.h */
-
 
 typedef struct F65Color { u8 r, g, b, a; } F65Color;
 typedef struct F65Mtx { f32 m[3][4]; } F65Mtx;
@@ -455,49 +435,10 @@ extern void lbl_8006DBAC(Vec3 *);
 extern void lbl_8006E0A4(void *);
 extern void lbl_8006E15C(f32, f32, f32);
 
-static inline F65Color F65AssignColor(F65Color *dst, F65Color src) {
+static F65Color F65AssignColor(F65Color *dst, F65Color src) {
     *dst = src;
     return src;
 }
-
-#pragma section code_type ".fzgxpool"
-static void fzgx_pool_primer(f32 *f, f64 *g) {
- *f++ = 0.0000000000000000f;
- *f++ = 6.0000000000000000f;
- *f++ = 32767.000000000000f;
- *f++ = 0.019999999552965164f;
- *f++ = 1.0000000000000000f;
- *f++ = 15.000000000000000f;
- *g++ = 4503601774854144.0;
- *f++ = 0.10000000149011612f;
- *f++ = 36.000000000000000f;
- *g++ = 0.50000000000000000;
- *f++ = 1.5000000000000000f;
- *f++ = 2.0000000000000000f;
- *f++ = 0.40000000596046448f;
- *f++ = 0.50000000000000000f;
- *f++ = 0.20000000298023224f;
- *f++ = 30.000000000000000f;
- *f++ = 180.00000000000000f;
- *f++ = 2.5000000000000000f;
- *f++ = 0.025000000372529030f;
- *f++ = 0.00050000002374872565f;
- *f++ = 0.039999999105930328f;
- *f++ = 0.050000000745058060f;
- *f++ = 0.80000001192092896f;
- *f++ = 0.049999997019767761f;
- *f++ = -10.000000000000000f;
- *f++ = 0.16666667163372040f;
- *f++ = 20.000000000000000f;
- *f++ = 3.7999999523162842f;
- *g++ = -0.10000000000000001;
- *f++ = 10.000000000000000f;
- *f++ = 9.0000000000000000f;
- *f++ = 255.00000000000000f;
- *f++ = 127.50000000000000f;
- *f++ = 25.500000000000000f;
-}
-#pragma section code_type ".text"
 
 /* Eight dummy vertices that flush the previous draw state. */
 #define F65_DUMMY_QUADS()                                                   \
@@ -515,16 +456,17 @@ static void fzgx_pool_primer(f32 *f, f64 *g) {
 /* Byte view of the current colour: indexed access keeps &cur.g/&cur.b live. */
 #define CUR(i) (((u8 *)&cur)[i])
 
-static inline f32 F65Scale(f32 factor, f32 age) {
+static f32 F65Scale(f32 factor, f32 age) {
     return 1.0f - (f32)FZGX_FMULS((age - 1.0f), factor);
 }
 
-
-static inline f32 F65SquareAdd(f32 value, f32 sum) {
-    return FZGX_ADD_MUL(sum, value, value);
+static f32 F65ClampScale(f32 value) {
+    return value < 0.8f ? 0.8f : value > 1.0f ? 1.0f : value;
 }
 
-
+static f32 F65SquareAdd(f32 value, f32 sum) {
+    return FZGX_ADD_MUL(sum, value, value);
+}
 
 void fn_1_F65A0(struct fn_1_F65A0_Arg0 *obj) {
 #define arg0 effect
@@ -556,8 +498,7 @@ void fn_1_F65A0(struct fn_1_F65A0_Arg0 *obj) {
     s16 angle;
 
     effect = obj;
-    scale = F65Scale(0.049999997f, arg0->unk_8);
-    scale = scale < 0.8f ? 0.8f : scale > 1.0f ? 1.0f : scale;
+    scale = F65ClampScale(F65Scale(0.049999997f, arg0->unk_8));
 
     fn_80073778(arg0->unk_0, 0);
     fn_800728A8(1, 1, 1, 0);
@@ -632,8 +573,7 @@ void fn_1_F65A0(struct fn_1_F65A0_Arg0 *obj) {
                         goto next; /* Keep the verified branch to next. */
                     }
                     size = 2.0f * node->size;
-                    ratio = (f32)FZGX_FMULS(3.8f, arg0->unk_8) + 1.0f;
-                    grow = ratio < 1.0f ? 1.0f : ratio > 20.0f ? 20.0f : ratio;
+                    grow = (ratio = (f32)FZGX_FMULS(3.8f, arg0->unk_8) + 1.0f) < 1.0f ? 1.0f : ratio > 20.0f ? 20.0f : ratio;
                     lbl_8006DBAC((Vec3 *)&mtxC);
                     if (fn_1_54E34(node, size * grow) == 0) {
                         goto next; /* goto: loop step */

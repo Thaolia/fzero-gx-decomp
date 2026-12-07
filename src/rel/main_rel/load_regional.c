@@ -858,6 +858,7 @@ extern int fn_1_45AD4(void);
  * Individual retail objects retain their definitions and ownership.
  * Compiled with the rest of the file, load.h's declaration is the one in scope. */
 #include "rel/main_rel/load_state.h"
+#include "rel/main_rel/load.h"
 
 extern void fn_1_D3214(void);
 extern void fn_1_45890(void);

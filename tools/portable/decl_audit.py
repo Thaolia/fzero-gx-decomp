@@ -96,7 +96,7 @@ def per_file(tu, path):
             hasdef = c.is_definition()
             ext = c.storage_class == ci.StorageClass.EXTERN
             f = c.location.file
-            decls.append(dict(name=c.spelling, ext=ext and not hasdef, file=rel(f.name) if f else None,
+            decls.append(dict(name=def_name(c), ext=ext and not hasdef, file=rel(f.name) if f else None,
                               line=c.location.line, ty=t.get_canonical().spelling, size=size,
                               incomplete=incomplete, tspell=t.spelling))
         elif c.kind == K.DECL_REF_EXPR and c.location.file and c.location.file.name == main:
@@ -141,6 +141,17 @@ def per_file(tu, path):
 PPC_ARGS = ppc_args(ARGS)
 
 
+def def_name(c):
+    """The link name of a variable: for a definition `T obj __asm__("lbl_x") = ...` (the host-branch object that owns the retail
+    symbol `lbl_x`: load.c's LoadStream, sel_static_disp.c's format string) the label, which is what every header and every other
+    file spells; else the spelling. An extern alias (`X__fzgx_offset_N __asm__("lbl_x")`) keeps its own name: it is no definition."""
+    if c.storage_class != ci.StorageClass.EXTERN or c.is_definition():
+        for x in c.get_children():
+            if x.kind == K.ASM_LABEL_ATTR:
+                return x.spelling
+    return c.spelling
+
+
 def _flatten(t, base, path, out, budget=2000):
     t = t.get_canonical()
     if len(out) > budget:
@@ -166,7 +177,7 @@ def _leaves(file, name, args, definition):
     file itself makes (a header's declaration of the same name is not the one under test)."""
     tu = parse_memo(str(ROOT / file), args)
     for c in tu.cursor.get_children():
-        if c.kind != K.VAR_DECL or c.spelling != name:
+        if c.kind != K.VAR_DECL or def_name(c) != name:
             continue
         if definition and c.storage_class == ci.StorageClass.EXTERN and not c.is_definition():
             continue

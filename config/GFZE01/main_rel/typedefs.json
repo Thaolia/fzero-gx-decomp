@@ -46,7 +46,16 @@
   "type": "MemcardTask"
  },
  "lbl_1_bss_384C0": {
-  "type": "LoadRun"
+  "head": {
+   "tag": "LoadRun",
+   "host": [
+    "0"
+   ],
+   "size": "0x5870",
+   "fields": {
+    "0": "u32"
+   }
+  }
  },
  "lbl_1_bss_10D8": {
   "self": "CameraParameters"

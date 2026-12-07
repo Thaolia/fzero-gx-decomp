@@ -21,6 +21,12 @@ a compiler-diff device (docs/ASM_POLICY.md section 3), accepted for a TU only wh
      config/GFZE01/<module>/strip_allow.txt, the line is printed), with one sequential store per uninitialised object in retail
      order, inserted before the first `/* fzgx:begin`; the result is compiled again and the order is measured once more.
 
+Before any placeholder it tries the spelling that costs no device: MWCC puts a zero initialised scalar (`u8 x = 0;`) before every
+uninitialised object, in definition order, so when retail's first objects are scalars the original may have initialised exactly those. The
+tool keeps `= 0` on the first K scalars of retail order, drops it from the rest, and takes the smallest K whose object has retail's order
+(on by default, `--no-zero-prefix` skips it). A probe with `camera_c.c`'s first-use order (text order, stand-in types) is retail's with K = 3
+(`lbl_1_bss_1010`, `1014` and the byte at `1015`); the hoisted text decides.
+
 Exit status 0 when the final order is retail's (or needs no placeholder), 1 otherwise (refused or still inverted), 2 on a tool error.
 """
 import argparse
@@ -110,6 +116,34 @@ def measure(p, tu, module, text):
     return objs, displaced, not displaced
 
 
+ZERO_INIT = re.compile(r"^(?P<head>(?:static\s+)?[A-Za-z_][\w ]*?[ \*]+(?P<name>\w+))\s*=\s*(?:0|0\.0f?|0x0+)\s*;(?P<rest>[ \t]*(?:/\*.*\*/)?)$", re.M)
+
+
+def zero_prefix(p, tu, module, text):
+    """(K, new text) for the smallest K such that keeping `= 0` on the first K zero initialised scalars of retail order (and removing it
+    from the others) gives retail's `.bss` order, or None. The scalars are the file-scope `T name = 0;` lines whose name has a `.bss` address."""
+    cands = []
+    for m in ZERO_INIT.finditer(text):
+        a = retail_addr(p, module, m.group("name"))
+        if a is not None:
+            cands.append((a, m))
+    cands.sort(key=lambda c: c[0])
+    for k in range(len(cands) + 1):
+        drop = sorted((m for _, m in cands[k:]), key=lambda m: -m.start())
+        new = text
+        for m in drop:
+            new = new[:m.start()] + m.group("head") + ";" + m.group("rest") + new[m.end():]
+        if k == len(cands) and new == text:
+            continue
+        try:
+            _, _, ok = measure(p, tu, module, new)
+        except Exception:
+            continue
+        if ok:
+            return k, new
+    return None
+
+
 def first_users(text, names):
     """name -> the first function block (`fzgx:begin NAME`, else the first function definition) whose body mentions it."""
     blocks = [(m.start(), m.group(1)) for m in re.finditer(r"/\* fzgx:begin (\w+)", text)]
@@ -150,6 +184,7 @@ def main():
     ap.add_argument("--pre", help="the pre-hoist text (git revision or file) whose devices the hoist removes; default: src/<tu> as it stands")
     ap.add_argument("--name", help="default: <tu stem>_bss_order (one strip_allow.txt name per TU)")
     ap.add_argument("--write", action="store_true", help="write the placeholder even when the device total does not go down (to measure)")
+    ap.add_argument("--no-zero-prefix", action="store_true", help="skip the `= 0` prefix search (a placeholder is then the only remedy)")
     ap.add_argument("--out")
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args()
@@ -178,6 +213,26 @@ def main():
     if ok:
         print("the order is retail's: no placeholder needed")
         return 0
+    if not a.no_zero_prefix:
+        zp = zero_prefix(t.p, a.tu, module, text)
+        if zp:
+            k, new = zp
+            print(f"the order is retail's with `= 0` kept on the first {k} scalar(s) of retail order and removed from the other zero initialised "
+                  f"scalars: no placeholder, no device")
+            if a.apply:
+                target.write_text(new)
+            elif a.out:
+                Path(a.out).write_text(new)
+            return 0
+    untouched = [n for n in displaced if n not in users]
+    if untouched and len(untouched) == len(displaced):
+        # MWCC (GC/1.3.2 -O4,p, measured r660 on 3 objects and on load.c's 3DFF8/3DFFC) lays out the objects no function names after all the used
+        # ones, in REVERSE definition order: no placeholder is needed, only the definitions in the opposite order (load.c)
+        every = first_users(text, [o[2] for o in objs])
+        want = [o[2] for o in sorted((o for o in objs if o[2] not in every and o[3] is not None), key=lambda o: o[3])]
+        print(f"every displaced object is untouched by the code: MWCC emits such objects in reverse definition order; define the untouched ones "
+              f"in descending retail order ({', '.join(reversed(want))}) instead of writing a placeholder")
+        return 1
     unin = set(uninitialised(t))
     order = [o[2] for o in retail_order if o[2] in unin]
     skipped = [o[2] for o in retail_order if o[2] not in unin]

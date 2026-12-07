@@ -262,8 +262,24 @@ def collect(project, module, ranges, names, skip=()):
             d.addr, d.size = recs[n]["address"], recs[n]["size"]
             d.section = recs[n]["section"]
             out.append((d, pre))
-    out.sort(key=lambda x: (SECTIONS.index(x[0].section), x[0].addr))
+    order = section_order(out)
+    out.sort(key=lambda x: (order.index(x[0].section), x[0].addr))
     return out, missing
+
+
+def section_order(items):
+    """The section order of the block (objects stay in address order inside a section) that has the fewest uses of an object
+    before its definition: a `.rodata` table of `(u8 *)&lbl_1_data_X` pointers wants the `.data` strings above it (spline_d.c),
+    a `.data` pointer table into `.rodata` the other way round. The retail order (rodata, data, bss) wins ties."""
+    names = {d.name: d for d, _ in items}
+    use = re.compile(r"\b(%s)\b" % "|".join(map(re.escape, names))) if names else None
+
+    def forward(order):
+        pos = {n: (order.index(d.section), d.addr) for n, d in names.items()}
+        return sum(1 for d, _ in items if d.init and use
+                   for n in set(use.findall(d.init)) if n != d.name and pos[n] > pos[d.name])
+    cands = [SECTIONS, (".data", ".rodata", ".bss")]
+    return min(cands, key=forward)
 
 
 def header_used(include_line, body):

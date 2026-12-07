@@ -9,6 +9,16 @@
 // functions or living in its .data block), layouts recovered from every access in the module.
 
 // lbl_1_bss_384C0: .bss size 0x4, 17 refs from load.c
+/* lbl_1_bss_384C0 opens a run MWCC must see as one declared object (typedefs.json "head") */
+#ifndef FZGX_TYPEDEF_LoadRun
+#define FZGX_TYPEDEF_LoadRun
+typedef struct {
+    u32 unk_0;
+#ifdef __MWERKS__
+    u8 pad_4[0x586C];
+#endif
+} LoadRun;
+#endif
 extern LoadRun lbl_1_bss_384C0;
 
 // lbl_1_bss_384D8: .bss size 0x5800, 8 refs from load.c

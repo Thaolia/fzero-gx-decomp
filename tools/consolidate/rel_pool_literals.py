@@ -1049,7 +1049,7 @@ def check(t, text, lo=None, hi=None):
     out = []
     addrs = [r["addr"] for r in t.ok if r["addr"] < PRIVATE]
     if not addrs:
-        return (0, 0), ["no converted literal: nothing to measure"]
+        return (0, 0), ["no converted literal: nothing to measure (a TU that already writes its literals: `rel_pool_order.py` measures their creation order against retail)"]
     lo = lo if lo is not None else min(addrs) // 8 * 8
     hi = hi if hi is not None else max(r["addr"] + r["width"] for r in t.ok if r["addr"] < PRIVATE) + 0x40
     raw = t.raw

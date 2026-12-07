@@ -7,9 +7,16 @@ reasons that the byte comparison alone reports as "object differs from retail at
     pools again is deduplicated by the whole-TU compile (`rodata_restart`: first differing word, the earlier copy it repeats,
     the function that begins the second pool);
   * a neighbour's function reads a symbol inside the range (`foreign_users`: the TU map puts the boundary too early or late);
-  * a data-import unit straddles the range (`split_hint`: the exact rel_data_split.py command, or why none exists).
+  * a data-import unit straddles the range (`split_hint`: the exact rel_data_split.py command, or why none exists);
+  * the TU's last (first) functions use a `.bss`/`.data` cluster that only the NEXT (previous) TU's functions use otherwise
+    (`neighbour_sharing`): the map puts the boundary too far on, even when the TU owns no range of that section at all
+    (main_rel motasglist_b | load, r660: `fn_1_4502C`/`fn_1_451D4` initialise load.c's state, so the cut belongs before `fn_1_4502C`).
 
 Every function returns plain text lines (empty = nothing to report); nothing here writes a file.
+
+  python3 tools/fzgx/tuboundary.py --module main_rel [--tus-json FILE] [--tu NAME.c] [--section .bss,.data]
+
+lists the `neighbour_sharing` hits of a whole module (read-only; `--tus-json` takes another TU map, e.g. `git show REV:config/GFZE01/<module>/tus.json`).
 """
 from __future__ import annotations
 
@@ -222,3 +229,118 @@ def leading_foreign(p, module: str, funcs: Sequence[str], ranges: Sequence[Tuple
                        f"{', '.join(tus)} read too: the retail boundary is probably {'after' if name == 'first' else 'before'} them"
                        + (f", the TU would {'start' if name == 'first' else 'end'} at or after {edge}" if edge else "") + " (tus.json)")
     return out
+
+
+def neighbour_sharing(p, module: str, only: str | None = None, tus: Sequence[dict] | None = None, sections: Sequence[str] = (".bss", ".data"),
+                      min_private: int = 1) -> List[str]:
+    """Adjacent TUs A (earlier) and B whose data objects are shared by A's trailing (or B's leading) functions: the TU map cut is wrong.
+
+    Retail lays out every TU's `.bss`/`.data` as one contiguous run, so an object that exactly two TUs read, and that those two TUs are
+    adjacent in the map, belongs to the TU that really uses it (the other side is a function that moved with it). For each adjacent
+    pair (A, B), take the objects read by functions of A and B only (nobody else) and look at WHO reads them:
+
+      * A's readers are a tail of A (every function from the first reader to the end of A reads one, at most one in four does not) and B's
+        readers are not only a head of B: A's tail belongs to B, cut tus.json before the first of them (`B` starts there);
+      * B's readers are a head of B and A's are not only a tail of A: B's head belongs to A, cut after the last of them;
+      * both are (tail and head): the cluster is shared at the boundary, reported as ambiguous with both candidate cuts.
+
+    Objects of a TU range that tus.json gives to a TU (`.data`) are not counted for the other TU's side. `only` limits the report to pairs
+    that involve that file (`load.c`); `tus` replaces the map (a list of tus.json records). Heuristic: a global both neighbours legitimately
+    share has the same signature, so the line says what was seen, and a run of one function is reported as such."""
+    if tus is None:
+        path = p.module_config_dir(module) / "tus.json"
+        if not path.exists():
+            return []
+        tus = json.loads(path.read_text())["tus"]
+    syms = p.symbols(module)
+    idx = p.function_asm(module)
+    where = {f: t["file"] for t in tus for f in t["functions"]}
+    users: Dict[str, set] = defaultdict(set)
+    for name, fn in idx.items():
+        for r in fn.refs:
+            s = syms.get(r)
+            if s is not None and s.kind == "object" and s.section in sections and name in where:
+                users[r].add(name)
+    out: List[str] = []
+    for a, b in zip(tus, tus[1:]):
+        if only and only not in (a["file"], b["file"]):
+            continue
+        fa = sorted((f for f in a["functions"] if f in idx), key=lambda f: idx[f].symbol.addr)
+        fb = sorted((f for f in b["functions"] if f in idx), key=lambda f: idx[f].symbol.addr)
+        if not fa or not fb:
+            continue
+        sa, sb = set(fa), set(fb)
+        private = [r for r, u in users.items() if u and {where[f] for f in u} == {a["file"], b["file"]}]
+        # an object whose address lies in a data range tus.json gives to one TU is that TU's (the other side's reader strayed)
+        private = [r for r in private if len(users[r] & sa) and len(users[r] & sb)]
+        if len(private) < min_private:
+            continue
+        # retail addresses the members of a cluster off one base (`lbl_1_bss_384C0`+offset), so a neighbour of a shared object that only one
+        # of the two TUs names is read by the other through the base: it joins the cluster when it lies within 0x20 B of a member
+        # and nobody but A and B reads it
+        pair = {a["file"], b["file"]}
+        cluster = set(private)
+        grow = True
+        while grow:
+            grow = False
+            for r, u in users.items():
+                if r in cluster or not u or {where[f] for f in u} - pair or syms[r].section not in {syms[c].section for c in cluster}:
+                    continue
+                if any(syms[r].section == syms[c].section and syms[c].addr - 0x20 <= syms[r].addr <= syms[c].addr + max(syms[c].size, 4) + 0x20 for c in cluster):
+                    cluster.add(r)
+                    grow = True
+        private = list(cluster)
+        ua = {f for r in private for f in users[r] & sa}
+        ub = {f for r in private for f in users[r] & sb}
+
+        def run(seq, readers, tail):
+            """The readers' run at the end (tail) or the start of `seq`: (functions from the first reader to the end, share that read)."""
+            idxs = [i for i, f in enumerate(seq) if f in readers]
+            span = seq[idxs[0]:] if tail else seq[:idxs[-1] + 1]
+            hit = sum(1 for f in span if f in readers)
+            return span, hit
+        spa, hita = run(fa, ua, True)
+        spb, hitb = run(fb, ub, False)
+        a_tail = hita * 4 >= len(spa) * 3 and len(spa) < len(fa)
+        b_head = hitb * 4 >= len(spb) * 3 and len(spb) < len(fb)
+        objs = sorted(private, key=lambda r: syms[r].addr)
+        names = ", ".join(f"{r} ({syms[r].section} {syms[r].addr:#x})" for r in objs[:4]) + ("..." if len(objs) > 4 else "")
+        if a_tail and not b_head:
+            out.append(f"{a['file']} | {b['file']}: the last {len(spa)} function(s) of {a['file']} ({spa[0]}..{spa[-1]}) read {len(objs)} object(s) that only "
+                       f"{b['file']} reads otherwise ({names}), and {len(ub)} function(s) of {b['file']} read them: the cut belongs before {spa[0]} "
+                       f"(tus.json: move {spa[0]}..{spa[-1]} to the front of {b['file']}; tu_split_file.py rel/{module}/{a['file']} {spa[0]} --prepend-to {b['file']}; "
+                       f"a unit that holds functions on both sides of the cut and binds `...bss.0`/`...data.0` must be split first)")
+        elif b_head and not a_tail:
+            out.append(f"{a['file']} | {b['file']}: the first {len(spb)} function(s) of {b['file']} ({spb[0]}..{spb[-1]}) read {len(objs)} object(s) that only "
+                       f"{a['file']} reads otherwise ({names}), and {len(ua)} function(s) of {a['file']} read them: the cut belongs after {spb[-1]} "
+                       f"(tu_split_file.py rel/{module}/{b['file']} {spb[0]} --last {spb[-1]} --append-to {a['file']})")
+        elif a_tail and b_head:
+            out.append(f"{a['file']} | {b['file']}: AMBIGUOUS: the last {len(spa)} function(s) of {a['file']} ({spa[0]}..) and the first {len(spb)} of "
+                       f"{b['file']} (..{spb[-1]}) read the same {len(objs)} object(s) ({names}) and nobody else does: the cluster straddles the cut, "
+                       f"either {spa[0]}.. moves to {b['file']} or ..{spb[-1]} moves to {a['file']}")
+    return out
+
+
+def main(argv=None) -> int:
+    import argparse
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from fzgx.project import Project
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--module", required=True)
+    ap.add_argument("--tus-json", help="another TU map (default: config/GFZE01/<module>/tus.json)")
+    ap.add_argument("--tu", help="only the pairs that involve this file (load.c)")
+    ap.add_argument("--section", default=".bss,.data")
+    a = ap.parse_args(argv)
+    p = Project()
+    tus = json.loads(Path(a.tus_json).read_text())["tus"] if a.tus_json else None
+    hits = neighbour_sharing(p, a.module, only=a.tu, tus=tus, sections=tuple(a.section.split(",")))
+    for h in hits:
+        print(h)
+    print(f"{len(hits)} boundary hit(s) in {a.module}")
+    return 1 if hits else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

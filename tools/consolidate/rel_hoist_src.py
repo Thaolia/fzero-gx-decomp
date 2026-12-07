@@ -12,7 +12,11 @@ Reads the TU file and rewrites it the way the pilot (main_rel/get_line.c, r620) 
      definition) become one definition each, sorted by retail address, inserted after the top include/extern run; an
      object without initialiser gets `= 0` / `= 0.0f` because MWCC lays zero-initialised objects out in DEFINITION order
      and uninitialised ones in an order that follows their first use (a scalar only: an array or struct with `= {0}` goes
-     to .data, so a .bss ARRAY cannot be ordered this way and is reported);
+     to .data, so a .bss ARRAY cannot be ordered this way: it is emitted uninitialised, in retail address order, listed under
+     ORDER and measured by rel_bss_order.py);
+     an interior `OWNER__fzgx_offset_N` view that only a layout primer touches (r660: archive.c 897AD/897AE/897B0/8B2AC) is not
+     an object of the retail TU and is dropped; `<fn>__fzgx_pool_<OWNER>__fzgx_offset_N` is the retail object at that address, or
+     `((u8 *)HOLDER + off)` when a longer retail object (one dtk symbol over several strings) holds the bytes;
   3. the alias groups, the `.fzgxpool` primer functions and the `extern` lines of the objects now defined are deleted, and
      every use is renamed (`NAME[0]` of a now scalar object becomes `NAME`);
   4. a leftover `fzgx_interior.h` include is dropped when nothing uses FZGX_OWNER any more.
@@ -72,14 +76,26 @@ class Obj:
         self.extern_type = None
         self.aliases = set()
         self.scalar_use = False
+        self.real_use = False   # an alias of it appears outside the alias groups and the layout primers
+        self.primer_use = False  # an alias of it appears in a layout primer (the `.fzgxpool` functions that order the `.bss`)
+        self.interior = False   # its address is inside a retail symbol (not the start of one)
+
+    @property
+    def primer_only(self):
+        """An interior `OWNER__fzgx_offset_N` view that a layout primer touches and nothing else does: the unit pipeline's way of ordering `.bss` objects it
+        invented, not an object of the retail TU (the owner's definition covers its bytes)."""
+        return self.interior and self.primer_use and not self.real_use and bool(self.aliases) and all("__fzgx_offset_" in a for a in self.aliases)
 
     def definition(self, scalar=lambda t: True):
         """The definition text. `= 0` only on a scalar (a structure or union with `= 0` is not C, `= {0}` would put it in .data): an
         aggregate without an initialiser stays uninitialised (MWCC orders it by first use) and is reported by the caller."""
         init = self.init
         if init is None:
-            if self.arr or self.type is None:
+            if self.type is None:
                 return None
+            if self.arr:
+                # an uninitialised .bss array is a plain definition: MWCC places it by first use, rel_bss_order.py measures the result
+                return None if self.sec != ".bss" else f"{self.type.strip().replace('static ', '').rstrip()}{'' if self.type.strip().endswith('*') else ' '}{self.name}{self.arr};"
             init = "0.0f" if self.type.strip() in ("f32", "float") else "0" if scalar(self.type) else None
         t = re.sub(r"\bstatic\s+", "", self.type).rstrip()
         if self.sec == ".rodata" and re.search(r"\bconst\b", t):
@@ -169,6 +185,7 @@ def analyse(text, syms, mod_name):
         modnum = m[1]
         break
     objs, unsupported = {}, []
+    views = {}  # alias -> (holder Obj, byte offset): a pool copy of bytes INSIDE a retail object that has its own definition
 
     # symbols of the data sections sorted by address: the owner of an address by bisection (the old linear scan made a TU with
     # thousands of aliases quadratic: interview.c, 147k lines)
@@ -204,9 +221,23 @@ def analyse(text, syms, mod_name):
             else:
                 name = f"lbl_{modnum}_{sec[1:]}_{addr:X}"
             objs[key] = Obj(name, sec, addr, modnum)
+            objs[key].interior = not (h and h[0] == addr)
         return objs[key]
 
     def resolve(alias):
+        if alias in views:
+            return views[alias][0]
+        m = ALIAS.fullmatch(alias)
+        if m and m["owner"] and m["owner"].startswith("fzgx_pool_") and int(m["off"], 16):
+            # `fn__fzgx_pool_<OWNER>__fzgx_offset_N` (N > 0): bytes the function copied from inside OWNER. When a retail object that
+            # starts earlier holds them (dtk could not split a run of strings) they are read through that object, not a new one
+            home = by_name.get(m["owner"][len("fzgx_pool_"):])
+            if home is not None and home[0] in (".data", ".rodata"):
+                addr = home[1] + int(m["off"], 16)
+                h = holder(home[0], addr)
+                if h is not None and h[0] != addr:
+                    views[alias] = (obj_for(h[0], home[0]), addr - h[0])
+                    return views[alias][0]
         o = resolve_any(alias)
         return o if o is None or o.sec in (".rodata", ".data", ".bss") else None
 
@@ -218,7 +249,8 @@ def analyse(text, syms, mod_name):
             home = by_name.get(m["own3"])
             return obj_for(home[1], home[0]) if home else None
         if m["owner"]:
-            home = by_name.get(m["owner"])
+            # `fn__fzgx_pool_<OWNER>__fzgx_offset_N`: a pool copy of a retail object (a string the function reads), the same view of OWNER
+            home = by_name.get(m["owner"]) or by_name.get(re.sub(r"^fzgx_pool_", "", m["owner"]))
             if home is None:
                 return None
             return obj_for(home[1] + int(m["off"], 16), home[0])
@@ -267,19 +299,40 @@ def analyse(text, syms, mod_name):
                 o.extern_type = o.extern_type or (d["type"].strip(), d["arr"])
                 continue
             if "fzgx_pool" in alias:
-                unsupported.append(alias)
-                continue
+                if "__fzgx_offset_" not in alias:
+                    unsupported.append(alias)
+                continue  # a pool copy of an owner's bytes: the retail object's own definition (the data import) stands for it
             o.type, o.arr = d["type"].strip(), d["arr"]
             o.init = d["init"].strip() if d["init"] else None
     for m in ALIAS.finditer(text):
         a = m.group(0)
-        if a not in aliases and resolve(a) is not None and "fzgx_pool" not in a:
+        if a not in aliases and resolve(a) is not None and ("fzgx_pool" not in a or "__fzgx_offset_" in a):
             o = resolve(a)
             o.aliases.add(a)
             aliases.add(a)
-        elif "fzgx_pool" in a:
+        elif "fzgx_pool" in a and a not in aliases:
             unsupported.append(a)
-    return objs, defs, aliases, sorted(set(unsupported))
+    # which objects the code really touches: an alias outside the alias groups and the layout primers (the primers order the `.bss`
+    # objects of the per-function units and name views nobody reads)
+    dspans = sorted(sp for sp, _, _ in defs)
+    dstarts = [a for a, _ in dspans]
+    prim = [m.span() for m in PRIMER.finditer(text)]
+    prim_starts = [a for a, _ in prim]
+    for m in ALIAS.finditer(text):
+        a = m.group(0)
+        o = resolve(a) if ("fzgx_pool" not in a or "__fzgx_offset_" in a) else None
+        if o is None:
+            continue
+        pos = m.start()
+        i = bisect.bisect_right(dstarts, pos) - 1
+        if i >= 0 and dspans[i][0] <= pos < dspans[i][1]:
+            continue
+        i = bisect.bisect_right(prim_starts, pos) - 1
+        if i >= 0 and prim[i][0] <= pos < prim[i][1]:
+            o.primer_use = True
+            continue
+        o.real_use = True
+    return objs, defs, aliases, sorted(set(unsupported)), views
 
 
 def group_residual(a, b):
@@ -389,8 +442,14 @@ def lift_types(text, first, needed):
     return text[:k] + "\n".join(pieces) + "\n" + text[k:], [n for _, _, n in lifted], missing
 
 
-def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None):
+def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None, views=None):
     notes = []
+    junk = sorted((o for o in objs.values() if o.primer_only), key=lambda o: o.addr)
+    if junk:
+        owners = sorted({a.split("__fzgx_offset_")[0].split("__")[-1] for o in junk for a in o.aliases})
+        notes.append(f"{len(junk)} interior view(s) only a layout primer touches are not objects (the owner's definition covers them): "
+                     + ", ".join(o.name for o in junk[:8]) + (" ..." if len(junk) > 8 else "") + f" (inside {', '.join(owners[:4])})")
+        objs = {k: o for k, o in objs.items() if not o.primer_only}
     # a type seen on an `extern` line of the file wins over the scaffold's (the code is written against it): one pass over the file
     file_ext = {}
     for m in re.finditer(r"^extern\s+((?:const\s+)?\w+(?:\s*\*+)?)\s*\b(\w+)\b\s*(\[[^\]]*\])?;", text, re.M):
@@ -428,18 +487,22 @@ def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None):
             amap[alias] = o
     if amap:
         def sub(m):
-            o = amap.get(m.group(1))
+            o = amap.get(m.group(2))
             if o is None:
                 return m.group(0)
-            return o.name if (m.group(2) and not o.arr) else o.name + (m.group(2) or "")
-        text = re.sub(r"\b([A-Za-z_]\w*)\b(\[0\])?", sub, text)
+            if views and m.group(2) in views:
+                # a pool copy read through the retail object that holds its bytes (`&alias` is the same address, `alias[0]` its first byte)
+                at = f"((u8 *){o.name} + {views[m.group(2)][1]:#x})"
+                return at if (m.group(1) and not m.group(3)) else (m.group(1) or "") + at + (m.group(3) or "")
+            return (m.group(1) or "") + (o.name if (m.group(3) and not o.arr) else o.name + (m.group(3) or ""))
+        text = re.sub(r"(?<!&)(&[ \t]*)?\b([A-Za-z_]\w*)\b(\[0\])?", sub, text)
     if "FZGX_OWNER" not in text and "__fzgx_owner" not in text:
         text = text.replace('#include "fzgx_interior.h"\n', "", 1)
     if static_helpers:
         text = re.sub(r"^static inline ", "static ", text, flags=re.M)
     block = ["/* The objects of this TU, in retail order. MWCC lays zero initialised objects out in definition order",
              " * (uninitialised ones follow their first use), so every scalar carries `= 0`. */"]
-    bad, imported, pre_lines = [], [], []
+    bad, imported, pre_lines, unverified = [], [], [], []
     imp = import_defs(module, [o.name for o in objs.values() if o.definition(lambda t: True) is None]) if module else {}
     # the names the file already defines under their retail name, found once
     defined = {m.group(1) for m in re.finditer(
@@ -454,16 +517,24 @@ def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None):
         if d is None and o.name in imp:
             d, inc = imp[o.name]
             d = d.rstrip("\n")
-            pre_lines += [i for i in inc if i not in pre_lines and i not in text]
+            # the importer's `extern` list names every object its initialisers mention: the ones this TU defines are declared by their
+            # definitions (a second declaration with the importer's type is a redeclaration error)
+            own = lambda i: (re.match(r"extern\s+[\w\s\*]*?\b(\w+)\s*(?:\[[^\]]*\])*\s*;", i) or [None, None])[1] in names
+            pre_lines += [i for i in inc if i not in pre_lines and i not in text and not own(i)]
             imported.append(o.name)
             if o.sec == ".bss" and "=" not in d:
                 bad.append(o.name)  # an uninitialised aggregate: MWCC orders it by first use, the byte comparison decides
         elif d is not None and o.sec == ".bss" and "=" not in d:
             bad.append(o.name)  # an uninitialised aggregate or struct: first-use order
+            if o.interior and (o.arr or not scalar(o.type or "")):
+                unverified.append(o.name)
         if d is None:
             bad.append(o.name)
             d = f"/* TODO {o.sec} array/aggregate {o.name}: no definition order available for it */"
         block.append(d)
+    if unverified:
+        notes.append(f"{len(unverified)} array/struct definition(s) sit INSIDE a larger dtk symbol and are emitted unverified (a view of an earlier "
+                     "definition would overlap it: `--check` measures the compiled extents and turns such an object into a view): " + ", ".join(unverified[:6]))
     notes.append(f"{len(imported)} aggregate definitions taken from the data imports (rel_import_defs.py): " + ", ".join(imported[:8]) + (" ..." if len(imported) > 8 else "")) if imported else None
     # the block goes where the prologue's types are all known: right before the first function block, with the declarations of the types
     # its definitions name that the function blocks carry (lifted up: the definitions are one block in retail order)
@@ -504,6 +575,26 @@ def pool_strings(text):
         k = inc[-1].end() if inc else 0
         text = text[:k] + "#pragma readonly_strings on\n" + text[k:]
     return text, sorted(found)
+
+
+def overlapped_views(objs, elf):
+    """[(inner Obj, outer Obj)]: an interior object whose retail address lies inside the COMPILED extent of an earlier definition is a view
+    of it, not an object (a `u32[1536]` at 3C4D8 reaches 3C4DC). Unlike a dtk symbol that hides several adjacent objects (6D620 is four
+    `ScreenFx` arrays: the first one ends before 6D680), only the compiled sizes tell them apart."""
+    sizes = {sy["name"]: sy["size"] for sy in elf.symbols() if sy["size"] and sy["name"]}
+    out, by_sec = [], {}
+    for o in objs.values():
+        if not o.primer_only:
+            by_sec.setdefault(o.sec, []).append(o)
+    for lst in by_sec.values():
+        cur = None
+        for o in sorted(lst, key=lambda o: o.addr):
+            if cur is not None and o.interior and o.addr < cur.addr + sizes.get(cur.name, 0):
+                out.append((o, cur))
+                continue
+            if o.name in sizes and (cur is None or o.addr + sizes[o.name] > cur.addr + sizes.get(cur.name, 0)):
+                cur = o
+    return out
 
 
 def size_fixes(p, module, objs, elf):
@@ -549,8 +640,8 @@ def main():
     text = re.sub(r"\b(fn_\d+_[0-9A-Fa-f]+)_fzgx_(obj|pad)_", r"\1__fzgx_\2_", text)
     syms = load_symbols(a.symbols or ROOT / "config/GFZE01" / module / "symbols.txt")
     text, strings = pool_strings(text)
-    objs, defs, aliases, unsupported = analyse(text, syms, module)
-    new, notes, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers, module)
+    objs, defs, aliases, unsupported, views = analyse(text, syms, module)
+    new, notes, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers, module, views)
     if strings:
         notes.append(f"{len(strings)} pool string copies went back to literals: " + ", ".join(strings[:4]) + (" ..." if len(strings) > 4 else ""))
     for o in sorted(objs.values(), key=lambda o: (o.sec, o.addr)):
@@ -595,16 +686,24 @@ def main():
                     "`fzgx_pool_rodata_*`/`_data_*`/`_table_*`/`_color*`: literals and tables the functions' own constants regenerate once the TU is one unit, "
                     "else define each under its retail name)")
     if bad:
-        print("MANUAL (aggregate in .bss/.data has no definition-order spelling):", ", ".join(bad), file=sys.stderr)
-        todo.append("an aggregate in .bss/.data goes to .data under MWCC and an uninitialised one follows its first use: place " + ", ".join(bad[:8])
-                    + " by hand (retail order = the order its first users appear in the TU; see docs/TU_COLLAPSE.md, Hoist)")
+        unplaced = [n for n in bad if re.search(rf"/\* TODO \S+ array/aggregate {re.escape(n)}:", new)]
+        ordered = [n for n in bad if n not in unplaced]
+        if ordered:
+            print("ORDER (uninitialised .bss definitions, placed by first use):", ", ".join(ordered), file=sys.stderr)
+            todo.append("uninitialised .bss definitions are emitted in retail address order but MWCC places them by FIRST USE: " + ", ".join(ordered[:8])
+                        + (" ..." if len(ordered) > 8 else "") + "; measure with `python3 tools/consolidate/rel_bss_order.py " + a.tu
+                        + " --file OUT.c` (it adds the placeholder only when the device total goes down)")
+        if unplaced:
+            print("MANUAL (aggregate in .bss/.data has no definition-order spelling):", ", ".join(unplaced), file=sys.stderr)
+            todo.append("an aggregate in .data/.rodata has no definition here (its type or initialiser is unknown; a `.data` object needs its bytes): place "
+                        + ", ".join(unplaced[:8]) + " by hand (rel_import_defs.py can write the definition from the data import or the retail bytes)")
     left = sorted(set(re.findall(r"\b\w*__fzgx_\w+\b", new)))
     if left:
         print("scaffolding still in the text:", ", ".join(left[:12]), file=sys.stderr)
         todo.append("scaffolding still in the text (unrecognised alias forms): " + ", ".join(left[:8]) + ": map each to its retail object by hand")
-    views = [n.split(":")[0] for n in notes if "taken from a view declaration" in n]
-    if views:
-        todo.append(f"{len(views)} object(s) get their type from a view declaration only, no definition was seen ({', '.join(views[:5])}{'...' if len(views) > 5 else ''}): "
+    vdecl = [n.split(":")[0] for n in notes if "taken from a view declaration" in n]
+    if vdecl:
+        todo.append(f"{len(vdecl)} object(s) get their type from a view declaration only, no definition was seen ({', '.join(vdecl[:5])}{'...' if len(vdecl) > 5 else ''}): "
                     "check each type (an `u8[]` placeholder is not an object layout) against the retail size in symbols.txt")
     def emit():  # after --check: its array-length fixes rewrite `new`
         if a.apply:
@@ -624,9 +723,21 @@ def main():
         from fzgx.project import Project
         p = Project()
         obj, msg = tutrial.compile_tu(p, a.tu, text=new)
-        for _ in range(2):  # an array sized in bytes (PasteSlot[0x81C0]): the retail size and the compiled one give the element count
+        for _ in range(3):  # an array sized in bytes (PasteSlot[0x81C0]): the retail size and the compiled one give the element count
             if not obj:
                 break
+            inner = overlapped_views(objs, poolfix.Elf(obj.read_bytes()))
+            if inner:
+                for o, outer in inner:
+                    for al in o.aliases:
+                        views[al] = (outer, o.addr - outer.addr)
+                        outer.aliases.add(al)
+                    del objs[(o.sec, o.addr)]
+                    notes.append(f"{o.name}: lies inside the compiled {outer.name} ({outer.addr:#x}..): a view of it (`((u8 *){outer.name} + {o.addr - outer.addr:#x})`), not an object")
+                new, notes2, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers, module, views)
+                notes += [n for n in notes2 if n not in notes]
+                obj, msg = tutrial.compile_tu(p, a.tu, text=new)
+                continue
             fixes = size_fixes(p, module, objs, poolfix.Elf(obj.read_bytes()))
             todo_sizes = [f for f in fixes if f[1] is None]
             fixable = [f for f in fixes if f[1] is not None]
@@ -635,15 +746,19 @@ def main():
             for o, n, want, have in fixable:
                 notes.append(f"{o.name}: defined {have:#x} B, retail has {want:#x} B: array length {o.arr} -> [{n:#x}]")
                 o.arr = f"[{n:#x}]"
-            new, notes2, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers, module)
+            new, notes2, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers, module, views)
             notes += [n for n in notes2 if n not in notes]
             obj, msg = tutrial.compile_tu(p, a.tu, text=new)
         if obj:
             for o, n, want, have in [f for f in size_fixes(p, module, objs, poolfix.Elf(obj.read_bytes())) if f[1] is None]:
                 todo.append(f"{o.name}: defined {have:#x} B but retail's symbol is {want:#x} B (symbols.txt): fix the type or the length by hand")
         emit()
+        from fzgx import tuboundary
+        # the TU map's cut first: a tail (head) that belongs to the neighbour is why its scaffolding exists at all (r660: motasglist_b | load)
+        bounds = ["boundary (tools/fzgx/tuboundary.py): " + h for h in tuboundary.neighbour_sharing(p, module, only=Path(a.tu).name)]
         if not obj:
             todo.insert(0, "the rewritten TU does not compile (fix the manual items below first, then re-run --check):\n" + msg.strip()[-600:])
+            todo[0:0] = bounds
             print(f"\nTO DO before rel_hoist.py ({len(todo)}):", file=sys.stderr)
             for n, item in enumerate(todo, 1):
                 print(f" {n}. " + item.replace("\n", "\n    "), file=sys.stderr)
@@ -659,7 +774,7 @@ def main():
             found = rel_hoist.diagnose(p, a.tu, text=new)
         except ValueError as exc:
             found = [str(exc)]
-        todo += found
+        todo = bounds + todo + [f for f in found if not f.startswith("boundary: ")]
         print("", file=sys.stderr)
         if todo:
             print(f"TO DO before rel_hoist.py ({len(todo)}):", file=sys.stderr)

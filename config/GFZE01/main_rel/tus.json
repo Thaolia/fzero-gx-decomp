@@ -863,7 +863,7 @@
    "file": "motasglist_b.c",
    "text": [
     271484,
-    283108
+    282668
    ],
    "data_sec": 5,
    "data": [
@@ -891,12 +891,10 @@
     "fn_1_442D8",
     "fn_1_44884",
     "fn_1_449A8",
-    "fn_1_44A74",
-    "fn_1_4502C",
-    "fn_1_451D4"
+    "fn_1_44A74"
    ],
    "confidence": {
-    "text+data": 22,
+    "text+data": 20,
     "text-range": 0,
     "data-vote": 0
    }
@@ -904,7 +902,7 @@
   {
    "file": "load.c",
    "text": [
-    283108,
+    282668,
     293588
    ],
    "data_sec": 5,
@@ -918,6 +916,8 @@
     287932
    ],
    "functions": [
+    "fn_1_4502C",
+    "fn_1_451D4",
     "fn_1_451E4",
     "fn_1_45730",
     "fn_1_45850",
@@ -965,7 +965,7 @@
     "fn_1_47A60"
    ],
    "confidence": {
-    "text+data": 6,
+    "text+data": 8,
     "text-range": 39,
     "data-vote": 2
    }
@@ -3419,12 +3419,12 @@
    "file": "bg_san_d.c",
    "text": [
     901636,
-    904180
+    904800
    ],
    "data_sec": 5,
    "data": [
     253048,
-    253048
+    253080
    ],
    "anchor_refs": [],
    "functions": [
@@ -3443,7 +3443,8 @@
     "fn_1_DC6FC",
     "fn_1_DC764",
     "fn_1_DCB10",
-    "fn_1_DCB9C"
+    "fn_1_DCB9C",
+    "fn_1_DCBF4"
    ],
    "confidence": {
     "text+data": 16,
@@ -3454,19 +3455,18 @@
   {
    "file": "bg_for.c",
    "text": [
-    904180,
+    904800,
     924688
    ],
    "data_sec": 5,
    "data": [
-    253048,
+    253080,
     253364
    ],
    "anchor_refs": [
     904180
    ],
    "functions": [
-    "fn_1_DCBF4",
     "fn_1_DCE60",
     "fn_1_DCED0",
     "fn_1_DCF54",

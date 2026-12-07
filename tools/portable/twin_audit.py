@@ -2,7 +2,7 @@
 """Compare every function of a PAL/JP regional copy with its USA twin for host-adaptation markers.
 
   python3 tools/portable/twin_audit.py [--only SUBSTR] [--rev REV] [--json OUT] [--md OUT] [--min LEVEL]
-                                       [--explain KEY] [--harmless] [--triage FILE]
+                                       [--explain KEY] [--harmless] [--triage FILE] [--check-triage]
 
 The *_regional.c files (config/GFZE01/regional_fragments.json) keep PAL/JP copies of functions that
 also exist in the USA TU. Portability fixes (big-endian reads, typed records instead of byte-offset
@@ -43,6 +43,9 @@ Rank (r240). A row that needs no human reading is ranked and leaves the default 
                     another), one entry per row family: {file, function, kind, item (all optional but file/kind),
                     why}. `file`, `function`, `kind` and `item` are exact, or `item_re`/`function_re` regular
                     expressions; `why` is the reason and is mandatory.
+`--check-triage` checks the triage file against the rows of the run instead of auditing: an entry that matches no row, or an alternative
+of a `function_re`/`item_re` (`fn_1_A7(77DC|854)`) that no row needs, is DEAD (exit 1: the row it was written for stays untriaged, or
+is gone); an entry whose rows another rule already ranks, or one that nothing but file and kind narrows, is a WARN.
 `--harmless` lists the ranked rows (with their reason) after the others; `--min low` shows them too.
 `--explain KEY` prints the evidence of the rows matching KEY: the USA declaration or marker use and the
 regional declaration side by side, the macros each side expands, the rank and its reason. KEY is a key of
@@ -938,6 +941,43 @@ def apply_triage(rows, entries):
     return rows
 
 
+def check_triage(rows, entries):
+    """--check-triage: the entries of the triage file against the rows of this run (before any triage is applied).
+    DEAD (exit 1): an entry that matches no row, or an alternative of a `function_re`/`item_re` (`fn_1_A7(77DC|854)`) that no row
+    needs: the row it was written for is not cleared (a typo) or is gone. WARN: an entry whose every row is already ranked by the
+    rules above (it clears nothing), a BROAD entry (neither function nor item narrows it, or 8 functions and more)."""
+    import triagecheck
+    dead, warn = [], []
+    for i, e in enumerate(entries):
+        tag = f'twin_triage[{i}] {e["file"].rsplit("/", 1)[-1]} {e["kind"]}'
+        hit = [r for r in rows if triage_match(e, r)]
+        if not hit:
+            dead.append(f"{tag}: matches no row of the audit ({json.dumps({k: v for k, v in e.items() if k not in ('why', 'file', 'kind')})})")
+            continue
+        for fld in ("function", "item"):
+            rx = e.get(fld + "_re")
+            if rx is None:
+                continue
+            rest = {k: v for k, v in e.items() if k != fld + "_re"}
+            pool = [r for r in rows if triage_match(rest, r)]
+            for a in triagecheck.alternatives(rx):
+                if not any(re.fullmatch(a, r[fld]) for r in pool):
+                    dead.append(f"{tag}: {fld}_re alternative {a!r} matches no row (typo in {rx!r}?)")
+        if all(r.get("rank") for r in hit):
+            warn.append(f"{tag}: every row it matches is already ranked {sorted({r['rank'] for r in hit})} (it clears nothing)")
+        funcs = {r["function"] for r in hit}
+        if not any(k in e for k in ("function", "function_re", "item", "item_re")):
+            warn.append(f"{tag}: BROAD: no function or item (clears all {len(hit)} row(s) of the file/kind, {len(funcs)} function(s))")
+        elif "function" not in e and "function_re" not in e and len(funcs) >= 8:
+            warn.append(f"{tag}: BROAD: no function, {len(funcs)} functions")
+    for x in dead:
+        print("DEAD " + x)
+    for x in warn:
+        print("WARN " + x)
+    print(f"twin_audit: --check-triage: {len(entries)} entries, {len(dead)} dead, {len(warn)} warning(s)")
+    return 1 if dead else 0
+
+
 def explain_match(key, r):
     """KEY: an auditall key (`twin|T-kind|file|function|item`, or a prefix) or FILE:FUNCTION[:KIND[:ITEM]]."""
     if "|" in key:
@@ -993,7 +1033,13 @@ def main():
     ap.add_argument("--explain", metavar="KEY", help="show the USA and regional declarations of the rows matching KEY")
     ap.add_argument("--harmless", action="store_true", help="also list the rows ranked auto-/triaged-harmless")
     ap.add_argument("--triage", default=str(TRIAGE_FILE), help="cleared row families (default tools/portable/twin_triage.json)")
+    ap.add_argument("--check-triage", action="store_true",
+                    help="every triage entry must match a row of this run (and every alternative of its regexes); exit 1 on a dead one")
     args = ap.parse_args()
+    if args.check_triage:
+        if args.only:
+            sys.exit("twin_audit: --check-triage needs the whole tree (no --only)")
+        return check_triage([r for r in run(args) if r["level"] != "INFO"], load_triage(args.triage))
     allrows = apply_triage([r for r in run(args) if r["level"] != "INFO"], load_triage(args.triage))
     if args.explain:
         return explain(allrows, args.explain)

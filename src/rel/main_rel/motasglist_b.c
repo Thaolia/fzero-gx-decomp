@@ -158,7 +158,6 @@ extern void lbl_8006D668(void *vector);
 extern void lbl_8006DBAC(void *value);
 extern void fn_1_449A8(void *vector);
 extern void lbl_8006DB74(void *value);
-extern u32 lbl_1_bss_384CC;
 extern void fn_8006E5FC(void *);
 extern const f32 lbl_1_rodata_F50;
 extern const f32 lbl_1_rodata_F54;
@@ -1804,101 +1803,6 @@ void fn_1_44A74(MotaSkel *object, MotaBone *entry) {
 }
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
-/* fzgx:end fn_1_44A74 */
-
-/* fzgx:begin fn_1_4502C */
-#include "rel/main_rel/load_state.h"
-extern void fn_1_46EB4(u32, u32);
-extern uptr lbl_1_bss_958[2];
-
-#ifdef __MWERKS__
-/* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
- * section base; the fzgx_pool_gap_ objects span the retail objects in between, which this function does not touch */
-u32 fn_1_442D8__fzgx_obj_lbl_1_bss_384C0;
-u32 fn_1_442D8__fzgx_pool_gap_384C4;
-volatile u32 fn_1_442D8__fzgx_obj_lbl_1_bss_384C8; /* fzgx-allow: S2 load state that fn_1_451E4 polls */
-volatile u32 fn_1_442D8__fzgx_obj_lbl_1_bss_384CC; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_451D4 */
-volatile u32 fn_1_442D8__fzgx_obj_lbl_1_bss_384D0; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_45890 */
-u32 fn_1_442D8__fzgx_pool_gap_384D4;
-LoadEntry fn_1_442D8__fzgx_obj_lbl_1_bss_384D8[0x400];
-LoadCommand fn_1_442D8__lbl_1_bss_384D8__fzgx_offset_4000[0x200];
-u32 fn_1_442D8__fzgx_obj_lbl_1_bss_3DCD8;
-u32 fn_1_442D8__fzgx_obj_lbl_1_bss_3DCDC;
-u32 fn_1_442D8__lbl_1_bss_3DCDC__fzgx_offset_4;
-u32 fn_1_442D8__fzgx_obj_lbl_1_bss_3DCE4[16];
-u32 fn_1_442D8__lbl_1_bss_3DCE4__fzgx_offset_40;
-u32 fn_1_442D8__fzgx_obj_lbl_1_bss_3DD28;
-u32 fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_4;
-u32 fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_8;
-
-#pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
-    volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384C0;
-    s = *(u8 *)&fn_1_442D8__fzgx_pool_gap_384C4;
-    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384C8;
-    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384CC;
-    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384D0;
-    s = *(u8 *)&fn_1_442D8__fzgx_pool_gap_384D4;
-    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_384D8;
-    s = *(u8 *)&fn_1_442D8__lbl_1_bss_384D8__fzgx_offset_4000;
-    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_3DCD8;
-    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_3DCDC;
-    s = *(u8 *)&fn_1_442D8__lbl_1_bss_3DCDC__fzgx_offset_4;
-    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_3DCE4;
-    s = *(u8 *)&fn_1_442D8__lbl_1_bss_3DCE4__fzgx_offset_40;
-    s = *(u8 *)&fn_1_442D8__fzgx_obj_lbl_1_bss_3DD28;
-    s = *(u8 *)&fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_4;
-    s = *(u8 *)&fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_8;
-}
-#pragma section code_type ".text"
-#else
-#define fn_1_442D8__fzgx_obj_lbl_1_bss_384C8 (*(volatile u32 *)&lbl_1_bss_384C8) /* fzgx-allow: S2 load state that fn_1_451E4 polls */
-#define fn_1_442D8__fzgx_obj_lbl_1_bss_384CC (*(volatile u32 *)&lbl_1_bss_384CC) /* fzgx-allow: S2 cleared by the ARQ callback fn_1_451D4 */
-#define fn_1_442D8__fzgx_obj_lbl_1_bss_384D0 (*(volatile s32 *)&lbl_1_bss_384D0.busy) /* fzgx-allow: S2 cleared by the ARQ callback fn_1_45890 */
-#define fn_1_442D8__fzgx_obj_lbl_1_bss_384D8 (lbl_1_bss_384D8.entries)
-#define fn_1_442D8__lbl_1_bss_384D8__fzgx_offset_4000 (lbl_1_bss_384D8.commands)
-#define fn_1_442D8__fzgx_obj_lbl_1_bss_3DCD8 lbl_1_bss_3DCD8
-#define fn_1_442D8__fzgx_obj_lbl_1_bss_3DCDC (lbl_1_bss_3DCDC.start)
-#define fn_1_442D8__lbl_1_bss_3DCDC__fzgx_offset_4 (lbl_1_bss_3DCDC.next_slot)
-#define fn_1_442D8__fzgx_obj_lbl_1_bss_3DCE4 (lbl_1_bss_3DCE4.pending)
-#define fn_1_442D8__lbl_1_bss_3DCE4__fzgx_offset_40 (lbl_1_bss_3DCE4.open_kind)
-#define fn_1_442D8__fzgx_obj_lbl_1_bss_3DD28 (lbl_1_bss_3DD28.mode)
-#define fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_4 (lbl_1_bss_3DD28.buffer)
-#define fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_8 (lbl_1_bss_3DD28.buffer_size)
-#endif
-
-void fn_1_4502C(void) {
-    s32 i;
-    LoadEntry *p;
-
-    p = fn_1_442D8__fzgx_obj_lbl_1_bss_384D8;
-    for (i = 0; i < 0x400; i++, p++) {
-        p->flags = 0;
-    }
-    for (i = 0; i < 0x200; i++) {
-        fn_1_442D8__lbl_1_bss_384D8__fzgx_offset_4000[i].type = 0;
-    }
-    fn_1_46EB4(0x704000, 0xF23FFF);
-    fn_1_442D8__fzgx_obj_lbl_1_bss_3DCD8 = fn_1_442D8__fzgx_obj_lbl_1_bss_3DCDC;
-    fn_1_442D8__fzgx_obj_lbl_1_bss_384C8 = 0;
-    fn_1_442D8__fzgx_obj_lbl_1_bss_384D0 = 0;
-    fn_1_442D8__lbl_1_bss_3DCDC__fzgx_offset_4 = 0;
-    fn_1_442D8__fzgx_obj_lbl_1_bss_384CC = 0;
-    for (i = 0; i < 16; i++) {
-        fn_1_442D8__fzgx_obj_lbl_1_bss_3DCE4[i] = 0;
-    }
-    fn_1_442D8__lbl_1_bss_3DCE4__fzgx_offset_40 = 0;
-    fn_1_442D8__fzgx_obj_lbl_1_bss_3DD28 = 0;
-    fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_4 = lbl_1_bss_958[0];
-    fn_1_442D8__lbl_1_bss_3DD28__fzgx_offset_8 = 0x1E000;
-}
-/* fzgx:end fn_1_4502C */
-
-/* fzgx:begin fn_1_451D4 */
-void fn_1_451D4(void) {
-    lbl_1_bss_384CC = 0;
-}
 #undef EVAL_TRACK
 #undef LC_MTX
-/* fzgx:end fn_1_451D4 */
+/* fzgx:end fn_1_44A74 */

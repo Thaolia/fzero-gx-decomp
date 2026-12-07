@@ -88,6 +88,7 @@ if __name__ == "__main__" and "--rev" in sys.argv:
 from _clang import ARGS, K, parse_memo, ppc_args, rel, scan, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 import hdr_audit  # noqa: E402
+from decl_audit import def_name  # noqa: E402
 
 PPC_ARGS = ppc_args(ARGS)
 
@@ -117,7 +118,7 @@ def _globals(tu, path):
         f = rel(c.location.file.name)
         if f is None:
             continue
-        row = (c.spelling, f, c.location.line, c.type.spelling, _size(c.type))
+        row = (def_name(c), f, c.location.line, c.type.spelling, _size(c.type))
         if c.storage_class == ci.StorageClass.EXTERN and not c.is_definition():
             ext.append(row)
         else:

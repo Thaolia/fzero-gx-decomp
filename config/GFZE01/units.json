@@ -23494,9 +23494,20 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/bg_for/fn_1_DCBF4.c",
+    "source": "rel/main_rel/bg_san_d/fn_1_DCBF4.c",
     "symbols": [
-      "fn_1_DCBF4",
+      "fn_1_DCBF4"
+    ],
+    "status": "matching",
+    "matching_for": ["GFZE01"],
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [],
+    "tu": "rel/main_rel/bg_san_d.c"
+  },
+  {
+    "module": "main_rel",
+    "source": "rel/main_rel/bg_for/fn_1_DCE60.c",
+    "symbols": [
       "fn_1_DCE60",
       "fn_1_DCED0",
       "fn_1_DCF54",
@@ -60208,18 +60219,6 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/data/lbl_1_rodata_6D88.c",
-    "symbols": [
-      "lbl_1_rodata_6D88"
-    ],
-    "status": "matching",
-    "matching_for": ["GFZE01"],
-    "data": true,
-    "mw_version": null,
-    "extra_cflags": []
-  },
-  {
-    "module": "main_rel",
     "source": "rel/main_rel/data/lbl_1_rodata_6E20.c",
     "symbols": [
       "lbl_1_rodata_6E20",
@@ -64113,6 +64112,8 @@
     "module": "main_rel",
     "source": "rel/main_rel/load.c",
     "symbols": [
+      "fn_1_4502C",
+      "fn_1_451D4",
       "fn_1_451E4",
       "fn_1_45730",
       "fn_1_45850",
@@ -64327,9 +64328,7 @@
       "fn_1_442D8",
       "fn_1_44884",
       "fn_1_449A8",
-      "fn_1_44A74",
-      "fn_1_4502C",
-      "fn_1_451D4"
+      "fn_1_44A74"
     ],
     "status": "matching",
     "matching_for": ["GFZE01"],
@@ -64338,8 +64337,7 @@
     "pool": {
       "@59": "lbl_1_rodata_F58",
       "@60": "lbl_1_rodata_F60",
-      "@57": "lbl_1_rodata_F74",
-      "...bss.0": "lbl_1_bss_384C0"
+      "@57": "lbl_1_rodata_F74"
     },
     "collapsed": true,
     "extra_cflags": []
@@ -68463,25 +68461,10 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_b/fn_1_F5B88.c",
+    "source": "rel/main_rel/spline_b.c",
     "symbols": [
       "fn_1_F5B88",
-      "fn_1_F5D94"
-    ],
-    "status": "matching",
-    "matching_for": ["GFZE01"],
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "tu": "rel/main_rel/spline_b.c",
-    "collapsed": true,
-    "pool": {
-      "...rodata.0": "lbl_1_rodata_6D88"
-    }
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_b/fn_1_F65A0.c",
-    "symbols": [
+      "fn_1_F5D94",
       "fn_1_F65A0",
       "fn_1_F70C0",
       "fn_1_F70C8"
@@ -68489,10 +68472,7 @@
     "status": "matching",
     "matching_for": ["GFZE01"],
     "mw_version": "GC/1.3.2",
-    "tu": "rel/main_rel/spline_b.c",
-    "pool": {
-      "...rodata.0": "lbl_1_rodata_6D88"
-    },
+    "extra_cflags": [],
     "collapsed": true
   },
   {
