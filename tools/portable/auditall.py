@@ -7,6 +7,7 @@
   python3 tools/portable/auditall.py --write-baseline [--only ...]      (rewrites state/portable/audit_baseline.json)
   python3 tools/portable/auditall.py --migrate-baseline [--baseline F.json] [--migration-out T.json]   (no audit is run)
   python3 tools/portable/auditall.py [--check|--write-baseline] --migrate-keys T.json [--baseline F.json] [--key-digits N]
+  python3 tools/portable/auditall.py [--check|--write-baseline|--migrate-baseline] --rename OLD:NEW[,NEW2] [--rename ...] [--auto-rename]
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
@@ -40,6 +41,12 @@ NEW row and kept in `--json`. A new audit, or a new message form, adds its rule 
     table {old key: new key} (+ the merges). --migrate-keys T.json applies such a table first (an explicit rename that a
     rule cannot express), with --check (dry run: nothing is written) or --write-baseline. --baseline F.json reads/writes a
     copy of the baseline file (tests).
+  * --rename OLD:NEW[,NEW2] (repeatable): a TU file was renamed or cut. The keys of OLD are re-filed under the file that holds their
+    function now (the same table --migrate-keys takes, built from the files on disk: tools/portable/_rekey.py), so the move is not
+    a "fixed" and a NEW row and the verdicts follow; with --migrate-baseline it rewrites the file without running an audit. Keys
+    it cannot place are listed (AMBIG) and stay. --auto-rename (with a run): after the audits, a baseline key that is gone and a
+    new key that differ only by their file field are paired (unique pair, and the function now sits in the new file or the old
+    file is gone): the rename nobody declared (the TUs that rel_hoist/tu_split_file cut). It prints every pair it applied.
   * Guard: a key (current rows, whole tree) whose message still holds a path `src/` `include/` ..., a count word (`N hops`,
     `N sites`, `N cast(s)` ...) or a decimal number of KEY_DIGITS (default 4, --key-digits N) digits or more outside `[ ]` is
     reported as `UNSTABLE KEY` and makes the run exit 1, unless KEY_GUARD_OK names the (tool, class, kind) with its reason
@@ -1245,7 +1252,7 @@ def key_of(tool, f):
     return "|".join((tool, f["cls"], f["file"], f["fn"], stable_msg(tool, f["cls"], f["msg"])))
 
 
-MIGRATION = {}      # --migrate-keys: {old key: new key}, applied by load_baseline before the canonical form
+MIGRATION = {}      # --migrate-keys / --rename: {old key: new key}, applied by load_baseline before the canonical form
 
 
 def load_baseline(raw=False):
@@ -1353,6 +1360,13 @@ def main(argv):
     if opt("--migrate-keys"):
         tab = json.loads(Path(opt("--migrate-keys")).read_text())
         MIGRATION.update(tab.get("keys", tab) if isinstance(tab, dict) else {})
+    renames = [argv[i + 1] for i, a in enumerate(argv) if a == "--rename" and i + 1 < len(argv)]
+    rekey = None
+    if renames:
+        import _rekey
+        rekey = _rekey.Rekey(renames, ROOT)
+        MIGRATION.update(rekey.migration_table(load_baseline(raw=True)))
+        rekey.report("auditall --rename")
     if "--migrate-baseline" in argv:
         return migrate_baseline(opt("--migration-out"))
     only = [t for t in (opt("--only") or "").split(",") if t]
@@ -1459,6 +1473,18 @@ def main(argv):
 
     for r in failed:
         print(f"AUDIT FAILED: {r['tool']}: {r['error']}", file=sys.stderr)
+
+    if "--auto-rename" in argv and not files and not failed:
+        import _rekey
+        rk = rekey or _rekey.Rekey([], ROOT)
+        ran_now = {r["tool"] for r in results}
+        gone = [k for k in baseline if tool_of(k) in ran_now and k not in current]
+        pairs = _rekey.pair_auto(gone, [k for k in current if k not in baseline], rk)
+        for old_k, new_k in pairs:
+            baseline[new_k] = baseline.pop(old_k)
+            print(f"auto-rename: {old_k.split('|')[2]} -> {new_k.split('|')[2]}  {'|'.join(new_k.split('|')[:2])}|{new_k.split('|')[3]}")
+        if pairs:
+            print(f"auditall: {len(pairs)} baseline key(s) followed their function to another file (--auto-rename)")
 
     if "--write-baseline" in argv:
         if failed:

@@ -873,6 +873,7 @@ definition per object under its retail name and makes the TU one unit (`.text/.r
    alias groups, primers and `extern` lines and renames the uses. It prints what stays manual: pool objects
    (`fzgx_pool_*`), aggregates in `.bss`/`.data`, type changes the header must follow (`typedefs.json` then
    `fzgx headers --only SYM --write`), new names for `symbols.txt` (`rel_hoist.py --symbols` writes them).
+   Before it, when the TU reads the retail pool through `lbl_<m>_rodata_*` (an unhoisted TU with `fzgx_pool_*` scaffolding), run `python3 tools/consolidate/rel_pool_literals.py rel/MODULE/TU.c --retire [--strings] --check --score --out NEW.c` first (the reads become the literals the original wrote, the primers go, what stays and the pool order against retail are printed), then this step on `--file NEW.c`; `tools/consolidate/rel_bss_order.py` measures the `.bss` order of the result and writes the placeholder only when the device total goes down (r650).
 2. Measure, never assume: `python3 tools/portable/tumatch.py --only TU` (every function exact/pool, `reloc` only for
    bindings into the TU's own sections) and the compiled sections against retail (`rel_hoist.py` does it: rodata/data bytes
    with relocated words masked, bss size, `.text` minus link-stripped helpers). `static inline` helpers may need plain
@@ -919,6 +920,33 @@ Measured r630: `main_rel/get_line.c` pre-state through `rel_hoist_src.py --stati
 identical to the pilot's hand patch (sections `.text .rodata .data`, `.bss` size). `movie_module/mwsfdlib.c` is hoisted
 (literals in `fn_12_388C4`, plain `static` helpers with `mwPlySfdInit` first, separate error-log objects, the placeholder
 above, the rodata unit `lbl_12_rodata_0.c` cut at `0x2270`/`0x2480`): GFZE01 and GFZP01 link `16 files OK`.
+
+### Round tooling that replaces the r640 chores (r650)
+
+* **units.json order.** `Project.save_units` no longer re-sorts the file (units.json is not sorted: 52 neighbours are out of
+  order and movie_module comes twice; the sort rewrote 9,384 lines to change two fields). `stable_unit_order` keeps the stored
+  order: a unit already stored keeps its place and takes the new content, a unit that replaces units of the same `tu` (a collapse,
+  a hoist, a split) takes the place of the first one it replaces, any other new unit goes before the first stored unit of its
+  module that sorts after it. `save_units(load_units())` is byte-identical; `dump_units` never sorted; `pool_renumber.py` now
+  writes through `dump_units` (its own serializer produced the same text).
+* **tu_split_file.py.** `--append-to DEST [--last LAST]` moves the head of a TU to the END of the TU before it (`--prepend-to`
+  moves the tail to the front of the TU after it); all the blocks merge two TUs (the file and its tus.json entry go).
+  A moved unit that took the old prologue gets only the declarations its blocks name (decl_prune's closure, ~460 lines instead of
+  ~870 for the sel_static_disp_c tail) and, with `build.ninja`, is compiled against the original in every region before anything
+  is written. When every block left in the head file is `noprologue` (and none of its units is collapsed), its prologue is dead
+  text and becomes `#include "types.h"`: the option/_prolog.c split of r640 gives the same file (1 line, 4 device markers gone).
+* **Cut or renamed TUs and the baselines.** `--rename OLD:NEW[,NEW2]` (tumatch, tucensus, auditall; `tools/portable/_rekey.py`
+  offline for every triage file) re-files the rows of OLD under the file that holds the function now, so a cut is not a LOST and a
+  NEW. Checked on r640: 25/25 tumatch rows and 30/30 audit keys the round moved by hand are reproduced, none invented; the
+  rows it cannot place are listed (AMBIG) or stay (module-level keys). `auditall.py --auto-rename` pairs the keys that differ only by
+  their file when the function moved. A regional copy (toolkit.c / toolkit_regional.c: the function is a block of both) keeps its
+  rows in OLD.
+* **Integration.** `python3 tools/portable/integrate_patches.py [--list ORDER.txt] PATCH...` applies the patches in order
+  (`--unidiff-zero` for the TU tools' patches, detected from the header), reports each conflict with the earlier patch that touched
+  the file, and runs `gate.py --versions GFZE01,GFZP01` (configure, ninja, shasum, MWCC compare, lint, portcheck, tucensus,
+  devices). `--check-only` dry-runs the whole list on a scratch copy of the touched files, `--rollback` reverses what it
+  applied (`git apply -R`), `--reject` is opt-in. A zero-context patch applied twice is applied twice (it matches by line
+  number): `--independent` (`tu_patch.py check`) is the proof that the set is independent.
 
 ### Import conversion and the five overlapped TUs (r640, 2026-12-07)
 

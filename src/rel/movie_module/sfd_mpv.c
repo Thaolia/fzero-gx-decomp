@@ -433,6 +433,7 @@ extern void *memset(void *dst, int c, size_t n);
 extern int fn_12_2A85C(void *);
 
 /* fzgx:begin fn_12_267C0 */
+#pragma auto_inline off
 /* --- rel/movie_module/fn_12_267C0.c --- */
 
 
@@ -681,6 +682,7 @@ int fn_12_26C2C(void *module) {
         return 0;
     }
 }
+#pragma auto_inline reset
 /* fzgx:end fn_12_26C2C */
 
 /* fzgx:begin fn_12_26D24 */
@@ -1503,9 +1505,6 @@ void fn_12_28304(fn_12_28304_SfdHandle *handle, MPVPictureAttributes *picture, i
 /* fzgx:end fn_12_28304 */
 
 /* fzgx:begin fn_12_284F8 */
-
-
-
 /* the 12-byte entry fn_12_2CDD0 fills */
 
 
@@ -2339,7 +2338,6 @@ int fn_12_298AC(fn_12_298AC_SfdHandle *handle, int *active_size, int *delimiter_
 /* fzgx:end fn_12_298AC */
 
 /* fzgx:begin fn_12_29FF8 */
-
 #pragma opt_lifetimes off
 int fn_12_29FF8(module)
 fn_12_29FF8_MovieModule *module;
@@ -2629,3 +2627,95 @@ void fn_12_2A674(sptr arg0, int arg1, int arg2, MovieSize *out) {
 }
 #pragma use_lmw_stmw reset
 /* fzgx:end fn_12_2A674 */
+
+/* fzgx:begin fn_12_2A6FC noprologue */
+#include "types.h"
+#include "sofdec/sfd_mpv_defaults.h"
+#include "sofdec/sfd_movie.h"
+#include "sofdec/sfmpv_work.h"
+
+
+/* --- rel/movie_module/fn_12_2A6FC.c --- */
+typedef struct Fn12_2A6FC_Params {
+    u32 field0;
+    u32 field1;
+    u32 field2;
+    u32 field3;
+    u32 field4;
+    u32 field5;
+    u32 field6;
+    s32 field7;
+    u32 field8;
+} Fn12_2A6FC_Params;
+
+typedef struct Fn12_2A6FC_Size {
+    uptr width;
+    uptr height;
+} Fn12_2A6FC_Size;
+
+
+/* The retail objects are those of fn_12_26D68's block (the TU defines them once; a block compiled alone
+ * carries the same tentative definitions): MWCC addresses them off one section base. Outside MWCC the range
+ * is the one object defined in sfd_mpv.c. */
+#ifdef __MWERKS__
+u32 lbl_12_bss_96A0;
+uptr fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4[16];
+uptr fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44[2];
+MovieInfo fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C;
+#define lbl_12_bss_96A0__fzgx_offset_4 fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4
+#define lbl_12_bss_96A0__fzgx_offset_44 (*(Fn12_2A6FC_Size *)fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44)
+#define lbl_12_bss_96A0__fzgx_offset_4C fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C
+#else
+#define lbl_12_bss_96A0__fzgx_offset_4 (lbl_12_bss_96A0.buffers)
+#define lbl_12_bss_96A0__fzgx_offset_44 (*(Fn12_2A6FC_Size *)lbl_12_bss_96A0.pair)
+#define lbl_12_bss_96A0__fzgx_offset_4C (lbl_12_bss_96A0.info)
+#endif
+
+#pragma section code_type ".fzgxpool"
+static void fzgx_bss_layout_2A6FC(void) {
+    volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
+    s = *(u8 *)&lbl_12_bss_96A0;
+    s = *(u8 *)&lbl_12_bss_96A0__fzgx_offset_4;
+    s = *(u8 *)&lbl_12_bss_96A0__fzgx_offset_44;
+    s = *(u8 *)&lbl_12_bss_96A0__fzgx_offset_4C;
+}
+#pragma section code_type ".text"
+
+void fn_12_2A6FC(Fn12_2A6FC_Params *arg0, Fn12_2A6FC_Size *arg1, uptr *arg2) {
+    MovieInfo *params = &lbl_12_bss_96A0__fzgx_offset_4C;
+    Fn12_2A6FC_Size *size = &lbl_12_bss_96A0__fzgx_offset_44;
+    uptr *dst = lbl_12_bss_96A0__fzgx_offset_4;
+    uptr *src = arg2;
+    s32 i;
+
+#ifdef __MWERKS__
+    /* WARNING: compiler-diff device, not original code */
+    lbl_12_bss_96A0__fzgx_offset_4C = *(MovieInfo *)arg0;
+    params->buf0 = 0;
+    params->buf1 = 0;
+#else
+    /* the description holds addresses, so it is wider than the 9-word parameter block */
+    params->field00 = arg0->field0;
+    params->field04 = arg0->field1;
+    params->field08 = arg0->field2;
+    params->field0c = arg0->field3;
+    params->buf0 = 0;
+    params->field14 = arg0->field5;
+    params->field18 = arg0->field6;
+    params->count = arg0->field7;
+    params->buf1 = 0;
+#endif
+    lbl_12_bss_96A0__fzgx_offset_44.width = (arg1->width + 31) & ~31;
+    size->height = (arg1->height + 31) & ~31;
+
+    for (i = 0; i < 16; i++) {
+        if (i < arg0->field7) {
+            dst[0] = (src[0] + 31) & ~31;
+        } else {
+            dst[0] = 0;
+        }
+        src++;
+        dst++;
+    }
+}
+/* fzgx:end fn_12_2A6FC */

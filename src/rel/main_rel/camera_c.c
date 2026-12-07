@@ -1,4 +1,6 @@
 #include "types.h"
+/* lbl_1_bss_1010 starts the camera snapshot .bss cluster: the generated camera.h declares it as one object for this file only */
+#define FZGX_HEAD_lbl_1_bss_1010
 #include "mmu_addr.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/globals.h"
@@ -933,12 +935,13 @@ void fn_1_C304(const char *arg) {
 #include "types.h"
 
 #ifdef __MWERKS__
-#include "rel/main_rel/camera_globals.h"
+#define FZGX_HEAD_lbl_1_bss_1010
+#include "rel/main_rel/camera.h"
 
 // Copies the live camera state into its snapshot and resets the snapshot flag.
 void camera_snapshot(void) {
-    lbl_1_bss_1010.unk_08 = lbl_1_bss_1010.unk_C8;
-    lbl_1_bss_1010.unk_0C = lbl_1_bss_1010.unk_CC;
+    lbl_1_bss_1010.unk_8 = lbl_1_bss_1010.unk_C8;
+    lbl_1_bss_1010.unk_C = lbl_1_bss_1010.unk_CC;
     lbl_1_bss_1010.unk_10 = lbl_1_bss_1010.unk_D0;
     lbl_1_bss_1010.unk_14 = lbl_1_bss_1010.unk_D4;
     lbl_1_bss_1010.unk_18 = lbl_1_bss_1010.unk_D8;

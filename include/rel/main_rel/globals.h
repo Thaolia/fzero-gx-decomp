@@ -512,7 +512,25 @@ typedef struct {
     f32 unk_5C;  // 1 loads, 3 stores
 } Obj_1_bss_F68_Target;
 #endif
+#ifdef __MWERKS__
+/* lbl_1_bss_F68 opens a run MWCC must see as one declared object (typedefs.json "head") */
+#ifndef FZGX_TYPEDEF_CameraF68Cluster
+#define FZGX_TYPEDEF_CameraF68Cluster
+typedef struct {
+    Obj_1_bss_F68_Target *unk_0;
+    struct fn_1_847C_Entry *unk_4;
+    struct fn_1_847C_Table *unk_8;
+    u8 pad_C[0x8];
+    s8 unk_14;
+} CameraF68Cluster;
+#endif
+#endif
+#if defined(__MWERKS__) && defined(FZGX_HEAD_lbl_1_bss_F68)
+extern CameraF68Cluster lbl_1_bss_F68;
+#define lbl_1_bss_F68 (lbl_1_bss_F68.unk_0)
+#else
 extern Obj_1_bss_F68_Target *lbl_1_bss_F68;
+#endif
 
 // lbl_1_data_1D628: .data size 0x4, referenced by 41 functions, shape {'object': 189}
 extern u32 lbl_1_data_1D628;

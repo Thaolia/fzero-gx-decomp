@@ -2,6 +2,20 @@
 # Each entry is a static helper that MWCC inlined at every call. Retail holds the inlined copy.
 disp_model_info  # car_test.c, inlined two times in fn_1_7C7CC
 disp_tex_info  # car_test.c, inlined two times in fn_1_7C7CC
+CourseData  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+SetCourse  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+SetFlags  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+SetRates  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_bit  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_deal_slots  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_dist2  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_find_slot  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_line_scan  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_madd  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_outside_ranges  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_rand  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_sub  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
+cpu_wanted_state  # enemy_ctrl.c, inlined everywhere (rel_hoist.py)
 fn_1_D0428_course_name  # enemy_ctrl_b.c, inlined one time in fn_1_D0428
 game_debug_printf  # game.c, WARNING: compiler-diff device. Print stub of game_debug_scenario. Retail has no copy
 game_debug_scenario  # game.c, WARNING: compiler-diff device. Dead function that holds the four debug strings of .data 0x5F0C. Retail has no copy
@@ -35,6 +49,7 @@ get_tex_id  # font.c, placeholder for a stripped retail function (its trace: .da
 font_clip_reset  # font.c, inlined in fn_1_4C16C, fn_1_4D0A0 and fn_1_4D494
 font_set_saved  # font.c, inlined in fn_1_4DC20 and fn_1_4DC6C
 font_test  # font.c, placeholder for a stripped retail function (its traces: .rodata 26E8..26F4, .data "%s" "It's Font\nTest.")
+load_bss_order  # load.c, inlined everywhere (rel_hoist.py)
 SprBufChg  # sprite.c, placeholder for a stripped retail function (its traces: .data "sprite.c" and the SprBufUnChg/SprBufChg assert string, .bss 4E6D0/646D0 order)
 sprite_scale_80_60  # sprite.c, placeholder for a stripped retail function (its trace: .rodata 283C/2840 80.0f 60.0f)
 depth_fade_far  # car.c, removed helper inferred from the unread .rodata 3528 f64 0.1 (body inferred), before fn_1_7EB8C

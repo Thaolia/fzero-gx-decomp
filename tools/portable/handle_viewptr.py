@@ -24,6 +24,12 @@ Two halves, run inside handle_audit's per-file visit (no extra parse) and joined
     The union-find alone merges whole subsystems (SJ/ADX/AX: 388 rows, nearly all noise); the bounded path is
     what keeps only the effect/background/mdlload shapes.  High when the pointer member is read somewhere or
     the path is short (6 hops); medium otherwise (an unused pointer still shifts the members after it).
+    A path that rides a slot node shared by SOFTSLOT or more views (one below the MAXSLOT bound: 7 of the 8 a slot may have)
+    is `low` (it does not gate) unless another path of the bound avoids such a node.  Why (r640): a function table moved from
+    a data import (not parsed) into a hoisted TU and the family merges re-keyed the slot groups; groups of 9 views, blocked
+    until then, became groups of exactly 8 and 34 SJ/ADX/AX rows appeared (all paths through a slot node of 8, 6 to 12 hops;
+    the real rows mix.c and rob.c: no slot node, or one of 6 views).  The rows stay listed (`low`); `--slots-evidence` of
+    handle_audit.py keeps their confidence.
     Known gaps: records linked only through untyped (`void *`) parameters or callbacks invoked through a
     table the tool cannot see, and a record handed over as an integer.
 """
@@ -630,8 +636,11 @@ MAXSLOT = 8
 MAXDEPTH = 12
 
 
-def aggregate(parts, keep):
-    """Join the per-file results and return finding rows."""
+SOFTSLOT = MAXSLOT - 1
+
+
+def aggregate(parts, keep, soft=True):
+    """Join the per-file results and return finding rows. soft=False: no `low` for paths through a nearly full slot node."""
     recs, ev, puse = {}, [], set()
     uf = Uf()
     edges = []
@@ -704,19 +713,26 @@ def aggregate(parts, keep):
             return len(adj[x]) > MAXSLOT
         return x.startswith(HUBS) and len(adj[x]) > MAXDEG
 
-    def reach(start, targets):
-        """Nearest target within MAXDEPTH hops that avoids hub nodes: (node, hops)."""
-        seen = {start: 0}
+    def full(x):
+        return x.startswith("SK:") and len(adj[x]) >= SOFTSLOT
+
+    def reach(start, targets, avoid_full=False):
+        """Nearest target within MAXDEPTH hops that avoids hub nodes: (node, hops, rides a nearly full slot node)."""
+        seen = {start: (0, None)}
         q = collections.deque([start])
         while q:
             x = q.popleft()
             if x in targets and x != start:
-                return x, seen[x]
-            if seen[x] >= MAXDEPTH or (x != start and blocked(x) and x not in targets):
+                path, y = [], x
+                while y is not None:
+                    path.append(y)
+                    y = seen[y][1]
+                return x, seen[x][0], any(full(n) for n in path)
+            if seen[x][0] >= MAXDEPTH or (x != start and blocked(x) and x not in targets):
                 continue
             for y in adj[x]:
-                if y not in seen:
-                    seen[y] = seen[x] + 1
+                if y not in seen and not (avoid_full and full(y)):
+                    seen[y] = (seen[x][0] + 1, x)
                     q.append(y)
         return None
 
@@ -738,12 +754,16 @@ def aggregate(parts, keep):
                 hit = reach("T:" + rid, targets) if targets else None
                 if hit is None:
                     continue
+                if hit[2] and soft:      # a path of the bound that avoids a nearly full slot node counts in full
+                    hit = reach("T:" + rid, targets, True) or hit
                 seen.add((fl, ln, nm))
                 evs = [e for e in offs[off] if e[1] == hit[0]]
                 used = ("T:" + rid, off) in puse
-                rows.append({"class": "H-viewptr", "conf": "high" if used or hit[1] <= 6 else "med",
-                             "score": 6 if used else 4, "file": fl, "line": ln, "fn": None,
+                slot = hit[2] and soft
+                rows.append({"class": "H-viewptr", "conf": "low" if slot else "high" if used or hit[1] <= 6 else "med",
+                             "score": 1 if slot else 6 if used else 4, "file": fl, "line": ln, "fn": None,
                              "what": "view %s declares pointer `%s` at retail +0x%X; the record holds a 32-bit handle there (%s, %d hops)" % (
                                  r["name"] or rid, nm, off, "; ".join("%s at %s:%s" % (t, f2, l2) for t, _, f2, l2 in evs[:2]), hit[1]),
-                             "text": "", "why": ["pointer member read" if used else "pointer member unused (still shifts later members)"]})
+                             "text": "", "why": ["pointer member read" if used else "pointer member unused (still shifts later members)"]
+                             + (["the path rides a slot node shared by %d+ views (the bound is %d): not proof" % (SOFTSLOT, MAXSLOT)] if slot else [])})
     return rows

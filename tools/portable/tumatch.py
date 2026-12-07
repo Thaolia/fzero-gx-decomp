@@ -3,14 +3,15 @@
 
   python3 tools/portable/tumatch.py [--only SUBSTR] [--jobs N] [--json OUT.json] [--md OUT.md] [--csv OUT.csv]
                                     [--write-baseline] [--no-cache] [--no-variants] [--base-majority] [--head-compare] [--calibrate]
+                                    [--rename OLD:NEW[,NEW2]]
 
 Run from anywhere (it moves to the repository root). Exit 0 when no function that matched in
 state/portable/tumatch_baseline.json stops matching, 1 when one does (or its TU stops compiling), 2 on a tool error.
 
 tools/portable/tucensus.py proves that the 158 TUs made of fzgx:begin/end blocks COMPILE as one unit; it says nothing
 about the code. This tool compiles each TU file the way `fzgx tu-check` does (compiler version and flags of the first
-block's unit, or of the unit marked `"tu_base": true` in units.json: units.json is sorted by `source` whenever a tool saves it, so the
-order cannot say which compiler a TU has) and diffs the object with objdiff against the retail split object of every unit of that TU, in two-object
+block's unit, or of the unit marked `"tu_base": true` in units.json: units.json keeps the order its tools left (a saved list is no longer re-sorted, but a hoist or a split
+puts a record anywhere), so the order cannot say which compiler a TU has) and diffs the object with objdiff against the retail split object of every unit of that TU, in two-object
 mode as oracle._diff does for an uncarved function. Per function:
 
   exact      objdiff 100 %
@@ -77,6 +78,10 @@ counts as not matching, and a triaged function that matches now is reported STAL
 
 Baseline state/portable/tumatch_baseline.json: `matched` = {file|function: exact|pool} (no line numbers), `summary` =
 {file: [matched, functions]}. --write-baseline replaces it (with --only, only the selected files).
+
+--rename OLD:NEW[,NEW2] (repeatable): a TU was renamed or cut (functions moved from OLD to NEW). The baseline and the triage are read
+with the rows of OLD re-filed under the file that holds the function now (tools/portable/_rekey.py), so the move is not a LOST
+and a NEW; --write-baseline writes the baseline and the triage file in that form. Rows that cannot be placed are listed (AMBIG).
 """
 import argparse
 import csv
@@ -97,6 +102,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _rekey  # noqa: E402  (--rename)
 TOOL_VERSION = 2
 STATE = ROOT / ".fzgx/portable/tumatch"
 CACHE = STATE / "cache.json"
@@ -886,10 +893,10 @@ def run(args):
     return result, tus
 
 
-def load_triage():
-    """{(src/<tu>, function): entry} from tools/portable/tumatch_triage.json."""
+def load_triage(entries=None):
+    """{(src/<tu>, function): entry} from tools/portable/tumatch_triage.json (or from `entries`, the same file re-filed by --rename)."""
     out = {}
-    for e in load_json(TRIAGE, []):
+    for e in (load_json(TRIAGE, []) if entries is None else entries):
         fns = e["fn"] if isinstance(e["fn"], list) else [e["fn"]]
         for fn in fns:
             out[(e["file"], fn)] = e
@@ -959,8 +966,10 @@ def compare(result, baseline, tus):
     return sorted(k for k in base if k not in now), sorted(k for k in now if k not in base), allnow
 
 
-def write_baseline(result, tus):
+def write_baseline(result, tus, rekey=None):
     old = load_json(BASELINE, {})
+    if rekey:
+        old = rekey.tumatch_baseline(old)
     sel = {f"src/{t}" for t in tus}
     matched = {k: v for k, v in old.get("matched", {}).items() if k.split("|")[0] not in sel}
     matched.update(matched_keys(result))
@@ -1103,6 +1112,7 @@ def main():
     ap.add_argument("--base-majority", action="store_true", help="compile the TU with the flags of most of its functions, not those of the first unit of units.json")
     ap.add_argument("--head-compare", action="store_true")
     ap.add_argument("--calibrate", action="store_true")
+    _rekey.add_args(ap)
     args = ap.parse_args()
     os.chdir(ROOT)
     try:
@@ -1112,11 +1122,16 @@ def main():
         traceback.print_exc()
         print(f"tumatch: ERROR {type(e).__name__}: {e}", file=sys.stderr)
         return 2
-    baseline = load_json(BASELINE, {})
+    rekey = _rekey.Rekey(args.rename, ROOT)
+    baseline = rekey.tumatch_baseline(load_json(BASELINE, {}))
     lost, gained, allnow = compare(result, baseline, tus)
-    stale = apply_triage(result, load_triage())
+    tri_entries = rekey.triage(load_json(TRIAGE, []))
+    stale = apply_triage(result, load_triage(tri_entries))
+    rekey.report("tumatch --rename")
     if args.write_baseline:
-        write_baseline(result, tus)
+        write_baseline(result, tus, rekey)
+        if rekey:
+            TRIAGE.write_text(_rekey.write_triage(tri_entries, TRIAGE.read_text()))
     if args.json:
         Path(args.json).write_text(json.dumps({**result, "lost": lost, "gained": gained}, indent=1))
     if args.md:

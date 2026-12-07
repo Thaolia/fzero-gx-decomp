@@ -1,11 +1,8 @@
 #include "types.h"
-/* a block compiled without this prologue (noprologue) declares lbl_1_bss_F68 as its own cluster; the whole file declares it once, below */
+/* a block compiled without this prologue (noprologue) asks globals.h for the cluster itself */
 #define CAMERA_C_PROLOGUE
-#ifdef __MWERKS__
-/* globals.h declares lbl_1_bss_F68 as the 4-byte pointer the other files read; here it starts the camera .bss
-   cluster, which the scheduler needs as one declared object (see the declaration after the includes) */
-#define lbl_1_bss_F68 lbl_1_bss_F68_pointer
-#endif
+/* lbl_1_bss_F68 starts the camera .bss cluster: the generated globals.h declares it as one object for this file only */
+#define FZGX_HEAD_lbl_1_bss_F68
 #include "fzgx_interior.h"
 #include "fzgx_run.h"
 #include "rel/main_rel/globals.h"
@@ -15,23 +12,6 @@
 #include "dolphin/os/OSFastCast.h"
 #include "mathutil_lc.h"
 #include "fzgx_ppcfp.h"
-#ifdef __MWERKS__
-#undef lbl_1_bss_F68
-struct fn_1_847C_Table;
-struct fn_1_847C_Entry;
-/* the camera .bss cluster that starts at lbl_1_bss_F68, declared once for the whole file (fn_1_847C's own
-   block declares the same cluster) */
-typedef struct {
-    Obj_1_bss_F68_Target *unk_0;
-    struct fn_1_847C_Entry *unk_4;
-    struct fn_1_847C_Table *unk_8;
-    u8 pad_C[0x8];
-    s8 unk_14;
-} CameraF68Cluster;
-extern CameraF68Cluster lbl_1_bss_F68;
-/* the pointer every other block reads is the cluster's first member */
-#define lbl_1_bss_F68 (lbl_1_bss_F68.unk_0)
-#endif
 
 
 struct fn_1_6400_lbl_801A6410 {
@@ -1679,30 +1659,16 @@ typedef struct fn_1_847C_Table {
     s32 unk_18;
 } fn_1_847C_Table;
 
+#ifdef __MWERKS__
 typedef struct fn_1_847C_Entry {
     u8 pad_0[0x2];
     s16 unk_2;
 } fn_1_847C_Entry;
 
-#ifdef __MWERKS__
-#ifndef CAMERA_C_PROLOGUE
-/* the camera .bss cluster that starts at lbl_1_bss_F68 */
-typedef struct {
-    struct fn_1_847C_Object { u8 pad_0[0x48]; u8 unk_48; } *unk_0;
-    fn_1_847C_Entry *unk_4;
-    fn_1_847C_Table *unk_8;
-    u8 pad_C[0x8];
-    s8 unk_14;
-} fn_1_847C_State;
-
-/* lbl_1_bss_F68 is declared as a 4-byte pointer in globals.h, but it starts the camera .bss
- * cluster; the scheduler needs the whole cluster as one declared object, so this block keeps its
- * own declaration; the whole file declares it once (CameraF68Cluster above). */
-extern fn_1_847C_State lbl_1_bss_F68;
-#else
-typedef CameraF68Cluster fn_1_847C_State;
+#define FZGX_HEAD_lbl_1_bss_F68
+#include "rel/main_rel/globals.h"
 #undef lbl_1_bss_F68
-#endif
+typedef CameraF68Cluster fn_1_847C_State;
 #endif
 extern s8 fn_1_86624(void);
 extern u8 fn_1_86634(int index);

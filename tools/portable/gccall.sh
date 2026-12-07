@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs gccone.sh over every decomp source (or the given files) in parallel and summarises the failures.
 # usage: tools/portable/gccall.sh [-j N] [--version GFZE01|GFZP01|GFZJ01] [src/<file>.c ...]   (from the repository root)
-# Without files: every `git ls-files 'src/*.c'`. Prints one FAIL block per failing file (its first
+# Without files: every `git ls-files 'src/*.c'` that exists on disk (a file deleted but not committed is skipped, a new one counts). Prints one FAIL block per failing file (its first
 # error lines) and a final "gccall: N files, F failing" line; exit status 1 when any file fails.
 # --version V compiles every file with that region's defines (regional files: only their V fragments;
 # without it a regional file is compiled for both GFZP01 and GFZJ01).
@@ -13,7 +13,8 @@ J=16
 if [ "$1" = -j ]; then J=$2; shift 2; fi
 VER=
 if [ "$1" = --version ]; then VER="--version $2"; shift 2; fi
-if [ $# -eq 0 ]; then set -- $(git ls-files 'src/*.c'); fi
+# tracked files that still exist (a deletion not yet committed is listed by ls-files) plus the new ones not yet added
+if [ $# -eq 0 ]; then set -- $(git ls-files -c -o --exclude-standard 'src/*.c' | sort -u | while read -r f; do [ -f "$f" ] && echo "$f"; done); fi
 S=$(dirname "$0")
 OUT=$(mktemp -d)
 printf '%s\n' "$@" | xargs -P "$J" -I{} sh -c 'f="{}"; "$1/gccone.sh" $3 "$f" > "$2/$(echo "$f" | tr / _).log" 2>&1' _ "$S" "$OUT" "$VER"

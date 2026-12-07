@@ -2101,10 +2101,29 @@ def scan_X(fs, pairs, a64_tu, ppc_tu, lay, path):
             if x.k == K.DECL_REF_EXPR and x.c.referenced is not None and x.c.referenced.kind == K.VAR_DECL:
                 used.add(x.c.referenced.spelling)
     defs, copies = {}, []
+    ppc_types = None   # type name -> PowerPC size, read lazily for the asm-label definitions below
     for c in a64_tu.cursor.get_children():
         if c.kind != K.VAR_DECL or c.location.file is None or c.location.file.name != path:
             continue
-        if asm_label(c) or not (c.is_definition() or c.storage_class != ci.StorageClass.EXTERN):
+        lab = asm_label(c)
+        if lab:
+            # `T obj __asm__("retail_name");` that defines (not an extern alias such as X__fzgx_offset_N): the
+            # host-branch object that owns the retail symbol `retail_name` whole (load.c's LoadStream & co.)
+            if c.storage_class == ci.StorageClass.EXTERN or "__fzgx_" in c.spelling or lab in defs:
+                continue
+            if ppc_types is None:
+                ppc_types = {}
+                for t in ppc_tu.cursor.get_children():
+                    if t.kind in (K.STRUCT_DECL, K.UNION_DECL, K.TYPEDEF_DECL) and t.spelling:
+                        sz = t.type.get_size()
+                        if sz > 0:
+                            ppc_types.setdefault(t.spelling, sz)
+            tn = c.type.spelling.replace("struct ", "").replace("union ", "").strip()
+            sp = ppc_types.get(tn, -1)
+            defs[lab] = {"file": fs.report_as, "line": c.location.line, "ppc": sp, "a64": c.type.get_size(),
+                         "static": c.storage_class == ci.StorageClass.STATIC, "type": c.type.spelling}
+            continue
+        if not (c.is_definition() or c.storage_class != ci.StorageClass.EXTERN):
             continue
         sp, sa = ppc_sizes.get(c.spelling, -1), c.type.get_size()
         defs[c.spelling] = {"file": fs.report_as, "line": c.location.line, "ppc": sp, "a64": sa,

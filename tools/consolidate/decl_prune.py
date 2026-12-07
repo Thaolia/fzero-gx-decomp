@@ -83,8 +83,9 @@ def classify(kind, body):
         return bool(re.match(r'(static\b|inline\b)', head)) and 'static' in head.split(), names
     if re.match(r'typedef\b', s):
         tail = s.rsplit('}', 1)[-1] if '}' in s else s[len('typedef'):]
-        names = set(re.findall(r'\(\s*\*\s*(\w+)\s*\)', tail)) or {w for w in IDENT.findall(re.sub(r'\[[^\]]*\]', '', tail)) if w not in KEYWORDS}
-        names = {list(names)[-1]} if names and '}' not in s and not re.search(r'\(\s*\*', tail) else names
+        ordered = [w for w in IDENT.findall(re.sub(r'\[[^\]]*\]', '', tail)) if w not in KEYWORDS]  # in text order: the declared name is the last
+        names = set(re.findall(r'\(\s*\*\s*(\w+)\s*\)', tail)) or set(ordered)
+        names = {ordered[-1]} if names and ordered and '}' not in s and not re.search(r'\(\s*\*', tail) else names
         tag = re.match(r'typedef\s+(?:struct|union|enum)\s+(\w+)', s)
         names |= {tag[1]} if tag else set()
         names |= enumerators(s)

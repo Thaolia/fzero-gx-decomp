@@ -12,7 +12,20 @@
   "type": "struct CustomizeMachineSlots"
  },
  "lbl_3_bss_0": {
-  "type": "CustomizeBss0Run"
+  "head": {
+   "tag": "CustomizeBss0Run",
+   "own": "Obj_3_bss_0",
+   "host": [
+    "0",
+    "4"
+   ],
+   "fields": {
+    "0": "u32",
+    "4": "u32",
+    "F0": "u32",
+    "120": "u32"
+   }
+  }
  },
  "lbl_3_bss_7EBA4": {
   "target_fields": {

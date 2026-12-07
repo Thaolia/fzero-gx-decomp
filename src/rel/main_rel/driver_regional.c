@@ -124,3 +124,960 @@ void fn_1_A8F78(void) {
     fn_1_A96BC();
 }
 /* fzgx:end fn_1_A8F78 */
+
+/* fzgx:begin fn_1_A7294 noprologue */
+#include "types.h"
+#include "fzgx_layout.h"
+#include "rel/main_rel/font_info.h"
+#include "rel/main_rel/rob_object.h"
+#include "dolphin/types.h"
+#include "rel/main_rel/globals.h"
+/* driver.h types these two by their retail size; fn_1_A96FC's block owns their definitions. */
+#define lbl_1_data_35A70 fzgx_driver_h_lbl_1_data_35A70
+#define lbl_1_bss_71674 fzgx_driver_h_lbl_1_bss_71674
+#include "rel/main_rel/driver_pose.h"
+#include "rel/main_rel/driver.h"
+#undef lbl_1_data_35A70
+#undef lbl_1_bss_71674
+/* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
+#define DRIVER_C_PROLOGUE
+#include "rel/main_rel/prog.h"
+#include "psvec.h"
+#include "fzgx_ppcfp_expr.h"
+#include "rel/main_rel/car.h"
+#include "rel/main_rel/motasglist.h"
+#include "rel/main_rel/driver_model.h"
+#include "fzgx_endian.h"
+#include "dolphin/hw_regs.h"
+#include "runtime/va_list.h"
+#include "mathutil_lc.h"
+
+
+
+
+
+
+
+
+
+struct fn_1_A7F84_lbl_801A6D00 {
+    uptr unk_0;
+};
+
+struct fn_1_A7F84_lbl_1_rodata_4A28 {
+    f32 unk_0;
+};
+
+typedef struct FnA8528Config {
+    u8 pad_0c[0x0c];
+    f32 unk_0c;
+    u8 pad_10[0x0c];
+    f32 unk_1c;
+    u8 pad_20[0x0c];
+    f32 unk_2c;
+} FnA8528Config;
+
+typedef struct FnA861CVehicle {
+    u8 pad_0[8];
+    f32 unk_8;
+    u8 pad_c[0xa4 - 0xc];
+    f32 unk_a4;
+    u8 pad_a8[0xb0 - 0xa8];
+    f32 unk_b0;
+    u8 pad_b4[0xb8 - 0xb4];
+    f32 unk_b8;
+    u8 pad_bc[0xc0 - 0xbc];
+    f32 unk_c0;
+} FnA861CVehicle;
+
+typedef struct {
+    u8 kind;
+    u8 callback;
+    u8 flags;
+    u8 pad3;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 padA;
+    void *data;
+} Fn1A9250Entry;
+
+
+typedef struct FnA8834Vehicle {
+    u8 pad_0[8];
+    f32 unk_8;
+    u8 pad_c[0xa4 - 0xc];
+    f32 unk_a4;
+    u8 pad_a8[0xb0 - 0xa8];
+    f32 unk_b0;
+    u8 pad_b4[0xc0 - 0xb4];
+    f32 unk_c0;
+    u8 pad_c4[0x1fc - 0xc4];
+    f32 unk_1fc;
+} FnA8834Vehicle;
+
+
+
+
+typedef struct Resource {
+#if FZGX_RETAIL_LAYOUT
+    u8 pad_0[8];
+#else
+    u8 pad_0[0x10]; /* TexFile (avload.c): its header pointer widens */
+#endif
+    void *unk_8;
+} Resource;
+
+typedef struct {
+#if FZGX_RETAIL_LAYOUT
+    u8 pad_0[0x8];
+    void *unk_8;
+    u8 pad_C[0x4];
+#else
+    u8 pad_0[0x10]; /* TexFile (avload.c): its header pointer widens */
+    void *unk_8;
+    u8 pad_18[0x4];
+#endif
+    u32 unk_10;
+} Fn1A75dcResult;
+
+struct fn_1_A8270_Entry {
+	u32 unk_0;
+	uptr unk_4;
+	uptr unk_8;
+	u8 pad_C[0x18];
+};
+
+
+struct fn_1_A8270_Rec {
+	u8 pad_0[4];
+	u32 unk_4;
+	u8 pad_8[0x16];
+	u8 count;
+};
+
+typedef f32 fzgx_Mtx[3][4];
+
+typedef struct CarR29 {
+    u8 unk_00[0x14];
+    f32 unk_14;
+} CarR29;
+
+
+typedef DriverModelMtx A7B5C_Mtx;
+typedef DriverModelVec3 fn_1_A7B5C_Vec3;
+typedef DriverModel A7B5C_Obj;
+
+typedef MotaSkel A7B5C_Src;
+
+typedef struct { f32 x, y, z; } fzgx_Vec;
+
+typedef DriverModel fn_1_A89B0_Obj;
+
+typedef struct fn_1_A89B0_Arg1 {
+    u8 pad_0[0x1FC];
+    f32 unk_1FC;
+} fn_1_A89B0_Arg1;
+
+
+typedef void (*VIRetraceCallback)(u32 retraceCount);
+
+typedef struct RelModule {
+    void *module;
+    void *bss;
+} RelModule;
+
+#include "game/main_rel/car_types.h"
+/* the three consecutive pointers at Car::unk_394 */
+#define CAR_SLOT(c, i) (*(void **)((u8 *)(c) + (i) * (s32)sizeof(void *) + (uptr)&((Car *)0)->unk_394))
+extern char *strcpy(char *dst, const char *src);
+extern size_t strlen(const char *str);
+extern u32 fn_1_451C(void);
+extern int sprintf(char *s, const char *format, ...);
+extern void fn_1_A5AA0(const char *path, RelModule *rel);
+extern void fn_1_A5C98(RelModule *rel);
+extern VIRetraceCallback fn_8001A78C(VIRetraceCallback callback);
+extern VIRetraceCallback fn_8001A7D0(VIRetraceCallback callback);
+extern void fn_1_3920(void);
+extern s16 fn_1_12C930(s16 arg0);
+extern s16 fn_1_12CCB0(s16 arg0, s16 arg1);
+extern void *fn_1_14DD68(void *arg0);
+extern void *fn_1_4630(int heap, s32 size, const char *file, int line);
+extern void fn_1_A7E60(s8 arg0, s8 arg1, DriverModel *object, s32 arg3, void *arg4);
+extern u32 lbl_801A6410;
+extern void *fn_1_D3884(void *name);
+extern void fn_80006E10(const char *path);
+struct TextureList;
+extern u32 fn_80077D40(struct TextureList *arg0);
+extern void *fn_80071470(void *, u32);
+extern void fn_80008BA8(void *dst, void *src, u32 size);
+extern void fn_80071718(void *value);
+extern void fn_1_A8270(DriverModel *self, s32 arg1);
+extern void fn_1_A8528(void *arg0, void *arg1);
+extern void fn_1_A7F84(void *arg0, u32 arg1);
+extern void lbl_8006DD14(void *, void *);
+extern void lbl_8006DB74(void *);
+extern void lbl_8006DBAC(void *arg0);
+extern void lbl_8006DD7C(void);
+extern void lbl_8006DAEC(void);
+extern void lbl_8006DFC4(void *pos);
+extern void lbl_8006DB30(void);
+extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
+extern void fn_800711A8(void *value);
+extern void OSReport(const char *msg, ...);
+extern void lbl_8006E0A4(void *arg0);
+extern void lbl_8006E0B4(f32, f32, f32);
+extern void fn_1_556B8(void *value);
+extern void fn_80072558(void);
+extern void fn_1_A8DD4(const char *format, ...);
+extern void fn_1_A8F40(u8 arg0);
+extern FnA8528Config *lbl_801A6D00;
+extern void mathutil_mtxA_rotate_y(u32);
+extern void mathutil_mtxA_rotate_z(s32);
+extern void lbl_8006D758(void);
+extern void lbl_8006E14C(f32);
+extern void mathutil_mtxA_rotate_x(u32);
+extern void fn_1_12AB38(void *arg0);
+extern CarR29 *fn_80071268(void *, void *);
+extern void lbl_8006E1F0(void *, f32, f32, f32);
+extern void *fn_1_12AC00(void *arg0);
+extern void fn_1_12A2B8(u32 value);
+extern void fn_1_12A2D0(s32 value);
+extern sptr fn_1_12ADA0(void *arg0, void *arg1);
+extern void fn_1_12A2C4(u32 value);
+extern void fn_1_A7B5C(A7B5C_Obj *obj, A7B5C_Src *src, s8 kind, s8 type, fn_1_A7B5C_Vec3 *pos);
+extern struct fn_1_A7F84_lbl_1_rodata_4A28 lbl_1_rodata_4A28;
+extern void lbl_8006D91C(s16);
+extern void lbl_8006D998(s16);
+extern uptr fn_80077A18(void);
+extern void lbl_8006D9D8(void *);
+extern void fn_80077A20(struct fn_1_A8270_Rec *, void *);
+extern void fn_1_55FC4(f32 scale);
+extern f32 lbl_1_rodata_4A34[25];
+extern Fn1A9250Entry lbl_1_bss_70658[];
+extern void fn_1_A861C(DriverModel *cam, FnA861CVehicle *veh);
+extern void fn_1_A8834(DriverModel *cam, FnA8834Vehicle *veh);
+extern void fn_1_A9420(u8 value);
+extern s32 fn_8008077C(char *buf, const char *format, __va_list args);
+extern int fn_1_A948C(const char *str);
+extern void fn_1_49410(void);
+extern void fn_1_494DC(s16 index);
+extern void fn_1_520A0(void);
+extern void fn_1_52088(void);
+extern u32 lbl_1_bss_71658[6];
+extern void fn_1_49714(f32 value1, f32 value2, f32 value3);
+extern void fn_1_49680(f32 value1, f32 value2);
+extern void fn_1_A93C4(u32 arg0);
+extern void fn_1_4A0D8(const char *s);
+extern void fn_1_520CC(void);
+#include "fzgx_interior.h"
+extern void fn_8006F6A8(void *arg0);
+extern void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side);
+extern void fn_1_A943C(u32 arg0, u32 arg1);
+extern void fn_1_A9464(u16 arg0, u16 arg1);
+extern void fn_1_A942C(u8 value);
+extern void fn_1_A96BC(void);
+extern f32 lbl_8006D0B4(f32);
+extern void lbl_8006D668(void *);
+extern void fn_1_44884(Vec3 *dir);
+extern FontInfo lbl_1_data_1AEA8[];
+extern char *strchr(const char *str, int c);
+extern char *strrchr(const char *str, int c);
+
+Obj_1_data_34348 lbl_1_data_34348 = {0x00, 0x01, 0x05, 0x07, 0x08, 0x0C, 0x0D, 0x10, 0x12, 0x17};
+
+typedef struct {
+    f32 x, y, z;
+} fn_1_A7294_Vec3;
+
+
+void fn_1_A7294(Car *arg0, u32 count) {
+    Car *e;
+    u32 i;
+    s32 t;
+    s32 j;
+    s8 c;
+    s8 v;
+    void *vec;
+
+    for (i = 0; i < count; i++) {
+        e = arg0 + i;
+        for (t = 0; t < 3; t++) {
+            CAR_SLOT(e, t) = 0;
+        }
+    }
+
+    e = arg0;
+    for (i = 0; i < count; i++, e++) {
+        c = e->kind;
+        if (c < 0) {
+            continue;
+        }
+        if (c == 0x22 || c == 0x27) {
+            continue;
+        }
+        if (e->unk_390 & 0x100000) {
+            continue;
+        }
+        for (j = 0; j < 3; j++) {
+            if (j == 0) {
+                v = fn_1_12C930(c);
+            } else {
+                v = fn_1_12CCB0(c, (j - 1));
+            }
+            if (v >= 0) {
+                if (!(c >= 0x29 && e->unk_3A0 != 0)) {
+                    vec = 0;
+                } else {
+                    s16 k = e->unk_3A0[1].unk_0;
+                    if (k >= 0x19 && k <= 0x31) {
+                        vec = &lbl_1_data_35864[(k - 0x19) * 3];
+                    } else {
+                        vec = 0;
+                    }
+                }
+                if (vec) {
+                    fn_1_A7294_Vec3 tmp;
+                    psvec_add(vec, fn_1_14DD68((void *)e->unk_3A0), &tmp);
+                    vec = &tmp;
+                }
+                CAR_SLOT(e, j) = (void *)fn_1_4630(lbl_801A6410, sizeof(DriverModel), "driver.c", 0x9e);
+                if (CAR_SLOT(e, j) != 0) {
+                    fn_1_A7E60(c, v, CAR_SLOT(e, j), e->unk_324, vec);
+                }
+            }
+        }
+    }
+}
+/* fzgx:end fn_1_A7294 */
+
+/* fzgx:begin fn_1_A744C noprologue */
+static char driver_texture_format[] = "%s_100.tpl";
+static char driver_texture_variant_format[] = "%s_100_cv%d.tpl";
+
+
+typedef DriverModel Slot;
+
+
+#pragma opt_common_subs off
+static inline Slot * fn_1_A744C_array_read(Slot * *array, s32 index) { return array[index]; }
+void fn_1_A744C(Car *entries, u32 count) {
+    char buffer[128];
+    s16 variant;
+    s32 j;
+    Car *subentry;
+    s32 driver;
+    char * lab_t0;
+    s32 variantArg;
+    s8 index;
+    Slot *slot;
+    Resource *resource;
+    s32 variantChoice;
+    u32 i;
+    Car *entry;
+    char * lab_t0_;
+    fn_80006E10( (const char *)((uptr)"chara/"));
+    for (i = 0, entry = entries; i < count; i++, entry = (Car *)((char *)entry + sizeof(Car))) {
+        variant = entry->cv % 4;
+        if (variant != 0) {
+            subentry = entry;
+            variantChoice = variant;
+            variantArg = variant;
+            driver = entry->kind;
+            for (j = 0; j < 3; j++, subentry = (Car *)((char *)subentry + sizeof(void *))) {
+                slot = fn_1_A744C_array_read((Slot **)&subentry->unk_394, 0);
+                if (slot != 0) {
+                    if (j == 0) {
+                        index = fn_1_12C930(driver);
+                    } else {
+                        index = fn_1_12CCB0(driver, j - 1);
+                    }
+                    if (index >= 0) {
+                        if (variantChoice == 0) {
+                            lab_t0 = buffer;
+                            lab_t0_ = lab_t0;
+                            sprintf(lab_t0_, driver_texture_format, ((char **)lbl_1_data_20D1C)[index]);
+                        } else {
+                            lab_t0 = buffer;
+                            lab_t0_ = lab_t0;
+                            sprintf(lab_t0_, driver_texture_variant_format, ((char **)lbl_1_data_20D1C)[index], variantArg);
+                        }
+                        resource = fn_1_D3884(buffer);
+                        fn_80008BA8(fn_80071470(slot->unk_108->unk_8, 0), fn_80071470(resource->unk_8, 0), fn_80077D40((struct TextureList *)resource));
+                        fn_80071718(resource);
+                    }
+                }
+            }
+        }
+    }
+    fn_80006E10( (const char *)((uptr)".."));
+}
+#pragma opt_common_subs reset
+/* fzgx:end fn_1_A744C */
+
+/* fzgx:begin fn_1_A75DC noprologue */
+typedef Car Fn1A75dcObject;
+
+typedef DriverModel Fn1A75dcEntry;  /* unk_108 lands past the widened unk_fc on LP64 (M-120) */
+
+
+
+#pragma opt_propagation off
+static inline void * fn_1_A75DC_read_pointer_(Fn1A75dcObject * owner) { return owner->unk_394; }
+void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
+    s32 i;
+    Fn1A75dcObject *entry;
+    s32 index;
+    s16 lab_t1;
+    struct { void * value; } other;
+    Fn1A75dcResult *result;
+    void *first_value;
+    char buffer[0x80];
+
+    fn_80006E10( (const char *)((uptr)"chara/"));
+    index = obj->kind;
+    entry = obj;
+    i = 0;
+    while (i < 3) {
+        Fn1A75dcEntry *item = (Fn1A75dcEntry *)fn_1_A75DC_read_pointer_(entry);
+        if (item != 0) {
+            s8 slot;
+            if (((0) == i)) {
+                slot = fn_1_12C930(index);
+            } else {
+                lab_t1 = (i - 1);
+                slot = fn_1_12CCB0(index, lab_t1);
+            }
+            if (slot >= 0) {
+                /* WARNING: compiler-diff device, not original code: the no-op cast keeps MWCC's @N numbering */
+                if ((sptr)arg == 0) {
+                    sprintf(buffer, driver_texture_format,
+                        ((char **)lbl_1_data_20D1C)[slot]);
+                } else {
+                    sprintf(buffer, driver_texture_variant_format,
+                        ((char **)lbl_1_data_20D1C)[slot], arg);
+                }
+                result = fn_1_D3884(buffer);
+                other.value = (void *)(uptr)fn_80077D40((struct TextureList *)result);
+                first_value = fn_80071470(result->unk_8, 0);
+                fn_80008BA8(fn_80071470(((Fn1A75dcResult *)item->unk_108)->unk_8, 0), first_value, (u32)(uptr)other.value);
+                fn_80071718(result);
+            }
+        }
+        i++;
+        entry = (Fn1A75dcObject *)((u8 *)entry + sizeof(void *));
+    }
+    fn_80006E10( (const char *)((uptr)".."));
+}
+
+#pragma opt_propagation reset
+/* fzgx:end fn_1_A75DC */
+
+/* fzgx:begin fn_1_A7728 noprologue */
+typedef DriverModel FnA7728Resource;
+
+typedef Car FnA7728Object;
+#define A7728_RES(o) ((FnA7728Resource *)((FnA7728Object *)(o))->unk_394)
+
+void fn_1_A7728(FnA7728Object *objects) {
+    u8 *object;
+    s32 index;
+
+    object = (u8 *)objects;
+    index = 0;
+    for (;;) {
+        if (A7728_RES(object) != 0) {
+            if (A7728_RES(object)->unk_108 != 0) {
+                fn_80071718(A7728_RES(object)->unk_108);
+                A7728_RES(object)->unk_108 = 0;
+            }
+            if (A7728_RES(object)->unk_104 != 0) {
+                fn_800711A8(A7728_RES(object)->unk_104);
+                A7728_RES(object)->unk_104 = 0;
+            }
+            fn_1_46B4(lbl_801A6410, A7728_RES(object), "driver.c", 0x115);
+            ((FnA7728Object *)object)->unk_394 = 0;
+        }
+        index++;
+        object += sizeof(void *);
+        if (index >= 3) {
+            break;
+        }
+    }
+}
+/* fzgx:end fn_1_A7728 */
+
+/* fzgx:begin fn_1_A77DC noprologue */
+typedef Car FnA77DCObject;
+
+void fn_1_A77DC(FnA77DCObject *object) {
+    s32 index;
+
+    if (object->lod == 0 || object->lod == 1) {
+        for (index = 0; index < 3; index++) {
+            if (CAR_SLOT(object, index) != 0) {
+                fn_1_A8528(CAR_SLOT(object, index), object->body);
+            }
+        }
+    }
+}
+/* fzgx:end fn_1_A77DC */
+
+/* fzgx:begin fn_1_A7854 noprologue */
+typedef Car FnA7854Object;
+
+void fn_1_A7854(FnA7854Object *object, s32 arg1) {
+    FnA7854Object *cursor;
+    s32 index;
+
+    if (object->lod == 0 || object->lod == 1) {
+        index = 0;
+        cursor = object;
+        do {
+            if (CAR_SLOT(cursor, 0) != 0) {
+                fn_1_A8270((DriverModel *)CAR_SLOT(cursor, 0), arg1);
+            }
+            index++;
+            cursor = (FnA7854Object *)((u8 *)cursor + sizeof(void *));
+        } while (index < 3);
+    }
+}
+/* fzgx:end fn_1_A7854 */
+
+/* fzgx:begin fn_1_A78CC noprologue */
+void fn_1_A78CC(void) {
+    uptr **table;
+    s32 offset;
+    s32 index;
+
+    lbl_1_bss_6F638 = (uptr)fn_1_4630(lbl_801A6410, 0x2c * sizeof(uptr), "driver.c", 0x145);
+    table = (uptr **)&lbl_1_bss_6F638;
+    index = 0;
+    offset = 0;
+    do {
+        *(uptr *)((u8 *)*table + offset) =
+            (uptr)fn_1_4630(lbl_801A6410, sizeof(DriverModel), "driver.c", 0x147);
+        index++;
+        offset += sizeof(uptr);
+    } while (index < 0x2c);
+}
+/* fzgx:end fn_1_A78CC */
+
+/* fzgx:begin fn_1_A7968 noprologue */
+void fn_1_A7968(void) {
+    sptr **table;
+    s32 offset;
+    s32 index;
+
+    table = (sptr **)&lbl_1_bss_6F638;
+    offset = 0;
+    index = 0;
+    do {
+        fn_1_A7E60(41, index, (DriverModel *)(*(sptr *)((u8 *)*table + offset)), -1, (0));
+        index++;
+        offset += sizeof(sptr);
+    } while (index < 44);
+}
+/* fzgx:end fn_1_A7968 */
+
+/* fzgx:begin fn_1_A79D8 noprologue */
+void fn_1_A79D8(u32 arg0, DriverModelVec3 *arg1) {
+    uptr *table = *(uptr **)&lbl_1_bss_6F638;
+    DriverModel *obj = (DriverModel *)table[arg0];
+    DriverModelVec3 old = obj->unk_114;
+
+    obj->unk_114 = *arg1;
+    fn_1_A8528(obj, 0);
+    fn_1_A8270( (DriverModel *)(obj), (0));
+    obj->unk_114 = old;
+}
+/* fzgx:end fn_1_A79D8 */
+
+/* fzgx:begin fn_1_A7A70 noprologue */
+void fn_1_A7A70(void) {
+    s32 index;
+    uptr *entries;
+
+    for (index = 0; index < 0x2c; index++) {
+        entries = (uptr *)lbl_1_bss_6F638;
+        if (entries[index] != 0) {
+            fn_1_46B4(lbl_801A6410, (void *)entries[index], "driver.c", 0x168);
+            entries = (uptr *)lbl_1_bss_6F638;
+            entries[index] = 0;
+        }
+    }
+
+    if (lbl_1_bss_6F638 != 0) {
+        fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_6F638, "driver.c", 0x169);
+        lbl_1_bss_6F638 = 0;
+    }
+}
+/* fzgx:end fn_1_A7A70 */
+
+/* fzgx:begin fn_1_A7B30 noprologue */
+typedef struct FnA7B30Vector {
+    s32 x;
+    s32 y;
+    s32 z;
+} FnA7B30Vector;
+
+void fn_1_A7B30(s32 index, FnA7B30Vector *out) {
+    FnA7B30Vector *table = (FnA7B30Vector *)lbl_1_data_35864; *out = table[index - 25];
+}
+/* fzgx:end fn_1_A7B30 */
+
+/* fzgx:begin fn_1_A7B5C noprologue */
+typedef signed char s8;
+
+
+
+
+typedef unsigned char u8;
+
+
+
+
+typedef float f32;
+
+
+
+
+typedef struct {
+u8 unk_0;
+u8 unk_1;
+u8 unk_2;
+u8 unk_3;
+u8 unk_4;
+u8 unk_5;
+u8 unk_6;
+u8 unk_7;
+u8 unk_8;
+u8 unk_9;
+u8 pad_A[0x2];
+} fn_1_A7B5C_Obj_1_data_34348;
+
+
+typedef struct {
+u32 unk_0;
+u32 unk_4;
+u32 unk_8;
+u8 pad_C[0x204];
+} fn_1_A7B5C_Obj_1_data_343C4;
+typedef struct {
+u8 pad_0[0x48];
+f32 unk_48;
+f32 unk_4C;
+f32 unk_50;
+f32 unk_54;
+f32 unk_58;
+u8 pad_5C[0xF74];
+} fn_1_A7B5C_Obj_1_data_345D4;
+
+
+
+
+
+#pragma opt_propagation off
+
+static inline void A7B5C_init(A7B5C_Obj *obj, s8 kind, s8 type, f32 unused) {
+f32 negative;
+f32 positive;
+f32 zero;
+zero = unused;
+obj->unk_e0 = zero;
+obj->unk_dc = zero;
+obj->unk_e4 = zero;
+obj->unk_d8 = zero;
+obj->unk_120 = zero;
+obj->unk_124 = zero;
+obj->unk_128 = zero;
+obj->unk_e8 = type;
+obj->unk_e9 = (kind >= 0x29);
+if (obj->unk_e9 != 0) {
+if (type == 0x21) {
+negative = -0.1f;
+obj->unk_120 = zero;
+obj->unk_124 = zero;
+obj->unk_128 = negative;
+} else if (type == 0x2a) {
+positive = 0.1f;
+obj->unk_120 = positive;
+obj->unk_124 = zero;
+obj->unk_128 = positive;
+} else if (type == 0x2b) {
+negative = -0.1f;
+positive = 0.1f;
+obj->unk_120 = negative;
+obj->unk_124 = zero;
+obj->unk_128 = positive;
+} else if (type == 0x15) {
+positive = 0.1f;
+obj->unk_120 = zero;
+obj->unk_124 = zero;
+obj->unk_128 = positive;
+} else if (type == 0x29) {
+negative = -0.1f;
+obj->unk_120 = zero;
+obj->unk_124 = zero;
+obj->unk_128 = negative;
+}
+}
+}
+void fn_1_A7B5C(A7B5C_Obj *obj, A7B5C_Src *src, s8 kind, s8 type, fn_1_A7B5C_Vec3 *pos) {
+A7B5C_Mtx *parts;
+fn_1_A7B5C_Obj_1_data_345D4 *entry;
+s32 off;
+s32 i;
+A7B5C_init(obj, kind, type, 0.0f);
+if (pos != ((void *)0) ) {
+obj->unk_114 = *pos;
+} else {
+obj->unk_114 = ((fn_1_A7B5C_Vec3 *)&(*((fn_1_A7B5C_Obj_1_data_343C4 *)&lbl_1_data_343C4)))[type];
+}
+if (src != ((void *)0) ) {
+parts = obj->parts;
+for (i = 0; i < 10; i++, parts++) {
+lbl_8006DD14(&src->entries[(s8)(&(*((fn_1_A7B5C_Obj_1_data_34348 *)&lbl_1_data_34348)).unk_0)[i]].mtx, parts);
+}
+obj->unk_c0 = src->entries[9].mtx[0][3];
+obj->unk_c4 = src->entries[9].mtx[1][3];
+obj->unk_c8 = src->entries[9].mtx[2][3];
+obj->unk_cc = src->entries[14].mtx[0][3];
+obj->unk_d0 = src->entries[14].mtx[1][3];
+obj->unk_d4 = src->entries[14].mtx[2][3];
+obj->unk_10c = src->entries[8].length;
+obj->unk_110 = src->entries[9].length;
+} else {
+A7B5C_Mtx *defaultParts;
+s32 j;
+defaultParts = obj->parts;
+for (j = 0; j < 10; j++, defaultParts++) {
+fn_1_A7F84((void *)((uptr)&(*((fn_1_A7B5C_Obj_1_data_345D4 *)&lbl_1_data_345D4)) + type * 0x5c), j);
+lbl_8006DB74(defaultParts);
+}
+entry = (fn_1_A7B5C_Obj_1_data_345D4 *)((u8 *)&(*((fn_1_A7B5C_Obj_1_data_345D4 *)&lbl_1_data_345D4)) + type * 0x5c);
+obj->unk_c0 = entry->unk_48;
+obj->unk_c4 = entry->unk_4C;
+obj->unk_c8 = entry->unk_50;
+obj->unk_cc = -entry->unk_48;
+obj->unk_d0 = entry->unk_4C;
+obj->unk_d4 = entry->unk_50;
+obj->unk_10c = entry->unk_54;
+obj->unk_110 = entry->unk_58;
+}
+lbl_8006DBAC(&obj->parts[1]);
+lbl_8006DB74(&obj->mtx[0]);
+lbl_8006DD7C();
+lbl_8006DAEC();
+lbl_8006DFC4(&obj->parts[3]);
+lbl_8006DB74(&obj->mtx[1]);
+lbl_8006DB30();
+lbl_8006DAEC();
+lbl_8006DFC4(&obj->parts[5]);
+lbl_8006DB74(&obj->mtx[2]);
+lbl_8006DB30();
+lbl_8006DAEC();
+lbl_8006DFC4(&obj->parts[2]);
+lbl_8006DB74(&obj->mtx[3]);
+lbl_8006DB30();
+}
+/* fzgx:end fn_1_A7B5C */
+
+/* fzgx:begin fn_1_A7E60 noprologue */
+// Initialize the selected car data and build its localized display values.
+void fn_1_A7E60(s8 arg0, s8 arg1, DriverModel *object, s32 arg3, void *arg4) {
+    char buffer[0x80];
+    s32 index;
+    char *format_value;
+
+    index = arg1;
+    object->unk_fc = ((void **)lbl_1_data_26B60)[index];
+    object->unk_100 = ((s32 *)lbl_1_data_26C14)[index];
+
+    if (arg3 != -1) {
+        fn_1_12A2B8( (1));
+        fn_1_12A2C4( (1));
+        fn_1_12A2D0(arg3);
+    } else {
+        fn_1_12A2B8( (0));
+    }
+
+    fn_1_12AB38("chara");
+    format_value = ((char **)lbl_1_data_20D1C)[index];
+    sprintf(buffer, driver_texture_format, format_value);
+    object->unk_108 = fn_1_12AC00(buffer);
+    sprintf(buffer, "%s_100.gma", format_value);
+    object->unk_104 = (void *)fn_1_12ADA0(buffer, object->unk_108);
+    fn_1_12AB38("..");
+    fn_1_12A2B8( (0));
+    fn_1_12A2C4( (0));
+    fn_1_A7B5C((A7B5C_Obj *)object, 0, arg0, arg1, arg4);
+}
+/* fzgx:end fn_1_A7E60 */
+
+/* fzgx:begin fn_1_A7F84 noprologue */
+void fn_1_A7F84(void *arg0, u32 arg1) {
+    switch (arg1) {
+    case 0:
+        lbl_8006D91C(0U);
+        mathutil_mtxA_rotate_y(0U);
+        mathutil_mtxA_rotate_x((*(s16 *)(arg0)));
+        return;
+    case 1:
+        lbl_8006D91C(0x4000U);
+        mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 2)));
+        mathutil_mtxA_rotate_x(0x4000U);
+        return;
+    case 2:
+        lbl_8006D998(0x4000U);
+        mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 4)));
+        mathutil_mtxA_rotate_x(0U);
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 12)) = lbl_1_rodata_4A28.unk_0;
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 28)) = (*(f32 *)((u8 *)(arg0) + 28));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 44)) = (*(f32 *)((u8 *)(arg0) + 32));
+        return;
+    case 3:
+        lbl_8006D998((*(s16 *)((u8 *)(arg0) + 10)));
+        mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 8)));
+        mathutil_mtxA_rotate_x((*(s16 *)((u8 *)(arg0) + 6)));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 12)) = (*(f32 *)((u8 *)(arg0) + 36));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 28)) = (*(f32 *)((u8 *)(arg0) + 40));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 44)) = (*(f32 *)((u8 *)(arg0) + 44));
+        return;
+    case 4:
+        lbl_8006D998((*(s16 *)((u8 *)(arg0) + 16)));
+        mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 14)));
+        mathutil_mtxA_rotate_x((*(s16 *)((u8 *)(arg0) + 12)));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 12)) = (*(f32 *)((u8 *)(arg0) + 48));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 28)) = (*(f32 *)((u8 *)(arg0) + 52));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 44)) = (*(f32 *)((u8 *)(arg0) + 56));
+        return;
+    case 5:
+        lbl_8006D998((s16) (-0x4000 - ((*(s16 *)((u8 *)(arg0) + 10)) + 0x4000)));
+        mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 8)));
+        mathutil_mtxA_rotate_x((s16) (-0x4000 - ((*(s16 *)((u8 *)(arg0) + 6)) + 0x4000)));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 12)) = (f32) -(*(f32 *)((u8 *)(arg0) + 36));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 28)) = (*(f32 *)((u8 *)(arg0) + 40));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 44)) = (*(f32 *)((u8 *)(arg0) + 44));
+        return;
+    case 6:
+        lbl_8006D998((s16) (0x4000 - ((*(s16 *)((u8 *)(arg0) + 16)) - 0x4000)));
+        mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 14)));
+        mathutil_mtxA_rotate_x((s16) (0x4000 - ((*(s16 *)((u8 *)(arg0) + 12)) - 0x4000)));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 12)) = (f32) -(*(f32 *)((u8 *)(arg0) + 48));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 28)) = (*(f32 *)((u8 *)(arg0) + 52));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 44)) = (*(f32 *)((u8 *)(arg0) + 56));
+        return;
+    case 7:
+        lbl_8006D91C(-0x4000);
+        mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 18)));
+        mathutil_mtxA_rotate_x(-0x4000U);
+        return;
+    case 8:
+        lbl_8006D998((s16) (0x4000 - ((*(s16 *)((u8 *)(arg0) + 24)) - 0x4000)));
+        mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 22)));
+        mathutil_mtxA_rotate_x((s16) (0x4000 - ((*(s16 *)((u8 *)(arg0) + 20)) - 0x4000)));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 12)) = (f32) -(*(f32 *)((u8 *)(arg0) + 60));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 28)) = (*(f32 *)((u8 *)(arg0) + 64));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 44)) = (*(f32 *)((u8 *)(arg0) + 68));
+        return;
+    case 9:
+        lbl_8006D998((*(s16 *)((u8 *)(arg0) + 24)));
+        mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 22)));
+        mathutil_mtxA_rotate_x((*(s16 *)((u8 *)(arg0) + 20)));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 12)) = (*(f32 *)((u8 *)(arg0) + 60));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 28)) = (*(f32 *)((u8 *)(arg0) + 64));
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 44)) = (*(f32 *)((u8 *)(arg0) + 68));
+        /* fallthrough */
+    default:
+        return;
+    }
+}
+
+/* retail data of this TU that follows the fn_1_A7F84 switch table */
+f32 lbl_1_data_343C4[132] = {
+    0.0f, 0.620000005f, 1.08500004f, 0.0f, 0.359999985f, -0.471500009f, 0.0f, 0.550000012f, 0.115000002f, 0.0f, 0.505000055f, 0.400000006f,
+    0.0f, 0.525000036f, -1.01000011f, 0.0f, 0.630000055f, -1.28999996f, 0.0f, 0.430000037f, -0.665000021f, 0.0f, 0.435000002f, -0.610000014f,
+    0.0f, 0.824999988f, -0.310000002f, 0.0f, 0.640000045f, 0.200000003f, 0.0f, 0.620000005f, -1.01999998f, 0.0f, 0.390000015f, -0.960000038f,
+    0.0f, 0.730000019f, 0.462500006f, 0.0f, 0.484999985f, -0.300000012f, 0.0f, 0.630000055f, 0.0899999961f, 0.0f, 0.450000018f, 0.497500002f,
+    0.0f, 0.584999979f, -0.207500011f, 0.0f, 0.61500001f, -0.174999997f, 0.0f, 1.0f, -0.660000026f, 0.0f, 0.930000007f, 1.03999996f,
+    0.0f, 0.920000017f, 1.06000006f, 0.715000033f, 0.415000021f, 0.925000012f, 0.0f, 0.519999981f, 0.290000021f, 0.0f, 0.440000027f, -1.11500001f,
+    0.0f, 0.375f, -0.270000011f, 0.0f, 0.75999999f, -0.0300000012f, 0.0f, 0.390000015f, -0.0200000014f, 0.0f, 0.730000019f, 0.0350000001f,
+    0.0f, 0.850000024f, -0.0700000003f, 0.0f, 1.45500004f, 0.810000062f, 0.0f, 0.800000012f, -0.0649999976f, 0.0f, 0.650000036f, -0.189999998f,
+    0.0f, 1.47500002f, 0.594999969f, 0.0f, 0.850000024f, -1.72000015f, 0.0f, 2.0f, 0.0f, 0.0f, 0.564999998f, -0.100000001f,
+    0.0f, 0.650000036f, -0.725000024f, 0.0f, 0.699999988f, -0.920000017f, -0.290000021f, 0.699999988f, -0.290000021f, 0.0f, 2.0f, 0.0f,
+    0.0f, 0.685000002f, -0.430000037f, -0.715000033f, 0.344999999f, 0.805000007f, 0.419999987f, 0.850000024f, -1.16999996f, -0.419999987f, 0.850000024f, -1.16999996f
+};
+struct DriverPoseTable lbl_1_data_345D4 = {{
+    {{5461, -1075, 15645, -13470, 11405, -16668, 12909, 12235, 10276, 5461, 30492, 15819, 31839}, 0, {0.169620007f, 0.0167369992f, -0.167717993f, 0.0894490033f, -0.00279500009f, -0.169177994f, 0.0359259993f, -0.106301002f, -0.0657669976f, -0.111901f, -0.0617149994f, -0.129999995f, 0.0949999988f, -0.275000006f, 0.116534002f, 0.182986006f}},
+    {{8192, -3896, 16027, -14526, 13427, -18654, 14973, 12457, 11016, 8192, 16456, 12371, 15714}, 0, {0.194105998f, 0.0676510036f, -0.0858609974f, 0.141558006f, 0.0672879964f, -0.0942799971f, 0.103479996f, -0.0665659979f, -0.0405000001f, -0.0659509972f, -0.0624210015f, -0.0724999979f, 0.142000005f, -0.178499997f, 0.139419004f, 0.120364003f}},
+    {{3671, -2221, 15241, -15262, 10773, -16052, 12996, 14576, 12411, 3671, 19167, 15001, 19058}, 0, {0.219084993f, 0.0403360017f, -0.102678999f, 0.165886f, 0.0277309995f, -0.100231998f, 0.0890699998f, -0.101084001f, -0.0450000018f, -0.0923840031f, -0.031268999f, -0.0912249982f, 0.111561f, -0.239479005f, 0.150000006f, 0.140499994f}},
+    {{6371, -2750, 15827, -13500, 14032, -18273, 13188, 14258, 8547, 6371, 20656, 13990, 22958}, 0, {0.206467003f, 0.0503359996f, -0.116365001f, 0.158429995f, 0.0436530001f, -0.120908998f, 0.133617997f, -0.0662890002f, -0.0432920009f, -0.064662002f, -0.0422200002f, -0.100000001f, 0.156000003f, -0.214499995f, 0.112799004f, 0.151342005f}},
+    {{1820, 7354, 14002, -13730, 1486, -18495, 8161, 12639, 6008, 1820, 23371, 13641, 27127}, 0, {0.253385991f, -0.177284002f, -0.155598f, 0.192365006f, -0.176054999f, -0.190124005f, 0.0241299998f, -0.200693995f, -0.0700000003f, -0.0984819978f, -0.0173610002f, -0.142242f, 0.0552279986f, -0.352833986f, 0.173500001f, 0.162499994f}},
+    {{2494, 5510, 12940, -14323, 9414, -16232, 8438, 14537, 7047, 2498, 22657, 15458, 22477}, 0, {0.180939004f, -0.122167997f, -0.137500003f, 0.137654006f, -0.0716419965f, -0.136012003f, 0.0354279988f, -0.20115f, -0.0649999976f, -0.103246003f, -0.0303569995f, -0.114703f, 0.0525059998f, -0.353726f, 0.165000007f, 0.155000001f}},
+    {{6371, -2207, 15973, -12684, 10671, -18626, 4896, 14253, -451, 6371, 27066, 15782, 26882}, 0, {0.220495f, 0.0435150005f, -0.116148002f, 0.155943006f, 0.023976f, -0.129474998f, 0.0948880017f, -0.0784649998f, -0.0549999997f, -0.0608250014f, -0.0395339988f, -0.101101004f, 0.0936610028f, -0.215556994f, 0.119998001f, 0.140001997f}},
+    {{8344, -6111, 12799, -22346, 15049, -27731, 18257, 12244, 12690, 8344, 21154, 12948, 25540}, 0, {0.190501004f, 0.115964003f, -0.136105999f, 0.115055002f, 0.0853440017f, -0.158304006f, 0.103417002f, -0.109399997f, -0.0590000004f, -0.0752430037f, -0.0767790005f, -0.125f, 0.193499997f, -0.338499993f, 0.196349993f, 0.248417005f}},
+    {{1820, 681, 16249, -10185, 12250, -19847, 12604, 9545, 4061, 1820, -25893, 12156, -23798}, 0, {0.314157993f, -0.00468900008f, -0.213204995f, 0.217005f, 0.000662999984f, -0.238582999f, 0.143399999f, -0.185394004f, -0.119409002f, -0.0926470011f, -0.0137940003f, -0.125f, 0.189999998f, -0.344999999f, 0.201690003f, 0.201361999f}},
+    {{7281, -3264, 15976, -14563, 12912, -19587, 9492, 15418, 4588, 7281, -19335, 15659, -19401}, 0, {0.191384003f, 0.0536199994f, -0.0964149982f, 0.129308999f, 0.0533969998f, -0.110436998f, 0.0850870013f, -0.0807989985f, -0.0401300006f, -0.0571490005f, -0.0446829982f, -0.100000001f, 0.0900000036f, -0.204999998f, 0.141987994f, 0.124736004f}},
+    {{6917, -2798, 16239, -14075, 7124, -19455, 8163, 13854, 3775, 6917, 30330, 14708, 32200}, 0, {0.217846006f, 0.0526590012f, -0.115999997f, 0.148953006f, 0.0523490012f, -0.147872001f, 0.0438480005f, -0.0370219983f, -0.0549999997f, -0.0586730018f, -0.0426619984f, -0.100000001f, 0.0619710013f, -0.243893996f, 0.141598001f, 0.213110998f}},
+    {{6371, -2366, 14843, -14868, 9130, -17551, 12678, 13568, 10468, 6371, 21380, 15063, 21161}, 0, {0.219606996f, 0.0412929989f, -0.0799999982f, 0.150994003f, 0.0461339988f, -0.0891010016f, 0.0700130016f, -0.0515160002f, -0.038536001f, -0.053727001f, -0.0345639996f, -0.0700000003f, 0.100000001f, -0.180000007f, 0.127186f, 0.133313f}},
+    {{3276, -801, 12432, -14697, 9026, -17911, 5907, 15090, 3127, 3276, 26380, 15636, 27307}, 0, {0.2509f, 0.00882400014f, -0.109517001f, 0.188741997f, 0.011132f, -0.121103004f, 0.110188f, -0.0821060017f, -0.0472000018f, -0.0949729979f, -0.0232209992f, -0.0987069979f, 0.117109999f, -0.270125985f, 0.122466996f, 0.189475998f}},
+    {{8192, -3213, 16071, -17695, 11475, -23584, 17652, 11301, 11475, 8192, 24369, 14500, 24668}, 0, {0.19461f, 0.0547229983f, -0.0975020006f, 0.117237002f, 0.0579460002f, -0.133943006f, 0.0731069967f, -0.0545510016f, -0.0390000008f, -0.0530340001f, -0.0494979993f, -0.104999997f, 0.129999995f, -0.174999997f, 0.126218006f, 0.136317f}},
+    {{2730, -3550, 16257, -13395, 9802, -20820, 11368, 12538, 4787, 2730, -32298, 14652, -30740}, 0, {0.253114998f, 0.0804900005f, -0.123749003f, 0.190136999f, 0.0263289995f, -0.171564996f, 0.0845810026f, -0.132260993f, -0.0794349983f, -0.0957570001f, -0.0230630003f, -0.109999999f, 0.115000002f, -0.310000002f, 0.196415007f, 0.190543994f}},
+    {{3640, -2549, 16202, -15180, 8834, -18691, 13059, 13821, 9942, 3640, -22253, 15522, -22441}, 0, {0.234108001f, 0.0696720034f, -0.102902003f, 0.151598006f, 0.0491340011f, -0.120504998f, 0.0733309984f, -0.0416189991f, -0.049927f, -0.0689850003f, -0.022442f, -0.100000001f, 0.102199003f, -0.182804003f, 0.121126004f, 0.145558f}},
+    {{0, 8905, 13973, -11209, -370, -23397, 4822, 10538, -1266, 0, -23633, 15354, -23909}, 0, {0.193876997f, -0.200198993f, -0.115999997f, 0.141804993f, -0.145919994f, -0.221020997f, 0.00987899955f, -0.139942005f, -0.048827f, -0.0839660019f, 0.00249999994f, -0.140000001f, 0.0f, -0.270000011f, 0.168730006f, 0.153549001f}},
+    {{2711, -1681, 16288, -14356, 9656, -15749, -4958, 15018, -5987, 2711, -27486, 14419, -26200}, 0, {0.212538004f, 0.0302579999f, -0.114895999f, 0.150797993f, 0.00486999983f, -0.110307999f, 0.0755470023f, -0.0953340009f, -0.0498900004f, -0.0707079992f, -0.0162140001f, -0.0960249975f, 0.0663110018f, -0.224427998f, 0.125397995f, 0.130208999f}},
+    {{5825, -2072, 14107, -12677, 8584, -19506, 8849, 12566, 3308, 5825, 24896, 14523, 26545}, 0, {0.220474005f, 0.0448830016f, -0.115277998f, 0.154241994f, 0.0320530012f, -0.142195001f, 0.0670109987f, -0.0663700029f, -0.0526259989f, -0.0628099963f, -0.0362970009f, -0.0900000036f, 0.0841410011f, -0.209691003f, 0.134241998f, 0.153487995f}},
+    {{7281, -2018, 14368, -13875, 14014, -14679, 10351, 15358, 9632, 7281, 19351, 13557, 21966}, 0, {0.246316999f, 0.0482610017f, -0.115845002f, 0.181674004f, 0.0509250015f, -0.109529004f, 0.143393993f, -0.116857998f, -0.0483639985f, -0.0866430029f, -0.0694269985f, -0.100000001f, 0.156000003f, -0.27700001f, 0.172209993f, 0.160919994f}},
+    {{8192, -2258, 16189, -14852, 14569, -16690, 15510, 13176, 13735, 8192, 16355, 13624, 15568}, 0, {0.216167003f, 0.0425049998f, -0.0821280032f, 0.148185f, 0.0438480005f, -0.0828830004f, 0.122496001f, -0.102371f, -0.0432370007f, -0.0638109967f, -0.0602760017f, -0.0724999979f, 0.162499994f, -0.232500002f, 0.148460001f, 0.136535004f}},
+    {{1820, -1297, 14630, -16446, 8173, -20218, 16545, 13481, 12749, 1820, 16819, 15372, 16792}, 0, {0.262077987f, 0.026176f, -0.0742029995f, 0.183272004f, 0.0238860007f, -0.107671f, 0.0963630006f, -0.0689010024f, -0.0483109988f, -0.111562997f, -0.0171329994f, -0.0900000036f, 0.144999996f, -0.25f, 0.131463006f, 0.188346997f}},
+    {{3640, -2660, 16167, -12690, 9726, -16573, 7575, 13463, 4581, 3643, -28723, 15635, -29007}, 0, {0.232076004f, 0.0544990003f, -0.108471997f, 0.165081993f, 0.0348119996f, -0.109796003f, 0.0921360031f, -0.0635259971f, -0.0473200008f, -0.0689790025f, -0.0224610008f, -0.0784879997f, 0.106844999f, -0.183810994f, 0.122447997f, 0.125159994f}},
+    {{3640, -2509, 16023, -12669, 8533, -19676, 5147, 13525, -744, 3640, 18589, 13411, 18280}, 0, {0.289835006f, 0.0640989989f, -0.131641999f, 0.203911006f, 0.0701500028f, -0.166018993f, 0.0986479968f, -0.0480690002f, -0.0521109998f, -0.0963319987f, -0.0323919989f, -0.115000002f, 0.0949999988f, -0.230000004f, 0.161982f, 0.188984007f}},
+    {{8192, -4192, 16329, -15021, 10883, -21131, 13719, 13646, 7880, 8192, 32031, 15622, 32623}, 0, {0.209066004f, 0.0783609971f, -0.114895999f, 0.154345006f, 0.0438980013f, -0.141442999f, 0.100093998f, -0.0597929992f, -0.0549999997f, -0.0530340001f, -0.0494979993f, -0.115000002f, 0.125f, -0.194999993f, 0.119998001f, 0.140001997f}},
+    {{7281, -3176, 15633, -12813, 14955, -11790, 14761, 13251, 15887, 7281, 19029, 13688, 20924}, 0, {0.217641994f, 0.0623660013f, -0.100911997f, 0.140896007f, 0.0651749969f, -0.0920680016f, 0.122129001f, -0.0853239968f, -0.0415420011f, -0.066990003f, -0.0558639988f, -0.0900000036f, 0.1655f, -0.225500003f, 0.151922002f, 0.146745995f}},
+    {{2730, -2331, 15946, -10929, 8141, -19607, 8012, 11002, 1496, 2730, 25223, 15015, 24971}, 0, {0.357802987f, 0.0766950026f, -0.206695005f, 0.273739994f, 0.0734940022f, -0.251082987f, 0.134676993f, -0.0710669979f, -0.114738002f, -0.0706780031f, -0.0163449999f, -0.144999996f, 0.150000006f, -0.25999999f, 0.205442995f, 0.217218995f}},
+    {{5461, -2281, 15308, -14169, 9376, -21319, 12332, 12696, 5882, 5461, 21995, 14773, 24270}, 0, {0.251823008f, 0.0478609987f, -0.115999997f, 0.176341996f, 0.0504550003f, -0.159127995f, 0.0920939967f, -0.068543002f, -0.0549999997f, -0.064038001f, -0.0340830013f, -0.115000002f, 0.119999997f, -0.209999993f, 0.152046993f, 0.150784999f}},
+    {{3640, -1579, 16365, -11354, 7507, -21288, 8074, 11071, 411, 3640, 23600, 11676, 24484}, 0, {0.322304994f, 0.0597949997f, -0.154388994f, 0.249356002f, 0.0275679994f, -0.211498007f, 0.136985004f, -0.082930997f, -0.063000001f, -0.0892710015f, -0.0324900001f, -0.135000005f, 0.140000001f, -0.219999999f, 0.167627007f, 0.156999007f}},
+    {{8192, -4004, 14088, -15870, 8559, -23414, 15832, 9211, 8551, 8192, 17851, 8573, 20859}, 0, {0.287378997f, 0.121100999f, -0.138653994f, 0.204652995f, 0.068986997f, -0.210860997f, 0.114263996f, -0.0551420003f, -0.056499999f, -0.0707070008f, -0.0707139969f, -0.126169994f, 0.204999998f, -0.206239998f, 0.169682994f, 0.195539996f}},
+    {{5461, -1179, 15858, -13574, 11257, -16021, 4600, 14930, 2512, 5461, -23319, 13977, -22477}, 0, {0.239263996f, 0.0330430008f, -0.138513997f, 0.151957005f, 0.0278270002f, -0.135721996f, 0.0717730001f, -0.122048996f, -0.056499999f, -0.0866009966f, -0.0500020012f, -0.11434f, 0.0770249963f, -0.279013008f, 0.170000002f, 0.158500001f}},
+    {{8192, -1951, 15812, -9920, 10118, -19397, 6795, 11945, -1292, 8192, 24792, 13494, 25580}, 0, {0.442488015f, 0.0642990023f, -0.215761006f, 0.343731999f, 0.0818580016f, -0.253843993f, 0.215581f, -0.113245003f, -0.113389999f, -0.0897919983f, -0.0862559974f, -0.160844997f, 0.204004005f, -0.319992989f, 0.236512005f, 0.226997003f}},
+    {{4551, -521, 16341, -12784, 10878, -19319, 311, 14596, -5761, 4551, 22794, 13952, 23532}, 0, {0.204527006f, 0.0208560005f, -0.0844750032f, 0.155235007f, 0.00263300003f, -0.104236998f, 0.0868569985f, -0.119432002f, -0.0501599982f, -0.0667650029f, -0.0283739995f, -0.0850000009f, 0.075000003f, -0.25f, 0.141301006f, 0.132508993f}},
+    {{5461, -3356, 15768, -18001, 8012, -27239, 19536, 12396, 9594, 5461, 16223, 14480, 16238}, 0, {0.152613997f, 0.0457900017f, -0.0677210018f, 0.0989670008f, 0.0295780003f, -0.100359999f, 0.0798380002f, -0.006972f, -0.0453100018f, -0.0202990007f, -0.0117189996f, -0.0850000009f, 0.100000001f, -0.0700000003f, 0.052604001f, 0.0679330006f}},
+    {{7281, -2020, 14368, -17614, 12660, -17552, 18965, 14623, 18915, 7281, -17886, 16378, -17887}, 0, {0.201469004f, 0.0500999987f, -0.0913809985f, 0.118052997f, 0.0353679992f, -0.0964919999f, 0.0726210028f, -0.0872030035f, -0.0389400013f, -0.0825340003f, -0.0692489967f, -0.104999997f, 0.107000001f, -0.294999987f, 0.130820006f, 0.210793003f}},
+    {{7281, -2344, 16024, -14214, 11377, -20086, 10361, 14552, 4802, 7281, 21815, 12562, 24157}, 0, {0.197175995f, 0.0422619991f, -0.0796009973f, 0.138424993f, 0.0247060005f, -0.0941160023f, 0.0992589965f, -0.0555119999f, -0.0341049992f, -0.0485609993f, -0.0407450013f, -0.0775000006f, 0.107500002f, -0.159999996f, 0.0904410034f, 0.106121004f}},
+    {{8192, -2246, 16170, -16943, 14614, -18720, 16774, 13831, 14978, 8192, 16402, 13636, 15645}, 0, {0.174623996f, 0.0315690003f, -0.0685900003f, 0.111639f, 0.0356810018f, -0.073872f, 0.0884519964f, -0.103137001f, -0.0405000001f, -0.0659539998f, -0.0624179989f, -0.0700000003f, 0.116999999f, -0.218500003f, 0.140839994f, 0.118905999f}},
+    {{1820, -2441, 16368, -14794, 9124, -18269, 9484, 14725, 6439, 1820, -27335, 15919, -27501}, 0, {0.167319f, 0.029259f, -0.0766649991f, 0.122718997f, 0.0384070016f, -0.0903899968f, 0.0476250015f, -0.0529600009f, -0.0363150015f, -0.0610839985f, -0.0082299998f, -0.0739549994f, 0.0592910014f, -0.178574994f, 0.119061001f, 0.127221003f}},
+    {{910, -6428, 15099, -22007, 12958, -27669, 21023, 12262, 14795, 910, 30063, 14499, 30174}, 0, {0.162571996f, 0.0756089985f, -0.0640560016f, 0.059576001f, 0.0495489985f, -0.0990630016f, 0.0409570001f, -0.0667919964f, -0.0280850008f, -0.0591530018f, -0.00517399982f, -0.0900000036f, 0.100000001f, -0.209999993f, 0.122910999f, 0.155166999f}},
+    {{910, 0, 15987, -20222, 11248, -31024, 24791, 13902, 13418, 910, -18385, 14812, -18647}, 0, {0.30895099f, -0.00361600006f, -0.0716750026f, 0.182082996f, 8.80000007e-05f, -0.121220998f, 0.173718005f, -0.093569003f, -0.111383997f, -0.0248269998f, -0.00222899998f, -0.115000002f, 0.194999993f, -0.185000002f, 0.106284998f, 0.0940809995f}},
+    {{2912, -2254, 16372, -14387, 11186, -16873, 10250, 14666, 8067, 2912, 16384, 15150, 16384}, 0, {0.226503f, 0.0362510011f, -0.116148002f, 0.163525f, 0.0263689999f, -0.119312003f, 0.0961460024f, -0.0975850001f, -0.0549999997f, -0.0738670006f, -0.0185749996f, -0.100000001f, 0.115000002f, -0.25999999f, 0.141118005f, 0.164643005f}},
+    {{2730, -631, 12767, 26894, 13525, 22320, 19803, 8138, 14440, 2730, -25985, 12741, -27213}, 0, {0.192351997f, 0.0231320001f, -0.0850299969f, 0.116706997f, 0.00974700041f, -0.0971380025f, 0.135636002f, -0.0701780021f, -0.0604289994f, -0.0469149984f, -0.00998600014f, -0.0850000009f, 0.200000003f, -0.135000005f, 0.0830240026f, 0.0921510011f}},
+    {{5461, -3356, 15768, -18001, 8012, -27239, 19536, 12396, 9594, 5461, 16223, 14480, 16238}, 0, {0.152613997f, 0.0457900017f, -0.0677210018f, 0.0989670008f, 0.0295780003f, -0.100359999f, 0.0798380002f, -0.006972f, -0.0453100018f, -0.0202990007f, -0.0117189996f, -0.0850000009f, 0.100000001f, -0.0700000003f, 0.052604001f, 0.0679330006f}},
+    {{5461, -3356, 15768, -18001, 8012, -27239, 19536, 12396, 9594, 5461, 16223, 14480, 16238}, 0, {0.152613997f, 0.0457900017f, -0.0677210018f, 0.0989670008f, 0.0295780003f, -0.100359999f, 0.0798380002f, -0.006972f, -0.0453100018f, -0.0202990007f, -0.0117189996f, -0.0850000009f, 0.100000001f, -0.0700000003f, 0.052604001f, 0.0679330006f}}
+}};
+u8 lbl_1_data_355A4[0xB0] = {
+    0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x66U, 0x66U, 0x66U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x66U, 0x66U, 0x66U, 0x3FU, 0x4CU, 0xCCU, 0xCDU, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x59U, 0x99U, 0x9AU, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x40U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x59U, 0x99U, 0x9AU, 0x3FU, 0x59U, 0x99U, 0x9AU, 0x3FU, 0x59U, 0x99U, 0x9AU, 0x3FU, 0x26U, 0x66U, 0x66U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x40U, 0x00U, 0x00U, 0x3FU, 0x40U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U, 0x3FU, 0x80U, 0x00U, 0x00U
+};
+f32 lbl_1_data_35654[0x84] = {
+    0.0f, 0.0399999991f, 0.00999999978f, 0.0f, 0.0f, -0.0399999991f, 0.0f, 0.0f, 0.0199999996f, 0.0f, 0.0f, -0.0199999996f,
+    0.0f, 0.00999999978f, 0.119999997f, 0.0f, 0.00999999978f, 0.119999997f, 0.0f, 0.0299999993f, 0.00999999978f, 0.0f, 0.0199999996f, 0.0f,
+    0.0f, -0.0299999993f, -0.00999999978f, 0.0f, 0.0399999991f, -0.00999999978f, 0.0f, 0.0399999991f, 0.0f, 0.0f, -0.00999999978f, -0.00999999978f,
+    0.0f, -0.00999999978f, 0.0399999991f, 0.0f, -0.0199999996f, -0.0199999996f, 0.0f, 0.0f, 0.0199999996f, 0.0f, 0.00999999978f, -0.00999999978f,
+    0.0f, 0.0599999987f, 0.0900000036f, 0.0f, 0.0299999993f, 0.0199999996f, 0.0f, 0.00999999978f, 0.0f, 0.0f, -0.0500000007f, 0.0f,
+    0.0f, 0.0f, 0.0199999996f, 0.0f, 0.0f, -0.0599999987f, 0.0f, 0.0299999993f, 0.0f, 0.0f, -0.0199999996f, 0.0f,
+    0.0f, -0.0299999993f, -0.0299999993f, 0.0f, 0.00999999978f, 0.0f, 0.0f, 0.00999999978f, 0.0f, 0.0f, 0.00999999978f, 0.0f,
+    0.0f, -0.0299999993f, 0.0f, 0.0f, -0.0500000007f, -0.0299999993f, 0.0f, 0.0f, 0.0f, 0.0f, -0.0399999991f, 0.0f,
+    0.0f, 0.0500000007f, 0.0399999991f, 0.0f, 0.0299999993f, -0.100000001f, 0.0f, 0.0199999996f, 0.0599999987f, 0.0f, 0.0199999996f, 0.0f,
+    0.0f, 0.00999999978f, 0.0f, 0.0f, 0.0799999982f, 0.0f, 0.0f, 0.0299999993f, -0.0299999993f, 0.0f, -0.0399999991f, -0.0199999996f,
+    0.0f, 0.00999999978f, 0.00999999978f, 0.0f, 0.0f, -0.0599999987f, 0.0f, 0.0299999993f, -0.100000001f, 0.0f, 0.0299999993f, -0.100000001f
+};
+f32 lbl_1_data_35864[0x4B] = {
+    0.0f, 0.140000001f, 0.0900000036f, 0.0f, -0.0199999996f, 0.189999998f, 0.0f, 0.360000014f, -1.25999999f, 0.0f, 0.300000012f, 0.100000001f,
+    0.0f, 0.49000001f, 0.109999999f, 0.0f, 0.0500000007f, 0.0199999996f, 0.0f, 0.25999999f, 0.0599999987f, 0.0f, 0.360000014f, 0.200000003f,
+    0.0f, 0.219999999f, 0.0700000003f, 0.0f, 0.280000001f, 0.119999997f, 0.0f, 0.159999996f, 0.100000001f, 0.0f, 0.0399999991f, 0.140000001f,
+    0.0f, 0.200000003f, 0.100000001f, 0.0f, 0.140000001f, 0.0f, 0.0f, 0.25999999f, 0.0299999993f, 0.0f, 0.140000001f, 0.100000001f,
+    0.0f, 0.0599999987f, 0.140000001f, 0.0f, 0.300000012f, 0.219999999f, 0.0f, 0.300000012f, -0.349999994f, 0.0f, 0.400000006f, 0.119999997f,
+    0.0f, 0.239999995f, 0.0799999982f, 0.0f, 0.239999995f, 0.0799999982f, 0.0f, 0.239999995f, 0.0799999982f, 0.0f, 0.119999997f, 0.109999999f,
+    0.0f, 0.159999996f, -0.00999999978f
+};
+#pragma opt_propagation reset
+/* fzgx:end fn_1_A7F84 */

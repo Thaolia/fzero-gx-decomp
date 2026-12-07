@@ -44,7 +44,8 @@ does not know, console constants held in `u32` fields that the game itself deref
 fixed hardware windows, H-hook matches by position only (the callee of a hook is not resolved).
 
 Usage: handle_audit.py [FILE.c ...] [--only SUBSTR] [--json OUT] [--md OUT] [--jobs N]
-                       [--min-conf low|med|high] [--all] [--context-all] [--incdir DIR]
+                       [--min-conf low|med|high] [--all] [--context-all] [--incdir DIR] [--slots-evidence]
+--slots-evidence: H-viewptr rows whose path rides a nearly full slot node keep their confidence (default: `low`, see handle_viewptr.py).
 With explicit files, only those files are parsed and reported; `--context-all` also parses the
 whole tree for the cross-file evidence (needed for H-hook and the slot-read cross-checks) and
 still reports only the named files. Validation on a pre-fix copy: put it anywhere, name it as
@@ -568,7 +569,7 @@ def main(argv):
             if keep(fl) and (used or "--all" in argv):
                 rows.append({"class": "H-mixed", "conf": "med" if used else "low", "score": 3 if used else 1, "file": fl, "line": ln, "fn": None,
                              "what": "global %s declared as %s" % (name, sorted(ts for ck, ts in kinds)), "text": "", "why": []})
-    rows += handle_viewptr.aggregate([r["viewptr"] for r in results], keep)
+    rows += handle_viewptr.aggregate([r["viewptr"] for r in results], keep, soft="--slots-evidence" not in argv)
     for key in sorted(widen_keys):
         if key in ctxs["mmu_keys"]:
             w = widen_keys[key][0]

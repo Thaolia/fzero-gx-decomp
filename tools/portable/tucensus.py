@@ -3,6 +3,7 @@
 
   python3 tools/portable/tucensus.py [--only SUBSTR] [--jobs N] [--json OUT.json] [--md OUT.md]
                                      [--write-baseline] [--no-cache] [--prevent-only] [--no-prevent]
+                                     [--rename OLD:NEW[,NEW2]]
 
 Run from anywhere (it moves to the repository root). Exit 0 when nothing is new compared with
 state/portable/tucensus_baseline.json, 1 on a NEW failure (and, with --prevent-only, a NEW precheck row), 2 on a tool
@@ -39,6 +40,10 @@ a few seconds. Parallelism is bounded (--jobs, default 4) and each compile runs 
 
 --write-baseline writes state/portable/tucensus_baseline.json (sorted keys; a key already there keeps its
 `verdict`/`reason`); with --only it replaces only the keys of the selected files.
+
+--rename OLD:NEW[,NEW2] (repeatable): a TU was renamed or cut. The baseline is read with the rows of OLD (status, failures, precheck
+rows) re-filed under the file that holds the symbol now (tools/portable/_rekey.py), so the cut is not a fixed and a NEW row;
+--write-baseline writes it in that form. Rows that cannot be placed are listed (AMBIG) and stay where they were.
 """
 import argparse
 import hashlib
@@ -53,6 +58,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _rekey  # noqa: E402  (--rename)
 TOOL_VERSION = 4
 TOOL_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()  # any edit of this file drops the cache
 STATE = ROOT / ".fzgx/portable/tucensus"
@@ -864,8 +871,10 @@ def compare(result, baseline, tus, prevent_only):
     return new_f, new_p, fixed_f, fixed_p
 
 
-def write_baseline(result, tus, args):
+def write_baseline(result, tus, args, rekey=None):
     old = load_json(BASELINE, {})
+    if rekey:
+        old = rekey.tucensus_baseline(old)
     sel = {f"src/{t}" for t in tus}
     fails = {k: v for k, v in old.get("failures", {}).items() if k.split("|")[0] not in sel}
     prev = {k: v for k, v in old.get("prevent", {}).items() if k.split("|")[1] not in sel}
@@ -929,6 +938,7 @@ def main():
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--prevent-only", action="store_true")
     ap.add_argument("--no-prevent", action="store_true")
+    _rekey.add_args(ap)
     args = ap.parse_args()
     os.chdir(ROOT)
     try:
@@ -936,10 +946,12 @@ def main():
     except Exception as e:  # never silent
         print(f"tucensus: ERROR {type(e).__name__}: {e}", file=sys.stderr)
         return 2
-    baseline = load_json(BASELINE, {})
+    rekey = _rekey.Rekey(args.rename, ROOT)
+    baseline = rekey.tucensus_baseline(load_json(BASELINE, {}))
     new_f, new_p, fixed_f, fixed_p = compare(result, baseline, tus, args.prevent_only)
+    rekey.report("tucensus --rename")
     if args.write_baseline:
-        write_baseline(result, tus, args)
+        write_baseline(result, tus, args, rekey)
     if args.json:
         Path(args.json).write_text(json.dumps({**result, "new": new_f + new_p, "fixed": fixed_f + fixed_p}, indent=1))
     if args.md:

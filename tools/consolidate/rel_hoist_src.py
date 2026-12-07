@@ -32,6 +32,7 @@ need the hand work described in docs/TU_COLLAPSE.md ("Hoist").  --static-helpers
 `static` (the pilot measured that the .rodata literal order of retail needs the helper pooled at its definition).
 """
 import argparse
+import bisect
 import difflib
 import re
 import sys
@@ -72,17 +73,84 @@ class Obj:
         self.aliases = set()
         self.scalar_use = False
 
-    def definition(self):
+    def definition(self, scalar=lambda t: True):
+        """The definition text. `= 0` only on a scalar (a structure or union with `= 0` is not C, `= {0}` would put it in .data): an
+        aggregate without an initialiser stays uninitialised (MWCC orders it by first use) and is reported by the caller."""
         init = self.init
         if init is None:
             if self.arr or self.type is None:
                 return None
-            init = "0.0f" if self.type.strip() in ("f32", "float") else "0"
+            init = "0.0f" if self.type.strip() in ("f32", "float") else "0" if scalar(self.type) else None
         t = re.sub(r"\bstatic\s+", "", self.type).rstrip()
         if self.sec == ".rodata" and re.search(r"\bconst\b", t):
             t = "static " + t  # a non-static const object goes to .data under MWCC
         sep = "" if t.endswith("*") else " "
+        if init is None:
+            return f"{t}{sep}{self.name}{self.arr};"
         return f"{t}{sep}{self.name}{self.arr} = {init};"
+
+
+SCALAR = {"u8", "s8", "u16", "s16", "u32", "s32", "u64", "s64", "f32", "f64", "int", "char", "short", "long", "float", "double", "uptr", "sptr",
+          "BOOL", "bool", "size_t", "unsigned", "signed", "unsigned char", "unsigned short", "unsigned int", "unsigned long", "signed char",
+          "vu8", "vu16", "vu32", "vs8", "vs16", "vs32", "wchar_t"}
+
+
+class TypeIndex:
+    """Where the types of a text are declared, found in ONE pass (a regex search per type over a 6 MB file made interview.c minutes long)."""
+    PLAIN = re.compile(r"\btypedef\b([^;{}()]*?)\b(\w+)\s*;")
+    BRACE_CLOSE = re.compile(r"\}[ \t]*(\w+)\s*;")
+    TAGGED = re.compile(r"\b(struct|union|enum)\s+(\w+)\s*\{")
+
+    def __init__(self, text):
+        self.text = text
+        self.plain = {}   # name -> (start, end, aliased type text)
+        self.brace = {}   # name -> (start, end, keyword of the body)
+        self.tagged = {}  # tag -> (start, end)
+        for m in self.PLAIN.finditer(text):
+            self.plain.setdefault(m.group(2), (m.start(), m.end(), " ".join(m.group(1).split())))
+        for m in self.BRACE_CLOSE.finditer(text):
+            name = m.group(1)
+            if name in self.brace or name in self.plain:
+                continue
+            depth, i = 0, m.start()
+            while i >= 0:
+                depth += (text[i] == "}") - (text[i] == "{")
+                if depth == 0:
+                    break
+                i -= 1
+            if i < 0:
+                continue
+            st = text.rfind("typedef", max(0, i - 80), i + 1)
+            head = text[st:i] if st >= 0 else ""
+            if st >= 0 and ";" not in head and "}" not in head:
+                self.brace[name] = (st, m.end(), (head.split() + [""])[1] if len(head.split()) > 1 else "")
+        for m in self.TAGGED.finditer(text):
+            if m.group(2) in self.tagged:
+                continue
+            depth, i = 0, m.end() - 1
+            while i < len(text):
+                depth += (text[i] == "{") - (text[i] == "}")
+                i += 1
+                if depth == 0:
+                    break
+            n = re.compile(r"\s*;").match(text, i)
+            if n:
+                self.tagged[m.group(2)] = (m.start(), n.end())
+
+
+def scalar_type(t, idx):
+    """True when the type text `t` is a pointer, a builtin or a typedef of one (`typedef u32 X;`, `typedef enum {..} X;`); `idx`: TypeIndex."""
+    t = re.sub(r"\b(?:const|volatile|static|register)\b", "", t).strip()
+    if t.endswith("*") or t in SCALAR:
+        return True
+    if re.fullmatch(r"[A-Za-z_]\w*", t):
+        if t in idx.plain:
+            base = idx.plain[t][2]
+            base = re.sub(r"^typedef\b", "", base).strip()
+            return scalar_type(base, idx) if base and base != t and not base.startswith(("struct", "union")) else False
+        if t in idx.brace:
+            return idx.brace[t][2] == "enum"
+    return False
 
 
 def retail_of(alias, kind, syms, mod, section_hint):
@@ -102,15 +170,37 @@ def analyse(text, syms, mod_name):
         break
     objs, unsupported = {}, []
 
+    # symbols of the data sections sorted by address: the owner of an address by bisection (the old linear scan made a TU with
+    # thousands of aliases quadratic: interview.c, 147k lines)
+    by_sec = {}
+    for n, (s, a, z) in by_name.items():
+        if s in (".rodata", ".data", ".bss"):
+            by_sec.setdefault(s, []).append((a, n, z))
+    for v in by_sec.values():
+        v.sort()
+    starts = {s: [a for a, _, _ in v] for s, v in by_sec.items()}
+    all_data = sorted((a, n, z, s) for s, v in by_sec.items() for a, n, z in v)
+    all_starts = [x[0] for x in all_data]
+
+    def holder(sec, addr):
+        """(address, name, size) of the symbol of `sec` that holds `addr`, or None (the last few symbols below: dtk symbols can nest)"""
+        v = by_sec.get(sec, [])
+        i = bisect.bisect_right(starts.get(sec, []), addr) - 1
+        for j in range(i, max(i - 8, -1), -1):
+            a, n, z = v[j]
+            if a <= addr < a + max(z, 1):
+                return a, n, z
+        return None
+
     def obj_for(addr, sec):
         if sec not in (".rodata", ".data", ".bss"):
             return None  # a view of code (jump table owner, function interior): nothing to define
         key = (sec, addr)
         if key not in objs:
             # the retail symbol that holds the address names it; an inner address gets the dtk name for it
-            home = next((n for n, (s, a, z) in by_name.items() if s == sec and a <= addr < a + max(z, 1)), None)
-            if home and by_name[home][1] == addr:
-                name = home
+            h = holder(sec, addr)
+            if h and h[0] == addr:
+                name = h[1]
             else:
                 name = f"lbl_{modnum}_{sec[1:]}_{addr:X}"
             objs[key] = Obj(name, sec, addr, modnum)
@@ -140,28 +230,31 @@ def analyse(text, syms, mod_name):
             return obj_for(by_name[rest][1], by_name[rest][0])
         if m["kind"] == "pad":
             addr = int(rest, 16)
-            home = next((n for n, (s, a, z) in by_name.items() if a <= addr < a + max(z, 1) and s in (".bss", ".data", ".rodata")), None)
+            home = next((s for s in (".bss", ".data", ".rodata") if holder(s, addr) is not None), None)
             if home is None:
                 # a hole between two retail symbols (dtk sized the owner short): the section of the one just below
-                below = max(((a, s) for n, (s, a, z) in by_name.items() if a <= addr and s in (".bss", ".data", ".rodata")), default=None)
-                if below is None:
+                i = bisect.bisect_right(all_starts, addr) - 1
+                if i < 0:
                     return None
-                return obj_for(addr, below[1])
-            return obj_for(addr, by_name[home][0])
+                return obj_for(addr, all_data[i][3])
+            return obj_for(addr, home)
         return None
 
-    # definitions (MWCC branch of the alias groups, or plain definitions)
+    # definitions (MWCC branch of the alias groups, or plain definitions). A group keeps whatever its MWCC branch holds besides
+    # alias definitions (a macro, a helper): `defs` entries are (span, body, kept text).
     defs = []
     for g in GROUP.finditer(text):
         if "__fzgx_" in g["a"] + g["b"]:
-            defs.append((g.span(), g["a"]))
-    spans = [s for s, _ in defs]
+            defs.append((g.span(), g["a"], group_residual(g["a"], g["b"])))
+    spans = sorted(s for s, _, _ in defs)
+    span_starts = [a for a, _ in spans]
     for m in DECL.finditer(text):
-        if any(a <= m.start() < b for a, b in spans):
+        i = bisect.bisect_right(span_starts, m.start()) - 1
+        if i >= 0 and spans[i][0] <= m.start() < spans[i][1]:
             continue
-        defs.append(((m.start(), m.end() + 1), m.group(0) + "\n"))
+        defs.append(((m.start(), m.end() + 1), m.group(0) + "\n", ""))
     aliases = set()
-    for span, body in defs:
+    for span, body, _keep in defs:
         for d in DECL.finditer(body):
             alias = d["name"]
             o = resolve(alias)
@@ -189,54 +282,157 @@ def analyse(text, syms, mod_name):
     return objs, defs, aliases, sorted(set(unsupported))
 
 
+def group_residual(a, b):
+    """What an alias group (`#ifdef __MWERKS__ a #else b #endif`) holds besides the alias definitions, re-wrapped the way it was
+    (the hoisted TU deletes the aliases; a macro or helper that shared the group stays, in the branch it belonged to)."""
+    def bare(t):
+        return re.sub(r"/\*.*?\*/|//[^\n]*|\s+", "", t)
+    ra = DECL.sub("", a)
+    rb = "".join(l for l in b.splitlines(True)
+                 if "__fzgx_" not in l and not re.match(r"\s*FZGX_OWNER\(", l) and "fzgx_interior.h" not in l)
+    rb = DECL.sub("", rb)
+    ra, rb = (ra if bare(ra) else ""), (rb if bare(rb) else "")
+    if ra and rb:
+        return f"#ifdef __MWERKS__\n{ra}#else\n{rb}#endif\n"
+    if ra:
+        return f"#ifdef __MWERKS__\n{ra}#endif\n"
+    if rb:
+        return f"#ifndef __MWERKS__\n{rb}#endif\n"
+    return ""
+
+
 def import_defs(module, names):
-    """{name: (plain definition text, include/extern lines)} from the data-import units (rel_import_defs.py)."""
+    """{name: (plain definition text, include/extern lines)} from the data-import units (rel_import_defs.py). One collect for all the
+    names: it parses each importer unit once (a call per name re-read the unit every time: minutes on interview.c)."""
     sys.path.insert(0, str(ROOT / "tools"))
     sys.path.insert(0, str(ROOT / "tools/consolidate"))
     import rel_import_defs
     from fzgx.project import Project
     p = Project()
     out = {}
-    for n in names:
-        found, _ = rel_import_defs.collect(p, module, [], {n})
-        if found:
-            inc, ext, _ = rel_import_defs.render_block(found, None)
-            out[n] = (found[0][0].render(), inc + ext)
+    names = set(names)
+    if not names:
+        return out
+    found, _ = rel_import_defs.collect(p, module, [], names)
+    for d, pre in found:
+        inc, ext, _ = rel_import_defs.render_block([(d, pre)], None)
+        out[d.name] = (d.render(), inc + ext)
     return out
 
 
-def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None):
-    notes = []
-    # a type seen on an `extern` line of the file wins over the scaffold's (the code is written against it)
-    by_name = {n for n, *_ in syms}
-    for o in objs.values():
-        file_ext = re.search(rf"^extern\s+((?:const\s+)?\w+(?:\s*\*+)?)\s*\b{re.escape(o.name)}\b\s*(\[[^\]]*\])?;", text, re.M)
-        if file_ext and (o.type is None or o.type != file_ext[1].strip()):
-            if o.type is not None:
-                notes.append(f"{o.name}: scaffold type {o.type} replaced by the file's extern type {file_ext[1].strip()}")
-            o.type = file_ext[1].strip()
-            if not o.arr and file_ext[2]:
-                o.arr = file_ext[2]
-        if o.type is None and o.extern_type:
-            o.type, o.arr = o.extern_type
-            notes.append(f"{o.name}: type {o.type}{o.arr} taken from a view declaration (no definition seen)")
-    spans = sorted(s for s, _ in defs)
+TYPE_WORDS = {"const", "volatile", "static", "extern", "struct", "union", "enum", "unsigned", "signed", "void", "char", "short", "int", "long",
+              "float", "double", "register", "typedef"}
+
+
+def type_decl(text, name, idx):
+    """(start, end) of the statement that declares the type `name` (`typedef .. name;`, `struct name {..};`), with the `#ifndef`
+    guard that wraps it when there is one; None when the text does not define it."""
+    if name in idx.plain:
+        start, end, _ = idx.plain[name]
+    elif name in idx.brace:
+        start, end, _ = idx.brace[name]
+    elif name in idx.tagged:
+        start, end = idx.tagged[name]
+    else:
+        return None
+    # the guard `#ifndef X / #define X / <decl> / #endif`
+    pre = text[:start].rstrip().splitlines()[-2:]
+    if len(pre) == 2 and pre[0].startswith("#ifndef") and pre[1].startswith("#define") and text[end:].lstrip().startswith("#endif"):
+        gs = text.rfind(pre[0], 0, start)
+        ge = text.index("#endif", end) + len("#endif")
+        return gs, ge
+    return start, end
+
+
+def lift_types(text, first, needed):
+    """Move the declarations of the types in `needed` that sit after offset `first` (inside function blocks) up to `first`, with the
+    types they use: the TU's definitions go there and must see them. Returns (text, [names moved], [names it could not find])."""
+    moved, missing, lifted = [], [], []
+    queue = list(needed)
+    seen = set()
+    idx = TypeIndex(text)
+    while queue:
+        n = queue.pop(0)
+        if n in seen or n in TYPE_WORDS:
+            continue
+        seen.add(n)
+        d = type_decl(text, n, idx)
+        if d is None:
+            continue
+        if d[0] < first:
+            continue
+        body = text[d[0]:d[1]]
+        lifted.append((d[0], d[1], n))
+        queue += [w for w in re.findall(r"\b[A-Za-z_]\w*\b", body) if w != n and w not in TYPE_WORDS]
+    if not lifted:
+        return text, [], []
+    lifted = sorted(set(lifted))
+    # a type that another one names goes first (by value or by pointer, C needs the name declared); the file's order otherwise
+    names = {n for _, _, n in lifted}
+    deps = {n: {w for w in re.findall(r"\b[A-Za-z_]\w*\b", text[a:b]) if w in names and w != n} for a, b, n in lifted}
+    order, done = [], set()
+    while len(order) < len(lifted):
+        nxt = next((x for x in lifted if x[2] not in done and deps[x[2]] <= done), None) or next(x for x in lifted if x[2] not in done)
+        order.append(nxt)
+        done.add(nxt[2])
+    pieces = [text[a:b] for a, b, _ in order]
     out, pos = [], 0
-    for a, b in spans:
+    for a, b, _ in lifted:
+        if a < pos:
+            continue
         out.append(text[pos:a])
         pos = b
     out.append(text[pos:])
     text = "".join(out)
-    text = PRIMER.sub("", text)
+    k = text.find("/* fzgx:begin")
+    k = first if k < 0 else min(first, k)
+    return text[:k] + "\n".join(pieces) + "\n" + text[k:], [n for _, _, n in lifted], missing
+
+
+def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None):
+    notes = []
+    # a type seen on an `extern` line of the file wins over the scaffold's (the code is written against it): one pass over the file
+    file_ext = {}
+    for m in re.finditer(r"^extern\s+((?:const\s+)?\w+(?:\s*\*+)?)\s*\b(\w+)\b\s*(\[[^\]]*\])?;", text, re.M):
+        file_ext.setdefault(m.group(2), (m.group(1).strip(), m.group(3)))
     for o in objs.values():
-        text = re.sub(rf"^extern\s+(?:const\s+)?\w+(?:\s*\*+)?\s*\b{re.escape(o.name)}\b\s*(?:\[[^\]]*\])?;[ \t]*\n", "", text, flags=re.M)
-    for alias in sorted(aliases, key=len, reverse=True):
+        fe = file_ext.get(o.name)
+        if fe and (o.type is None or o.type != fe[0]):
+            if o.type is not None:
+                notes.append(f"{o.name}: scaffold type {o.type} replaced by the file's extern type {fe[0]}")
+            o.type = fe[0]
+            if not o.arr and fe[1]:
+                o.arr = fe[1]
+        if o.type is None and o.extern_type:
+            o.type, o.arr = o.extern_type
+            notes.append(f"{o.name}: type {o.type}{o.arr} taken from a view declaration (no definition seen)")
+    spans = sorted(((sp, keep) for sp, _, keep in defs), key=lambda x: x[0])
+    out, pos = [], 0
+    for (a, b), keep in spans:
+        out.append(text[pos:a])
+        if keep:
+            out.append(keep)  # what the MWCC branch of an alias group held besides alias definitions
+            notes.append(f"kept the non-alias text of an `#ifdef __MWERKS__` group at offset {a}: {keep.strip()[:60]!r}")
+        pos = b
+    out.append(text[pos:])
+    text = "".join(out)
+    text = PRIMER.sub("", text)
+    names = {o.name for o in objs.values()}
+    text = re.sub(r"^extern\s+(?:const\s+)?\w+(?:\s*\*+)?\s*\b(\w+)\b\s*(?:\[[^\]]*\])?;[ \t]*\n",
+                  lambda m: "" if m.group(1) in names else m.group(0), text, flags=re.M)
+    # every alias to its object in ONE pass (one substitution per alias made the cost quadratic)
+    amap = {}
+    for alias in aliases:
         o = next((x for x in objs.values() if alias in x.aliases), None)
-        if o is None:
-            continue
-        if not o.arr:
-            text = re.sub(rf"\b{re.escape(alias)}\[0\]", o.name, text)
-        text = re.sub(rf"\b{re.escape(alias)}\b", o.name, text)
+        if o is not None:
+            amap[alias] = o
+    if amap:
+        def sub(m):
+            o = amap.get(m.group(1))
+            if o is None:
+                return m.group(0)
+            return o.name if (m.group(2) and not o.arr) else o.name + (m.group(2) or "")
+        text = re.sub(r"\b([A-Za-z_]\w*)\b(\[0\])?", sub, text)
     if "FZGX_OWNER" not in text and "__fzgx_owner" not in text:
         text = text.replace('#include "fzgx_interior.h"\n', "", 1)
     if static_helpers:
@@ -244,12 +440,17 @@ def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None):
     block = ["/* The objects of this TU, in retail order. MWCC lays zero initialised objects out in definition order",
              " * (uninitialised ones follow their first use), so every scalar carries `= 0`. */"]
     bad, imported, pre_lines = [], [], []
-    imp = import_defs(module, [o.name for o in objs.values() if o.definition() is None]) if module else {}
+    imp = import_defs(module, [o.name for o in objs.values() if o.definition(lambda t: True) is None]) if module else {}
+    # the names the file already defines under their retail name, found once
+    defined = {m.group(1) for m in re.finditer(
+        r"^(?!extern\b|static\b|return\b|goto\b|else\b|case\b|typedef\b)[A-Za-z_][\w \t\*]*?\b(\w+)\s*(?:\[[^\]]*\])*\s*(?:=|;)", text, re.M) if m.group(1) in names}
+    tidx = TypeIndex(text)
+    scalar = lambda t: scalar_type(t, tidx)
     for o in sorted(objs.values(), key=lambda o: ((".rodata", ".data", ".bss").index(o.sec), o.addr)):
-        if re.search(rf"^(?!extern\b|static\b|return\b|goto\b|else\b|case\b|typedef\b)[A-Za-z_][\w \t\*]*?\b{re.escape(o.name)}\b\s*(?:\[[^\]]*\])*\s*(?:=|;)", text, re.M):
+        if o.name in defined:
             notes.append(f"{o.name}: the file already defines it under its retail name (kept in place, its order decides)")
             continue
-        d = o.definition()
+        d = o.definition(scalar)
         if d is None and o.name in imp:
             d, inc = imp[o.name]
             d = d.rstrip("\n")
@@ -257,13 +458,24 @@ def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None):
             imported.append(o.name)
             if o.sec == ".bss" and "=" not in d:
                 bad.append(o.name)  # an uninitialised aggregate: MWCC orders it by first use, the byte comparison decides
+        elif d is not None and o.sec == ".bss" and "=" not in d:
+            bad.append(o.name)  # an uninitialised aggregate or struct: first-use order
         if d is None:
             bad.append(o.name)
             d = f"/* TODO {o.sec} array/aggregate {o.name}: no definition order available for it */"
         block.append(d)
     notes.append(f"{len(imported)} aggregate definitions taken from the data imports (rel_import_defs.py): " + ", ".join(imported[:8]) + (" ..." if len(imported) > 8 else "")) if imported else None
-    # the block goes where the prologue's types are all known: right before the first function block
+    # the block goes where the prologue's types are all known: right before the first function block, with the declarations of the types
+    # its definitions name that the function blocks carry (lifted up: the definitions are one block in retail order)
     k = text.find("/* fzgx:begin")
+    first = k if k >= 0 else len(text)
+    words = {w for o in objs.values() for w in re.findall(r"\b[A-Za-z_]\w*\b", (o.type or "") + o.arr) if w not in TYPE_WORDS and w not in SCALAR}
+    words |= {w for d in block for w in re.findall(r"\b[A-Za-z_]\w*\b", d.split("=")[0]) if w not in TYPE_WORDS and w not in SCALAR and w not in names}
+    if k >= 0 and words:
+        text, moved, _ = lift_types(text, k, sorted(words))
+        if moved:
+            notes.append("type declarations moved up before the objects' block (they were inside function blocks): " + ", ".join(moved[:8]))
+        k = text.find("/* fzgx:begin")
     if k >= 0:
         text = text[:k] + "".join(i + "\n" for i in pre_lines) + "\n".join(block) + "\n\n" + text[k:]
     else:
@@ -272,6 +484,50 @@ def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None):
         text = text[:end] + ("\n" if not text[:end].endswith("\n\n") else "") + "".join(i + "\n" for i in pre_lines) + "\n".join(block) + "\n\n" + text[end:].lstrip("\n")
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text, notes, bad
+
+
+POOLSTR = re.compile(r'^static\s+const\s+char\s+(\w*fzgx_pool_strings_\w+)\s*\[[^\]]*\]\s*=\s*((?:"(?:[^"\\\n]|\\.)*"\s*)+);[ \t]*(?:/\*.*?\*/)?[ \t]*\n', re.M)
+
+
+def pool_strings(text):
+    """The per-function string copies (`static const char fn_X_fzgx_pool_strings_lbl_<m>_rodata_<ADDR>_<OFF>[N] = "...";`) go back to the
+    string literals they stand for: each use becomes the literal, the definition goes. Under MWCC the literal is pooled at its first use,
+    which is where retail has it; a copy named after a .rodata address needs `#pragma readonly_strings on` at the top of the TU (strings
+    otherwise go to .data). Returns (text, [names])."""
+    found = {m.group(1): " ".join(m.group(2).split()) for m in POOLSTR.finditer(text)}
+    if not found:
+        return text, []
+    text = POOLSTR.sub("", text)
+    text = re.sub(r"\b(\w*fzgx_pool_strings_\w+)\b", lambda m: found.get(m.group(1), m.group(0)), text)
+    if any("_rodata_" in n for n in found) and not re.search(r"#pragma\s+readonly_strings\s+on", text):
+        inc = list(re.finditer(r'^#include[^\n]*\n', text, re.M))
+        k = inc[-1].end() if inc else 0
+        text = text[:k] + "#pragma readonly_strings on\n" + text[k:]
+    return text, sorted(found)
+
+
+def size_fixes(p, module, objs, elf):
+    """[(Obj, new element count, retail size, compiled size)] for the single-dimension arrays whose compiled size differs from the retail
+    symbol's (the scaffold copy was sized in bytes or by another view): the element size is the compiled size over the count."""
+    syms = p.symbols(module)
+    sizes = {}
+    for sy in elf.symbols():
+        if sy["size"] and sy["name"]:
+            sizes[sy["name"]] = sy["size"]
+    out = []
+    for o in objs.values():
+        want = syms[o.name].size if o.name in syms else 0
+        have = sizes.get(o.name)
+        if not want or not have or have == want:
+            continue
+        m = re.fullmatch(r"\[(0x[0-9A-Fa-f]+|\d+)\]", o.arr or "")
+        if m:
+            n = int(m.group(1), 0)
+            if n and have % n == 0 and want % (have // n) == 0:
+                out.append((o, want // (have // n), want, have))
+                continue
+        out.append((o, None, want, have))
+    return out
 
 
 def main():
@@ -292,25 +548,38 @@ def main():
     text = re.sub(r"\b(fn_\d+_[0-9A-Fa-f]+)__\1_(?=\w)", r"\1__", text)
     text = re.sub(r"\b(fn_\d+_[0-9A-Fa-f]+)_fzgx_(obj|pad)_", r"\1__fzgx_\2_", text)
     syms = load_symbols(a.symbols or ROOT / "config/GFZE01" / module / "symbols.txt")
+    text, strings = pool_strings(text)
     objs, defs, aliases, unsupported = analyse(text, syms, module)
     new, notes, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers, module)
+    if strings:
+        notes.append(f"{len(strings)} pool string copies went back to literals: " + ", ".join(strings[:4]) + (" ..." if len(strings) > 4 else ""))
     for o in sorted(objs.values(), key=lambda o: (o.sec, o.addr)):
         print(f"{o.sec:7} {o.addr:#09x} {o.name:24} {(o.type or '?')}{o.arr} <- {', '.join(sorted(o.aliases))}", file=sys.stderr)
     for n in notes:
         print("note:", n, file=sys.stderr)
     hdir = Path(a.headers) if a.headers else ROOT / "include/rel" / module
     mismatched = {}  # object -> (header declaration, new type, [headers])
+    # one pass per header (a regex search per object and header made interview.c's 9,000 objects minutes long)
+    decls = {}  # name -> [(header, declaration text)]
+    ext_re = re.compile(r"^extern\s+(?:const\s+)?(\w[\w\s]*?\s*\**)\s*\b(\w+)\b\s*(\[[^\]]*\])?;", re.M)
+    obj_re = re.compile(r"^extern\s+(Obj_\w+)\s+(\w+);", re.M)
+    for h in sorted(hdir.glob("*.h")):
+        ht = h.read_text()
+        first = {}  # the first plain `extern T NAME[..];` of the header wins, then an `extern Obj_X NAME;` whose typedef is there
+        for m in ext_re.finditer(ht):
+            first.setdefault(m.group(2), m.group(1).strip() + (m.group(3) or ""))
+        for m in obj_re.finditer(ht):
+            if m.group(2) not in first and re.search(rf"^typedef struct \{{.*?\}} {re.escape(m.group(1))};", ht, re.M | re.S):
+                first[m.group(2)] = m.group(1)
+        for n, d in first.items():
+            decls.setdefault(n, []).append((h.name, d))
     for o in sorted(objs.values(), key=lambda o: o.addr):
         mine = (o.type or "").replace("static ", "").strip() + o.arr
         if not mine:
             continue  # no definition emitted for it (listed under MANUAL)
-        for h in sorted(hdir.glob("*.h")):
-            ht = h.read_text()
-            m = re.search(rf"^extern\s+(?:const\s+)?(\w[\w\s]*?\s*\**)\s*\b{re.escape(o.name)}\b\s*(\[[^\]]*\])?;", ht, re.M)
-            struct = re.search(rf"^typedef struct \{{.*?\}} (Obj_\w+);\n(?:[^\n]*\n)*?extern \1 {re.escape(o.name)};", ht, re.M | re.S)
-            decl = (m[1].strip() + (m[2] or "")) if m else (struct[1] if struct else None)
-            if decl and decl.replace(" ", "") != mine.replace(" ", ""):
-                mismatched.setdefault(o.name, (decl, mine, []))[2].append(h.name)
+        for hname, decl in decls.get(o.name, []):
+            if decl.replace(" ", "") != mine.replace(" ", ""):
+                mismatched.setdefault(o.name, (decl, mine, []))[2].append(hname)
     todo = []
     for name, (decl, mine, headers) in mismatched.items():
         print(f"header: {', '.join(headers)} declare {name} as `{decl}`, now defined as `{mine}`", file=sys.stderr)
@@ -337,12 +606,16 @@ def main():
     if views:
         todo.append(f"{len(views)} object(s) get their type from a view declaration only, no definition was seen ({', '.join(views[:5])}{'...' if len(views) > 5 else ''}): "
                     "check each type (an `u8[]` placeholder is not an object layout) against the retail size in symbols.txt")
-    if a.apply:
-        path.write_text(new)
-    elif a.out:
-        Path(a.out).write_text(new)
-    else:
-        sys.stdout.writelines(difflib.unified_diff(original.splitlines(True), new.splitlines(True), f"a/src/{a.tu}", f"b/src/{a.tu}"))
+    def emit():  # after --check: its array-length fixes rewrite `new`
+        if a.apply:
+            path.write_text(new)
+        elif a.out:
+            Path(a.out).write_text(new)
+        else:
+            sys.stdout.writelines(difflib.unified_diff(original.splitlines(True), new.splitlines(True), f"a/src/{a.tu}", f"b/src/{a.tu}"))
+
+    if not a.check:
+        emit()
     if a.check:
         sys.path.insert(0, str(ROOT / "tools"))
         sys.path.insert(0, str(ROOT / "tools/consolidate"))
@@ -351,6 +624,24 @@ def main():
         from fzgx.project import Project
         p = Project()
         obj, msg = tutrial.compile_tu(p, a.tu, text=new)
+        for _ in range(2):  # an array sized in bytes (PasteSlot[0x81C0]): the retail size and the compiled one give the element count
+            if not obj:
+                break
+            fixes = size_fixes(p, module, objs, poolfix.Elf(obj.read_bytes()))
+            todo_sizes = [f for f in fixes if f[1] is None]
+            fixable = [f for f in fixes if f[1] is not None]
+            if not fixable:
+                break
+            for o, n, want, have in fixable:
+                notes.append(f"{o.name}: defined {have:#x} B, retail has {want:#x} B: array length {o.arr} -> [{n:#x}]")
+                o.arr = f"[{n:#x}]"
+            new, notes2, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers, module)
+            notes += [n for n in notes2 if n not in notes]
+            obj, msg = tutrial.compile_tu(p, a.tu, text=new)
+        if obj:
+            for o, n, want, have in [f for f in size_fixes(p, module, objs, poolfix.Elf(obj.read_bytes())) if f[1] is None]:
+                todo.append(f"{o.name}: defined {have:#x} B but retail's symbol is {want:#x} B (symbols.txt): fix the type or the length by hand")
+        emit()
         if not obj:
             todo.insert(0, "the rewritten TU does not compile (fix the manual items below first, then re-run --check):\n" + msg.strip()[-600:])
             print(f"\nTO DO before rel_hoist.py ({len(todo)}):", file=sys.stderr)

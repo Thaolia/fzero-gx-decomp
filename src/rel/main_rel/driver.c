@@ -4,15 +4,9 @@
 #include "rel/main_rel/rob_object.h"
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
-/* driver.h types these two by their retail size; fn_1_A96FC's block owns their definitions. */
-#define lbl_1_data_35A70 fzgx_driver_h_lbl_1_data_35A70
-#define lbl_1_bss_71674 fzgx_driver_h_lbl_1_bss_71674
+
 #include "rel/main_rel/driver_pose.h"
 #include "rel/main_rel/driver.h"
-#undef lbl_1_data_35A70
-#undef lbl_1_bss_71674
-/* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
-#define DRIVER_C_PROLOGUE
 #include "rel/main_rel/prog.h"
 #include "psvec.h"
 #include "fzgx_ppcfp_expr.h"
@@ -24,20 +18,13 @@
 #include "runtime/va_list.h"
 #include "mathutil_lc.h"
 
-
-
-
-
-
-
-
+/* The .bss objects of this TU: MWCC lays uninitialised objects out in the order the code first uses them, which is
+ * retail's. The counter sits at the next 8-byte boundary after the table pointer (retail 0x6F640). */
+uptr lbl_1_bss_6F638;
+u32 lbl_1_bss_6F640 __attribute__((aligned(8)));
 
 struct fn_1_A7F84_lbl_801A6D00 {
     uptr unk_0;
-};
-
-struct fn_1_A7F84_lbl_1_rodata_4A28 {
-    f32 unk_0;
 };
 
 typedef struct FnA8528Config {
@@ -62,19 +49,6 @@ typedef struct FnA861CVehicle {
     f32 unk_c0;
 } FnA861CVehicle;
 
-typedef struct {
-    u8 kind;
-    u8 callback;
-    u8 flags;
-    u8 pad3;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 padA;
-    void *data;
-} Fn1A9250Entry;
-
-
 typedef struct FnA8834Vehicle {
     u8 pad_0[8];
     f32 unk_8;
@@ -87,9 +61,6 @@ typedef struct FnA8834Vehicle {
     u8 pad_c4[0x1fc - 0xc4];
     f32 unk_1fc;
 } FnA8834Vehicle;
-
-
-
 
 typedef struct Resource {
 #if FZGX_RETAIL_LAYOUT
@@ -120,7 +91,6 @@ struct fn_1_A8270_Entry {
 	u8 pad_C[0x18];
 };
 
-
 struct fn_1_A8270_Rec {
 	u8 pad_0[4];
 	u32 unk_4;
@@ -134,7 +104,6 @@ typedef struct CarR29 {
     u8 unk_00[0x14];
     f32 unk_14;
 } CarR29;
-
 
 typedef DriverModelMtx A7B5C_Mtx;
 typedef DriverModelVec3 fn_1_A7B5C_Vec3;
@@ -151,23 +120,12 @@ typedef struct fn_1_A89B0_Arg1 {
     f32 unk_1FC;
 } fn_1_A89B0_Arg1;
 
-
 typedef void (*VIRetraceCallback)(u32 retraceCount);
-
-typedef struct RelModule {
-    void *module;
-    void *bss;
-} RelModule;
 
 #include "game/main_rel/car_types.h"
 /* the three consecutive pointers at Car::unk_394 */
 #define CAR_SLOT(c, i) (*(void **)((u8 *)(c) + (i) * (s32)sizeof(void *) + (uptr)&((Car *)0)->unk_394))
-extern char *strcpy(char *dst, const char *src);
-extern size_t strlen(const char *str);
-extern u32 fn_1_451C(void);
 extern int sprintf(char *s, const char *format, ...);
-extern void fn_1_A5AA0(const char *path, RelModule *rel);
-extern void fn_1_A5C98(RelModule *rel);
 extern VIRetraceCallback fn_8001A78C(VIRetraceCallback callback);
 extern VIRetraceCallback fn_8001A7D0(VIRetraceCallback callback);
 extern void fn_1_3920(void);
@@ -196,7 +154,6 @@ extern void lbl_8006DFC4(void *pos);
 extern void lbl_8006DB30(void);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 extern void fn_800711A8(void *value);
-extern void OSReport(const char *msg, ...);
 extern void lbl_8006E0A4(void *arg0);
 extern void lbl_8006E0B4(f32, f32, f32);
 extern void fn_1_556B8(void *value);
@@ -218,36 +175,17 @@ extern void fn_1_12A2D0(s32 value);
 extern sptr fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_12A2C4(u32 value);
 extern void fn_1_A7B5C(A7B5C_Obj *obj, A7B5C_Src *src, s8 kind, s8 type, fn_1_A7B5C_Vec3 *pos);
-extern struct fn_1_A7F84_lbl_1_rodata_4A28 lbl_1_rodata_4A28;
 extern void lbl_8006D91C(s16);
 extern void lbl_8006D998(s16);
 extern uptr fn_80077A18(void);
 extern void lbl_8006D9D8(void *);
 extern void fn_80077A20(struct fn_1_A8270_Rec *, void *);
 extern void fn_1_55FC4(f32 scale);
-extern f32 lbl_1_rodata_4A34[25];
-extern Fn1A9250Entry lbl_1_bss_70658[];
 extern void fn_1_A861C(DriverModel *cam, FnA861CVehicle *veh);
 extern void fn_1_A8834(DriverModel *cam, FnA8834Vehicle *veh);
 extern void fn_1_A9420(u8 value);
 extern s32 fn_8008077C(char *buf, const char *format, __va_list args);
 extern int fn_1_A948C(const char *str);
-extern void fn_1_49410(void);
-extern void fn_1_494DC(s16 index);
-extern void fn_1_520A0(void);
-extern void fn_1_52088(void);
-extern u32 lbl_1_bss_71658[6];
-extern void fn_1_49714(f32 value1, f32 value2, f32 value3);
-extern void fn_1_49680(f32 value1, f32 value2);
-extern void fn_1_A93C4(u32 arg0);
-extern void fn_1_4A0D8(const char *s);
-extern void fn_1_520CC(void);
-#include "font_color.h"
-#include "fzgx_interior.h"
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code: see font_color.h */
-extern void fn_1_49514(u32 *value);
-#endif
 extern void fn_8006F6A8(void *arg0);
 extern void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side);
 extern void fn_1_A943C(u32 arg0, u32 arg1);
@@ -257,9 +195,6 @@ extern void fn_1_A96BC(void);
 extern f32 lbl_8006D0B4(f32);
 extern void lbl_8006D668(void *);
 extern void fn_1_44884(Vec3 *dir);
-extern FontInfo lbl_1_data_1AEA8[];
-extern char *strchr(const char *str, int c);
-extern char *strrchr(const char *str, int c);
 
 /* fzgx:begin fn_1_A7294 */
 Obj_1_data_34348 lbl_1_data_34348 = {0x00, 0x01, 0x05, 0x07, 0x08, 0x0C, 0x0D, 0x10, 0x12, 0x17};
@@ -267,7 +202,6 @@ Obj_1_data_34348 lbl_1_data_34348 = {0x00, 0x01, 0x05, 0x07, 0x08, 0x0C, 0x0D, 0
 typedef struct {
     f32 x, y, z;
 } fn_1_A7294_Vec3;
-
 
 void fn_1_A7294(Car *arg0, u32 count) {
     Car *e;
@@ -333,9 +267,7 @@ void fn_1_A7294(Car *arg0, u32 count) {
 static char driver_texture_format[] = "%s_100.tpl";
 static char driver_texture_variant_format[] = "%s_100_cv%d.tpl";
 
-
 typedef DriverModel Slot;
-
 
 #pragma opt_common_subs off
 static inline Slot * fn_1_A744C_array_read(Slot * *array, s32 index) { return array[index]; }
@@ -398,8 +330,6 @@ typedef Car Fn1A75dcObject;
 
 typedef DriverModel Fn1A75dcEntry;  /* unk_108 lands past the widened unk_fc on LP64 (M-120) */
 
-
-
 #pragma opt_propagation off
 static inline void * fn_1_A75DC_read_pointer_(Fn1A75dcObject * owner) { return owner->unk_394; }
 void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
@@ -427,8 +357,7 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
                 slot = fn_1_12CCB0(index, lab_t1);
             }
             if (slot >= 0) {
-                /* WARNING: compiler-diff device, not original code: the no-op cast keeps MWCC's @N numbering */
-                if ((sptr)arg == 0) {
+                if (arg == 0) {
                     sprintf(buffer, driver_texture_format,
                         ((char **)lbl_1_data_20D1C)[slot]);
                 } else {
@@ -560,8 +489,6 @@ void fn_1_A7968(void) {
 
 /* fzgx:begin fn_1_A79D8 */
 
-
-
 void fn_1_A79D8(u32 arg0, DriverModelVec3 *arg1) {
     uptr *table = *(uptr **)&lbl_1_bss_6F638;
     DriverModel *obj = (DriverModel *)table[arg0];
@@ -610,18 +537,9 @@ void fn_1_A7B30(s32 index, FnA7B30Vector *out) {
 /* fzgx:begin fn_1_A7B5C */
 typedef signed char s8;
 
-
-
-
 typedef unsigned char u8;
 
-
-
-
 typedef float f32;
-
-
-
 
 typedef struct {
 u8 unk_0;
@@ -636,7 +554,6 @@ u8 unk_8;
 u8 unk_9;
 u8 pad_A[0x2];
 } fn_1_A7B5C_Obj_1_data_34348;
-
 
 typedef struct {
 u32 unk_0;
@@ -653,10 +570,6 @@ f32 unk_54;
 f32 unk_58;
 u8 pad_5C[0xF74];
 } fn_1_A7B5C_Obj_1_data_345D4;
-
-
-
-
 
 #pragma opt_propagation off
 
@@ -766,35 +679,6 @@ lbl_8006DB30();
 
 /* fzgx:begin fn_1_A7E60 */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // Initialize the selected car data and build its localized display values.
 void fn_1_A7E60(s8 arg0, s8 arg1, DriverModel *object, s32 arg3, void *arg4) {
     char buffer[0x80];
@@ -843,7 +727,7 @@ void fn_1_A7F84(void *arg0, u32 arg1) {
         lbl_8006D998(0x4000U);
         mathutil_mtxA_rotate_y((*(s16 *)((u8 *)(arg0) + 4)));
         mathutil_mtxA_rotate_x(0U);
-        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 12)) = lbl_1_rodata_4A28.unk_0;
+        (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 12)) = 0.0f;
         (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 28)) = (*(f32 *)((u8 *)(arg0) + 28));
         (*(f32 *)(((*((struct fn_1_A7F84_lbl_801A6D00 *)&lbl_801A6D00)).unk_0) + 44)) = (*(f32 *)((u8 *)(arg0) + 32));
         return;
@@ -905,7 +789,79 @@ void fn_1_A7F84(void *arg0, u32 arg1) {
     }
 }
 
-/* retail data of this TU that follows the fn_1_A7F84 switch table */
+#pragma opt_propagation reset
+/* fzgx:end fn_1_A7F84 */
+
+/* fzgx:begin fn_1_A8270 */
+static inline s8 tab_index(s8 c) {
+	const s8 *p = (const s8 *)&lbl_1_data_34348;
+	s32 k;
+	for (k = 0; k < 10; k++) {
+		if (c == *p) {
+			return k;
+		}
+		p++;
+	}
+	return 0;
+}
+
+#pragma opt_loop_invariants off
+void fn_1_A8270(DriverModel *self, s32 arg1) {
+	s32 i;
+	uptr *out;
+	void *unk_104;
+	struct fn_1_A8270_Entry *ent;
+	struct fn_1_A8270_Rec *rec;
+	s32 ok;
+    s32 lab_t0;
+
+	unk_104 = self->unk_104;
+	out = (uptr *)fn_80077A18();
+	lbl_8006DAEC();
+	for (i = 0; i < self->unk_100; i++) {
+		ent = &((struct fn_1_A8270_Entry *)self->unk_fc)[i];
+		rec = (struct fn_1_A8270_Rec *)fn_80071268( (void *)(unk_104), (void *)(ent->unk_4));
+		if (rec != 0) {
+			lbl_8006D9D8(&self->unk_f0);
+			mathutil_mtxA_rotate_z(self->unk_ee);
+			lab_t0 = self->unk_ea;
+			mathutil_mtxA_rotate_y(lab_t0);
+			mathutil_mtxA_rotate_x(self->unk_ec);
+			if (self->unk_e9 != 0) {
+				lbl_8006E0A4(&lbl_1_data_35654[self->unk_e8 * 3]);
+			}
+			if (self->unk_e9 != 0) {
+				lbl_8006E14C(FZGX_BE_F32_LOAD(&((const f32 *)lbl_1_data_355A4)[self->unk_e8]));
+			}
+			ok = 1;
+			if ((FZGX_BE32_LOAD(&rec->unk_4) & 0xC) != 0 && ent->unk_8 != 0) {
+				s32 j;
+				for (j = 0; j < rec->count; j++) {
+					const s8 *str = (const s8 *)ent->unk_8;
+					u8 c = str[j];
+					s8 idx = tab_index(c);
+					out[j] = (uptr)&self->parts[idx];
+				}
+			} else if ((FZGX_BE32_LOAD(&rec->unk_4) & 0xC) != 0) {
+				fn_80077A20(rec, 0);
+			} else {
+				ok = 0;
+			}
+			if (ok != 0) {
+				if (arg1 != 0) {
+					lbl_8006E14C(5.0f);
+					fn_1_55FC4(5.0f);
+				}
+				fn_80072558();
+				fn_1_556B8( (struct fn_1_A8270_Rec *)(rec));
+			}
+		}
+	}
+	lbl_8006DB30();
+}
+#pragma opt_loop_invariants reset
+
+/* data tables, defined after their last user in this part of the file */
 f32 lbl_1_data_343C4[132] = {
     0.0f, 0.620000005f, 1.08500004f, 0.0f, 0.359999985f, -0.471500009f, 0.0f, 0.550000012f, 0.115000002f, 0.0f, 0.505000055f, 0.400000006f,
     0.0f, 0.525000036f, -1.01000011f, 0.0f, 0.630000055f, -1.28999996f, 0.0f, 0.430000037f, -0.665000021f, 0.0f, 0.435000002f, -0.610000014f,
@@ -990,82 +946,10 @@ f32 lbl_1_data_35864[0x4B] = {
     0.0f, 0.239999995f, 0.0799999982f, 0.0f, 0.239999995f, 0.0799999982f, 0.0f, 0.239999995f, 0.0799999982f, 0.0f, 0.119999997f, 0.109999999f,
     0.0f, 0.159999996f, -0.00999999978f
 };
-#pragma opt_propagation reset
-/* fzgx:end fn_1_A7F84 */
-
-/* fzgx:begin fn_1_A8270 */
-static inline s8 tab_index(s8 c) {
-	const s8 *p = (const s8 *)&lbl_1_data_34348;
-	s32 k;
-	for (k = 0; k < 10; k++) {
-		if (c == *p) {
-			return k;
-		}
-		p++;
-	}
-	return 0;
-}
-
-#pragma opt_loop_invariants off
-void fn_1_A8270(DriverModel *self, s32 arg1) {
-	s32 i;
-	uptr *out;
-	void *unk_104;
-	struct fn_1_A8270_Entry *ent;
-	struct fn_1_A8270_Rec *rec;
-	s32 ok;
-    s32 lab_t0;
-
-	unk_104 = self->unk_104;
-	out = (uptr *)fn_80077A18();
-	lbl_8006DAEC();
-	for (i = 0; i < self->unk_100; i++) {
-		ent = &((struct fn_1_A8270_Entry *)self->unk_fc)[i];
-		rec = (struct fn_1_A8270_Rec *)fn_80071268( (void *)(unk_104), (void *)(ent->unk_4));
-		if (rec != 0) {
-			lbl_8006D9D8(&self->unk_f0);
-			mathutil_mtxA_rotate_z(self->unk_ee);
-			lab_t0 = self->unk_ea;
-			mathutil_mtxA_rotate_y(lab_t0);
-			mathutil_mtxA_rotate_x(self->unk_ec);
-			if (self->unk_e9 != 0) {
-				lbl_8006E0A4(&lbl_1_data_35654[self->unk_e8 * 3]);
-			}
-			if (self->unk_e9 != 0) {
-				lbl_8006E14C(FZGX_BE_F32_LOAD(&((const f32 *)lbl_1_data_355A4)[self->unk_e8]));
-			}
-			ok = 1;
-			if ((FZGX_BE32_LOAD(&rec->unk_4) & 0xC) != 0 && ent->unk_8 != 0) {
-				s32 j;
-				for (j = 0; j < rec->count; j++) {
-					const s8 *str = (const s8 *)ent->unk_8;
-					u8 c = str[j];
-					s8 idx = tab_index(c);
-					out[j] = (uptr)&self->parts[idx];
-				}
-			} else if ((FZGX_BE32_LOAD(&rec->unk_4) & 0xC) != 0) {
-				fn_80077A20(rec, 0);
-			} else {
-				ok = 0;
-			}
-			if (ok != 0) {
-				if (arg1 != 0) {
-					lbl_8006E14C((lbl_1_rodata_4A34)[0]);
-					fn_1_55FC4((lbl_1_rodata_4A34)[0]);
-				}
-				fn_80072558();
-				fn_1_556B8( (struct fn_1_A8270_Rec *)(rec));
-			}
-		}
-	}
-	lbl_8006DB30();
-}
-#pragma opt_loop_invariants reset
 /* fzgx:end fn_1_A8270 */
 
+
 /* fzgx:begin fn_1_A8528 */
-
-
 
 // Initializes the driver's state from the active configuration and shared systems.
 void fn_1_A8528(void *arg0, void *arg1) {
@@ -1107,14 +991,6 @@ void fn_1_A8528(void *arg0, void *arg1) {
 // Types (and the externs that name them) of driver.c, hoisted out of its prologue so that
 // a block can compile standalone and under the prologue. Hand-owned (librarian).
 
-
-
-
-
-
-
-
-
 /* begin game/main_rel/shared_types.h (deltawave784/fzgx, CC0) */
 #ifndef GAME_MAIN_REL_SHARED_TYPES_H
 #define GAME_MAIN_REL_SHARED_TYPES_H
@@ -1122,20 +998,9 @@ void fn_1_A8528(void *arg0, void *arg1) {
 // Types that two or more main_rel TU type headers defined identically; one definition here so
 // the TU headers can be included together. Hand-owned (librarian).
 
-
-
-
-
-
-
 #endif  // GAME_MAIN_REL_SHARED_TYPES_H
 
 /* end game/main_rel/shared_types.h */
-
-
-
-
-
 
 #endif  // GAME_MAIN_REL_DRIVER_TYPES_H
 
@@ -1146,31 +1011,6 @@ extern void (*lbl_1_bss_7167C)(void);
 extern void (*lbl_1_bss_71680)(void);
 extern void (*lbl_1_bss_71684)(void);
 extern void (*lbl_1_bss_71688)(void);
-
-/* The TU's shared literal pool (lbl_1_rodata_4A28 .. +0x40) in retail order, so the
- * function's own literals dedupe onto retail's displacements. */
-#pragma section code_type ".fzgxpool"
-__declspec(section ".fzgxpool") static void fzgx_pool_prime_a861c(void) {
-    volatile f32 s;  /* fzgx-allow: S2 pool primer sink */
-    s = 0.0f;
-    s = -0.1f;
-    s = 0.1f;
-    s = 5.0f;
-    s = 0.5f;
-    s = 50.0f;
-    s = 10.0f;
-    s = 57.2957763671875f;
-    s = -10.0f;
-    s = 0.2f;
-    s = -30.0f;
-    s = 1.8518518209457397f;
-    s = -1.8518518209457397f;
-    s = 4.166666507720947f;
-    s = 25.0f;
-    s = 30.0f;
-    s = 182.04444885253906f;
-}
-#pragma section code_type ".text"
 
 void fn_1_A861C(DriverModel *cam, FnA861CVehicle *veh)
 {
@@ -1229,14 +1069,6 @@ void fn_1_A861C(DriverModel *cam, FnA861CVehicle *veh)
 // Types (and the externs that name them) of driver.c, hoisted out of its prologue so that
 // a block can compile standalone and under the prologue. Hand-owned (librarian).
 
-
-
-
-
-
-
-
-
 /* begin game/main_rel/shared_types.h (deltawave784/fzgx, CC0) */
 #ifndef GAME_MAIN_REL_SHARED_TYPES_H
 #define GAME_MAIN_REL_SHARED_TYPES_H
@@ -1244,20 +1076,9 @@ void fn_1_A861C(DriverModel *cam, FnA861CVehicle *veh)
 // Types that two or more main_rel TU type headers defined identically; one definition here so
 // the TU headers can be included together. Hand-owned (librarian).
 
-
-
-
-
-
-
 #endif  // GAME_MAIN_REL_SHARED_TYPES_H
 
 /* end game/main_rel/shared_types.h */
-
-
-
-
-
 
 #endif  // GAME_MAIN_REL_DRIVER_TYPES_H
 
@@ -1268,9 +1089,6 @@ extern void (*lbl_1_bss_7167C)(void);
 extern void (*lbl_1_bss_71680)(void);
 extern void (*lbl_1_bss_71684)(void);
 extern void (*lbl_1_bss_71688)(void);
-
-/* The TU's shared literal pool (lbl_1_rodata_4A28 .. +0x58) in retail order, so the
- * function's own literals dedupe onto retail's displacements. */
 
 void fn_1_A8834(DriverModel *cam, FnA8834Vehicle *veh) {
     lbl_8006DAEC();
@@ -1312,8 +1130,6 @@ void fn_1_A8834(DriverModel *cam, FnA8834Vehicle *veh) {
 /* fzgx:end fn_1_A8834 */
 
 /* fzgx:begin fn_1_A89B0 */
-/* primes the shared literal pool lbl_1_rodata_4A28 in retail order */
-
 #define MTXA (mathutilData->mtxA)
 
 /* Keep the source translation loads ordered before locked-cache writes. */
@@ -1466,8 +1282,6 @@ void fn_1_A89B0(fn_1_A89B0_Obj *obj, fn_1_A89B0_Arg1 *arg1, s32 side) {
 /* fzgx:end fn_1_A89B0 */
 
 /* fzgx:begin fn_1_A8D4C */
-u32 lbl_1_bss_6F640;
-
 void fn_1_A8D4C(u32 retraceCount) {
     lbl_1_bss_6F640 += 1;
 }
@@ -1547,444 +1361,3 @@ void fn_1_A8F78(void) {
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
 /* fzgx:end fn_1_A8F78 */
-
-/* fzgx:begin fn_1_A8FA0 noprologue */
-#include "types.h"
-
-typedef struct {
-    u8 unk_0;
-    u8 unk_1;
-    u8 unk_2;
-    u8 pad_3;
-    s16 unk_4;
-    s16 unk_6;
-    s16 unk_8;
-    u8 pad_A[2];
-    char *name;
-} fn_1_A8FA0_Entry;
-
-typedef struct {
-    u8 pad_0[0xC];
-    char *strPtr;
-} fn_1_A8FA0_Header;
-
-extern char *strcpy(char *, const char *);
-extern size_t strlen(const char *);
-
-/* fn_1_A8FA0__lbl_1_bss_6F648 heads a cluster of this TU's .bss objects addressed off one base */
-#ifdef __MWERKS__
-static fn_1_A8FA0_Header fn_1_A8FA0__lbl_1_bss_6F648;
-static char fn_1_A8FA0__lbl_1_bss_6F648__fzgx_offset_10[0x1000];
-static fn_1_A8FA0_Entry fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[0x100];
-#else
-#define fn_1_A8FA0__lbl_1_bss_6F648 (*(fn_1_A8FA0_Header *)&lbl_1_bss_6F648)
-#define fn_1_A8FA0__lbl_1_bss_6F648__fzgx_offset_10 (lbl_1_bss_6F648.unk_10)
-#define fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0 (*(fn_1_A8FA0_Entry (*)[0x100])lbl_1_bss_70658)
-#endif
-#ifdef __MWERKS__
-static s32 fn_1_A8FA0__lbl_1_bss_71658__fzgx_offset_0;
-#else
-#include "fzgx_interior.h"
-FZGX_OWNER(lbl_1_bss_71658);
-#define fn_1_A8FA0__lbl_1_bss_71658__fzgx_offset_0 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x0))
-#endif
-
-void fn_1_A8FA0(void) {
-    s32 dup[0x100];
-    s32 i;
-    s32 n;
-    size_t len;
-    char *name;
-    s32 j;
-
-    fn_1_A8FA0__lbl_1_bss_6F648.strPtr = fn_1_A8FA0__lbl_1_bss_6F648__fzgx_offset_10;
-    n = 0;
-    for (i = 0; i < fn_1_A8FA0__lbl_1_bss_71658__fzgx_offset_0; i++) {
-        if (fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i].unk_2 & 1) {
-            name = fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i].name;
-            len = strlen(name);
-            if (i != 0) {
-                fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[n] = fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i];
-                strcpy(fn_1_A8FA0__lbl_1_bss_6F648.strPtr, name);
-            }
-            fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[n].name = fn_1_A8FA0__lbl_1_bss_6F648.strPtr;
-            n++;
-            fn_1_A8FA0__lbl_1_bss_6F648.strPtr += len + 1;
-        }
-    }
-    fn_1_A8FA0__lbl_1_bss_71658__fzgx_offset_0 = n;
-
-    for (i = n - 1; i >= 0; i--) {
-        dup[i] = 0;
-    }
-
-    for (i = n - 1; i >= 1; i--) {
-        if (dup[i] == 0) {
-            for (j = i - 1; j >= 0; j--) {
-                if (fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i].unk_4 == fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[j].unk_4 &&
-                    fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i].unk_6 == fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[j].unk_6 &&
-                    fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i].unk_2 == fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[j].unk_2 &&
-                    fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i].unk_0 == fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[j].unk_0) {
-                    dup[j] = 1;
-                }
-            }
-        }
-    }
-
-    fn_1_A8FA0__lbl_1_bss_6F648.strPtr = fn_1_A8FA0__lbl_1_bss_6F648__fzgx_offset_10;
-    n = 0;
-    for (i = 0; i < fn_1_A8FA0__lbl_1_bss_71658__fzgx_offset_0; i++) {
-        if (dup[i] == 0) {
-            len = strlen(fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i].name);
-            name = fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i].name;
-            if (i != 0) {
-                fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[n] = fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[i];
-                strcpy(fn_1_A8FA0__lbl_1_bss_6F648.strPtr, name);
-            }
-            fn_1_A8FA0__lbl_1_bss_70658__fzgx_offset_0[n].name = fn_1_A8FA0__lbl_1_bss_6F648.strPtr;
-            n++;
-            fn_1_A8FA0__lbl_1_bss_6F648.strPtr += len + 1;
-        }
-    }
-    fn_1_A8FA0__lbl_1_bss_71658__fzgx_offset_0 = n;
-}
-/* fzgx:end fn_1_A8FA0 */
-
-/* fzgx:begin fn_1_A9250 */
-void fn_1_A9250(int arg) {
-    int i;
-
-    fn_1_49410();
-    fn_1_494DC((((u32 *)&lbl_1_data_35990))[(u8)arg]);
-    fn_1_520A0();
-    fn_1_52088();
-
-    for (i = 0; i < (int)lbl_1_bss_71658[0]; i++) {
-        if ((u8)arg == lbl_1_bss_70658[i].kind) {
-            if (((lbl_1_bss_70658[i].flags >> 1) & 1) != 0) {
-                fn_1_49714(
-                    (lbl_1_bss_70658[i].x + lbl_1_bss_70658[i].z),
-                    lbl_1_bss_70658[i].y,
-                    lbl_1_bss_70658[i].x);
-            } else {
-                fn_1_49680(
-                    (lbl_1_bss_70658[i].x + lbl_1_bss_70658[i].z),
-                    lbl_1_bss_70658[i].y);
-            }
-            fn_1_A93C4(lbl_1_bss_70658[i].callback);
-            fn_1_4A0D8( (const char *)(const u8 *)((lbl_1_bss_70658[i].data)));
-        }
-    }
-
-    fn_1_49410();
-    fn_1_520CC();
-}
-/* fzgx:end fn_1_A9250 */
-
-/* fzgx:begin fn_1_A93C4 */
-void fn_1_A93C4(u32 arg0) {
-    u32 v0;
-    u32 v1;
-    u32 v2;
-    s8 loc_8[8];
-    v0 = ((arg0 & 0xC0) | 63);
-    v1 = (((arg0 << 2) & 0xC0) | 63);
-    v2 = (((arg0 << 4) & 0xC0) | 63);
-    loc_8[4] = v0;
-    loc_8[5] = v1;
-    loc_8[6] = v2;
-    loc_8[7] = (((arg0 & 0x3) << 6) | 63);
-    *(u32 *)&loc_8[0] = *(u32 *)&loc_8[4];
-    fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)loc_8));
-}
-/* fzgx:end fn_1_A93C4 */
-
-/* fzgx:begin fn_1_A9420 */
-// Stores the current value in the driver's status byte.
-void fn_1_A9420(u8 value) {
-    lbl_1_bss_6F648.unk_0 = value;
-}
-/* fzgx:end fn_1_A9420 */
-
-/* fzgx:begin fn_1_A942C */
-// Stores the value in the driver's secondary byte-sized state field.
-void fn_1_A942C(u8 value) {
-    lbl_1_bss_6F648.unk_1 = value;
-}
-/* fzgx:end fn_1_A942C */
-
-/* fzgx:begin fn_1_A943C */
-extern void (*lbl_1_bss_7168C)(void);
-
-
-struct fn_1_A943C_lbl_1_bss_6F648 {
-    u8 pad_0[0x2];
-    u8 unk_2;
-    u8 pad_3[0x1];
-    u16 unk_4;
-    u16 unk_6;
-    u16 unk_8;
-};
-
-void fn_1_A943C(u32 arg0, u32 arg1) {
-    u8 v0;
-    v0 = (*((struct fn_1_A943C_lbl_1_bss_6F648 *)&lbl_1_bss_6F648)).unk_2;
-    (*((struct fn_1_A943C_lbl_1_bss_6F648 *)&lbl_1_bss_6F648)).unk_4 = arg0;
-    (*((struct fn_1_A943C_lbl_1_bss_6F648 *)&lbl_1_bss_6F648)).unk_6 = arg1;
-    (*((struct fn_1_A943C_lbl_1_bss_6F648 *)&lbl_1_bss_6F648)).unk_8 = 0;
-    (*((struct fn_1_A943C_lbl_1_bss_6F648 *)&lbl_1_bss_6F648)).unk_2 = (v0 & 0xFFFFFFFD);
-}
-/* fzgx:end fn_1_A943C */
-
-/* fzgx:begin fn_1_A9464 */
-// Set the two values and mark the shared state as ready.
-void fn_1_A9464(u16 arg0, u16 arg1) {
-    u8 flags;
-
-    flags = lbl_1_bss_6F648.unk_2;
-    lbl_1_bss_6F648.unk_4 = arg0;
-    lbl_1_bss_6F648.unk_6 = arg1;
-    lbl_1_bss_6F648.unk_8 = 0;
-    lbl_1_bss_6F648.unk_2 = flags | 2;
-}
-/* fzgx:end fn_1_A9464 */
-
-/* fzgx:begin fn_1_A948C */
-typedef struct {
-    u8 unk_0;
-    u8 unk_1;
-    u8 unk_2;
-    u8 pad_3;
-    s16 unk_4;
-    s16 unk_6;
-    s16 unk_8;
-    u8 pad_A[2];
-    char *unk_C;
-} fn_1_A948C_Header;
-
-/* an entry of the font table lbl_1_data_1AEA8 */
-
-
-/* the retail TU's .data and .bss objects this function uses, at their retail offsets, so MWCC addresses them
- * off one section base each */
-#ifdef __MWERKS__
-u32 fn_1_A9250__fzgx_obj_lbl_1_data_35990[3] = {3, 3, 0};
-s32 fn_1_A9250__fzgx_obj_lbl_1_data_3599C = 1;
-#else
-#define fn_1_A9250__fzgx_obj_lbl_1_data_35990 lbl_1_data_35990
-FZGX_OWNER(lbl_1_data_3599C);
-#define fn_1_A9250__fzgx_obj_lbl_1_data_3599C (*(s32 *)(lbl_1_data_3599C__fzgx_owner + 0x0))
-#endif
-
-#ifdef __MWERKS__
-fn_1_A948C_Header fn_1_A9250__fzgx_obj_lbl_1_bss_6F648;
-char fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10[0x1000];
-fn_1_A948C_Header fn_1_A9250__fzgx_obj_lbl_1_bss_70658[0x100];
-s32 fn_1_A9250__fzgx_obj_lbl_1_bss_71658;
-s32 fn_1_A9250__lbl_1_bss_71658__fzgx_offset_4;
-s32 fn_1_A9250__lbl_1_bss_71658__fzgx_offset_8;
-#else
-#define fn_1_A9250__fzgx_obj_lbl_1_bss_6F648 (*(fn_1_A948C_Header *)&lbl_1_bss_6F648)
-#define fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10 (lbl_1_bss_6F648.unk_10)
-#define fn_1_A9250__fzgx_obj_lbl_1_bss_70658 (*(fn_1_A948C_Header (*)[0x100])lbl_1_bss_70658)
-FZGX_OWNER(lbl_1_bss_71658);
-#define fn_1_A9250__fzgx_obj_lbl_1_bss_71658 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x0))
-#define fn_1_A9250__lbl_1_bss_71658__fzgx_offset_4 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x4))
-#define fn_1_A9250__lbl_1_bss_71658__fzgx_offset_8 (*(s32 *)(lbl_1_bss_71658__fzgx_owner + 0x8))
-#endif
-
-#pragma section code_type ".fzgxpool"
-__declspec(section ".fzgxpool") static void fn_1_A948C_fzgx_bss_prime(void) {
-    volatile u32 s;  /* fzgx-allow: S2 primer sink */
-    s = fn_1_A9250__fzgx_obj_lbl_1_data_35990[0];
-    s = fn_1_A9250__fzgx_obj_lbl_1_data_3599C;
-    s = fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_0;
-    s = fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10[0];
-    s = fn_1_A9250__fzgx_obj_lbl_1_bss_70658[0].unk_0;
-    s = fn_1_A9250__fzgx_obj_lbl_1_bss_71658;
-    s = fn_1_A9250__lbl_1_bss_71658__fzgx_offset_4;
-    s = fn_1_A9250__lbl_1_bss_71658__fzgx_offset_8;
-}
-#pragma section code_type ".text"
-
-/* opt_lifetimes off keeps end one variable across both assignments, so the size and the end pointer share
- * a register as in retail (addi r28,r3,1; add r28,r5,r28) */
-#pragma opt_lifetimes off
-int fn_1_A948C(const char *str) {
-    char *end = (char *)strlen(str) + 1;
-    char *dst = fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_C;
-    s32 scale_x;
-    s32 scale_y;
-    s32 lines;
-    fn_1_A948C_Header *p;
-
-    end = dst + (uptr)end;
-
-    if (fn_1_A9250__fzgx_obj_lbl_1_data_3599C == 0) {
-        return 0;
-    }
-    if (end >= fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10 + sizeof(fn_1_A9250__lbl_1_bss_6F648__fzgx_offset_10)) {
-        if (fn_1_A9250__lbl_1_bss_71658__fzgx_offset_4 == 0) {
-            OSReport("[ERROR] print.c : all_str\n");
-            fn_1_A9250__lbl_1_bss_71658__fzgx_offset_4 = 1;
-        }
-        return 0;
-    }
-    if (fn_1_A9250__fzgx_obj_lbl_1_bss_71658 + 1 >= 0x100) {
-        if (fn_1_A9250__lbl_1_bss_71658__fzgx_offset_8 == 0) {
-            OSReport("[ERROR] print.c : ps_comm\n");
-            fn_1_A9250__lbl_1_bss_71658__fzgx_offset_8 = 1;
-        }
-        return 0;
-    }
-    fn_1_A9250__fzgx_obj_lbl_1_bss_70658[fn_1_A9250__fzgx_obj_lbl_1_bss_71658] = fn_1_A9250__fzgx_obj_lbl_1_bss_6F648;
-    strcpy(dst, str);
-    p = &fn_1_A9250__fzgx_obj_lbl_1_bss_6F648;
-    fn_1_A9250__fzgx_obj_lbl_1_bss_71658++;
-    fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_C = end;
-    if ((p->unk_2 >> 1) & 1) {
-        scale_x = lbl_1_data_1AEA8[fn_1_A9250__fzgx_obj_lbl_1_data_35990[fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_0]].width;
-    } else {
-        scale_x = 1;
-    }
-    if ((p->unk_2 >> 1) & 1) {
-        scale_y = lbl_1_data_1AEA8[fn_1_A9250__fzgx_obj_lbl_1_data_35990[fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_0]].height;
-    } else {
-        scale_y = 1;
-    }
-    if (strrchr(str, '\n') != NULL) {
-        fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_8 = scale_x * (strlen(strrchr(str, '\n')) - 1);
-    } else {
-        fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_8 += scale_x * strlen(str);
-    }
-    for (lines = 0; strchr(str, '\n') != NULL; lines++) {
-        str = strchr(str, '\n') + 1;
-    }
-    fn_1_A9250__fzgx_obj_lbl_1_bss_6F648.unk_6 += lines * scale_y;
-    return 1;
-}
-#pragma opt_lifetimes reset
-/* fzgx:end fn_1_A948C */
-
-/* fzgx:begin fn_1_A96BC */
-/* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
-#ifdef __MWERKS__
-uptr fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[4];
-u32 fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10[1024];
-u32 fn_1_A96BC__fzgx_obj_lbl_1_bss_70658[1024];
-u32 fn_1_A96BC__fzgx_obj_lbl_1_bss_71658[6];
-#define FN_1_A96BC_BUF_SLOT fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[3]
-#else
-/* retail word 3 of the print header is its string cursor */
-#define FN_1_A96BC_BUF_SLOT (*(uptr *)&lbl_1_bss_6F648.unk_C)
-#define fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10 (lbl_1_bss_6F648.unk_10)
-FZGX_OWNER(lbl_1_bss_71658);
-#define fn_1_A96BC__fzgx_obj_lbl_1_bss_71658 (*(u32 (*)[6])(lbl_1_bss_71658__fzgx_owner + 0x0))
-#endif
-
-#pragma section code_type ".fzgxpool"
-__declspec(section ".fzgxpool") static void fn_1_A96BC_fzgx_bss_prime(void) {
-    volatile u32 s;  /* fzgx-allow: S2 primer sink */
-#ifdef __MWERKS__
-    s = fn_1_A96BC__fzgx_obj_lbl_1_bss_6F648[0];
-    s = fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10[0];
-    s = fn_1_A96BC__fzgx_obj_lbl_1_bss_70658[0];
-#endif
-    s = fn_1_A96BC__fzgx_obj_lbl_1_bss_71658[0];
-}
-#pragma section code_type ".text"
-
-void fn_1_A96BC(void) {
-    fn_1_A96BC__fzgx_obj_lbl_1_bss_71658[0] = 0;
-    FN_1_A96BC_BUF_SLOT = (uptr)fn_1_A96BC__lbl_1_bss_6F648__fzgx_offset_10;
-}
-/* fzgx:end fn_1_A96BC */
-
-/* fzgx:begin fn_1_A96DC */
-void fn_1_A96DC(void) {
-    lbl_1_data_3599C.unk_0 = 1;
-}
-/* fzgx:end fn_1_A96DC */
-
-/* fzgx:begin fn_1_A96EC */
-// Clear the driver's first state field.
-void fn_1_A96EC(void) {
-    lbl_1_data_3599C.unk_0 = 0;
-}
-/* fzgx:end fn_1_A96EC */
-
-/* fzgx:begin fn_1_A96FC noprologue */
-#include "types.h"
-#include "rel/main_rel/globals.h"
-#include "rel/main_rel/game_mode.h"
-
-#ifndef DRIVER_C_PROLOGUE
-typedef struct RelModule {
-    void *module;
-    void *bss;
-} RelModule;
-#endif
-
-extern u32 fn_1_451C(void);
-extern int sprintf(char *buffer, const char *format, ...);
-extern void fn_1_A5AA0(const char *path, RelModule *rel);
-extern void fn_1_A5C98(RelModule *rel);
-
-char *lbl_1_data_35A70[18] = {
-    "advertise", "sel", "", "option", "test", "customize", "car_colchg", "acsetup", "movie",
-    "story", "title", "testmode", "replay", "pilotpoint", "winning", "profile", "interview", "",
-};
-
-u32 lbl_1_bss_71670;
-RelModule lbl_1_bss_71674;
-void (*lbl_1_bss_7167C)(void);
-void (*lbl_1_bss_71680)(void);
-void (*lbl_1_bss_71684)(void);
-void (*lbl_1_bss_71688)(void);
-void (*lbl_1_bss_7168C)(void);
-
-// Initialize the driver state and format its startup data.
-void fn_1_A96FC(void) {
-    char buffer[0x48];
-
-    lbl_1_bss_71670 = fn_1_451C();
-    sprintf(buffer, "fze.%s.rel", lbl_1_data_35A70[lbl_1_bss_960]);
-    fn_1_A5AA0(buffer, &lbl_1_bss_71674);
-}
-/* fzgx:end fn_1_A96FC */
-
-/* fzgx:begin fn_1_A9764 noprologue */
-void fn_1_A9764(void) {
-    lbl_1_bss_7167C();
-}
-/* fzgx:end fn_1_A9764 */
-
-/* fzgx:begin fn_1_A9790 noprologue */
-void fn_1_A9790(void) {
-    lbl_1_bss_71680();
-}
-/* fzgx:end fn_1_A9790 */
-
-/* fzgx:begin fn_1_A97BC noprologue */
-void fn_1_A97BC(void) {
-    fn_1_A5C98(&lbl_1_bss_71674);
-}
-/* fzgx:end fn_1_A97BC */
-
-/* fzgx:begin fn_1_A97E4 noprologue */
-void fn_1_A97E4(void) {
-    lbl_1_bss_71684();
-}
-/* fzgx:end fn_1_A97E4 */
-
-/* fzgx:begin fn_1_A9810 noprologue */
-void fn_1_A9810(void) {
-    lbl_1_bss_71688();
-}
-/* fzgx:end fn_1_A9810 */
-
-/* fzgx:begin fn_1_A983C noprologue */
-void fn_1_A983C(void) {
-    lbl_1_bss_7168C();
-}
-/* fzgx:end fn_1_A983C */

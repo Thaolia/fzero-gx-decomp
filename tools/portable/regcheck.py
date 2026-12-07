@@ -36,19 +36,26 @@ def main():
         subprocess.run(["tar", "-x", "-C", str(headinc)], input=tar, check=True)
         for ver, num in (("GFZP01", 1), ("GFZJ01", 2)):
             for tu in tus:
-                head = subprocess.run(["git", "show", "HEAD:src/" + tu], capture_output=True, text=True)
-                if head.returncode != 0 and tu.endswith("_regional.c"):
-                    # a regional file created by a hoist: its fragments were the blocks of the TU it was cut from
-                    head = subprocess.run(["git", "show", "HEAD:src/" + tu.removesuffix("_regional.c") + ".c"],
-                                          capture_output=True, text=True)
+                # HEAD's text the fragments were cut from: the regional file itself, and the TU it belongs to (a hoist moves
+                # the blocks of the TU out of it into `<tu>_regional.c`, either a new file or new fragments of an existing one)
+                heads = []
+                for cand in dict.fromkeys([tu, tu.removesuffix("_regional.c") + ".c"]):
+                    h = subprocess.run(["git", "show", "HEAD:src/" + cand], capture_output=True, text=True)
+                    if h.returncode == 0:
+                        heads.append(tufile.parse(h.stdout))
                 texts = {"work": Path("src/" + tu).read_text()}
-                if head.returncode == 0:
-                    texts["head"] = head.stdout
+                if heads:
+                    texts["head"] = ""
                 units = [u for u in frags if u.get("tu") == tu and ver in u["matching_for"]]
                 objs = {}
                 for tag, text in texts.items():
-                    tf = tufile.parse(text)
+                    tf_work = tufile.parse(text)
                     for u in units:
+                        tf = tf_work
+                        if tag == "head":
+                            tf = next((t for t in heads if all(t.get(n) is not None for n in u["symbols"])), None)
+                            if tf is None:
+                                continue
                         d = sp / f"reg_{ver}_{tag}" / Path(u["source"]).parent
                         d.mkdir(parents=True, exist_ok=True)
                         src = d / Path(u["source"]).name

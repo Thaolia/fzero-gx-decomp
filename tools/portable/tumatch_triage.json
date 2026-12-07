@@ -186,7 +186,7 @@
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
  },
  {
-  "file": "src/rel/main_rel/bg_cas_d.c",
+  "file": "src/rel/main_rel/cloth_a.c",
   "fn": [
    "fn_1_1018BC"
   ],
@@ -198,7 +198,8 @@
   "fn": [
    "fn_1_103D28",
    "fn_1_103FCC",
-   "fn_1_106084"
+   "fn_1_106084",
+   "fn_1_105CC8"
   ],
   "cls": "pool-primer-order",
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
@@ -206,7 +207,9 @@
  {
   "file": "src/rel/main_rel/bg_common.c",
   "fn": [
-   "fn_1_106D30"
+   "fn_1_106D30",
+   "fn_1_1049E0",
+   "fn_1_10688C"
   ],
   "cls": "scaffold-copy",
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
@@ -218,7 +221,8 @@
    "fn_1_DE4B0",
    "fn_1_DE9C4",
    "fn_1_DEDC4",
-   "fn_1_DFBBC"
+   "fn_1_DFBBC",
+   "fn_1_E1A00"
   ],
   "cls": "pool-primer-order",
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
@@ -227,7 +231,10 @@
   "file": "src/rel/main_rel/bg_win.c",
   "fn": [
    "fn_1_15DD7C",
-   "fn_1_15EFEC"
+   "fn_1_15EFEC",
+   "fn_1_15C6C0",
+   "fn_1_15E7F4",
+   "fn_1_15EC40"
   ],
   "cls": "pool-primer-order",
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
@@ -244,7 +251,9 @@
  {
   "file": "src/rel/main_rel/driver.c",
   "fn": [
-   "fn_1_A948C"
+   "fn_1_A948C",
+   "fn_1_A8FA0",
+   "fn_1_A96BC"
   ],
   "cls": "scaffold-copy",
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
@@ -275,7 +284,12 @@
    "fn_1_702A0",
    "fn_1_71024",
    "fn_1_71768",
-   "fn_1_723E0"
+   "fn_1_723E0",
+   "fn_1_6BFB8",
+   "fn_1_6C87C",
+   "fn_1_6DD68",
+   "fn_1_6ED40",
+   "fn_1_71D0C"
   ],
   "cls": "pool-primer-order",
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
@@ -305,7 +319,14 @@
    "fn_1_F0B5C",
    "fn_1_F0D10",
    "fn_1_F1C54",
-   "fn_1_F23E8"
+   "fn_1_F23E8",
+   "fn_1_E9770",
+   "fn_1_E9BA8",
+   "fn_1_E9CFC",
+   "fn_1_EA314",
+   "fn_1_EB8F4",
+   "fn_1_ED540",
+   "fn_1_F0E00"
   ],
   "cls": "scaffold-copy",
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
@@ -313,7 +334,9 @@
  {
   "file": "src/rel/main_rel/live_camera.c",
   "fn": [
-   "fn_1_103B0"
+   "fn_1_103B0",
+   "fn_1_11748",
+   "fn_1_1212C"
   ],
   "cls": "pool-primer-order",
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
@@ -351,7 +374,8 @@
   "fn": [
    "fn_1_E2DCC",
    "fn_1_E3C38",
-   "fn_1_E52F8"
+   "fn_1_E52F8",
+   "fn_1_E39F0"
   ],
   "cls": "pool-primer-order",
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
@@ -376,7 +400,8 @@
  {
   "file": "src/rel/main_rel/screen_effect_b.c",
   "fn": [
-   "fn_1_7AA50"
+   "fn_1_7AA50",
+   "fn_1_7926C"
   ],
   "cls": "pool-primer-order",
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
@@ -385,7 +410,10 @@
   "file": "src/rel/main_rel/screen_effect_b.c",
   "fn": [
    "fn_1_7B2E8",
-   "fn_1_7B558"
+   "fn_1_7B558",
+   "fn_1_789E8",
+   "fn_1_79948",
+   "fn_1_7ACDC"
   ],
   "cls": "scaffold-copy",
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
@@ -411,7 +439,15 @@
   "file": "src/rel/main_rel/sel_static_disp_c.c",
   "fn": [
    "fn_1_14C35C",
-   "fn_1_14CAC8"
+   "fn_1_14CAC8",
+   "fn_1_14A328",
+   "fn_1_14A9D0",
+   "fn_1_14AED4",
+   "fn_1_14B1FC",
+   "fn_1_14B62C",
+   "fn_1_14B93C",
+   "fn_1_14CEB8",
+   "fn_1_14FEAC"
   ],
   "cls": "scaffold-copy",
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
@@ -464,7 +500,12 @@
    "fn_8_89B8",
    "fn_8_ABBC",
    "fn_8_B840",
-   "fn_8_CC4C"
+   "fn_8_CC4C",
+   "fn_8_6F1C",
+   "fn_8_79C0",
+   "fn_8_8E00",
+   "fn_8_A954",
+   "fn_8_BD08"
   ],
   "cls": "pool-primer-order",
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
@@ -578,15 +619,6 @@
  },
  {
   "file": "src/rel/main_rel/live_camera.c",
-  "fn": [
-   "fn_1_11748",
-   "fn_1_1212C"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
- },
- {
-  "file": "src/rel/main_rel/live_camera.c",
   "fn": "fn_1_F3D0",
   "cls": "scaffold-reloc",
   "why": "the instructions are identical and only relocation targets differ: the TU defines the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`) and anonymous section bases (`...bss.N`, `...data.N`) where retail names one `lbl_*` object, and each function's copies sit behind the previous functions' in the TU's section, so the unit's `pool` map cannot bind them (it does for a unit alone). Goes away when the TU hoists the owner objects at collapse (data ownership); not a source spelling difference"
@@ -636,7 +668,7 @@
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
  },
  {
-  "file": "src/rel/main_rel/spline.c",
+  "file": "src/rel/main_rel/spline_d.c",
   "fn": "fn_1_F7A20",
   "cls": "scaffold-reloc",
   "why": "the instructions are identical and only relocation targets differ: the TU defines the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`) and anonymous section bases (`...bss.N`, `...data.N`) where retail names one `lbl_*` object, and each function's copies sit behind the previous functions' in the TU's section, so the unit's `pool` map cannot bind them (it does for a unit alone). Goes away when the TU hoists the owner objects at collapse (data ownership); not a source spelling difference"
@@ -673,31 +705,6 @@
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
  },
  {
-  "file": "src/rel/main_rel/bg_common.c",
-  "fn": [
-   "fn_1_1049E0",
-   "fn_1_10688C"
-  ],
-  "cls": "scaffold-copy",
-  "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
-  "file": "src/rel/main_rel/bg_common.c",
-  "fn": [
-   "fn_1_105CC8"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
- },
- {
-  "file": "src/rel/main_rel/bg_for.c",
-  "fn": [
-   "fn_1_E1A00"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
- },
- {
   "file": "src/rel/main_rel/bg_win.c",
   "fn": [
    "fn_1_15BB34",
@@ -709,16 +716,6 @@
   ],
   "cls": "scaffold-copy",
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
-  "file": "src/rel/main_rel/bg_win.c",
-  "fn": [
-   "fn_1_15C6C0",
-   "fn_1_15E7F4",
-   "fn_1_15EC40"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
  },
  {
   "file": "src/rel/main_rel/camera.c",
@@ -740,44 +737,9 @@
   "why": "the TU defines its own .data/.bss/.rodata run (`...data.N`, `...bss.N` anonymous section bases) where retail names `lbl_*`; the base order and offsets differ, which permutes callee-saved registers and displacements (named global before anonymous section base, CLAUDE.md). Expected until the TU owns its data"
  },
  {
-  "file": "src/rel/main_rel/driver.c",
-  "fn": [
-   "fn_1_A8FA0",
-   "fn_1_A96BC"
-  ],
-  "cls": "scaffold-copy",
-  "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
   "file": "src/rel/main_rel/effect_car.c",
   "fn": [
    "fn_1_7099C"
-  ],
-  "cls": "scaffold-copy",
-  "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
-  "file": "src/rel/main_rel/effect_car.c",
-  "fn": [
-   "fn_1_6BFB8",
-   "fn_1_6C87C",
-   "fn_1_6DD68",
-   "fn_1_6ED40",
-   "fn_1_71D0C"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
- },
- {
-  "file": "src/rel/main_rel/ghost.c",
-  "fn": [
-   "fn_1_E9770",
-   "fn_1_E9BA8",
-   "fn_1_E9CFC",
-   "fn_1_EA314",
-   "fn_1_EB8F4",
-   "fn_1_ED540",
-   "fn_1_F0E00"
   ],
   "cls": "scaffold-copy",
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
@@ -806,47 +768,6 @@
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
  },
  {
-  "file": "src/rel/main_rel/phys.c",
-  "fn": [
-   "fn_1_E39F0"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
- },
- {
-  "file": "src/rel/main_rel/screen_effect_b.c",
-  "fn": [
-   "fn_1_789E8",
-   "fn_1_79948",
-   "fn_1_7ACDC"
-  ],
-  "cls": "scaffold-copy",
-  "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
-  "file": "src/rel/main_rel/screen_effect_b.c",
-  "fn": [
-   "fn_1_7926C"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
- },
- {
-  "file": "src/rel/main_rel/sel_static_disp_c.c",
-  "fn": [
-   "fn_1_14A328",
-   "fn_1_14A9D0",
-   "fn_1_14AED4",
-   "fn_1_14B1FC",
-   "fn_1_14B62C",
-   "fn_1_14B93C",
-   "fn_1_14CEB8",
-   "fn_1_14FEAC"
-  ],
-  "cls": "scaffold-copy",
-  "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
   "file": "src/rel/movie_module/sfh_main.c",
   "fn": "fn_12_331A8",
   "cls": "scaffold-copy",
@@ -869,18 +790,6 @@
   "fn": "_prolog",
   "cls": "section-base",
   "why": "the TU defines its own .data/.bss/.rodata run (`...data.N`, `...bss.N` anonymous section bases) where retail names `lbl_*`; the base order and offsets differ, which permutes callee-saved registers and displacements (named global before anonymous section base, CLAUDE.md). Expected until the TU owns its data"
- },
- {
-  "file": "src/rel/title/operation.c",
-  "fn": [
-   "fn_8_6F1C",
-   "fn_8_79C0",
-   "fn_8_8E00",
-   "fn_8_A954",
-   "fn_8_BD08"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
  },
  {
   "file": "src/rel/title/operation.c",

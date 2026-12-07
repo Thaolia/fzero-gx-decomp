@@ -108,6 +108,41 @@ def dump_units(units: List[dict]) -> str:
                   lambda m: '"matching_for": [' + ", ".join(x.strip() for x in m.group(1).split(",")) + "]", text)
 
 
+def stable_unit_order(units: List[dict], stored: List[dict]) -> List[dict]:
+    """`units` in the order of the units.json records `stored`, never re-sorted: units.json is not sorted (records sit where the
+    tool that created them put them, a hoisted TU in the place of its first unit), so a save that sorted it rewrote thousands of
+    lines to change two fields. A unit already stored keeps its place (and takes the new content); a unit that is new takes the
+    place of the first stored unit of the same `tu` that it replaces (a collapse or a hoist), else goes before the first stored
+    unit of its module that sorts after it, else after the module's last unit, else before the first unit of a later module.
+    A list with a repeated `source` falls back to the sorted order."""
+    key = lambda u: (u["module"], u["source"])
+    if len({u["source"] for u in units}) != len(units) or len({u["source"] for u in stored}) != len(stored):
+        return sorted(units, key=key)
+    now = {u["source"]: u for u in units}
+    added = sorted((u for u in units if u["source"] not in {s["source"] for s in stored}), key=key)
+    out: List[dict] = []
+    for s in stored:
+        if s["source"] in now:
+            out.append(now[s["source"]])
+        elif s.get("tu") and any(a.get("tu") == s["tu"] for a in added):
+            hit = [a for a in added if a.get("tu") == s["tu"]]
+            out += hit  # the replacing record takes the first replaced record's place
+            added = [a for a in added if a not in hit]
+    for a in added:
+        k = key(a)
+        same = [i for i, o in enumerate(out) if o["module"] == a["module"]]
+        later = [i for i in same if key(out[i]) > k]
+        if later:
+            at = later[0]
+        elif same:
+            at = same[-1] + 1
+        else:
+            nxt = [i for i, o in enumerate(out) if o["module"] > a["module"]]
+            at = nxt[0] if nxt else len(out)
+        out.insert(at, a)
+    return out
+
+
 class Project:
     def __init__(self, version: str = DEFAULT_VERSION) -> None:
         self.version = version
@@ -735,7 +770,7 @@ class Project:
                     del u["matching_for"]
                 else:
                     u["matching_for"] = [v for v in VERSIONS if v in have]
-        units.sort(key=lambda u: (u["module"], u["source"]))
+        units = stable_unit_order(units, json.loads(self.units_path.read_text()) if self.units_path.exists() else [])
         tmp = self.units_path.with_suffix(".json.tmp")
         tmp.write_text(dump_units(units))
         os.replace(tmp, self.units_path)  # readers in other processes never see a partial file

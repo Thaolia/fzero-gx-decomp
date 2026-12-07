@@ -549,9 +549,9 @@ def other_users(owners):
         else:
             e[key].append(ln)
 
-    files = subprocess.run(["git", "ls-files", "src", "include"], capture_output=True, text=True, cwd=ROOT).stdout.split()
-    for f in files:
-        if not f.endswith((".c", ".h")):
+    files = subprocess.run(["git", "ls-files", "-c", "-o", "--exclude-standard", "src", "include"], capture_output=True, text=True, cwd=ROOT).stdout.split()
+    for f in sorted(set(files)):
+        if not f.endswith((".c", ".h")) or not (ROOT / f).is_file():  # a deletion not yet committed is still listed
             continue
         # text the host compiler sees: no comments, no `#ifdef __MWERKS__` branch
         for n, line in enumerate(host_text(strip_comments((ROOT / f).read_text(errors="replace"))).splitlines(), 1):

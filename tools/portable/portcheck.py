@@ -89,7 +89,7 @@ def sh(cmd, **kw):
 def changed_files():
     out = sh(["git", "diff", "--name-only", "HEAD", "--", "src", "include", "state", "config"]).stdout.split()
     out += sh(["git", "ls-files", "-o", "--exclude-standard", "--", "src", "include", "state", "config"]).stdout.split()
-    return sorted(set(out))
+    return sorted(f for f in set(out) if (ROOT / f).is_file())  # a file deleted since HEAD is listed by git diff and cannot be compiled
 
 
 def build_graph():

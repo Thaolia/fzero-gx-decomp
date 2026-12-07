@@ -64,6 +64,16 @@ struct fn_12_20CE8_SfdHandle {
     fn_12_20CE8_SfdTimerState timer_state;
 };
 
+#include "sofdec/sflib.h"
+extern void SFTST_Create(SfdTestWork *work);
+extern void fn_12_309D0(SfdTestWork *work, const SfdTestTime *value);
+extern void fn_12_309E4(SfdTestWork *work, const SfdTestTime *value);
+extern void fn_12_309F8(SfdTestWork *work, const SfdTestTime *value);
+extern void fn_12_30A0C(SfdTestWork *work, const SfdTestTime *value);
+extern void fn_12_30930(SfdTestWork *work, const SfdTestTime *elapsed);
+extern void ADXT_InsertHdrSfa(ADXTHandle *decoder, int channels, int sample_rate, int sample_count);
+extern void ADXT_SetTimeOfst(ADXTHandle *arg0, s32 arg1);
+extern void fn_12_20A7C(SfdMovie *arg0, u8 *arg1, s32 arg2, s32 *arg3);
 extern s32 fn_12_24A88(void *object, s32 error);
 void SFTIM_GetTimeOneFrmVideo(fn_12_202FC_SfdHandle *handle, int *value, int *scale);
 extern unsigned int UTY_MulDiv(int multiplicand, int multiplier, int divisor);
@@ -74,7 +84,6 @@ extern s32 fn_8004BA40(ADXTHandle *handle, s32 samples);
 extern void fn_12_309B8(void *, int);
 extern void ADXT_Stop(ADXTHandle *handle);
 extern u32 fn_12_2B348(void);
-#include "sofdec/sflib.h"
 extern SfdLibraryWork lbl_12_bss_7C64;
 extern void fn_8004CAC8(ADXTHandle *arg0);
 extern s32 fn_12_2E44C(MovieModule_u3 *, s32 *, s32 *);
@@ -83,18 +92,12 @@ extern s64 fn_12_335B8(void);
 extern u64 fn_12_335A4(void);
 extern void fn_12_2FE60(void *, Pair64 *, Pair64 *, Pair64 *);
 extern void fn_8004C164(ADXTHandle *handle, s32 *count, s32 *scale);
-extern s32 fn_12_2D73C(u8 *base, int index);
+extern u32 fn_12_2D73C(u8 *base, int index);
 extern void fn_12_33604(s32 movie_id);
 extern void fn_12_309C0(void* self, s32 value);
-extern void SFTST_Create(SfdTestWork *work);
-extern void fn_12_309D0(SfdTestWork *work, const SfdTestTime *value);
-extern void fn_12_309E4(SfdTestWork *work, const SfdTestTime *value);
-extern void fn_12_309F8(SfdTestWork *work, const SfdTestTime *value);
-extern void fn_12_30A0C(SfdTestWork *work, const SfdTestTime *value);
-extern void fn_12_30930(SfdTestWork *work, const SfdTestTime *elapsed);
 extern void fn_12_30A20(u32 *dst, u32 value);
 extern void fn_12_20F4C(SfdMovie *module, void *unused, int frames, int *result);
-int fn_12_206B8(fn_12_206B8_SfdHandle *handle, SfdAdxtWork *work);
+extern int fn_12_206B8(fn_12_206B8_SfdHandle *handle, SfdAdxtWork *work);
 extern void fn_8004BE90(ADXTHandle *arg0, u32 arg1);
 extern void fn_8004ED18(void *, int);
 extern ADXTHandle *fn_8004CD70(s32 arg0, void *arg1, s32 arg2);
@@ -109,21 +112,21 @@ extern void fn_12_2157C(SfdMovie *movie, s32 volume);
 extern void fn_12_21554(SfdMovie *movie);
 extern void fn_12_214B0(SfdMovie *movie, int value);
 extern int fn_12_23F34(void *module);
-void fn_12_20B90(fn_12_20CE8_SfdHandle *handle, const unsigned char *data, int size, int *consumed);
+extern void fn_12_20B90(fn_12_20CE8_SfdHandle *handle, const unsigned char *data, int size, int *consumed);
 extern s32 memcmp(uptr arg0, uptr arg1, u32 arg2);
 extern u8 lbl_12_rodata_A50[20];
 extern s32 ADXT_IsHeader(uptr arg0, s32 arg1, s32 *arg2);
 extern s32 ADXT_IsEndcode(uptr arg0, u32 arg1, u32 *arg2);
-void fn_12_20CE8(fn_12_20CE8_SfdHandle *handle, const unsigned char *data, int size, int *consumed);
-void fn_12_2E9E4(fn_12_20CE8_SfdTimerState *state, int value, int scale);
+extern void fn_12_20CE8(fn_12_20CE8_SfdHandle *handle, const unsigned char *data, int size, int *consumed);
+extern void fn_12_2E9E4(fn_12_20CE8_SfdTimerState *state, u32 value1, u32 value2);
 int fn_12_2E9F0(fn_12_20CE8_SfdTimerState *state, int sample_rate, int *using_time_unit);
-unsigned int fn_12_2EA6C(fn_12_20CE8_SfdTimerState *state, int sample_rate);
+extern int fn_12_2EA6C(fn_12_20CE8_SfdTimerState *state, int value);
 extern s32 ADXT_InsertSilence(ADXTHandle *handle, s32 channels, s32 samples);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
-extern uptr fn_800589BC(const SJCK *a, u32 frames, SJCK *b, SJCK *c);
+extern uptr fn_800589BC(const SJCK *arg0, u32 arg1, SJCK *arg2, SJCK *arg3);
 extern int fn_12_21D30(fn_12_2105C_MovieModule_u1 *, int);
 extern int fn_12_22390(u8 *module, int index, SfdRingChunks *out);
-extern int fn_12_22008(fn_12_2105C_MovieModule_u1 *, int, int);
+extern int fn_12_22008(SfdMovie *handle, int buffer_index, int amount);
 extern int fn_12_21D50(fn_12_2105C_MovieModule_u1 *, int);
 extern void fn_12_21D60(fn_12_2105C_MovieModule_u1 *, int, int);
 extern int lbl_12_bss_698C;
@@ -155,6 +158,99 @@ extern s32 strncmp(const char *s1, const char *s2, size_t n);
 static inline SfdAdxtWork *sfadxt_GetWork(fn_12_20CE8_SfdHandle *handle) {
     return SFD_MOVIE_ADXT_WORK(handle);
 }
+#include "fzgx_layout.h"
+
+/* fzgx:begin fn_12_2018C */
+/* --- rel/movie_module/fn_12_2018C.c --- */
+/* The module is the movie object (sfd_movie.h): its state is the ADXT work (context of transport 3) and
+   its request the seek source, a pointer the retail words at 0x1B74 and 0x2908 cannot hold on the host. */
+#if FZGX_RETAIL_LAYOUT
+typedef struct MovieState {
+    void *object;
+    u8 unk_04[0x30];
+    s32 active;
+    u8 unk_38[4];
+    void (*callback)(void *, u8 *, s32, s32 *);
+    s32 count;
+} MovieState;
+#define MOVIE_STATE_OBJECT(state) ((state)->object)
+#define MOVIE_STATE_ACTIVE(state) ((state)->active)
+#define MOVIE_STATE_CALLBACK(state) ((state)->callback)
+#define MOVIE_STATE_CALLBACK_VALUE(function) ((void (*)(void *, u8 *, s32, s32 *))(function))
+#define MOVIE_STATE_COUNT(state) ((state)->count)
+#else
+typedef SfdAdxtWork MovieState;
+#define MOVIE_STATE_OBJECT(state) ((state)->decoder)
+#define MOVIE_STATE_ACTIVE(state) ((state)->header_inserted)
+#define MOVIE_STATE_CALLBACK(state) ((state)->copy)
+#define MOVIE_STATE_CALLBACK_VALUE(function) ((SfdAdxtCopyFn)(function))
+#define MOVIE_STATE_COUNT(state) ((state)->seek_depth)
+#endif
+
+typedef struct MovieRequest {
+    s32 ready;
+    u8 unk_04[8];
+    int arg1;
+    int arg2;
+    int arg3;
+} MovieRequest;
+
+#if FZGX_RETAIL_LAYOUT
+typedef struct MovieModule {
+    u8 unk_0000[0x1b74];
+    MovieState *state;
+    u8 unk_1b78[0xd90];
+    MovieRequest *request;
+} MovieModule;
+#define MOVIE_MODULE_STATE(module) ((module)->state)
+#define MOVIE_MODULE_REQUEST(module) ((module)->request)
+#else
+typedef SfdMovie MovieModule;
+#define MOVIE_MODULE_STATE(module) SFD_MOVIE_ADXT_WORK(module)
+#define MOVIE_MODULE_REQUEST(module) ((MovieRequest *)SFD_MOVIE_SEEK_SOURCE(module))
+#endif
+
+
+s32 fn_12_2018C(MovieModule *module) {
+    MovieRequest *request;
+    MovieState *state;
+    MovieRequest *data;
+    void *object;
+
+    request = MOVIE_MODULE_REQUEST(module);
+    state = MOVIE_MODULE_STATE(module);
+    if (request == 0) {
+        data = 0;
+    } else if (MOVIE_STATE_COUNT(state) > 0) {
+        data = 0;
+    } else {
+        data = (MovieRequest *)((u8 *)request + 0xcfc);
+    }
+    if (data == 0) {
+        return 0;
+    }
+    object = MOVIE_STATE_OBJECT(state);
+    if (MOVIE_STATE_ACTIVE(state) != 0) {
+        return 0;
+    }
+    if (data->ready == 0) {
+        return 0;
+    }
+    ADXT_InsertHdrSfa( (ADXTHandle *)(void *)(object), data->arg1, data->arg2, data->arg3);
+    ADXT_SetTimeOfst( (ADXTHandle *)(void *)(object), 0);
+    MOVIE_STATE_ACTIVE(state) = 1;
+    MOVIE_STATE_CALLBACK(state) = MOVIE_STATE_CALLBACK_VALUE(fn_12_20A7C);
+    return 0;
+}
+/* fzgx:end fn_12_2018C */
+
+/* fzgx:begin fn_12_2025C */
+/* --- rel/movie_module/fn_12_2025C.c --- */
+
+void fn_12_2025C(void *arg0) {
+    fn_12_24A88(arg0, 0xff000c03);
+}
+/* fzgx:end fn_12_2025C */
 
 /* fzgx:begin fn_12_20284 */
 void fn_12_20284(void *object) {
@@ -371,22 +467,22 @@ int fn_12_206B8(fn_12_206B8_SfdHandle *handle, SfdAdxtWork *work) {
     work->server_frequency = -1;
     work->copied_bytes = 0;
     test_work = sfadxt_GetTestWork(handle);
-    tolerance.fields.view_value.value = fn_12_2D73C((u8 *)handle, 0x3F);
+    tolerance.fields.view_value.value = ((s32)fn_12_2D73C((u8 *)handle, 0x3F));
     tolerance.fields.view_scale.scale = 1000000;
-    excess_error.fields.view_value.value = fn_12_2D73C((u8 *)handle, 0x40);
+    excess_error.fields.view_value.value = ((s32)fn_12_2D73C((u8 *)handle, 0x40));
     excess_error.fields.view_scale.scale = 1000000;
-    adjustment_start.fields.view_value.value = fn_12_2D73C((u8 *)handle, 0x41);
+    adjustment_start.fields.view_value.value = ((s32)fn_12_2D73C((u8 *)handle, 0x41));
     adjustment_start.fields.view_scale.scale = 1000000;
-    adjustment_offset.fields.view_value.value = fn_12_2D73C((u8 *)handle, 0x42);
+    adjustment_offset.fields.view_value.value = ((s32)fn_12_2D73C((u8 *)handle, 0x42));
     adjustment_offset.fields.view_scale.scale = 1000000;
     SFTST_Create(test_work);
-    fn_12_30A20((u32 *)test_work, fn_12_2D73C((u8 *)handle, 0x48));
+    fn_12_30A20((u32 *)test_work, ((s32)fn_12_2D73C((u8 *)handle, 0x48)));
     fn_12_30A0C(test_work, &tolerance);
     fn_12_309F8(test_work, &excess_error);
     fn_12_309E4(test_work, &adjustment_start);
     fn_12_309D0(test_work, &adjustment_offset);
-    fn_12_309C0(test_work, fn_12_2D73C((u8 *)handle, 0x3E));
-    fn_12_33604(fn_12_2D73C((u8 *)handle, 0x3D));
+    fn_12_309C0(test_work, ((s32)fn_12_2D73C((u8 *)handle, 0x3E)));
+    fn_12_33604(((s32)fn_12_2D73C((u8 *)handle, 0x3D)));
     return 0;
 }
 /* fzgx:end fn_12_206B8 */
@@ -410,7 +506,7 @@ int fn_12_208C4(fn_12_208C4_MovieModule *arg0) {
     void *movie_handle;
     int result;
 
-    if (fn_12_2D73C((u8 *)arg0, 6) == 0) {
+    if (((s32)fn_12_2D73C((u8 *)arg0, 6)) == 0) {
         return 0;
     }
     movie_data.value = &SFD_MOVIE_ADXT_WORK_STORE(arg0);
@@ -670,11 +766,11 @@ void fn_12_20CE8(fn_12_20CE8_SfdHandle *handle, const unsigned char *data, int s
         work->copy = (SfdAdxtCopyFn)fn_12_20F4C;
         return;
     }
-    audio_start = fn_12_2EA6C(timer, sample_rate);
+    audio_start = ((unsigned int)fn_12_2EA6C(timer, sample_rate));
     if (audio_start < 0) {
         return;
     }
-    if (fn_12_2D73C((u8 *)handle, 5) == 0) {
+    if (((s32)fn_12_2D73C((u8 *)handle, 5)) == 0) {
         fn_12_2E9E4(timer, audio_start, sample_rate);
         work->copy = (SfdAdxtCopyFn)fn_12_20F4C;
         return;
@@ -796,7 +892,7 @@ static inline int fn_12_2105C_step1(fn_12_2105C_MovieModule_u1 *m, int *out) {
     }
     *out = b;
     s->copy(m, src, b, &loc8);
-    r = fn_12_22008(m, m->field1b7c, loc8);
+    r = fn_12_22008( (SfdMovie *)(fn_12_2105C_MovieModule_u1 *)(m), m->field1b7c, loc8);
     a = 0;
     if (r != 0) {
         a = r;
@@ -838,7 +934,7 @@ static inline void fn_12_2105C_step3(fn_12_2105C_MovieModule_u1 *m, int flag) {
     if (err != 0) {
         lbl_12_bss_698C = err;
     }
-    if (fn_12_2D73C((u8 *)m, 0x1a) == 0) {
+    if (((s32)fn_12_2D73C((u8 *)m, 0x1a)) == 0) {
         err = 0;
     }
     switch (err) {
@@ -903,7 +999,7 @@ static inline void fn_12_2105C_step4(fn_12_2105C_MovieModule_u1 *m) {
 static inline void fn_12_2105C_step5(fn_12_2105C_MovieModule_u1 *m) {
     SfdAdxtWork *s = SFD_MOVIE_ADXT_WORK(m);
     void *movie = s->decoder;
-    int v = fn_12_2D73C((u8 *)m, 0x1b);
+    int v = ((s32)fn_12_2D73C((u8 *)m, 0x1b));
 
     if (s->server_frequency != v) {
         s->server_frequency = v;
@@ -932,7 +1028,7 @@ fn_12_2105C_MovieModule_u1 *m;
     int flag;
     int result;
 
-    if (fn_12_2D73C((u8 *)m, 6) == 0) {
+    if (((s32)fn_12_2D73C((u8 *)m, 6)) == 0) {
         return 0;
     }
     if (fn_12_21D30(m, m->field1b80) == 1) {

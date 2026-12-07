@@ -6,6 +6,7 @@ import sys, json, re, subprocess, tempfile, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.path.insert(0, 'tools')
 import devprobe as d, objsig
 from fzgx import tufile
+from fzgx.project import dump_units
 
 def locs(obj, td):
     p = pathlib.Path(td) / 'x.o'; p.write_bytes(obj)
@@ -35,9 +36,7 @@ def main():
             print(u['source'], {k: n for k, n in zip(u['pool'], new)})
             u['pool'] = new; edits += 1
     if edits and '--apply' in sys.argv:
-        out = json.dumps(units, indent=2) + '\n'
-        out = re.sub(r'"matching_for": \[\n\s+([^\]]+?)\n\s+\]', lambda mm: '"matching_for": [' + ', '.join(x.strip() for x in mm.group(1).split(',')) + ']', out)
-        pathlib.Path('config/GFZE01/units.json').write_text(out)
+        pathlib.Path('config/GFZE01/units.json').write_text(dump_units(units))  # the file's own serializer, order kept
     print('re-keyed units', edits)
 
 if __name__ == '__main__':

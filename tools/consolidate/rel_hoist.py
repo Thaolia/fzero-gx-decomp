@@ -24,9 +24,11 @@ What it does, in this order (nothing is written without --apply):
   1. compiles the whole TU file (tutrial.compile_tu: the profile of its units) and refuses scaffolding in the object;
   2. .text: the units' ranges must be contiguous; the object's local functions that no unit lists (static helpers that
      MWCC inlined everywhere) are taken out of the size, because the dead-stripping link removes them (strip_allow.txt);
-  3. .rodata/.data/.bss: start = lowest retail symbol of the section that only this TU's functions reference, end = start +
-     the object's section size rounded up to a retail symbol boundary; .rodata/.data bytes must equal retail's outside
-     relocated words;
+  3. .rodata/.data/.bss: start = lowest retail symbol of the section that only this TU's functions reference AND that the object
+     defines by name (a symbol another unit owns is not the start, even when only this TU reads it); for .rodata/.data the start
+     moves down to the lowest such symbol from which the object's bytes equal retail's (string literals and local initialiser
+     images have no name in the object); end = start + the object's section size rounded up to a retail symbol boundary;
+     .rodata/.data bytes must equal retail's outside relocated words;
   4. every other unit that overlaps a new range must be a data-import unit: inside the range it is deleted (source,
      units.json, splits, state/dataimports records, hand_owned/hashes entries), at the edge it is trimmed (the definitions of
      the symbols that leave are cut from its source);
@@ -108,6 +110,38 @@ def _shared_hint(p, module, names, section):
     return ("(" + "; ".join(out[:4]) + ")") if out else ""
 
 
+def _tu_cluster(p, module, names, section, cands, notes):
+    """The exclusive symbols of `section` that lie in the data range the TU map gives the TU. A table another TU owns can be read by this TU
+    only (driver.c reads lbl_1_data_26B60/26C14 of rob.c): it is "exclusive" but not part of the range, and the lowest symbol would then
+    start the range far below the TU. Symbols are grouped in runs (a gap of more than 0x1000 B starts a new one) and the run that overlaps
+    the TU's `data` range of tus.json is kept; without such a range (or without overlap) every candidate stays."""
+    if len(cands) < 2 or section != ".data":
+        return cands
+    path = p.module_config_dir(module) / "tus.json"
+    if not path.exists():
+        return cands
+    tus = json.loads(path.read_text())["tus"]
+    mine = next((t for t in tus if names and set(names) <= set(t["functions"])), None)
+    if not mine or not mine.get("data") or mine["data"][1] <= mine["data"][0]:
+        return cands
+    lo, hi = mine["data"]
+    runs, cur = [], []
+    for s in sorted(cands, key=lambda s: s.addr):
+        if cur and s.addr - (cur[-1].addr + cur[-1].size) > 0x1000:
+            runs.append(cur)
+            cur = []
+        cur.append(s)
+    runs.append(cur)
+    keep = [r for r in runs if r[0].addr < hi and r[-1].addr + r[-1].size > lo]
+    if len(runs) < 2 or not keep:
+        return cands
+    for r in runs:
+        if r not in keep:
+            notes.append(f"{section} {', '.join(s.name for s in r)} ({r[0].addr:#x}) is read only by this TU but lies outside its data range "
+                         f"{lo:#x}..{hi:#x}: another TU owns it")
+    return [s for r in keep for s in r]
+
+
 def data_ranges(p, module, elf, names):
     """([(section, start, end, align)], problems, notes) of the data sections of the whole-TU object `elf`: where each lands in retail, and
     for each section that does not (bytes differ, end not on a symbol, no exclusive symbol) the measured reason."""
@@ -118,13 +152,33 @@ def data_ranges(p, module, elf, names):
         sec = elf.section(name)
         if not sec or not sec["size"]:
             continue
-        cands = excl.get(name, [])
+        cands = _tu_cluster(p, module, names, name, excl.get(name, []), notes)
         if not cands:
             problems.append(f"{name}: the object has {sec['size']:#x} B but no retail symbol of that section is read only by this TU's functions: "
                             "its objects sit in symbols other TUs read too (the TU map is wrong at that end, or the objects are one shared symbol). "
                             + _shared_hint(p, module, names, name))
             continue
+        # a symbol the whole-TU object does not define belongs to another unit even when only this TU's functions read it
+        # (toolkit_b.c: lbl_3_bss_18, read by one of its functions, is another unit's 8 bytes): the start is the lowest one the object defines
+        defined = {y["name"] for y in elf.symbols() if y["shndx"] == sec["index"] and y["name"] and not y["name"].startswith(("@", "..."))}
+        allc = sorted(cands, key=lambda c: c.addr)
+        cands = [c for c in cands if c.name in defined] or cands
         start = min(s.addr for s in cands)
+        if name != ".bss":
+            # a string literal or a local initialiser image has no retail name in the object: the start is the lowest exclusive symbol
+            # from which the object's bytes (relocated words masked) equal retail's
+            raw0 = p._raw_section(module, name)
+            if raw0 is not None:
+                base0, have0 = p._section_base(module, name), masked(elf, sec)
+                for c in allc:
+                    if c.addr >= start:
+                        break
+                    want0 = bytearray(raw0[c.addr - base0:c.addr - base0 + sec["size"]])
+                    for off in relocated(elf, sec):
+                        want0[off:off + 4] = b"\0\0\0\0"
+                    if bytes(want0) == have0:
+                        start = c.addr
+                        break
         align = max(sec["addralign"], 1)
         if start % align:
             problems.append(f"{name}: start {start:#x} violates alignment {align}")
@@ -132,6 +186,12 @@ def data_ranges(p, module, elf, names):
         bounds = {s.addr for s in rsyms.values() if s.section == name} | {s.end for s in rsyms.values() if s.section == name}
         end = next((start + ((sec["size"] + a - 1) // a) * a for a in (1, 4, 8, 16, 32)
                     if start + ((sec["size"] + a - 1) // a) * a in bounds), None)
+        if end is not None and end % align:
+            # the section ends inside a retail symbol's padding: when the next aligned address is a boundary and no retail symbol starts in
+            # between, the padding belongs to the TU (a data unit trimmed to the unaligned end would start misaligned)
+            up = -(-end // align) * align
+            if up in bounds and not any(end <= s.addr < up for s in rsyms.values() if s.section == name):
+                end = up
         if end is None:
             want_end = start + sec["size"]
             below = max((b for b in bounds if b <= want_end), default=None)
@@ -154,7 +214,7 @@ def data_ranges(p, module, elf, names):
                 why = tuboundary.rodata_restart(p, module, elf, sorted(names), name, start)
                 problems.append(f"{name}: object differs from retail at {start:#x}" + "".join("\n    " + w for w in why))
                 continue
-        ranges.append((name, start, end, max(align, 8) if name != ".bss" else 32))
+        ranges.append((name, start, end, max(align, 8) if name != ".bss" else (32 if start % 32 == 0 else align)))
     notes += tuboundary.leading_foreign(p, module, sorted(names), [(n, lo, hi) for n, lo, hi, _ in ranges])
     return ranges, problems, notes
 
@@ -343,6 +403,13 @@ def symbol_edits(p, pl, text):
             require(prev, f"{s['name']}: nowhere to insert")
             text = text[:prev[-1].end()] + line + text[prev[-1].end():]
             done.append(f"+ {s['name']} {sec['name']}:{addr:#x} size {s['size']:#x}")
+            # a dtk symbol that spans the new object (a run of string literals and statics) ends where the object starts
+            enc = next((x for x in rsyms.values() if x.section == sec["name"] and x.addr < addr < x.addr + x.size), None)
+            cur = re.search(rf"^{re.escape(enc.name)} = [^\n]*?size:0x([0-9A-Fa-f]+)", text, re.M) if enc is not None else None
+            if enc is not None and int(cur[1], 16) > addr - enc.addr:  # the first object of the run cuts it; later ones leave it
+                text, n = re.subn(rf"^({re.escape(enc.name)} = [^\n]*?size:)0x[0-9A-Fa-f]+", rf"\g<1>0x{addr - enc.addr:X}", text, count=1, flags=re.M)
+                require(n == 1, f"{enc.name}: size not found in symbols.txt")
+                done.append(f"~ {enc.name} size {enc.size:#x} -> {addr - enc.addr:#x} (cut where {s['name']} starts)")
         elif old.name == s["name"] and old.size != s["size"]:
             text, n = re.subn(rf"^({re.escape(old.name)} = [^\n]*?size:)0x[0-9A-Fa-f]+", rf"\g<1>0x{s['size']:X}", text, count=1, flags=re.M)
             require(n == 1, f"{old.name}: size not found in symbols.txt")
@@ -453,6 +520,12 @@ def main():
         m = blk(src)
         text = m[1]
         text = re.sub(r"end:0x[0-9A-Fa-f]+", f"end:0x{lo:08X}", text) if kind == "tail" else re.sub(r"start:0x[0-9A-Fa-f]+", f"start:0x{hi:08X}", text)
+        if kind == "head":
+            # the part that stays now starts at `hi`: its alignment cannot exceed that address's (a 4-byte object after the TU's section)
+            al = int(re.search(r"align:(\d+)", text)[1])
+            while hi % al:
+                al //= 2
+            text = re.sub(r"align:\d+", f"align:{al}", text)
         splits = splits[:m.start(1)] + text + splits[m.end(1):]
     # data imports
     for src in drop_src:

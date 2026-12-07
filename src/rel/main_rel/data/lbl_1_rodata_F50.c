@@ -21,7 +21,6 @@ extern const f32 lbl_1_rodata_F74;
 extern const f32 lbl_1_rodata_F78;
 extern const f32 lbl_1_rodata_F7C;
 extern const f32 lbl_1_rodata_F80[2];
-extern const u32 lbl_1_rodata_F88[18];
 #include "rel/main_rel/data/lbl_1_rodata_10F8.h"
 #include "rel/main_rel/data/lbl_1_rodata_26F8.h"
 #include "rel/main_rel/data/lbl_1_rodata_27B0.h"
@@ -94,13 +93,6 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_F80[2] __attribute__((align
 };
 #pragma explicit_zero_data reset
 
-
-
-#pragma explicit_zero_data on
-__declspec(section ".rodata") const u32 lbl_1_rodata_F88[18] __attribute__((aligned(8))) = {
-    0x000000FFU, 0x7F7F7FFFU, 0x0000FFFFU, 0xFF0000FFU, 0xFF7FFFFFU, 0x7F0000FFU, 0x7F3F7FFFU, 0xFFFF00FFU, 0x7F7F7FFFU, 0xFFFFFFFFU, 0x4FFF4FFFU, 0xAFFF4FFFU, 0x3F800000U, 0x3A83126FU, 0x3B03126FU, 0x4B800000U, 0x43300000U, 0x00000000U
-};
-#pragma explicit_zero_data reset
 
 
 

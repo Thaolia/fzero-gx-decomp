@@ -356,8 +356,7 @@ SHARED_TYPE_HEADERS = {"Vec3": "game/vec3.h", "OSThread": "dolphin/os/OSThread.h
                        "StaticDispSet": "rel/main_rel/static_disp_record.h",
                        "CarProgress": "game/main_rel/car_progress.h",
                        # hand-owned heads of .bss runs that MWCC must see as one declared object (docs/PORTABLE_TYPES.md, cluster extents)
-                       "MemcardTask": "rel/main_rel/memcard_task.h", "LoadRun": "rel/main_rel/load_state.h",
-                       "CustomizeBss0Run": "rel/customize/bss0_run.h"}
+                       "MemcardTask": "rel/main_rel/memcard_task.h", "LoadRun": "rel/main_rel/load_state.h"}
 
 
 def _include_shared_types(out: List[str]) -> List[str]:
@@ -406,12 +405,98 @@ def field_types(names: Dict[str, Dict], symbol: str, fields: Dict[int, Dict], ke
 def symbol_type(names: Dict[str, Dict], symbol: str) -> Optional[str]:
     """`extern <T> symbol<dims>;` from typedefs.json `"type": "<C type>"` (dims allowed: `"char[4]"`),
     for a scalar or byte array whose type the analysis cannot see (a store-only s16, a 4-byte string)."""
+    head = (names.get(symbol) or {}).get("head") or {}
+    if head.get("host") is not None:  # the run's tag is the symbol's declared type on every build
+        return f"extern {head['tag']} {symbol};"
     ctype = (names.get(symbol) or {}).get("type")
     if not ctype:
         return None
     base, br, rest = ctype.partition("[")
     base = base.strip()
     return f"extern {base}{'' if base.endswith('*') else ' '}{symbol}{br + rest if br else ''};"
+
+
+def _head_fields(spec: Dict) -> List[Tuple[int, str, int]]:
+    """(offset, C type, width) of a typedefs.json "head" spec, ascending, overlap refused."""
+    out, cur = [], 0
+    for off, ctype in sorted((int(o, 16), c) for o, c in spec["fields"].items()):
+        if off < cur:
+            raise ValueError(f"head field {off:X} overlaps the previous one")
+        out.append((off, ctype, _decl_width(ctype)))
+        cur = off + out[-1][2]
+    return out
+
+
+def _head_struct(tag: str, fields: List[Tuple[int, str, int]], size: int, host=None) -> List[str]:
+    """`typedef struct {...} tag;` with u8 pads between the fields. `host` (a set of offsets) keeps
+    those members on every build and puts the rest, and the pads in front of them, under __MWERKS__."""
+    rows, cur = [], 0   # (text, mwcc_only)
+    for off, ctype, width in fields:
+        only = host is not None and off not in host
+        if off > cur:
+            rows.append((f"    u8 pad_{cur:X}[0x{off - cur:X}];", only))
+        base, br, rest = ctype.partition("[")
+        base = base.strip()
+        rows.append((f"    {base}{'' if base.endswith('*') else ' '}unk_{off:X}{br + rest if br else ''};", only))
+        cur = off + width
+    if size > cur:
+        rows.append((f"    u8 pad_{cur:X}[0x{size - cur:X}];", host is not None))
+    out, open_ = ["typedef struct {"], False
+    for text, only in rows:
+        if only and not open_:
+            out.append("#ifdef __MWERKS__")
+        if not only and open_:
+            out.append("#endif")
+        open_ = only
+        out.append(text)
+    if open_:
+        out.append("#endif")
+    return out + [f"}} {tag};"]
+
+
+def head_block(names: Dict[str, Dict], symbol: str, lines: List[str]) -> List[str]:
+    """The declaration lines of `symbol`, with the run it heads declared as one MWCC object.
+
+    typedefs.json `"head": {"tag": T, "fields": {"<hex offset>": "<C type>"}}` marks a symbol that opens
+    a run of objects retail addresses as ONE declared object (MWCC's scheduler orders memory accesses by
+    declared object, so the run's real extent has to reach the compiler). Under MWCC the generated
+    header declares `extern T symbol;` with the run's fields; every other compiler keeps the symbol's
+    own declaration (the retail objects behind it are separate, and a run of pointers is wider on LP64).
+      "alias": F    the symbol's own type is member F: `#define symbol (symbol.F)` keeps every other use
+      "guard": M    only a file that defines M before the first include of the header sees the run as the
+                    symbol's declaration (a module-wide header must not change the files that read the symbol
+                    as a plain object, and a file that defines the objects itself must not see a redeclaration);
+                    the type T exists for every MWCC file
+      "size": N     extent of the run, when it reaches past the last field
+      "host": [..]  offsets of the members every build keeps (the symbol's own words): T is declared
+                    everywhere, the other members only under MWCC; no #else, `symbol_type` gives the extern
+      "own": N      with "host": N is the symbol's own retail object, the host members alone under MWCC and
+                    T elsewhere (the type per-function copies of the symbol are sized with)
+    `lines` is the block generated for the symbol (comment first, its `extern` last); it is returned
+    with the run added, without a blank line so `refresh_symbols` still finds the block's end."""
+    spec = (names.get(symbol) or {}).get("head")
+    if not spec:
+        return lines
+    last = max(i for i, l in enumerate(lines) if re.match(rf"extern [^;]*\b{re.escape(symbol)}\b", l))
+    tag, guard, alias = spec["tag"], spec.get("guard"), spec.get("alias")
+    fields, size = _head_fields(spec), int(str(spec.get("size", 0)), 0)
+    note = f"/* {symbol} opens a run MWCC must see as one declared object (typedefs.json \"head\") */"
+    if spec.get("host") is not None:
+        host = {int(h, 16) for h in spec["host"]}
+        run = [note, *_head_struct(tag, fields, size, host)]
+        if spec.get("own"):
+            run += ["#ifdef __MWERKS__", *_head_struct(spec["own"], [f for f in fields if f[0] in host], 0),
+                    "#else", f"typedef {tag} {spec['own']};", "#endif"]
+        return lines[:last] + run + lines[last:]
+    if guard:  # the type is always there under MWCC (a file that defines the run itself, or views it, needs the tag)
+        run = ["#ifdef __MWERKS__", note, *_head_struct(tag, fields, size), "#endif",
+               f"#if defined(__MWERKS__) && defined({guard})"]
+    else:
+        run = ["#ifdef __MWERKS__", note, *_head_struct(tag, fields, size)]
+    run.append(f"extern {tag} {symbol};")
+    if alias:
+        run.append(f"#define {symbol} ({symbol}.{alias})")
+    return lines[:last] + run + ["#else", lines[last], "#endif"] + lines[last + 1:]
 
 
 def typedef(info: Dict[str, object], name: Optional[str] = None, fields: Optional[Dict[int, Dict]] = None,
@@ -490,6 +575,7 @@ def header(p: Project, module: str, min_refs: int = 20, sections=(".data", ".bss
         sd = syms[name]
         info = analyze(p, module, name)
         tname = _tname(names, name, "self", name.replace("lbl_", "Obj_"))
+        mark = len(out)
         out.append(f"// {name}: {sd.section} size 0x{sd.size:X}, referenced by {n} functions, shape {info['shapes']}")
         nfields = info["fields"]
         pointee0 = info.get("pointees", {}).get(0) or {}
@@ -530,6 +616,7 @@ def header(p: Project, module: str, min_refs: int = 20, sections=(".data", ".bss
             else:
                 out.append(typedef(info, tname, fields, ptr_types, sd.size))
                 out.append(f"extern {tname} {name};")
+        out[mark:] = head_block(names, name, out[mark:])
         out.append("")
     out.append(f"#endif  // {guard}")
     return "\n".join(_include_shared_types(out)) + "\n"
@@ -602,7 +689,9 @@ def _raw_object_offsets(p: Project, module: str, symbol: str) -> List[int]:
 
 def selfcheck(header_text: str, include_path: str) -> str:
     """C that fails to compile if any generated field is not at the offset its name claims."""
-    lines = ['#include "types.h"', f'#include "{include_path}"', "#define OFF(T, f) ((u32)&(((T *)0)->f))", ""]
+    # a run only some files see (typedefs.json "head" with a "guard") is checked with its guard set
+    guards = [f"#define {g}" for g in dict.fromkeys(re.findall(r"^#if defined\(__MWERKS__\) && defined\((\w+)\)", header_text, re.M))]
+    lines = ['#include "types.h"', *guards, f'#include "{include_path}"', "#define OFF(T, f) ((u32)&(((T *)0)->f))", ""]
     cur = None
     for line in header_text.splitlines():
         m = re.match(r"^typedef struct \{", line)
@@ -659,6 +748,7 @@ def tu_header(p: Project, module: str, tu: str, min_refs: int = 2, only=None) ->
         sd = syms[name]
         info = analyze(p, module, name)
         tname = _tname(names, name, "self", name.replace("lbl_", "Obj_").replace("jumptable_", "Jt_"))
+        mark = len(out)
         out.append(f"// {name}: {sd.section} size 0x{sd.size:X}, {n} refs from {tu}{' (own data block)' if own else ''}")
         nfields = info["fields"]
         pointee0 = info.get("pointees", {}).get(0) or {}
@@ -702,6 +792,7 @@ def tu_header(p: Project, module: str, tu: str, min_refs: int = 2, only=None) ->
             else:
                 out.append(typedef(info, tname, fields, ptr_types, sd.size))
                 out.append(f"extern {tname} {name};")
+        out[mark:] = head_block(names, name, out[mark:])
         out.append("")
     out.append(f"#endif  // {guard}")
     return "\n".join(_include_shared_types(out)) + "\n"
