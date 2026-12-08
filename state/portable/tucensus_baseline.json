@@ -30,7 +30,6 @@
   "src/rel/main_rel/bg_cas_c.c": "pass",
   "src/rel/main_rel/bg_cas_d.c": "pass",
   "src/rel/main_rel/bg_common.c": "pass",
-  "src/rel/main_rel/bg_for.c": "pass",
   "src/rel/main_rel/bg_lig.c": "pass",
   "src/rel/main_rel/bg_lig_b.c": "pass",
   "src/rel/main_rel/bg_san.c": "pass",

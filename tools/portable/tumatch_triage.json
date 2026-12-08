@@ -215,14 +215,19 @@
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
  },
  {
-  "file": "src/rel/main_rel/bg_for.c",
+  "file": "src/rel/main_rel/phys.c",
   "fn": [
    "fn_1_DD890",
    "fn_1_DE4B0",
    "fn_1_DE9C4",
    "fn_1_DEDC4",
    "fn_1_DFBBC",
-   "fn_1_E1A00"
+   "fn_1_E1A00",
+   "fn_1_E252C",
+   "fn_1_E2DCC",
+   "fn_1_E3C38",
+   "fn_1_E52F8",
+   "fn_1_E39F0"
   ],
   "cls": "pool-primer-order",
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
@@ -368,17 +373,6 @@
   ],
   "cls": "scaffold-copy",
   "why": "codegen differs only where the TU's relocation targets are the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`): in the TU they are distinct objects, so MWCC cannot address them off the one base register retail uses (frame, register and addressing rows follow). Goes away when the TU hoists the owner object (tu-finish / data ownership); not a source spelling difference"
- },
- {
-  "file": "src/rel/main_rel/phys.c",
-  "fn": [
-   "fn_1_E2DCC",
-   "fn_1_E3C38",
-   "fn_1_E52F8",
-   "fn_1_E39F0"
-  ],
-  "cls": "pool-primer-order",
-  "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
  },
  {
   "file": "src/rel/main_rel/screen_effect.c",
