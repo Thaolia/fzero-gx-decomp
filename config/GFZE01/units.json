@@ -59592,7 +59592,6 @@
     "module": "main_rel",
     "source": "rel/main_rel/data/lbl_1_rodata_6E20.c",
     "symbols": [
-      "lbl_1_rodata_6E20",
       "lbl_1_rodata_6E38",
       "lbl_1_rodata_6FF0",
       "lbl_1_rodata_7050"
@@ -59635,6 +59634,7 @@
     "module": "main_rel",
     "source": "rel/main_rel/data/lbl_1_rodata_7620.c",
     "symbols": [
+      "lbl_1_rodata_6E20",
       "lbl_1_rodata_7620",
       "lbl_1_rodata_7624",
       "lbl_1_rodata_7634"
@@ -67636,7 +67636,7 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F7870.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_F7870.c",
     "symbols": [
       "fn_1_F7870",
       "fn_1_F78AC",
@@ -67649,7 +67649,7 @@
     "status": "matching",
     "matching_for": ["GFZE01"],
     "mw_version": "GC/1.3.2",
-    "tu": "rel/main_rel/spline_d.c",
+    "tu": "rel/main_rel/spline_d_b.c",
     "collapsed": true,
     "pool": {
       "...bss.0": "lbl_1_bss_7F0A0"
@@ -67657,7 +67657,7 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F7B2C.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_F7B2C.c",
     "symbols": [
       "fn_1_F7B2C",
       "fn_1_F7B80",
@@ -67721,22 +67721,22 @@
     "status": "matching",
     "mw_version": "GC/1.3.2",
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c"
+    "tu": "rel/main_rel/spline_d_b.c"
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F9CA0.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_F9CA0.c",
     "symbols": [
       "fn_1_F9CA0"
     ],
     "status": "matching",
     "mw_version": null,
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c"
+    "tu": "rel/main_rel/spline_d_b.c"
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F9CD0.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_F9CD0.c",
     "symbols": [
       "fn_1_F9CD0",
       "fn_1_F9D04",
@@ -67754,33 +67754,33 @@
     "status": "matching",
     "mw_version": "GC/1.3.2",
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c"
+    "tu": "rel/main_rel/spline_d_b.c"
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F9E80.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_F9E80.c",
     "symbols": [
       "fn_1_F9E80"
     ],
     "status": "matching",
     "mw_version": null,
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c"
+    "tu": "rel/main_rel/spline_d_b.c"
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F9EB0.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_F9EB0.c",
     "symbols": [
       "fn_1_F9EB0"
     ],
     "status": "matching",
     "mw_version": null,
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c"
+    "tu": "rel/main_rel/spline_d_b.c"
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F9EE4.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_F9EE4.c",
     "symbols": [
       "fn_1_F9EE4"
     ],
@@ -67788,11 +67788,11 @@
     "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c"
+    "tu": "rel/main_rel/spline_d_b.c"
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F9F2C.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_F9F2C.c",
     "symbols": [
       "fn_1_F9F2C"
     ],
@@ -67800,11 +67800,11 @@
     "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c"
+    "tu": "rel/main_rel/spline_d_b.c"
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F9FB4.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_F9FB4.c",
     "symbols": [
       "fn_1_F9FB4",
       "fn_1_F9FEC",
@@ -67821,11 +67821,11 @@
     "status": "matching",
     "mw_version": "GC/1.3.2",
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c"
+    "tu": "rel/main_rel/spline_d_b.c"
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_FA1A8.c",
+    "source": "rel/main_rel/spline_d_b/fn_1_FA1A8.c",
     "symbols": [
       "fn_1_FA1A8"
     ],
@@ -67833,7 +67833,7 @@
     "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c"
+    "tu": "rel/main_rel/spline_d_b.c"
   },
   {
     "module": "main_rel",
