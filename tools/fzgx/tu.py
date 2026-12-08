@@ -393,7 +393,7 @@ def regroup(p: Project, module: str, verify: bool = True) -> Dict[str, object]:
                     continue
                 if "noprologue" not in b.flags:
                     b = tufile.Block(b.name, otf.prologue.rstrip("\n") + "\n\n" + b.body, list(b.flags) + ["noprologue"])
-                otf.blocks = [x for x in otf.blocks if x.name != f]
+                otf.drop(f)  # the code that followed the block stays in the old TU
                 tufile._write_atomic(tufile.tu_path(p, old_tu), otf.render())
                 ntf = tufile.load(p, new_tu)
                 if not ntf.prologue.strip() and not ntf.blocks:

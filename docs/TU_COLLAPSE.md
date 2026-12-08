@@ -1063,14 +1063,18 @@ regions): the PAL/JP ones become fragments of `camera_regional.c`.
 `fzgx_pool_data_lbl_8_data_7E50*`, `fzgx_pool_lbl_8_bss_3D0_gap_*`, `fn_8_9B44_lbl_8_bss_2C0__fzgx_offset_*` views), 5 `.bss` aggregates, 160 data objects
 typed `u8[]` from a view and the 2,498 scaffolding mentions of 50 functions. The data frontier: `title.c` defines `lbl_8_data_7E50` and
 `7E54` (title.c:10285, 10291; the unit `title/_prolog.c` owns `.data 0..0x7E60`) and `operation.c` only views them, while tus.json starts the
-`operation.c` window at 0x8AD4 and its first own object is `lbl_8_data_7E60` (title.c names no object of 0x7E60..0x8AD4, checked): keep `lbl_8_data_7E50`/`7E54` as `extern` (title.c defines them; `rel_hoist_src.py` has no option for it yet) and recut the
+`operation.c` window at 0x8AD4 and its first own object is `lbl_8_data_7E60` (title.c names no object of 0x7E60..0x8AD4, checked): keep `lbl_8_data_7E50`/`7E54` as `extern` (title.c defines them; `rel_hoist_src.py --extern-sym lbl_8_data_7E50,lbl_8_data_7E54` keeps them out, found in r700) and recut the
 window at 0x7E60 before counting the data imports.
 
 ### screen_effect_b: hoist of a TU with many pool-order constraints (r690, 2026-12-08)
 
-- `tufile.parse` throws away any text between a `fzgx:end` and the next `fzgx:begin`: `rel_hoist`, `tumatch` and `tu-check` compile
-  `render(parse(file))`, not the file. Define objects before the first block or inside a block (the two never-read strings
-  `"FC"` and `"ROAD_MDL_NOCOLI"` were dropped silently, which hid 0x15 `.data` bytes from every measurement of r680).
+- Code between a `fzgx:end` and the next `fzgx:begin` (or after the last block) was thrown away by `tufile.parse`/`render`: a hoist measured through
+  `tutrial.compile_tu` (`rel_hoist`, `rel_pool_*`, `rel_bss_order`) compiled a text without it while `tumatch`, `tucensus` and `tu-check` compile the
+  file as it is (a probe on `alloc.c` with `char probe_lost[7] = "abcdef";` after the last block: `.data` 575 B through the render path, 583 B in the
+  file), which is how the two never-read strings `"FC"` and `"ROAD_MDL_NOCOLI"` hid 0x15 `.data` bytes from every measurement of r680. Since r700 the
+  code stays on the block it follows (`Block.after`, emitted by `TuFile.render`, ignored by the per-block units: their MWCC bytes are unchanged) and
+  `tufile.trailers_note` says so in `tumatch`, `tucensus`, `tu-check` and `rel_hoist`. It also was a data loss: `background.c` (111 lines of host
+  `_Static_assert`s after its last block) would have lost them on the next `submit`.
 - A hoist removes the import units: every retail symbol of their ranges that code outside the TU reads, or that the object only
   declares, must be defined by the TU under its retail name (MWCC) and by the port (GCC). Check the undefined symbols of the GCC object
   against the range symbols and the globals of the MWCC object. A host-only object that a removed unit defined (`ScreenFadeState
@@ -1087,3 +1091,42 @@ window at 0x7E60 before counting the data imports.
   split it into the separate retail objects and name them in the code.
 - `rel_bss_order.py` announces a drop but its generated placeholder leaves objects displaced when the arrays count as initialised; write the
   placeholder by hand and check the offsets against retail.
+
+### The hoist check: one command on a work copy (r700)
+
+`tools/portable/mkworkcopy.sh DIR` makes the private copy the measuring tools need (a `git clone` of HEAD, links to `build/compilers`, `binutils`,
+`tools` and `orig`, a copy of `build/GFZE01` and of its `objdiff.json`, `.fzgx` indexes and the MWCC baseline, the link to the port; about 450 MB,
+15-20 s) and writes `.fzgx/workcopy`. In it:
+
+    python3 tools/consolidate/rel_hoist_check.py rel/MODULE/TU.c --text HOIST.c [--force] [--prune-regional] [--no-verify] [--out DIR]
+
+1. the text (code between blocks is reported, `fzgx:` markers balanced); 2. `tumatch` of the text as ONE object against HEAD's units; 3. the strict
+plan of `rel_hoist.py --text` (with `--force`, an incomplete text is planned on retail extents: the refusals print as `FORCED:` and the patch is a
+measurement aid, `--apply` is refused) and, per retail range of the plan, the object size, the differing words of `.rodata`/`.data` (relocated words
+masked), the `.text` functions of another size and the link-stripped helpers; 4. every retail symbol of those ranges that code outside the TU reads
+(or that the object only declares) against the globals of the MWCC object and against the undefined symbols of the port's GCC object
+(`gccone.sh --undefined`), plus the definitions the dropped import units kept for the host (non-MWCC branches) that the text no longer defines (the
+`ScreenFadeState screen_fade` of r690); 5. `rel_hoist.py --text --symbols --patch` and `tu_patch.py check`; 6. the patch applied, then regcheck of
+the regional fragment, gccone of the TU and the fragment, the device count (working tree before and after), lint and `auditall --files`, then
+reverted. `src/<TU>` is rewritten during steps 2 and 6 and always put back. `--base DIR` replaces HEAD as the pristine state when the copy is not at a
+clean HEAD. Proof on the r690 pre-hoist state with the delivered text: the strict plan accepts it, the patch reproduces `units.json`, `splits.txt`,
+`symbols.txt` (including `lbl_1_bss_6D600 ... data:byte`), `strip_allow.txt`, `regional_fragments.json`, the data-import records and
+`screen_effect_b_regional.c` of d4d8ded7 byte for byte (`--prune-regional` also drops the device macros no regional block names: `SEB_STR_*`), regcheck
+4 objects 0 difference, gccone OK, lint 0.
+
+`rel_bss_order.py` now reads the declarator's own `=` (an array size was taken for an initialiser, so every array was
+"initialised" and the generated placeholder left six objects displaced) and reports `offsets in the compiled object: N of M equal retail's` besides the
+order; exit 1 when an offset differs. `Project.objdiff_units` reads `build/<V>/objdiff.json`: the root `objdiff.json` is the text of the LAST
+`configure.py --version`, and a gate that stopped on GFZP01 leaves 939 of 4410 units (tumatch: TypeError / `nocompile` for the GFZE01-only ones);
+`tumatch` and `tucensus` now stop with the missing unit's name instead.
+
+
+### spline_d / spline_e and the windows of r700 (2026-12-08)
+
+- A TU whose `.rodata` shows the same conversion constant twice is two translation units. Retail pools 2^52 twice in the spline code (0x6E30 for `fn_1_F75D8`, 0x7478 for `fn_1_FA1D8`) and MWCC pools it once per TU; the only other main_rel TU that repeats a conversion constant is `sel_static_disp_c.c`. So `spline_d.c` is recut at `fn_1_FA1D8` into `spline_e.c` (11 functions, 0xFA1D8..0xFA6C0, USA only), and `spline_e.c` is hoisted. Check: scan retail `.rodata` for `4330000000000000` / `4330000080000000` and list the TUs that read each copy.
+- After the recut: `rel_hoist_src.py --extern --static-helpers --check`, `rel_import_defs.py --range .data:LO-HI --check`, then replace by hand what the importer's header struct hides: a retail string in front of a pointer table is a separate object, and a `char *` table over string objects of `.data` is a table of literals.
+- Verification beyond `rel_hoist`: compare the whole-TU object with retail instruction by instruction (relocated fields masked, section-relative targets resolved with the retail range starts). That is what showed that `rel_hoist` strict accepted the single-TU `spline_d` plan whose link would have read the 2^52 constant at 0x6E30 instead of 0x7478 (the final `.rodata` range shrinks to the object's, the tail stays in the import unit). Still to harden in `rel_hoist`: refuse when a removed unit's `pool` table names a retail symbol outside the final range and the object holds a literal of the same value.
+- A hoisted unit built for E only next to units that also build PAL/JP costs one copy of each of their marked devices in `<tu>_regional.c`: `spline_d.c` would go 835 -> 848, so its hoist is held (ready: `spline_d_hoisted_HELD`, owner decision needed).
+- `tus.json` windows by proof, no byte moved: `title.c` ends its `.data` at 0x7E60 and `operation.c` starts there (158 objects read only by operation.c); `phys.c` ends at 0x3E358 and `ghost.c` starts there; `toolkit.c` [0x3618, 0x3D50] and `toolkit_b.c` [0x3D50, 0x4BB4]. `tools/seeds/debug_strings.py --write` regenerates `tus.json` and would overwrite hand-written windows until the generator learns the proof.
+- bg_for.c and phys.c are ONE retail TU (one `.rodata` pool 0x6750..0x6B30, eight constants read by both, `fn_1_E1A00`'s jump table in phys's `.data`); the retail TU "bg_for.c" is the group `bg_san_d` (`fn_1_DCBF4` asserts with the string `"bg_for.c"`, 0x3DC78, which only it reads) and the merged TU is "phys.c". The merge was tried: 131 MWCC errors (`fn_1_DD890`, `fn_1_9E14C`, `E3C38Vec`, `lbl_1_rodata_6780`), not applied.
+- mpv_umc.c: the 0x28 bytes `rel_diag` reports missing are the asm unit `fn_12_12564` in the middle of the TU: no hoist (asm). sfd_mpv.c: refused, the `.bss` placeholder would raise the total 835 -> 836 (retail order 96A0, 96A4, 96E4, 96EC, 9710 is the reverse of first use). Lead: one 0x70-byte object. cloth.c: `fn_1_1030D4` reads the first three literals of bg_common's pool (78D0..78D8) and belongs to `bg_common.c`.

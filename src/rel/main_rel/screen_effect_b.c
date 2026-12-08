@@ -115,12 +115,15 @@ typedef struct fn_1_7AA50_Key {
     u8 pad_8[0xC];
 } fn_1_7AA50_Key;
 
+/* The model-list table fn_1_1384C walks (Fn1_1384C_List **, ended by a null entry): every field is one entry, so d is
+ * pointer-wide too, or its walk reads d and the padding after it as one pointer. */
 typedef struct {
     sptr a;
     uptr b;
     uptr c;
-    u32 d;
+    uptr d;
 } LoadArgs;
+typedef char LoadArgs_has_no_padding[(sizeof(LoadArgs) == 4 * sizeof(uptr)) ? 1 : -1];
 
 typedef struct MapEntry {
     s32 data;
@@ -2027,12 +2030,15 @@ extern u8 jumptable_1_data_1DCC8[0x28];
 #endif  // REL_MAIN_REL_SCREEN_EFFECT_H
 
 #ifndef SCREEN_EFFECT_B_C_PROLOGUE
+/* The model-list table fn_1_1384C walks (Fn1_1384C_List **, ended by a null entry): every field is one entry, so d is
+ * pointer-wide too, or its walk reads d and the padding after it as one pointer. */
 typedef struct {
     sptr a;
     uptr b;
     uptr c;
-    u32 d;
+    uptr d;
 } LoadArgs;
+typedef char LoadArgs_has_no_padding[(sizeof(LoadArgs) == 4 * sizeof(uptr)) ? 1 : -1];
 #endif
 typedef struct {
     u32 unk_0;

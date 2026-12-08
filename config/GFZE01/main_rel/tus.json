@@ -3501,7 +3501,7 @@
    "data_sec": 5,
    "data": [
     253364,
-    255532
+    254808
    ],
    "anchor_refs": [
     924688,
@@ -3591,7 +3591,7 @@
    ],
    "data_sec": 5,
    "data": [
-    255532,
+    254808,
     256200
    ],
    "anchor_refs": [
@@ -3847,12 +3847,12 @@
    "file": "spline_d.c",
    "text": [
     1013208,
-    1025728
+    1024472
    ],
    "data_sec": 5,
    "data": [
     256272,
-    257936
+    256272
    ],
    "anchor_refs": [],
    "functions": [
@@ -3950,7 +3950,27 @@
     "fn_1_FA0BC",
     "fn_1_FA154",
     "fn_1_FA180",
-    "fn_1_FA1A8",
+    "fn_1_FA1A8"
+   ],
+   "confidence": {
+    "text+data": 106,
+    "text-range": 0,
+    "data-vote": 0
+   }
+  },
+  {
+   "file": "spline_e.c",
+   "text": [
+    1024472,
+    1025728
+   ],
+   "data_sec": 5,
+   "data": [
+    256272,
+    257936
+   ],
+   "anchor_refs": [],
+   "functions": [
     "fn_1_FA1D8",
     "fn_1_FA450",
     "fn_1_FA4C0",
@@ -3964,7 +3984,7 @@
     "fn_1_FA69C"
    ],
    "confidence": {
-    "text+data": 106,
+    "text+data": 11,
     "text-range": 0,
     "data-vote": 0
    }

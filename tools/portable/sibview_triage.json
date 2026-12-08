@@ -1,0 +1,11 @@
+[
+ {
+  "file": "src/rel/main_rel/enemy_ctrl_b.c",
+  "a": "Fn1Cd51cObject",
+  "member": [
+   "unk_60",
+   "unk_78"
+  ],
+  "why": "fn_1_CD51C writes unk_60/unk_78 only under #ifdef __MWERKS__ (the host branch goes through sprite.c's Sprite), nothing reads them on the host"
+ }
+]

@@ -47,6 +47,8 @@ class Block:
     name: str
     body: str                       # text between the markers, without them
     flags: List[str] = field(default_factory=list)
+    after: str = ""                 # code between this block's `fzgx:end` and the next `fzgx:begin` (or the end of the file): kept by
+                                    # render(), compiled by no per-block unit (`gen_text` ignores it), see `trailers`
 
     def render(self) -> str:
         head = f"/* fzgx:begin {self.name}" + "".join(f" {f}" for f in self.flags) + " */\n"
@@ -64,7 +66,35 @@ class TuFile:
 
     def render(self) -> str:
         pro = self.prologue.rstrip("\n") + "\n" if self.prologue.strip() else ""
-        return pro + "".join("\n" + b.render() for b in self.blocks)
+        return pro + "".join("\n" + b.render() + ("\n" + b.after.strip("\n") + "\n" if b.after.strip() else "") for b in self.blocks)
+
+    def drop(self, name: str) -> Optional[Block]:
+        """Remove a block; the code that followed it stays where it was in the compile order (on the previous block, else in the prologue)."""
+        b = self.get(name)
+        if b is None:
+            return None
+        i = self.blocks.index(b)
+        self.blocks = [x for x in self.blocks if x.name != name]
+        if b.after.strip():
+            if i > 0:
+                prev = self.blocks[i - 1]
+                prev.after = (prev.after.rstrip("\n") + "\n" if prev.after.strip() else "") + b.after
+            else:
+                self.prologue = self.prologue.rstrip("\n") + "\n\n" + b.after
+        return b
+
+    def trailers(self) -> List[Tuple[str, str]]:
+        """[(block name, text)] of the code that follows a block outside any block. A hoisted unit and the port's GCC compile it (they read the
+        whole file); the per-block units of a block TU never do, so a definition that only the whole-TU tools see must live there knowingly."""
+        return [(b.name, b.after.strip("\n")) for b in self.blocks if b.after.strip()]
+
+
+def _has_code(lines: List[str]) -> bool:
+    """True when `lines` hold anything but blanks and comments (`/* ... */`, `// ...`)."""
+    s = "\n".join(lines)
+    s = re.sub(r"/\*.*?\*/", " ", s, flags=re.S)
+    s = re.sub(r"//[^\n]*", " ", s)
+    return bool(s.strip())
 
 
 def parse(text: str) -> TuFile:
@@ -73,9 +103,18 @@ def parse(text: str) -> TuFile:
     blocks: List[Block] = []
     cur: Optional[Block] = None
     body: List[str] = []
+    between: List[str] = []         # outside any block, after the first one
+
+    def flush() -> None:
+        # text between two blocks: comments and blanks are dropped (the file is generated), code is kept on the block it follows
+        if blocks and _has_code(between):
+            blocks[-1].after = "\n".join(between).strip("\n") + "\n"
+        between.clear()
+
     for ln in lines:
         m = BEGIN_RE.match(ln)
         if m and cur is None:
+            flush()
             cur = Block(m.group("name"), "", m.group("flags").split())
             body = []
             continue
@@ -89,10 +128,21 @@ def parse(text: str) -> TuFile:
             body.append(ln)
         elif not blocks:
             prologue.append(ln)
-        # text between blocks (outside any block) is dropped: the file is generated
+        else:
+            between.append(ln)
     if cur is not None:
         raise ValueError(f"unterminated block {cur.name}")
+    flush()
     return TuFile("\n".join(prologue).strip("\n") + "\n", blocks)
+
+
+def trailers_note(tu_source: str, tf: TuFile) -> Optional[str]:
+    """One line for the tools that measure a whole TU, when code sits between blocks (None otherwise)."""
+    tr = tf.trailers()
+    if not tr:
+        return None
+    return (f"{tu_source}: {sum(len(x.splitlines()) for _, x in tr)} line(s) of code after block(s) {', '.join(n for n, _ in tr[:4])}"
+            f"{'...' if len(tr) > 4 else ''}: the whole-TU compile and the port's GCC see them, no per-block MWCC unit does")
 
 
 def split_includes(text: str) -> Tuple[List[str], str]:
@@ -261,8 +311,9 @@ def splice(p: Project, unit: dict, text: str, noprologue: bool = False, extra_fl
             inc = [ln for ln in inc if ln.strip() not in have]
         if inc:
             body = "\n".join(inc) + "\n\n" + body
+        old_block = tf.get(name)  # a re-spliced block keeps the code that followed it
         tf.blocks = [b for b in tf.blocks if b.name != name]
-        tf.blocks.append(Block(name, body, flags))
+        tf.blocks.append(Block(name, body, flags, old_block.after if old_block else ""))
         tf.blocks.sort(key=lambda b: _addr_of(p, unit["module"], b.name))
         _write_atomic(path, tf.render())
     finally:
@@ -317,7 +368,7 @@ def remove(p: Project, unit: dict) -> Optional[str]:
         b = tf.get(name)
         if b is None:
             return None
-        tf.blocks = [x for x in tf.blocks if x.name != name]
+        tf.drop(name)
         _write_atomic(path, tf.render())
     finally:
         lock.close()
@@ -343,7 +394,8 @@ def tu_check(p: Project, tu_source: str) -> Tuple[bool, str]:
     cmd += shlex.split(flags) + ["-c", str(path), "-o", str(out)]
     cp = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, timeout=300)
     text = "\n".join(l for l in (cp.stdout + cp.stderr).splitlines() if "Usage Warning" not in l)
-    return cp.returncode == 0, text.strip()[-4000:]
+    note = trailers_note(tu_source, parse(path.read_text()))
+    return cp.returncode == 0, ((("NOTE " + note + "\n") if note else "") + text.strip())[-4000:]
 
 
 def add_include(p: Project, tu_source: str, include: str, compile_fn) -> Dict[str, object]:

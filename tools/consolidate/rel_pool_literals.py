@@ -80,6 +80,8 @@ def front_args(mwerks=True):
 def float_text(raw, width):
     """Shortest C literal that round-trips the big-endian `raw` (4 bytes: `0.5f`, 8 bytes: `0.5`); None for NaN/Inf."""
     code = ">f" if width == 4 else ">d"
+    if len(raw) != width:  # an aggregate image or a read past the section end is not a float literal
+        return None
     (x,) = struct.unpack(code, raw)
     if x != x or x in (float("inf"), float("-inf")):
         return None

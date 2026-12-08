@@ -16,6 +16,7 @@
 #include "rel/main_rel/game_mode.h"
 #include "fzgx_interior.h"
 #include "rel/main_rel/bg_san_d_work.h"
+#include "rel/main_rel/phys_elem.h"
 
 struct fn_1_6F404_lbl_1_rodata_2D70 {
     f32 unk_0;
@@ -136,8 +137,9 @@ typedef struct Obj69BCC {
     u8 pad0[0x138];
     u64 flags;
     u8 pad140[0x30];
-    Vec3 normal;
+    PHYS_HIT_VEL_ALONE(Vec3, normal)
 } Obj69BCC;
+PHYS_HIT_VEL_CHECK(Obj69BCC, normal);
 
 struct fn_1_702A0_lbl_1_rodata_2D70 {
     u8 pad_0[0x1C]; f32 unk_1C;

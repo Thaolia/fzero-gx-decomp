@@ -775,12 +775,34 @@ class Project:
         tmp.write_text(dump_units(units))
         os.replace(tmp, self.units_path)  # readers in other processes never see a partial file
 
+    def _objdiff_is_mine(self, path: Path) -> bool:
+        """True when the objdiff.json at `path` was generated for this version: its first unit that carries compiler flags has `-DVERSION_<V>`
+        (every region configures its own units, so one such unit decides) and the file is not shorter than `build/<V>/objdiff.json`."""
+        try:
+            with path.open(errors="replace") as f:
+                head = f.read(300000)  # the first units carry their flags: no need to read 4 MB on every call
+        except OSError:
+            return False
+        m = re.search(r'"c_flags":\s*"([^"]*)"', head)
+        if m and f"-DVERSION_{self.version}" not in m.group(1):
+            return False
+        own = self.build_dir / "objdiff.json"
+        return not own.exists() or path.stat().st_size >= own.stat().st_size
+
     def objdiff_unit_name(self, module: str, source: str) -> str:
         return f"{module}/{source.rsplit('.', 1)[0]}"
 
     def objdiff_units(self) -> Dict[str, dict]:
-        """Read-only object metadata, parsed once per actual file version."""
+        """Read-only object metadata, parsed once per actual file version.
+
+        `objdiff.json` at the root is the text of the LAST `configure.py --version V` (it also carries configure's auto-unit renaming). When
+        that was another version (a gate or `rel_hoist --apply` that stopped on GFZP01 leaves 939 units of 4410, with no target and no flags
+        for the GFZE01-only ones: tumatch then fails with a TypeError or `nocompile`), `build/<V>/objdiff.json`, written by the same call for
+        this version, is read instead."""
         path = ROOT / "objdiff.json"
+        own = self.build_dir / "objdiff.json"
+        if own.exists() and (not path.exists() or not self._objdiff_is_mine(path)):
+            path = own
         if not path.exists():
             return {}
         stat = path.stat()

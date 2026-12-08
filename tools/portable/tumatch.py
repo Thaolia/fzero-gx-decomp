@@ -165,6 +165,10 @@ def enumerate_tus(p, only, majority=False):
         rows = []
         for u in units:
             meta = objd.get(p.objdiff_unit_name(u["module"], u["source"]), {})
+            if not meta:
+                raise RuntimeError(f"objdiff.json has no unit {p.objdiff_unit_name(u['module'], u['source'])} (TU {tu}): it was generated for another "
+                                   f"units.json or another version (configure.py --version V rewrites it; build/{p.version}/objdiff.json is the one of {p.version}). "
+                                   "The flags and the target would be empty and every function `nocompile`")
             flags = meta.get("scratch", {}).get("c_flags", "").replace(" -lang=c", "")
             flags += f" -i include -i build/{p.version}/include"
             mw = u.get("mw_version") or ("GC/1.2.5n" if u["module"] == "main" else "GC/1.3.2")
@@ -851,6 +855,16 @@ def run(args):
     from fzgx.project import Project
     project = Project()
     tus = enumerate_tus(project, args.only, args.base_majority)
+    if args.only and not tus:
+        print(f"tumatch: WARNING no block TU matches --only {args.only}: a hoisted (collapsed) TU is one unit and is not in this census", file=sys.stderr)
+    from fzgx import tufile
+    for tu, info in tus.items():
+        try:
+            note = tufile.trailers_note(tu, tufile.parse(Path(info["path"]).read_text(errors="replace")))
+        except (OSError, ValueError):  # an unterminated block is another tool's finding, not a reason to stop the census
+            note = None
+        if note:
+            print("tumatch: NOTE " + note, file=sys.stderr)
     salt = "variants" if not args.no_variants else "novariants"
     cache = {} if args.no_cache else load_json(CACHE, {})
     memo = {}

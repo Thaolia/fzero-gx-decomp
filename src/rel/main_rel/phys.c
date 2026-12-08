@@ -1404,6 +1404,10 @@ typedef struct {
     fn_1_E2DCC_Vec3 *unk_168;
     fn_1_E2DCC_Vec3 *unk_16C;
 } fn_1_E2DCC_PhysObj;
+PHYS_SLOT_CHECK(fn_1_E2DCC_PhysObj, unk_160, 0);
+PHYS_SLOT_CHECK(fn_1_E2DCC_PhysObj, unk_164, 1);
+PHYS_SLOT_CHECK(fn_1_E2DCC_PhysObj, unk_168, 2);
+PHYS_SLOT_CHECK(fn_1_E2DCC_PhysObj, unk_16C, 3);
 
 /* retail evaluates the float argument first; the definition passes it through unnamed */
 

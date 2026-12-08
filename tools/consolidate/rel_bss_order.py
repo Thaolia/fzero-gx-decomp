@@ -27,7 +27,9 @@ tool keeps `= 0` on the first K scalars of retail order, drops it from the rest,
 (on by default, `--no-zero-prefix` skips it). A probe with `camera_c.c`'s first-use order (text order, stand-in types) is retail's with K = 3
 (`lbl_1_bss_1010`, `1014` and the byte at `1015`); the hoisted text decides.
 
-Exit status 0 when the final order is retail's (or needs no placeholder), 1 otherwise (refused or still inverted), 2 on a tool error.
+Every verdict is measured on a compiled object, never on the text: the order AND the offset of each named object against retail's
+(`offsets in the compiled object: N of M equal retail's`). Exit status 0 when the final order is retail's and every offset is (or no placeholder is
+needed), 1 otherwise (refused, still inverted, an object at another offset: size or alignment), 2 on a tool error.
 """
 import argparse
 import re
@@ -119,6 +121,17 @@ def measure(p, tu, module, text):
 ZERO_INIT = re.compile(r"^(?P<head>(?:static\s+)?[A-Za-z_][\w ]*?[ \*]+(?P<name>\w+))\s*=\s*(?:0|0\.0f?|0x0+)\s*;(?P<rest>[ \t]*(?:/\*.*\*/)?)$", re.M)
 
 
+def offsets_line(objs):
+    """One line: how many of the named objects of the compiled text sit at retail's offset (address - the lowest retail address of the
+    objects), the proof the generated text is checked on a compiled object, not only by order."""
+    known = [o for o in objs if o[3] is not None]
+    if not known:
+        return "offsets: no object with a retail address"
+    base = min(o[3] for o in known)
+    bad = [f"{o[2]} +{o[0]:#x} (retail +{o[3] - base:#x})" for o in known if o[0] != o[3] - base]
+    return f"offsets in the compiled object: {len(known) - len(bad)} of {len(known)} equal retail's" + (f"; first off: {', '.join(bad[:3])}" if bad else "")
+
+
 def zero_prefix(p, tu, module, text):
     """(K, new text) for the smallest K such that keeping `= 0` on the first K zero initialised scalars of retail order (and removing it
     from the others) gives retail's `.bss` order, or None. The scalars are the file-scope `T name = 0;` lines whose name has a `.bss` address."""
@@ -164,7 +177,12 @@ def uninitialised(t):
         # a tentative definition (`u8 x;`) is not `is_definition()` for libclang: any non-extern file-scope declaration counts
         if c.kind == P.CK.VAR_DECL and c.location.file is not None and c.location.file.name == t.path \
                 and c.storage_class != P.ci.StorageClass.EXTERN:
-            has_init = any(x.kind in P.EXPR or x.kind == P.CK.INIT_LIST_EXPR for x in c.get_children())
+            # an `=` token, not an expression child: the size of `u32 x[7];` or `ScreenFx y[4];` is an expression child too (r690: the
+            # placeholder then left every aggregate of the object displaced)
+            # (only the tokens after the declarator's name: the extent of `b` in `u8 a = 0, b;` starts at the shared type specifier)
+            toks = list(c.get_tokens())
+            at = next((k for k, tk in enumerate(toks) if tk.location.offset == c.location.offset), 0)
+            has_init = any(tk.spelling == "=" for tk in toks[at + 1:])
             if not has_init:
                 names.append(c.spelling)
     return names
@@ -212,7 +230,9 @@ def main():
         print(f"  {n}: first touched by {users.get(n, '?')}, retail rank {pos[n] + 1} of {len(retail_order)}")
     if ok:
         print("the order is retail's: no placeholder needed")
-        return 0
+        line1 = offsets_line(objs)
+        print(line1)
+        return 1 if "; first off:" in line1 else 0
     if not a.no_zero_prefix:
         zp = zero_prefix(t.p, a.tu, module, text)
         if zp:
@@ -256,6 +276,10 @@ def main():
         return 1
     objs2, displaced2, ok2 = measure(t.p, a.tu, module, new)
     print(f"with the placeholder: {len(displaced2)} object(s) out of retail order" + (f" ({', '.join(displaced2[:4])})" if displaced2 else ""))
+    line2 = offsets_line(objs2)
+    print(line2)
+    if line2.startswith("offsets") and "; first off:" in line2:
+        ok2 = False  # the order is retail's but an object sits at another offset (size or alignment): the placeholder cannot fix that
     print(f"add to config/GFZE01/{module}/strip_allow.txt:  {a.name}  # {Path(a.tu).name}, bss-order placeholder (owner rule 2026-12-07), no retail body")
     if a.apply:
         target.write_text(new)

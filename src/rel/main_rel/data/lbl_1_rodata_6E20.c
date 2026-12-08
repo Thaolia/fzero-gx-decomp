@@ -128,8 +128,6 @@ extern const f32 lbl_1_rodata_6E20[6];
 extern const s16 lbl_1_rodata_6E38[220];
 #include "rel/main_rel/data/lbl_1_rodata_6FF0.h"
 #include "rel/main_rel/data/lbl_1_rodata_7050.h"
-extern const f64 lbl_1_rodata_7470;
-extern const f64 lbl_1_rodata_7478;
 
 
 
@@ -494,14 +492,4 @@ __declspec(section ".rodata") const Data_lbl_1_rodata_7050 lbl_1_rodata_7050 __a
     (u8 *)&lbl_1_data_3E9B8,
     (u8 *)&lbl_1_data_3ECE0
 };
-#pragma explicit_zero_data reset
-
-
-#pragma explicit_zero_data on
-__declspec(section ".rodata") const f64 lbl_1_rodata_7470 __attribute__((aligned(8))) = 1.5;
-#pragma explicit_zero_data reset
-
-
-#pragma explicit_zero_data on
-__declspec(section ".rodata") const f64 lbl_1_rodata_7478 __attribute__((aligned(8))) = 4503599627370496.0;
 #pragma explicit_zero_data reset

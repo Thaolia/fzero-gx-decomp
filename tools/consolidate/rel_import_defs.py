@@ -193,6 +193,8 @@ def retail_def(project, module, name):
     if raw is None:
         return None
     b = bytes(raw[sym.addr:sym.addr + sym.size])
+    if len(b) != sym.size:  # the symbol runs past the section image: the fixed-width unpacks below would raise struct.error
+        return None
     kind = sym.attrs.get("data", "")
     if kind == "string" and b.endswith(b"\0") and all(32 <= c < 127 or c in (9, 10) for c in b[:-1]):
         init = '"' + b[:-1].decode().replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t") + '"'

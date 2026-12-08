@@ -95,6 +95,9 @@ def enumerate_tus(p, only):
         module = tu.split("/")[1] if tu.startswith("rel/") else "main"
         lead = next((u for u in units if u.get("tu_base")), units[0])  # units.json `tu_base`: the unit whose compiler the TU compile takes
         meta = objd.get(p.objdiff_unit_name(module, lead["source"]), {})
+        if not meta:
+            raise RuntimeError(f"objdiff.json has no unit {p.objdiff_unit_name(module, lead['source'])} (TU {tu}): it was generated for another "
+                               f"units.json or another version (build/{p.version}/objdiff.json is the one of {p.version}); the TU would compile without flags")
         flags = meta.get("scratch", {}).get("c_flags", "").replace(" -lang=c", "")
         flags += f" -i include -i build/{p.version}/include"
         mw = lead.get("mw_version") or ("GC/1.2.5n" if module == "main" else "GC/1.3.2")
@@ -806,6 +809,16 @@ def load_json(path, default):
 def run(args):
     p = load_project()
     tus = enumerate_tus(p, args.only)
+    if args.only and not tus:
+        print(f"tucensus: WARNING no block TU matches --only {args.only}: a hoisted (collapsed) TU is one unit and is not in this census", file=sys.stderr)
+    from fzgx import tufile
+    for tu, info in tus.items():
+        try:
+            note = tufile.trailers_note(tu, tufile.parse(Path(info["path"]).read_text(errors="replace")))
+        except (OSError, ValueError):  # an unterminated block is another tool's finding, not a reason to stop the census
+            note = None
+        if note:
+            print("tucensus: NOTE " + note, file=sys.stderr)
     result = {"tus": {}, "failures": {}, "prevent": {}, "tool": TOOL_VERSION}
     cache = {} if args.no_cache else load_json(CACHE, {})
     memo = {}

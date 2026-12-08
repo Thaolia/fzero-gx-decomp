@@ -1262,6 +1262,11 @@ struct fn_1_DE9C4_Arg0 {
     f32 *unk_168;
     const Vec3 *unk_16C;
 };
+typedef struct fn_1_DE9C4_Arg0 DE9C4Arg0;
+PHYS_SLOT_CHECK(DE9C4Arg0, unk_160, 0);
+PHYS_SLOT_CHECK(DE9C4Arg0, unk_164, 1);
+PHYS_SLOT_CHECK(DE9C4Arg0, unk_168, 2);
+PHYS_SLOT_CHECK(DE9C4Arg0, unk_16C, 3);
 void fn_1_DE9C4(struct fn_1_DE9C4_Arg0 *arg0) {
     ColiAnim *v2 = arg0->unk_160;
     f32 v12;
@@ -1942,11 +1947,12 @@ typedef struct {
     PHYS_HIT_CAR_FIELDS(DFBBCCar)
     u32 hit_mask;
     u8 pad_14C[0x24];
-    Vec hit_vel;
+    PHYS_HIT_VEL_RETAIL(Vec, hit_vel)
     PHYS_HIT_TAIL(DFBBCCar, hit_car, 0x180 - 0x17C)
+    PHYS_HIT_VEL_HOST(Vec, hit_vel)
 } DFBBCObj;
 CHECK_OFFSET_FIXED(DFBBCObj, hit_mask, 0x148);
-CHECK_OFFSET_FIXED(DFBBCObj, hit_vel, 0x170);
+PHYS_HIT_VEL_CHECK(DFBBCObj, hit_vel);
 PHYS_HIT_CHECK(DFBBCObj, hit_car);
 
 /* WARNING: compiler-diff device, not original code: opt_common_subs off; removal changes 64 disassembly lines (bg_for/fn_1_DFBBC.c) */

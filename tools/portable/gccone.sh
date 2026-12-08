@@ -2,7 +2,7 @@
 # Compile decomp sources with the Switch port's GCC flags (its compile_game.py) for AArch64 LP64.
 # usage: tools/portable/gccone.sh [--warn] [--version GFZE01|GFZP01|GFZJ01] src/<file>.c [...]   (from the repository root)
 # Prints OK/FAIL per file (first 40 error lines on failure) and the undefined fzgx/offset/primer
-# symbols of each object. --warn also prints the pointer/integer conversion warnings.
+# symbols of each object (--undefined: every undefined symbol, the names the port's link would still have to find elsewhere). --warn also prints the pointer/integer conversion warnings.
 # --version selects the region defines (BUILD_VERSION=0/1/2, VERSION_<v>, build/<v>/include) like
 # configure.py; default GFZE01. A *_regional.c file is PAL/JP only and is not one compilable file (each
 # block carries its own prologue): it is compiled as the fragment units of config/GFZE01/regional_fragments.json
@@ -14,7 +14,7 @@
 # so that -Wstrict-aliasing reports). Default stays -w. The flags are the port's, from portflags.json (portflags.py --check).
 # FZGX_PORT: the port checkout (default: the local link .fzgx/portable/port); DEVKITA64: its toolchain.
 S=$(cd "$(dirname "$0")" && pwd); D=$(pwd); P=${FZGX_PORT:-$D/.fzgx/portable/port}; G=${DEVKITA64:-/opt/devkitpro/devkitA64}/bin
-W=-w; V=
+W=-w; V=; UNDEF='fzgx|offset|primer'
 GCC_WARN_FLAGS="-Waggressive-loop-optimizations -Wstringop-overflow=2 -Warray-bounds=2 -Wuninitialized -Wmaybe-uninitialized -Wreturn-type -Wsequence-point -Wrestrict -Wstrict-aliasing=2 -Wshift-count-overflow -Wint-in-bool-context -Wmemset-elt-size -Wsizeof-pointer-memaccess -Wformat -Wnonnull"
 PAT=warning; PF=()
 # The flags are the port's (tools/portable/portflags.json: compile_game.py of the port), -fno-strict-aliasing included.
@@ -25,6 +25,7 @@ declare -A FLS
 GCC_ID=
 while [ $# -gt 0 ]; do
   case "$1" in
+    --undefined) UNDEF=.; shift ;;
     --warn) W="-Wint-to-pointer-cast -Wpointer-to-int-cast -Wincompatible-pointer-types -Wint-conversion"; shift ;;
     --version) V=$2; shift 2 ;;
     *) break ;;
@@ -40,7 +41,7 @@ cc_run() { # cc_run VERSION SRC LABEL [DEPFILE]: compile, print OK/FAIL and what
   # -w is replaced by $W (the warning set of the mode), the rest is the port's list
   if "$G/aarch64-none-elf-gcc" "${FL[@]}" $W -I "$D/include" -I "$INC" "${MD[@]}" -c "$src" -o "$o" 2>"$E/err"; then
     echo "OK $label"; grep -E "$PAT" "$E/err"
-    "$G/aarch64-none-elf-nm" -u "$o" | grep -E 'fzgx|offset|primer' | sed 's/^/   undefined: /'
+    "$G/aarch64-none-elf-nm" -u "$o" | grep -E "$UNDEF" | sed 's/^/   undefined: /'
   else echo "FAIL $label"; head -40 "$E/err"; rc=1; fi
 }
 # FZGX_GCC_CACHE=DIR (auditall.py's gccall): a source that compiled OK is not compiled again while its command line, the compiler
@@ -68,7 +69,7 @@ cc() { # cc VERSION SRC LABEL
   fi
   if [ -n "$C" ] && [ "$src" = "$D/$label" ]; then
     [ -n "$GCC_ID" ] || GCC_ID=$("$G/aarch64-none-elf-gcc" --version | head -1; "$G/aarch64-none-elf-nm" --version | head -1)
-    key=$(printf '%s\n' "$GCC_ID" "$ver" "$W" "$PAT" "${FLS[$ver]}" "$D" "$src" | sha1sum | cut -c1-40)
+    key=$(printf '%s\n' "$GCC_ID" "$ver" "$W" "$PAT" "$UNDEF" "${FLS[$ver]}" "$D" "$src" | sha1sum | cut -c1-40)
     if [ -f "$C/$key.out" ] && [ -f "$C/$key.dep" ] && sha1sum -c --quiet "$C/$key.dep" >/dev/null 2>&1; then
       cat "$C/$key.out"; return
     fi

@@ -211,7 +211,7 @@ def plan(tf: "tufile.TuFile", units: List[dict], base: str = "auto", equiv: Opti
          base_extra: str = "") -> Dict[str, object]:
     """Decide whether the units of a TU (`units`: symbols, mw, flags) can share one command line.
 
-    `base` is "first" (units[0], what tu-check / tutrial / tumatch compile), "majority" (the flag set of most functions) or "auto":
+    `base` is "first" (the `tu_base` unit, else units[0]: what tu-check / tutrial / tumatch compile), "majority" (the flag set of most functions) or "auto":
     every distinct flag set is a candidate, the one needing the fewest pragma insertions first, then the most functions, then the first unit.
     `equiv(i, b)` tells whether unit i compiles to the same object under unit b's compiler and flags as under its own (measured by the
     caller): such a unit needs nothing, whatever its flags say (a spurious `-sdata 8`, an `-inline` or `-use_lmw_stmw` that changes no
@@ -226,7 +226,8 @@ def plan(tf: "tufile.TuFile", units: List[dict], base: str = "auto", equiv: Opti
     weight: Dict[tuple, int] = {}
     for u in units:
         weight[(u["mw"], u["flags"])] = weight.get((u["mw"], u["flags"]), 0) + len(u["symbols"])
-    first = {"first": [0], "majority": [max(range(len(units)), key=lambda i: (weight[(units[i]["mw"], units[i]["flags"])], -i))]}
+    lead = next((i for i, u in enumerate(units) if (u.get("unit") or {}).get("tu_base")), 0)  # tutrial.lead_unit: units.json `tu_base`, else units[0]
+    first = {"first": [lead], "majority": [max(range(len(units)), key=lambda i: (weight[(units[i]["mw"], units[i]["flags"])], -i))]}
     candidates = first.get(base) or list(range(len(units)))
     seen: set = set()
     cands: List[tuple] = []

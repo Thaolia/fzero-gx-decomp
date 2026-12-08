@@ -5,6 +5,7 @@ Every script has a docstring with its options (`python3 tools/portable/<tool>.py
 
 | Tool | What it is for |
 |---|---|
+| `mkworkcopy.sh DIR` | the private work copy the measuring tools run in (git clone of HEAD, links to the compilers and `orig`, a copy of `build/GFZE01`, its `objdiff.json` and the MWCC baseline; about 450 MB, 20 s); `rel_hoist_check.py` refuses a tree without its `.fzgx/workcopy` marker |
 | `unitcheck.py`, `regcheck.py`, `mwcc_objs.py`, `gate.py` | the MWCC bytes (must never change), the PAL/JP fragments, the pre-commit gate |
 | `gccone.sh`, `gccall.sh`, `gccsweep.py`, `linkcheck.py`, `portcheck.py` | the port's GCC, its warnings, the host link, one command for a change |
 | `*_audit.py` | one audit per bug class (see the catalogue); each prints its rows and takes `--json OUT` |

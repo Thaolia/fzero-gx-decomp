@@ -69,6 +69,7 @@ def restore_pool(p: Project, key: str) -> bool:
             block = tufile.Block(**saved['block'])
             old = tf.get(block.name)
             if old:
+                block.after = old.after  # the code that followed the block is not part of the saved block
                 tf.blocks[tf.blocks.index(old)] = block
             else:
                 order = saved.get('block_order', [])

@@ -29,9 +29,16 @@ extern void *fn_80070F44(const char *path, void *texture);
 extern void *fn_1_D3B6C(void *model);
 extern void *fn_80071100(void *data, void *base, void *user);
 
-/* fzgx:begin fn_1_D3214 */
+#ifdef __MWERKS__
 #define RESET_AREA ((u8 *)((u32)0x8070 << 16))
+#else
+/* Retail fills 32 bytes of MEM1 (the address above, 0x8070 << 16) before OSResetSystem. It is unmapped on the
+   host and nothing reads the area back: OSSetSaveRegion keeps nothing and OSResetSystem leaves the process. */
+static u8 fzgx_reset_area[0x20];
+#define RESET_AREA fzgx_reset_area
+#endif
 
+/* fzgx:begin fn_1_D3214 */
 // Completes an accepted reset request and transfers control to the reset system.
 void fn_1_D3214(void) {
     Obj_1_bss_7AD48 *state = &lbl_1_bss_7AD48;
@@ -118,8 +125,6 @@ void fn_1_D332C(u16 *data) {
 /* fzgx:end fn_1_D332C */
 
 /* fzgx:begin fn_1_D3474 */
-#define RESET_AREA ((u8 *)((u32)0x8070 << 16))
-
 void fn_1_D3474(void) {
     Obj_1_bss_7AD48 *state = &lbl_1_bss_7AD48;
     int result;

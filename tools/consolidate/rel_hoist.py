@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Give a block-format REL TU file ONE unit that owns its code and its data (the "hoist" step of the TU collapse).
 
-  rel_hoist.py rel/MODULE/TU.c [--symbols] [--apply] [--patch OUT.patch [--patch-base REV|DIR] [--patch-also PATH...]]
+  rel_hoist.py rel/MODULE/TU.c [--text FILE] [--force] [--prune-regional] [--symbols] [--apply]
+               [--patch OUT.patch [--patch-base REV|DIR] [--patch-also PATH...]]
 
 Precondition (done by hand, see docs/TU_COLLAPSE.md "Hoist"): the TU's source defines each owned object ONCE, under its
 retail name, and has no unit-pipeline scaffolding left (no `<fn>__fzgx_obj_*`, `__fzgx_offset_*`, `fzgx_pool_*`, `.fzgxpool`
@@ -150,9 +151,12 @@ def _tu_cluster(p, module, names, section, cands, notes):
     return [s for r in keep for s in r]
 
 
-def data_ranges(p, module, elf, names):
+def data_ranges(p, module, elf, names, force=False):
     """([(section, start, end, align)], problems, notes) of the data sections of the whole-TU object `elf`: where each lands in retail, and
-    for each section that does not (bytes differ, end not on a symbol, no exclusive symbol) the measured reason."""
+    for each section that does not (bytes differ, end not on a symbol, no exclusive symbol) the measured reason.
+    `force` (rel_hoist.py --force, a measurement aid, never delivered): the two refusals an INCOMPLETE text raises, bytes that differ from retail
+    and an end that is not a symbol boundary, become `FORCED:` notes, and the range is taken on retail extents (the end rounds up to the next
+    retail boundary; a .bss end is the end of the last object the text defines under a retail name)."""
     excl = collapse._exclusive_symbols(p, module, sorted(names))
     rsyms = p.symbols(module)
     ranges, problems, notes = [], [], []
@@ -206,6 +210,16 @@ def data_ranges(p, module, elf, names):
             up = -(-end // align) * align
             if up in bounds and not any(end <= s.addr < up for s in rsyms.values() if s.section == name):
                 end = up
+        if end is None and force:
+            want_end = start + sec["size"]
+            if name == ".bss":
+                # a mistyped object (a 0x30 view of a 4-byte symbol) must not push the end over the next TU's objects
+                defined_ends = [s.addr + s.size for s in rsyms.values() if s.section == name and s.name in defined and start <= s.addr < want_end]
+                if defined_ends and max(defined_ends) < want_end:
+                    notes.append(f"FORCED: .bss object end {want_end:#x} -> retail end of its last defined symbol {max(defined_ends):#x}")
+                    want_end = max(defined_ends)
+            end = min((b for b in bounds if b >= want_end), default=want_end)
+            notes.append(f"FORCED: {name} end {want_end:#x} is not a retail symbol boundary: rounded up to {end:#x}")
         if end is None:
             want_end = start + sec["size"]
             below = max((b for b in bounds if b <= want_end), default=None)
@@ -226,15 +240,19 @@ def data_ranges(p, module, elf, names):
                 want[off:off + 4] = b"\0\0\0\0"
             if bytes(want) != have:
                 why = tuboundary.rodata_restart(p, module, elf, sorted(names), name, start)
-                problems.append(f"{name}: object differs from retail at {start:#x}" + "".join("\n    " + w for w in why))
-                continue
+                if force:
+                    notes.append(f"FORCED: {name}: object differs from retail at {start:#x}" + "".join("\n    " + w for w in why))
+                else:
+                    problems.append(f"{name}: object differs from retail at {start:#x}" + "".join("\n    " + w for w in why))
+                    continue
         ranges.append((name, start, end, max(align, 8) if name != ".bss" else (32 if start % 32 == 0 else align)))
     notes += tuboundary.leading_foreign(p, module, sorted(names), [(n, lo, hi) for n, lo, hi, _ in ranges])
     return ranges, problems, notes
 
 
-def plan(p, tu, text=None):
-    """`text` replaces the file (rel_hoist_src.py --check compiles its proposal this way)."""
+def plan(p, tu, text=None, force=False):
+    """`text` replaces the file (rel_hoist_src.py --check compiles its proposal this way). `force`: see data_ranges, plus the `.text` size
+    refusal becomes a `FORCED:` note (the result is a measurement aid: `--apply` refuses it)."""
     require(tu.startswith("rel/"), "REL TUs only")
     module = tu.split("/")[1]
     units = [u for u in p.load_units() if u.get("tu") == tu]
@@ -263,17 +281,23 @@ def plan(p, tu, text=None):
     text_idx = elf.section(".text")["index"]
     stripped = [s for s in syms if s["shndx"] == text_idx and s["info"] >> 4 == 0 and s["info"] & 15 == 2
                 and s["name"] not in names]
-    require(elf.section(".text")["size"] - sum(s["size"] for s in stripped) == hi - lo,
+    forced = []
+    text_ok = elf.section(".text")["size"] - sum(s["size"] for s in stripped) == hi - lo
+    if force and not text_ok:
+        forced.append(f"FORCED: .text: object {elf.section('.text')['size'] - sum(s['size'] for s in stripped):#x} B of the units' functions, retail range {hi - lo:#x} B")
+    require(text_ok or force,
             f".text: object {elf.section('.text')['size']:#x} - stripped {sum(s['size'] for s in stripped):#x} != {hi - lo:#x} (the units' range); "
             f"local functions of the object that no unit lists (taken as link-stripped): {[s['name'] for s in stripped][:6] or 'none'}: "
             "a callee MWCC inlined here that retail calls needs `#pragma auto_inline off` or `-inline on,noauto`, a missing helper a definition")
     ranges = [(".text", lo, hi, 4)]
     rsyms = p.symbols(module)
-    dranges, problems, notes = data_ranges(p, module, elf, names)
+    dranges, problems, notes = data_ranges(p, module, elf, names, force=force)
     if problems:
         raise ValueError("\n  ".join(problems + (["notes:"] + notes if notes else [])))
     ranges += dranges
-    return dict(module=module, tu=tu, units=units, regions=regions, mixed=mixed, obj=obj, elf=elf, syms=syms, ranges=ranges, notes=notes, stripped=sorted(s["name"] for s in stripped),
+    forced += [n for n in notes if n.startswith("FORCED:")]
+    notes = [n for n in notes if not n.startswith("FORCED:")]
+    return dict(module=module, tu=tu, units=units, regions=regions, mixed=mixed, obj=obj, elf=elf, syms=syms, ranges=ranges, notes=notes, forced=forced, stripped=sorted(s["name"] for s in stripped),
                 names=sorted(names, key=lambda n: rsyms[n].addr if n in rsyms else 0))
 
 
@@ -362,6 +386,55 @@ def snapshot_reader(rev):
     return lambda path: subprocess.run(["git", "show", f"{rev}:{path}"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
+def drop_unused_devices(text):
+    """(new text, [names]) The `#ifdef __MWERKS__ /* WARNING: compiler-diff device ... */ ... #endif` groups of the PROLOGUE of a regional fragment
+    (the text before the first block) whose `#define`d names appear nowhere else in the file are removed, with the one-line comment right above
+    them. The fragment is cut from the pre-hoist prologue, which carries the devices of the whole TU: the regional blocks use few of them."""
+    first = text.find("/* fzgx:begin")
+    lines = (text[:first] if first >= 0 else text).splitlines(keepends=True)
+    rest = text[first:] if first >= 0 else ""
+    dropped, i = [], 0
+    while i < len(lines):
+        if not lines[i].startswith("#ifdef __MWERKS__ /* WARNING: compiler-diff device"):
+            i += 1
+            continue
+        depth, j = 0, i
+        while j < len(lines):
+            d = re.match(r"\s*#\s*(if|ifdef|ifndef|endif)\b", lines[j])
+            if d:
+                depth += -1 if d.group(1) == "endif" else 1
+            if depth == 0:
+                break
+            j += 1
+        group = "".join(lines[i:j + 1])
+        names = re.findall(r"^#define\s+(\w+)", group, re.M)
+        others = "".join(lines[:i] + lines[j + 1:]) + rest
+        if j < len(lines) and names and not any(re.search(rf"\b{re.escape(n)}\b", others) for n in names):
+            a = i - 1 if i and re.match(r"/\*.*\*/\s*$", lines[i - 1]) else i
+            b = j + 2 if j + 1 < len(lines) and not lines[j + 1].strip() else j + 1
+            del lines[a:b]
+            dropped += names
+            i = a
+        else:
+            i = j + 1
+    return "".join(lines) + rest, dropped
+
+
+def prune_regional(text):
+    """The regional fragment is cut from the PRE-hoist prologue, which carries the scaffolding of the whole TU. What no regional block names goes:
+    the devices nothing uses (`drop_unused_devices`), then decl_prune's closure over the declarations and the `#if`/`#ifdef` pairs that end up
+    empty. regcheck.py (PAL/JP objects, HEAD against the work copy) is the proof."""
+    import decl_prune
+    text, devs = drop_unused_devices(text)
+    if devs:
+        print(f"regional: unused device macros dropped: {', '.join(devs)}")
+    new, n = decl_prune.prune(text)
+    new = re.sub(r"#if(?:def)? [^\n]*\n\s*#endif\n", "", new)
+    new = re.sub(r"\n{3,}", "\n\n", new)
+    print(f"regional: decl_prune dropped {n} declarations ({len(text.splitlines())} -> {len(new.splitlines())} lines)")
+    return new
+
+
 def render_regions():
     """{file: text} of the PAL and JP split files configure.py renders from the canonical units (their configure must succeed:
     a range that `cannot be placed` exits here). Leaves the tree configured for the last version: the caller reconfigures USA."""
@@ -432,6 +505,13 @@ def symbol_edits(p, pl, text):
             text, n = re.subn(rf"^({re.escape(old.name)} = [^\n]*?size:)0x[0-9A-Fa-f]+", rf"\g<1>0x{s['size']:X}", text, count=1, flags=re.M)
             require(n == 1, f"{old.name}: size not found in symbols.txt")
             done.append(f"~ {old.name} size {old.size:#x} -> {s['size']:#x}")
+            kind = {1: "byte", 2: "2byte"}.get(s["size"])
+            if kind:  # a `data:4byte` left over from the larger object would contradict the new size
+                line = re.search(rf"^{re.escape(old.name)} = [^\n]*$", text, re.M)
+                fixed = re.sub(r"\bdata:\w+", f"data:{kind}", line[0]) if "data:" in line[0] else line[0] + f" data:{kind}"
+                if fixed != line[0]:
+                    text = text[:line.start()] + fixed + text[line.end():]
+                    done.append(f"~ {old.name} data:{kind}")
         elif old.name != s["name"]:
             done.append(f"! {s['name']} at {addr:#x} is {old.name} in symbols.txt: rename by hand")
     return text, done
@@ -458,11 +538,24 @@ def main():
     ap.add_argument("--patch", metavar="OUT.patch", help="write the changes as one patch against --patch-base (see above)")
     ap.add_argument("--patch-base", default="HEAD", metavar="REV|DIR", help="the pristine state the patch is made against (default HEAD)")
     ap.add_argument("--patch-also", nargs="*", default=[], metavar="PATH", help="more files (repository-relative) whose current text goes into the patch")
+    ap.add_argument("--text", metavar="FILE", help="the hoisted text of the TU: planned and written into the patch (or by --apply) in place of src/<tu>, "
+                    "which is never touched without --apply (the file as it stands is the default)")
+    ap.add_argument("--force", action="store_true", help="plan on RETAIL extents when the text is still incomplete (object size, section bytes and ends "
+                    "refused otherwise): the refusals print as FORCED lines, the patch is a measurement aid and --apply is refused")
+    ap.add_argument("--prune-regional", action="store_true", help="prune the regional fragment of the declarations nothing in it names (decl_prune) and of the "
+                    "`#if` pairs left empty; the proof is regcheck.py (PAL/JP objects, HEAD against the work copy)")
     a = ap.parse_args()
     require(Path.cwd() == ROOT, "run at the repository root")
+    require(not (a.force and a.apply), "--force is a measurement aid: the text must pass the strict plan before --apply")
     p = Project()
-    pl = plan(p, a.tu)
+    hoist_text = Path(a.text).read_text() if a.text else None  # not `text`: the splits code below reuses that name
+    pl = plan(p, a.tu, hoist_text, force=a.force)
     mod, tu = pl["module"], pl["tu"]
+    for line in pl["forced"]:
+        print(line)
+    note = tufile.trailers_note(tu, tufile.parse(hoist_text if hoist_text is not None else (ROOT / "src" / tu).read_text()))
+    if note:
+        print("  note:", note)
     ov = overlaps(p, pl)
     print(f"{tu}: ranges " + ", ".join(f"{n} {lo:#x}..{hi:#x}" for n, lo, hi, _ in pl["ranges"]))
     print("stripped by the link:", pl["stripped"] or "-")
@@ -475,6 +568,8 @@ def main():
         import relmerge  # scoped: the one definition of the fragment rule (its module code only creates .fzgx/tu_collapse/tmp)
         relmerge.git_show = snapshot_reader(a.regional_from)
         _, frags, regional_text = relmerge.regional(tu, {s for u in pl["units"] for s in u["symbols"]}, set())
+        if a.prune_regional and regional_text:
+            regional_text = prune_regional(regional_text)
         print(f"regions: GFZE01 only; retained for PAL/JP in {tu[:-2]}_regional.c:")
         for f in frags:
             print(f"  {f['source']} {f['matching_for']} {len(f['symbols'])} symbols, split " + "; ".join(x.strip() for x in f["regional_split"]))
@@ -565,6 +660,8 @@ def main():
         path = ROOT / "src" / src
         lo, hi = next((l, h) for n, l, h, _ in pl["ranges"] if n == s.section)
         st.put(path, cut_definitions(path.read_text(), gone_syms.get(src, []), u["symbols"], lo if kind == "tail" else hi))
+    if hoist_text is not None:
+        st.put(ROOT / "src" / tu, hoist_text)
     st.put(cfg / "splits.txt", splits)
     st.put(p.units_path, dump_units(out_units))
     if frags:
@@ -592,7 +689,8 @@ def main():
             data = [q for q in tu_patch.changed_files(a.patch_base, f"src/rel/{mod}/data", ROOT) if q not in st.new]
             text = st.patch(read, also=[ROOT / "src" / tu] + [ROOT / x for x in a.patch_also] + data)
             Path(a.patch).write_text(text)
-            print(f"patch: {a.patch} ({len(re.findall(r'^@@', text, re.M))} hunks, {len(re.findall(r'^--- ', text, re.M))} files)")
+            print(f"patch: {a.patch} ({len(re.findall(r'^@@', text, re.M))} hunks, {len(re.findall(r'^--- ', text, re.M))} files)"
+                  + ("  FORCED PLAN: a measurement aid, not deliverable until the strict plan accepts the text" if a.force else ""))
     if not a.apply:
         write_patch()
         return

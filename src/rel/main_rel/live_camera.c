@@ -15,6 +15,8 @@
 #include "fzgx_numconv.h"
 #include "rel/main_rel/data/lbl_1_data_4568.h"
 #include "rel/main_rel/live_camera_state.h"
+#include "rel/main_rel/livecam_swap.h"
+#include "layout_check.h"
 #include "fzgx_ppcfp.h"
 #include "fzgx_ppcfp_f64.h"
 
@@ -2098,6 +2100,7 @@ void fn_1_F6A8(void) {
     size = n;
     st->unk_67C = (uptr)fn_1_4630(lbl_801A6410, n, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), 0x58D);
     fn_1_458A0(&file, (void *)st->unk_67C, size, 0);
+    FZGX_LIVECAM_SWAP_KEYS((void *)st->unk_67C, dat->unk_13C);
     fn_1_45850(&file);
 
     if (fn_1_7B054() == 50) {
@@ -2115,6 +2118,7 @@ void fn_1_F6A8(void) {
     size = mode;
     st->unk_680 = (uptr)fn_1_4630(lbl_801A6410, size, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), 0x5A5);
     fn_1_458A0(&file, (void *)st->unk_680, size, 0);
+    FZGX_LIVECAM_SWAP_RECORDS((void *)st->unk_680, dat->unk_140);
     fn_1_45850(&file);
 
     sprintf(path, LIVECAM_STR((const char *)dat + 0x374, 0x374), fn_1_3F1F8());
@@ -2127,6 +2131,7 @@ void fn_1_F6A8(void) {
     size = n;
     st->unk_684 = (uptr)fn_1_4630(lbl_801A6410, size, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), 0x5B6);
     fn_1_458A0(&file, (void *)st->unk_684, size, 0);
+    FZGX_LIVECAM_SWAP_POINTS((void *)st->unk_684, dat->unk_144);
     fn_1_45850(&file);
 
     fn_80006E10(LIVECAM_STR((const char *)dat + 0x350, 0x350));
@@ -2550,6 +2555,7 @@ typedef struct {
     s16 mode;
     s16 pad_52;
 } LiveCamKey;
+CHECK_SIZE_FIXED(LiveCamKey, 0x54); /* file records, swapped by FZGX_LIVECAM_SWAP_KEYS */
 
 void fn_1_103B0(LiveCamState *cam) {
     LiveCamKey *key;
@@ -2627,6 +2633,7 @@ typedef struct {
     u8 unk_24;
     u8 pad_25[0x3];
 } fn_1_107B8_Record;
+CHECK_SIZE_FIXED(fn_1_107B8_Record, 0x28); /* file records, swapped by FZGX_LIVECAM_SWAP_RECORDS */
 
 
 /* the TU's .rodata pool: 1.0f at +0x0, 0.0f at +0x14, 0.0001f at +0xB8, 200.0f at +0xBC */
@@ -2896,6 +2903,7 @@ typedef struct {
     u8 unk_24;
     u8 pad_25[0x3];
 } LiveCamRecord;
+CHECK_SIZE_FIXED(LiveCamRecord, 0x28); /* file records, swapped by FZGX_LIVECAM_SWAP_RECORDS */
 
 
 typedef struct {
