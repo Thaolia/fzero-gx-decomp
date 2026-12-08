@@ -110,6 +110,11 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
   `main_rel/camera_c.c` hoist (`camera_reset_view`, `camera_sway_half`: 835 -> 837) after a search for a natural spelling
   (`static inline`, `inline`, plain `static` under `-inline auto`/`on,auto`/`auto,deferred`, `auto_inline off` on the callers) found none;
   the gate runs with `--devices 837`. This is an exception per TU, not a rule: the total must still go down afterwards.
+- Plain `static` helpers defined above their caller (owner, 2026-12-08): a `static` function under `-inline auto` (no `auto_inline on`) that the
+  retail pool order shows was defined before its caller and inlined into it (`main_rel/screen_effect_b.c`: `fn_1_7B2E8_bounds`, whose
+  `sum[3]` image retail creates before the `LoadArgs` image, and `fn_1_7B558_models`, whose 63.0f and colour literals retail creates before
+  427.0f) is ordinary C the original may have written and carries no marker; neither does the initialised local nobody reads (`unread_image`,
+  the 20-byte image 0x3354..0x3368) which has the same precedent as `unread_6F0` in `story_mode.c`. This is not the `auto_inline on` case above.
 - Removing a device is real remaining work. Replacements still need the full
   compiler, object, relocation, lint and sixteen-target hash gates.
 

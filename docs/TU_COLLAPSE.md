@@ -1065,3 +1065,25 @@ typed `u8[]` from a view and the 2,498 scaffolding mentions of 50 functions. The
 `7E54` (title.c:10285, 10291; the unit `title/_prolog.c` owns `.data 0..0x7E60`) and `operation.c` only views them, while tus.json starts the
 `operation.c` window at 0x8AD4 and its first own object is `lbl_8_data_7E60` (title.c names no object of 0x7E60..0x8AD4, checked): keep `lbl_8_data_7E50`/`7E54` as `extern` (title.c defines them; `rel_hoist_src.py` has no option for it yet) and recut the
 window at 0x7E60 before counting the data imports.
+
+### screen_effect_b: hoist of a TU with many pool-order constraints (r690, 2026-12-08)
+
+- `tufile.parse` throws away any text between a `fzgx:end` and the next `fzgx:begin`: `rel_hoist`, `tumatch` and `tu-check` compile
+  `render(parse(file))`, not the file. Define objects before the first block or inside a block (the two never-read strings
+  `"FC"` and `"ROAD_MDL_NOCOLI"` were dropped silently, which hid 0x15 `.data` bytes from every measurement of r680).
+- A hoist removes the import units: every retail symbol of their ranges that code outside the TU reads, or that the object only
+  declares, must be defined by the TU under its retail name (MWCC) and by the port (GCC). Check the undefined symbols of the GCC object
+  against the range symbols and the globals of the MWCC object. A host-only object that a removed unit defined (`ScreenFadeState
+  screen_fade`, with its `CHECK_OFFSET`/`CHECK_SIZE`) moves into the `#else` branch of the hoisted TU.
+- Regional fragment: drop from the end of the prologue the devices no regional block uses (`SEB_STR_*`), then the `decl_prune` closure
+  and the empty `#ifdef`s; the proof is `regcheck.py` (PAL/JP, HEAD against the copy). `rel_hoist` already writes the `collapsed` record.
+- MWCC creates a function's local aggregate images and float literals when it parses and generates that function: a plain `static` helper
+  defined above its caller (`-inline auto` expands it, the out-of-line copy is stripped by `strip_allow.txt`) moves its images earlier, which
+  is how retail's pool order is reproduced without `#pragma auto_inline on`. Reading the retail order tells where the original defined it.
+- `#pragma opt_propagation off` leaks to the rest of the TU until a `reset`; in a hoisted TU that is the cause of `fdivs`/`fmr` residuals
+  in functions far below the one that set it.
+- An object the retail code reaches through a base register but that the TU defines larger than its real extent (`lbl_1_bss_6D600` as 0x20
+  bytes read up to 0x19C through a view) makes MWCC lose the independence of the accesses (`lha` after `stw`, `addi r3,r30,0; lbz 1(r3)`):
+  split it into the separate retail objects and name them in the code.
+- `rel_bss_order.py` announces a drop but its generated placeholder leaves objects displaced when the arrays count as initialised; write the
+  placeholder by hand and check the offsets against retail.

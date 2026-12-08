@@ -216,6 +216,9 @@
  "lbl_1_data_3F428": {
   "type": "s16"
  },
+ "lbl_1_bss_6D600": {
+  "type": "u8"
+ },
  "lbl_1_bss_6D770": {
   "type": "uptr"
  },

@@ -191,8 +191,8 @@ def diagnose(text, res):
                 kind = " (plain static helper: pooled at its definition)" if re.match(r"static\s+(?!inline)", h) \
                     else " (static inline helper: pooled at its expansion)" if re.match(r"static\s+inline", h) else ""
             where.append(f"line {line_of(text, off)} in {f[0] if f else '?'}{kind}")
-        val = struct.unpack(">f" if len(raw) == 4 else ">d", raw)[0]
-        out.append(f"  out of order: {name} {raw.hex()} = {val:g}: " + ("; ".join(where) if where else "no literal of that value in the source (a compiler constant)"))
+        val = f"{struct.unpack('>f' if len(raw) == 4 else '>d', raw)[0]:g}" if len(raw) in (4, 8) else f"{len(raw)}-byte aggregate image"
+        out.append(f"  out of order: {name} {raw.hex()} = {val}: " + ("; ".join(where) if where else "no literal of that value in the source (a compiler constant)"))
     return out
 
 

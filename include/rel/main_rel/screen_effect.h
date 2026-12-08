@@ -40,13 +40,8 @@ typedef struct {
 } Obj_1_data_1D960;
 extern Obj_1_data_1D960 lbl_1_data_1D960;
 
-// lbl_1_bss_6D600: .bss size 0x20, 6 refs from screen_effect.c
-typedef struct {
-    u8 unk_0;  // 1 loads, 0 stores
-    u8 unk_1;  // 2 loads, 1 stores
-    u8 pad_2[0x1E];
-} Obj_1_bss_6D600;
-extern Obj_1_bss_6D600 lbl_1_bss_6D600;
+// lbl_1_bss_6D600: .bss size 0x20, 0 refs from screen_effect.c
+extern u8 lbl_1_bss_6D600;
 
 // lbl_1_data_1DAC0: .data size 0x10, 6 refs from screen_effect.c (own data block)
 extern u8 lbl_1_data_1DAC0[0x10];

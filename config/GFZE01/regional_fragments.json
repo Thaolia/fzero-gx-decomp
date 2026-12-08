@@ -478,6 +478,101 @@
   },
   {
     "module": "main_rel",
+    "source": "rel/main_rel/screen_effect_b/fn_1_789AC.c",
+    "symbols": [
+      "fn_1_789AC"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "collapsed": true,
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "tu": "rel/main_rel/screen_effect_b_regional.c",
+    "matching_for": [
+      "GFZJ01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x000789AC end:0x000789E8 align:4"
+    ]
+  },
+  {
+    "module": "main_rel",
+    "source": "rel/main_rel/screen_effect_b/fn_1_79100.c",
+    "symbols": [
+      "fn_1_79100",
+      "fn_1_791B0",
+      "fn_1_7926C"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "collapsed": true,
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "pool": {
+      "...rodata.0": "lbl_1_rodata_3278",
+      "@68": "lbl_1_rodata_3278+0x4",
+      "@69": "lbl_1_rodata_3278+0x8",
+      "@78": "lbl_1_rodata_3278+0x18",
+      "@87": "lbl_1_rodata_3278+0x28",
+      "@96": "lbl_1_rodata_3278+0x38",
+      "@105": "lbl_1_rodata_3278+0x48",
+      "@114": "lbl_1_rodata_3278+0x50",
+      "@115": "lbl_1_rodata_3278+0x54",
+      "@116": "lbl_1_rodata_3278+0x58",
+      "@117": "lbl_1_rodata_3278+0x60",
+      "@118": "lbl_1_rodata_3278+0x68",
+      "@127": "lbl_1_rodata_3278+0x70",
+      "@128": "lbl_1_rodata_3278+0x74",
+      "@129": "lbl_1_rodata_3278+0x78",
+      "@130": "lbl_1_rodata_3278+0x7C",
+      "@131": "lbl_1_rodata_3278+0x80",
+      "@132": "lbl_1_rodata_3278+0x84",
+      "@133": "lbl_1_rodata_3278+0x88",
+      "@134": "lbl_1_rodata_3278+0x8C",
+      "@135": "lbl_1_rodata_3278+0x90",
+      "@136": "lbl_1_rodata_3278+0x94",
+      "@137": "lbl_1_rodata_3278+0x98",
+      "@138": "lbl_1_rodata_3278+0x9C",
+      "@139": "lbl_1_rodata_3278+0xA0",
+      "@140": "lbl_1_rodata_3278+0xA4"
+    },
+    "tu": "rel/main_rel/screen_effect_b_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00079100 end:0x00079654 align:4"
+    ]
+  },
+  {
+    "module": "main_rel",
+    "source": "rel/main_rel/screen_effect_b/fn_1_79C88.c",
+    "symbols": [
+      "fn_1_79C88",
+      "fn_1_79E54",
+      "fn_1_7A240"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "tu": "rel/main_rel/screen_effect_b_regional.c",
+    "matching_for": [
+      "GFZJ01",
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00079C88 end:0x0007A648 align:4"
+    ]
+  },
+  {
+    "module": "main_rel",
     "source": "rel/main_rel/sel_static_disp_b/fn_1_1421D8.c",
     "symbols": [
       "fn_1_1421D8"

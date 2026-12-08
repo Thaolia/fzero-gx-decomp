@@ -51,6 +51,9 @@ get_tex_id  # font.c, placeholder for a stripped retail function (its trace: .da
 font_clip_reset  # font.c, inlined in fn_1_4C16C, fn_1_4D0A0 and fn_1_4D494
 font_set_saved  # font.c, inlined in fn_1_4DC20 and fn_1_4DC6C
 font_test  # font.c, placeholder for a stripped retail function (its traces: .rodata 26E8..26F4, .data "%s" "It's Font\nTest.")
+fn_1_7B2E8_bounds  # screen_effect_b.c, inlined everywhere (rel_hoist.py)
+fn_1_7B558_models  # screen_effect_b.c, inlined everywhere (rel_hoist.py)
+screen_effect_b_bss_order  # screen_effect_b.c, inlined everywhere (rel_hoist.py)
 F65AssignColor  # spline_b.c, inlined everywhere (rel_hoist.py)
 F65ClampScale  # spline_b.c, inlined everywhere (rel_hoist.py)
 F65Scale  # spline_b.c, inlined everywhere (rel_hoist.py)

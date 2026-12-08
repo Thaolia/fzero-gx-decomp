@@ -225,6 +225,11 @@
     "why": "r260: `manager` is a ColiModelEntry (flags, count, frames as EffectNode) built by stcoli.c coli_build_model_entry/coli_build_frames from big-endian loads; the .skl link is the member name `effect`/`name`; the GCMF reads in it go through GCMF_CENTER/GCMF_RADIUS"
   },
   {
+    "file": "src/rel/main_rel/screen_effect_b_regional.c",
+    "fn": "fn_1_79C88",
+    "why": "r260: `manager` is a ColiModelEntry (flags, count, frames as EffectNode) built by stcoli.c coli_build_model_entry/coli_build_frames from big-endian loads; the .skl link is the member name `effect`/`name`; the GCMF reads in it go through GCMF_CENTER/GCMF_RADIUS (r690: the regional fragment keeps the PAL/JP copy of the same function)"
+  },
+  {
     "file": "src/rel/main_rel/stcoli.c",
     "fn": "coli_effect_entry_resolve",
     "why": "r260: `entry` is a ColiModelEntry built by coli_build_model_entry (BE32 loads, host counts and frames); the model-file reads of `found` use FZGX_BE16_FIELD/FZGX_BE32_FIELD and byte reads; the .skl link is the member name `name`"
