@@ -3,7 +3,13 @@
   "objput"
  ],
  "camera_state": {
-  "self": "CameraState"
+  "self": "CameraState",
+  "fields": {
+   "4": "Vec3",
+   "10": "Vec3",
+   "1C": "f32",
+   "20": "s16"
+  }
  },
  "game_camera_entries": {
   "target": "GameCameraEntry"
@@ -58,7 +64,7 @@
   }
  },
  "lbl_1_bss_10D8": {
-  "self": "CameraParameters"
+  "type": "CameraState[2]"
  },
  "lbl_1_bss_9F8": {
   "array": {

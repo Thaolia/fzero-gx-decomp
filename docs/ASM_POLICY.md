@@ -105,6 +105,11 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
   devices exceed the placeholders it adds, as `main_rel/load.c`: 7 devices become 4). Decide per TU; the
   gate's device count (`grep -r "compiler-diff device" src include | wc -l`, 841 at 2026-12-07) must go down,
   never up, and a placeholder that only moves the count is refused.
+- Pool-order helpers (owner, 2026-12-08): a `static` helper under `#pragma auto_inline on` that makes MWCC create a pool literal
+  before the function that uses it (retail pooled it earlier) is a device and carries the marker. The owner accepted +2 for the
+  `main_rel/camera_c.c` hoist (`camera_reset_view`, `camera_sway_half`: 835 -> 837) after a search for a natural spelling
+  (`static inline`, `inline`, plain `static` under `-inline auto`/`on,auto`/`auto,deferred`, `auto_inline off` on the callers) found none;
+  the gate runs with `--devices 837`. This is an exception per TU, not a rule: the total must still go down afterwards.
 - Removing a device is real remaining work. Replacements still need the full
   compiler, object, relocation, lint and sixteen-target hash gates.
 
