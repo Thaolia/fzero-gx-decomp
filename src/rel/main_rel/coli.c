@@ -1661,8 +1661,8 @@ f32 fn_1_16E68(Vec3 *pos, s32 idx, s32 sub) {
 
 /* FILE-SCOPE */ typedef void (*ColiDispatch)(void *, u32, u32, ColiNode *, f32, struct Sig_fn_1_18B40_fn_1_18B40_Vec *, ColiContext *, void *, s32);
 
-/* WARNING: compiler-diff device, not original code (variable-amount __rlwnm bit test: retail
- * addi/clrlwi/rlwnm.; no natural spelling is known project-wide, see objput.c). Every bit test of this TU uses it. */
+/* Variable-amount bit test: retail is addi/clrlwi/rlwnm., written with the __rlwnm intrinsic (original code,
+ * ASM_POLICY section 3). Every bit test of this TU uses it. */
 static inline u32 coli_bit(u32 flags, s32 bit) {
     return __rlwnm(flags, (bit + 1) & 31, 31, 31);
 }
@@ -1723,7 +1723,7 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
     if (arg6 != 0) *(u32 *)arg6 = 0;
     v0 = coli_selective(v1);
     if (v0 != 0) {
-        /* WARNING: compiler-diff device, not original code: li/rlwnm with a constant amount; coli_bit(v1, 0) swaps r0/r3 (7 words) */
+        /* the same intrinsic with a constant amount: retail is li/rlwnm (coli_bit(v1, 0) would swap r0/r3, 7 words) */
         u32 bit = __rlwnm(v1, 1, 31, 31) != 0;
         v1 |= 0x80000000U >> bit;
     }

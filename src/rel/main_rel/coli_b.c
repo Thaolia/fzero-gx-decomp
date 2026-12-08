@@ -2212,7 +2212,7 @@ s32 fn_1_239C4(struct fn_1_239C4_Arg0 *arg0, struct fn_1_239C4_Arg0 *arg1) {
     v34 = 0;
     if (v7 < v3 && v7 > ((f32)(1.1920929e-07f))) v34 = 1;
     if (v34) {
-        /* WARNING: compiler-diff device, not original code: variable-amount __rlwnm bit tests, no natural spelling known */
+        /* variable-amount bit tests with the __rlwnm intrinsic (original code, ASM_POLICY section 3) */
         if (__rlwnm(((CarBody *)arg0)->unk_514, (H(arg1,4)+1)&31, 31, 31) || __rlwnm(((CarBody *)arg1)->unk_514, (H(arg0,4)+1)&31, 31, 31)) v34 = 0;
     } else { CLEAR_PAIR(); }
     if (v34) {
@@ -2954,7 +2954,7 @@ void fn_1_25870(Fn_1_25870 *self) {
 /* fzgx:begin fn_1_25A14 */
 /* the track query result a corner's M+0x488[k] pair points at */
 
-/* WARNING: compiler-diff device, not original code: variable-amount __rlwnm bit test, no natural spelling known */
+/* variable-amount bit test with the __rlwnm intrinsic (original code, ASM_POLICY section 3) */
 #define BIT(word, k) __rlwnm((word), ((k) + 1) & 31, 31, 31)
 
 #define CUR (&lbl_801A66CC->delta)

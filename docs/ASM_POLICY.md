@@ -125,8 +125,9 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
 - The `__rlwnm` intrinsic is original code (owner, 2026-12-08, r710). A variable-count bit test that no C spelling reproduces (24 spellings measured
   for `fn_1_F89E4`, `fn_1_F8CF0`, `fn_1_F8C50`: none identical) is written with the `__rlwnm` intrinsic and carries no marker, as already in
   `story_mode_b.c`, `emblem.c`, `toolkit_regional.c`, `sel.c` and `emb_memcard_b.c`. The 12 sites of `spline_d_b.c` and their 12 copies in
-  `spline_d_b_regional.c` lose their markers (total 846 -> 822); `coli.c` and `coli_b.c` still mark theirs: their markers are to be reviewed with the same
-  reading, not removed by this decision. The one-field flag helper `spline_flag_set` (`fn_1_F7F48`, a `static inline` helper that keeps `cond` in r6;
+  `spline_d_b_regional.c` lose their markers (total 846 -> 822); `coli.c` and `coli_b.c` were reviewed with the same reading the same day (owner: "coli.c et coli_b.c: revoir les rlwnm"): their 4 markers
+  (`coli_bit`, the constant-amount `li/rlwnm` in `fn_1_17098`, and the two in `coli_b.c`) are plain comments now, MWCC byte change 0, total 821 -> 817.
+  Still marked elsewhere, same shape, not touched without a go: `objput.c` (13), `rob.c` (4), `car.c` (2), `game.c`, `effect.c`, `name_entry.c` (1 each). The one-field flag helper `spline_flag_set` (`fn_1_F7F48`, a `static inline` helper that keeps `cond` in r6;
   19 spellings measured, only it gives the same bytes) is likewise accepted as original code, unmarked (-2: 822 -> 820).
 - Hoist of `main_rel/cloth.c` at +1 device (owner, 2026-12-08, r710): the retail zero vectors 0x77F8 and 0x7804 must be NON-const objects placed in
   `.rodata` (`__declspec(section ".rodata") static CasVec`; a `const` object makes MWCC load the three words before the loop and `fn_1_10161C` falls to 87.7 %),
