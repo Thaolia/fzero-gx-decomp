@@ -355,12 +355,7 @@ void *fn_1_12A290(s32 index) {
     if (index == -1) {
         return 0;
     }
-#ifdef __MWERKS__
-    /* WARNING: compiler-diff device, not original code */
-    return (void *)(uptr)(&lbl_1_bss_897AC.unk_0)[index * 27 + 26];
-#else
-    return (void *)((ArchiveEntry *)&lbl_1_bss_897AC)[index].data;
-#endif
+    return (void *)(uptr)(&lbl_1_bss_897AC.unk_0)[index * (ARCHIVE_ENTRY_SIZE / (int)sizeof(uptr)) + ARCHIVE_DATA_OFF / (int)sizeof(uptr)];
 }
 /* fzgx:end fn_1_12A290 */
 

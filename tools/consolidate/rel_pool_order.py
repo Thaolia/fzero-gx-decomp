@@ -122,7 +122,7 @@ class Measure:
         self.lo, self.hi, self.score = lo, hi, score
 
     def compile(self, text):
-        obj, msg = tutrial.compile_tu(self.p, self.tu, text=text, base_unit=self.units[0] if self.units else None)
+        obj, msg = tutrial.compile_tu(self.p, self.tu, text=text, base_unit=tutrial.lead_unit(self.units))
         if obj is None:
             raise ValueError("whole-TU compile failed:\n" + msg[-600:])
         return obj, rpl.compiled_entries(poolfix.Elf(obj.read_bytes()))

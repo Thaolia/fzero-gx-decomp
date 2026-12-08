@@ -219,6 +219,9 @@
  "lbl_1_bss_6D770": {
   "type": "uptr"
  },
+ "lbl_1_data_1DCF0": {
+  "type": "char[4]"
+ },
  "lbl_1_bss_6D774": {
   "type": "uptr"
  },

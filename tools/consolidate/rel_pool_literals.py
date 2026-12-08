@@ -992,7 +992,7 @@ def compile_text(p, tu, text):
     """The whole-TU object of `text` under the profile of the TU's units (a hoisted TU: its single unit)."""
     from fzgx import poolfix, tutrial
     units = [u for u in p.load_units() if u.get("tu") == tu or u.get("source") == tu]
-    obj, msg = tutrial.compile_tu(p, tu, text=text, base_unit=units[0] if units else None)
+    obj, msg = tutrial.compile_tu(p, tu, text=text, base_unit=tutrial.lead_unit(units))
     if obj is None:
         raise ValueError("whole-TU compile failed:\n" + msg[-900:])
     return poolfix.Elf(obj.read_bytes())
@@ -1086,7 +1086,7 @@ def score(t, text_before, text_after):
     units = [u for u in t.p.load_units() if u.get("tu") == t.tu or u.get("source") == t.tu]
     res = {}
     for label, text in (("before", text_before), ("after", text_after)):
-        obj, msg = tutrial.compile_tu(t.p, t.tu, text=text, base_unit=units[0] if units else None)
+        obj, msg = tutrial.compile_tu(t.p, t.tu, text=text, base_unit=tutrial.lead_unit(units))
         if obj is None:
             return [f"{label}: whole-TU compile failed: {msg[-300:]}"]
         res[label] = tutrial.score(t.p, t.tu, obj)

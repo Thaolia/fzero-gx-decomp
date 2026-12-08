@@ -335,11 +335,12 @@ def check(project, module, tu, defs, includes, externs, block):
     MWCC drops an unreferenced `static const`, so a trailing array in .data points at every .rodata object (it is
     compared only up to the retail extent of the .data objects). .bss objects with an initialiser come out in
     definition order; plain aggregates follow their first use, so only their size is checked."""
-    from fzgx import oracle, poolfix
+    from fzgx import oracle, poolfix, tutrial
     import rel_hoist
     units = [u for u in project.load_units() if u.get("tu") == tu]
-    flags = " ".join(units[0].get("extra_cflags") or []) if units else None
-    mw = (units[0].get("mw_version") if units else None) or "GC/1.3.2"
+    lead = tutrial.lead_unit(units)  # `tu_base`: the compiler of the one TU compile
+    flags = " ".join(lead.get("extra_cflags") or []) if lead else None
+    mw = (lead.get("mw_version") if lead else None) or "GC/1.3.2"
     keep = [dd.name for dd, _ in defs if dd.section == ".rodata"]
     tail = ""
     if keep:

@@ -252,6 +252,7 @@ def next_tools(tu, r):
 
 
 def analyse_tu(p, tu, args, shared):
+    import rel_hoist
     import rel_hoist_src as hs
     from fzgx import tuboundary
     module = tu.split("/")[1]
@@ -304,7 +305,7 @@ def analyse_tu(p, tu, args, shared):
     r["neighbour"] = nb
     if nb:
         bl["bounds"] = (bl.get("bounds", "") + "; " + f"{len(nb)} neighbour sharing hit(s): " + nb[0][:160]).lstrip("; ")
-    profiles = {(u.get("mw_version") or "GC/1.3.2", tuple(u.get("extra_cflags") or [])) for u in units}
+    profiles = {rel_hoist.profile_of(units, u) for u in units}
     regions = {tuple(v for v in ("GFZE01", "GFZP01", "GFZJ01") if _matches(u, v)) for u in units}
     if len(profiles) > 1:
         bl["profile"] = f"{len(profiles)} compiler profiles in {len(units)} units"

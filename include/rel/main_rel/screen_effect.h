@@ -51,8 +51,8 @@ extern Obj_1_bss_6D600 lbl_1_bss_6D600;
 // lbl_1_data_1DAC0: .data size 0x10, 6 refs from screen_effect.c (own data block)
 extern u8 lbl_1_data_1DAC0[0x10];
 
-// lbl_1_data_1DCF0: .data size 0x4, 5 refs from screen_effect.c (own data block)
-extern u32 lbl_1_data_1DCF0;
+// lbl_1_data_1DCF0: .data size 0x4, 0 refs from screen_effect.c
+extern char lbl_1_data_1DCF0[4];
 
 // lbl_1_bss_3BE4: .bss size 0x4, 0 refs from screen_effect.c
 #ifndef FZGX_TYPEDEF_Obj_1_bss_3BE4_Target

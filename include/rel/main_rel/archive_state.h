@@ -35,7 +35,10 @@ typedef struct ArchiveEntry {
 } ArchiveEntry;
 
 typedef struct ArchiveTable {
-    ArchiveEntry entries[64];
+    union {
+        ArchiveEntry entries[64];
+        uptr unk_0;   /* the table as an array of pointer-sized words (retail: u32), what fn_1_12A290 indexes */
+    };
     u8 tail[0x34];    /* the 0x20-byte header read from disc sits at +0x14 */
 } ArchiveTable;
 

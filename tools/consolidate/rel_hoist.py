@@ -72,6 +72,14 @@ HASHES = ROOT / "state/dataimports/GFZE01.hashes.json"
 FRAGMENTS = ROOT / "config/GFZE01/regional_fragments.json"
 
 
+def profile_of(units, u):
+    """(compiler, flags) of `u` as the hoist sees it. A TU with a `tu_base` unit is compiled by that unit's compiler (units.json `tu_base`,
+    tumatch/tucensus/tutrial): the other units' `mw_version` is the first version that matched THEM alone, not a second compiler."""
+    lead = tutrial.lead_unit(units)
+    mw = (lead if any(x.get("tu_base") for x in units) else u).get("mw_version")
+    return (mw or "GC/1.3.2", tuple(u.get("extra_cflags") or []))
+
+
 def require(cond, msg):
     if not cond:
         raise ValueError(msg)
@@ -232,7 +240,7 @@ def plan(p, tu, text=None):
     units = [u for u in p.load_units() if u.get("tu") == tu]
     require(units, f"{tu}: no block units (a TU that is already one unit has nothing to hoist)")
     require(all(u["status"] == "matching" and not u.get("asm") for u in units), "every unit must be matching C")
-    profiles = {(u.get("mw_version") or "GC/1.3.2", tuple(u.get("extra_cflags") or [])) for u in units}
+    profiles = {profile_of(units, u) for u in units}
     require(len(profiles) == 1, f"units use {len(profiles)} compiler profiles: one pragma-able profile first (flagpragma.py)")
     sets = {tuple(v for v in VERSIONS if unit_matches(u, v)) for u in units}
     require(all("GFZE01" in r for r in sets), "a unit does not build for GFZE01")
@@ -290,7 +298,7 @@ def diagnose(p, tu, text=None):
     if bad or (elf.section(".fzgxpool") or {"size": 0})["size"]:
         out.append(f"scaffolding left in the object: {bad[:6]}: hoist those objects (one definition under the retail name) and drop the primers")
     sets = {tuple(v for v in VERSIONS if unit_matches(u, v)) for u in units}
-    if len({(u.get("mw_version") or "GC/1.3.2", tuple(u.get("extra_cflags") or [])) for u in units}) > 1:
+    if len({profile_of(units, u) for u in units}) > 1:
         out.append("the units use more than one compiler profile: one pragma-able profile first (flagpragma.py)")
     if len(sets) > 1:
         out.append("units differ by region: the hoisted unit is USA-only and the PAL/JP ones become regional fragments (rel_hoist.py handles it)")
@@ -485,8 +493,8 @@ def main():
         if u.get("tu") == tu:
             if first:
                 rec = {"module": mod, "source": tu, "symbols": [s for x in pl["units"] for s in x["symbols"]],
-                       "status": "matching", "mw_version": pl["units"][0].get("mw_version"),
-                       "extra_cflags": list(pl["units"][0].get("extra_cflags") or []), "collapsed": True}
+                       "status": "matching", "mw_version": tutrial.lead_unit(pl["units"]).get("mw_version"),
+                       "extra_cflags": list(tutrial.lead_unit(pl["units"]).get("extra_cflags") or []), "collapsed": True}
                 if pl["mixed"]:  # the units disagree on regions: the hoisted unit is USA-only, the fragments keep PAL/JP
                     rec["matching_for"] = ["GFZE01"]
                 elif "matching_for" in pl["units"][0]:  # absent = every region, as the units it replaces
