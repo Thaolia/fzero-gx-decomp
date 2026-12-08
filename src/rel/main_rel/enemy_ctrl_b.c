@@ -89,11 +89,18 @@ struct FzgxCopy_88 { u32 words[18]; void *pixels; void *secondary; void *callbac
 typedef struct {
     s32 *unk_0;
     f32 *unk_4;
-    u8 *unk_8;
-    u8 *unk_C;
+    CarProgress *unk_8; /* slot 2: the player's progress record (story action 17) */
+    Obj3C30 *unk_C; /* slot 3: the game task */
     uptr unk_10;
     uptr unk_14;
 } HudSource;
+
+/* six pointer-sized slots (0x18 bytes on retail): story_mode_b.c fills lbl_1_bss_84 as void *[6]. CarProgress holds pointers
+   before 0xF8, so its floats are read by member; the retail offsets are pinned where pointers are 4 bytes. */
+typedef char hud_source_slots[(sizeof(HudSource) == 6 * sizeof(void *)) ? 1 : -1];
+CHECK_OFFSET(CarProgress, unk_F8, 0xF8);
+CHECK_OFFSET(CarProgress, unk_FC, 0xFC);
+CHECK_OFFSET_FIXED(Obj3C30, unk_4, 0x4);
 
 /* _prologue */
 typedef struct {
@@ -3037,8 +3044,8 @@ void fn_1_CDC8C(void) {
             fn_1_52070(0xA0);
         }
         if ((*((HudSource *)&lbl_1_bss_84)).unk_C != NULL && (*((HudSource *)&lbl_1_bss_84)).unk_8 != NULL) {
-            v = *(f32 *)((*((HudSource *)&lbl_1_bss_84)).unk_8 + 0xFC) * (*((HudSource *)&lbl_1_bss_84)).unk_C[4]
-                - *(f32 *)((*((HudSource *)&lbl_1_bss_84)).unk_8 + 0xF8);
+            v = (*((HudSource *)&lbl_1_bss_84)).unk_8->unk_FC * (*((HudSource *)&lbl_1_bss_84)).unk_C->unk_4
+                - (*((HudSource *)&lbl_1_bss_84)).unk_8->unk_F8;
         }
         x0 = 105.0f;
         y0 = 24.0f;

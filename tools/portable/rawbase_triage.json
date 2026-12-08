@@ -1,0 +1,148 @@
+[
+ {
+  "file": "src/dol/ax/AXVPB.c",
+  "fn": "fn_80022BF4",
+  "why": "r710: lbl_80164D60 is the table of 0xEC-byte AXPB the DSP reads (hardware layout, u16 fields, no pointers; fn_80022E5C returns it as AXPB *): the same bytes on every target"
+ },
+ {
+  "file": "src/dol/db/db.c",
+  "fn": "__DBExceptionDestinationAux",
+  "why": "r710: OS low memory (zero page) of the console, not a record; the host branch goes through OS_LOWMEM"
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_1EFE4",
+  "base": "(*((structfn_3_1EFE4_lbl_801A6D00*)&lbl_801A6D00)).unk_0",
+  "why": "r710: lbl_801A6D00 points to the DOL matrix-stack state (fn_80070AC0_State): the reads at 0x6C/0x7C are before its first pointer (0x90), the same offset on every target"
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_255DC",
+  "why": "r710: Obj_3_bss_20 is the pointer-free 0xD0-byte customize state (s16 fields, a u8 at 0x7D)"
+ },
+ {
+  "file": "src/rel/main_rel/background.c",
+  "fn": "fn_1_9BBE4",
+  "why": "r710: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"
+ },
+ {
+  "file": "src/rel/main_rel/bg_common.c",
+  "fn": "fn_1_103B00",
+  "why": "r710: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"
+ },
+ {
+  "file": "src/rel/main_rel/bg_common.c",
+  "fn": "fn_1_10576C",
+  "why": "r710: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"
+ },
+ {
+  "file": "src/rel/main_rel/camera_b.c",
+  "fn": "trans90",
+  "why": "r710: fzgx_lc.value is the locked-cache matrix scratch (LC_BASE), a 3x4 f32 array: 0x2C is element [2][3]"
+ },
+ {
+  "file": "src/rel/main_rel/camera_c.c",
+  "fn": "fn_1_BFA0",
+  "why": "r710: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"
+ },
+ {
+  "file": "src/rel/main_rel/driver.c",
+  "fn": "fn_1_A7F84",
+  "why": "r710: same DOL matrix-stack state as toolkit_b fn_3_1EFE4: 0x2C is before its first pointer (0x90)"
+ },
+ {
+  "file": "src/rel/main_rel/driver_regional.c",
+  "fn": "fn_1_A7F84",
+  "why": "r710: same DOL matrix-stack state as toolkit_b fn_3_1EFE4: 0x2C is before its first pointer (0x90)"
+ },
+ {
+  "file": "src/rel/main_rel/effect_car.c",
+  "fn": "fn_1_7099C",
+  "why": "r710: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_3F8EC",
+  "why": "r710: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"
+ },
+ {
+  "file": "src/rel/main_rel/live_camera.c",
+  "fn": "fn_1_DA6C",
+  "why": "r710: CarBody.unk_475 is before the first pointer of CarBody (0x484 retail, 0x488 host): 0x475 on both (probe offsetof)"
+ },
+ {
+  "file": "src/rel/main_rel/phys.c",
+  "fn": "fn_1_E8938",
+  "why": "r710: game_camera_get() returns a GameCameraEntry, a pointer-free 0x1FC record: unk_A4 sits at 0xA4 on both"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "fn": "fn_1_F2E50",
+  "why": "r710: lbl_1_bss_7EFD8.unk_40 is the ReplayData buffer (pad_0[0xFF4C] then entries, CHECK_OFFSET_FIXED): pointer-free, 0xA0 is inside the pad"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "fn": "fn_1_F38C0_finish",
+  "why": "r710: CarBody.unk_474 is before the first pointer of CarBody: 0x474 on both"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "fn": "fn_1_F3BC0",
+  "why": "r710: lbl_1_bss_7EFD8.unk_40 is the ReplayData buffer (CHECK_OFFSET_FIXED(ReplayData_F3BC0, entries, 0xFF4C)): 0xFEF0 is in its pointer-free head"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp.c",
+  "fn": "fn_1_133E04",
+  "why": "r710: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "fn_10_436C",
+  "why": "r710: lbl_1_bss_8B3A0 (SelState) has its first pointer at 0xA4 (retail) and 0xA8 (host): the reads at 0x94..0x9F are before it, the same offset on both"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "fn_10_4AE0",
+  "why": "r710: lbl_1_bss_8B3A0 (SelState) has its first pointer at 0xA4 (retail) and 0xA8 (host): the reads at 0x94..0x9F are before it, the same offset on both"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "fn_10_924C",
+  "why": "r710: lbl_1_bss_8B3A0 (SelState) has its first pointer at 0xA4 (retail) and 0xA8 (host): the reads at 0x94..0x9F are before it, the same offset on both"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "fn_10_948C",
+  "why": "r710: lbl_1_bss_8B3A0 (SelState) has its first pointer at 0xA4 (retail) and 0xA8 (host): the reads at 0x94..0x9F are before it, the same offset on both"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "fn_10_9788",
+  "why": "r710: lbl_1_bss_8B3A0 (SelState) has its first pointer at 0xA4 (retail) and 0xA8 (host): the reads at 0x94..0x9F are before it, the same offset on both"
+ },
+ {
+  "file": "src/rel/main_rel/spline_d_b.c",
+  "fn": "fn_1_F7A20",
+  "why": "r710: lbl_1_bss_7F0C0 (Obj_1_bss_7F0C0 / lbl_1_bss_7F0C0_t) holds words and u64 only (Elem: u32 arrays): pointer-free, same layout on every target"
+ },
+ {
+  "file": "src/rel/main_rel/spline_d_b.c",
+  "fn": "fn_1_F8C00",
+  "why": "r710: lbl_1_bss_7F0C0 (Obj_1_bss_7F0C0 / lbl_1_bss_7F0C0_t) holds words and u64 only (Elem: u32 arrays): pointer-free, same layout on every target"
+ },
+ {
+  "file": "src/rel/main_rel/spline_d_b.c",
+  "fn": "fn_1_F8C28",
+  "why": "r710: lbl_1_bss_7F0C0 (Obj_1_bss_7F0C0 / lbl_1_bss_7F0C0_t) holds words and u64 only (Elem: u32 arrays): pointer-free, same layout on every target"
+ },
+ {
+  "file": "src/rel/main_rel/spline_d_b_regional.c",
+  "fn": "fn_1_F8C00",
+  "why": "r710: lbl_1_bss_7F0C0 (Obj_1_bss_7F0C0 / lbl_1_bss_7F0C0_t) holds words and u64 only (Elem: u32 arrays): pointer-free, same layout on every target"
+ },
+ {
+  "file": "src/rel/main_rel/spline_d_b_regional.c",
+  "fn": "fn_1_F8C28",
+  "why": "r710: lbl_1_bss_7F0C0 (Obj_1_bss_7F0C0 / lbl_1_bss_7F0C0_t) holds words and u64 only (Elem: u32 arrays): pointer-free, same layout on every target"
+ }
+]
