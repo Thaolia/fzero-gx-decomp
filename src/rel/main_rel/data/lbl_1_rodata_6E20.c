@@ -124,18 +124,10 @@ extern const f32 lbl_1_rodata_6D78;
 extern const f32 lbl_1_rodata_6D7C;
 extern const f32 lbl_1_rodata_6D80[2];
 extern const f32 lbl_1_rodata_6D88[38];
-extern const f32 lbl_1_rodata_6E20[6];
 extern const s16 lbl_1_rodata_6E38[220];
 #include "rel/main_rel/data/lbl_1_rodata_6FF0.h"
 #include "rel/main_rel/data/lbl_1_rodata_7050.h"
 
-
-
-#pragma explicit_zero_data on
-__declspec(section ".rodata") const f32 lbl_1_rodata_6E20[6] __attribute__((aligned(4))) = {
-    -100000.0f, -1.0f, 255.0f, 0.0f, 176.0f, 0.0f
-};
-#pragma explicit_zero_data reset
 
 
 #pragma explicit_zero_data on

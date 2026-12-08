@@ -27021,54 +27021,6 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/data/lbl_1_bss_7F050.c",
-    "symbols": [
-      "lbl_1_bss_7F050"
-    ],
-    "status": "matching",
-    "matching_for": ["GFZE01"],
-    "data": true,
-    "mw_version": null,
-    "extra_cflags": []
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/data/lbl_1_bss_7F0A0.c",
-    "symbols": [
-      "lbl_1_bss_7F0A0"
-    ],
-    "status": "matching",
-    "matching_for": ["GFZE01"],
-    "data": true,
-    "mw_version": null,
-    "extra_cflags": []
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/data/lbl_1_bss_7F0C0.c",
-    "symbols": [
-      "lbl_1_bss_7F0C0"
-    ],
-    "status": "matching",
-    "matching_for": ["GFZE01"],
-    "data": true,
-    "mw_version": null,
-    "extra_cflags": []
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/data/lbl_1_bss_84420.c",
-    "symbols": [
-      "lbl_1_bss_84420"
-    ],
-    "status": "matching",
-    "matching_for": ["GFZE01"],
-    "data": true,
-    "mw_version": null,
-    "extra_cflags": []
-  },
-  {
-    "module": "main_rel",
     "source": "rel/main_rel/data/lbl_1_bss_850C0.c",
     "symbols": [
       "lbl_1_bss_850C0",
@@ -59634,7 +59586,6 @@
     "module": "main_rel",
     "source": "rel/main_rel/data/lbl_1_rodata_7620.c",
     "symbols": [
-      "lbl_1_rodata_6E20",
       "lbl_1_rodata_7620",
       "lbl_1_rodata_7624",
       "lbl_1_rodata_7634"
@@ -67611,7 +67562,7 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d/fn_1_F75D8.c",
+    "source": "rel/main_rel/spline_d.c",
     "symbols": [
       "fn_1_F75D8"
     ],
@@ -67619,24 +67570,11 @@
     "matching_for": ["GFZE01"],
     "mw_version": "GC/1.3.2",
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d.c",
-    "pool": {
-      "...rodata.0": "lbl_1_rodata_6E20",
-      "@67": "lbl_1_rodata_6E20",
-      "@68": "lbl_1_rodata_6E20+0x4",
-      "@71": "lbl_1_rodata_6E20+0x10",
-      "@69": "lbl_1_rodata_6E20+0x8",
-      "...bss.0": "lbl_1_bss_7F050",
-      "fn_1_F75D8__fzgx_obj_lbl_1_bss_7F050": "lbl_1_bss_7F050",
-      "fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_10": "lbl_1_bss_7F050+0x10",
-      "fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_20": "lbl_1_bss_7F050+0x20",
-      "fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_30": "lbl_1_bss_7F050+0x30",
-      "fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_40": "lbl_1_bss_7F050+0x40"
-    }
+    "collapsed": true
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_F7870.c",
+    "source": "rel/main_rel/spline_d_b.c",
     "symbols": [
       "fn_1_F7870",
       "fn_1_F78AC",
@@ -67644,21 +67582,7 @@
       "fn_1_F7904",
       "fn_1_F7954",
       "fn_1_F79C8",
-      "fn_1_F7A20"
-    ],
-    "status": "matching",
-    "matching_for": ["GFZE01"],
-    "mw_version": "GC/1.3.2",
-    "tu": "rel/main_rel/spline_d_b.c",
-    "collapsed": true,
-    "pool": {
-      "...bss.0": "lbl_1_bss_7F0A0"
-    }
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_F7B2C.c",
-    "symbols": [
+      "fn_1_F7A20",
       "fn_1_F7B2C",
       "fn_1_F7B80",
       "fn_1_F7BE4",
@@ -67716,28 +67640,8 @@
       "fn_1_F965C",
       "fn_1_F9888",
       "fn_1_F9A80",
-      "fn_1_F9C6C"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d_b.c"
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_F9CA0.c",
-    "symbols": [
-      "fn_1_F9CA0"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d_b.c"
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_F9CD0.c",
-    "symbols": [
+      "fn_1_F9C6C",
+      "fn_1_F9CA0",
       "fn_1_F9CD0",
       "fn_1_F9D04",
       "fn_1_F9D24",
@@ -67749,63 +67653,11 @@
       "fn_1_F9DE8",
       "fn_1_F9E10",
       "fn_1_F9E38",
-      "fn_1_F9E4C"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d_b.c"
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_F9E80.c",
-    "symbols": [
-      "fn_1_F9E80"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d_b.c"
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_F9EB0.c",
-    "symbols": [
-      "fn_1_F9EB0"
-    ],
-    "status": "matching",
-    "mw_version": null,
-    "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d_b.c"
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_F9EE4.c",
-    "symbols": [
-      "fn_1_F9EE4"
-    ],
-    "status": "matching",
-    "matching_for": ["GFZE01", "GFZP01"],
-    "mw_version": null,
-    "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d_b.c"
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_F9F2C.c",
-    "symbols": [
-      "fn_1_F9F2C"
-    ],
-    "status": "matching",
-    "matching_for": ["GFZE01", "GFZP01"],
-    "mw_version": null,
-    "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d_b.c"
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_F9FB4.c",
-    "symbols": [
+      "fn_1_F9E4C",
+      "fn_1_F9E80",
+      "fn_1_F9EB0",
+      "fn_1_F9EE4",
+      "fn_1_F9F2C",
       "fn_1_F9FB4",
       "fn_1_F9FEC",
       "fn_1_FA004",
@@ -67816,24 +67668,14 @@
       "fn_1_FA0A0",
       "fn_1_FA0BC",
       "fn_1_FA154",
-      "fn_1_FA180"
-    ],
-    "status": "matching",
-    "mw_version": "GC/1.3.2",
-    "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d_b.c"
-  },
-  {
-    "module": "main_rel",
-    "source": "rel/main_rel/spline_d_b/fn_1_FA1A8.c",
-    "symbols": [
+      "fn_1_FA180",
       "fn_1_FA1A8"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01", "GFZP01"],
-    "mw_version": null,
+    "matching_for": ["GFZE01"],
+    "mw_version": "GC/1.3.2",
     "extra_cflags": [],
-    "tu": "rel/main_rel/spline_d_b.c"
+    "collapsed": true
   },
   {
     "module": "main_rel",

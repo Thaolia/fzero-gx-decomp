@@ -1,10 +1,7 @@
 #include "types.h"
 #include "mmu_addr.h"
-#include "fzgx_interior.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
-extern void fn_1_F5D94(void *);
-struct fn_1_F65A0_Arg0;
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/spline.h"
 #include "rel/main_rel/game_task.h"
@@ -16,7 +13,6 @@ struct fn_1_F65A0_Arg0;
 
 // Types (and the externs that name them) of car_test.c, hoisted out of its prologue so that
 // a block can compile standalone and under the prologue. Hand-owned (librarian).
-
 
 typedef struct {
     f32 x;
@@ -30,88 +26,15 @@ extern void lbl_8006E1B0(Fn183D28Vec3 *, Fn183D28Vec3 *);
 
 /* end game/main_rel/car_test_types.h */
 
-extern void mathutil_quat_mult(f32 *, f32 *, f32 *);
-extern void fn_1_F56F8(f32 *out, f32 *in);
-extern const f32 lbl_1_rodata_6D78;
-extern void fn_1_F57A8(f32 *out, f32 *in);
-extern const f32 lbl_1_rodata_6D70;
-extern f64 fn_80088538(f64);
-extern f64 fn_800883E8(f64);
-extern f32 lbl_8006D0B4(f32);
-extern f64 fn_80087E80(f64);
-extern void fn_8006E8DC(void *);
-extern void fn_1_9A508(void);
-typedef struct F65Vec { f32 x, y, z; } F65Vec;
+typedef struct {
+    u8 r, g, b, a;
+} LightColor_F75D8;
 
-typedef struct F65Node {
-    F65Vec pos;     /* 0x00 */
-    F65Vec unk_C;   /* 0x0C */
-    F65Vec prev;    /* 0x18 */
-    f32 alpha;      /* 0x24 */
-    f32 size;       /* 0x28 */
-    f32 unk_2C;
-    s32 unk_30;
-} F65Node; /* 0x34 */
-
-/* lbl_1_data_2A7E0.unk_3C while the spline effect runs: the sprite's two texture pointers, the
-   viewer distance, the visible fraction, an enable flag and 36 particles. */
-struct fn_1_F65A0_Arg0 {
-    void *unk_0;
-    void *unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    s32 unk_10;
-    F65Node nodes[36];
-};
-typedef struct fn_1_F65A0_Arg0 SplineEffect;
-CHECK_SIZE(F65Node, 0x34);
-CHECK_OFFSET(SplineEffect, nodes, 0x14);
-CHECK_SIZE(SplineEffect, 0x764);
-
-extern void fn_1_F5B88(struct fn_1_F65A0_Arg0 *arg0);
-extern void fn_1_9AD88(void);
-extern void fn_1_F65A0(struct fn_1_F65A0_Arg0 *effect);
-extern void fn_1_F7578(void);
-extern void fn_8001D32C(u32 *);
-extern void fn_80008BEC(void *dst, s32 value, u32 size);
-struct LightDesc_F75D8;
-extern void fn_1_F75D8(struct LightDesc_F75D8 **lights, s32 useOverride, s32 mode, s32 arg3);
-extern void fn_1_F8918(u8 *, u8 *);
-extern s32 memcmp(u8 *, Obj_1_bss_7F0C0 *, u32);
-extern void fn_1_F85A0(Obj_1_bss_7F0C0 *, u8 *);
-extern u16 lbl_1_data_414[36];
-extern int fn_1_8D5F0(s16 value);
-extern void fn_1_F7CAC(s16);
-extern s32 fn_1_F7BE4(s16);
-extern void fn_1_F7F48(s16 value);
-extern int fn_1_14D6D8(s16 value);
-extern void fn_1_F83F0(s16 value);
-extern void fn_1_F8214(s16 value);
-extern void fn_1_F8A04(void);
-extern void fn_1_F8A90(void);
-extern void fn_1_F8A7C(void);
-extern void fn_1_F8AFC(u32 value);
-extern void fn_1_F8B64(void);
-extern void fn_1_F8BA8(void);
-extern void fn_1_F8B7C(void);
-extern void fn_1_F8BD4(void);
-extern void fn_1_F8C28(s32 value);
-extern void fn_1_F8CCC(s32 value);
-extern void fn_1_F8CA0(s32 value);
-extern struct Table lbl_1_rodata_6FF0;
-extern char *strcpy(char *dst, const char *src);
-extern void fn_1_F9D04(u8 index);
-extern void fn_1_F9D90(void);
-extern void fn_1_F9E38(void);
-extern void fn_1_F9EE4(s32 value);
-extern u32 fn_1_FA69C(s32 index);
-extern s32 fn_1_58C4(void);
-extern void fn_1_9AD54(void);
-
-extern void fn_1_F8918(u8 *, u8 *);
-extern u16 lbl_1_data_414[36];
-extern void PADControlMotor(int index, int value);
-extern u32 lbl_801A66A0;
+/* The objects of this TU, in retail order. */
+s32 lbl_1_bss_7F050[4];
+LightColor_F75D8 lbl_1_bss_7F060[4];
+s32 lbl_1_bss_7F070[4];
+LightColor_F75D8 lbl_1_bss_7F080[8];
 
 /* fzgx:begin fn_1_F75D8 */
 #include "rel/main_rel/light.h"
@@ -124,7 +47,6 @@ extern u32 lbl_801A66A0;
 // Types (and the externs that name them) of light.c, hoisted out of its prologue so that
 // a block can compile standalone and under the prologue. Hand-owned (librarian).
 
-
 typedef struct {
     u32 unk_0;
     u32 unk_4;
@@ -136,10 +58,6 @@ extern void fn_80074D28(Triple_80074D28 *);
 #endif  // GAME_MAIN_REL_LIGHT_TYPES_H
 
 /* end game/main_rel/light_types.h */
-
-typedef struct {
-    u8 r, g, b, a;
-} LightColor_F75D8;
 
 typedef struct {
     f32 x, y, z;
@@ -164,20 +82,6 @@ typedef struct LightDesc_F75D8 {
 } LightDesc_F75D8;
 
 /* Per-player light overrides: a TU-local block of five 4-entry tables at lbl_1_bss_7F050. */
-#ifdef __MWERKS__
-static s32 fn_1_F75D8__fzgx_obj_lbl_1_bss_7F050[4];
-static LightColor_F75D8 fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_10[4];
-static s32 fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_20[4];
-static LightColor_F75D8 fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_30[4];
-static s32 fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_40[4];
-#else
-FZGX_OWNER(lbl_1_bss_7F050);
-#define fn_1_F75D8__fzgx_obj_lbl_1_bss_7F050 (*(s32 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x0))
-#define fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_10 (*(LightColor_F75D8 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x10))
-#define fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_20 (*(s32 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x20))
-#define fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_30 (*(LightColor_F75D8 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x30))
-#define fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_40 (*(s32 (*)[4])(lbl_1_bss_7F050__fzgx_owner + 0x40))
-#endif
 
 extern s32 fn_1_5910(void);
 extern void fn_1_7BB80(LightObj_F75D8 *, s32);
@@ -189,13 +93,7 @@ extern void lbl_8006DCA4(void);
 extern f32 lbl_8006D668(void *);
 extern void lbl_8006D5F0(LightVec_F75D8 *, LightVec_F75D8 *, f32);
 extern void lbl_8006E1C0(LightVec_F75D8 *, LightVec_F75D8 *);
-/* WARNING: compiler-diff device, not original code: MWCC passes a GXColor by value as a pointer to
-   a copy; spelling the by-value call renumbers the unit's @N literals. */
-#ifdef __MWERKS__
-extern void fn_800356AC(LightObj_F75D8 *, LightColor_F75D8 *);
-#else
 extern void fn_800356AC(LightObj_F75D8 *, LightColor_F75D8);
-#endif
 extern void fn_80035680(LightObj_F75D8 *, f32, f32, f32);
 extern void fn_80035690(LightObj_F75D8 *, f32, f32, f32);
 extern void fn_80035420(LightObj_F75D8 *, f32, s32);
@@ -237,8 +135,8 @@ void fn_1_F75D8(LightDesc_F75D8 **lights, s32 useOverride, s32 mode, s32 arg3) {
             break;
         }
         if (i == 0) {
-            if (useOverride && fn_1_F75D8__fzgx_obj_lbl_1_bss_7F050[idx] != 0) {
-                ambient = fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_10[idx];
+            if (useOverride && lbl_1_bss_7F050[idx] != 0) {
+                ambient = lbl_1_bss_7F060[idx];
             } else {
                 ambient = light->ambient;
             }
@@ -252,20 +150,12 @@ void fn_1_F75D8(LightDesc_F75D8 **lights, s32 useOverride, s32 mode, s32 arg3) {
             lbl_8006E1B0((Fn183D28Vec3 *)light, (Fn183D28Vec3 *)&pos);
         }
         lbl_8006E1C0(&dir, &dir);
-        if (useOverride && fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_20[idx] != 0) {
-            LightColor_F75D8 color = fn_1_F75D8__lbl_1_bss_7F050__fzgx_offset_30[idx];
-#ifdef __MWERKS__
-            fn_800356AC(&obj, &color);
-#else
+        if (useOverride && lbl_1_bss_7F070[idx] != 0) {
+            LightColor_F75D8 color = lbl_1_bss_7F080[idx];
             fn_800356AC(&obj, color);
-#endif
         } else {
             LightColor_F75D8 color = light->color;
-#ifdef __MWERKS__
-            fn_800356AC(&obj, &color);
-#else
             fn_800356AC(&obj, color);
-#endif
         }
         fn_80035680(&obj, pos.x, pos.y, pos.z);
         fn_80035690(&obj, dir.x, dir.y, dir.z);
