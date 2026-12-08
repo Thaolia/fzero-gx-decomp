@@ -186,7 +186,7 @@
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
  },
  {
-  "file": "src/rel/main_rel/cloth_a.c",
+  "file": "src/rel/main_rel/cloth.c",
   "fn": [
    "fn_1_1018BC"
   ],

@@ -4170,37 +4170,14 @@
    }
   },
   {
-   "file": "cloth_a.c",
-   "text": [
-    1053876,
-    1055464
-   ],
-   "data_sec": 5,
-   "data": [
-    257976,
-    258428
-   ],
-   "anchor_refs": [],
-   "functions": [
-    "fn_1_1014B4",
-    "fn_1_10161C",
-    "fn_1_1018BC"
-   ],
-   "confidence": {
-    "text+data": 3,
-    "text-range": 0,
-    "data-vote": 0
-   }
-  },
-  {
    "file": "cloth.c",
    "text": [
-    1055464,
+    1053876,
     1061076
    ],
    "data_sec": 5,
    "data": [
-    258428,
+    257976,
     258892
    ],
    "anchor_refs": [
@@ -4209,6 +4186,9 @@
     1057804
    ],
    "functions": [
+    "fn_1_1014B4",
+    "fn_1_10161C",
+    "fn_1_1018BC",
     "fn_1_101AE8",
     "fn_1_101BC4",
     "fn_1_10240C",

@@ -280,9 +280,8 @@ s32 fn_1_F7EDC(s16 value) {
 /* fzgx:end fn_1_F7EDC */
 
 /* fzgx:begin fn_1_F7F48 */
-/* WARNING: compiler-diff device, not original code: a one-field flag helper. Retail keeps `cond` in r6 (a volatile-like temporary),
- * not in a callee-saved register; a plain s32 takes r28 (19 spellings measured, only this `static inline` helper gives the same bytes;
- * the helper is not emitted because it is inline). */
+/* One-field flag helper, taken as original code (owner, 2026-12-08). Retail keeps `cond` in r6, not in a callee-saved register; a plain s32
+ * takes r28 (19 spellings measured, only this `static inline` helper gives the same bytes; it is not emitted because it is inline). */
 static inline s32 spline_flag_set(u64 mask, u64 bit) {
     s32 result = 0;
     if (mask & bit) {
@@ -554,7 +553,7 @@ void fn_1_F89C0(void) {
 /* fzgx:begin fn_1_F89E4 */
 // Returns the selected bit from the rolling flag mask.
 s32 fn_1_F89E4(u8 value) {
-    /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+    /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
     return __rlwnm(((u32 *)&lbl_1_bss_7F0C0)[4672], (value + 1) & 0x1f, 31, 31);
 }
 /* fzgx:end fn_1_F89E4 */
@@ -575,7 +574,7 @@ void fn_1_F8A18(void) {
 /* fzgx:begin fn_1_F8A38 */
 // Tests the spline flag selected by the low byte of the input.
 u32 fn_1_F8A38(u32 value) {
-    /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+    /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
     return __rlwnm(((u32 *)&lbl_1_bss_7F0C0)[4673], ((value & 0xff) + 1) & 0x1f, 31, 31);
 }
 /* fzgx:end fn_1_F8A38 */
@@ -699,7 +698,7 @@ u8 fn_1_F8C50(s32 arg0) {
     u32 shift = 32 - (arg0 * 2);
     u32 value = ((struct fn_1_F8C50_lbl_1_bss_7F0C0 *)&lbl_1_bss_7F0C0)->unk_4910;
     shift &= 31;
-    /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+    /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
     return __rlwnm(value, shift, 31, 31);
 }
 /* fzgx:end fn_1_F8C50 */
@@ -735,7 +734,7 @@ struct Spline_Bss_4914 {
 
 u8 fn_1_F8CF0(s32 shift) {
     u32 val = ((struct Spline_Bss_4914 *)&lbl_1_bss_7F0C0)->val;
-    /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+    /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
     return __rlwnm(val, (32 - shift) & 0x1F, 31, 31);
 }
 /* fzgx:end fn_1_F8CF0 */
@@ -891,14 +890,14 @@ s32 fn_1_F9028(s16 arg0) {
         ret = fn_1_F9CA0(0, group_idx);
         break;
     case 1:
-        /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+        /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
         ret = __rlwnm(((u32 *)&lbl_1_bss_7F0C0)[4672], ((u8)group_idx + 1) & 0x1F, 31, 31) != 0;
         break;
     case 2:
         ret = check_case2(elem.unk_8);
         break;
     case 3:
-        /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+        /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
         ret = (u8)__rlwnm(((u32 *)&lbl_1_bss_7F0C0)[4677], (32 - group_idx) & 0x1F, 31, 31) != 0;
         break;
     }
@@ -926,14 +925,14 @@ s32 fn_1_F9244(s16 arg0) {
         ret = fn_1_F9D44(group_idx) ? 1 : 0;
         break;
     case 1:
-        /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+        /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
         ret = __rlwnm(((u32 *)&lbl_1_bss_7F0C0)[4673], ((u8)group_idx + 1) & 0x1F, 31, 31) != 0;
         break;
     case 2:
         ret = ghost_test_record_flag0(elem.unk_8) ? 1 : 0;
         break;
     case 3:
-        /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+        /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
         ret = (u8)__rlwnm(((u32 *)&lbl_1_bss_7F0C0)[4676], (32 - group_idx * 2) & 0x1F, 31, 31) != 0;
         break;
     }
@@ -992,14 +991,14 @@ s32 fn_1_F965C(s16 arg0) {
         ret = fn_1_F9DC4(group_idx) ? 1 : 0;
         break;
     case 1:
-        /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+        /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
         ret = (u8)__rlwnm(((u32 *)&lbl_1_bss_7F0C0)[4672], ((u8)group_idx + 0x11) & 0x1F, 31, 31) != 0;
         break;
     case 2:
         ret = !fn_1_F210C(elem.unk_8);
         break;
     case 3:
-        /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+        /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
         ret = (u8)__rlwnm(((u32 *)&lbl_1_bss_7F0C0)[4676], (32 - (group_idx * 2 + 1)) & 0x1F, 31, 31) != 0;
         break;
     }
@@ -1319,7 +1318,7 @@ u32 fn_1_FA0BC(s32 mode) {
         s16 i;
 
         for (i = 1; i < 6; i++) {
-            /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+            /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
             if (__rlwnm(flags, ((((u8)i) + 1) & 0x1f), 31, 31) == 0) {
                 return 0;
             }
@@ -1330,7 +1329,7 @@ u32 fn_1_FA0BC(s32 mode) {
         s16 i;
 
         for (i = 0; i < 6; i++) {
-            /* WARNING: compiler-diff device, not original code: variable-count rlwnm bit test; no C spelling emits rlwnm (MWCC_IDIOMS dead end); possibly an original intrinsic */
+            /* variable-count rlwnm bit test: the `__rlwnm` intrinsic, taken as original code (owner, 2026-12-08); no C spelling emits rlwnm (24 measured) */
             if (__rlwnm(flags, ((((u8)i) + 1) & 0x1f), 31, 31) != 0) {
                 return 1;
             }

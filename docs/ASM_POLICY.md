@@ -122,6 +122,16 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
 - `.bss`-order helpers (owner, 2026-12-08, r710): a plain `static` helper that MWCC inlines into its caller and that exists to name the
   `.bss` objects in retail's first-use order (`sfdmpv_copy_bufs`, `sfdmpv_copy_pair` in `sfd_mpv.c`, `fn_12_388C4_format` in `mwsfdlib.c`) is
   treated like the pool-order helpers below: no marker, an extension of the r690 rule to the `.bss` order. It is not a placeholder (it is called).
+- The `__rlwnm` intrinsic is original code (owner, 2026-12-08, r710). A variable-count bit test that no C spelling reproduces (24 spellings measured
+  for `fn_1_F89E4`, `fn_1_F8CF0`, `fn_1_F8C50`: none identical) is written with the `__rlwnm` intrinsic and carries no marker, as already in
+  `story_mode_b.c`, `emblem.c`, `toolkit_regional.c`, `sel.c` and `emb_memcard_b.c`. The 12 sites of `spline_d_b.c` and their 12 copies in
+  `spline_d_b_regional.c` lose their markers (total 846 -> 822); `coli.c` and `coli_b.c` still mark theirs: their markers are to be reviewed with the same
+  reading, not removed by this decision. The one-field flag helper `spline_flag_set` (`fn_1_F7F48`, a `static inline` helper that keeps `cond` in r6;
+  19 spellings measured, only it gives the same bytes) is likewise accepted as original code, unmarked (-2: 822 -> 820).
+- Hoist of `main_rel/cloth.c` at +1 device (owner, 2026-12-08, r710): the retail zero vectors 0x77F8 and 0x7804 must be NON-const objects placed in
+  `.rodata` (`__declspec(section ".rodata") static CasVec`; a `const` object makes MWCC load the three words before the loop and `fn_1_10161C` falls to 87.7 %),
+  which keeps a `compiler-diff device` marker (precedent: `car.c` `zero_7C`/`zero_88`, `font.c` `lbl_1_rodata_26B8`). The owner accepted the +1 for this hoist
+  (3 units -> 1, `cloth_a.c` merged into `cloth.c`, `fn_1_1030D4` already cut to `bg_common.c`): an exception for this TU, not a rule; total 820 -> 821.
 - Plain `static` helpers defined above their caller (owner, 2026-12-08): a `static` function under `-inline auto` (no `auto_inline on`) that the
   retail pool order shows was defined before its caller and inlined into it (`main_rel/screen_effect_b.c`: `fn_1_7B2E8_bounds`, whose
   `sum[3]` image retail creates before the `LoadArgs` image, and `fn_1_7B558_models`, whose 63.0f and colour literals retail creates before

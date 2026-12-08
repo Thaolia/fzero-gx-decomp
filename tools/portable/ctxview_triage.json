@@ -1,90 +1,548 @@
 [
-  {"file": "src/rel/movie_module/sfd_uo.c", "view": "MovieEntry", "why": "disjoint object: the user-data channel entries (host branch of fn_12_2FA90 uses SfdUserChannel); same generic name as mps_lib.c's MPS entry only"},
-  {"file": "src/rel/movie_module/sfh_main.c", "view": "MovieEntry", "why": "disjoint object: the SFH header pool entries (own table lbl_12_bss_1B75C, uptr member); same generic name only"},
-  {"file": "src/rel/movie_module/mwsfdcre.c", "view": "MovieRequest", "why": "disjoint object: the supply fn_12_2B188 hands to fn_12_226D0 (host layout, mws_create); fn_12_1EF80.c's MovieRequest is the ADXT request block with retail words"},
-  {"file": "src/rel/movie_module/cftfx.c", "view": "MovieSrc", "why": "fn_12_3E394.c holds a prototype-only copy (no code reads the struct); cftfx.c is the definition"},
-  {"file": "src/rel/movie_module/sfd_mpv.c", "view": "SfdCreateConfig", "line": 15, "why": "the body view: the movie body keeps the configuration words at retail offsets (SfdCreateConfigBody in sfd_transport.h), the pointers live in SfdMovie.host"},
-  {"file": "include/rel/title/name_entry.h", "view": "Obj_8_bss_550_Target", "other": "Obj_1_bss_8EF20_At0", "why": "disjoint object: the title name-entry work object (allocated and freed by name_entry.c with its own sizeof); the call link is fn_1_46B4, the heap free (heap, void *ptr, file, line), whose ranking.c/ranking_b.c local prototypes narrow the pointer to the ranking record type (_prolog_b.c defines it with void *)"},
-  {"file": "src/rel/option/name_entry.c", "view": "Obj_4_bss_5680_Target", "other": "Obj_1_bss_8EF20_At0", "why": "disjoint object: the option name-entry work object, only freed through fn_1_46B4 (heap free, void *ptr); the At0 pointer is ranking.c/ranking_b.c's narrowed local prototype"},
-  {"file": "src/rel/sel/name_entry.c", "view": "Obj_4_bss_5680_Target", "other": "Obj_1_bss_8EF20_At0", "why": "disjoint object: the sel name-entry work object, only freed through fn_1_46B4 (heap free, void *ptr); the At0 pointer is ranking.c/ranking_b.c's narrowed local prototype"},
-  {"file": "src/dol/ax/AXAlloc.c", "view": "AXAllocStack", "other": "_AXVPB", "why": "not a view of a voice: AXAllocStack is the head/tail stack arrays (lbl_8015D100[64] of AXVPB pointers, one object in data/lbl_8015CF68.c, host tail at 0x100 = &lbl_8015D100[32]); the cast link is the array of voice pointers, the voices (_AXVPB) keep their own fixed layout"},
-  {"file": "src/dol/mix/mix.c", "view": "fn_80026EAC_Arg0", "other": "MIXChannel", "why": "the argument is an AXVPB (index at 0x18 on every target, CHECK_OFFSET_FIXED in ax.h); the MIXChannel cast is the early-return passthrough of arg0 (state 3), whose value no caller reads (sasnd_track.c, axartsound.c call it as void)"},
-  {"file": "src/rel/main_rel/alloc_b.c", "view": "CamRecord", "other": "Obj_1_bss_F68_Target", "why": "disjoint object: CamRecord is the camera record behind the pointer slots of the F68 run (live_camera: 0x1E0 bytes allocated, game_camera_entries: 0x7F0 = 4 x 0x1FC), host = retail (probed: sizeof(GameCameraEntry) 0x1FC on AArch64, sizeof(CamRecord) 0x1FC, the 0x15C tail is a Frustum of 0x84 floats, no pointer member); the FZGX_RUN typing of those slots as Target * is what the cast link sees"},
-  {"file": "src/rel/main_rel/car.c", "view": "Race8B9B8", "other": "Racer850C4", "why": "car.c's Race8B9B8 is the canonical host view (slotMask at Obj3C30.unk_1405 = 0x15A1, checked in car.c); rob.c's Racer850C4 is a prototype-only copy (fn_1_850C4 prototype and the State850C4.racerHook pointer type), no code in rob.c reads its members"},
-  {"file": "src/rel/main_rel/car.c", "view": "Racer8A1B4", "other": "Racer8A1B4", "why": "car.c's Racer8A1B4 pads to LAYOUT_OFFSETOF(Obj3C30, unk_1474) (host 0x1610, the canonical view); rob.c's copy is prototype-only (fn_1_8A1B4 prototype), no code in rob.c reads unk_1474"},
-  {"file": "src/rel/main_rel/face.c", "view": "FaceMgrGlobal", "other": "Obj_1_bss_7ACD8_Target", "why": "container against element: FaceMgrGlobal is the 7ACD8..7ACEB cluster (entries pointer, the two lists, counts), Obj_1_bss_7ACD8_Target is the record entries points to; face.h's pointer declaration of lbl_1_bss_7ACD8 is renamed away in face.c and the data unit (_face_h_lbl_1_bss_7ACD8)"},
-  {"file": "src/rel/option/_prolog_c.c", "view": "Obj_4_bss_5630", "other": "Obj_4_bss_5630", "why": "dead declaration: title/operation_c.c declares the option module's lbl_4_bss_5630 with a retail-layout copy but no code in it references the symbol; the object is defined and accessed only in option/_prolog.c (host offset 0x26)"},
-  {"file": "src/rel/sample/_prolog.c", "view": "PrologModule", "other": "OSModuleInfo", "why": "PrologModule is the decoded console REL image read at retail offsets through FZGX_BE32_LOAD (size = header 0x20, offset = 0x48); the port replaces OSLinkFixed (os_module.c reads the image big-endian at HDR_BSS_SIZE 0x20 / HDR_FIX_SIZE 0x48) and resolves the entry through fzgx_platform_module_entry, so the host OSModuleInfo layout never meets it"},
-  {"file": "include/dolphin/axart.h", "view": "AXART_3D", "other": "AXART_PITCH_MOD", "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"},
-  {"file": "include/dolphin/axart.h", "view": "AXART_3D", "other": "AXART_VOLUME_MOD", "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"},
-  {"file": "include/dolphin/axart.h", "view": "AXART_PITCH_ENV", "other": "AXART_PITCH_MOD", "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"},
-  {"file": "include/dolphin/axart.h", "view": "AXART_PITCH_ENV", "other": "AXART_VOLUME_MOD", "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"},
-  {"file": "include/dolphin/axart.h", "view": "AXART_VOLUME_ENV", "other": "AXART_PITCH_MOD", "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"},
-  {"file": "include/dolphin/axart.h", "view": "AXART_VOLUME_ENV", "other": "AXART_VOLUME_MOD", "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"},
-  {"file": "include/dolphin/card/CARDPriv.h", "view": "CARDControl", "other": "Obj_80177960", "why": "Obj_80177960 is declared and defined only under __MWERKS__ (data/lbl_8015CF68.c); outside MWCC lbl_80177960 is CARDControl[2], which every CARD source uses"},
-  {"file": "include/rel/customize/customize.h", "view": "Obj_3_bss_7EBA4_Target", "other": "Car", "why": "outside MWCC customize_entry.h typedefs Obj_3_bss_7EBA4_Target to Car (FZGX_TYPEDEF guard); the data units that include customize.h alone only declare the pointer"},
-  {"file": "include/rel/main_rel/bitmap_resource.h", "view": "BitmapImages", "other": "Obj_1_bss_8EF20_At0", "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"},
-  {"file": "include/rel/main_rel/memcard_card.h", "view": "fn_1_AAB98_Obj", "other": "Obj_1_bss_8EF20_At0", "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"},
-  {"file": "src/rel/main_rel/accessory.c", "view": "AccessoryLink", "other": "Obj_1_bss_8EF20_At0", "fn": "fn_1_113C58", "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"},
-  {"file": "src/rel/main_rel/memcard.c", "view": "B03CC_Work", "other": "Obj_1_bss_8EF20_At0", "fn": "fn_1_B03CC", "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"},
-  {"file": "src/rel/main_rel/memcard.c", "view": "MemcardCard", "other": "Obj_1_bss_8EF20_At0", "fn": "memcard_restore_backup", "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"},
-  {"file": "src/rel/winning/winning.c", "view": "WinRob", "other": "Obj_1_bss_8EF20_At0", "fn": "fn_15_27D4", "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"},
-  {"file": "include/rel/main_rel/font_state.h", "view": "FontState", "other": "Obj_1_bss_4B9CC", "why": "font.c renames globals.h's Obj_1_bss_4B9CC (globals_h_ prefix) and defines the object as FontState; nothing reads the object through the generated record"},
-  {"file": "include/rel/main_rel/globals.h", "view": "Obj_1_data_2A7E0_At3C", "other": "SelStaticDispWork", "why": "retail-shaped union view of the stage object: no code reads its members by name on the host; each stage uses its own typed view (SelStaticDispWork, BgCasWork, ...)"},
-  {"file": "include/rel/main_rel/memcard_card.h", "view": "fn_1_AAB98_Entry", "other": "fn_1_AAB98_Obj", "why": "rootl on a reused scratch variable: fn_1_AAB98's v26 is reassigned to the entry, then to entry->unk_24 (the work object) before each cast; the two records are different objects"},
-  {"file": "src/dol/ADXT_InsertHdrSfa.c", "view": "fn_800475C0_lbl_8017B030", "other": "AdxErrState", "why": "the two-u32 view is a declaration only: no function in this unit reads lbl_8017B030, and fn_800475C0 has no C body; the real object is adx_errs.c's AdxErrState (host layout)"},
-  {"file": "src/dol/fn_80047608.c", "view": "fn_800475C0_lbl_8017B030", "other": "AdxErrState", "why": "the two-u32 view is a declaration only: no function in this unit reads lbl_8017B030, and fn_800475C0 has no C body; the real object is adx_errs.c's AdxErrState (host layout)"},
-  {"file": "src/dol/dvd/dvdfs.c", "view": "OSBootInfo", "other": "OSBootInfo", "fn": "__DVDFSInit", "why": "__DVDFSInit belongs to the DVD layer the port replaces (platform/dvd, M-030); its view (pad 0x38 + FSTLocation) is the console low-memory block layout. The other OSBootInfo copies (dvd.c, OS.c, fstload.c) keep void * fields: see the report"},
-  {"file": "src/dol/gx/GXInit.c", "view": "OSContext", "other": "OSContext", "why": "prototype-only copies: GXInit.c never allocates, sizes or reads OSContext/OSThread (the extern OSCreateThread is not called); the shared layout is dolphin/os/OSContext.h"},
-  {"file": "src/dol/gx/GXInit.c", "view": "OSThread", "other": "OSThread", "why": "prototype-only copies: GXInit.c never allocates, sizes or reads OSContext/OSThread (the extern OSCreateThread is not called); the shared layout is dolphin/os/OSContext.h"},
-  {"file": "src/dol/runtime/ansi_fp.c", "view": "FileEntry", "other": "FILE", "why": "dead prologue declarations: FileEntry/File/FileNode are not dereferenced in this unit and fflush is not called; msl/file.h's FILE is the real layout"},
-  {"file": "src/rel/customize/emb_memcard.c", "view": "MemcardWork", "other": "Obj_3_bss_7ED58", "fn": "fn_3_C188", "why": "customize.c includes customize.h but never touches lbl_3_bss_7ED58; emb_memcard.c defines and uses the object as MemcardWork"},
-  {"file": "src/rel/customize/toolkit_b.c", "view": "fn_1_568F8_Data", "other": "Car", "why": "opaque pointer: the fn_1_568F8_Data members are never read, the record is only cast to hand a Car to fn_1_870BC (same register on AAPCS64); the definition takes Car"},
-  {"file": "src/rel/sel/sel_b.c", "view": "fn_1_568F8_Data", "other": "Car", "why": "opaque pointer: the fn_1_568F8_Data members are never read, the record is only cast to hand a Car to fn_1_870BC (same register on AAPCS64); the definition takes Car"},
-  {"file": "src/rel/interview/interview.c", "view": "Obj_17_bss_D8_At0", "other": "Obj_17_bss_D8_At0", "fn": "fn_17_3E08", "why": "interview.c defines these three records itself (host pads from Fn8E7D0Car) before including interview.h, whose generated copies are skipped by their FZGX_TYPEDEF guards"},
-  {"file": "src/rel/interview/interview.c", "view": "Obj_17_bss_D8_At8", "other": "Obj_17_bss_D8_At8", "fn": "fn_17_3E08", "why": "interview.c defines these three records itself (host pads from Fn8E7D0Car) before including interview.h, whose generated copies are skipped by their FZGX_TYPEDEF guards"},
-  {"file": "src/rel/interview/interview.c", "view": "Obj_17_bss_D8_AtC", "other": "Obj_17_bss_D8_AtC", "fn": "fn_17_3E08", "why": "interview.c defines these three records itself (host pads from Fn8E7D0Car) before including interview.h, whose generated copies are skipped by their FZGX_TYPEDEF guards"},
-  {"file": "src/rel/interview/interview.c", "view": "InterviewManager", "other": "Obj_17_bss_D8", "fn": "fn_17_60B4", "why": "the cast goes through the pointer lbl_17_bss_D8 holds (the Rob object, Obj_17_bss_D8_At0): flags is Fn8E7D0Car.unk_18, 0x18 on the host too (no pointer before it); Obj_17_bss_D8 is the table of pointers, a different object"},
-  {"file": "src/rel/main_rel/accessory.c", "view": "DisplayData", "other": "DisplayData", "why": "accessory.c's copy appears only in a prototype of fn_1_12A0E0, never dereferenced or sized there; accessory_b.c holds the body and the live record"},
-  {"file": "src/rel/main_rel/accessory.c", "view": "BgObj", "other": "MotaBone", "fn": "fn_1_107F74", "why": "typed correctly in the function: obj is the Rob object (pads from Fn8E7D0Car) and ent a MotaBone of obj->unk_150's entries; two different objects, the rootl link is a scratch variable of the unit"},
-  {"file": "src/rel/main_rel/accessory.c", "view": "Link_10D2F0", "other": "Link_10D2F0", "fn": "fn_1_10D2F0", "why": "dead name duplicate: accessory_b.c's copy is only named by prototypes (no body there); this file's record uses uptr/pads that follow the host layout"},
-  {"file": "src/rel/main_rel/accessory.c", "view": "fn_1_128038_AccessoryData", "other": "fn_1_128038_AccessoryData", "fn": "fn_1_128038", "why": "dead name duplicate: accessory_b.c's copy is only named by prototypes (no body there); this file's record uses uptr/pads that follow the host layout"},
-  {"file": "src/rel/main_rel/bg_cas.c", "view": "BgCasWork", "other": "Obj_1_data_2A7E0_At3C", "fn": "fn_1_FA6C0", "why": "fn_1_FA6C0 uses BgCasWork (host layout); Obj_1_data_2A7E0_At3C is only named by spline.c's unused prototype of fn_1_FA89C"},
-  {"file": "src/rel/main_rel/bg_cas.c", "view": "SplineEntry", "other": "SplineEntry", "fn": "fn_1_FA89C", "why": "bg_cas.c's SplineEntry is host-aware (pad = sizeof(DrawListHead)); the copies in bg_cas_b/c/d.c are unused typedefs"},
-  {"file": "src/rel/main_rel/bg_cas_b.c", "view": "SplineMain", "other": "BgCasWork", "why": "prototype-only copy: SplineMain is only the parameter of an unused extern fn_1_FA89C declaration, nothing dereferences it; bg_cas.c's BgCasWork is the live view"},
-  {"file": "src/rel/main_rel/bg_cas_c.c", "view": "SplineMain", "other": "BgCasWork", "why": "prototype-only copy: SplineMain is only the parameter of an unused extern fn_1_FA89C declaration, nothing dereferences it; bg_cas.c's BgCasWork is the live view"},
-  {"file": "src/rel/main_rel/bg_cas_d.c", "view": "SplineMain", "other": "BgCasWork", "why": "prototype-only copy: SplineMain is only the parameter of an unused extern fn_1_FA89C declaration, nothing dereferences it; bg_cas.c's BgCasWork is the live view"},
-  {"file": "src/rel/main_rel/cloth_a.c", "view": "CasState", "other": "CasState", "fn": "fn_1_10161C", "why": "same name, different objects: bg_cas_b.c's CasState (owner pointer at 4, alloc at 0xC) is the draw state of fn_1_FBFE4; this one is the cloth-test controller lbl_1_bss_85250 (table pointer at 0x10); weak name link only"},
-  {"file": "src/rel/main_rel/driver.c", "view": "Fn1A75dcResult", "other": "Fn1A75dcResult", "fn": "fn_1_A75DC", "why": "memcard.c's Fn1A75dcResult/Resource are unused typedefs; driver.c's record pads past TexFile's pointer on the host"},
-  {"file": "src/rel/main_rel/effect.c", "view": "EventNode", "other": "MotaList", "why": "unused prototype copy of fn_1_41518/fn_1_97174: no call in this unit, the MotaList/EventNode owner is motasglist.c"},
-  {"file": "src/rel/main_rel/effect.c", "view": "Fn1967A8Resource_635BC", "other": "MotaList", "why": "unused prototype copy of fn_1_41518/fn_1_97174: no call in this unit, the MotaList/EventNode owner is motasglist.c"},
-  {"file": "src/rel/main_rel/memcard.c", "view": "EventNode", "other": "MotaList", "why": "unused prototype copy of fn_1_41518/fn_1_97174: no call in this unit, the MotaList/EventNode owner is motasglist.c"},
-  {"file": "src/rel/main_rel/memcard.c", "view": "Fn1967A8Resource", "other": "MotaList", "why": "unused prototype copy of fn_1_41518/fn_1_97174: no call in this unit, the MotaList/EventNode owner is motasglist.c"},
-  {"file": "src/rel/main_rel/enemy_ctrl.c", "view": "ClearRecord", "other": "ClearRecord", "why": "enemy_ctrl.c's and enemy_ctrl_c.c's ClearRecord are unused typedefs; the live one (enemy_ctrl_b.c fn_1_CEB38) takes its offset from CarProgress through LAYOUT_OFFSETOF"},
-  {"file": "src/rel/main_rel/enemy_ctrl_b.c", "view": "ClearRecord", "other": "ClearRecord", "fn": "fn_1_CEB38", "why": "enemy_ctrl.c's and enemy_ctrl_c.c's ClearRecord are unused typedefs; the live one (enemy_ctrl_b.c fn_1_CEB38) takes its offset from CarProgress through LAYOUT_OFFSETOF"},
-  {"file": "src/rel/main_rel/enemy_ctrl_b.c", "view": "Fn1Cd51cObject", "other": "Sprite", "fn": "fn_1_C8DC0", "why": "fixed in r250: the host branch of fn_1_CD51C writes the callback and user word through Sprite (host layout); the only remaining unk_78 access is MWCC-only"},
-  {"file": "src/rel/main_rel/game.c", "view": "Fn118F28Object", "other": "ColiNode", "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"},
-  {"file": "src/rel/main_rel/game.c", "view": "Fn41418Data", "other": "StringTable", "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"},
-  {"file": "src/rel/main_rel/game.c", "view": "Fn41488Data", "other": "StringTable", "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"},
-  {"file": "src/rel/main_rel/game.c", "view": "Node", "other": "ColiNode", "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"},
-  {"file": "src/rel/main_rel/game.c", "view": "Obj_1_data_27DE0", "other": "BurnerObj", "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"},
-  {"file": "src/rel/main_rel/game.c", "view": "StcoliNode", "other": "ColiNode", "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"},
-  {"file": "src/rel/main_rel/memcard.c", "view": "Fn1_87448_Obj", "other": "Car", "why": "unused extern declaration of fn_1_87448 (never called in memcard.c); the definition lives in car.c"},
-  {"file": "src/rel/main_rel/sel_static_disp_c.c", "view": "Object", "other": "Obj_1_data_2A7E0_At3C", "fn": "fn_1_150D3C", "why": "Object only gives count (0x84) and entries (0x88), the same host offsets as SelStaticDispWork; the generated Obj_1_data_2A7E0_At3C is a retail-shaped view nobody reads by member"},
-  {"file": "src/rel/main_rel/spline_b.c", "view": "fn_1_9CCE8_Vec3", "other": "fn_1_F65A0_Arg0", "fn": "fn_1_F5D94_distance", "why": "v13 is a cursor: SplineEffect for the head fields, then advanced to the F65Node array before the Vec3 casts; all members are f32 at the same offsets on the host"},
-  {"file": "src/rel/main_rel/sprite.c", "view": "Sprite", "other": "Obj_1_bss_4C688", "fn": "fn_1_4DE44", "why": "sprite.c renames globals.h's Obj_1_bss_4C688 (globals_h_ prefix) and defines the array as Sprite; nothing reads it through the generated record"},
-  {"file": "src/rel/main_rel/accessory.c", "view": "Sig_fn_80077B14_fn_80077B14_Arg0_11677C", "other": "MotaBone", "why": "signature-only record: the model pointer is cast to it only to call fn_80077B14, its members are never read; v0 is a reused scratch variable (later MotaSkel/MotaBone), no object is read through two views"},
-  {"file": "src/rel/main_rel/accessory.c", "view": "Sig_fn_80077B14_fn_80077B14_Arg0_11677C", "other": "MotaSkel", "why": "signature-only record: the model pointer is cast to it only to call fn_80077B14, its members are never read; v0 is a reused scratch variable (later MotaSkel/MotaBone), no object is read through two views"},
-  {"file": "include/game/vec3.h", "view": "Vec3f", "other": "MotaBone", "why": "a Vec3f is only ever cast over a member of the bone, never over the bone itself: motasglist_b.c fn_1_438AC casts (u8 *)arg1 + 196 and &arg1->offsetC4 (three floats at the member), background.c fn_1_9BBE4's v37 is &loc_48 when it is cast to Vec3f and is reassigned to the bone array before the MotaBone casts"},
-  {"file": "include/rel/main_rel/motasglist.h", "view": "MotaSkel", "other": "MotaBone", "why": "two records of two objects, linked by MotaSkel.entries (the bone array): the rootl is a reused scratch variable (accessory.c fn_1_11677C and background.c's v0 are assigned (uptr)((MotaSkel *)v0)->entries before every (MotaBone *)v0 cast; motasglist_b.c holds the skeleton in `object` and the bones in `entries`)"},
-  {"file": "include/rel/main_rel/car.h", "view": "Obj_1_bss_525C", "other": "GameSlotTable", "why": "dead generated declaration: every TU that names lbl_1_bss_525C (game.c, car.c, live_camera.c, rob.c, winning.c, interview.c) includes game_slot.h first, where Obj_1_bss_525C is an alias of GameSlotTable (FZGX_TYPEDEF_ guard); the u32/pad record is only declared by car.h when game_slot.h is absent, and nothing reads the object there (gccone would reject the clashing extern)"},
-  {"file": "include/rel/main_rel/game_slot.h", "view": "GameSlotTable", "other": "Obj_1_bss_525C", "why": "dead generated declaration: live_camera.h declares Obj_1_bss_525C only behind the FZGX_TYPEDEF_ guard that game_slot.h (included first by every TU naming lbl_1_bss_525C: live_camera.c, car.c, game.c, rob.c, winning.c, interview.c) already satisfies with the GameSlotTable alias; nothing reads the object through the generated record"},
-  {"file": "include/sofdec/mpvabdec.h", "view": "MPVABDECContext", "other": "MPVContext_u1", "why": "decode_mode is never read through the prefix view on the host: mpvabdec.c reads it with MPVABDEC_DECODE_MODE, which names the real context there, and MPVABDEC_PREFIX_CHECK pins every pointer member the view does read to the MPVContext_u1 host offset (retail text only keeps ctx->decode_mode)"},
-  {"file": "src/rel/main_rel/data/lbl_1_bss_7ACD8.c", "view": "FaceMgrGlobal", "other": "Obj_1_bss_7ACD8_Target", "why": "container against element: the data unit's FaceMgrGlobal is the 7ACD8..7ACEB cluster (entries pointer, the two lists, counts), Obj_1_bss_7ACD8_Target is the record entries points to; same copy as face.c's (triaged there), face.h's pointer declaration is renamed away in the data unit"},
-  {"file": "src/rel/movie_module/fn_12_1EF80.c", "view": "MovieRequest", "other": "MovieRequest", "why": "disjoint object: this MovieRequest is the seek info at the seek source + 0xCFC (three retail ints read by fn_12_2018C, now reached through SFD_MOVIE_SEEK_SOURCE / SFD_MOVIE_ADXT_WORK on the host), mwsfdcre.c's is the supply handed to fn_12_226D0 (host layout); same struct name only"},
-  {"file": "src/rel/movie_module/mwsfdsvr.c", "view": "Sig_fn_12_2CC24_MovieModuleState", "other": "MwsPlayer", "why": "rootl on a reused scratch variable: in fn_12_3A9A0 v1 is the SFD handle (arg0->sfd) at the two Sig casts (prototype-only parameter copies of fn_12_2CC24/fn_12_2CD44, field_44 is the int flag at body 0x44 of the movie object) and the player (arg0) at the MwsPlayer cast; no object is read through both"},
-  {"file": "src/rel/movie_module/mwsfdsvr.c", "view": "Sig_fn_12_2CD44_MovieModuleState", "other": "MwsPlayer", "why": "rootl on a reused scratch variable: in fn_12_3A9A0 v1 is the SFD handle (arg0->sfd) at the two Sig casts (prototype-only parameter copies of fn_12_2CC24/fn_12_2CD44, field_44/field_48 are int words of the movie object body) and the player (arg0) at the MwsPlayer cast; no object is read through both"},
-  {"file": "src/rel/main_rel/bg_cas_d_regional.c", "view": "CasState", "other": "CasState", "why": "disjoint object, same generic name only: this fragment's CasState views the menu state lbl_1_bss_85250 (unk_4 is the selected index, unk_10 a CasTable pointer, unk_18 the entry array; fn_1_10161C is its only user), bg_cas_b.c's CasState is the per-machine allocation state fn_1_FBFE4 receives (owner pointer at +4, alloc at +0xC); no object is read through both"},
-  {"file": "src/rel/main_rel/font_b_regional.c", "view": "Sprite", "other": "Obj_1_bss_4C688", "why": "same object, two names: this fragment's Sprite is sprite.c's Sprite member for member (update/draw are the callbacks that sit at 0x88/0x90 on LP64), the globals.h retail view Obj_1_bss_4C688 is renamed away here (#define globals_h_lbl_1_bss_4C688) and nothing in the fragment reads the object through it"},
-  {"file": "src/rel/main_rel/font_d_regional.c", "view": "fn_1_563E4_FontState", "other": "ObjPutState", "why": "pointer-cast type only: fn_1_563E4 is declared (void *state) in the fragments and defined on ObjPutState (objput.c); the five callers cast &lbl_1_bss_6C7A4 to this view and read none of its members"}
+ {
+  "file": "src/rel/movie_module/sfd_uo.c",
+  "view": "MovieEntry",
+  "why": "disjoint object: the user-data channel entries (host branch of fn_12_2FA90 uses SfdUserChannel); same generic name as mps_lib.c's MPS entry only"
+ },
+ {
+  "file": "src/rel/movie_module/sfh_main.c",
+  "view": "MovieEntry",
+  "why": "disjoint object: the SFH header pool entries (own table lbl_12_bss_1B75C, uptr member); same generic name only"
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdcre.c",
+  "view": "MovieRequest",
+  "why": "disjoint object: the supply fn_12_2B188 hands to fn_12_226D0 (host layout, mws_create); fn_12_1EF80.c's MovieRequest is the ADXT request block with retail words"
+ },
+ {
+  "file": "src/rel/movie_module/cftfx.c",
+  "view": "MovieSrc",
+  "why": "fn_12_3E394.c holds a prototype-only copy (no code reads the struct); cftfx.c is the definition"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_mpv.c",
+  "view": "SfdCreateConfig",
+  "line": 15,
+  "why": "the body view: the movie body keeps the configuration words at retail offsets (SfdCreateConfigBody in sfd_transport.h), the pointers live in SfdMovie.host"
+ },
+ {
+  "file": "include/rel/title/name_entry.h",
+  "view": "Obj_8_bss_550_Target",
+  "other": "Obj_1_bss_8EF20_At0",
+  "why": "disjoint object: the title name-entry work object (allocated and freed by name_entry.c with its own sizeof); the call link is fn_1_46B4, the heap free (heap, void *ptr, file, line), whose ranking.c/ranking_b.c local prototypes narrow the pointer to the ranking record type (_prolog_b.c defines it with void *)"
+ },
+ {
+  "file": "src/rel/option/name_entry.c",
+  "view": "Obj_4_bss_5680_Target",
+  "other": "Obj_1_bss_8EF20_At0",
+  "why": "disjoint object: the option name-entry work object, only freed through fn_1_46B4 (heap free, void *ptr); the At0 pointer is ranking.c/ranking_b.c's narrowed local prototype"
+ },
+ {
+  "file": "src/rel/sel/name_entry.c",
+  "view": "Obj_4_bss_5680_Target",
+  "other": "Obj_1_bss_8EF20_At0",
+  "why": "disjoint object: the sel name-entry work object, only freed through fn_1_46B4 (heap free, void *ptr); the At0 pointer is ranking.c/ranking_b.c's narrowed local prototype"
+ },
+ {
+  "file": "src/dol/ax/AXAlloc.c",
+  "view": "AXAllocStack",
+  "other": "_AXVPB",
+  "why": "not a view of a voice: AXAllocStack is the head/tail stack arrays (lbl_8015D100[64] of AXVPB pointers, one object in data/lbl_8015CF68.c, host tail at 0x100 = &lbl_8015D100[32]); the cast link is the array of voice pointers, the voices (_AXVPB) keep their own fixed layout"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "view": "fn_80026EAC_Arg0",
+  "other": "MIXChannel",
+  "why": "the argument is an AXVPB (index at 0x18 on every target, CHECK_OFFSET_FIXED in ax.h); the MIXChannel cast is the early-return passthrough of arg0 (state 3), whose value no caller reads (sasnd_track.c, axartsound.c call it as void)"
+ },
+ {
+  "file": "src/rel/main_rel/alloc_b.c",
+  "view": "CamRecord",
+  "other": "Obj_1_bss_F68_Target",
+  "why": "disjoint object: CamRecord is the camera record behind the pointer slots of the F68 run (live_camera: 0x1E0 bytes allocated, game_camera_entries: 0x7F0 = 4 x 0x1FC), host = retail (probed: sizeof(GameCameraEntry) 0x1FC on AArch64, sizeof(CamRecord) 0x1FC, the 0x15C tail is a Frustum of 0x84 floats, no pointer member); the FZGX_RUN typing of those slots as Target * is what the cast link sees"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "view": "Race8B9B8",
+  "other": "Racer850C4",
+  "why": "car.c's Race8B9B8 is the canonical host view (slotMask at Obj3C30.unk_1405 = 0x15A1, checked in car.c); rob.c's Racer850C4 is a prototype-only copy (fn_1_850C4 prototype and the State850C4.racerHook pointer type), no code in rob.c reads its members"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "view": "Racer8A1B4",
+  "other": "Racer8A1B4",
+  "why": "car.c's Racer8A1B4 pads to LAYOUT_OFFSETOF(Obj3C30, unk_1474) (host 0x1610, the canonical view); rob.c's copy is prototype-only (fn_1_8A1B4 prototype), no code in rob.c reads unk_1474"
+ },
+ {
+  "file": "src/rel/main_rel/face.c",
+  "view": "FaceMgrGlobal",
+  "other": "Obj_1_bss_7ACD8_Target",
+  "why": "container against element: FaceMgrGlobal is the 7ACD8..7ACEB cluster (entries pointer, the two lists, counts), Obj_1_bss_7ACD8_Target is the record entries points to; face.h's pointer declaration of lbl_1_bss_7ACD8 is renamed away in face.c and the data unit (_face_h_lbl_1_bss_7ACD8)"
+ },
+ {
+  "file": "src/rel/option/_prolog_c.c",
+  "view": "Obj_4_bss_5630",
+  "other": "Obj_4_bss_5630",
+  "why": "dead declaration: title/operation_c.c declares the option module's lbl_4_bss_5630 with a retail-layout copy but no code in it references the symbol; the object is defined and accessed only in option/_prolog.c (host offset 0x26)"
+ },
+ {
+  "file": "src/rel/sample/_prolog.c",
+  "view": "PrologModule",
+  "other": "OSModuleInfo",
+  "why": "PrologModule is the decoded console REL image read at retail offsets through FZGX_BE32_LOAD (size = header 0x20, offset = 0x48); the port replaces OSLinkFixed (os_module.c reads the image big-endian at HDR_BSS_SIZE 0x20 / HDR_FIX_SIZE 0x48) and resolves the entry through fzgx_platform_module_entry, so the host OSModuleInfo layout never meets it"
+ },
+ {
+  "file": "include/dolphin/axart.h",
+  "view": "AXART_3D",
+  "other": "AXART_PITCH_MOD",
+  "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"
+ },
+ {
+  "file": "include/dolphin/axart.h",
+  "view": "AXART_3D",
+  "other": "AXART_VOLUME_MOD",
+  "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"
+ },
+ {
+  "file": "include/dolphin/axart.h",
+  "view": "AXART_PITCH_ENV",
+  "other": "AXART_PITCH_MOD",
+  "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"
+ },
+ {
+  "file": "include/dolphin/axart.h",
+  "view": "AXART_PITCH_ENV",
+  "other": "AXART_VOLUME_MOD",
+  "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"
+ },
+ {
+  "file": "include/dolphin/axart.h",
+  "view": "AXART_VOLUME_ENV",
+  "other": "AXART_PITCH_MOD",
+  "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"
+ },
+ {
+  "file": "include/dolphin/axart.h",
+  "view": "AXART_VOLUME_ENV",
+  "other": "AXART_VOLUME_MOD",
+  "why": "rootl on a tagged union: AXARTAddSound switches on articulator->type and casts the one pointer to the record that tag names; every record is the one host layout of axart.h, no object is read through two views"
+ },
+ {
+  "file": "include/dolphin/card/CARDPriv.h",
+  "view": "CARDControl",
+  "other": "Obj_80177960",
+  "why": "Obj_80177960 is declared and defined only under __MWERKS__ (data/lbl_8015CF68.c); outside MWCC lbl_80177960 is CARDControl[2], which every CARD source uses"
+ },
+ {
+  "file": "include/rel/customize/customize.h",
+  "view": "Obj_3_bss_7EBA4_Target",
+  "other": "Car",
+  "why": "outside MWCC customize_entry.h typedefs Obj_3_bss_7EBA4_Target to Car (FZGX_TYPEDEF guard); the data units that include customize.h alone only declare the pointer"
+ },
+ {
+  "file": "include/rel/main_rel/bitmap_resource.h",
+  "view": "BitmapImages",
+  "other": "Obj_1_bss_8EF20_At0",
+  "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"
+ },
+ {
+  "file": "include/rel/main_rel/memcard_card.h",
+  "view": "fn_1_AAB98_Obj",
+  "other": "Obj_1_bss_8EF20_At0",
+  "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "view": "AccessoryLink",
+  "other": "Obj_1_bss_8EF20_At0",
+  "fn": "fn_1_113C58",
+  "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "view": "B03CC_Work",
+  "other": "Obj_1_bss_8EF20_At0",
+  "fn": "fn_1_B03CC",
+  "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "view": "MemcardCard",
+  "other": "Obj_1_bss_8EF20_At0",
+  "fn": "memcard_restore_backup",
+  "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"
+ },
+ {
+  "file": "src/rel/winning/winning.c",
+  "view": "WinRob",
+  "other": "Obj_1_bss_8EF20_At0",
+  "fn": "fn_15_27D4",
+  "why": "the other record is only the handle type ranking.h's generated fn_1_4630/fn_1_46B4 prototypes give every heap block (allocator/free link); nothing dereferences the block through it, the view is the real layout"
+ },
+ {
+  "file": "include/rel/main_rel/font_state.h",
+  "view": "FontState",
+  "other": "Obj_1_bss_4B9CC",
+  "why": "font.c renames globals.h's Obj_1_bss_4B9CC (globals_h_ prefix) and defines the object as FontState; nothing reads the object through the generated record"
+ },
+ {
+  "file": "include/rel/main_rel/globals.h",
+  "view": "Obj_1_data_2A7E0_At3C",
+  "other": "SelStaticDispWork",
+  "why": "retail-shaped union view of the stage object: no code reads its members by name on the host; each stage uses its own typed view (SelStaticDispWork, BgCasWork, ...)"
+ },
+ {
+  "file": "include/rel/main_rel/memcard_card.h",
+  "view": "fn_1_AAB98_Entry",
+  "other": "fn_1_AAB98_Obj",
+  "why": "rootl on a reused scratch variable: fn_1_AAB98's v26 is reassigned to the entry, then to entry->unk_24 (the work object) before each cast; the two records are different objects"
+ },
+ {
+  "file": "src/dol/ADXT_InsertHdrSfa.c",
+  "view": "fn_800475C0_lbl_8017B030",
+  "other": "AdxErrState",
+  "why": "the two-u32 view is a declaration only: no function in this unit reads lbl_8017B030, and fn_800475C0 has no C body; the real object is adx_errs.c's AdxErrState (host layout)"
+ },
+ {
+  "file": "src/dol/fn_80047608.c",
+  "view": "fn_800475C0_lbl_8017B030",
+  "other": "AdxErrState",
+  "why": "the two-u32 view is a declaration only: no function in this unit reads lbl_8017B030, and fn_800475C0 has no C body; the real object is adx_errs.c's AdxErrState (host layout)"
+ },
+ {
+  "file": "src/dol/dvd/dvdfs.c",
+  "view": "OSBootInfo",
+  "other": "OSBootInfo",
+  "fn": "__DVDFSInit",
+  "why": "__DVDFSInit belongs to the DVD layer the port replaces (platform/dvd, M-030); its view (pad 0x38 + FSTLocation) is the console low-memory block layout. The other OSBootInfo copies (dvd.c, OS.c, fstload.c) keep void * fields: see the report"
+ },
+ {
+  "file": "src/dol/gx/GXInit.c",
+  "view": "OSContext",
+  "other": "OSContext",
+  "why": "prototype-only copies: GXInit.c never allocates, sizes or reads OSContext/OSThread (the extern OSCreateThread is not called); the shared layout is dolphin/os/OSContext.h"
+ },
+ {
+  "file": "src/dol/gx/GXInit.c",
+  "view": "OSThread",
+  "other": "OSThread",
+  "why": "prototype-only copies: GXInit.c never allocates, sizes or reads OSContext/OSThread (the extern OSCreateThread is not called); the shared layout is dolphin/os/OSContext.h"
+ },
+ {
+  "file": "src/dol/runtime/ansi_fp.c",
+  "view": "FileEntry",
+  "other": "FILE",
+  "why": "dead prologue declarations: FileEntry/File/FileNode are not dereferenced in this unit and fflush is not called; msl/file.h's FILE is the real layout"
+ },
+ {
+  "file": "src/rel/customize/emb_memcard.c",
+  "view": "MemcardWork",
+  "other": "Obj_3_bss_7ED58",
+  "fn": "fn_3_C188",
+  "why": "customize.c includes customize.h but never touches lbl_3_bss_7ED58; emb_memcard.c defines and uses the object as MemcardWork"
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "view": "fn_1_568F8_Data",
+  "other": "Car",
+  "why": "opaque pointer: the fn_1_568F8_Data members are never read, the record is only cast to hand a Car to fn_1_870BC (same register on AAPCS64); the definition takes Car"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "view": "fn_1_568F8_Data",
+  "other": "Car",
+  "why": "opaque pointer: the fn_1_568F8_Data members are never read, the record is only cast to hand a Car to fn_1_870BC (same register on AAPCS64); the definition takes Car"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "view": "Obj_17_bss_D8_At0",
+  "other": "Obj_17_bss_D8_At0",
+  "fn": "fn_17_3E08",
+  "why": "interview.c defines these three records itself (host pads from Fn8E7D0Car) before including interview.h, whose generated copies are skipped by their FZGX_TYPEDEF guards"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "view": "Obj_17_bss_D8_At8",
+  "other": "Obj_17_bss_D8_At8",
+  "fn": "fn_17_3E08",
+  "why": "interview.c defines these three records itself (host pads from Fn8E7D0Car) before including interview.h, whose generated copies are skipped by their FZGX_TYPEDEF guards"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "view": "Obj_17_bss_D8_AtC",
+  "other": "Obj_17_bss_D8_AtC",
+  "fn": "fn_17_3E08",
+  "why": "interview.c defines these three records itself (host pads from Fn8E7D0Car) before including interview.h, whose generated copies are skipped by their FZGX_TYPEDEF guards"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "view": "InterviewManager",
+  "other": "Obj_17_bss_D8",
+  "fn": "fn_17_60B4",
+  "why": "the cast goes through the pointer lbl_17_bss_D8 holds (the Rob object, Obj_17_bss_D8_At0): flags is Fn8E7D0Car.unk_18, 0x18 on the host too (no pointer before it); Obj_17_bss_D8 is the table of pointers, a different object"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "view": "DisplayData",
+  "other": "DisplayData",
+  "why": "accessory.c's copy appears only in a prototype of fn_1_12A0E0, never dereferenced or sized there; accessory_b.c holds the body and the live record"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "view": "BgObj",
+  "other": "MotaBone",
+  "fn": "fn_1_107F74",
+  "why": "typed correctly in the function: obj is the Rob object (pads from Fn8E7D0Car) and ent a MotaBone of obj->unk_150's entries; two different objects, the rootl link is a scratch variable of the unit"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "view": "Link_10D2F0",
+  "other": "Link_10D2F0",
+  "fn": "fn_1_10D2F0",
+  "why": "dead name duplicate: accessory_b.c's copy is only named by prototypes (no body there); this file's record uses uptr/pads that follow the host layout"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "view": "fn_1_128038_AccessoryData",
+  "other": "fn_1_128038_AccessoryData",
+  "fn": "fn_1_128038",
+  "why": "dead name duplicate: accessory_b.c's copy is only named by prototypes (no body there); this file's record uses uptr/pads that follow the host layout"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas.c",
+  "view": "BgCasWork",
+  "other": "Obj_1_data_2A7E0_At3C",
+  "fn": "fn_1_FA6C0",
+  "why": "fn_1_FA6C0 uses BgCasWork (host layout); Obj_1_data_2A7E0_At3C is only named by spline.c's unused prototype of fn_1_FA89C"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas.c",
+  "view": "SplineEntry",
+  "other": "SplineEntry",
+  "fn": "fn_1_FA89C",
+  "why": "bg_cas.c's SplineEntry is host-aware (pad = sizeof(DrawListHead)); the copies in bg_cas_b/c/d.c are unused typedefs"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas_b.c",
+  "view": "SplineMain",
+  "other": "BgCasWork",
+  "why": "prototype-only copy: SplineMain is only the parameter of an unused extern fn_1_FA89C declaration, nothing dereferences it; bg_cas.c's BgCasWork is the live view"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas_c.c",
+  "view": "SplineMain",
+  "other": "BgCasWork",
+  "why": "prototype-only copy: SplineMain is only the parameter of an unused extern fn_1_FA89C declaration, nothing dereferences it; bg_cas.c's BgCasWork is the live view"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas_d.c",
+  "view": "SplineMain",
+  "other": "BgCasWork",
+  "why": "prototype-only copy: SplineMain is only the parameter of an unused extern fn_1_FA89C declaration, nothing dereferences it; bg_cas.c's BgCasWork is the live view"
+ },
+ {
+  "file": "src/rel/main_rel/cloth.c",
+  "view": "CasState",
+  "other": "CasState",
+  "fn": "fn_1_10161C",
+  "why": "same name, different objects: bg_cas_b.c's CasState (owner pointer at 4, alloc at 0xC) is the draw state of fn_1_FBFE4; this one is the cloth-test controller lbl_1_bss_85250 (table pointer at 0x10); weak name link only"
+ },
+ {
+  "file": "src/rel/main_rel/driver.c",
+  "view": "Fn1A75dcResult",
+  "other": "Fn1A75dcResult",
+  "fn": "fn_1_A75DC",
+  "why": "memcard.c's Fn1A75dcResult/Resource are unused typedefs; driver.c's record pads past TexFile's pointer on the host"
+ },
+ {
+  "file": "src/rel/main_rel/effect.c",
+  "view": "EventNode",
+  "other": "MotaList",
+  "why": "unused prototype copy of fn_1_41518/fn_1_97174: no call in this unit, the MotaList/EventNode owner is motasglist.c"
+ },
+ {
+  "file": "src/rel/main_rel/effect.c",
+  "view": "Fn1967A8Resource_635BC",
+  "other": "MotaList",
+  "why": "unused prototype copy of fn_1_41518/fn_1_97174: no call in this unit, the MotaList/EventNode owner is motasglist.c"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "view": "EventNode",
+  "other": "MotaList",
+  "why": "unused prototype copy of fn_1_41518/fn_1_97174: no call in this unit, the MotaList/EventNode owner is motasglist.c"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "view": "Fn1967A8Resource",
+  "other": "MotaList",
+  "why": "unused prototype copy of fn_1_41518/fn_1_97174: no call in this unit, the MotaList/EventNode owner is motasglist.c"
+ },
+ {
+  "file": "src/rel/main_rel/enemy_ctrl.c",
+  "view": "ClearRecord",
+  "other": "ClearRecord",
+  "why": "enemy_ctrl.c's and enemy_ctrl_c.c's ClearRecord are unused typedefs; the live one (enemy_ctrl_b.c fn_1_CEB38) takes its offset from CarProgress through LAYOUT_OFFSETOF"
+ },
+ {
+  "file": "src/rel/main_rel/enemy_ctrl_b.c",
+  "view": "ClearRecord",
+  "other": "ClearRecord",
+  "fn": "fn_1_CEB38",
+  "why": "enemy_ctrl.c's and enemy_ctrl_c.c's ClearRecord are unused typedefs; the live one (enemy_ctrl_b.c fn_1_CEB38) takes its offset from CarProgress through LAYOUT_OFFSETOF"
+ },
+ {
+  "file": "src/rel/main_rel/enemy_ctrl_b.c",
+  "view": "Fn1Cd51cObject",
+  "other": "Sprite",
+  "fn": "fn_1_C8DC0",
+  "why": "fixed in r250: the host branch of fn_1_CD51C writes the callback and user word through Sprite (host layout); the only remaining unk_78 access is MWCC-only"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "view": "Fn118F28Object",
+  "other": "ColiNode",
+  "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "view": "Fn41418Data",
+  "other": "StringTable",
+  "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "view": "Fn41488Data",
+  "other": "StringTable",
+  "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "view": "Node",
+  "other": "ColiNode",
+  "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "view": "Obj_1_data_27DE0",
+  "other": "BurnerObj",
+  "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "view": "StcoliNode",
+  "other": "ColiNode",
+  "why": "unused extern declarations of game.c (no call, no dereference); the definitions live in other units"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "view": "Fn1_87448_Obj",
+  "other": "Car",
+  "why": "unused extern declaration of fn_1_87448 (never called in memcard.c); the definition lives in car.c"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp_c.c",
+  "view": "Object",
+  "other": "Obj_1_data_2A7E0_At3C",
+  "fn": "fn_1_150D3C",
+  "why": "Object only gives count (0x84) and entries (0x88), the same host offsets as SelStaticDispWork; the generated Obj_1_data_2A7E0_At3C is a retail-shaped view nobody reads by member"
+ },
+ {
+  "file": "src/rel/main_rel/spline_b.c",
+  "view": "fn_1_9CCE8_Vec3",
+  "other": "fn_1_F65A0_Arg0",
+  "fn": "fn_1_F5D94_distance",
+  "why": "v13 is a cursor: SplineEffect for the head fields, then advanced to the F65Node array before the Vec3 casts; all members are f32 at the same offsets on the host"
+ },
+ {
+  "file": "src/rel/main_rel/sprite.c",
+  "view": "Sprite",
+  "other": "Obj_1_bss_4C688",
+  "fn": "fn_1_4DE44",
+  "why": "sprite.c renames globals.h's Obj_1_bss_4C688 (globals_h_ prefix) and defines the array as Sprite; nothing reads it through the generated record"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "view": "Sig_fn_80077B14_fn_80077B14_Arg0_11677C",
+  "other": "MotaBone",
+  "why": "signature-only record: the model pointer is cast to it only to call fn_80077B14, its members are never read; v0 is a reused scratch variable (later MotaSkel/MotaBone), no object is read through two views"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "view": "Sig_fn_80077B14_fn_80077B14_Arg0_11677C",
+  "other": "MotaSkel",
+  "why": "signature-only record: the model pointer is cast to it only to call fn_80077B14, its members are never read; v0 is a reused scratch variable (later MotaSkel/MotaBone), no object is read through two views"
+ },
+ {
+  "file": "include/game/vec3.h",
+  "view": "Vec3f",
+  "other": "MotaBone",
+  "why": "a Vec3f is only ever cast over a member of the bone, never over the bone itself: motasglist_b.c fn_1_438AC casts (u8 *)arg1 + 196 and &arg1->offsetC4 (three floats at the member), background.c fn_1_9BBE4's v37 is &loc_48 when it is cast to Vec3f and is reassigned to the bone array before the MotaBone casts"
+ },
+ {
+  "file": "include/rel/main_rel/motasglist.h",
+  "view": "MotaSkel",
+  "other": "MotaBone",
+  "why": "two records of two objects, linked by MotaSkel.entries (the bone array): the rootl is a reused scratch variable (accessory.c fn_1_11677C and background.c's v0 are assigned (uptr)((MotaSkel *)v0)->entries before every (MotaBone *)v0 cast; motasglist_b.c holds the skeleton in `object` and the bones in `entries`)"
+ },
+ {
+  "file": "include/rel/main_rel/car.h",
+  "view": "Obj_1_bss_525C",
+  "other": "GameSlotTable",
+  "why": "dead generated declaration: every TU that names lbl_1_bss_525C (game.c, car.c, live_camera.c, rob.c, winning.c, interview.c) includes game_slot.h first, where Obj_1_bss_525C is an alias of GameSlotTable (FZGX_TYPEDEF_ guard); the u32/pad record is only declared by car.h when game_slot.h is absent, and nothing reads the object there (gccone would reject the clashing extern)"
+ },
+ {
+  "file": "include/rel/main_rel/game_slot.h",
+  "view": "GameSlotTable",
+  "other": "Obj_1_bss_525C",
+  "why": "dead generated declaration: live_camera.h declares Obj_1_bss_525C only behind the FZGX_TYPEDEF_ guard that game_slot.h (included first by every TU naming lbl_1_bss_525C: live_camera.c, car.c, game.c, rob.c, winning.c, interview.c) already satisfies with the GameSlotTable alias; nothing reads the object through the generated record"
+ },
+ {
+  "file": "include/sofdec/mpvabdec.h",
+  "view": "MPVABDECContext",
+  "other": "MPVContext_u1",
+  "why": "decode_mode is never read through the prefix view on the host: mpvabdec.c reads it with MPVABDEC_DECODE_MODE, which names the real context there, and MPVABDEC_PREFIX_CHECK pins every pointer member the view does read to the MPVContext_u1 host offset (retail text only keeps ctx->decode_mode)"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_bss_7ACD8.c",
+  "view": "FaceMgrGlobal",
+  "other": "Obj_1_bss_7ACD8_Target",
+  "why": "container against element: the data unit's FaceMgrGlobal is the 7ACD8..7ACEB cluster (entries pointer, the two lists, counts), Obj_1_bss_7ACD8_Target is the record entries points to; same copy as face.c's (triaged there), face.h's pointer declaration is renamed away in the data unit"
+ },
+ {
+  "file": "src/rel/movie_module/fn_12_1EF80.c",
+  "view": "MovieRequest",
+  "other": "MovieRequest",
+  "why": "disjoint object: this MovieRequest is the seek info at the seek source + 0xCFC (three retail ints read by fn_12_2018C, now reached through SFD_MOVIE_SEEK_SOURCE / SFD_MOVIE_ADXT_WORK on the host), mwsfdcre.c's is the supply handed to fn_12_226D0 (host layout); same struct name only"
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdsvr.c",
+  "view": "Sig_fn_12_2CC24_MovieModuleState",
+  "other": "MwsPlayer",
+  "why": "rootl on a reused scratch variable: in fn_12_3A9A0 v1 is the SFD handle (arg0->sfd) at the two Sig casts (prototype-only parameter copies of fn_12_2CC24/fn_12_2CD44, field_44 is the int flag at body 0x44 of the movie object) and the player (arg0) at the MwsPlayer cast; no object is read through both"
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdsvr.c",
+  "view": "Sig_fn_12_2CD44_MovieModuleState",
+  "other": "MwsPlayer",
+  "why": "rootl on a reused scratch variable: in fn_12_3A9A0 v1 is the SFD handle (arg0->sfd) at the two Sig casts (prototype-only parameter copies of fn_12_2CC24/fn_12_2CD44, field_44/field_48 are int words of the movie object body) and the player (arg0) at the MwsPlayer cast; no object is read through both"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas_d_regional.c",
+  "view": "CasState",
+  "other": "CasState",
+  "why": "disjoint object, same generic name only: this fragment's CasState views the menu state lbl_1_bss_85250 (unk_4 is the selected index, unk_10 a CasTable pointer, unk_18 the entry array; fn_1_10161C is its only user), bg_cas_b.c's CasState is the per-machine allocation state fn_1_FBFE4 receives (owner pointer at +4, alloc at +0xC); no object is read through both"
+ },
+ {
+  "file": "src/rel/main_rel/font_b_regional.c",
+  "view": "Sprite",
+  "other": "Obj_1_bss_4C688",
+  "why": "same object, two names: this fragment's Sprite is sprite.c's Sprite member for member (update/draw are the callbacks that sit at 0x88/0x90 on LP64), the globals.h retail view Obj_1_bss_4C688 is renamed away here (#define globals_h_lbl_1_bss_4C688) and nothing in the fragment reads the object through it"
+ },
+ {
+  "file": "src/rel/main_rel/font_d_regional.c",
+  "view": "fn_1_563E4_FontState",
+  "other": "ObjPutState",
+  "why": "pointer-cast type only: fn_1_563E4 is declared (void *state) in the fragments and defined on ObjPutState (objput.c); the five callers cast &lbl_1_bss_6C7A4 to this view and read none of its members"
+ }
 ]

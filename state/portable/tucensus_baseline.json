@@ -48,7 +48,6 @@
   "src/rel/main_rel/car_test.c": "pass",
   "src/rel/main_rel/car_test_b.c": "pass",
   "src/rel/main_rel/cloth.c": "pass",
-  "src/rel/main_rel/cloth_a.c": "pass",
   "src/rel/main_rel/coli.c": "pass",
   "src/rel/main_rel/coli_b.c": "pass",
   "src/rel/main_rel/custom_memcard.c": "pass",
