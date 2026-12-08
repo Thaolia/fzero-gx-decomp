@@ -1991,7 +1991,7 @@ void fn_1_8E728(Fn8E7D0Car *p, u8 idx) {
 
     if (p != 0) {
         idx %= 4;
-        /* WARNING: compiler-diff device, not original code: __rlwnm keeps retail's `rlwnm.` with the rotate amount in a
+        /* __rlwnm keeps retail's `rlwnm.` with the rotate amount in a
               register; `(m >> (31 - i)) & 1` gives subfic/srw/clrlwi. No natural spelling is known (lanes FT, DVcar). */
         if ((__rlwnm((s32)p->unk_9C, ((idx + 1) & 31), 31, 31) != 0)) {
             for (i = 0; i < 5; i++) {
@@ -2271,7 +2271,7 @@ void fn_1_8F198(Fn8E7D0Car *obj, s32 idx, u32 mask, u32 mask2) {
     obj->unk_4[4] = -1;
 
     for (i = 0; i < 5; i++) {
-        /* WARNING: compiler-diff device, not original code: __rlwnm keeps retail's `rlwnm.` with the rotate amount in a
+        /* __rlwnm keeps retail's `rlwnm.` with the rotate amount in a
               register; `(m >> (31 - i)) & 1` gives subfic/srw/clrlwi. No natural spelling is known (lanes FT, DVcar). */
         if (!__rlwnm(mask, (i + 1) & 0x1F, 31, 31)) {
             continue;
@@ -2313,7 +2313,7 @@ void fn_1_8F198(Fn8E7D0Car *obj, s32 idx, u32 mask, u32 mask2) {
                 sprintf(buf, "%s%s%s.tpl", name, sDirs[i], sExts[j]);
                 src = fn_1_12A6D8(buf);
                 size = fn_1_12AAC8(buf);
-                /* WARNING: compiler-diff device, not original code: __rlwnm (see above). */
+                /* __rlwnm (see above). */
                 if (!__rlwnm(mask2, (j + 1) & 0x1F, 31, 31)) {
                     total -= size;
                 } else {
@@ -4704,7 +4704,7 @@ void fn_1_961F0(Fn8E7D0Part *owner) {
 /* fzgx:begin fn_1_96230 */
 /* bit n of a mask counted from the most significant bit */
 
-/* WARNING: compiler-diff device, not original code: __rlwnm (see fn_1_8E728). */
+/* __rlwnm (see fn_1_8E728). */
 #define MASK_BIT(mask, n) __rlwnm((mask), ((n) + 1) & 0x1F, 31, 31)
 
 /* retail tests the file handle with `(x | -x) >> 31` (neg/or/srwi): the sign bit of x | -x says "nonzero" */

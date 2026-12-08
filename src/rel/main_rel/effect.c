@@ -7628,7 +7628,7 @@ void fn_1_635BC(Fn1635BCEffect *e) {
     f32 scale;
 
     flags = fn_1_864E8(e->id);
-    /* WARNING: compiler-diff device, not original code: retail li r0,19; rlwnm. comes only from the intrinsic; every shift/mask/rotate spelling folds to rlwinm (153 words) */
+    /* retail li r0,19; rlwnm. comes only from the intrinsic; every shift/mask/rotate spelling folds to rlwinm (153 words) */
     if (((flags & 0x8) || (flags & 0x20000)) && __rlwnm(e->flags, 19, 31, 31)) {
         e->timer++;
     } else {

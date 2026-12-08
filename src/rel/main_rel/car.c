@@ -1993,7 +1993,7 @@ void fn_1_7F3AC(Car *car) {
     if (car != 0 && car->unk_3A4 != 0) {
         shift = 6;
         flags = car->unk_390;
-        /* WARNING: compiler-diff device, not original code: __rlwnm keeps retail's `li r0,6; rlwnm.` (rotate amount in a
+        /* __rlwnm keeps retail's `li r0,6; rlwnm.` (rotate amount in a
            register); `(flags >> 26) & 1` gives rlwinm. No natural spelling is known (same family as objput.c). */
         if ((__rlwnm(flags, shift, 31, 31) != 0)) {
             fn_1_150464((uptr)car->unk_3A4);
@@ -2215,7 +2215,7 @@ void fn_1_7F658(Car *arg0) {
             }
             if (arg0 != 0 && arg0 != 0) {
                 if (arg0->unk_3A4 != 0) {
-                    /* WARNING: compiler-diff device, not original code: __rlwnm, see fn_1_7F3AC. */
+                    /* __rlwnm, see fn_1_7F3AC. */
                     if (__rlwnm(arg0->unk_390, 6, 31, 31)) {
                         fn_1_150464((uptr)arg0->unk_3A4);
                     } else {
