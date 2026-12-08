@@ -818,7 +818,7 @@ void fn_1_791B0(void) {
     struct { s32 value; } i;
     ScreenEffectTable *table;
 
-    lbl_1_bss_6D778.unk_0 = 0;
+    lbl_1_bss_6D778 = 0;
     if (lbl_1_data_1DFA4.unk_8 < 0) {
         return;
     }
@@ -835,7 +835,7 @@ void fn_1_791B0(void) {
             SCREEN_EFFECT_ENTRY_NAME(((ScreenEffectEntry *)(table->entries))[i.value])[5] == 'A' &&
             SCREEN_EFFECT_ENTRY_NAME(((ScreenEffectEntry *)(table->entries))[i.value])[6] == 'P' &&
             SCREEN_EFFECT_ENTRY_NAME(((ScreenEffectEntry *)(table->entries))[i.value])[7] == '\0') {
-            lbl_1_bss_6D778.unk_0 = (Obj_1_bss_6D778_At0 *)FZGX_MMU_ADDR(((ScreenEffectEntry *)(table->entries))[i.value].unk_0);
+            lbl_1_bss_6D778 = (void *)FZGX_MMU_ADDR(((ScreenEffectEntry *)(table->entries))[i.value].unk_0);
             return;
         }
     }
@@ -916,8 +916,8 @@ typedef struct fn_1_7926C_Entry {
 #define fn_1_7926C_color fn_1_7926C_fzgx_pool_table13
 /* the map model is loaded file data: its texture count (+0x18) is big-endian and its texture object array (+0x24) is a
    32-bit handle written by fn_80078F0C */
-#define fn_1_7926C_tex_count() FZGX_BE16_LOAD((u8 *)lbl_1_bss_6D778.unk_0 + 0x18)
-#define fn_1_7926C_tex_base() ((u8 *)FZGX_MMU_ADDR(*(u32 *)((u8 *)lbl_1_bss_6D778.unk_0 + 0x24)))
+#define fn_1_7926C_tex_count() FZGX_BE16_LOAD((u8 *)lbl_1_bss_6D778 + 0x18)
+#define fn_1_7926C_tex_base() ((u8 *)FZGX_MMU_ADDR(*(u32 *)((u8 *)lbl_1_bss_6D778 + 0x24)))
 
 void fn_1_7926C(s32 arg0) {
     f32 fzgx_live;
@@ -1036,7 +1036,7 @@ void fn_1_79654(void) {
     s8 state;
     struct { s32 value; } flag;
 
-    if ((lbl_1_bss_960 == 2 || lbl_1_bss_960 == 9) && lbl_1_bss_6D778.unk_0 != 0) {
+    if ((lbl_1_bss_960 == 2 || lbl_1_bss_960 == 9) && lbl_1_bss_6D778 != 0) {
         mode = 0;
         state = camera_get_state();
         if (state == 0) {
@@ -2076,17 +2076,7 @@ extern uptr lbl_1_bss_6D774;
 extern f32 lbl_1_data_4;
 
 // lbl_1_bss_6D778: .bss size 0x30, 3 refs from screen_effect.c
-typedef struct {
-    u8 pad_0[0x18];
-    u16 unk_18;  // 2 loads, 0 stores
-    u8 pad_1A[0xA];
-    u32 unk_24;  // 2 loads, 0 stores
-} Obj_1_bss_6D778_At0;
-typedef struct {
-    Obj_1_bss_6D778_At0 *unk_0;  // 4 loads, 2 stores
-    u8 pad_4[0x2C];
-} Obj_1_bss_6D778;
-extern Obj_1_bss_6D778 lbl_1_bss_6D778;
+extern void *lbl_1_bss_6D778;
 
 // lbl_1_bss_6C8D8: .bss size 0x4, 3 refs from screen_effect.c
 extern u32 lbl_1_bss_6C8D8;
@@ -2306,15 +2296,10 @@ static char fn_1_7ACDC__fzgx_pool_native_lbl_1_data_1DCF0_str_7E8[] = "%sst%02d.
 #define fn_1_7ACDC_map(state) (*(void **)&lbl_1_bss_6D778)
 #define fn_1_7ACDC_name(n) ((const u8 *)FZGX_MMU_ADDR(n))
 #define fn_1_7ACDC_set_map(state, v) (fn_1_7ACDC_map(state) = (void *)FZGX_MMU_ADDR(v))
-/* lbl_1_bss_6D778's head is a pointer, so the members at retail's +0x20/+0x24 move on LP64 */
-struct fn_1_7ACDC_Bss6D778 {
-    void *unk_0;
-    u8 pad_4[0x1C];
-    s32 texture_size;
-    u32 map_size;
-};
-#define fn_1_7ACDC_texture_size(state) (*(s32 *)((u8 *)&lbl_1_bss_6D778 + __builtin_offsetof(struct fn_1_7ACDC_Bss6D778, texture_size)))
-#define fn_1_7ACDC_map_size(state) (*(u32 *)((u8 *)&lbl_1_bss_6D778 + __builtin_offsetof(struct fn_1_7ACDC_Bss6D778, map_size)))
+/* the two sizes are at retail's lbl_1_bss_6D778 + 0x20 and + 0x24 (the pointer head is wider on LP64, so no struct view) */
+FZGX_OWNER(lbl_1_bss_6D778);
+#define fn_1_7ACDC_texture_size(state) (*(s32 *)(lbl_1_bss_6D778__fzgx_owner + 0x20))
+#define fn_1_7ACDC_map_size(state) (*(u32 *)(lbl_1_bss_6D778__fzgx_owner + 0x24))
 #endif
 static inline void fn_1_7ACDC_find_map(LoadState *state, MapList *maps) {
     s32 off;

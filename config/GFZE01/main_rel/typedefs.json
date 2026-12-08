@@ -392,9 +392,7 @@
   }
  },
  "lbl_1_bss_6D778": {
-  "at_0_fields": {
-   "24": "u32"
-  }
+  "type": "void *"
  },
  "lbl_1_bss_6D82C": {
   "type": "uptr"
