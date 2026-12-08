@@ -112,12 +112,16 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
   the gate runs with `--devices 837`. This is an exception per TU, not a rule: the total must still go down afterwards.
 - Regional-fragment cost accepted for `main_rel/spline_d.c` (owner, 2026-12-08). The TU's units build for different regions (E, E+P,
   E+P+J), so `rel_hoist` leaves the PAL/JP units in `spline_d_regional.c`, which copies the blocks and their 13 marked devices
-  (`rlwnm` / one-field flag): 14 markers in `spline_d.c` + 13 in the fragment, total 835 -> 848 (+13, measured on the r700 copy). The owner
-  accepted that rise for this hoist (it removes 10 units, the `.fzgxpool` primer, `FZGX_OWNER` and four `.bss` import units, and the
+  (`rlwnm` / one-field flag): 14 markers in `spline_d.c` + 13 in the fragment, total 835 -> 848 on the r700 copy (+13); the shipped r710 recut (two TUs, see PORTABLE_TYPES r710) measures 847: the 12 `rlwnm` markers
+  and the one-field flag helper `spline_flag_set` copied into `spline_d_b_regional.c` (+12 +1 over the 834 left after the hoist removed `GXColor`).
+  The owner accepted that rise for this hoist (it removes 10 units, the `.fzgxpool` primer, `FZGX_OWNER` and four `.bss` import units, and the
   `.bss` order needs no placeholder) on the same terms as `camera_c` (+2): an exception for this TU, not a rule; the total must still
   go down afterwards. The way down is the 14 markers themselves (every one retired from `spline_d.c` also disappears from the fragment, so it
   is worth two); gate runs with `--devices 848` until then. A hoist next to units that also build PAL/JP must count `<tu>_regional.c`
   before it is proposed (`rel_hoist_check.py` step 6 gives the real delta).
+- `.bss`-order helpers (owner, 2026-12-08, r710): a plain `static` helper that MWCC inlines into its caller and that exists to name the
+  `.bss` objects in retail's first-use order (`sfdmpv_copy_bufs`, `sfdmpv_copy_pair` in `sfd_mpv.c`, `fn_12_388C4_format` in `mwsfdlib.c`) is
+  treated like the pool-order helpers below: no marker, an extension of the r690 rule to the `.bss` order. It is not a placeholder (it is called).
 - Plain `static` helpers defined above their caller (owner, 2026-12-08): a `static` function under `-inline auto` (no `auto_inline on`) that the
   retail pool order shows was defined before its caller and inlined into it (`main_rel/screen_effect_b.c`: `fn_1_7B2E8_bounds`, whose
   `sum[3]` image retail creates before the `LoadArgs` image, and `fn_1_7B558_models`, whose 63.0f and colour literals retail creates before

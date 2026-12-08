@@ -1,0 +1,5 @@
+sfdmpv_copy_bufs  # sfd_mpv.c, inlined everywhere (rel_hoist.py)
+sfdmpv_copy_pair  # sfd_mpv.c, inlined everywhere (rel_hoist.py)
+mwPlySfdInit  # mwsfdlib.c, inlined everywhere (rel_hoist.py)
+mwsflib_SetLibPrm  # mwsfdlib.c, inlined everywhere (rel_hoist.py)
+fn_12_388C4_format  # mwsfdlib.c, inlined everywhere (rel_hoist.py)

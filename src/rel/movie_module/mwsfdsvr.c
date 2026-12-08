@@ -38,8 +38,8 @@ typedef struct fn_12_3ACD0_2_MovieObject fn_12_3ACD0_2_MovieObject;
 typedef MwsPlayer Sig_fn_12_3A9A0_MovieObject;
 typedef MwsPlayer fn_12_3AA58_MovieObject;
 #ifdef __MWERKS__
-extern s32 lbl_12_bss_1B9DC[52];
-#define MWSFD_INIT_FLAG (lbl_12_bss_1B9DC[0])
+extern s32 lbl_12_bss_1B9DC;
+#define MWSFD_INIT_FLAG (lbl_12_bss_1B9DC)
 #else
 #include "sofdec/mwsfdlib_state.h"
 #define MWSFD_INIT_FLAG (lbl_12_bss_1B9DC.fields.mwsfd_init_flag)

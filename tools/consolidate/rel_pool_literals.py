@@ -1015,16 +1015,21 @@ def compiled_entries(elf):
 
 def align_pool(entries, retail, lo):
     """Longest in-order matching of the compiled entries against the retail words `retail` (the bytes from address `lo`, 8-aligned
-    doubles): [(entry index, retail address)]."""
+    doubles): [(entry index, retail address)].
+
+    An entry whose size is not a multiple of 4 (a string literal: `"ABCDE\\0"` is 6 bytes) lies on whole words: it starts on a word, its
+    bytes are compared with the retail bytes at the start of that span, and the span is ceil(size / 4) words (the padding the retail
+    pool keeps after the string is not compared). r700 left such entries `out of order` for good: the slice of the words never
+    equalled the shorter entry."""
     n, m = len(entries), len(retail) // 4
-    want = [(e[1], len(e[1]) // 4, 2 if len(e[1]) == 8 else 1) for e in entries]
+    want = [(e[1], -(-len(e[1]) // 4), 2 if len(e[1]) == 8 else 1) for e in entries]
     dp = [[0] * (m + 1) for _ in range(n + 1)]
     for i in range(1, n + 1):
         b, w, al = want[i - 1]
         for j in range(1, m + 1):
             best = max(dp[i - 1][j], dp[i][j - 1])
             k = j - w
-            if k >= 0 and (lo // 4 + k) % al == 0 and retail[4 * k:4 * j] == b:
+            if w and k >= 0 and (lo // 4 + k) % al == 0 and retail[4 * k:4 * k + len(b)] == b:
                 best = max(best, dp[i - 1][k] + 1)
             dp[i][j] = best
     out, i, j = [], n, m
@@ -1035,7 +1040,7 @@ def align_pool(entries, retail, lo):
             i -= 1
         elif dp[i][j] == dp[i][j - 1]:
             j -= 1
-        elif k >= 0 and (lo // 4 + k) % al == 0 and retail[4 * k:4 * j] == b and dp[i][j] == dp[i - 1][k] + 1:
+        elif w and k >= 0 and (lo // 4 + k) % al == 0 and retail[4 * k:4 * k + len(b)] == b and dp[i][j] == dp[i - 1][k] + 1:
             out.append((i - 1, lo + 4 * k))
             i, j = i - 1, k
         else:

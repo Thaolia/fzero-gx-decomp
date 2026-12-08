@@ -12,6 +12,11 @@ can still hoist) and, with `--all`, the ones that are already one unit but still
     (a `(base) + (off)` string macro: format strings that have no owner; they go only when `rel_pool_literals.py --strings` turns the reads into
     literals). `#pragma opt_*`, volatile / carrier / rlwnm / by-value-colour devices (`steer`, `pragma`, `other`) do NOT go with a hoist.
     A hoist may also need a bss-order placeholder (a device): `rel_bss_order.py` adds it only when the repository total falls.
+    `regional+N` (r710) is the other side of the ledger: a TU whose units differ by region is hoisted for USA only, and every unit that also
+    built PAL/JP is kept in `<tu>_regional.c`, cut from the pre-hoist text with its prologue (`relmerge.regional`, then `rel_hoist.prune_regional`):
+    the marked devices that fragment still carries, minus those the regional file already has, are COPIED, not removed (spline_d: +13).
+    `net<=` is `regional - removable`: the best the hoist can do to the repository's device total (negative = it can only lower it). The fragment is
+    measured as `rel_hoist.py --prune-regional` writes it (without that option the copy is larger: the whole pre-hoist prologue stays).
   * blockers, each with the measured cause and the tool that clears it (the classes met in r650/r660):
       scaffold   `__fzgx_obj_/pad_/offset_` aliases, FZGX_OWNER, primers          -> rel_hoist_src.py --check
       pool       `fzgx_pool_*` objects (gap/table/init/native/strings)           -> rel_pool_literals.py --retire, rel_import_defs.py
@@ -251,6 +256,28 @@ def next_tools(tu, r):
     return cmds
 
 
+def regional_cost(tu, units, reg_text):
+    """(markers copied, detail) a hoist of `tu` would add to `<tu>_regional.c`: the device markers of the fragment `rel_hoist.py --prune-regional`
+    writes, minus those the existing regional file already carries. (0, '') when the units agree on their regions (nothing is retained)."""
+    import contextlib
+    import io
+    import relmerge
+    import rel_hoist
+    own = {s for u in units for s in u["symbols"]}
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            _, frags, rtext = relmerge.regional(tu, own, set())
+            if frags and rtext:
+                rtext = rel_hoist.prune_regional(rtext)
+    except SystemExit as exc:      # relmerge exits on a kept function that shares a committed unit, or a partial regional file
+        return None, f"relmerge.regional refused: {exc}"
+    if not frags:
+        return 0, ""
+    new, old = device_kinds(rtext), device_kinds(reg_text) if reg_text else Counter()
+    added = sum(new.values()) - sum(old.values())
+    return max(added, 0), f"{len(frags)} regional unit(s), {sum(new.values())} marker(s) in the fragment, {sum(old.values())} already in the regional file: {dict(new)}"
+
+
 def analyse_tu(p, tu, args, shared):
     import rel_hoist
     import rel_hoist_src as hs
@@ -266,6 +293,7 @@ def analyse_tu(p, tu, args, shared):
     r["removable"] = sum(r["devices"].get(k, 0) for k in REMOVABLE)
     r["steer"] = r["devices_total"] - r["removable"]
     r["status"] = "candidate" if len(units) > 1 else ("one unit" if units else "no block units")
+    r["regional_cost"], r["regional_detail"] = 0, ""
     # scaffolding & objects
     t2 = re.sub(r"\b(fn_\d+_[0-9A-Fa-f]+)__\1_(?=\w)", r"\1__", text)
     t2 = re.sub(r"\b(fn_\d+_[0-9A-Fa-f]+)_fzgx_(obj|pad)_", r"\1__fzgx_\2_", t2)
@@ -311,8 +339,10 @@ def analyse_tu(p, tu, args, shared):
         bl["profile"] = f"{len(profiles)} compiler profiles in {len(units)} units"
     elif len(regions) > 1:
         r["regions"] = "units differ by region (a regional fragment is written by rel_hoist.py)"
+        r["regional_cost"], r["regional_detail"] = regional_cost(tu, units, reg_text)
     if any(u.get("pool_for") or u.get("own") for u in units):
         bl["profile"] = (bl.get("profile", "") + "; regional pool bindings (`pool_for`/`own`)").lstrip("; ")
+    r["net_best"] = None if r["regional_cost"] is None else r["regional_cost"] - r["removable"]
     r["facts"] = {k: f[k] for k in ("objects", "objects_by_sec", "pool_kinds")}
     r["next"] = next_tools(tu, r)
     r["score"] = (len(bl), -r["removable"])
@@ -380,20 +410,26 @@ def module_tus(p, module, a):
     return out
 
 
+def _n(v, signed=False):
+    return "?" if v is None else (f"{v:+d}" if signed else str(v))
+
+
 def render_md(rows, totals):
     L = ["# rel_diag: hoist candidates", ""]
     L.append(f"{totals['tus']} TU(s), {totals['devices']} device marker(s) in them, {totals['removable']} removable at most by a hoist "
              f"(markers on scaffolding: alias, primer, placeholder, strbase), {totals['steer']} that a hoist does not touch.")
     L.append("")
-    L.append("| rank | TU | units | devices | removable (UB) | blockers | first command |")
-    L.append("|---|---|---|---|---|---|---|")
+    L.append("| rank | TU | units | devices | removable (UB) | regional + | net (best) | blockers | first command |")
+    L.append("|---|---|---|---|---|---|---|---|---|")
     for n, r in enumerate(rows, 1):
         L.append(f"| {n} | {Path(r['tu']).name} | {r['units']} | {r['devices_total']} | {r['removable']} | "
-                 f"{', '.join(r['blockers']) or 'none'} | `{(r['next'] or [''])[0][:90]}` |")
+                 f"{_n(r['regional_cost'])} | {_n(r['net_best'], True)} | {', '.join(r['blockers']) or 'none'} | `{(r['next'] or [''])[0][:90]}` |")
     L.append("")
     for r in rows:
         L.append(f"## {r['tu']}  ({r['status']}, {r['units']} units, window {r.get('window')})")
         L.append(f"- devices {r['devices_total']}: {r['devices']}; removable (upper bound) {r['removable']}; regional file: {r['regional_devices'] or 'none'}")
+        if r.get("regional_detail"):
+            L.append(f"- a hoist copies {_n(r['regional_cost'])} marker(s) into the regional fragment ({r['regional_detail']}): net at best {_n(r['net_best'], True)}")
         for k, v in r["blockers"].items():
             L.append(f"- blocker `{k}`: {v}")
         for c in r["next"]:
@@ -431,14 +467,14 @@ def main():
         try:
             r = analyse_tu(p, tu, a, shared)
         except Exception as exc:  # one bad TU must not hide the others
-            r = {"tu": tu, "units": 0, "devices": {}, "regional_devices": {}, "devices_total": 0, "removable": 0, "steer": 0, "blockers": {"error": repr(exc)[:160]},
+            r = {"tu": tu, "units": 0, "devices": {}, "regional_devices": {}, "devices_total": 0, "removable": 0, "steer": 0, "regional_cost": 0, "net_best": 0, "blockers": {"error": repr(exc)[:160]},
                  "next": [], "score": (99, 0), "status": "error"}
         if r["devices_total"] >= a.min_devices:
             rows.append(r)
     rows.sort(key=lambda r: (0 if r["removable"] else 1, len(r["blockers"]) + r.get("measured_blockers", 0), -r["removable"], r["tu"]))
     totals = {"tus": len(rows), "devices": sum(r["devices_total"] for r in rows), "removable": sum(r["removable"] for r in rows), "steer": sum(r["steer"] for r in rows)}
     for n, r in enumerate(rows, 1):
-        print(f"{n:2}. {Path(r['tu']).name:24} units {r['units']:2} devices {r['devices_total']:3} removable<= {r['removable']:2} blockers {len(r['blockers'])}: "
+        print(f"{n:2}. {Path(r['tu']).name:24} units {r['units']:2} devices {r['devices_total']:3} removable<= {r['removable']:2} regional+{_n(r['regional_cost'])} net<= {_n(r['net_best'], True)} blockers {len(r['blockers'])}: "
               f"{', '.join(r['blockers']) or 'none'}")
         if "measure" in r:
             m = r["measure"]

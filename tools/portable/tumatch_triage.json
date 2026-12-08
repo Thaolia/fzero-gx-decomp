@@ -647,7 +647,7 @@
   "why": "the instructions are identical except immediates (literal displacements) and relocation targets, which differ because the TU carries the per-unit shared-pool primers (`.fzgxpool`) and private pool words, so its `.rodata` is laid out in another first-use order than retail's; the unit pipeline retargets them with the unit's `pool` map (poolfix). Goes away when the pool is owned as data at collapse"
  },
  {
-  "file": "src/rel/main_rel/spline_d.c",
+  "file": "src/rel/main_rel/spline_d_b.c",
   "fn": "fn_1_F7A20",
   "cls": "scaffold-reloc",
   "why": "the instructions are identical and only relocation targets differ: the TU defines the unit pipeline's per-function copies (`<fn>__<object>`, `fzgx_obj_`, `__fzgx_offset_`) and anonymous section bases (`...bss.N`, `...data.N`) where retail names one `lbl_*` object, and each function's copies sit behind the previous functions' in the TU's section, so the unit's `pool` map cannot bind them (it does for a unit alone). Goes away when the TU hoists the owner objects at collapse (data ownership); not a source spelling difference"

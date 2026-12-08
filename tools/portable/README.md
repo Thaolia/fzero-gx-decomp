@@ -13,6 +13,8 @@ Every script has a docstring with its options (`python3 tools/portable/<tool>.py
 | `triagecheck.py` | static check of every `*_triage.json`: an entry whose file or function is gone, a regex alternative that names no identifier |
 | `twin_audit.py --check-triage` | the twin triage file against the rows of the run (dead entry, dead alternative, broad entry) |
 | `cbslot_audit.py` | a callback that writes a slot narrower than the one its reader reads (M-131, class 43): `S-direct`, `S-indirect`, `S-wide`, `W-narrow`; `cbslot_scan.py` is its libclang pass, `cbslot_triage.json` its verdicts (`[{file, fn?, check?, callee?, why}]`) |
+| `sibview_audit.py` | two sibling views of one object that are disjoint on retail and overlap on the host (M-144, class 44): `S-clobber`, ranks proved/likely/weak/triaged; `sibview_scan.py` is its libclang pass (the viewshift extractor plus the function-interface links), `sibview_triage.json` its verdicts (`[{file, a?, b?, member?, why}]`). In `auditall` since r710 (proved/likely rows only; about 8 min cold, the scan is cached) |
+| `rawaddr_audit.py` | a GameCube address folded from a constant expression (`(u32)0x8070 << 16`) and used as a pointer (M-146, class 46): `P-cast/P-arg/P-init/P-ret` HIGH, `I-store/I-arg/I-ret` MED/INFO, libclang's evaluator, so only scalar expressions. In `auditall` since r710 (HIGH and MED rows; the 11 HIGH rows of r700 are `src/dol` objects the port drops, see `SEEDS`); `fzgx lint` A5 is its text twin for the plain `(T *)(<constant expression>)` spelling |
 | `lp64_audit.py`, `ppcoffset_fix.py`, `ptr*.py`, `scaffold_alias.py` | the LP64 audit and the codemods that apply what it finds |
 
 ## Triage workflow

@@ -299,6 +299,6 @@ void __ARChecksize(void) {
         }
         __DSPRegs[9] = (u16)((__DSPRegs[9] & ~(0x07 | 0x38)) | ARAM_mode);
     }
-    *(u32 *)((void *)((u32)(0x00D0) + (0xC000 << 16))) = ARAM_size;
+    *(u32 *)((void *)((u32)(0x00D0) + (0xC000 << 16))) = ARAM_size;  // fzgx-allow: A5 ARAM size word of OS low memory (the port drops ar.c)
     lbl_801A69E4 = ARAM_size;
 }

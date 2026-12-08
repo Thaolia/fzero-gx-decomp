@@ -8,9 +8,17 @@ from .text) bound the TU in .text. Every TU has a contiguous block in each
 section, so any function that references .data inside [anchor_k, anchor_k+1)
 belongs to TU k, which resolves functions that never touch the __FILE__ string.
 
-Usage: uv run tools/seeds/debug_strings.py [--module main_rel] [--write]
+Usage: uv run tools/seeds/debug_strings.py [--module main_rel] [--write [--force]] [--out FILE]
 Writes config/<VERSION>/<module>/tus.json: ordered TUs with text/data ranges
 and the list of functions assigned to each (with confidence).
+
+The generator is a SEED. Since r640 every module's tus.json is edited by hand and by tools (recuts, `.data` windows set by proof:
+title/operation 0x7E60, phys/ghost 0x3E358, toolkit/toolkit_b 0x3D50, spline_d/spline_e 0x3E910), and the generator knows none of it.
+`--write` therefore REFUSES (exit status 2, nothing written) when the file already exists and differs from what the generator
+produces, and lists the TUs it would change (a different function list, window or text range, a TU it does not know, a TU it would
+drop). `--force` overwrites anyway but keeps the `data` window (and `data_sec`) of every TU of the same file name that the existing
+file has and the generator would change: the windows posed by proof survive, the recuts (function lists, text ranges, TUs the
+generator does not know) are lost and listed. `--out FILE` writes the document to FILE instead (inspection, tests).
 """
 
 from __future__ import annotations
@@ -63,6 +71,8 @@ def main(argv=None) -> int:
     ap.add_argument("--module", default="main_rel")
     ap.add_argument("--version", default="GFZE01")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--force", action="store_true", help="overwrite an existing tus.json that differs, keeping its `.data` windows")
+    ap.add_argument("--out", help="write to this file instead of config/<VERSION>/<module>/tus.json")
     a = ap.parse_args(argv)
     p = Project(a.version)
     cfg = (p.config_dir / "config.yml").read_text().splitlines()
@@ -192,10 +202,50 @@ def main(argv=None) -> int:
         c = tu["confidence"]
         print(f"{tu['file']:20s} {tu['text'][0]:06X}-{tu['text'][1]:06X} {len(tu['functions']):4d} {c['text+data']:4d} {c['text-range']:4d} {c['data-vote']:4d}")
     if a.write:
-        out = p.module_config_dir(a.module) / "tus.json"
-        out.write_text(json.dumps({"module": a.module, "unassigned_prefix": before_first, "tus": tus}, indent=1) + "\n")
+        out = Path(a.out) if a.out else p.module_config_dir(a.module) / "tus.json"
+        doc = {"module": a.module, "unassigned_prefix": before_first, "tus": tus}
+        if out.exists():
+            diff, kept = compare_existing(json.loads(out.read_text()), doc, keep_windows=a.force)
+            if diff and not a.force:
+                print(f"REFUSED: {out} was edited after the generator (recut, windows set by proof): {len(diff)} difference(s), nothing written")
+                for d in diff[:25]:
+                    print("  " + d)
+                print("  (--force overwrites, keeps the `.data` windows of the TUs it knows, and loses the rest; --out FILE writes elsewhere)")
+                return 2
+            for d in diff:
+                print("  overwritten: " + d)
+            for k in kept:
+                print("  window kept: " + k)
+        out.write_text(json.dumps(doc, indent=1) + "\n")
         print("wrote", out)
     return 0
+
+
+def compare_existing(old: dict, new: dict, keep_windows: bool):
+    """([difference lines], [kept window lines]) of the existing tus.json `old` against the generated `new`. With `keep_windows` the `data`
+    window and `data_sec` of a TU of `new` are replaced in place by those of the same-named TU of `old` (`new` is edited)."""
+    diff, kept = [], []
+    o = {t["file"]: t for t in old.get("tus", [])}
+    n = {t["file"]: t for t in new["tus"]}
+    for f, t in o.items():
+        if f not in n:
+            diff.append(f"{f}: not known to the generator (a TU cut by hand, {len(t.get('functions', []))} function(s))")
+    for f, t in n.items():
+        w = o.get(f)
+        if w is None:
+            diff.append(f"{f}: new TU of the generator")
+            continue
+        what = [k for k in ("functions", "text", "data", "data_sec") if w.get(k) != t.get(k)]
+        if "data" in what or "data_sec" in what:
+            if keep_windows:
+                kept.append(f"{f}: data {t['data']} -> {w['data']}")
+                t["data"], t["data_sec"] = w["data"], w["data_sec"]
+                what = [k for k in what if k not in ("data", "data_sec")]
+        if what:
+            diff.append(f"{f}: {', '.join(what)} differ" + (f" (window {w['data']} against the generated {t['data']})" if "data" in what else ""))
+    if old.get("unassigned_prefix") != new["unassigned_prefix"]:
+        diff.append("unassigned_prefix differs")
+    return diff, kept
 
 
 if __name__ == "__main__":

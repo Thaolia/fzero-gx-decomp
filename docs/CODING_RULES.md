@@ -1,6 +1,6 @@
 # Coding rules
 
-These rules keep the tree shiftable and readable. `fzgx lint` enforces A1, A2, A3,
+These rules keep the tree shiftable and readable. `fzgx lint` enforces A1, A2, A3, A5,
 S1, S2; `fzgx submit` refuses a unit that fails lint. Follow the source-faithful
 forms in [ASM_POLICY.md](ASM_POLICY.md) and [RECONSTRUCTION_STANDARDS.md](RECONSTRUCTION_STANDARDS.md).
 
@@ -13,6 +13,10 @@ forms in [ASM_POLICY.md](ASM_POLICY.md) and [RECONSTRUCTION_STANDARDS.md](RECONS
   Every cross-reference is a symbol. If the disassembly shows `lis/addi` to an
   address, find or declare the symbol at that address (`symbols.txt`).
 - **A2** No `(T *)0x8...` casts. Declare `extern T name;` instead.
+- **A5** No constant expression that folds into the A1 ranges as the operand of a pointer cast, outside the `#ifdef __MWERKS__` branch:
+  `(u8 *)((u32)0x8070 << 16)`, `(void *)((u32)(0x00D0) + (0xC000 << 16))`. A1 wants eight hex digits and A2 a literal right after
+  the cast; M-146's reset area passed both. The check is textual (integer casts are folded away, a name or a macro makes the operand
+  non-constant); `tools/portable/rawaddr_audit.py` folds with libclang and finds the rest. `// fzgx-allow: A5 <reason>` opts a line out.
 - **A3** C-source assembly bodies require reviewed original-assembly evidence and
   a matching path/function/form/body entry in `config/original_assembly.json`.
   No whole-file exemption or inline `fzgx-allow` can authorize new assembly.
@@ -38,5 +42,5 @@ forms in [ASM_POLICY.md](ASM_POLICY.md) and [RECONSTRUCTION_STANDARDS.md](RECONS
 
 ## Opting out
 
-A single line may carry `// fzgx-allow: A1 <reason>` (or A2/S1/S2). Use it
+A single line may carry `// fzgx-allow: A1 <reason>` (or A2/A5/S1/S2). Use it
 rarely and only with a reason a reviewer would accept.

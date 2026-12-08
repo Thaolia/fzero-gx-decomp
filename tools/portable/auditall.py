@@ -12,11 +12,13 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr (the `*_audit.py`
 scripts, each started with `--json`), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
 source). textword is textword_audit.py's source mode (W/A rows), textobj its `--objects --from-source` mode (O rows:
-a string of the MWCC baseline reversed in a host object). deadcopy keeps one key per file for its SAFE rows (the
+a string of the MWCC baseline reversed in a host object). sibview (class 44, r700: two sibling views of one object that overlap on the host and not on retail,
+`sibview_triage.json`) and rawaddr (class 46: a GameCube address folded from a constant expression and used as a pointer; HIGH/MED
+rows only, the INFO rows are listed by the tool itself) were wired in r710. deadcopy keeps one key per file for its SAFE rows (the
 dead groups are thousands). stream and ctxview are judged by their own triage files too (portcheck --audits all
 reads them through tools/portable/portaudits.py, with portcheck_known.json for their `likely` rows); their adapters
 live here. Nothing is edited. The subprocesses run at `nice 15`.
@@ -206,6 +208,9 @@ KEY_RULES = [
     ("lp64", r"^A-view$", r"; \d+ field\(s\) at the same PowerPC offset differ on LP64:.*$", ""),
     ("lp64", r"^(?:A|I)$", r", at " + _HEX + r" on LP64", ""),
     ("lp64", r"^X-retail$", r"; lands on .*$", ""),
+    # a C definition that is not retail-sized (the host maps a neighbour into its tail): both sizes and the reached extent move with the layout
+    ("lp64", r"^X-retail$", r"C definition " + _HEX + "/" + _HEX + r" bytes \(PowerPC/AArch64, [^)]*\)", "C definition (sizes)"),
+    ("lp64", r"^X-retail$", r"\breaches " + _HEX + "/" + _HEX, "reaches"),
     # overlay: both definitions are the finding (paths kept); sizes and counts are not
     ("overlay", r"^O-decl$", r"\s*\(LP64 " + _HEX + r"\)", ""),
     ("overlay", r"^O-overlap$", r", \d+ member pair\(s\) overlap", ", member pair(s) overlap"),
@@ -760,6 +765,29 @@ def ad_ctxview(d):
               f"{' '.join(r.get('members', []))}", sev[r["rank"]], r.get("line")) for r in d if r["rank"] in sev]
 
 
+def ad_sibview(d):
+    """sibview_audit.py (class 44, M-144): key = S-clobber|file of the first view|`record.member`|`record.member` of the other view, the pair in
+    the tool's sorted order, no offsets and no line numbers (the retail/host offsets and the other file are in the message of --json only).
+    proved/likely rows only; weak rows (a longer chain, fewer agreeing members) are listed with the tool's --all, triaged ones
+    (sibview_triage.json) are info"""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"HIGH": "high", "MED": "med", "LOW": "low"}
+    return [F(r["check"], r["file"], f"{r['a']}.{r['a_member']}", f"{r['b']}.{r['b_member']}",
+              "info" if r["rank"] == "triaged" else sev[r["sev"]], r.get("line"))
+            for r in rows if r["rank"] in ("proved", "likely", "triaged")]
+
+
+def ad_rawaddr(d):
+    """rawaddr_audit.py (class 46, M-146): key = class|file|function (or the initialised object)|`0xVALUE [chain] [-> callee]`, no line numbers. HIGH
+    (a pointer sink, a GameCube range, not through FZGX_MMU_ADDR) and MED (a constant >= 16 MiB in a pointer sink, an address built with a
+    variable) rows only: the INFO rows (array bounds in cast types, a literal stored in an integer: lint's A1) are the tool's own listing"""
+    sev = {"HIGH": "high", "MED": "med"}
+    return [F(r["class"], r["file"], r["fn"],
+              "0x%08X" % r["value"] + (" " + r["chain"] if r.get("chain") else "") + (" -> " + r["detail"] if r.get("detail") else ""),
+              sev[r["rank"]], r.get("line"))
+            for r in d if r["rank"] in sev]
+
+
 TOOLS = {
     "stack": ("stack_audit.py", [], ad_stack, None),
     "stride": ("stride_audit.py", [], ad_stride, "pos"),
@@ -817,6 +845,8 @@ TOOLS = {
     "imgaddr": ("imgaddr_audit.py", [], ad_imgaddr, None),
     "stream": ("stream_audit.py", [], ad_stream, None),
     "ctxview": ("ctxview_audit.py", [], ad_ctxview, None),
+    "sibview": ("sibview_audit.py", [], ad_sibview, None),
+    "rawaddr": ("rawaddr_audit.py", [], ad_rawaddr, "pos"),
     "gccall": ("gccall.sh", [], ad_gccall, "pos"),
 }
 # scripts a tool imports besides _clang.py: part of its cache fingerprint (a triage file the audit reads counts too)
@@ -835,6 +865,7 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
         "bitfield": ["bitfield_triage.json"], "unionview": ["unionview_triage.json"],
         "ptrwalk": ["ptrwalk_scan.py", "rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "stride_audit.py", "ptrwalk_triage.json"], "imgaddr": ["trunc_audit.py", "imgaddr_triage.json"],
         "stream": ["stream_triage.json"], "ctxview": ["ctxview_scan.py", "ctxview_triage.json"],
+        "sibview": ["sibview_scan.py", "sibview_triage.json", "viewshift_audit.py"],
         "linkcheck": ["mwcc_objs.py", "extsize_audit.py"]}
 # audits whose own command line takes `--regional` (r350): they parse through _clang.source_files, which then adds the PAL/JP
 # fragment units of the *_regional.c files (both regions, identical texts once), and the row's file is the `*_regional.c`
@@ -845,7 +876,7 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
 # --objects mode). `--no-regional` runs without it.
 REGIONAL = {"stack", "stride", "evalorder", "overlay", "handle", "byteorder", "view", "copy", "decl", "hdr", "race", "rodata",
             "fnptr", "trunc", "lp64", "libembed", "localinit", "numconv", "extsize", "protomatch", "rawgaps",
-            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "cbslot", "poolcap", "gxstore", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview"}
+            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "cbslot", "poolcap", "gxstore", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview", "rawaddr"}
 # audits that parse through _clang.py but then compile with GCC in --jobs threads (not slotted): they keep the N/P workers
 GCC_PHASE = {"shortarr", "swapcover"}
 # audits whose own command line has no --jobs (argparse would reject it)
@@ -853,7 +884,7 @@ NO_JOBS = {"twin"}
 # exit statuses that are a report, not a crash (textword_audit exits 1 while a finding remains)
 OK_RC = {"textword": (0, 1), "textobj": (0, 1)}
 # slowest first so that the pool stays full
-ORDER = ["ctxview", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
+ORDER = ["ctxview", "sibview", "rawaddr", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]
@@ -862,6 +893,34 @@ ORDER = ["ctxview", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", 
 # (tool, class regex, file regex, severity or None, verdict, reason)
 _R130 = "666ade49 (r130): byteorder/evalorder/stack leftovers cleared with evidence"
 SEEDS = [
+    # rawaddr (class 46, r710): the 11 HIGH rows of r700 are the console's own low-memory accesses in src/dol; the port's archive link
+    # (game_archive.py) leaves out every object that defines a symbol the port defines (`port_clash`), and these objects do. Name-level proof:
+    # the definitions at column 0 of each file against src/platform/** of the port (linkcheck.py --all lists them as L-dropped).
+    ("rawaddr", r"^P-cast$", r"^src/dol/os/OSLink\.c$", "high", "harmless",
+     "r710: dol/os/OSLink.c is probe_build.PORT_REPLACED (src/platform/os/os_module.c defines OSLink, OSLinkFixed, OSUnlink and fn_8000DD68): "
+     "the store to 0x800030D0 is never compiled for the port"),
+    ("rawaddr", r"^P-cast$", r"^src/dol/(?:ar/ar|card/CARDBios|dvd/dvd|dvd/dvdfs|os/OSReboot)\.c$", "high", "harmless",
+     "r710: the port drops this object (a symbol it defines is defined by the port: ar.c ARInit/ARAlloc/ARFree/ARStartDMA, CARDBios.c "
+     "CARDInit/fn_8002A7C4/CARDGetResultCode, dvd.c DVDInit/fn_80019C48/DVDReadAbsAsyncPrio, dvdfs.c DVDOpen/DVDClose/DVDConvertPathToEntrynum, "
+     "OSReboot.c OSSetSaveRegion/OSGetSavedRegion), so the OS low-memory / ARAM-size / reboot-buffer address is never reached on the port"),
+    ("rawaddr", r"^P-cast$", r"^src/dol/db/db\.c$", "high", "known",
+     "r710: db.c defines no symbol the port defines, but nothing the archive keeps references it: DBInit is called from the asm of __start.c "
+     "(not linked: the launcher owns main) and DBPrintf/__DBIsExceptionMarked from OS.c, which the port drops (it defines OSInit); the handler "
+     "__DBExceptionDestination is installed only by DBInit into the debug-interface hardware word. To check with `nm` on the game's ELF"),
+    ("rawaddr", r"^P-cast$", r"^src/rel/main_rel/car\.c$", "med", "known",
+     "r710: leading words of two `static void *` tables (lbl_1_data_1FEAC `\"ERRO\"`, `\"R\\0\"`, 0x080C0D10, 0x12170000; lbl_1_data_1FFB8 `\"LAP\"`) "
+     "are text or packed bytes, not addresses; both statics are named nowhere else in src/ and include/ (grep, r710): dead data on the host"),
+    ("rawaddr", r"^I-", r"^src/dol/(?:av/game_main|adx/ax_rna|gx/GXAttr|gx/GXInit|trk/targimpl)\.c$", "med", "harmless",
+     "r710: the 0x80000000 is a sign/flag bit or a PowerPC opcode word (cntlzw of `(1 << 31) - code`, an AXRNA handle tag, a GX VAT/CP bit, "
+     "`(reg << 21) | 0xC8030000` is an lfd instruction), stored in an integer: not an address"),
+    ("rawaddr", r"^I-", r"^src/dol/trk/dolphin_trk\.c$", "med", "harmless",
+     "r710: TRK's physical-to-cached conversion `(addr & 0x3FFFFFFF) | 0x80000000` (fn_8008D028, fn_8008D154): called only from src/dol/trk "
+     "(support.c, targimpl.c), the debugger stub; the conversion of a debugger-supplied address is not a game pointer"),
+    ("rawaddr", r"^I-store$", r"^src/dol/av/mmu\.c$", "med", "harmless",
+     "r710: fn_800071B8 (the arena's uncached base `(arena & 0x0FFFFFFF) | 0xC0000000`) is defined by the port too (os_mmu.c): av/mmu.c is dropped, "
+     "and gccone fails on it (linkcheck L-compile, `asm`)"),
+    ("rawaddr", r"^I-", r"^src/rel/(?:customize/emblem|main_rel/archive|main_rel/game_b|pilotpoint/pilotpoint|sel/sel)\.c$", "med", "harmless",
+     "r710: bit 31 / bits 30-31 of a flag word set or tested (`flags | 0x80000000`, `count | (1 << 31)`), stored in an integer: not an address"),
     ("blobword", r"^W-float$", r"^src/dol/data/lbl_(?:8012B938|8012D9B8)\.c$", None, "harmless",
      "r660: the AHX synthesis window and transform tables (lbl_801319E0, lbl_8012B938) are big-endian float bytes by design: "
      "fn_80053BFC copies them to their aligned host buffers and converts them in place (AHX_TABLE_TO_HOST) before any f32 read"),

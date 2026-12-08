@@ -11,10 +11,12 @@ reasons that the byte comparison alone reports as "object differs from retail at
   * the TU's last (first) functions use a `.bss`/`.data` cluster that only the NEXT (previous) TU's functions use otherwise
     (`neighbour_sharing`): the map puts the boundary too far on, even when the TU owns no range of that section at all
     (main_rel motasglist_b | load, r660: `fn_1_4502C`/`fn_1_451D4` initialise load.c's state, so the cut belongs before `fn_1_4502C`).
+    The same holds for `.rodata` (r710): every TU pools its own literals, so a literal that exactly two adjacent TUs read means the
+    cut is wrong (cloth | bg_common, r700: `fn_1_1030D4` reads the first three literals of bg_common's pool, 78D0..78D8).
 
 Every function returns plain text lines (empty = nothing to report); nothing here writes a file.
 
-  python3 tools/fzgx/tuboundary.py --module main_rel [--tus-json FILE] [--tu NAME.c] [--section .bss,.data]
+  python3 tools/fzgx/tuboundary.py --module main_rel [--tus-json FILE] [--tu NAME.c] [--section .bss,.data,.rodata]
 
 lists the `neighbour_sharing` hits of a whole module (read-only; `--tus-json` takes another TU map, e.g. `git show REV:config/GFZE01/<module>/tus.json`).
 """
@@ -231,7 +233,7 @@ def leading_foreign(p, module: str, funcs: Sequence[str], ranges: Sequence[Tuple
     return out
 
 
-def neighbour_sharing(p, module: str, only: str | None = None, tus: Sequence[dict] | None = None, sections: Sequence[str] = (".bss", ".data"),
+def neighbour_sharing(p, module: str, only: str | None = None, tus: Sequence[dict] | None = None, sections: Sequence[str] = (".bss", ".data", ".rodata"),
                       min_private: int = 1) -> List[str]:
     """Adjacent TUs A (earlier) and B whose data objects are shared by A's trailing (or B's leading) functions: the TU map cut is wrong.
 
@@ -252,6 +254,12 @@ def neighbour_sharing(p, module: str, only: str | None = None, tus: Sequence[dic
         if not path.exists():
             return []
         tus = json.loads(path.read_text())["tus"]
+    # `.rodata` is judged on its own (r710): the literals of a pool are read by the functions of their TU only, and mixing them into the
+    # `.bss`/`.data` cluster changes the readers' runs (alloc_b | camera was lost when the three sections were pooled)
+    if ".rodata" in sections and len(sections) > 1:
+        rest = tuple(s for s in sections if s != ".rodata")
+        return (neighbour_sharing(p, module, only, tus, rest, min_private)
+                + neighbour_sharing(p, module, only, tus, (".rodata",), min_private))
     syms = p.symbols(module)
     idx = p.function_asm(module)
     where = {f: t["file"] for t in tus for f in t["functions"]}
@@ -425,7 +433,7 @@ def main(argv=None) -> int:
     ap.add_argument("--module", required=True)
     ap.add_argument("--tus-json", help="another TU map (default: config/GFZE01/<module>/tus.json)")
     ap.add_argument("--tu", help="only the pairs that involve this file (load.c)")
-    ap.add_argument("--section", default=".bss,.data")
+    ap.add_argument("--section", default=".bss,.data,.rodata")
     a = ap.parse_args(argv)
     p = Project()
     tus = json.loads(Path(a.tus_json).read_text())["tus"] if a.tus_json else None

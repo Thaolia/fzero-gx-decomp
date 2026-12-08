@@ -399,7 +399,10 @@ rel/main_rel/bg_win/fn_1_15E1D0.c:
 	.text       start:0x0015E1D0 end:0x0015E1E8 align:4
 
 rel/main_rel/cloth/fn_1_101AE8.c:
-	.text       start:0x00101AE8 end:0x00103264 align:4
+	.text       start:0x00101AE8 end:0x001030D4 align:4
+
+rel/main_rel/bg_common/fn_1_1030D4.c:
+	.text       start:0x001030D4 end:0x00103264 align:4
 
 
 rel/main_rel/reset.c:

@@ -231,7 +231,7 @@ void DVDInit() {
     __DVDFSInit();
     __DVDClearWaitingQueue();
     __DVDInitWA();
-    bootInfo = (OSBootInfo *)((void *)((u32)(0x0000) + (0x8000 << 16)));
+    bootInfo = (OSBootInfo *)((void *)((u32)(0x0000) + (0x8000 << 16)));  // fzgx-allow: A5 OS low memory (the port drops dvd.c)
     IDShouldBe = &(bootInfo->DVDDiskID);
     __OSSetInterruptHandler(21, __DVDInterruptHandler);
     __OSUnmaskInterrupts(0x400);

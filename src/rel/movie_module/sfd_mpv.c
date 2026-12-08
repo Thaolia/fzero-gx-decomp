@@ -354,23 +354,6 @@ extern int fn_12_A9C4(void *movie, void *out_a, void *out_b);
 extern int fn_12_2ABF0(void *);
 extern SfmpvFrame *fn_12_2A9DC(void *, int *);
 extern void fn_12_269E4(struct fn_12_269E4_Arg0 *arg0, SfmpvFrame *arg1, struct fn_12_269E4_Arg2 *arg2);
-#ifdef __MWERKS__
-extern u32 lbl_12_bss_96A0;
-/* fn_12_26C2C and fn_12_2A34C reach the objects after lbl_12_bss_96A0 from its address */
-#define SFDMPV_DEFAULTS_PTR u32 *
-#define SFDMPV_DEFAULTS_ADDR ((u32 *)&lbl_12_bss_96A0)
-#define SFDMPV_DEF_BUFFERS(g) (&(g)[1])
-#define SFDMPV_DEF_PAIR(g) (&(g)[17])
-#define SFDMPV_DEF_INFO(g) ((u8 *)(g) + 0x4c)
-#define SFDMPV_DEF_HEAD(g) ((g)[0])
-#else
-#define SFDMPV_DEFAULTS_PTR SfdMpvDefaults *
-#define SFDMPV_DEFAULTS_ADDR (&lbl_12_bss_96A0)
-#define SFDMPV_DEF_BUFFERS(g) ((g)->buffers)
-#define SFDMPV_DEF_PAIR(g) ((g)->pair)
-#define SFDMPV_DEF_INFO(g) ((u8 *)&(g)->info)
-#define SFDMPV_DEF_HEAD(g) ((g)->head)
-#endif
 extern int fn_12_27C58(fn_12_27C58_SfdHandle *, SfdMpvPlaybackSettings *);
 extern const int lbl_12_rodata_E10[];
 extern const s32 lbl_12_rodata_C10[9];
@@ -431,6 +414,34 @@ extern u8 lbl_12_bss_9710[MPV_POOL_SIZE(8)];
 extern s32 fn_12_D0B8(s32 id, void *buf);
 extern void *memset(void *dst, int c, size_t n);
 extern int fn_12_2A85C(void *);
+
+#ifdef __MWERKS__
+u32 lbl_12_bss_96A0 = 0;
+uptr lbl_12_bss_96A4[16];
+uptr lbl_12_bss_96E4[2];
+MovieInfo lbl_12_bss_96EC;
+#define lbl_12_bss_96A0_head lbl_12_bss_96A0
+#else
+SfdMpvDefaults lbl_12_bss_96A0;
+#define lbl_12_bss_96A4 (lbl_12_bss_96A0.buffers)
+#define lbl_12_bss_96E4 (lbl_12_bss_96A0.pair)
+#define lbl_12_bss_96EC (lbl_12_bss_96A0.info)
+#define lbl_12_bss_96A0_head (lbl_12_bss_96A0.head)
+#endif
+#ifdef __MWERKS__
+u8 lbl_12_bss_9710[MPV_POOL_SIZE(8)];
+#else
+u8 lbl_12_bss_9710[MPV_POOL_SIZE(8)] __attribute__((aligned(16)));
+#endif
+
+/* plain static helpers: their definitions reach the objects in retail's .bss order */
+static void sfdmpv_copy_bufs(SfmpvWork *entry) {
+    memcpy(lbl_12_bss_96A4, entry->bufs, sizeof(entry->bufs));
+}
+
+static void sfdmpv_copy_pair(SfmpvWork *entry) {
+    memcpy(lbl_12_bss_96E4, entry->pair, sizeof(entry->pair));
+}
 
 /* fzgx:begin fn_12_267C0 */
 #pragma auto_inline off
@@ -658,22 +669,20 @@ int fn_12_26C24(void) {
 
 
 int fn_12_26C2C(void *module) {
-    SFDMPV_DEFAULTS_PTR globals;
     SfmpvWork *entry;
     void *movie;
     u32 value1;
     u32 value0;
 
-    globals = SFDMPV_DEFAULTS_ADDR;
     entry = SFD_MOVIE_MPV(module);
     movie = entry->decoder;
     if (movie == 0) {
         return 0;
     }
 
-    *(SfdMpvInfo *)SFDMPV_DEF_INFO(globals) = entry->info;
-    memcpy(SFDMPV_DEF_PAIR(globals), entry->pair, sizeof(entry->pair));
-    memcpy(SFDMPV_DEF_BUFFERS(globals), entry->bufs, sizeof(entry->bufs));
+    lbl_12_bss_96EC = entry->info;
+    sfdmpv_copy_pair(entry);
+    sfdmpv_copy_bufs(entry);
 
     if (fn_12_CBC8((uptr)movie) != 0) {
         return fn_12_24A88(module, 0xff000f0c);
@@ -702,31 +711,6 @@ void fn_12_26D24(void *movie, int code) {
 /* fzgx:end fn_12_26D24 */
 
 /* fzgx:begin fn_12_26D68 */
-/* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base
- * (dtk's lbl_12_bss_96A0 covers the first four objects) */
-#ifdef __MWERKS__
-u32 lbl_12_bss_96A0;
-uptr fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4[16];   /* 0x96A4 */
-uptr fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44[2];    /* 0x96E4 */
-MovieInfo fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C; /* 0x96EC */
-#else
-#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4 (lbl_12_bss_96A0.buffers)
-#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44 (lbl_12_bss_96A0.pair)
-#define fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C (lbl_12_bss_96A0.info)
-#endif
-u8 lbl_12_bss_9710[MPV_POOL_SIZE(8)];
-
-#pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout(void) {
-    volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&lbl_12_bss_96A0;
-    s = *(u8 *)&fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4;
-    s = *(u8 *)&fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44;
-    s = *(u8 *)&fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C;
-    s = *(u8 *)&lbl_12_bss_9710;
-}
-#pragma section code_type ".text"
-
 s32 fn_12_26D68(void *movie, SfmpvWork *setup) {
     s32 i;
     SfmpvFrame *ch;
@@ -738,19 +722,19 @@ s32 fn_12_26D68(void *movie, SfmpvWork *setup) {
     /* the pending description: count in range, and when either direct buffer is
      * missing, the pair and every per-stream buffer must be set.  The loop counter
      * is shared with the channel loop below (retail reuses one variable). */
-    if (fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C.count <= 0 || fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C.count > 16) {
+    if (lbl_12_bss_96EC.count <= 0 || lbl_12_bss_96EC.count > 16) {
         err = -1;
         goto done; /* fzgx-allow: S1 retail joins the four failures on one error value */
     }
-    if (fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C.buf0 == 0 || fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C.buf1 == 0) {
+    if (lbl_12_bss_96EC.buf0 == 0 || lbl_12_bss_96EC.buf1 == 0) {
         for (i = 0; i < 2; i++) {
-            if (fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44[i] == 0) {
+            if (lbl_12_bss_96E4[i] == 0) {
                 err = -1;
                 goto done; /* fzgx-allow: S1 */
             }
         }
-        for (i = 0; i < fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C.count; i++) {
-            if (fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4[i] == 0) {
+        for (i = 0; i < lbl_12_bss_96EC.count; i++) {
+            if (lbl_12_bss_96A4[i] == 0) {
                 err = -1;
                 goto done; /* fzgx-allow: S1 */
             }
@@ -762,9 +746,9 @@ done:
         return fn_12_24A88(movie, 0xff000f15);
     }
 
-    setup->info = fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C;
-    memcpy(setup->pair, fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44, sizeof(setup->pair));
-    memcpy(setup->bufs, fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4, sizeof(setup->bufs));
+    setup->info = lbl_12_bss_96EC;
+    memcpy(setup->pair, lbl_12_bss_96E4, sizeof(setup->pair));
+    memcpy(setup->bufs, lbl_12_bss_96A4, sizeof(setup->bufs));
     setup->decoder = 0;
     setup->current_frame = 0;
     setup->state = 5;
@@ -2475,12 +2459,10 @@ int fn_12_2A328(void) {
 /* --- rel/movie_module/fn_12_2A34C.c --- */
 
 s32 fn_12_2A34C(void) {
-    SFDMPV_DEFAULTS_PTR state;
     s32 a;
     s32 b;
     s32 err;
 
-    state = SFDMPV_DEFAULTS_ADDR;
     a = 0x50;
     b = 0x204;
 
@@ -2501,10 +2483,10 @@ s32 fn_12_2A34C(void) {
     if (err != 0) {
         return fn_12_24A88(0, err == 0xff03ff05 ? 0xff000f13 : 0xff000f01);
     } else {
-        memset(SFDMPV_DEF_INFO(state), 0, sizeof(SfdMpvInfo));
-        memset(SFDMPV_DEF_PAIR(state), 0, sizeof(uptr[2]));
-        memset(SFDMPV_DEF_BUFFERS(state), 0, sizeof(uptr[16]));
-        SFDMPV_DEF_HEAD(state) = 0;
+        memset(&lbl_12_bss_96EC, 0, sizeof(SfdMpvInfo));
+        memset(lbl_12_bss_96E4, 0, sizeof(uptr[2]));
+        memset(lbl_12_bss_96A4, 0, sizeof(uptr[16]));
+        lbl_12_bss_96A0_head = 0;
         return 0;
     }
 }
@@ -2633,6 +2615,7 @@ void fn_12_2A674(sptr arg0, int arg1, int arg2, MovieSize *out) {
 #include "sofdec/sfd_mpv_defaults.h"
 #include "sofdec/sfd_movie.h"
 #include "sofdec/sfmpv_work.h"
+#include "fzgx_layout.h"
 
 
 /* --- rel/movie_module/fn_12_2A6FC.c --- */
@@ -2654,43 +2637,20 @@ typedef struct Fn12_2A6FC_Size {
 } Fn12_2A6FC_Size;
 
 
-/* The retail objects are those of fn_12_26D68's block (the TU defines them once; a block compiled alone
- * carries the same tentative definitions): MWCC addresses them off one section base. Outside MWCC the range
- * is the one object defined in sfd_mpv.c. */
-#ifdef __MWERKS__
-u32 lbl_12_bss_96A0;
-uptr fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4[16];
-uptr fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44[2];
-MovieInfo fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C;
-#define lbl_12_bss_96A0__fzgx_offset_4 fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4
-#define lbl_12_bss_96A0__fzgx_offset_44 (*(Fn12_2A6FC_Size *)fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_44)
-#define lbl_12_bss_96A0__fzgx_offset_4C fn_12_26D24__lbl_12_bss_96A0__fzgx_offset_4C
-#else
-#define lbl_12_bss_96A0__fzgx_offset_4 (lbl_12_bss_96A0.buffers)
-#define lbl_12_bss_96A0__fzgx_offset_44 (*(Fn12_2A6FC_Size *)lbl_12_bss_96A0.pair)
-#define lbl_12_bss_96A0__fzgx_offset_4C (lbl_12_bss_96A0.info)
+#if FZGX_RETAIL_LAYOUT
+typedef char Fn12_2A6FC_Params_is_MovieInfo[sizeof(Fn12_2A6FC_Params) == sizeof(MovieInfo) ? 1 : -1];
 #endif
 
-#pragma section code_type ".fzgxpool"
-static void fzgx_bss_layout_2A6FC(void) {
-    volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
-    s = *(u8 *)&lbl_12_bss_96A0;
-    s = *(u8 *)&lbl_12_bss_96A0__fzgx_offset_4;
-    s = *(u8 *)&lbl_12_bss_96A0__fzgx_offset_44;
-    s = *(u8 *)&lbl_12_bss_96A0__fzgx_offset_4C;
-}
-#pragma section code_type ".text"
-
 void fn_12_2A6FC(Fn12_2A6FC_Params *arg0, Fn12_2A6FC_Size *arg1, uptr *arg2) {
-    MovieInfo *params = &lbl_12_bss_96A0__fzgx_offset_4C;
-    Fn12_2A6FC_Size *size = &lbl_12_bss_96A0__fzgx_offset_44;
-    uptr *dst = lbl_12_bss_96A0__fzgx_offset_4;
+    MovieInfo *params = &lbl_12_bss_96EC;
+    Fn12_2A6FC_Size *size = (Fn12_2A6FC_Size *)lbl_12_bss_96E4;
+    uptr *dst = lbl_12_bss_96A4;
     uptr *src = arg2;
     s32 i;
 
-#ifdef __MWERKS__
-    /* WARNING: compiler-diff device, not original code */
-    lbl_12_bss_96A0__fzgx_offset_4C = *(MovieInfo *)arg0;
+#if FZGX_RETAIL_LAYOUT
+    /* the 9-word parameter block is the description itself */
+    lbl_12_bss_96EC = *(MovieInfo *)arg0;
     params->buf0 = 0;
     params->buf1 = 0;
 #else
@@ -2705,7 +2665,7 @@ void fn_12_2A6FC(Fn12_2A6FC_Params *arg0, Fn12_2A6FC_Size *arg1, uptr *arg2) {
     params->count = arg0->field7;
     params->buf1 = 0;
 #endif
-    lbl_12_bss_96A0__fzgx_offset_44.width = (arg1->width + 31) & ~31;
+    ((Fn12_2A6FC_Size *)lbl_12_bss_96E4)->width = (arg1->width + 31) & ~31;
     size->height = (arg1->height + 31) & ~31;
 
     for (i = 0; i < 16; i++) {

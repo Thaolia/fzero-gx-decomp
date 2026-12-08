@@ -230,6 +230,26 @@
     "why": "r260: `manager` is a ColiModelEntry (flags, count, frames as EffectNode) built by stcoli.c coli_build_model_entry/coli_build_frames from big-endian loads; the .skl link is the member name `effect`/`name`; the GCMF reads in it go through GCMF_CENTER/GCMF_RADIUS (r690: the regional fragment keeps the PAL/JP copy of the same function)"
   },
   {
+    "file": "src/rel/main_rel/screen_effect_b.c",
+    "fn": "fn_1_791B0",
+    "why": "r710: `lbl_1_bss_6D774` is the 32-byte host header `fn_1_D35D4` (mdlload.c) allocates in front of the decompressed .gma (`data = buffer0 + 32`) and `fn_80071100` (avload.c) hands to `fn_80078DA8` (avdisp_tail.c:299) as `out`: that function stores the count (`out->unk_0 = FZGX_BE32_LOAD(&in->unk_0)`), the entries pointer (`out->unk_8`) and rewrites every {model, name} entry in place as 32-bit host handles (lines 311-323), so the 4-byte reads of the count and of the two entry words are of words the host wrote natively; the model bytes (centre, radius) are read through FZGX_BE_F32_LOAD. The origin enemy_ctrl_c.c:500 is the alias of `entry2` (the header) with `aligned2 = entry2 + 0x20` (the file buffer) in fn_1_D123C"
+  },
+  {
+    "file": "src/rel/main_rel/screen_effect_b.c",
+    "fn": "fn_1_7B2E8_bounds",
+    "why": "r710: `lbl_1_bss_6D774` is the 32-byte host header `fn_1_D35D4` (mdlload.c) allocates in front of the decompressed .gma (`data = buffer0 + 32`) and `fn_80071100` (avload.c) hands to `fn_80078DA8` (avdisp_tail.c:299) as `out`: that function stores the count (`out->unk_0 = FZGX_BE32_LOAD(&in->unk_0)`), the entries pointer (`out->unk_8`) and rewrites every {model, name} entry in place as 32-bit host handles (lines 311-323), so the 4-byte reads of the count and of the two entry words are of words the host wrote natively; the model bytes (centre, radius) are read through FZGX_BE_F32_LOAD. The origin enemy_ctrl_c.c:500 is the alias of `entry2` (the header) with `aligned2 = entry2 + 0x20` (the file buffer) in fn_1_D123C"
+  },
+  {
+    "file": "src/rel/main_rel/screen_effect_b.c",
+    "fn": "fn_1_7B558_models",
+    "why": "r710: `lbl_1_bss_6D774` is the 32-byte host header `fn_1_D35D4` (mdlload.c) allocates in front of the decompressed .gma (`data = buffer0 + 32`) and `fn_80071100` (avload.c) hands to `fn_80078DA8` (avdisp_tail.c:299) as `out`: that function stores the count (`out->unk_0 = FZGX_BE32_LOAD(&in->unk_0)`), the entries pointer (`out->unk_8`) and rewrites every {model, name} entry in place as 32-bit host handles (lines 311-323), so the 4-byte reads of the count and of the two entry words are of words the host wrote natively; the model bytes (centre, radius) are read through FZGX_BE_F32_LOAD. The origin enemy_ctrl_c.c:500 is the alias of `entry2` (the header) with `aligned2 = entry2 + 0x20` (the file buffer) in fn_1_D123C"
+  },
+  {
+    "file": "src/rel/main_rel/screen_effect_b_regional.c",
+    "fn": "fn_1_791B0",
+    "why": "r710: `lbl_1_bss_6D774` is the 32-byte host header `fn_1_D35D4` (mdlload.c) allocates in front of the decompressed .gma (`data = buffer0 + 32`) and `fn_80071100` (avload.c) hands to `fn_80078DA8` (avdisp_tail.c:299) as `out`: that function stores the count (`out->unk_0 = FZGX_BE32_LOAD(&in->unk_0)`), the entries pointer (`out->unk_8`) and rewrites every {model, name} entry in place as 32-bit host handles (lines 311-323), so the 4-byte reads of the count and of the two entry words are of words the host wrote natively; the model bytes (centre, radius) are read through FZGX_BE_F32_LOAD. The origin enemy_ctrl_c.c:500 is the alias of `entry2` (the header) with `aligned2 = entry2 + 0x20` (the file buffer) in fn_1_D123C"
+  },
+  {
     "file": "src/rel/main_rel/stcoli.c",
     "fn": "coli_effect_entry_resolve",
     "why": "r260: `entry` is a ColiModelEntry built by coli_build_model_entry (BE32 loads, host counts and frames); the model-file reads of `found` use FZGX_BE16_FIELD/FZGX_BE32_FIELD and byte reads; the .skl link is the member name `name`"

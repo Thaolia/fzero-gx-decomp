@@ -301,7 +301,7 @@ def main():
         known = [f for f in files if any(f.endswith(p) for p in pos)]
         files = known + [str((C.ROOT / p).resolve()) for p in pos if not any(f.endswith(p) for f in known)]
     rows = []
-    for r in C.scan(files, file_scan, label="files", cache=False):
+    for r in C.scan(files, file_scan, label="files", cache=True):     # a pure function of (tu, path): auditall re-runs it per change
         rows.extend(r)
     uniq = {}
     for r in rows:

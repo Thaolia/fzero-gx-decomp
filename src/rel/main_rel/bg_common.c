@@ -187,7 +187,7 @@ struct Table10576C { u32 a[10]; };
 
 /* lbl_1_rodata_78D0: the TU's literal pool; the fields are the words blocks read as data */
 struct bg_common_rodata_78D0 {
-    u8 pad_0[0x4];
+    f32 unk_0;
     f32 unk_4;
     f64 unk_8;
     f32 unk_10, unk_14, unk_18, unk_1C, unk_20, unk_24, unk_28, unk_2C;
@@ -229,6 +229,53 @@ typedef struct {
 
 extern void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, Vec3 *pos, Vec3 *up,
                         Vec3 *dir, Vec3 *side);
+
+/* fzgx:begin fn_1_1030D4 */
+#include "fpscr.h"
+#include "fzgx_ppcfp_muleq.h"
+
+extern const f32 lbl_1_rodata_78D4;
+extern f32 fn_1_9E14C(s32 count, void *keys, f32 t);
+
+void fn_1_1030D4(LightClothEntry *arg, void *unused_arg1) {
+    ColiSub54 *obj;
+    ColiSub54Anim *anim;
+    f32 t;
+    f32 len;
+
+    if (!((arg->flags >> 30) & 1)) {
+        return;
+    }
+    obj = (ColiSub54 *)arg->light.ptr;
+    anim = obj->unk_30;
+    if (obj == 0) {
+        return;
+    }
+    if (anim == 0) {
+        return;
+    }
+    t = lbl_1_data_2A7E0.unk_1C - anim->start;
+    len = anim->end - anim->start;
+    if (obj->mask & 1) {
+        if (t > len) {
+            t = len;
+        }
+    } else {
+        t -= (f32)(len * fpscr_floor(t / len));
+    }
+    t += anim->start;
+    t /= lbl_1_rodata_78D0.unk_0;
+    if (anim->tracks[3].keys != 0) {
+        obj->rx = lbl_1_rodata_78D4 * fn_1_9E14C(anim->tracks[3].count, anim->tracks[3].keys, t);
+    }
+    if (anim->tracks[4].keys != 0) {
+        obj->ry = lbl_1_rodata_78D4 * fn_1_9E14C(anim->tracks[4].count, anim->tracks[4].keys, t);
+    }
+    if (anim->tracks[5].keys != 0) {
+        obj->rz = lbl_1_rodata_78D4 * fn_1_9E14C(anim->tracks[5].count, anim->tracks[5].keys, t);
+    }
+}
+/* fzgx:end fn_1_1030D4 */
 
 /* fzgx:begin fn_1_103264 */
 #include "mathutil_lc.h"
@@ -526,8 +573,6 @@ void fn_1_103AD4(void) {
 /* fzgx:end fn_1_103AD4 */
 
 /* fzgx:begin fn_1_103B00 */
-
-
 extern u32 fn_1_584AC(void);
 extern void fn_80073778(void *, s32);
 extern void fn_80073A58(int, void *, s8);
@@ -1154,7 +1199,6 @@ void fn_1_104730(int index, int use_matrix) {
 /* fzgx:end fn_1_104730 */
 
 /* fzgx:begin fn_1_1049E0 */
-
 #ifndef GAME_MAIN_REL_BG_COMMON_TYPES_H
 #define GAME_MAIN_REL_BG_COMMON_TYPES_H
 
@@ -1432,7 +1476,6 @@ void fn_1_1049E0(void *arg0, f32 arg1) {
 /* fzgx:end fn_1_1049E0 */
 
 /* fzgx:begin fn_1_1050D0 */
-
 #include "dolphin/gx.h"
 
 typedef struct { f32 x, y, z; } Vec;

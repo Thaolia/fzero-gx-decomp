@@ -532,7 +532,6 @@ void fn_1_10240C(uptr arg0, uptr arg1, s32 arg2) {
 /* fzgx:end fn_1_10240C */
 
 /* fzgx:begin fn_1_1024C4 */
-
 f32 fn_1_1024C4(const Point1024C4 *a, const Point1024C4 *b) {
     f32 dz = a->v[2] - b->v[2];
     f32 dy = a->v[1] - b->v[1];
@@ -545,7 +544,6 @@ f32 fn_1_1024C4(const Point1024C4 *a, const Point1024C4 *b) {
 /* fzgx:end fn_1_1024C4 */
 
 /* fzgx:begin fn_1_1024F8 */
-
 /* a model table entry (fn_80078DA8): two 32-bit handles, the model and its name */
 struct Slot8 {
     u32 ptr;
@@ -630,7 +628,6 @@ void fn_1_1024F8(void) {
 /* fzgx:end fn_1_1024F8 */
 
 /* fzgx:begin fn_1_102750 */
-
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -822,7 +819,6 @@ void fn_1_102750(void) {
 /* fzgx:end fn_1_102750 */
 
 /* fzgx:begin fn_1_102C08 */
-
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -1042,49 +1038,3 @@ void fn_1_1030A4(LightClothEntry *self) {
     }
 }
 /* fzgx:end fn_1_1030A4 */
-
-/* fzgx:begin fn_1_1030D4 */
-void fn_1_1030D4(LightClothEntry *arg, void *unused_arg1) {
-    ColiSub54 *obj;
-    ColiSub54Anim *anim;
-    f32 t;
-    f32 len;
-
-    if (!((arg->flags >> 30) & 1)) {
-        return;
-    }
-    obj = (ColiSub54 *)arg->light.ptr;
-    anim = obj->unk_30;
-    if (obj == 0) {
-        return;
-    }
-    if (anim == 0) {
-        return;
-    }
-    t = lbl_1_data_2A7E0.unk_1C - anim->start;
-    len = anim->end - anim->start;
-    if (obj->mask & 1) {
-        if (t > len) {
-            t = len;
-        }
-    } else {
-        t -= (f32)(len * fpscr_floor(t / len));
-    }
-    t += anim->start;
-    t /= lbl_1_rodata_78D0;
-    if (anim->tracks[3].keys != 0) {
-        obj->rx = lbl_1_rodata_78D4 * fn_1_9E14C(anim->tracks[3].count, anim->tracks[3].keys, t);
-    }
-    if (anim->tracks[4].keys != 0) {
-        obj->ry = lbl_1_rodata_78D4 * fn_1_9E14C(anim->tracks[4].count, anim->tracks[4].keys, t);
-    }
-    if (anim->tracks[5].keys != 0) {
-        obj->rz = lbl_1_rodata_78D4 * fn_1_9E14C(anim->tracks[5].count, anim->tracks[5].keys, t);
-    }
-}
-#undef v1
-#undef ARR
-#undef N
-#undef B
-#undef NF
-/* fzgx:end fn_1_1030D4 */

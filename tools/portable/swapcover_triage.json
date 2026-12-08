@@ -2,7 +2,7 @@
  {
   "check": "S-width",
   "zone": "rank",
-  "file": "src/rel/main_rel/spline_d.c",
+  "file": "src/rel/main_rel/spline_d_b.c",
   "fn": "fn_1_F85A0",
   "rank": "HIGH",
   "why": "r370: fn_1_F85A0 encodes the progress table into the card image bytewise (a key word is stored shuffled at +0x60, every other byte is xored with the generator: lbz/xor/stb, the asm loop reads r4+0..7 and the block bytes); a byte read is independent of the byte order and the table it reads is the host-native one. The conversion to on-card order happens afterwards, in fzgx_save_pack_payload -> fzgx_save_x_rank_block (unscramble, convert, scramble with the same key). Read in the asm of fn_1_F85A0 and in spline.c"

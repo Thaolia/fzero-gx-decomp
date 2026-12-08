@@ -29,7 +29,9 @@ What it does, in this order (nothing is written without --apply):
      defines by name (a symbol another unit owns is not the start, even when only this TU reads it); for .rodata/.data the start
      moves down to the lowest such symbol from which the object's bytes equal retail's (string literals and local initialiser
      images have no name in the object); end = start + the object's section size rounded up to a retail symbol boundary;
-     .rodata/.data bytes must equal retail's outside relocated words;
+     .rodata/.data bytes must equal retail's outside relocated words; a literal that a removed unit's `pool` table binds to a retail
+     `.rodata` symbol OUTSIDE the final range and that the object pools once, inside it (a restarted literal pool: retail has the
+     constant twice, one per TU, MWCC once for the whole file), is refused: the link would read the object's copy (`pool_escapes`);
   4. every other unit that overlaps a new range must be a data-import unit: inside the range it is deleted (source,
      units.json, splits, state/dataimports records, hand_owned/hashes entries), at the edge it is trimmed (the definitions of
      the symbols that leave are cut from its source);
@@ -250,6 +252,52 @@ def data_ranges(p, module, elf, names, force=False):
     return ranges, problems, notes
 
 
+_POOL_REF = re.compile(r"^(\w+)(?:\+(0[xX][0-9A-Fa-f]+|\d+))?$")
+
+
+def pool_escapes(p, module, units, elf, ranges):
+    """[str]: the `pool` bindings of the TU's units (units.json `pool`: private `@N` literal of the unit -> retail symbol[+offset]) that the hoist
+    would silently re-route. The hoisted unit owns one `.rodata` range, which `data_ranges` sizes to the whole-TU object; a unit that read
+    its literal from a retail symbol OUTSIDE that range (the second pool of a TU that retail built twice, whose tail stays in the import unit)
+    now reads the object's copy of the same constant, when the object has one (MWCC pools a value once per file): the bytes compare equal and
+    the link is built, but the instruction reads another address. Measured on the single-TU spline_d of r700: `fn_1_FA1D8` (`@39` ->
+    `lbl_1_rodata_7478`) would have read its 2^52 at 0x6E30, a plan that strict `rel_hoist` accepted. A binding whose target is outside the
+    range and whose constant the object does not pool is not reported (the reader keeps naming the retail symbol)."""
+    sec = elf.section(".rodata")
+    if not sec or not sec["size"]:
+        return []
+    rsyms = p.symbols(module)
+    raw, base = p._raw_section(module, ".rodata"), p._section_base(module, ".rodata")
+    if raw is None:
+        return []
+    mine = [(lo, hi) for name, lo, hi, _ in ranges if name == ".rodata"]
+    start = min((lo for lo, _ in mine), default=None)
+    if start is None:
+        return []
+    have = bytes(elf.data[sec["offset"]:sec["offset"] + sec["size"]])
+    out = []
+    for u in units:
+        for key, ref in sorted((u.get("pool") or {}).items()):
+            m = _POOL_REF.match(str(ref))
+            sym = rsyms.get(m[1]) if m else None
+            if not key.startswith("@") or sym is None or sym.section != ".rodata":
+                continue
+            addr = sym.addr + (int(m[2], 0) if m[2] else 0)
+            if any(lo <= addr < hi for lo, hi in mine):
+                continue
+            # a double (an 8-byte retail object, 8-aligned) is compared whole, anything else is a 4-byte word
+            w = 8 if sym.end - addr == 8 and addr % 8 == 0 else 4
+            val = bytes(raw[addr - base:addr - base + w])
+            at = next((o for o in range(0, len(have) - w + 1, w) if have[o:o + w] == val), None) if len(val) == w else None
+            if at is None:
+                continue
+            out.append(f"{u['source']}: pool `{key}` -> {ref} ({addr:#x}, {val.hex()}) lies outside the .rodata range "
+                       f"{', '.join(f'{lo:#x}..{hi:#x}' for lo, hi in mine)}, but the object pools the same constant at {start + at:#x}: "
+                       f"the link would read it there. Retail has the constant twice (one pool per TU): cut the TU in tus.json "
+                       f"at the function that begins the second pool (tuboundary.rodata_restart names it) and hoist the parts alone")
+    return out
+
+
 def plan(p, tu, text=None, force=False):
     """`text` replaces the file (rel_hoist_src.py --check compiles its proposal this way). `force`: see data_ranges, plus the `.text` size
     refusal becomes a `FORCED:` note (the result is a measurement aid: `--apply` refuses it)."""
@@ -292,6 +340,8 @@ def plan(p, tu, text=None, force=False):
     ranges = [(".text", lo, hi, 4)]
     rsyms = p.symbols(module)
     dranges, problems, notes = data_ranges(p, module, elf, names, force=force)
+    for esc in pool_escapes(p, module, units, elf, dranges):
+        (notes.append("FORCED: " + esc) if force else problems.append(esc))
     if problems:
         raise ValueError("\n  ".join(problems + (["notes:"] + notes if notes else [])))
     ranges += dranges
@@ -338,8 +388,9 @@ def diagnose(p, tu, text=None):
     if bad or (elf.section(".fzgxpool") or {"size": 0})["size"]:
         out.append("(the data sections are not compared with retail while scaffolding is in the object: its copies change their size)")
         return out
-    _, problems, notes = data_ranges(p, module, elf, names)
+    dranges, problems, notes = data_ranges(p, module, elf, names)
     out += problems
+    out += pool_escapes(p, module, units, elf, dranges)
     out += ["note: " + n for n in notes if not n.startswith("boundary: ")]
     return out
 
