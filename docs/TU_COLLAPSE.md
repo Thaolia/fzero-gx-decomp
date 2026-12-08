@@ -867,6 +867,10 @@ A block-format REL TU whose functions are separate units carries per-function sc
 (`fzgx_pool_*`) and `.fzgxpool` primer functions that fix MWCC's section layout. The hoist replaces them by ONE
 definition per object under its retail name and makes the TU one unit (`.text/.rodata/.data/.bss`). Steps, in order:
 
+0. (r670) `python3 tools/consolidate/rel_diag.py TU [--measure]` first: read-only, per TU the devices a hoist could remove (an upper
+   bound), the classified blockers (scaffold, pool, views, headertype, aggregate, strings, window, bounds, foreign, profile) and
+   the next command for each. The dominant blocker is `redeclared`: a header type against the scaffold type (`typedefs.json` plus
+   `fzgx headers --only`). Objects another TU owns: `rel_hoist_src.py --extern` declares them `extern` instead of defining them.
 1. `python3 tools/consolidate/rel_hoist_src.py rel/MODULE/TU.c [--static-helpers] --out NEW.c --check` proposes the source
    half: it maps every alias to the retail object it stands for (the owner's name, or `lbl_<m>_<section>_<ADDR>` for an
    address inside a symbol dtk could not split), emits the definitions sorted by address (`= 0` on scalars), deletes the

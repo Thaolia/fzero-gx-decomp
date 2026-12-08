@@ -147,7 +147,7 @@ typedef struct {
 extern Obj_17_bss_60 lbl_17_bss_60;
 
 // lbl_17_data_63190: .data size 0xA40, 3 refs from interview.c
-extern u8 lbl_17_data_63190[0xA40];
+extern u8 lbl_17_data_63190[41 * 16 * sizeof(void *)];
 
 // lbl_17_bss_58: .bss size 0x8, 3 refs from interview.c
 extern u32 lbl_17_bss_58[2];

@@ -6,7 +6,7 @@ the current directory as the tree).
 Every audit that bit the port is run on the change and its rows are compared with what is already known:
 
   baseline audits (stride evalorder localinit libembed numconv byteorder extsize padptr rawoff blobstruct gccall
-  protomatch rawgaps ptrwalk fmtargs initview textword threadsites idxunder regread heapbudget leakpair viewshift cbview cbsize poolcap gxstore fpfuse staleobj shortarr swapcover bitfield, and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
+  protomatch rawgaps ptrwalk fmtargs initview textword threadsites idxunder regread heapbudget leakpair viewshift cbview cbsize cbslot poolcap gxstore fpfuse staleobj shortarr swapcover bitfield, and twin when a *_regional.c is in the change): the findings are turned into auditall.py's keys
   `tool|class|file|function|message` (its adapters, no line numbers) and compared with
   state/portable/audit_baseline.json. A key that is not in the baseline and has severity med or higher is NEW and
   fails; known keys pass. The baseline file is never written.
@@ -31,7 +31,7 @@ Two granularities (`full` / `quick`, the columns of SPECS):
   --audits-new-only   only the audits that can be pointed at files, run on the change alone (stride, evalorder,
                       localinit, libembed, numconv, byteorder, gccall, idxunder) and stream/ctxview on the change plus the
                       .c files of its module directory (their evidence is per module). The whole-tree audits
-                      (extsize, padptr, rawoff, blobstruct, twin, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword, threadsites, regread, heapbudget, leakpair, viewshift, cbview, cbsize, poolcap, shortarr, swapcover) are skipped.
+                      (extsize, padptr, rawoff, blobstruct, twin, protomatch, rawgaps, ptrwalk, fmtargs, initview, textword, threadsites, regread, heapbudget, leakpair, viewshift, cbview, cbsize, cbslot, poolcap, shortarr, swapcover) are skipped.
                       Quicker, less evidence: numconv and byteorder see no other file, a baseline key that carries a
                       cross-file note can read as new.
 An audit that passes the budget (--audit-timeout, default 240 s) is killed with its process group: WARN, not FAIL.
@@ -121,6 +121,7 @@ SPECS = [
     _spec("viewshift", "tree", None),
     _spec("cbview", "tree", None, rowfile=_cbview_files),
     _spec("cbsize", "tree", None, rowfile=_cbview_files),
+    _spec("cbslot", "tree", None),
     _spec("poolcap", "tree", None, rowfile=_poolcap_files),
     _spec("gxstore", "tree", None),
     _spec("shortarr", "tree", None),

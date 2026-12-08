@@ -278,7 +278,7 @@ rel/main_rel/archive/fn_1_12ADA0.c:
 rel/main_rel/archive/fn_1_12AF50.c:
 	.text       start:0x0012AF50 end:0x0012B664 align:4
 
-rel/main_rel/archive/fn_1_130F98.c:
+rel/main_rel/custom_memcard/fn_1_130F98.c:
 	.text       start:0x00130F98 end:0x00131194 align:4
 
 rel/main_rel/custom_memcard/fn_1_1312F0.c:
@@ -519,7 +519,7 @@ rel/main_rel/accessory_b/fn_1_128F10.c:
 	.text       start:0x00128F10 end:0x0012A290 align:4
 	.rodata     start:0x00008068 end:0x00008160 align:8
 	.data       start:0x000405C8 end:0x00040600 align:8
-	.bss        start:0x00089760 end:0x000897A8 align:32
+	.bss        start:0x00089760 end:0x000897A0 align:32
 
 
 rel/main_rel/sel_static_disp/fn_1_139AEC.c:
@@ -563,7 +563,7 @@ rel/main_rel/sel_static_disp_c/fn_1_14F270.c:
 rel/main_rel/ghost/fn_1_EB85C.c:
 	.text       start:0x000EB85C end:0x000EB8F4 align:4
 
-rel/main_rel/archive/fn_1_130EE8.c:
+rel/main_rel/custom_memcard/fn_1_130EE8.c:
 	.text       start:0x00130EE8 end:0x00130F98 align:4
 
 rel/main_rel/spline_d/fn_1_F9F2C.c:
@@ -798,7 +798,10 @@ rel/main_rel/phys/fn_1_E52F8.c:
 	.text       start:0x000E52F8 end:0x000E5430 align:4
 
 rel/main_rel/screen_effect/fn_1_788B0.c:
-	.text       start:0x000788B0 end:0x000789E8 align:4
+	.text       start:0x000788B0 end:0x000789AC align:4
+
+rel/main_rel/screen_effect_b/fn_1_789AC.c:
+	.text       start:0x000789AC end:0x000789E8 align:4
 
 rel/main_rel/camera_b/fn_1_A888.c:
 	.text       start:0x0000A888 end:0x0000ABAC align:4
@@ -883,7 +886,7 @@ rel/main_rel/screen_effect_b/fn_1_78EBC.c:
 	.text       start:0x00078EBC end:0x00079100 align:4
 
 
-rel/main_rel/archive/fn_1_131194.c:
+rel/main_rel/custom_memcard/fn_1_131194.c:
 	.text       start:0x00131194 end:0x001312F0 align:4
 
 rel/main_rel/screen_effect_b/fn_1_7AA50.c:
@@ -6882,7 +6885,7 @@ rel/main_rel/data/lbl_1_bss_7ACD8.c:
 	.bss        start:0x0007ACD8 end:0x0007ACE0 align:8
 
 rel/main_rel/data/lbl_1_bss_897A8.c:
-	.bss        start:0x000897A8 end:0x0008B2E0 align:8
+	.bss        start:0x000897A0 end:0x0008B2E0 align:8
 
 rel/main_rel/data/lbl_1_bss_8B2E0.c:
 	.bss        start:0x0008B2E0 end:0x0008B3A0 align:32

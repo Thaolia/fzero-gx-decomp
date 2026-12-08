@@ -2,6 +2,7 @@
 """Propose the SOURCE half of a TU hoist: one definition per owned object, under its retail name, no scaffolding.
 
   rel_hoist_src.py rel/MODULE/TU.c [--symbols symbols.txt] [--out FILE | --apply] [--static-helpers] [--check]
+                   [--extern [--extern-sym A,B] [--own A,B]]
 
 Reads the TU file and rewrites it the way the pilot (main_rel/get_line.c, r620) was done by hand:
 
@@ -19,7 +20,16 @@ Reads the TU file and rewrites it the way the pilot (main_rel/get_line.c, r620) 
      `((u8 *)HOLDER + off)` when a longer retail object (one dtk symbol over several strings) holds the bytes;
   3. the alias groups, the `.fzgxpool` primer functions and the `extern` lines of the objects now defined are deleted, and
      every use is renamed (`NAME[0]` of a now scalar object becomes `NAME`);
-  4. a leftover `fzgx_interior.h` include is dropped when nothing uses FZGX_OWNER any more.
+  4. a leftover `fzgx_interior.h` include is dropped when nothing uses FZGX_OWNER any more; `fzgx_endian.h` / `mmu_addr.h` are included when
+     the text uses their macros (an imported `.data` initialiser with FZGX_BE32_WORD: MWCC stopped at "illegal constant expression").
+
+--extern (r670): an object another TU owns is declared `extern`, never defined (the port links each definition alone: a second definition
+of a retail symbol is a duplicate). Ownership is tools/fzgx/tuboundary.py `Ownership.classify`: the configuration first (a split of another
+TU's non-import unit, another TU's tus.json `.data` window), the references second (only other TUs' functions read it, or it is shared and
+outside the span of the objects only this TU reads); a reference-only verdict is dropped when this TU's code names the object (retail
+reaches it off a cluster base) and the object stays defined, noted `defined here`. An interior address of a foreign symbol is not an
+object: its aliases become `((u8 *)HOLDER + off)`. A header (or an `extern` line of the file) that declares the object already is left
+alone; otherwise one `extern T NAME[..];` carries the scaffold's type. `--extern-sym` forces names, `--own` exempts them.
 
 It does NOT touch typedefs.json / generated headers / symbols.txt / units: it prints what is to be done (the owner type
 the header declares against the type now defined, the new symbol names). The MWCC bytes are the proof, not the tool:
@@ -79,6 +89,7 @@ class Obj:
         self.real_use = False   # an alias of it appears outside the alias groups and the layout primers
         self.primer_use = False  # an alias of it appears in a layout primer (the `.fzgxpool` functions that order the `.bss`)
         self.interior = False   # its address is inside a retail symbol (not the start of one)
+        self.foreign = None     # why another TU owns it (--extern): the TU declares it `extern` instead of defining it
 
     @property
     def primer_only(self):
@@ -442,6 +453,48 @@ def lift_types(text, first, needed):
     return text[:k] + "\n".join(pieces) + "\n" + text[k:], [n for _, _, n in lifted], missing
 
 
+MACRO_HEADERS = ("fzgx_endian.h", "mmu_addr.h")
+
+
+def ensure_macro_includes(text):
+    """Add the include of a macro-only header the text uses and does not include (FZGX_BE32_WORD of an imported `.data` initialiser, r670
+    spline_d: MWCC then stops at `illegal constant expression`). Under MWCC the macros are the identity, so no byte changes. Returns (text, [headers])."""
+    added = []
+    for h in MACRO_HEADERS:
+        path = ROOT / "include" / h
+        if not path.exists() or re.search(rf'^#include\s+"{re.escape(h)}"', text, re.M):
+            continue
+        names = [n for n in re.findall(r"^[ \t]*#[ \t]*define[ \t]+(\w+)", path.read_text(), re.M) if not n.endswith("_H")]
+        if not any(re.search(rf"\b{re.escape(n)}\b", text) for n in names):
+            continue
+        m = re.search(r'^#include\s+"types\.h"[ \t]*\n', text, re.M)
+        k = m.end() if m else 0
+        text = text[:k] + f'#include "{h}"\n' + text[k:]
+        added.append(h)
+    return text, added
+
+
+def included_decls(text):
+    """{name: type text} of every `extern T NAME[..];` that the text's `#include "..."` lines reach (include/, depth 4): a foreign object that a
+    header already declares needs no declaration of its own (a second one with another type is a redeclaration error)."""
+    out, seen = {}, set()
+    ext = re.compile(r"^extern\s+((?:const\s+)?\w[\w\s]*?\s*\**)\s*\b(\w+)\b\s*(\[[^\]]*\])?;", re.M)
+
+    def walk(src, depth):
+        for inc in re.findall(r'^#include\s+"([^"]+)"', src, re.M):
+            f = ROOT / "include" / inc
+            if inc in seen or not f.is_file():
+                continue
+            seen.add(inc)
+            body = f.read_text()
+            for m in ext.finditer(body):
+                out.setdefault(m.group(2), m.group(1).strip() + (m.group(3) or ""))
+            if depth < 4:
+                walk(body, depth + 1)
+    walk(text, 0)
+    return out
+
+
 def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None, views=None):
     notes = []
     junk = sorted((o for o in objs.values() if o.primer_only), key=lambda o: o.addr)
@@ -476,7 +529,7 @@ def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None, views=
     out.append(text[pos:])
     text = "".join(out)
     text = PRIMER.sub("", text)
-    names = {o.name for o in objs.values()}
+    names = {o.name for o in objs.values() if not o.foreign}
     text = re.sub(r"^extern\s+(?:const\s+)?\w+(?:\s*\*+)?\s*\b(\w+)\b\s*(?:\[[^\]]*\])?;[ \t]*\n",
                   lambda m: "" if m.group(1) in names else m.group(0), text, flags=re.M)
     # every alias to its object in ONE pass (one substitution per alias made the cost quadratic)
@@ -503,13 +556,28 @@ def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None, views=
     block = ["/* The objects of this TU, in retail order. MWCC lays zero initialised objects out in definition order",
              " * (uninitialised ones follow their first use), so every scalar carries `= 0`. */"]
     bad, imported, pre_lines, unverified = [], [], [], []
-    imp = import_defs(module, [o.name for o in objs.values() if o.definition(lambda t: True) is None]) if module else {}
+    imp = import_defs(module, [o.name for o in objs.values() if not o.foreign and o.definition(lambda t: True) is None]) if module else {}
     # the names the file already defines under their retail name, found once
     defined = {m.group(1) for m in re.finditer(
         r"^(?!extern\b|static\b|return\b|goto\b|else\b|case\b|typedef\b)[A-Za-z_][\w \t\*]*?\b(\w+)\s*(?:\[[^\]]*\])*\s*(?:=|;)", text, re.M) if m.group(1) in names}
     tidx = TypeIndex(text)
     scalar = lambda t: scalar_type(t, tidx)
+    # objects another TU owns (--extern): declared, never defined. A header that the text includes, or an `extern` line the file kept, declares
+    # it already; otherwise one `extern` line carries the scaffold's type (or an unsized byte array when the scaffold knew none)
+    hdecl = included_decls(text) if any(o.foreign for o in objs.values()) else {}
+    kept = {m.group(1) for m in re.finditer(r"^extern\s+[^;(]*?\b(\w+)\s*(?:\[[^\]]*\])*\s*;", text, re.M)}
+    externs = []
+    for o in sorted((o for o in objs.values() if o.foreign), key=lambda o: ((".rodata", ".data", ".bss").index(o.sec), o.addr)):
+        if o.name in hdecl or o.name in kept:
+            notes.append(f"{o.name}: another TU owns it ({o.foreign}); declared already by {'a header' if o.name in hdecl else 'the file'}, left alone")
+            continue
+        ty = re.sub(r"\bstatic\s+", "", o.type or "u8").strip()
+        arr = o.arr if o.type else "[]"
+        externs.append(f"extern {ty}{'' if ty.endswith('*') else ' '}{o.name}{arr};")
+        notes.append(f"{o.name}: another TU owns it ({o.foreign}); `extern {ty} {o.name}{arr};` instead of a definition")
     for o in sorted(objs.values(), key=lambda o: ((".rodata", ".data", ".bss").index(o.sec), o.addr)):
+        if o.foreign:
+            continue
         if o.name in defined:
             notes.append(f"{o.name}: the file already defines it under its retail name (kept in place, its order decides)")
             continue
@@ -548,12 +616,15 @@ def rewrite(text, objs, defs, aliases, syms, static_helpers, module=None, views=
             notes.append("type declarations moved up before the objects' block (they were inside function blocks): " + ", ".join(moved[:8]))
         k = text.find("/* fzgx:begin")
     if k >= 0:
-        text = text[:k] + "".join(i + "\n" for i in pre_lines) + "\n".join(block) + "\n\n" + text[k:]
+        text = text[:k] + "".join(i + "\n" for i in pre_lines) + "".join(e + "\n" for e in externs) + "\n".join(block) + "\n\n" + text[k:]
     else:
         m = re.match(r"(?:(?:#include[^\n]*|extern[^\n]*|)\n)*", text)
         end = m.end()
-        text = text[:end] + ("\n" if not text[:end].endswith("\n\n") else "") + "".join(i + "\n" for i in pre_lines) + "\n".join(block) + "\n\n" + text[end:].lstrip("\n")
+        text = text[:end] + ("\n" if not text[:end].endswith("\n\n") else "") + "".join(i + "\n" for i in pre_lines) + "".join(e + "\n" for e in externs) + "\n".join(block) + "\n\n" + text[end:].lstrip("\n")
     text = re.sub(r"\n{3,}", "\n\n", text)
+    text, added = ensure_macro_includes(text)
+    if added:
+        notes.append("included " + ", ".join(added) + " (the text uses its macros: the definitions come before the blocks' own includes)")
     return text, notes, bad
 
 
@@ -621,6 +692,42 @@ def size_fixes(p, module, objs, elf):
     return out
 
 
+def mark_foreign(objs, views, module, tu, auto, forced, own):
+    """Set `Obj.foreign` on the objects another TU owns (`tuboundary.Ownership`; `forced` names more, `own` names the exceptions). An interior
+    object of a foreign symbol (an address inside it, not a symbol of its own) is not declared: its aliases become views of the holder."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from fzgx import tuboundary
+    from fzgx.project import Project
+    ow = tuboundary.Ownership(Project(), module, tu)
+    kept = []
+    for key, o in sorted(objs.items(), key=lambda kv: kv[1].addr):
+        if o.name in own:
+            continue
+        if o.name in forced:
+            o.foreign = "named by --extern-sym"
+        elif auto:
+            verdict, why = ow.classify(o.sec, o.addr)
+            if verdict == "foreign" or (verdict == "foreign?" and not o.real_use):
+                o.foreign = why
+            elif verdict == "foreign?":
+                kept.append(f"{o.name}: {why}, but this TU's code names it (retail reaches it off a cluster base): defined here (--extern-sym {o.name} to declare it)")
+        if not o.foreign or not o.interior:
+            continue
+        h = ow.holder(o.sec, o.addr)
+        if h is None or h.addr == o.addr:
+            continue
+        outer = objs.get((o.sec, h.addr))
+        if outer is None:
+            outer = Obj(h.name, o.sec, h.addr, o.mod)
+            outer.foreign = o.foreign
+            objs[(o.sec, h.addr)] = outer
+        for al in o.aliases:
+            views[al] = (outer, o.addr - h.addr)
+            outer.aliases.add(al)
+        del objs[key]
+    return kept
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tu")
@@ -630,6 +737,12 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--static-helpers", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--extern", action="store_true",
+                    help="declare `extern` (never define) the objects another TU owns: a split of another TU's unit, another TU's tus.json `.data` window, "
+                         "or only other TUs' functions read it / shared and outside this TU's span (tuboundary.Ownership); an interior address of such an "
+                         "object becomes a view of it")
+    ap.add_argument("--extern-sym", default="", metavar="A,B", help="more objects to declare extern (implies --extern for them)")
+    ap.add_argument("--own", default="", metavar="A,B", help="objects --extern would call foreign that this TU defines anyway")
     ap.add_argument("--headers", help="generated headers to compare the types against (default include/rel/<module>)")
     a = ap.parse_args()
     path = Path(a.file) if a.file else ROOT / "src" / a.tu
@@ -641,12 +754,14 @@ def main():
     syms = load_symbols(a.symbols or ROOT / "config/GFZE01" / module / "symbols.txt")
     text, strings = pool_strings(text)
     objs, defs, aliases, unsupported, views = analyse(text, syms, module)
+    if a.extern or a.extern_sym:
+        kept_own = mark_foreign(objs, views, module, a.tu, auto=a.extern, forced={n for n in a.extern_sym.split(",") if n}, own={n for n in a.own.split(",") if n})
     new, notes, bad = rewrite(text, objs, defs, aliases, syms, a.static_helpers, module, views)
     if strings:
         notes.append(f"{len(strings)} pool string copies went back to literals: " + ", ".join(strings[:4]) + (" ..." if len(strings) > 4 else ""))
     for o in sorted(objs.values(), key=lambda o: (o.sec, o.addr)):
         print(f"{o.sec:7} {o.addr:#09x} {o.name:24} {(o.type or '?')}{o.arr} <- {', '.join(sorted(o.aliases))}", file=sys.stderr)
-    for n in notes:
+    for n in notes + (kept_own if (a.extern or a.extern_sym) else []):
         print("note:", n, file=sys.stderr)
     hdir = Path(a.headers) if a.headers else ROOT / "include/rel" / module
     mismatched = {}  # object -> (header declaration, new type, [headers])
@@ -666,7 +781,7 @@ def main():
             decls.setdefault(n, []).append((h.name, d))
     for o in sorted(objs.values(), key=lambda o: o.addr):
         mine = (o.type or "").replace("static ", "").strip() + o.arr
-        if not mine:
+        if not mine or o.foreign:
             continue  # no definition emitted for it (listed under MANUAL)
         for hname, decl in decls.get(o.name, []):
             if decl.replace(" ", "") != mine.replace(" ", ""):

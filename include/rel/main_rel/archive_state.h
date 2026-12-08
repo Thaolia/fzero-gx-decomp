@@ -6,8 +6,8 @@
 
 /* Hand-owned: archive.c's archive table, .bss 0x897A0-0x8B2E0 (lbl_1_bss_897A0, 897A4, 897A8,
  * 897AC). fn_1_12A8A4, fn_1_12A9BC and fn_1_12AB38 read the run through one view of
- * &lbl_1_bss_897A0. Under MWCC the retail objects keep their definitions (accessory_b.c,
- * data/lbl_1_bss_897A8.c). Elsewhere the run is one ArchiveState, so those views reach the
+ * &lbl_1_bss_897A0. Under MWCC the retail objects keep their definitions
+ * (data/lbl_1_bss_897A8.c). Elsewhere the run is one ArchiveState, so those views reach the
  * table instead of whatever the linker places after a 4-byte object: every retail name, and
  * the byte views archive.c's per-function copies take of them, name its members. An entry
  * ends with the heap block of the archive it holds, a pointer, so its stride and the position

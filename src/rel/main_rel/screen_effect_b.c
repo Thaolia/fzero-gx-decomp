@@ -332,6 +332,25 @@ extern struct fn_1_7A240_lbl_1_rodata_3278 lbl_1_rodata_3278;
 extern f32 fn_1_A71AC(void);
 extern void *fn_1_7A67C(EffectTable *table);
 
+/* fzgx:begin fn_1_789AC noprologue */
+#include "types.h"
+#include "rel/main_rel/globals.h"
+#include "rel/main_rel/screen_effect.h"
+
+extern void fn_1_79810(void);
+extern void fn_1_79948(void);
+extern void fn_1_791B0(void);
+extern void fn_1_9A1E8(void);
+
+void fn_1_789AC(void) {
+    fn_1_79810();
+    fn_1_79948();
+    fn_1_791B0();
+    fn_1_9A1E8();
+    lbl_1_data_1DFA4.unk_4 = 0;
+}
+/* fzgx:end fn_1_789AC */
+
 /* fzgx:begin fn_1_789E8 */
 /* begin game/main_rel/car_types.h (deltawave784/fzgx, CC0) */
 #ifndef GAME_MAIN_REL_CAR_TYPES_H
@@ -825,7 +844,6 @@ void fn_1_791B0(void) {
 /* fzgx:end fn_1_791B0 */
 
 /* fzgx:begin fn_1_7926C */
-
 #pragma section code_type ".fzgxpool"
 static const u32 fn_1_7926C_fzgx_pool_table1[1] = {0x04050000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fn_1_7926C_fzgx_pool_keep1(void) { const u32 *volatile cp; cp = fn_1_7926C_fzgx_pool_table1; }  /* fzgx-allow: S2 pool primer sink */
@@ -2512,7 +2530,6 @@ void fn_1_7B218(s32 enabled) {
 /* fzgx:end fn_1_7B218 */
 
 /* fzgx:begin fn_1_7B2E8 */
-
 typedef struct {
     f32 unk_0;
     u32 unk_4;
@@ -2763,7 +2780,6 @@ void fn_1_7B4C0(void) {
 /* fzgx:end fn_1_7B4C0 */
 
 /* fzgx:begin fn_1_7B558 */
-
 typedef struct fn_1_7B558_List {
     u32 count;
     u32 pad_4;

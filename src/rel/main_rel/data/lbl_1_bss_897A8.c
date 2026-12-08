@@ -16,6 +16,8 @@ CHECK_SIZE(ArchiveState, 0x1B40);
 
 
 #ifdef __MWERKS__
+extern u32 lbl_1_bss_897A0;
+extern u32 lbl_1_bss_897A4;
 extern u32 lbl_1_bss_897A8;
 extern Obj_1_bss_897AC lbl_1_bss_897AC;
 
@@ -26,6 +28,8 @@ __declspec(section ".data") Obj_1_bss_897AC lbl_1_bss_897AC __attribute__((align
 
 
 __declspec(section ".data") u32 lbl_1_bss_897A8 __attribute__((aligned(8)));
+__declspec(section ".data") u32 lbl_1_bss_897A4 __attribute__((aligned(4)));
+__declspec(section ".data") u32 lbl_1_bss_897A0 __attribute__((aligned(4)));
 #else
 ArchiveState archive_state __attribute__((aligned(32)));
 #endif

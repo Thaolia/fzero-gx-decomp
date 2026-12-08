@@ -321,6 +321,100 @@ def neighbour_sharing(p, module: str, only: str | None = None, tus: Sequence[dic
     return out
 
 
+class Ownership:
+    """Who owns a retail `.rodata/.data/.bss` address, read from the configuration first and from the references second (r670;
+    `rel_hoist_src.py --extern` and `rel_diag.py` share it, so a hoist and its diagnosis cannot disagree).
+
+    `classify(section, addr)` returns `(verdict, reason)`:
+
+      * `foreign`  : the CONFIGURATION gives it to another TU: the splits give the address to a unit that is not a data import and belongs to
+        another TU (a hoisted TU), or, for `.data`, it lies in another TU's tus.json window and not in this TU's.
+      * `foreign?` : the REFERENCES say so: every function that reads the symbol holding it belongs to other TUs, or this TU and others read
+        it and it lies outside the span of the objects only this TU reads. Retail addresses the members of a cluster off ONE base symbol, so a
+        function can reach an object without naming it: callers that know the TU's code touches the object (an alias used outside the primers)
+        keep it (`rel_hoist_src.py --extern` does).
+      * `own`      : this TU owns it. A hoisted split of this TU, this TU's tus.json window, only this TU reads the symbol, or it is shared but
+        lies inside the span of this TU's exclusive objects (a head/tail object a neighbour reads too is inside the TU's range).
+      * `unknown`  : nobody reads the symbol that holds it (a gap object): the caller decides (the hoist defines it).
+
+    A data-import unit never decides: `rel_hoist.py` trims or deletes it. The tus.json window exists for `.data` only, so `.bss` and
+    `.rodata` objects are decided by the references."""
+
+    def __init__(self, p, module: str, tu: str):
+        self.p, self.module = p, module
+        self.file = tu.rsplit("/", 1)[-1]
+        path = p.module_config_dir(module) / "tus.json"
+        self.tus = json.loads(path.read_text())["tus"] if path.exists() else []
+        mine = next((t for t in self.tus if t["file"] == self.file), None)
+        units = {u["source"]: u for u in p.load_units()}
+        # the functions the TU FILE compiles (units.json `tu`), not tus.json's list: a TU whose map and file disagree is the very case to report
+        built = {s for u in units.values() if u.get("tu") == tu for s in u.get("symbols", [])}
+        self.funcs = built or (set(mine["functions"]) if mine else set())
+        self.window = tuple(mine["data"]) if mine and mine.get("data") and mine["data"][1] > mine["data"][0] else None
+        self.where = {f: t["file"] for t in self.tus for f in t["functions"]}
+        self.hard: Dict[str, List[Tuple[int, int, str]]] = defaultdict(list)  # section -> [(start, end, "own"|<other TU>)]
+        for s in p.splits(module):
+            u = units.get(s.unit)
+            if u is None or u.get("data") or s.section == ".text":
+                continue
+            self.hard[s.section].append((s.start, s.end, "own" if u.get("tu") == tu else (u.get("tu") or s.unit)))
+        syms = p.symbols(module)
+        self.syms = syms
+        self.by_sec: Dict[str, List] = defaultdict(list)
+        for s in syms.values():
+            if s.kind == "object" and s.section in (".rodata", ".data", ".bss"):
+                self.by_sec[s.section].append(s)
+        for v in self.by_sec.values():
+            v.sort(key=lambda s: s.addr)
+        users: Dict[str, set] = defaultdict(set)
+        for name, fn in p.function_asm(module).items():
+            for r in fn.refs:
+                if r in syms and syms[r].kind == "object":
+                    users[r].add(name)
+        self.users = users
+        self.span: Dict[str, Tuple[int, int]] = {}
+        for sec, lst in self.by_sec.items():
+            ex = [s for s in lst if users.get(s.name) and users[s.name] <= self.funcs]
+            if sec == ".data" and self.window:
+                inside = [s for s in ex if self.window[0] <= s.addr < self.window[1]]
+                ex = inside or ex
+            if ex:
+                self.span[sec] = (min(s.addr for s in ex), max(s.end for s in ex))
+
+    def holder(self, section: str, addr: int):
+        import bisect
+        lst = self.by_sec.get(section, [])
+        i = bisect.bisect_right([s.addr for s in lst], addr) - 1
+        for j in range(i, max(i - 8, -1), -1):
+            if lst[j].addr <= addr < lst[j].addr + max(lst[j].size, 1):
+                return lst[j]
+        return None
+
+    def classify(self, section: str, addr: int) -> Tuple[str, str]:
+        for lo, hi, who in self.hard.get(section, []):
+            if lo <= addr < hi:
+                return ("own", "a split of this TU") if who == "own" else ("foreign", f"a split of {who}")
+        if section == ".data":
+            for t in self.tus:
+                if t["file"] != self.file and t.get("data") and t["data"][0] <= addr < t["data"][1]:
+                    mine = self.window and self.window[0] <= addr < self.window[1]
+                    return ("own", "tus.json window of this TU") if mine else ("foreign", f"tus.json data window of {t['file']}")
+        h = self.holder(section, addr)
+        if h is None or not self.users.get(h.name):
+            return "unknown", "no function reads the symbol that holds it"
+        u = self.users[h.name]
+        if u <= self.funcs:
+            return "own", "only this TU reads it"
+        if not (u & self.funcs):
+            others = sorted({self.where.get(f, "?") for f in u})
+            return "foreign?", f"only {', '.join(others[:3])} read(s) it"
+        lo, hi = self.span.get(section, (0, 0))
+        others = sorted({self.where.get(f, "?") for f in u - self.funcs})
+        if lo <= addr < hi:
+            return "own", f"shared with {', '.join(others[:3])} but inside this TU's span {lo:#x}..{hi:#x}"
+        return "foreign?", f"shared with {', '.join(others[:3])} and outside this TU's span {lo:#x}..{hi:#x}"
+
+
 def main(argv=None) -> int:
     import argparse
     import sys

@@ -141,10 +141,6 @@ extern void fn_80072864(u32 arg0);
 extern s32 fn_8006FDEC(void);
 extern void fn_8006FEFC(void);
 extern void fn_8006FD1C(void);
-extern void fn_1_79810(void);
-extern void fn_1_79948(void);
-extern void fn_1_791B0(void);
-extern void fn_1_9A1E8(void);
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_1_76650(ScreenEffectSlot *effect);
 extern void fn_1_4E500(void);
@@ -277,7 +273,6 @@ extern void fn_800384FC(u8 numMajor, u8 numMinor);
 #include "dolphin/gx_wgpipe.h"
 #include "fzgx_interior.h"
 
-
 /* fzgx:begin fn_1_72648 */
 void fn_1_72648(void) {
     if (lbl_1_bss_6C8DC[0] != 0) {
@@ -367,7 +362,6 @@ void fn_1_727BC(u8 arg0, u8 arg1) {
 /* fzgx:end fn_1_727BC */
 
 /* fzgx:begin fn_1_72848 */
-
 void fn_1_72848(void) {
     u8 i;
 
@@ -380,7 +374,6 @@ void fn_1_72848(void) {
 /* fzgx:end fn_1_72848 */
 
 /* fzgx:begin fn_1_728B0 */
-
 void fn_1_728B0(void) {
     u8 i;
     ScreenEffectSlot *obj;
@@ -409,7 +402,6 @@ void fn_1_728B0(void) {
 /* fzgx:end fn_1_728B0 */
 
 /* fzgx:begin fn_1_72980 */
-
 void fn_1_72980(ScreenEffectSlot *arg0) {
     int index;
     u8 *entry;
@@ -1515,7 +1507,6 @@ char lbl_1_data_1DC54[] = "Error!: ScrefcSetMode   Manager is Full\n";
 /* fzgx:end fn_1_76218 */
 
 /* fzgx:begin fn_1_76448 */
-
 void fn_1_76448(ScreenEffectSlot *arg0, u32 arg1) {
     u32 v0;
     s32 v1;
@@ -1532,7 +1523,6 @@ void fn_1_76448(ScreenEffectSlot *arg0, u32 arg1) {
 /* fzgx:end fn_1_76448 */
 
 /* fzgx:begin fn_1_76504 */
-
 /* The strings at lbl_1_data_1D960 + 0x160 and + 0x2F4 are the separate objects lbl_1_data_1DAC0 and lbl_1_data_1DC54. */
 #ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
 #define SCREEN_EFFECT_FILE(data) ((const char *)(data) + 0x160)
@@ -1711,8 +1701,6 @@ void fn_1_76964(ScreenEffectSlot *obj) {
 /* fzgx:end fn_1_76964 */
 
 /* fzgx:begin fn_1_769FC */
-
-
 void fn_1_769FC(ScreenEffectSlot *arg0, u8 index)
 {
     lbl_1_bss_6C8E8 = fn_80008E84(lbl_1_bss_6C8E4);
@@ -1727,7 +1715,6 @@ void fn_1_769FC(ScreenEffectSlot *arg0, u8 index)
 /* fzgx:end fn_1_769FC */
 
 /* fzgx:begin fn_1_76A94 */
-
 #pragma opt_dead_assignments off
 void fn_1_76A94(ScreenEffectSlot *obj, u8 arg1) {
     void **fzgx_live;
@@ -1792,7 +1779,6 @@ void fn_1_76BF8(void) {
 /* fzgx:end fn_1_76BF8 */
 
 /* fzgx:begin fn_1_76C60 */
-
 // Clears the active screen-effect state and resets its rendering parameters.
 void fn_1_76C60(ScreenEffectSlot *arg) {
     u8 i;
@@ -1972,7 +1958,6 @@ void fn_1_76EB8(void) {
 /* fzgx:end fn_1_76EB8 */
 
 /* fzgx:begin fn_1_77200 */
-
 void fn_1_77200(void *arg) {
     fn_1_77238();
     fn_1_772E0();
@@ -1981,7 +1966,6 @@ void fn_1_77200(void *arg) {
 /* fzgx:end fn_1_77200 */
 
 /* fzgx:begin fn_1_77238 */
-
 void fn_1_77238(void) {
     fn_80072864(2);
     fn_800745A4(0, 1, 4, 30, 0, 125);
@@ -1997,7 +1981,6 @@ void fn_1_77238(void) {
 /* fzgx:end fn_1_77238 */
 
 /* fzgx:begin fn_1_772E0 */
-
 void fn_1_772E0(void) {
     f32 first[16];
 #ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
@@ -2022,7 +2005,6 @@ void fn_1_772E0(void) {
 /* fzgx:end fn_1_772E0 */
 
 /* fzgx:begin fn_1_77384 */
-
 char lbl_1_data_1DCB4[] = "Error!:noise_update";
 
 static inline s32 fn_1_77384_rand(void) {
@@ -2565,13 +2547,3 @@ void fn_1_7899C(void) {
     lbl_1_bss_6D14C.unk_0 = 0;
 }
 /* fzgx:end fn_1_7899C */
-
-/* fzgx:begin fn_1_789AC */
-void fn_1_789AC(void) {
-    fn_1_79810();
-    fn_1_79948();
-    fn_1_791B0();
-    fn_1_9A1E8();
-    lbl_1_data_1DFA4.unk_4 = 0;
-}
-/* fzgx:end fn_1_789AC */

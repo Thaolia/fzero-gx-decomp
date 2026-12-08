@@ -151,7 +151,6 @@ extern struct E30 lbl_1_bss_7CA58[168];
 #define lbl_1_bss_7CA58 (*(struct E30 (*)[168])&GHOST_BSS.arr_18D8)
 #endif
 extern u8 lbl_1_bss_89780[32];
-extern u32 lbl_1_bss_897A4;
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern s32 lbl_8006D24C(f32, f32);
 extern void lbl_8006D668(void *);
@@ -855,17 +854,4 @@ s8 fn_1_12A24C(s8 arg) {
     return arg;
 }
 
-extern u32 lbl_1_bss_897A0;
-extern u32 lbl_1_bss_897A4;
-
-
-
-/* Outside MWCC these two objects are members of ArchiveState (rel/main_rel/archive_state.h). */
-#ifdef __MWERKS__
-__declspec(section ".data") u32 lbl_1_bss_897A4 __attribute__((aligned(4)));
-
-
-
-__declspec(section ".data") u32 lbl_1_bss_897A0 __attribute__((aligned(32)));
-#endif
 /* fzgx:end fn_1_12A24C */

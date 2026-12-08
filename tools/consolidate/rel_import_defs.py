@@ -292,6 +292,8 @@ def header_used(include_line, body):
     text = path.read_text()
     names = set(re.findall(r"}\s*(\w+)\s*;", text)) | set(re.findall(r"typedef\s+[^;{}]*?\b(\w+)\s*;", text)) \
         | set(re.findall(r"\bstruct\s+(\w+)", text)) | set(re.findall(r"^extern\s+[^;(]*?\b(\w+)\s*(?:\[[^\]]*\])*;", text, re.M))
+    # a header that only defines macros (fzgx_endian.h: FZGX_BE32_WORD) is needed as soon as the body names one of them (r670: spline_d)
+    names |= set(re.findall(r"^[ \t]*#[ \t]*define[ \t]+(\w+)", text, re.M))
     return any(re.search(rf"\b{re.escape(n)}\b", body) for n in names)
 
 
