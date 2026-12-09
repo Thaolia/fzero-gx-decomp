@@ -409,7 +409,7 @@ extern s16 lbl_8006D24C(f32, f32);
 extern u32 lbl_8006D7DC(void *);
 extern void *lbl_8006DB74(void *dst);
 extern u32 lbl_8006E0C8(void *);
-extern u32 mathutil_mtxA_rotate_z(s16);
+extern void mathutil_mtxA_rotate_z(s16);
 extern void fn_8003462C(u32, u32, u32);
 extern void fn_8007245C(u32);
 extern void fn_800724C8(void);

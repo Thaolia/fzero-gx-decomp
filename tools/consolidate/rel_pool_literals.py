@@ -1013,6 +1013,11 @@ def compiled_entries(elf):
     return [(o, data[o:o + z], n) for o, (z, n) in sorted(ent.items())]
 
 
+def _is_text(b):
+    """A string literal: a final NUL, no other NUL, no control byte (an f64 constant has zero bytes inside or does not end in NUL)."""
+    return len(b) > 1 and b[-1] == 0 and all(c >= 0x20 for c in b[:-1])
+
+
 def align_pool(entries, retail, lo):
     """Longest in-order matching of the compiled entries against the retail words `retail` (the bytes from address `lo`, 8-aligned
     doubles): [(entry index, retail address)].
@@ -1022,7 +1027,11 @@ def align_pool(entries, retail, lo):
     pool keeps after the string is not compared). r700 left such entries `out of order` for good: the slice of the words never
     equalled the shorter entry."""
     n, m = len(entries), len(retail) // 4
-    want = [(e[1], -(-len(e[1]) // 4), 2 if len(e[1]) == 8 else 1) for e in entries]
+    # a doubleword is needed by a double LITERAL (`@N`, 8 bytes that are not a string): an 8-byte string (`"1234567\0"`) and a named
+    # 8-byte object (`f32[2]`: retail's `align:4 data:float` objects; 19 of the 25 8-byte `.rodata` objects of the REL symbols at an odd word
+    # are not strings) lie on any word
+    # (r720: they were refused every place retail keeps them after an odd number of words)
+    want = [(e[1], -(-len(e[1]) // 4), 2 if len(e[1]) == 8 and e[2].startswith("@") and not _is_text(e[1]) else 1) for e in entries]
     dp = [[0] * (m + 1) for _ in range(n + 1)]
     for i in range(1, n + 1):
         b, w, al = want[i - 1]

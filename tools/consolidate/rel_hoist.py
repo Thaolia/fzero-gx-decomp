@@ -446,7 +446,9 @@ def drop_unused_devices(text):
     rest = text[first:] if first >= 0 else ""
     dropped, i = [], 0
     while i < len(lines):
-        if not lines[i].startswith("#ifdef __MWERKS__ /* WARNING: compiler-diff device"):
+        marked = lines[i].startswith("#ifdef __MWERKS__ /* WARNING: compiler-diff device") or (
+            lines[i].rstrip() == "#ifdef __MWERKS__" and i + 1 < len(lines) and lines[i + 1].startswith("/* WARNING: compiler-diff device"))
+        if not marked:
             i += 1
             continue
         depth, j = 0, i
@@ -461,7 +463,7 @@ def drop_unused_devices(text):
         names = re.findall(r"^#define\s+(\w+)", group, re.M)
         others = "".join(lines[:i] + lines[j + 1:]) + rest
         if j < len(lines) and names and not any(re.search(rf"\b{re.escape(n)}\b", others) for n in names):
-            a = i - 1 if i and re.match(r"/\*.*\*/\s*$", lines[i - 1]) else i
+            a = i - 1 if i and re.match(r"/\*.*\*/\s*$", lines[i - 1]) and not lines[i - 1].startswith("/* WARNING") else i
             b = j + 2 if j + 1 < len(lines) and not lines[j + 1].strip() else j + 1
             del lines[a:b]
             dropped += names
@@ -471,12 +473,50 @@ def drop_unused_devices(text):
     return "".join(lines) + rest, dropped
 
 
+def drop_unused_devices_everywhere(text):
+    """(new text, [names]) Every marked device group of a regional fragment, the copies a `noprologue` block carries of its unit's prologue included,
+    whose `#define`d names appear nowhere in the fragment outside the marked groups (a name used by any block keeps every copy of its group: a unit
+    spans several blocks and only the first one holds the copy the others compile against). relmerge keeps the whole prologue in each regional
+    unit, so a device nothing in the regional blocks names would otherwise be copied once per unit."""
+    lines = text.splitlines(keepends=True)
+    groups, i = [], 0
+    while i < len(lines):
+        marked = lines[i].startswith("#ifdef __MWERKS__ /* WARNING: compiler-diff device") or (
+            lines[i].rstrip() == "#ifdef __MWERKS__" and i + 1 < len(lines) and lines[i + 1].startswith("/* WARNING: compiler-diff device"))
+        if not marked:
+            i += 1
+            continue
+        depth, j = 0, i
+        while j < len(lines):
+            d = re.match(r"\s*#\s*(if|ifdef|ifndef|endif)\b", lines[j])
+            if d:
+                depth += -1 if d.group(1) == "endif" else 1
+            if depth == 0:
+                break
+            j += 1
+        if j >= len(lines):
+            break
+        groups.append((i, j))
+        i = j + 1
+    inside = {k for a, b in groups for k in range(a, b + 1)}
+    outside = "".join(l for k, l in enumerate(lines) if k not in inside)
+    drop, dropped = set(), []
+    for a, b in groups:
+        names = re.findall(r"^#define\s+(\w+)", "".join(lines[a:b + 1]), re.M)
+        if names and not any(re.search(rf"\b{re.escape(n)}\b", outside) for n in names):
+            drop.update(range(a, b + 2 if b + 1 < len(lines) and not lines[b + 1].strip() else b + 1))
+            dropped += names
+    return "".join(l for k, l in enumerate(lines) if k not in drop), dropped
+
+
 def prune_regional(text):
     """The regional fragment is cut from the PRE-hoist prologue, which carries the scaffolding of the whole TU. What no regional block names goes:
     the devices nothing uses (`drop_unused_devices`), then decl_prune's closure over the declarations and the `#if`/`#ifdef` pairs that end up
     empty. regcheck.py (PAL/JP objects, HEAD against the work copy) is the proof."""
     import decl_prune
     text, devs = drop_unused_devices(text)
+    text, bdevs = drop_unused_devices_everywhere(text)
+    devs += bdevs
     if devs:
         print(f"regional: unused device macros dropped: {', '.join(devs)}")
     new, n = decl_prune.prune(text)

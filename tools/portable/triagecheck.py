@@ -10,6 +10,8 @@ names nothing) matches no row and the row it was meant to clear stays untriaged,
 and no libclang: it reads the entries and the sources they name.
 
 DEAD (exit 1)
+  - tumatch_triage.json only: the entry names a TU that is not a TU of tumatch's census (hoisted or collapsed, renamed, gone) or a
+    function that is no symbol of the TU's units (`tumatch.py --check-triage`, r720)
   - the entry has no `why`, or is not an object; a regular expression (`*_re` field) that does not compile
   - `file` names no file (a glob: no file at all)
   - `fn` / `function` (a name or a list of names) is not a word of the file's text (several files of a glob: of none)
@@ -215,6 +217,20 @@ def check_file(path):
     return dead, warn
 
 
+def census_check():
+    """tumatch_triage.json against the census of tumatch.py (r720): an entry of a TU that is hoisted or collapsed (no longer measured: no
+    function of it is ever triaged) or of a function that is no symbol of the TU's units. The word check above cannot see it: the file
+    exists and holds the name. Runs `tumatch.py --check-triage` (no compile, a second); (dead, warn)."""
+    try:
+        p = subprocess.run([sys.executable, str(HERE / "tumatch.py"), "--check-triage"], capture_output=True, text=True, cwd=ROOT)
+    except OSError as ex:
+        return [], [f"tumatch_triage.json: census check skipped ({ex})"]
+    if p.returncode not in (0, 1):
+        tail = (p.stderr.strip().splitlines() or ["no message"])[-1][:200]
+        return [], [f"tumatch_triage.json: census check skipped (tumatch.py --check-triage exit {p.returncode}: {tail})"]
+    return [f"tumatch_triage.json: {x[len('DEAD triage '):]}" for x in p.stdout.splitlines() if x.startswith("DEAD triage ")], []
+
+
 def main(argv):
     if "-h" in argv or "--help" in argv:
         print(__doc__)
@@ -232,6 +248,17 @@ def main(argv):
         nd += len(d)
         nw += len(w)
         out[p.name] = {"dead": d, "warn": w}
+        for x in d:
+            print("DEAD " + x)
+        for x in w:
+            print("WARN " + x)
+    if not only or "tumatch" in only:
+        d, w = census_check()
+        nd += len(d)
+        nw += len(w)
+        out.setdefault("tumatch_triage.json", {"dead": [], "warn": []})
+        out["tumatch_triage.json"]["dead"] += d
+        out["tumatch_triage.json"]["warn"] += w
         for x in d:
             print("DEAD " + x)
         for x in w:

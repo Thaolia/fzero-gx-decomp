@@ -9,7 +9,7 @@ struct fn_80047608_lbl_8017B158 {
     u32 unk_0;
 };
 extern struct fn_80047608_lbl_8017B158 lbl_8017B158[];
-extern u32 fn_80046738(void);
+extern void fn_80046738(void);
 extern void fn_80046718(void);
 extern u32 ADXSTM_ExecServer(void);
 extern u32 cvFsExecServer(void);

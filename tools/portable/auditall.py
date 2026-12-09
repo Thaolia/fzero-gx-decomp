@@ -3,7 +3,8 @@
 
   python3 tools/portable/auditall.py [--check] [--only TOOL[,TOOL]] [--jobs N] [--parallel P] [--json OUT]
                                      [--files F.c ...] [--since REV] [--no-cache] [--no-scan-cache] [--no-slots] [--no-regional] [--cache-dir DIR]
-                                     [--from-dir DIR] [--seed-file F.json] [--list-untriaged [--match RE]]
+                                     [--from-dir DIR] [--seed-file F.json] [--list-untriaged [--match RE]] [--timeout SECS]
+  python3 tools/portable/auditall.py --wiring                          (no audit is run: the audit table against tools/portable/)
   python3 tools/portable/auditall.py --triage-untriaged REASON [--verdict harmless|known|seen-before|unproven] [--match RE] [--dry-run] [--only ...]
   python3 tools/portable/auditall.py --write-baseline [--only ...]      (rewrites state/portable/audit_baseline.json)
   python3 tools/portable/auditall.py --migrate-baseline [--baseline F.json] [--migration-out T.json]   (no audit is run)
@@ -12,13 +13,14 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase (the `*_audit.py`
 scripts, each started with `--json`), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
 source). textword is textword_audit.py's source mode (W/A rows), textobj its `--objects --from-source` mode (O rows:
 a string of the MWCC baseline reversed in a host object). sibview (class 44, r700: two sibling views of one object that overlap on the host and not on retail,
 `sibview_triage.json`) and rawaddr (class 46: a GameCube address folded from a constant expression and used as a pointer; HIGH/MED
-rows only, the INFO rows are listed by the tool itself) were wired in r710. deadcopy keeps one key per file for its SAFE rows (the
+rows only, the INFO rows are listed by the tool itself) were wired in r710; rawbase (class 47, M-148: a raw offset >= 0x20 over a base
+expression nobody types; an open row is `med`, a row closed in `rawbase_triage.json` is `info`, class R-base-closed) in r720. deadcopy keeps one key per file for its SAFE rows (the
 dead groups are thousands). stream and ctxview are judged by their own triage files too (portcheck --audits all
 reads them through tools/portable/portaudits.py, with portcheck_known.json for their `likely` rows); their adapters
 live here. Nothing is edited. The subprocesses run at `nice 15`.
@@ -78,6 +80,15 @@ NEW row and kept in `--json`. A new audit, or a new message form, adds its rule 
 An audit that fails is a FAILURE, never zero findings: a non-zero exit status, a Python traceback on its
 stderr, a missing/unreadable/wrongly shaped JSON, or zero rows where the baseline holds five or more keys of
 that tool. Any failure makes the exit status 2 (it wins over 1) and prints the failing tool's stderr tail.
+TIME LIMIT (r720). Each audit runs in a process group of its own with a limit: TIMEOUT_FACTOR (3) times the longer of its last warm and
+last cold run in <cache-dir>/timings.json, at least TIMEOUT_MIN (30 min); an audit with no cold time on record gets 4 h or 3 times the
+longest audit. `--timeout SECS` (or $FZGX_AUDITALL_TIMEOUT) replaces every limit (0: none). When one is exceeded the audit is stopped
+(the files its processes hold, from /proc, and the Python stacks printed by faulthandler on SIGABRT, are named in `AUDIT TIMEOUT: tool: ...`;
+then SIGKILL to the whole group: its workers and compilers go too) and the run ends with exit status 3, which wins over 1 and 2.
+The audits are no longer in the terminal's process group: auditall kills them itself on SIGINT/SIGTERM/SIGHUP.
+WIRING (r720). Every `tools/portable/*_audit.py` is in TOOLS or in NOT_WIRED with the reason it is not; TOOLS and ORDER name the same
+audits; DEPS files exist and hold the triage file the audit's own script names. `--wiring` runs only this check (exit 1 on a problem);
+every run without --files prints the problems first as `WIRING ...` and ends `auditall: WIRING` with exit status 1.
 Results are cached per tool in .fzgx/portable/auditall_cache/ (`<tool>.json`: fingerprint, the audit's raw output, the rows).
 The fingerprint (tool_fp) is the sha1 of the CONTENT of src/ include/ config/ (a checkout, a rebuild of build/include or a
 `touch` no longer invalidates anything: it used to be their mtimes), of the audit's script and of the sibling modules it imports
@@ -126,8 +137,11 @@ import hashlib
 import json
 import os
 import re
+import resource
+import signal
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -232,6 +246,8 @@ KEY_RULES = [
     ("linkcheck|gccall", r"^(?:L-compile|G-gcc)$", _PATH + r": ", ""),
     ("ctxview", r"^C-", r"\s*\(" + _PATH + r"\)", ""),
     ("regread", r"^R-varargs-short$", r"\[table \d+\]", "[table]"),
+    # rawbase: the base expression is the finding; the offsets read (and their widths) are what the person reads, not the identity
+    ("rawbase", r"^R-base", r"\s+read at .*$", ""),
     ("stack", r"^S-", r"\bavail \d+ ext \d+", ""),
     # stride: the evidence word and the candidate types (every other type of that size in the tree) change with the tree;
     # the literal, the operation and the object stay. R-elem keeps the stepped element type.
@@ -788,6 +804,17 @@ def ad_rawaddr(d):
             for r in d if r["rank"] in sev]
 
 
+def ad_rawbase(d):
+    """rawbase_audit.py --all (class 47, M-148): one row per (function, base expression) read by a raw offset >= 0x20 whose record nobody
+    names. key = R-base|file|function|`base` for an OPEN row (`med`: a person reads the stores of the base and types the member) and
+    R-base-closed|... for a row rawbase_triage.json closes (`info`, the reason is the entry's `why`): a deleted triage entry turns the
+    key into a new R-base one (a new med row), and the closed keys keep the "0 rows while the baseline holds keys" guard armed. The
+    offsets read are in the message of --json only (KEY_RULES)."""
+    return [F("R-base-closed" if r.get("why") else "R-base", r["file"], r["func"],
+              "`%s` read at %s" % (r["base"], " ".join("+0x%X(w%d)" % (k, w) for k, w in r["offsets"])),
+              "info" if r.get("why") else "med", r.get("line")) for r in d]
+
+
 TOOLS = {
     "stack": ("stack_audit.py", [], ad_stack, None),
     "stride": ("stride_audit.py", [], ad_stride, "pos"),
@@ -809,6 +836,7 @@ TOOLS = {
     "padview": ("padview_audit.py", [], ad_padview, None),
     "ptralloc": ("ptralloc_audit.py", [], ad_ptralloc, None),
     "rawoff": ("rawoff_audit.py", [], ad_rawoff, None),
+    "rawbase": ("rawbase_audit.py", ["--all"], ad_rawbase, None),
     "blobstruct": ("blobstruct_audit.py", [], ad_blobstruct, None),
     "libembed": ("libembed_audit.py", [], ad_libembed, None),
     "localinit": ("localinit_audit.py", [], ad_localinit, "pos"),
@@ -850,7 +878,8 @@ TOOLS = {
     "gccall": ("gccall.sh", [], ad_gccall, "pos"),
 }
 # scripts a tool imports besides _clang.py: part of its cache fingerprint (a triage file the audit reads counts too)
-DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.py"], "blobstruct": ["blobword_audit.py"],
+DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.py"], "rawbase": ["rawoff_audit.py", "padview_audit.py", "rawbase_triage.json"],
+        "twin": ["twin_triage.json"], "blobstruct": ["blobword_audit.py"],
         "padptr": ["padview_audit.py"], "rawgaps": ["rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "rawgaps_triage.json"],
         "initview": ["localinit_audit.py", "initview_triage.json"], "fmtargs": ["fmtargs_triage.json"],
         "idxunder": ["idxunder_triage.json"], "threadsites": ["idxunder_audit.py", "threadsites_triage.json"],
@@ -880,11 +909,33 @@ REGIONAL = {"stack", "stride", "evalorder", "overlay", "handle", "byteorder", "v
 # audits that parse through _clang.py but then compile with GCC in --jobs threads (not slotted): they keep the N/P workers
 GCC_PHASE = {"shortarr", "swapcover"}
 # audits whose own command line has no --jobs (argparse would reject it)
-NO_JOBS = {"twin"}
+NO_JOBS = {"twin", "rawbase"}
 # exit statuses that are a report, not a crash (textword_audit exits 1 while a finding remains)
 OK_RC = {"textword": (0, 1), "textobj": (0, 1)}
+# Every tools/portable/*_audit.py is wired into TOOLS above or listed here with the reason it is not (`--wiring`, also run first by every
+# full run): an audit that nobody runs is a class of bug nobody sees (rawbase_audit.py, r710, was written for M-148 and never started by
+# the check). A reason is a fact (what judges the rows, why no adapter yet); an entry goes when the audit is wired.
+NOT_WIRED = {
+    "namedoff_audit.py": "run by hand (class 26, r315): its rows are judged by namedoff_triage.json; no adapter for auditall yet",
+    "pool_order_audit.py": "run by hand (class 14, byte order of word pools): no adapter for auditall yet; scaffold_audit.py imports it",
+    "reentry_audit.py": "run by hand (r600, REL re-entry): a cold parse of the module files takes ~30 min; its rows are judged by "
+                        "reentry_triage.json; no adapter for auditall yet",
+    "scaffold_audit.py": "run by hand (class 6/7, per-function copies); no adapter for auditall yet; the scaffolding is also reported by "
+                         "lp64 X-copy / X-retail and decl",
+}
+# Per-audit time limit (r720). An audit that loops (a libclang worker stuck on an aggregate initialiser, a GCC that never returns)
+# used to block the whole chain: run_tool had no limit. The limit of an audit is TIMEOUT_FACTOR times the longer of its last warm run
+# and its last cold run kept in <cache-dir>/timings.json (`secs`, `full`: the durations of the real runs, on this machine, under load), never
+# below TIMEOUT_MIN. An audit with no cold time on record (first run, deleted timings.json: the cold runs of bitfield, unionview and
+# shortarr take more than an hour) gets the larger of TIMEOUT_UNTIMED and TIMEOUT_FACTOR times the longest time of any audit.
+# `--timeout SECS` (or $FZGX_AUDITALL_TIMEOUT) replaces every limit, `--timeout 0` removes them. The status of a run with a timed-out
+# audit is EXIT_TIMEOUT (it wins over 1 and 2).
+EXIT_TIMEOUT = 3
+TIMEOUT_FACTOR = 3.0
+TIMEOUT_MIN = 1800
+TIMEOUT_UNTIMED = 4 * 3600
 # slowest first so that the pool stays full
-ORDER = ["ctxview", "sibview", "rawaddr", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
+ORDER = ["ctxview", "sibview", "rawaddr", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawbase", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]
@@ -1124,6 +1175,51 @@ def tool_inputs(name):
     return rel
 
 
+def wiring_problems():
+    """Inconsistencies of the audit table, without running anything: [text]. An audit script of tools/portable that is neither wired
+    nor listed in NOT_WIRED with a reason; a stale NOT_WIRED entry; a TOOLS entry missing from ORDER (it would never run) or whose
+    script is gone; a DEPS / REGIONAL / NO_JOBS / GCC_PHASE / OK_RC name that is no tool or a DEPS file that is gone; a triage
+    file that an audit's own script names and its cache fingerprint (DEPS) does not hold (editing the triage would not re-run it)."""
+    out = []
+    wired = {v[0] for v in TOOLS.values()}
+    for f in sorted(p.name for p in PORT.glob("*_audit.py")):
+        if f not in wired and f not in NOT_WIRED:
+            out.append(f"{f}: an audit script that is neither in TOOLS nor in NOT_WIRED (wire it, or say why not)")
+    for f, why in sorted(NOT_WIRED.items()):
+        if not (PORT / f).exists():
+            out.append(f"NOT_WIRED {f}: no such script (remove the entry)")
+        elif f in wired:
+            out.append(f"NOT_WIRED {f}: wired in TOOLS (remove the entry)")
+        elif len(why.strip()) < 20:
+            out.append(f"NOT_WIRED {f}: the reason is missing or too short")
+    dup = sorted({t for t in ORDER if ORDER.count(t) > 1})
+    if dup:
+        out.append(f"ORDER lists {' '.join(dup)} twice")
+    for t in sorted(set(TOOLS) - set(ORDER)):
+        out.append(f"{t}: in TOOLS but not in ORDER (the run never starts it)")
+    for t in sorted(set(ORDER) - set(TOOLS)):
+        out.append(f"{t}: in ORDER but not in TOOLS")
+    for t, v in sorted(TOOLS.items()):
+        if not (PORT / v[0]).exists():
+            out.append(f"{t}: script {v[0]} does not exist")
+    for label, names in (("DEPS", DEPS), ("REGIONAL", REGIONAL), ("GCC_PHASE", GCC_PHASE), ("NO_JOBS", NO_JOBS), ("OK_RC", OK_RC)):
+        for t in sorted(set(names) - set(TOOLS)):
+            out.append(f"{label} names {t!r}, which is no tool")
+    for t, deps in sorted(DEPS.items()):
+        for x in deps:
+            if not (PORT / x).exists():
+                out.append(f"DEPS[{t!r}]: {x} does not exist")
+    for t, v in sorted(TOOLS.items()):
+        script = PORT / v[0]
+        if script.suffix != ".py" or not script.exists():
+            continue
+        inputs = tool_inputs(t)
+        for tri in sorted(set(re.findall(r"\w+_triage\.json", script.read_text(errors="replace")))):
+            if "tools/portable/" + tri not in inputs and (PORT / tri).exists():
+                out.append(f"{t}: {v[0]} names {tri}, which its cache fingerprint does not hold (add it to DEPS[{t!r}])")
+    return out
+
+
 def same_behaviour(rev, path):
     """True when `path` (a tools/portable script) has the same parsed code, both as an entry point and as an imported module, in
     revision `rev` and in the working tree (_digest.source_digest): only comments or docstrings changed."""
@@ -1238,7 +1334,197 @@ def read_scanstats(path):
     return out
 
 
-def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="", slots=None):
+_LIVE = set()    # process groups of the audits that are running: killed when auditall itself is interrupted
+
+
+def tool_timeout(name, timings, override=None):
+    """Seconds audit `name` may run before it is killed (0: no limit). `override` (--timeout) wins; else TIMEOUT_FACTOR times the
+    longer of its last warm and last cold run in `timings` (save_timings), at least TIMEOUT_MIN; an audit with no cold run on record
+    gets the generous limit of TIMEOUT_UNTIMED / TIMEOUT_FACTOR times the longest time of any audit."""
+    if override is not None:
+        return override
+    t = timings.get(name)
+    if t and t.get("full"):
+        return max(TIMEOUT_MIN, int(TIMEOUT_FACTOR * max(t.get("secs") or 0, t["full"])))
+    longest = max([max(v.get("secs") or 0, v.get("full") or 0) for v in timings.values()] or [0])
+    return max(TIMEOUT_UNTIMED, int(TIMEOUT_FACTOR * longest))
+
+
+def kill_group(pgid):
+    try:
+        os.killpg(pgid, signal.SIGKILL)       # the audits fork pools of workers and GCC processes: all of them die together
+    except OSError:
+        pass
+
+
+def kill_live(*_):
+    for g in list(_LIVE):
+        kill_group(g)
+
+
+def _interrupted(signum, _frame):
+    """SIGINT/SIGTERM/SIGHUP of auditall: the audits run in their own process group (so that a timeout can kill all of
+    them), the signal of the terminal no longer reaches them."""
+    kill_live()
+    os._exit(128 + signum)
+
+
+class ToolTimeout(Exception):
+    def __init__(self, out, err, busy, stacks):
+        super().__init__("timeout")
+        self.out, self.err, self.busy, self.stacks = out or "", err or "", busy, stacks
+
+
+def group_pids(pgid):
+    """pids of the process group `pgid` (Linux /proc: the audits fork pools of workers and compilers)."""
+    out = []
+    try:
+        names = os.listdir("/proc")
+    except OSError:
+        return out
+    for n in names:
+        if n.isdigit():
+            try:
+                st = Path(f"/proc/{n}/stat").read_text()
+                if int(st[st.rindex(")") + 2:].split()[2]) == pgid:
+                    out.append(int(n))
+            except (OSError, ValueError):
+                pass
+    return out
+
+
+_BUSY_SRC = re.compile(r"(?:src/|\.fzgx/portable/(?:regfrag|gccsweep_frag|linkcheck_frag)/GFZ[PJ]01/)[\w./+-]+\.c$")
+
+
+def sources_in_progress(pgid, limit=8):
+    """[(source file, number of processes)] the audit's processes hold right now: a `.c` they have open or mapped (libclang maps the file
+    it parses, for a moment only: measured on byteorder, 4 distinct files in 135 samples over 14 s) or that is on the command line of a
+    process that is not Python (a compiler; a Python worker inherits the list of the whole run). Best effort: for the libclang audits
+    the stacks and the progress line are what a timeout reliably gives."""
+    cnt = {}
+    root = str(ROOT) + "/"
+    for pid in group_pids(pgid):
+        cands = []
+        try:
+            cands += [os.readlink(f"/proc/{pid}/fd/{n}") for n in os.listdir(f"/proc/{pid}/fd")]
+        except OSError:
+            pass
+        try:
+            cands += [x.split(None, 5)[5].strip() for x in Path(f"/proc/{pid}/maps").read_text(errors="replace").splitlines()
+                      if len(x.split(None, 5)) == 6]
+            args = Path(f"/proc/{pid}/cmdline").read_bytes().decode(errors="replace").split("\0")
+            if "python" not in Path(args[0]).name:
+                cands += args
+        except OSError:
+            pass
+        for f in {c.replace(root, "") for c in cands if c.endswith(".c")}:
+            if _BUSY_SRC.match(f):
+                cnt[f] = cnt.get(f, 0) + 1
+    return sorted(cnt.items(), key=lambda x: (-x[1], x[0]))[:limit]
+
+
+def stack_summary(err, limit=3):
+    """The top frames of the Python stacks that faulthandler printed (one `Fatal Python error: Aborted` block per process, see
+    abort_group): ["N x func (file:line) <- caller (file:line)"], the most common first."""
+    cnt = {}
+    for blk in (err or "").split("Fatal Python error: Aborted")[1:]:
+        frames = []
+        for ln in blk.split("C stack trace")[0].splitlines():
+            m = re.match(r'\s+File "([^"]+)", line (\d+) in (\S+)', ln)
+            if m:
+                frames.append(f"{m.group(3)} ({Path(m.group(1)).name}:{m.group(2)})")
+        if frames:
+            k = " <- ".join(frames[:2])
+            cnt[k] = cnt.get(k, 0) + 1
+    return [f"{n} x {k}" for k, n in sorted(cnt.items(), key=lambda x: -x[1])[:limit]]
+
+
+def abort_group(pgid, per_pid=1.0, most=16):
+    """SIGABRT to the Python processes of the group one at a time (faulthandler writes to the shared stderr pipe: two at once interleave
+    their stacks), children first. The other processes of the group are left to kill_group."""
+    pids = []
+    for pid in sorted(group_pids(pgid), reverse=True):
+        try:
+            if b"python" in Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")[0]:
+                pids.append(pid)
+        except OSError:
+            pass
+    for pid in pids[:most]:
+        try:
+            os.kill(pid, signal.SIGABRT)
+        except OSError:
+            continue
+        end = time.time() + per_pid
+        while time.time() < end:
+            try:
+                st = Path(f"/proc/{pid}/stat").read_text()
+                if st[st.rindex(")") + 2] in "ZX":
+                    break
+            except (OSError, ValueError):
+                break
+            time.sleep(0.05)
+
+
+def run_limited(cmd, timeout, **kw):
+    """subprocess.run(cmd, capture_output=True, text=True, **kw) with a time limit that really stops the audit: `run(timeout=)` kills
+    only the direct child and then waits for the pipes forever when a worker it forked still holds them. The audit runs in a
+    process group of its own; on timeout the files its processes hold are read from /proc, its Python processes get SIGABRT (faulthandler
+    prints their stacks), then the whole group SIGKILL, and ToolTimeout carries what was found."""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                         start_new_session=True, **kw)
+    _LIVE.add(p.pid)
+    try:
+        try:
+            out, err = p.communicate(timeout=timeout or None)
+        except subprocess.TimeoutExpired:
+            busy = sources_in_progress(p.pid)
+            abort_group(p.pid)
+            kill_group(p.pid)
+            try:
+                out, err = p.communicate(timeout=15)
+            except subprocess.TimeoutExpired:       # a descendant left the group and keeps the pipes
+                p.kill()
+                out, err = "", ""
+            raise ToolTimeout(out, err, busy, stack_summary(err)) from None
+        except BaseException:
+            kill_group(p.pid)
+            raise
+    finally:
+        _LIVE.discard(p.pid)
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
+
+def timeout_message(name, limit, stats, to):
+    """What a timed-out audit was doing: the files its processes held when it was stopped, the stacks of its Python processes, how much
+    of its parse cache had to be rebuilt (a cold run is slow, a loop is not), else the last lines it printed."""
+    msg = f"exceeded the time limit of {limit:.0f} s and was killed with its worker processes (--timeout SECS changes it)"
+    if to.stacks:
+        msg += "\n  Python stacks when stopped: " + "; ".join(to.stacks)
+    prog = [x for x in to.err.splitlines() if re.match(r"\d+/\d+ ", x)]
+    if prog:
+        msg += f"\n  last progress line of the audit's scan (every 500 files, the files in the order of the run): {prog[-1].strip()[:100]}"
+    if to.busy:
+        msg += "\n  files held by the audit's processes when stopped (open, mapped or compiled; libclang holds them only for a moment): " + ", ".join(
+            f"{f} (x{n})" if n > 1 else f for f, n in to.busy)
+    asked = missed = 0
+    try:
+        for ln in Path(stats).read_text(errors="replace").splitlines():
+            kind = ln.partition("\t")[0]
+            if kind in ("hit", "none", "env", "off"):
+                asked += 1
+                missed += kind != "hit"
+    except OSError:
+        pass
+    if asked:
+        msg += f"\n  parse cache: {asked} files asked, {missed} had to be parsed (a first run after a change of the sources is slow, not stuck)"
+    if not (to.busy or to.stacks):
+        tail = [x for x in (to.err + "\n" + to.out).splitlines() if x.strip()][-3:]
+        msg += "\n  no file or stack could be read (the audit had not started its scan, or holds no .c file)" + \
+               "".join(f"\n  | {x[:200]}" for x in tail)
+    return msg
+
+
+def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="", slots=None, timeout=None):
     script, extra, adapter, _fast = TOOLS[name]
     t0 = time.time()
     res = {"tool": name, "ok": False, "findings": [], "secs": 0.0, "cached": False, "error": "", "ran": False, "scan": None}
@@ -1283,6 +1569,7 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="",
     try:
         env = dict(os.environ)
         env["PYTHONHASHSEED"] = "0"     # set iteration order: trunc_audit's output varied from run to run
+        env["PYTHONFAULTHANDLER"] = "1"  # a stuck audit stopped with SIGABRT prints the Python stack of every process (timeout_message)
         if "--no-scan-cache" in sys.argv:
             env["FZGX_SCAN_CACHE"] = "0"
         env["FZGX_SCAN_STATS"] = str(stats)
@@ -1291,10 +1578,15 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="",
             env["FZGX_GCC_CACHE"] = str(cache_dir / "gcc")
         if slots:
             env["FZGX_SLOT_DIR"], env["FZGX_SLOTS"] = str(slots[0]), str(slots[1])
-        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", cwd=ROOT, env=env)
+        p = run_limited(cmd, timeout, cwd=ROOT, env=env)
     except OSError as e:
         res["error"] = f"cannot start: {e}"
         res["secs"] = time.time() - t0
+        return res
+    except ToolTimeout as to:
+        res["secs"] = time.time() - t0
+        res["timeout"] = timeout
+        res["error"] = timeout_message(name, timeout, stats, to)
         return res
     res["secs"] = time.time() - t0
     res["ran"] = True
@@ -1384,7 +1676,7 @@ def print_summary(results, current, baseline, files):
     for r in results:
         tool = r["tool"]
         if not r["ok"]:
-            print(f"{tool:10} {'FAILED':14} {'-':>6} {'-':>5} {'-':>6} {'-':>6} {r['secs']:6.0f}s")
+            print(f"{tool:10} {'TIMEOUT' if r.get('timeout') is not None else 'FAILED':14} {'-':>6} {'-':>5} {'-':>6} {'-':>6} {r['secs']:6.0f}s")
             continue
         cur = {k for k in current if tool_of(k) == tool}
         base = {k for k in baseline if tool_of(k) == tool and (not files or file_of(k) in files)}
@@ -1515,6 +1807,15 @@ def main(argv):
         rekey.report("auditall --rename")
     if "--migrate-baseline" in argv:
         return migrate_baseline(opt("--migration-out"))
+    wiring = [] if "--files" in argv else wiring_problems()
+    if "--wiring" in argv:
+        wp = wiring_problems()
+        for w in wp:
+            print(f"WIRING {w}")
+        print(f"auditall --wiring: {len(TOOLS)} audit(s) wired, {len(NOT_WIRED)} script(s) listed as not wired, {len(wp)} problem(s)")
+        return 1 if wp else 0
+    for w in wiring:
+        print(f"WIRING {w}")
     only = [t for t in (opt("--only") or "").split(",") if t]
     for t in only:
         if t not in TOOLS:
@@ -1591,6 +1892,25 @@ def main(argv):
     save_memo(cache_dir)
     timings = load_timings(cache_dir)
     names = schedule(names, timings)
+    raw_limit = opt("--timeout", os.environ.get("FZGX_AUDITALL_TIMEOUT"))
+    if raw_limit is not None:
+        try:
+            override = float(raw_limit)
+            if override < 0:
+                raise ValueError
+        except ValueError:
+            print(f"auditall: --timeout {raw_limit!r}: expected a number of seconds (0: no limit)", file=sys.stderr)
+            return 2
+    else:
+        override = None
+    limits = {n: tool_timeout(n, timings, override) for n in names}
+    if threading.current_thread() is threading.main_thread():
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, _interrupted)
+    try:
+        resource.setrlimit(resource.RLIMIT_CORE, (0, resource.getrlimit(resource.RLIMIT_CORE)[1]))    # the SIGABRT of a timeout leaves no core file
+    except (OSError, ValueError):
+        pass
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=par) as ex:
         def jobs_of(n):
@@ -1598,7 +1918,7 @@ def main(argv):
                 return jobs_total
             return max(per, jobs_total // 2) if slots and n == "gccall" else per      # gccall: one GCC per job, not slotted
         results = list(ex.map(lambda n: run_tool(n, jobs_of(n), files, cache_dir, use_cache, fp.get(n), opt("--from-dir"), afp,
-                                                 slots), names))
+                                                 slots, limits[n]), names))
     wall = time.time() - t0
     if not files and "--from-dir" not in argv:
         save_timings(cache_dir, timings, results)
@@ -1617,8 +1937,9 @@ def main(argv):
             r["error"] = f"returned 0 rows while the baseline holds {nb} keys of this tool: treated as a crash"
             failed.append(r)
 
+    timed_out = [r["tool"] for r in failed if r.get("timeout") is not None]
     for r in failed:
-        print(f"AUDIT FAILED: {r['tool']}: {r['error']}", file=sys.stderr)
+        print(f"AUDIT {'TIMEOUT' if r['tool'] in timed_out else 'FAILED'}: {r['tool']}: {r['error']}", file=sys.stderr)
 
     if "--auto-rename" in argv and not files and not failed:
         import _rekey
@@ -1640,7 +1961,7 @@ def main(argv):
     if "--write-baseline" in argv:
         if failed:
             print("auditall: baseline not written (an audit failed)", file=sys.stderr)
-            return 2
+            return EXIT_TIMEOUT if timed_out else 2
         ran = {r["tool"] for r in results}
         keys = {k: v for k, v in baseline.items() if tool_of(k) not in ran}
         over = {canon_key(k): v for k, v in json.loads(Path(opt("--override-file")).read_text()).items()} if opt("--override-file") else {}
@@ -1703,15 +2024,15 @@ def main(argv):
         print(f"({newlow} new finding(s) below severity med not shown)")
     if "--json" in argv:
         Path(opt("--json")).write_text(json.dumps({
-            "wall": wall, "failed": [r["tool"] for r in failed], "new": [k for k, _ in new], "fixed": fixed,
+            "wall": wall, "failed": [r["tool"] for r in failed], "timeout": timed_out, "new": [k for k, _ in new], "fixed": fixed,
             "skipped": skipped, "untriaged": untri,
             "tools": {r["tool"]: {"ok": r["ok"], "secs": round(r["secs"], 1), "cached": r["cached"],
                                   "rows": len(r["findings"]), "scan": r.get("scan")} for r in results},
             "findings": current}, indent=1))
-    bad = unstable and not files        # --files: the rows of a few files, the guard only prints
-    print(f"auditall: {'FAIL' if failed else ('NEW' if new else ('UNSTABLE' if bad else 'OK'))}  ({wall:.0f}s, {len(names)} audit(s), "
+    bad = (unstable or wiring) and not files        # --files: the rows of a few files, the guard only prints
+    print(f"auditall: {'TIMEOUT' if timed_out else 'FAIL' if failed else ('NEW' if new else ('UNSTABLE' if unstable and bad else 'WIRING' if bad else 'OK'))}  ({wall:.0f}s, {len(names)} audit(s), "
           f"{len(current)} keys, {len(new)} new, {len(fixed)} fixed, {len(failed)} failed, {len(unstable)} unstable)")
-    return 2 if failed else (1 if new or bad else 0)
+    return EXIT_TIMEOUT if timed_out else 2 if failed else (1 if new or bad else 0)
 
 
 if __name__ == "__main__":

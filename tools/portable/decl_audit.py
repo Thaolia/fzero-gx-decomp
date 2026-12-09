@@ -13,6 +13,12 @@ with the definition found anywhere in the tree:
             LP64 offset in the definition's type, or does not exist there (members listed with the
             accessing functions)
   D-stride  both are arrays of records whose element sizes differ on LP64 (indexing walks off)
+  D-def     (r720) two definitions of one object in different files (a code TU and a data unit, or two code TUs;
+            under -fcommon every tentative definition is a common symbol and ld keeps the largest): a leaf of the
+            smaller one sits at another LP64 offset, width or pointer-ness in the larger. linkcheck L-size compares
+            the sizes of such pairs only; this compares the layouts. Reported `bad`; a pair whose layouts agree is not
+            listed. Pairs with a byte-array definition (`u8[N]`, a data unit's placeholder in retail layout) are skipped. Measured on HEAD fae5a6c7: 35
+            such objects, 6 typed pairs, 0 rows; lbl_801A3220 (`AvDispMatState` / `fn_800756B0_State`) is the one with two code TUs.
 
 Declarations whose canonical type spelling equals the definition's are skipped. Only declarations
 whose TU accesses the object (any use) are reported; the accessing functions and the accessed member
@@ -32,8 +38,9 @@ cannot resolve members: reported as `opaque`, size-compared only).
 Also FP: a definition that is the untyped blob of a data unit (`u8[N]`) whose only user declares the
 typed record (internal offsets are self-consistent); a definition selected by `#if FZGX_RETAIL_LAYOUT`
 (reported `info`, the two parses see different definitions); an over-declared extern whose accessed
-members all lie inside the definition (harmless, `bad` only by size). Not validated on a known
-pre-fix case (none of the extern defects fixed so far survives in git history as a plain local extern).
+members all lie inside the definition (harmless, `bad` only by size). Validated (r720) on the tree
+b58578e00 (before M-036's third pass, the port's abi-check `pointer_storage` list): D-size reports 32 of its 34 rows (25 `bad`,
+7 `info`: u8[4] / u32 words declared as pointers), the 2 others are header declarations (hdr_audit H-size).
 
 Usage (decomp root): python3 tools/portable/decl_audit.py [--only SUBSTR] [--jobs N] [--json OUT] [--cache PICKLE]
 """
@@ -265,6 +272,28 @@ def main(argv):
         for var, lst in paths.items():
             acc[(path, var)] = lst
     res, seen, todo = [], set(), []
+    # D-def: the same object defined in several files with different types
+    by_def, static_names = {}, {n for _, n in statics}
+    for path, decls, _ in scanned:
+        for d in decls:
+            if not d.get("static") and not d["ext"] and d.get("file") and d["file"].endswith(".c") \
+                    and d["name"] not in static_names and not d["incomplete"]:
+                by_def.setdefault(d["name"], {}).setdefault(d["file"], d)
+    pairs = []
+
+    def blob(d):
+        return d["ty"].startswith(("char[", "unsigned char[", "signed char["))
+
+    for name, files_ in sorted(by_def.items()):
+        if len(files_) < 2 or len({d["ty"] for d in files_.values()}) < 2:
+            continue
+        ds = sorted(files_.values(), key=lambda d: (d["size"], d["file"]))
+        for i, a in enumerate(ds):
+            for b in ds[i + 1:]:
+                if a["ty"] != b["ty"] and not blob(a) and not blob(b):  # a byte array is a data unit's placeholder (retail layout)
+                    pairs.append((a, b))
+                    if a["size"] == b["size"]:
+                        pairs.append((b, a))
     for path, d in exts:
         name = d["name"]
         if (path, name) in seen or (path, name) in statics:
@@ -303,6 +332,19 @@ def main(argv):
             o["notes"].append("declared larger than the definition")
         if o["verdict"] != "ok":
             res.append(o)
+    if pairs:
+        print(f"{len(pairs)} definition pair(s) to compare", file=sys.stderr)
+        with multiprocessing.get_context("fork").Pool(jobs) as pool:
+            pv = pool.map(_judge_job, [(a["file"], a["name"], b["file"], []) for a, b in pairs], chunksize=1)
+        merged = {}
+        for (a, b), (v, notes) in zip(pairs, pv):
+            if v != "bad":
+                continue
+            k = (a["name"], a["file"], b["file"])
+            merged.setdefault(k, (a, b, []))[2].extend(notes)
+        for (name, fa, fb), (a, b, notes) in merged.items():
+            res.append(dict(file=fa, line=a["line"], sym=name, declared=a["tspell"], dsize=a["size"], defined=b["tspell"],
+                            defsize=b["size"], deffile=fb, uses=[], kind="D-def", verdict="bad", notes=sorted(set(notes))))
     if "--json" in argv:
         open(argv[argv.index("--json") + 1], "w").write(json.dumps(res, indent=1))
     for o in sorted(res, key=lambda r: (r["verdict"], r["file"], r["line"])):

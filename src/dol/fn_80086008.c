@@ -13,8 +13,8 @@
 #include "fzgx_ppcfp_fma64.h"
 
 /* MSL __float_nan / __float_huge */
-extern unsigned long lbl_801A6648[];
-extern unsigned long lbl_801A664C[];
+extern u32 lbl_801A6648[];
+extern u32 lbl_801A664C[];
 extern int lbl_801A6DE0; /* errno */
 extern double ldexp(double, int);
 

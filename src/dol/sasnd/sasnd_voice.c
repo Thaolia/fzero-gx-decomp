@@ -5,8 +5,8 @@
 #pragma use_lmw_stmw on
 
 /* MSL __float_nan / __float_huge */
-extern unsigned long lbl_801A6648[];
-extern unsigned long lbl_801A664C[];
+extern u32 lbl_801A6648[];
+extern u32 lbl_801A664C[];
 
 #define NAN (*(float *)lbl_801A6648)
 #define INFINITY (*(float *)lbl_801A664C)

@@ -30,6 +30,8 @@ Run from anywhere (it moves to the repository root). Full gate, in order:
   tucensus `tucensus.py` (every TU with fzgx blocks compiled as one unit, compared with
            state/portable/tucensus_baseline.json): FAIL on a new failure; --quick runs --prevent-only.
   portflags `portflags.py --check`: the flag list the tools use equals the port's (SKIP without a port checkout).
+  triage   `triagecheck.py` (no DEAD triage entry, tumatch's census included) and `auditall.py --wiring` (every audit script wired or
+           excluded with a reason): r720, a second each.
   linkcheck  `linkcheck.py --staged` when the index is not empty.
   devices  number of "compiler-diff device" lines in src include, working tree against --devices N or HEAD:
            FAIL if it grew.
@@ -273,6 +275,15 @@ class Gate:
         rc, secs = self.run("portflags", [sys.executable, "tools/portable/portflags.py", "--check"], "portflags.log")
         return self.finish_step("portflags", rc, secs, "portflags.log", "flags as the port")
 
+    def step_triage(self):
+        """Every triage file against the sources and tumatch's census (triagecheck.py: a DEAD entry is exit 1), and the table of
+        auditall.py against tools/portable/ (--wiring): two checks of a second each that a recut or a new audit used to break silently."""
+        rc, secs = self.run("triagecheck", [sys.executable, "tools/portable/triagecheck.py"], "triagecheck.log")
+        if not self.finish_step("triagecheck", rc, secs, "triagecheck.log", "no dead triage entry"):
+            return False
+        rc, secs = self.run("auditall --wiring", [sys.executable, "tools/portable/auditall.py", "--wiring"], "auditall_wiring.log")
+        return self.finish_step("auditall --wiring", rc, secs, "auditall_wiring.log", "every audit is wired or excluded with a reason")
+
     def configure(self, version):
         if getattr(self, "configured", None) == version:
             return True
@@ -406,6 +417,8 @@ class Gate:
                 return
             if not self.step_portflags() or self.stop:
                 return
+            if not self.step_triage() or self.stop:
+                return
             for lk in locks:
                 lk.acquire()
             say("locks held: build.lock, unitcheck.lock")
@@ -434,6 +447,8 @@ class Gate:
         if not self.step_tucensus(prevent_only=True) or self.stop:
             return
         if not self.step_portflags() or self.stop:
+            return
+        if not self.step_triage() or self.stop:
             return
         self.step_portcheck("reg,frag,gcc,ppc,link")
         if not self.stop:

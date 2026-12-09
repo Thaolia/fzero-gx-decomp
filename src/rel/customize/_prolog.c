@@ -115,7 +115,7 @@ extern u32 lbl_3_bss_243C0[0x2070];
 extern u32 lbl_3_bss_2C7C0[66624];
 #else
 #include "rel/customize/customize_slot.h"
-extern u32 lbl_3_bss_2C7C0[sizeof(struct CustomizeMachineSlots) / 4]; /* the four slots' pointers widen */
+extern struct CustomizeMachineSlots lbl_3_bss_2C7C0; /* the four slots' pointers widen */
 #endif
 extern s16 lbl_3_bss_6D8C0[600];
 extern u32 lbl_3_bss_6DE20;

@@ -1130,3 +1130,43 @@ order; exit 1 when an offset differs. `Project.objdiff_units` reads `build/<V>/o
 - `tus.json` windows by proof, no byte moved: `title.c` ends its `.data` at 0x7E60 and `operation.c` starts there (158 objects read only by operation.c); `phys.c` ends at 0x3E358 and `ghost.c` starts there; `toolkit.c` [0x3618, 0x3D50] and `toolkit_b.c` [0x3D50, 0x4BB4]. `tools/seeds/debug_strings.py --write` is a seed generator: since r710 it refuses (exit 2, nothing written) to overwrite a `tus.json` that differs from its output (recuts, hand-set windows) and `--force` keeps only the `.data` windows of the TUs it knows.
 - bg_for.c and phys.c are ONE retail TU (one `.rodata` pool 0x6750..0x6B30, eight constants read by both, `fn_1_E1A00`'s jump table in phys's `.data`); the retail TU "bg_for.c" is the group `bg_san_d` (`fn_1_DCBF4` asserts with the string `"bg_for.c"`, 0x3DC78, which only it reads) and the merged TU is "phys.c". The merge was first tried with 131 MWCC errors (`fn_1_DD890`, `fn_1_9E14C`, `E3C38Vec`, `lbl_1_rodata_6780`); after the reconciliation of the local types and the pool declaration (`FZGX_POOL_6780_DECLARED`) it compiles, and the owner applied it on 2026-12-08: `bg_for.c` no longer exists, its functions are in `phys.c` (`bg_for_regional.c` keeps the PAL/JP fragments). Cost: `tumatch` 4,005 -> 4,004 (`fn_1_E252C`, triaged `pool-primer-order`).
 - mpv_umc.c: the 0x28 bytes `rel_diag` reports missing are the asm unit `fn_12_12564` in the middle of the TU: no hoist (asm). sfd_mpv.c: refused, the `.bss` placeholder would raise the total 835 -> 836 (retail order 96A0, 96A4, 96E4, 96EC, 9710 is the reverse of first use). Lead: one 0x70-byte object. cloth.c: `fn_1_1030D4` reads the first three literals of bg_common's pool (78D0..78D8) and belongs to `bg_common.c`.
+
+### operation, toolkit_b, mpv_umc and the cloth/bg_common `.data` window (r720, 2026-12-09)
+
+Three hoists were measured, none delivered; the window of `cloth.c` was proved and applied.
+
+- **operation.c (held).** Hoist removes 0 devices (the scaffold is unmarked: 2,048 `__fzgx_obj_`/`__fzgx_offset_` mentions, 445 `fzgx_pool_*`,
+  754 `FZGX_OWNER`); best case 794 -> 794 (793 if the `C9A8_STR` marker falls). Regional copy of the `FN_1_9E14C` group costs +5 with the old
+  `rel_hoist` (the group is written on two lines and sits in the blocks, not in the prologue) and 0 with `drop_unused_devices_everywhere`
+  (applied). The `.bss` placeholder is not measured: probably +1 (`3CC` is first used after `544`, retail has it between `2C0` and `3D0`).
+  The `title.c` / `operation.c` cut of r700 is wrong: `fn_8_663C` passes `"operation.c"` (0x8AD4) to the allocator and addresses `.bss` base `2A8`
+  and `.data` base `7E50` as section bases (the anchor missed it because the access is `7E50 + off`), so the `.data` window of operation starts
+  at 0x7E50, not 0x7E60 (`NON` at 7E50 and `MASTER RECV` at 7E54 are its first objects); `fn_8_5C54` and `fn_8_5FD4` address `2AC`/`2B0` object by
+  object (externs) and stay in `title.c`. Start of operation.c to decide among 0x6558, 0x6594 and 0x663C (7, 3 or 2 tumatch rows move, 2 `leakpair`
+  audit keys of `fn_8_663C`); a recut touches `title.c`, `title/_prolog.c` and `tus.json`. The pool of operation is [0x160, <0x360[, not the
+  0x190..0x340 window of `rel_pool_literals`. `rel_hoist_src` defects: `lbl_1_` prefix in module title, `2C0` emitted as `u8[0xC]` (retail 0x10C), `3D0`
+  as `s32` (retail 0x170), 82 unsupported scaffold names, 7 header types to fix (`2A8 2AC 2B0 2C0 3CC 3D0 550`). `rel_diag` files `C9A8_STR` as
+  `other` (its `RE_STRBASE` only accepts parameters named `base`/`off`).
+- **toolkit_b.c (held).** One retail TU (the three doubles of the window occur once). With the primers and the 284 unreferenced tables removed, 269
+  of 276 `.rodata` entries sit in retail order; 174 retail bytes in 11 gaps have no compiled literal (the first, 0x768..0x77B: `0.7f` and four colour
+  words read by no code, created before every literal of `fn_3_1C278`), 7 entries are created in another order. 14 functions read the pool through
+  views and macros (`FN_3_273F4_POOL`, `TOOLKIT_B_POOL768`, `FN_3_268D0_POOL`, `RF`/`RW`/`PW`); `fn_3_21300` has `.data` pool views; 102 `.data`
+  definitions and 3 header types are missing; `fn_3_29508`, `29C94`, `2AAF4` and `2B268` differ by register allocation. Devices: 4 in the TU; regional
+  fragment for `fn_3_1F81C` (E+J) and `fn_3_28378` (all) costs 0 with `--prune-regional`, +3 without; `TB_*` (`fn_3_2BFB4`) might fall (-1,
+  untested); net estimate -1..+2. Tool defects: `rel_pool_literals --retire` converts 1 read of 76 (macro-expanded sites print `lines [0]`),
+  `rel_hoist_src` drops scaffold tables the code still references, `rel_diag` does not see devices written in macros.
+- **mpv_umc.c (hoist ready, waiting for the owner).** An asm unit cannot stay next to a hoisted TU: `fn_12_12564` opens a 0x28-byte hole in the
+  only `.text` (`rel_hoist` strict: ".text ranges of the units are not contiguous"). The tested way is to make it an `asm` function of the TU
+  (precedents `fn_1_892CC` in `car.c`, `fn_1_9DFB8` in `background_b.c`; `.s` removed, `original_assembly.json` entry, the port keeps its C
+  `fzgx_platform_set_gqr`): 0 marker, devices 794 -> 794, the object's `.text` has 0 differing word against retail, the 13 other functions are
+  instruction- and relocation-identical. Evidence it is not C: `gqr_put5(0x3F073F04)` compiles to `lis; addi`, never `li; oris`, and `__mtspr(917, x)`
+  is an external call. Needs the owner's decision (asm in `src/`, ASM_POLICY section 2). The same road is open for `fn_12_52E8` (dct_fsri.c),
+  `fn_12_D0B8` (mpv_lib.c), `fn_12_33664`/`fn_12_33698` (uty_ppc.c), `fn_12_3CB74`/`fn_12_3D144` (cftyp422_ppc.c), each with its own evidence.
+  `rel_hoist_check` refuses a hoist that needs a config preparation ("patch not independent of the pristine tree"): checked by hand.
+- **cloth.c / bg_common.c `.data` window: proved, applied.** A TU addresses its `.data` objects and literals from `...data.0` (the start of its own
+  section), so a function that loads `lbl_1_data_X` and then reads `r + 0xFC`, `r + 0x1C4` (its `__FILE__` string) proves that X is the start of that
+  TU's `.data`: `fn_1_10688C` loads `lbl_1_data_3F188` and reaches `"bg_common.c"` at 0x3F34C, the hoisted `cloth` object ends at 0x3F188. The window
+  of `cloth.c` is [0x3EFB8, 0x3F188] and `bg_common.c` starts there (both `tus.json`). `fn_1_102FD0` reading `lbl_1_data_3F244` by name is an ordinary
+  external reference to a bg_common global, not a proof of ownership. Lead (not measured): the seven functions 102FD0..1030A4 are `bg_common.c`
+  (they register `fn_1_106DB4` with the table at 3F244). The declarations of the five objects stay in `cloth.h` until they are moved to
+  `bg_common.h` (`fzgx headers --tu` is noisy, `--only` moves nothing between headers): the window is inert until then.

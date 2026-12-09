@@ -3,10 +3,12 @@
 
   python3 tools/portable/tumatch.py [--only SUBSTR] [--jobs N] [--json OUT.json] [--md OUT.md] [--csv OUT.csv]
                                     [--write-baseline] [--no-cache] [--no-variants] [--base-majority] [--head-compare] [--calibrate]
-                                    [--rename OLD:NEW[,NEW2]]
+                                    [--rename OLD:NEW[,NEW2]] [--prune-triage] [--check-triage]
 
 Run from anywhere (it moves to the repository root). Exit 0 when no function that matched in
-state/portable/tumatch_baseline.json stops matching, 1 when one does (or its TU stops compiling), 2 on a tool error.
+state/portable/tumatch_baseline.json stops matching, 1 when one does (or its TU stops compiling) or when tumatch_triage.json holds a DEAD
+entry (a function that is not a symbol of its TU's units any more; in a run without --only also a file that is not a TU of the census, e.g.
+a hoisted one: r720; `--check-triage` does only that check, without compiling; `--prune-triage` removes the dead entries), 2 on a tool error.
 
 tools/portable/tucensus.py proves that the 158 TUs made of fzgx:begin/end blocks COMPILE as one unit; it says nothing
 about the code. This tool compiles each TU file the way `fzgx tu-check` does (compiler version and flags of the first
@@ -956,6 +958,45 @@ def apply_triage(result, triage):
                   result["tus"][k[0][4:]]["funcs"][k[1]]["st"] in MATCHED))
 
 
+def dead_triage(tus, triage, full):
+    """[(`file|function`, why)]: entries of tumatch_triage.json that name nothing the census measures. `tus` is enumerate_tus' result.
+    A function that is no symbol of any unit of its TU (moved to another TU by a recut: d67699c1 moved fn_1_A8FA0 from driver.c to
+    print.c and left its entry), and, in a run over every TU (`full`: no --only), a file that is not a TU of the census (hoisted or
+    collapsed, renamed, cut or gone: an entry of a hoisted TU can never apply, the apply_triage below only sees measured functions)."""
+    out = []
+    for (file, fn), _e in sorted(triage.items()):
+        info = tus.get(file[4:]) if file.startswith("src/") else None
+        if info is not None:
+            if not any(fn in u["symbols"] for u in info["units"]):
+                out.append((f"{file}|{fn}", "the function is not a symbol of any unit of this TU any more (moved by a recut, renamed): re-file the entry with --rename OLD:NEW or remove it"))
+        elif full:
+            out.append((f"{file}|{fn}", "the file is not a TU of the census (hoisted or collapsed, renamed, cut or gone): remove the entry (--prune-triage) or re-file it with --rename OLD:NEW"))
+    return out
+
+
+def census_units(project, only=()):
+    """{tu: {"units": [{"symbols": [...]}]}}: the TUs of the census (units.json records that carry a `tu`) and their symbols, as
+    enumerate_tus lists them but without objdiff.json: the triage check must still judge right after a recut or a hoist, before
+    configure.py has rewritten it."""
+    out = {}
+    for u in project.load_units():
+        if u.get("tu") and (not only or any(o in u["tu"] for o in only)):
+            out.setdefault(u["tu"], {"units": []})["units"].append({"symbols": list(u["symbols"])})
+    return out
+
+
+def prune_triage(entries, dead):
+    """`entries` (tumatch_triage.json as a list) without the functions of `dead` ({`file|function`}); an entry left with no function goes."""
+    out = []
+    for e in entries:
+        fns = e["fn"] if isinstance(e["fn"], list) else [e["fn"]]
+        keep = [f for f in fns if f"{e['file']}|{f}" not in dead]
+        if not keep:
+            continue
+        out.append(e if len(keep) == len(fns) else dict(e, fn=keep if isinstance(e["fn"], list) else keep[0]))
+    return out
+
+
 def totals(res):
     c = Counter(f["st"] for f in res["funcs"].values())
     return {"n": len(res["funcs"]), "exact": c["exact"], "pool": c["pool"], "reloc": c["reloc"], "diff": c["diff"],
@@ -1126,9 +1167,27 @@ def main():
     ap.add_argument("--base-majority", action="store_true", help="compile the TU with the flags of most of its functions, not those of the first unit of units.json")
     ap.add_argument("--head-compare", action="store_true")
     ap.add_argument("--calibrate", action="store_true")
+    ap.add_argument("--prune-triage", action="store_true", help="--check-triage, and rewrite tumatch_triage.json without the DEAD entries (functions that are gone from their TU, files that are not TUs of the census)")
+    ap.add_argument("--check-triage", action="store_true", help="only check tumatch_triage.json for DEAD entries (no compile, a few seconds): exit 1 when there is one")
     _rekey.add_args(ap)
     args = ap.parse_args()
     os.chdir(ROOT)
+    if args.check_triage or args.prune_triage:
+        from fzgx.project import Project
+        try:
+            entries = _rekey.Rekey(args.rename, ROOT).triage(load_json(TRIAGE, []))
+            dead = dead_triage(census_units(Project(), args.only), load_triage(entries), not args.only)
+        except Exception as e:  # never silent: a census that cannot be read is not "no dead entry" (triagecheck reads exit 2 as skipped)
+            print(f"tumatch: ERROR {type(e).__name__}: {e}", file=sys.stderr)
+            return 2
+        for k, why in dead:
+            print(f"DEAD triage {k}: {why}")
+        print(f"tumatch: {len(dead)} dead function entr{'y' if len(dead) == 1 else 'ies'} in {os.path.relpath(TRIAGE, ROOT)}")
+        if args.prune_triage and dead:
+            TRIAGE.write_text(_rekey.write_triage(prune_triage(entries, {k for k, _ in dead}), TRIAGE.read_text()))
+            print(f"tumatch: --prune-triage rewrote {os.path.relpath(TRIAGE, ROOT)} without them")
+            return 0
+        return 1 if dead else 0
     try:
         result, tus = run(args)
     except Exception as e:  # never silent
@@ -1140,7 +1199,9 @@ def main():
     baseline = rekey.tumatch_baseline(load_json(BASELINE, {}))
     lost, gained, allnow = compare(result, baseline, tus)
     tri_entries = rekey.triage(load_json(TRIAGE, []))
-    stale = apply_triage(result, load_triage(tri_entries))
+    triage = load_triage(tri_entries)
+    stale = apply_triage(result, triage)
+    dead = dead_triage(tus, triage, not args.only)
     rekey.report("tumatch --rename")
     if args.write_baseline:
         write_baseline(result, tus, rekey)
@@ -1165,8 +1226,11 @@ def main():
     tri = Counter(f["triaged"] for r in result["tus"].values() for f in r["funcs"].values() if f.get("triaged"))
     nopen = sum(1 for r in result["tus"].values() for f in r["funcs"].values() if f["st"] not in MATCHED and not f.get("triaged"))
     print(f"triaged {sum(tri.values())} ({', '.join(f'{c} {k}' for c, k in tri.most_common())}), OPEN {nopen}")
+    for k, why in dead:
+        print(f"DEAD triage {k}: {why}")
     for k in stale:
-        print(f"STALE triage {k}  (matches now or is gone: remove it from tumatch_triage.json)")
+        if k not in {d for d, _ in dead}:
+            print(f"STALE triage {k}  (matches now: remove it from tumatch_triage.json)")
     st = Counter()
     for r in result["tus"].values():
         st.update(r.get("stats", {}))
@@ -1184,7 +1248,7 @@ def main():
     if args.write_baseline:
         print(f"baseline written: {os.path.relpath(BASELINE, ROOT)}")
         return 0
-    return 1 if lost else 0
+    return 1 if lost or dead else 0
 
 
 if __name__ == "__main__":
