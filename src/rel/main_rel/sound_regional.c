@@ -55,10 +55,16 @@ typedef struct {
     u8 unk_82C;
 } SoundState;
 
+#ifdef __MWERKS__
 typedef struct {
     u8 unk_0[0x3A0];
     void *unk_3A0;
 } SoundObject;
+#else
+#include "game/main_rel/car_types.h"
+/* the host Car is wider than retail's (pointers are 8 bytes): unk_3A0 sits at 0x410 there, not 0x3A0 */
+typedef Car SoundObject;
+#endif
 
 typedef struct {
     u8 unk_0[0x6C0];
@@ -148,11 +154,13 @@ void fn_1_A2E5C(s32 arg0, s32 arg1) {
                     u32 snd;
                     s16 half;
                     data = (SoundData *)fn_1_86854(fn_1_86690(arg0))->unk_3A0;
-                    fn_1_14E9E4(data->unk_6C0, local);
-                    half = (local[4] >> 1);
-                    snd = lbl_1_rodata_451C[half];
-                    if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
-                        fn_80067898(snd);
+                    if (data != NULL) {
+                        fn_1_14E9E4(data->unk_6C0, local);
+                        half = (local[4] >> 1);
+                        snd = lbl_1_rodata_451C[half];
+                        if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
+                            fn_80067898(snd);
+                        }
                     }
                 } else {
                     u32 snd = lbl_1_rodata_4478[fn_1_86690(arg0)];
