@@ -4125,6 +4125,13 @@ u32 fn_10_4AE0(u32 arg0, u32 initial_count) {
 /* fzgx:end fn_10_4AE0 */
 
 /* fzgx:begin fn_10_4D78 */
+/* Retail offsets past the course-table pointer at 0xA4: the host pointer is wider, so they move. */
+#if FZGX_RETAIL_LAYOUT
+#define SEL_PAST_A4(off) (off)
+#else
+#define SEL_PAST_A4(off) ((off) + (int)(__builtin_offsetof(SelState, unk_E0) - 0xE0))
+#endif
+
 void fn_10_4D78(void) {
 struct fn_10_4D78_lbl_10_bss_0 *p_lbl_10_bss_0;
 struct { struct fn_10_4D78_lbl_1_bss_8B3A0 *value; } main_storage;
@@ -4218,14 +4225,14 @@ break;
 }
 }
 if(main_storage.value ->unk_94 & 0x18000) {
-v5=(u8 *)&(*((struct fn_10_4D78_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0))+192;
-v6=(u8 *)&(*((struct fn_10_4D78_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0))+176;
-v18=(u8 *)&(*((struct fn_10_4D78_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0))+208;
+v5=(u8 *)&(*((struct fn_10_4D78_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0))+SEL_PAST_A4(192);
+v6=(u8 *)&(*((struct fn_10_4D78_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0))+SEL_PAST_A4(176);
+v18=(u8 *)&(*((struct fn_10_4D78_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0))+SEL_PAST_A4(208);
 final_ptr=v4_storage.value ;
 for(final_index=0;(s16)final_index<4;v4_storage.value +=32,final_ptr+=4,final_index++) {
 s16 v21=*(s16 *)(v4_storage.value +14);
 if(v21 != -1) {
-fn_1_152970((s16 *)(final_ptr+176),(s16 *)(final_ptr+178),v21,(3u << 30), (SelCell *)SEL_BSS(((Sig_fn_1_152970_Fn152970Entry *)p_lbl_10_bss_0->unk_1C), lbl_10_bss_1C[0]),SEL_BSS(*(s16 *)((u8 *)p_lbl_10_bss_0+26), lbl_10_bss_1A),SEL_BSS(*(s16 *)((u8 *)p_lbl_10_bss_0+24), lbl_10_bss_18));
+fn_1_152970((s16 *)(final_ptr+SEL_PAST_A4(176)),(s16 *)(final_ptr+SEL_PAST_A4(178)),v21,(3u << 30), (SelCell *)SEL_BSS(((Sig_fn_1_152970_Fn152970Entry *)p_lbl_10_bss_0->unk_1C), lbl_10_bss_1C[0]),SEL_BSS(*(s16 *)((u8 *)p_lbl_10_bss_0+26), lbl_10_bss_1A),SEL_BSS(*(s16 *)((u8 *)p_lbl_10_bss_0+24), lbl_10_bss_18));
 fn_80008BEC(v5,0,16);
 fn_80008BA8(v18,v6,16);
 }
