@@ -215,6 +215,7 @@ MEASURE_NEXT = (
     (r"no retail symbol of that section is read only", "python3 tools/fzgx/tuboundary.py --module {module} --tu {name}   # the TU map is wrong at that end: neighbour_sharing"),
     (r"^boundary:", "python3 tools/consolidate/tu_split_file.py {tu} FIRST NEW.c   # the cut tuboundary names"),
     (r"straddl|rel_data_split", "python3 tools/consolidate/rel_data_split.py ...   # the command in the finding"),
+    (r"ranges are not contiguous", "an asm unit sits inside the TU: make it an `asm` function of the TU (units.json symbol + splits range, `.s` removed, original_assembly.json entry; docs/TU_COLLAPSE.md mpv_umc r720), then rel_hoist_check.py"),
     (r"callee MWCC inlined", "#pragma auto_inline off / -inline on,noauto on the unit, then rel_hoist.py"),
     (r"compiler profile", "python3 tools/consolidate/flagpragma.py / tuversion.py {tu}"),
 )

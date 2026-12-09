@@ -3,6 +3,7 @@
 #include "dolphin/types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/cloth.h"
+#include "rel/main_rel/bg_common.h"
 #include "rel/main_rel/cloth_entry.h"
 #include "dolphin/hw_regs.h"
 #include "dolphin/gx.h"

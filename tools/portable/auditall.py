@@ -89,6 +89,11 @@ The audits are no longer in the terminal's process group: auditall kills them it
 WIRING (r720). Every `tools/portable/*_audit.py` is in TOOLS or in NOT_WIRED with the reason it is not; TOOLS and ORDER name the same
 audits; DEPS files exist and hold the triage file the audit's own script names. `--wiring` runs only this check (exit 1 on a problem);
 every run without --files prints the problems first as `WIRING ...` and ends `auditall: WIRING` with exit status 1.
+Since r730 the check also follows the CODE of each audit (tools/portable/_reads.py: the module-level code of the script and of the siblings it
+imports, then the functions they reach by name, the `__main__` block of the script itself only): a `*.json`/`*.py`/`*.sh` of tools/portable
+that this code names (a triage file of a sibling, a script started with subprocess and what that reads) must be in the closure of the script, in DEPS or in READS_OK,
+or editing it would not run the audit again. A sibling's own triage default (`HERE / "viewshift_triage.json"` under its `__main__`) is not reached by an audit
+that only imports a helper of it: measured on HEAD, the six audits suspected of the hole (threadsites, leakpair, staleobj, cbview, cbsize, sibview) hold what they read.
 Results are cached per tool in .fzgx/portable/auditall_cache/ (`<tool>.json`: fingerprint, the audit's raw output, the rows).
 The fingerprint (tool_fp) is the sha1 of the CONTENT of src/ include/ config/ (a checkout, a rebuild of build/include or a
 `touch` no longer invalidates anything: it used to be their mtimes), of the audit's script and of the sibling modules it imports
@@ -152,6 +157,7 @@ CACHE_DIR = ROOT / ".fzgx/portable/auditall_cache"
 PORT = ROOT / "tools/portable"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _digest  # noqa: E402  (stdlib only: what an audit's cached result depends on)
+import _reads  # noqa: E402  (stdlib only: which files of tools/portable an audit's code reaches, for --wiring)
 SEV = {"info": 0, "low": 1, "med": 2, "high": 3}
 GATE = SEV["med"]
 
@@ -923,6 +929,15 @@ NOT_WIRED = {
     "scaffold_audit.py": "run by hand (class 6/7, per-function copies); no adapter for auditall yet; the scaffolding is also reported by "
                          "lp64 X-copy / X-retail and decl",
 }
+# Files that the code of an audit names (`_reads.missing`) and that its cache fingerprint (DEPS) does not hold, with the reason that a run
+# of the audit does not read them: `--wiring` reports every other one, and an entry the code no longer reaches.
+READS_OK = {
+    ("deadcopy", "unitcheck.py"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
+    ("fpfuse", "extsize_audit.py"): "linkcheck.py's --extsize path only: fpfuse loads linkcheck.py as a module and calls port_dir, "
+                                    "load_probe_build, export_tree, game_flags and selection, never its main",
+    ("deadcopy", "gccone.sh"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
+    ("deadcopy", "regcheck.py"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
+}
 # Per-audit time limit (r720). An audit that loops (a libclang worker stuck on an aggregate initialiser, a GCC that never returns)
 # used to block the whole chain: run_tool had no limit. The limit of an audit is TIMEOUT_FACTOR times the longer of its last warm run
 # and its last cold run kept in <cache-dir>/timings.json (`secs`, `full`: the durations of the real runs, on this machine, under load), never
@@ -1209,6 +1224,7 @@ def wiring_problems():
         for x in deps:
             if not (PORT / x).exists():
                 out.append(f"DEPS[{t!r}]: {x} does not exist")
+    reached = set()
     for t, v in sorted(TOOLS.items()):
         script = PORT / v[0]
         if script.suffix != ".py" or not script.exists():
@@ -1217,6 +1233,22 @@ def wiring_problems():
         for tri in sorted(set(re.findall(r"\w+_triage\.json", script.read_text(errors="replace")))):
             if "tools/portable/" + tri not in inputs and (PORT / tri).exists():
                 out.append(f"{t}: {v[0]} names {tri}, which its cache fingerprint does not hold (add it to DEPS[{t!r}])")
+        # what the audit's CODE reaches (r730): a data file or a script of a sibling module, or one the audit starts, is a dependency
+        # of the cached rows too (editing it must run the audit again); `inputs` is the script, its imports, DEPS and the shared files
+        held = {Path(x).name for x in inputs} | set(DEPS.get(t, []))
+        accepted = {f for (t2, f) in READS_OK if t2 == t}
+        miss, hit = _reads.missing(script, held, ignore=("auditall.py",), ok=accepted, base=PORT)
+        reached |= {(t, f) for f in hit}
+        for f, mods in miss:
+            out.append(f"{t}: its code reaches {f} (named in {', '.join(mods)}) and its cache fingerprint does not hold it "
+                       f"(add it to DEPS[{t!r}], or to READS_OK with the reason it is not read by a run of the audit)")
+    for (t, f), why in sorted(READS_OK.items()):
+        if t not in TOOLS:
+            out.append(f"READS_OK names {t!r}, which is no tool")
+        elif (t, f) not in reached and (PORT / TOOLS[t][0]).suffix == ".py":
+            out.append(f"READS_OK[{t!r}, {f!r}]: the audit's code no longer reaches {f} (remove the entry)")
+        elif len(why.strip()) < 20:
+            out.append(f"READS_OK[{t!r}, {f!r}]: the reason is missing or too short")
     return out
 
 

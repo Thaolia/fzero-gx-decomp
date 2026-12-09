@@ -69,6 +69,40 @@ extern Obj_1_bss_854B8 lbl_1_bss_854B8;
 // lbl_1_bss_86EC0: .bss size 0x4, 0 refs from bg_common.c
 extern u8 *lbl_1_bss_86EC0;
 
+// lbl_1_data_3F188: .data size 0xC, 1 refs from bg_common.c (own data block)
+extern u8 lbl_1_data_3F188[0xC];
+
+// lbl_1_data_3F244: .data size 0x40, 0 refs from bg_common.c (own data block)
+extern u8 lbl_1_data_3F244[8 * 2 * sizeof(void *)];
+
+// lbl_1_data_3F284: .data size 0x8, 2 refs from bg_common.c (own data block)
+extern uptr lbl_1_data_3F284[2];
+
+// lbl_1_data_3F28C: .data size 0x60, 1 refs from bg_common.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_1_data_3F28C
+#define FZGX_TYPEDEF_Obj_1_data_3F28C
+typedef struct {
+    u8 unk_0;  // 1 loads, 0 stores
+    u8 unk_1;  // 1 loads, 0 stores
+    u8 unk_2;  // 1 loads, 0 stores
+    u8 unk_3;  // 1 loads, 0 stores
+    u8 pad_4[0x5C];
+} Obj_1_data_3F28C;
+#endif
+extern Obj_1_data_3F28C lbl_1_data_3F28C;
+
+// lbl_1_data_3F2EC: .data size 0x60, 1 refs from bg_common.c (own data block)
+#ifndef FZGX_TYPEDEF_Obj_1_data_3F2EC
+#define FZGX_TYPEDEF_Obj_1_data_3F2EC
+typedef struct {
+    u32 unk_0;  // 4 loads, 0 stores
+    u32 unk_4;  // 4 loads, 0 stores
+    u32 unk_8;  // 4 loads, 0 stores
+    u8 pad_C[0x54];
+} Obj_1_data_3F2EC;
+#endif
+extern Obj_1_data_3F2EC lbl_1_data_3F2EC;
+
 // lbl_1_data_3F510: .data size 0x68, 3 refs from bg_common.c (own data block)
 extern u8 lbl_1_data_3F510[0x68];
 

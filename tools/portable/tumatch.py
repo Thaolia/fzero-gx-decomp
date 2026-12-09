@@ -3,12 +3,14 @@
 
   python3 tools/portable/tumatch.py [--only SUBSTR] [--jobs N] [--json OUT.json] [--md OUT.md] [--csv OUT.csv]
                                     [--write-baseline] [--no-cache] [--no-variants] [--base-majority] [--head-compare] [--calibrate]
-                                    [--rename OLD:NEW[,NEW2]] [--prune-triage] [--check-triage]
+                                    [--rename OLD:NEW[,NEW2]] [--prune-triage] [--check-triage] [--prune-baseline]
 
 Run from anywhere (it moves to the repository root). Exit 0 when no function that matched in
 state/portable/tumatch_baseline.json stops matching, 1 when one does (or its TU stops compiling) or when tumatch_triage.json holds a DEAD
 entry (a function that is not a symbol of its TU's units any more; in a run without --only also a file that is not a TU of the census, e.g.
-a hoisted one: r720; `--check-triage` does only that check, without compiling; `--prune-triage` removes the dead entries), 2 on a tool error.
+a hoisted one: r720; `--check-triage` does only that check, without compiling; `--prune-triage` removes the dead entries), or when the baseline holds the rows of a TU that left the
+census WITHOUT a hoist (`LEFT-CENSUS`, r730: renamed, cut or deleted without --rename: nothing measures it any more, and `compare` only reads the rows of the TUs
+it measured, so it cannot say so; a hoisted TU, one `collapsed` unit of units.json, keeps its rows on purpose), 2 on a tool error.
 
 tools/portable/tucensus.py proves that the 158 TUs made of fzgx:begin/end blocks COMPILE as one unit; it says nothing
 about the code. This tool compiles each TU file the way `fzgx tu-check` does (compiler version and flags of the first
@@ -985,6 +987,35 @@ def census_units(project, only=()):
     return out
 
 
+def baseline_gaps(baseline, units):
+    """(hoisted, left): the TUs whose rows the baseline holds and that are not in the census any more ({file: rows}, r730).
+    `hoisted`: a `collapsed` unit of units.json has that file as its source (the hoist made it one unit: the link, `ninja` and the MWCC
+    gate compare it with retail byte for byte, so nothing escapes); the rows stay on purpose (they guard a TU that is cut into blocks
+    again). `left`: no such unit (the file was renamed, cut or deleted, or its units lost their `tu` without a collapse): its functions
+    are checked by nobody, and `compare` cannot say so (it only reads the rows of the TUs it measured): re-file with --rename OLD:NEW, or --prune-baseline when the TU is deleted."""
+    census = {u["tu"] for u in units if u.get("tu")}
+    collapsed = {u["source"] for u in units if u.get("collapsed") and u.get("source")}
+    rows = Counter(k.split("|")[0] for k in baseline.get("matched", {}))
+    hoisted, left = {}, {}
+    for f, n in sorted(rows.items()):
+        rel = f[4:] if f.startswith("src/") else f
+        if rel in census:
+            continue
+        (hoisted if rel in collapsed else left)[f] = n
+    return hoisted, left
+
+
+def report_baseline_gaps(baseline, units):
+    """Prints the verdict of baseline_gaps; True when a TU left the census without a hoist."""
+    hoisted, left = baseline_gaps(baseline, units)
+    for f, n in left.items():
+        print(f"LEFT-CENSUS {f}: {n} baseline row(s), not a TU of the census and no collapsed unit: nothing measures it any more "
+              f"(renamed or cut: --rename OLD:NEW; deleted: --prune-baseline)")
+    print(f"tumatch: baseline: {len(hoisted)} hoisted TU(s) keep {sum(hoisted.values())} row(s) (harmless: the link checks them, "
+          f"and they guard a TU cut into blocks again), {len(left)} left the census without a hoist")
+    return bool(left)
+
+
 def prune_triage(entries, dead):
     """`entries` (tumatch_triage.json as a list) without the functions of `dead` ({`file|function`}); an entry left with no function goes."""
     out = []
@@ -1031,12 +1062,17 @@ def write_baseline(result, tus, rekey=None):
     summary = {k: v for k, v in old.get("summary", {}).items() if k not in sel}
     for tu, r in result["tus"].items():
         summary[f"src/{tu}"] = [nmatch(r), len(r["funcs"])]
+    BASELINE.parent.mkdir(parents=True, exist_ok=True)
+    BASELINE.write_text(baseline_text(summary, matched))
+
+
+def baseline_text(summary, matched):
+    """The text of tumatch_baseline.json (the format --write-baseline always wrote)."""
     lines = ["{", ' "about": "tools/portable/tumatch.py: functions of the block TUs that match the retail object when the TU is '
                    'compiled as one unit. matched: file|function -> exact|pool (no line numbers); summary: file -> [matched, functions].",',
              ' "summary": {', ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(summary.items())), " },",
              ' "matched": {', ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(matched.items())), " }", "}"]
-    BASELINE.parent.mkdir(parents=True, exist_ok=True)
-    BASELINE.write_text("\n".join(lines) + "\n")
+    return "\n".join(lines) + "\n"
 
 
 def pct(a, b):
@@ -1168,15 +1204,30 @@ def main():
     ap.add_argument("--head-compare", action="store_true")
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--prune-triage", action="store_true", help="--check-triage, and rewrite tumatch_triage.json without the DEAD entries (functions that are gone from their TU, files that are not TUs of the census)")
+    ap.add_argument("--prune-baseline", action="store_true", help="drop from tumatch_baseline.json the rows of the TUs that left the census WITHOUT a hoist (a TU that was deleted: no `--rename` re-files them; LEFT-CENSUS); the rows of hoisted TUs stay")
     ap.add_argument("--check-triage", action="store_true", help="only check tumatch_triage.json for DEAD entries (no compile, a few seconds): exit 1 when there is one")
     _rekey.add_args(ap)
     args = ap.parse_args()
     os.chdir(ROOT)
+    if args.prune_baseline:
+        from fzgx.project import Project
+        rk = _rekey.Rekey(args.rename, ROOT)
+        base = rk.tumatch_baseline(load_json(BASELINE, {}))
+        _hoisted, left = baseline_gaps(base, Project().load_units())
+        drop = set(left)
+        matched = {k: v for k, v in base.get("matched", {}).items() if k.split("|")[0] not in drop}
+        summary = {k: v for k, v in base.get("summary", {}).items() if k not in drop}
+        BASELINE.write_text(baseline_text(summary, matched))
+        print(f"tumatch: --prune-baseline removed {len(base.get('matched', {})) - len(matched)} row(s) of {len(drop)} TU(s): {', '.join(sorted(drop)) or '-'}")
+        return 0
     if args.check_triage or args.prune_triage:
         from fzgx.project import Project
         try:
-            entries = _rekey.Rekey(args.rename, ROOT).triage(load_json(TRIAGE, []))
-            dead = dead_triage(census_units(Project(), args.only), load_triage(entries), not args.only)
+            rk = _rekey.Rekey(args.rename, ROOT)
+            entries = rk.triage(load_json(TRIAGE, []))
+            project = Project()
+            dead = dead_triage(census_units(project, args.only), load_triage(entries), not args.only)
+            left = False if args.only else report_baseline_gaps(rk.tumatch_baseline(load_json(BASELINE, {})), project.load_units())
         except Exception as e:  # never silent: a census that cannot be read is not "no dead entry" (triagecheck reads exit 2 as skipped)
             print(f"tumatch: ERROR {type(e).__name__}: {e}", file=sys.stderr)
             return 2
@@ -1186,8 +1237,8 @@ def main():
         if args.prune_triage and dead:
             TRIAGE.write_text(_rekey.write_triage(prune_triage(entries, {k for k, _ in dead}), TRIAGE.read_text()))
             print(f"tumatch: --prune-triage rewrote {os.path.relpath(TRIAGE, ROOT)} without them")
-            return 0
-        return 1 if dead else 0
+            return 1 if left else 0
+        return 1 if dead or left else 0
     try:
         result, tus = run(args)
     except Exception as e:  # never silent
@@ -1245,10 +1296,14 @@ def main():
         print(f"LOST {k}  was {baseline['matched'][k]}, now {allnow.get(k, 'gone')}")
     if gained and baseline.get("matched"):
         print(f"{len(gained)} function(s) newly matching (record with --write-baseline)")
+    left = False
+    if not args.only:
+        from fzgx.project import Project
+        left = report_baseline_gaps(baseline, Project().load_units())
     if args.write_baseline:
         print(f"baseline written: {os.path.relpath(BASELINE, ROOT)}")
         return 0
-    return 1 if lost or dead else 0
+    return 1 if lost or dead or left else 0
 
 
 if __name__ == "__main__":

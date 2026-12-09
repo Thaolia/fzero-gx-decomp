@@ -2076,8 +2076,23 @@ void *fn_1_7F49C(s16 arg0, s16 arg1, void *arg2) {
 /* fzgx:begin fn_1_7F518 */
 // Initializes the car test entry and optionally performs its follow-up setup.
 
+#ifndef __MWERKS__
+/* Host only (M-149): the table holds 41 names, but fn_1_34E08 preloads the player's slot with car type 50 (a custom
+ * machine: game.c fn_1_3F5F8 skips types above 40, car.c reads body->unk_6 - 50 for them). Retail reads entry 50 at
+ * a 4-byte stride, i.e. the first words of the next table (a code address), and copies garbage that names no archive;
+ * the host's neighbour is the string "fats", which strcpy then dereferences. An empty name gives "_p.arc.lz",
+ * which is not found either, the same outcome as retail. */
+static const char *fzgx_car_name(s32 car_type) {
+    return (car_type >= 0 && car_type < 41) ? lbl_1_data_1F4FC[car_type] : "";
+}
+#endif
+
 void* fn_1_7F518(s16 car_type, void* car, s32 initialize) {
+#ifdef __MWERKS__
     strcpy((void *)car, (void *)(((uptr *)lbl_1_data_1F4FC)[car_type]));
+#else
+    strcpy((void *)car, (void *)fzgx_car_name(car_type));
+#endif
     if (initialize == 1) {
         fn_1_801F8(car_type, (void *)car);
     }
@@ -2092,7 +2107,11 @@ void* fn_1_7F518(s16 car_type, void* car, s32 initialize) {
 
 void *fn_1_7F58C(s16 car_type, void *car, u8 suffix, s32 initialize) {
 
+#ifdef __MWERKS__
     strcpy((void *)((char *)car), (void *)(((const char **)(((u8 *)lbl_1_data_1F4FC)))[car_type]));
+#else
+    strcpy((void *)((char *)car), (void *)fzgx_car_name(car_type));
+#endif
     if (initialize == 1) {
         fn_1_801F8(car_type, car);
     }

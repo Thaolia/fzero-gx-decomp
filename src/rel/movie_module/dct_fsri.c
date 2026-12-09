@@ -200,10 +200,6 @@ static void mpvidct_pass2(const f32 *p, u8 *q, s32 n, f32 k1, f32 k2, f32 k3, f3
 #define MPVIDCT_PASS2(p, q, n, k1, k2, k3, k4, k5, k6, t0, t7, t8, t9, t10, t11, t12, t13, t31) \
     mpvidct_pass2((p), (u8 *)(q), (n), (k1), (k2), (k3), (k4), (k5), (k6))
 
-/* The asm unit fn_12_52E8: GQR7 stores s16 pairs, the format mpvidct_pass2 stores through. */
-void fn_12_52E8(void) {
-    gqr_put7(0x00070007);
-}
 #endif
 
 typedef struct MPVBlockCtx {
@@ -230,9 +226,14 @@ extern void fn_12_4D14(void);
 extern void fn_12_4CEC(void *arg0, void *arg1);
 extern double lbl_12_bss_BB0[64];
 extern void * fn_12_4E14(void);
-extern const double lbl_12_rodata_610[8];
 extern const char *lbl_12_bss_BA8;
 extern void DCT_FsriInitSparseTbl(void);
+
+
+/* .rodata 0x610 size 0x40 */
+static const f64 lbl_12_rodata_610[8] = {
+    0.35355339059327379, 0.49039264020161522, 0.46193976625564337, 0.41573480615127262, 0.35355339059327379, 0.27778511650980109, 0.19134171618254489, 0.097545161008064138
+};
 
 /* fzgx:begin DCT_FsriInitScanTbl */
 /* --- rel/movie_module/DCT_FsriInitScanTbl.c --- */
@@ -398,6 +399,24 @@ void fn_12_52C4(void *arg) {
     fn_12_4F3C(arg, -1);
 }
 /* fzgx:end fn_12_52C4 */
+
+/* fzgx:begin fn_12_52E8 */
+/* Original assembly (CodeWarrior asm function): programs GQR7 (s16 pairs, the format mpvidct_pass2 stores through) for the
+ * paired-single kernels of this TU (mpvidct_ppc.h) and of the frame setup that calls it (mpv_frm.c). */
+#ifdef __MWERKS__
+asm void fn_12_52E8(void) {
+    nofralloc
+    li r0, 0x7
+    oris r0, r0, 0x7
+    mtspr GQR7, r0
+    blr
+}
+#else
+void fn_12_52E8(void) {
+    gqr_put7(0x00070007);
+}
+#endif
+/* fzgx:end fn_12_52E8 */
 
 /* fzgx:begin DCT_FsriInitSparseTbl */
 float lbl_12_bss_DB0[64][64] __attribute__((aligned(16)));

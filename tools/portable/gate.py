@@ -21,6 +21,9 @@ Run from anywhere (it moves to the repository root). Full gate, in order:
            must print "differing 0" with the same set of objects. The baseline is the one unitcheck.py uses
            (FZGX_MWCC_BASE or .fzgx/portable/mwcc_base). --accept replaces the baseline by the new objects
            (after a deliberate change; the old one is kept as a dated directory) and reports what differed.
+           When the compare fails only because the SET of units changed (0 objects differ, units only in the baseline or only
+           in the new tree: a hoist, a cut) the row names them and prints the exact command, this one plus --accept (r730);
+           the step stays FAIL: the verdict and --accept are unchanged.
   build    for each version (GFZE01 last, so the tree ends configured for it): `configure.py --version V`,
            `ninja` (rc != 0 is FAIL whatever shasum says), `dtk shasum -c config/V/build.sha1` (rc 0 and every
            line OK: as many OK as the sha1 file has lines).
@@ -30,11 +33,12 @@ Run from anywhere (it moves to the repository root). Full gate, in order:
   tucensus `tucensus.py` (every TU with fzgx blocks compiled as one unit, compared with
            state/portable/tucensus_baseline.json): FAIL on a new failure; --quick runs --prevent-only.
   portflags `portflags.py --check`: the flag list the tools use equals the port's (SKIP without a port checkout).
-  triage   `triagecheck.py` (no DEAD triage entry, tumatch's census included) and `auditall.py --wiring` (every audit script wired or
-           excluded with a reason): r720, a second each.
+  triage   `triagecheck.py` (no DEAD triage entry, tumatch's census included, no baseline TU left the census without a hoist) and `auditall.py --wiring` (every audit script wired or
+           excluded with a reason, and every file of tools/portable its code reaches held by its cache fingerprint): r720/r730, a few seconds each.
   linkcheck  `linkcheck.py --staged` when the index is not empty.
   devices  number of "compiler-diff device" lines in src include, working tree against --devices N or HEAD:
-           FAIL if it grew.
+           FAIL if it grew; then `devicecheck.py` (r730: every marker inside a comment, none next to `__rlwnm`; its warnings
+           about a marker far from its code are printed in the log, not a failure).
 
 --quick: no ninja, no full MWCC compile. tree + lint + `portcheck.py --skip reg,frag,gcc,ppc,link` on the files
 that differ from HEAD (portcheck expands a header to every includer and runs unitcheck on them) + devices.
@@ -321,7 +325,29 @@ class Gate:
         if self.a.accept:
             return self.accept(base, new, head, cmp_out)
         return self.finish_step("mwcc compare", rc, secs, "mwcc_compare.log", head, same,
-                                "objects differ from the baseline " + str(base))
+                                self.unit_set_hint(base, new, head) or "objects differ from the baseline " + str(base))
+
+    def unit_set_hint(self, base, new, head):
+        """The text of the failed `mwcc compare` when no object differs and only the SET of units changed (a hoist, a cut: units
+        added or removed), else "". It names the objects and the exact command that accepts them; the verdict is not touched: the
+        step stays FAIL until the gate is run again with --accept (a person reads the list first)."""
+        m = re.search(r"differing (\d+)", head)
+        if not m or m.group(1) != "0":
+            return ""
+        before = {p.relative_to(base).as_posix() for p in base.rglob("*.o")}
+        after = {p.relative_to(new).as_posix() for p in new.rglob("*.o")}
+        if before == after:
+            return ""
+        gone, added = sorted(before - after), sorted(after - before)
+        argv = [x for x in sys.argv[1:] if x != "--accept"]
+        cmd = " ".join(["python3 tools/portable/gate.py"] + argv + ["--accept"])
+        lines = [f"0 object differs, but the set of units changed: {len(gone)} only in the baseline, {len(added)} only in the new tree"]
+        lines += [f"  only baseline: {p}" for p in gone[:40]] + ([f"  ... {len(gone) - 40} more" ] if len(gone) > 40 else [])
+        lines += [f"  only new:      {p}" for p in added[:40]] + ([f"  ... {len(added) - 40} more"] if len(added) > 40 else [])
+        lines.append("If this is the hoist/cut you made on purpose (units removed or added, every common object identical), "
+                     "the baseline takes the new set with:")
+        lines.append("  " + cmd)
+        return "\n".join(lines)
 
     def accept(self, base, new, head, cmp_out):
         if git("status", "--porcelain", "--", "src", "include", "config").strip():
@@ -402,7 +428,11 @@ class Gate:
         ok = now <= ref
         self.row("devices", "OK" if ok else "FAIL", time.time() - t0,
                  f"{now} \"{DEVICE}\" lines, {what}: {ref}" + ("" if ok else f" (+{now - ref})"))
-        return ok
+        if not ok:
+            return False
+        # where the markers are (devicecheck.py): a marker outside a comment, one on an original-code intrinsic (`__rlwnm`) is an error
+        rc, secs = self.run("devicecheck", [sys.executable, "tools/portable/devicecheck.py"], "devicecheck.log")
+        return self.finish_step("devicecheck", rc, secs, "devicecheck.log", "every marker is a comment, none on `__rlwnm`")
 
     # -- drivers
 

@@ -30,14 +30,20 @@ extern void fn_1_5233C(void *arg0, void *arg1);
 extern uptr lbl_1_bss_38460[7];
 extern u8 lbl_1_data_1E5C0[0x34];
 extern u32 lbl_801A6410;
+extern u32 lbl_801A63C0;
 extern s32 lbl_801A66A0;
 extern s32 lbl_801A66B4;
 extern f32 lbl_8_rodata_160[10];
 extern f32 lbl_8_rodata_198;
 extern void fn_1_412A0(u32);
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: the prototype's u8 count adds a clrlwi before one call */
+extern void fn_1_3EB78();
+#else
 extern void fn_1_3EB78(u8, u8 *, u8 *, u32 *);
+#endif
 extern void fn_1_3ED8C(void *, u8, u8, u8, u8, u8, u32);
-extern void fn_8_663C(void *);
+extern void fn_8_663C(GameTaskHooks *);
 extern void fn_1_3EF08(u8);
 extern void fn_1_3EF8C(u8);
 extern void fn_1_3EFF0(void (*)(void *), u8);
@@ -158,6 +164,382 @@ extern void fn_8_CC4C(u32, u32);
 #include "rel/title/data/lbl_8_data_8A98.h"
 #include "rel/title/data/lbl_8_data_9C04.h"
 #endif
+
+/* fzgx:begin fn_8_5C54 */
+extern void fn_8_6594(GameTaskHooks *arg0);
+extern void fn_8_67B0(void);
+extern void fn_1_47F74(s32 index);
+extern void fn_1_48140(int);
+extern u8 *fn_1_36AD0(void);
+extern void fn_1_F47A0(u32);
+extern u32 fn_1_F453C(void *arg0, void *arg1, u32 arg2);
+extern void fn_1_F4794(u16);
+extern void fn_80006E10(const char *);
+extern void fn_1_14D728(void *, uptr);
+#include "rel/title/title.h"
+#include "rel/title/title_garage.h"
+
+struct fn_8_5C54_Sig_fn_1_F453C_fn_1_F453C_Arg0 {
+    u8 unk_0[1];
+};
+struct fn_8_5C54_Sig_fn_1_F453C_fn_1_F453C_Arg1 {
+    u32 unk_0;
+};
+
+typedef struct {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2;
+    u8 unk_3;
+    u8 unk_4;
+} Fn5C54Entry;
+
+typedef struct {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2;
+    u8 unk_3;
+    u8 unk_4;
+    u8 unk_5;
+    u8 unk_6[5];
+    u8 unk_B;
+} Fn5C54Info;
+
+struct fn_8_5C54_lbl_1_bss_8B3A0 {
+    u8 pad_0[0x8];
+    u16 unk_8;
+};
+
+typedef struct {
+    u8 unk_0[4];
+    u8 unk_4[0x81BC];
+} Fn5C54Big;
+
+extern Fn5C54Entry lbl_1_bss_26B80[];
+extern void fn_1_3EF8C(u8);
+extern void fn_1_3EC88(s32, Fn5C54Info *);
+
+#define RD(n) fn_1_F453C((struct fn_8_5C54_Sig_fn_1_F453C_fn_1_F453C_Arg0 *)lbl_8_bss_2B0, (struct fn_8_5C54_Sig_fn_1_F453C_fn_1_F453C_Arg1 *)&lbl_8_bss_2AC, (n))
+
+void fn_8_5C54(s32 arg0) {
+    u8 locC[4];
+    Fn5C54Info info[4];
+    u8 loc8[4];
+    u32 a;
+    u32 count;
+    s32 k;
+    u32 i;
+    u32 j;
+    u8 v;
+    u8 *src;
+    s32 tmp_RD;
+    s32 n;
+
+    lbl_8_bss_2AC = 0;
+    tmp_RD = RD(8);
+    tmp_RD;
+    tmp_RD = RD(6);
+    a = tmp_RD;
+    fn_1_F47A0(RD(32));
+    tmp_RD = RD(32);
+    lbl_801A63C0 = tmp_RD;
+    tmp_RD = RD(5);
+    count = tmp_RD;
+    tmp_RD = RD(3);
+    (*(struct fn_8_5C54_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0).unk_8 = tmp_RD;
+    tmp_RD = RD(2);
+    tmp_RD;
+    n = 0;
+    for (i = 0; i < count; i++) {
+        tmp_RD = RD(1);
+        lbl_1_bss_26B80[i].unk_0 = tmp_RD;
+        tmp_RD = RD(6);
+        lbl_1_bss_26B80[i].unk_1 = tmp_RD;
+        if (lbl_1_bss_26B80[i].unk_0 != 0) {
+            tmp_RD = RD(2);
+            lbl_1_bss_26B80[i].unk_2 = tmp_RD;
+            tmp_RD = RD(7);
+            lbl_1_bss_26B80[i].unk_3 = tmp_RD;
+            k = n & 0xFF;
+            locC[k] = lbl_1_bss_26B80[i].unk_1;
+            loc8[k] = lbl_1_bss_26B80[i].unk_2;
+            tmp_RD = RD(1);
+            if ((u8)tmp_RD) {
+                for (j = 0; j < 0x81C0; j++) {
+                    tmp_RD = RD(8);
+                    v = tmp_RD;
+                    ((u8 *)&((Fn5C54Big *)fn_1_36AD0())[i])[j] = v;
+                }
+                TITLE_GARAGE_CONVERT(&((Fn5C54Big *)fn_1_36AD0())[i]);
+                src = ((Fn5C54Big *)fn_1_36AD0())[i].unk_4;
+                fn_80008BA8(&info[k], src, 12);
+            } else {
+                info[k].unk_1 = lbl_1_bss_26B80[i].unk_1;
+                info[k].unk_2 = 1 << lbl_1_bss_26B80[i].unk_2;
+                info[k].unk_B = lbl_1_bss_26B80[i].unk_3;
+                info[k].unk_4 = 0;
+                info[k].unk_3 = 0;
+                info[k].unk_5 = 0;
+                info[k].unk_0 = 0;
+                fn_80008BEC(info[i].unk_6, 0x41, 5);
+            }
+            n++;
+        } else {
+            lbl_1_bss_26B80[i].unk_2 = 0;
+            lbl_1_bss_26B80[i].unk_3 = 0;
+        }
+    }
+    for (k = 0; k < (n & 0xFF); k++) {
+        tmp_RD = RD(2);
+        ((u8 *)&lbl_1_bss_7EFD8)[k + 0x38] = tmp_RD + 1;
+    }
+    if (arg0 != 0) {
+        fn_1_3EF8C(6);
+        fn_1_3ED8C(0, 3, 1, (u8)a, 10, (u8)count, 0);
+        fn_1_3EB78(n, locC, loc8, 0);
+        fn_1_3EC88(n, info);
+        fn_1_3EFF0((void (*)(void *))fn_8_6594, 1);
+        fn_1_3F02C((void (*)(void *))fn_8_67B0);
+    }
+}
+/* fzgx:end fn_8_5C54 */
+
+/* fzgx:begin fn_8_5FD4 */
+#include "rel/title/title.h"
+
+struct fn_8_5FD4_Sig_fn_1_F453C_fn_1_F453C_Arg0 { u8 unk_0[1]; };
+struct fn_8_5FD4_Sig_fn_1_F453C_fn_1_F453C_Arg1 { u32 unk_0; };
+
+typedef struct {
+    f32 x, y, z;
+} TitleVec;
+
+/* 0x80-byte record read from the title bitstream */
+typedef struct {
+    u32 a : 15;
+    u32 c : 3;
+    u32 d : 5;
+    u32 e : 5;
+    u32 : 4;
+    u32 b : 15;
+    u32 f : 5;
+    u32 g : 5;
+    u32 h : 5;
+    u32 : 2;
+    TitleVec va[4];
+    TitleVec vb[4];
+    TitleVec vc;
+    TitleVec vd;
+} fn_8_5FD4_TitleEntry;
+
+typedef struct {
+    u8 b0, b1, b2, b3, b4, b5, b6;
+} TitleRec7;
+
+typedef struct {
+    u8 pad_0[0xA0];
+    u16 recCount;
+    u8 pad_A2[2];
+    TitleRec7 recs[(0xFEF0 - 0xA4) / 7];
+    u16 count;
+    u8 pad_FEF2[0x5A];
+    fn_8_5FD4_TitleEntry entries[1];
+} fn_8_5FD4_TitleData;
+
+struct fn_8_5FD4_lbl_1_bss_7EFD8 {
+    u8 pad_0[0x18];
+    u8 unk_18;
+    u8 pad_19[0x27];
+    fn_8_5FD4_TitleData *unk_40;
+};
+
+#define TITLE_READ(n) fn_1_F453C((struct fn_8_5FD4_Sig_fn_1_F453C_fn_1_F453C_Arg0 *)lbl_8_bss_2B0, \
+                                 (struct fn_8_5FD4_Sig_fn_1_F453C_fn_1_F453C_Arg1 *)&lbl_8_bss_2AC, n)
+
+static inline f32 title_read_f32(void) {
+    u32 bits = TITLE_READ(32);
+    return *(f32 *)&bits;
+}
+
+void fn_8_5FD4(void) {
+    Obj3C30 buf;
+    s32 i;
+    s32 j;
+
+    fn_1_3EF14(&buf);
+    (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->count = TITLE_READ(8);
+    (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_18 = buf.unk_8;
+    for (i = 0; i < (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->count; i++) {
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].a = TITLE_READ(14);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].b = TITLE_READ(14);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].c = TITLE_READ(4);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].d = TITLE_READ(5);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].e = TITLE_READ(5);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].f = TITLE_READ(5);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].g = TITLE_READ(5);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].h = TITLE_READ(5);
+        for (j = 0; j < (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_18; j++) {
+            (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].va[j].x = title_read_f32();
+            (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].va[j].y = title_read_f32();
+            (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].va[j].z = title_read_f32();
+            (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].vb[j].x = title_read_f32();
+            (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].vb[j].y = title_read_f32();
+            (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].vb[j].z = title_read_f32();
+        }
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].vc.x = title_read_f32();
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].vc.y = title_read_f32();
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].vc.z = title_read_f32();
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].vd.x = title_read_f32();
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].vd.y = title_read_f32();
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->entries[i].vd.z = title_read_f32();
+    }
+
+    (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recCount = TITLE_READ(13);
+    for (i = 0; i <= (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recCount; i++) {
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recs[i].b0 = TITLE_READ(8);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recs[i].b3 = TITLE_READ(8);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recs[i].b4 = TITLE_READ(7);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recs[i].b5 = TITLE_READ(7);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recs[i].b6 = TITLE_READ(8);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recs[i].b1 = TITLE_READ(8);
+        (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recs[i].b2 = TITLE_READ(8);
+    }
+    fn_1_F4794((*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recCount);
+    (*(struct fn_8_5FD4_lbl_1_bss_7EFD8 *)&lbl_1_bss_7EFD8).unk_40->recCount = 0;
+}
+/* fzgx:end fn_8_5FD4 */
+
+/* fzgx:begin fn_8_6558 */
+// fn_8_6558: returns a constant.
+int fn_8_6558(void) {
+    return 0;
+}
+/* fzgx:end fn_8_6558 */
+
+/* fzgx:begin fn_8_6560 */
+// fn_8_6560: returns a constant.
+int fn_8_6560(void) {
+    return 0;
+}
+/* fzgx:end fn_8_6560 */
+
+/* fzgx:begin fn_8_6568 */
+// fn_8_6568: returns a constant.
+int fn_8_6568(void) {
+    return 2;
+}
+/* fzgx:end fn_8_6568 */
+
+/* fzgx:begin fn_8_6570 */
+s32 fn_8_6570(void) {
+    fn_1_D0790();
+    return 0;
+}
+/* fzgx:end fn_8_6570 */
+
+/* fzgx:begin fn_8_6594 */
+extern u32 fn_1_3F8C0(void);
+extern u32 fn_80008E84(u32);
+#ifdef __MWERKS__
+extern u32 lbl_8_bss_2B4;
+#endif
+
+void fn_8_6594(GameTaskHooks *arg0) {
+    u32 v0;
+    u32 t1, t2;
+    arg0->unk_A8 = (GameTaskHook)fn_8_6558;
+    arg0->unk_C4 = (GameTaskHook)fn_8_6568;
+    arg0->unk_CC = (GameTaskHook)fn_8_6560;
+    arg0->unk_AC = fn_8_6570;
+    fn_1_5370(0, 0);
+    arg0->flags = (arg0->flags | 513);
+    v0 = (arg0->flags | 0x800000);
+    arg0->flags = v0;
+    lbl_8_bss_2B4 = 0;
+    t1 = fn_1_3F8C0();
+    t2 = fn_80008E84(t1);
+    fn_1_47F74(148);
+    fn_80008E84(t2);
+}
+/* fzgx:end fn_8_6594 */
+
+/* fzgx:begin fn_8_663C */
+#include "rel/main_rel/static_disp_record.h"
+#include "rel/title/title_data_views.h"
+
+
+#ifdef __MWERKS__
+#define T663C_DATA(p) u8 *p
+#define T663C_DATA_INIT(p) p = (u8 *)&lbl_8_data_7E50
+#define T663C_TEXT(p, off) ((p) + (off))
+#else
+#define T663C_DATA(p) (void)0
+#define T663C_DATA_INIT(p) (void)0
+#define T663C_TEXT(p, off) ((u8 *)title_data_8AD4_text((off) - 3204))
+#endif
+
+void fn_8_663C(GameTaskHooks *arg0) {
+    u32 fzgx_value_;
+    uptr fzgx_value;
+    T663C_DATA(p_lbl_8_data_7E50);
+    TitleOperationState *p_lbl_8_bss_2A8;
+    u32 v0;
+    struct { u32 a[3]; } loc_18;
+    struct { u32 a[4]; } loc_8;
+    u32 t1;
+    u32 t2;
+
+    T663C_DATA_INIT(p_lbl_8_data_7E50);
+    p_lbl_8_bss_2A8 = &TITLE_OPERATION;
+    fzgx_value = (uptr)(fn_8_6558);
+    arg0->unk_A8 = (GameTaskHook)fzgx_value;
+    arg0->unk_C4 = (GameTaskHook)(fn_8_6568);
+    arg0->unk_CC = (GameTaskHook)(fn_8_6560);
+    arg0->unk_AC = (fn_8_6570);
+    arg0->flags = (arg0->flags | 513);
+    fzgx_value_ = ((arg0->flags | 0x200000) | 256);
+    arg0->flags = fzgx_value_;
+    arg0->flags = (arg0->flags | 32768);
+    v0 = (arg0->flags | 0x1000000);
+    arg0->flags = v0;
+    p_lbl_8_bss_2A8->unk_C = 0;
+    fn_1_5370(1, 0);
+    t1 = fn_1_3F8C0();
+    t2 = fn_80008E84(t1);
+    p_lbl_8_bss_2A8->unk_10 = (uptr)fn_1_4630(lbl_801A6410, sizeof(StaticDispSet), (const char *)T663C_TEXT(p_lbl_8_data_7E50, 3204), 985);
+    p_lbl_8_bss_2A8->unk_14 = (uptr)fn_1_4630(lbl_801A6410, sizeof(StaticDispSet), (const char *)T663C_TEXT(p_lbl_8_data_7E50, 3204), 986);
+    loc_18.a[2] = 2;
+    *(u16 *)((u8 *)&loc_18 + 0) = 7;
+    *(u16 *)((u8 *)&loc_18 + 2) = 31;
+    *(u16 *)((u8 *)&loc_18 + 4) = 50;
+    loc_8.a[2] = 2;
+    *(u16 *)((u8 *)&loc_8 + 0) = 7;
+    *(u16 *)((u8 *)&loc_8 + 2) = 27;
+    *(u16 *)((u8 *)&loc_8 + 4) = 59;
+    fn_80006E10((const char *)T663C_TEXT(p_lbl_8_data_7E50, 3216));
+    fn_1_14D728(&loc_18, p_lbl_8_bss_2A8->unk_10);
+    fn_1_14D728(&loc_8, p_lbl_8_bss_2A8->unk_14);
+    fn_80006E10((const char *)T663C_TEXT(p_lbl_8_data_7E50, 3232));
+    fn_80008E84(t2);
+}
+/* fzgx:end fn_8_663C */
+
+/* fzgx:begin fn_8_67B0 */
+extern u32 fn_1_3F8C0(void);
+extern u32 fn_80008E84(u32);
+
+void fn_8_67B0(void) {
+    u32 t0, t1, t3;
+    t0 = fn_1_3F8C0();
+    t1 = fn_80008E84(t0);
+    fn_1_48140(148);
+    t3 = fn_80008E84(t1);
+    fn_8_8C80();
+}
+
+#undef RD
+#undef TITLE_READ
+/* fzgx:end fn_8_67B0 */
 
 /* fzgx:begin fn_8_67F8 */
 extern u32 fn_1_3F8C0(void);
@@ -293,7 +675,6 @@ struct fn_8_6A70_lbl_801A63C0 {
     u32 unk_0;
 };
 
-extern struct fn_8_6A70_lbl_801A63C0 lbl_801A63C0;
 
 
 void fn_8_6A70(void) {
@@ -311,12 +692,12 @@ void fn_8_6A70(void) {
     v0 = p_lbl_8_bss_2A8->unk_18;
     if ((s32)v0 == 1) {
         v0 = 0x2AAB0000;
-        v1 = lbl_801A63C0.unk_0;
+        v1 = (*(struct fn_8_6A70_lbl_801A63C0 *)&lbl_801A63C0).unk_0;
         v2 = (v0 - 21845);
         v0 = (v1 * (0x676A0000 + 19307));
         v3 = (v0 + 13259);
         v0 = ((v3 >> 16) & 0x7FFF);
-        lbl_801A63C0.unk_0 = v3;
+        (*(struct fn_8_6A70_lbl_801A63C0 *)&lbl_801A63C0).unk_0 = v3;
         v4 = ((s32)v0 >> 8);
         v5 = v4 % 6;
         switch (v5) {
@@ -3650,7 +4031,7 @@ extern u8 lbl_1_bss_CC0;
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_96A;
 #endif
-extern u32 fn_8_5C54(u32);
+extern void fn_8_5C54(s32);
 extern void fn_1_3FBF4(u32);
 extern TitleMachine *fn_1_86254(u32);
 extern uptr fn_1_2C688(void *machine);
@@ -4091,7 +4472,7 @@ void fn_8_988C(void) {
 /* fzgx:end fn_8_988C */
 
 /* fzgx:begin fn_8_9B04 */
-extern u32 fn_8_5C54(u32);
+extern void fn_8_5C54(s32);
 
 void fn_8_9B04(void) {
     fn_80008BA8((void *)TITLE_OPERATION.unk_8, (void *)TITLE_OPERATION.unk_13C[0], TITLE_OPERATION.unk_25C[0]);

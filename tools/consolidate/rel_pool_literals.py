@@ -227,7 +227,17 @@ class Tool:
                     if depth == 0 and i < len(t) - 1:
                         return False
                 return t.startswith(b"(") and depth == 0
-            if not (a == bs and (one_group(body) or (b <= be and self.src[a:b].strip() == body))):
+            def postfix_chain(t):
+                # `(p)->m`, `(p)->m[3]`, `(*(T *)(p)).m`: one parenthesised group, then only member / subscript suffixes. The pool-view macros
+                # (`TOOLKIT_B_POOL768(p, m)`) are written so; the node that starts at the body's start and is a float read is the whole body.
+                depth, i = 0, 0
+                while i < len(t):
+                    depth += (t[i] == 0x28) - (t[i] == 0x29)
+                    i += 1
+                    if depth == 0:
+                        break
+                return depth == 0 and i > 1 and re.fullmatch(rb"(?:\s*(?:->|\.)\s*\w+|\s*\[[^\]]*\])+", t[i:]) is not None
+            if not (a == bs and (one_group(body) or postfix_chain(body) or (b <= be and self.src[a:b].strip() == body))):
                 return None
             # a descendant written at the call site (a macro argument) locates the call
             inner = [d for d in c.walk_preorder() if d.kind == CK.DECL_REF_EXPR]

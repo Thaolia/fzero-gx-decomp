@@ -380,6 +380,13 @@ def diagnose(p, tu, text=None):
     text_ranges = sorted((s.start, s.end) for s in sp if s.unit in {u["source"] for u in units} and s.section == ".text")
     if text_ranges:
         lo, hi = text_ranges[0][0], text_ranges[-1][1]
+        # a hole between two units (an asm unit or another TU's unit inside the TU) is not a callee MWCC inlined: name it
+        holes = [(a[1], b[0]) for a, b in zip(text_ranges, text_ranges[1:]) if a[1] != b[0]]
+        for h0, h1 in holes:
+            inside = sorted({s.unit for s in sp if s.section == ".text" and s.start >= h0 and s.end <= h1})
+            out.append(f".text: the units' ranges are not contiguous: hole {h0:#x}..{h1:#x} ({h1 - h0:#x} B) holds {', '.join(inside) or 'no unit'}: an asm unit "
+                       "or another TU's unit inside this TU; make the asm unit a function of the TU (docs/TU_COLLAPSE.md, mpv_umc r720) or cut the TU there")
+        hi = lo + sum(b - a for a, b in text_ranges)  # the units' bytes, holes excluded
         local = [s for s in elf.symbols() if s["shndx"] == elf.section(".text")["index"] and s["info"] >> 4 == 0 and s["info"] & 15 == 2 and s["name"] not in names]
         have = elf.section(".text")["size"] - sum(s["size"] for s in local)
         if have != hi - lo:

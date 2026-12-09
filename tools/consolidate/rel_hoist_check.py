@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Measure a hoisted REL TU text end to end, on a WORK COPY, and leave the copy as it was (the "hoist check" of docs/TU_COLLAPSE.md).
 
-  rel_hoist_check.py rel/MODULE/TU.c --text HOIST.c [--out DIR] [--force] [--prune-regional] [--no-verify] [--in-place]
+  rel_hoist_check.py rel/MODULE/TU.c --text HOIST.c [--out DIR] [--force] [--prune-regional] [--no-verify] [--in-place] [--base REV|DIR]
+                     [--prep PATCH ...] [--prep-cmd CMD ...]
 
 It is the chain r690 built by hand for screen_effect_b (normalise the text, compile it as one object, compare the sections with retail,
 check every retail symbol of the removed import units, plan the hoist, apply it, run the gates, undo it), without anything specific to one TU:
@@ -16,8 +17,10 @@ the ranges come from the plan, not from constants. Nothing is linked: the 16-has
                because the hoist deletes the import units that defined them; the definitions the dropped units kept for the host (non-MWCC
                branches) that the text does not define are listed (the `ScreenFadeState screen_fade` of r690);
   5. patch     `rel_hoist.py --text --symbols --patch` (strict; with --force the refusals of an incomplete text print as FORCED and the patch is
-               a measurement aid), then `tu_patch.py check` on the pristine tree;
-  6. verify    (unless --no-verify) the patch applied: regcheck of the regional fragment, gccone of the TU and of the fragment (and the count
+               a measurement aid), then `tu_patch.py check --root` on a directory that holds the files of the patch as the base has them
+               (r730: it used to run on the work tree, which refused a hoist that needs a PREPARATION: units/splits/tus.json edited first,
+               or `--prep PATCH`; the patch of rel_hoist.py holds the preparation, so it conflicted with its own hunks);
+  6. verify    (unless --no-verify) the patch applied to the pristine text of its files (the preparation is put back afterwards): regcheck of the regional fragment, gccone of the TU and of the fragment (and the count
                of pointer/int warnings), the device count (grep) before/after, lint, auditall --files; then the patch is reverted.
 
 The text is written into src/<TU> for steps 2 and 6 and put back byte for byte (also on an error), so the tool REFUSES a tree that is not a
@@ -36,10 +39,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/consolidate"))
 import rel_hoist  # noqa: E402
-from fzgx import poolfix, tufile  # noqa: E402
+from fzgx import poolfix, tu_patch, tufile  # noqa: E402
 from fzgx.project import Project  # noqa: E402
 
 N = ["nice", "-n", "15"]
+PREP_PATHS = ("config", "src", "include", "state", "docs")      # what a --prep-cmd script may edit (the tools themselves are not a preparation)
 DATA = (".rodata", ".data", ".bss")
 
 
@@ -193,6 +197,85 @@ def check_host_defs(p, pl, text, log):
     log.say(f"  host-only definitions of the {len(dropped)} import unit(s) the hoist drops or trims: {seen} checked")
 
 
+def patch_files(patch):
+    """Repository-relative paths a patch touches (modified, created, deleted)."""
+    return sorted({f for f in tu_patch._files_of(Path(patch).read_text()) if f})
+
+
+def pristine_root(patch, base, dest):
+    """Writes into `dest` the files `patch` touches as they are in the pristine state `base` (a git revision or a directory laid out like the
+    repository; a file the base does not have is simply absent), and returns `dest`. The root `tu_patch.py check --root` proves independence on.
+    A work copy that carries a PREPARATION (units, splits, tus.json edited by hand before the hoist: the patch of rel_hoist.py is made from the
+    tree as it is, against the base, so it holds the preparation too) refuses its own patch when the check runs on that tree: every
+    hunk of the preparation is already there ("patch not independent of the pristine tree", r720)."""
+    read = tu_patch.reader(base)
+    dest = Path(dest)
+    for rel in patch_files(patch):
+        text = read(rel)
+        if text is not None:
+            (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+            (dest / rel).write_text(text)
+    return dest
+
+
+class Pristine:
+    """Context manager: the files of `patch` hold their pristine text (`base`, as pristine_root) inside the block, and their previous bytes
+    (the preparation included, or a file that did not exist: removed again) after it, also on an error. The patch applies to the pristine text
+    inside the block; the work copy is left as it was."""
+
+    def __init__(self, patch, base):
+        self.files, self.read, self.saved = patch_files(patch), tu_patch.reader(base), {}
+
+    def __enter__(self):
+        for rel in self.files:
+            p = ROOT / rel
+            self.saved[rel] = p.read_bytes() if p.exists() else None
+        for rel in self.files:
+            text, p = self.read(rel), ROOT / rel
+            if text is None:
+                p.unlink(missing_ok=True)
+            else:
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text)
+        return self
+
+    def __exit__(self, *exc):
+        for rel, data in self.saved.items():
+            p = ROOT / rel
+            if data is None:
+                p.unlink(missing_ok=True)
+            else:
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(data)
+        return False
+
+
+def dirty_files(patch, base):
+    """The files of `patch` whose text in the work tree differs from `base`: the preparation a work copy carries (the TU itself is not one:
+    the text is written there for the measurement and put back)."""
+    read = tu_patch.reader(base)
+    out = []
+    for rel in patch_files(patch):
+        p = ROOT / rel
+        cur = p.read_text() if p.exists() else None
+        if cur != read(rel):
+            out.append(rel)
+    return out
+
+
+def outside_patch(patch, base, tu):
+    """Files of config/ src/ include/ that differ from the git revision `base` in the work tree (tracked changes and untracked files) and that
+    the patch does not hold: edits that the hoist patch would not carry. [] for a directory base (no git diff)."""
+    if Path(base).is_dir():
+        return []
+    held = set(patch_files(patch)) | {f"src/{tu}"}
+    names = set()
+    for cmd in (["git", "diff", "--name-only", base, "--", "config", "src", "include"],
+                ["git", "ls-files", "--others", "--exclude-standard", "--", "config", "src", "include"]):
+        names |= set(subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True).stdout.split())
+    return sorted(names - held)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tu")
@@ -202,6 +285,12 @@ def main():
     ap.add_argument("--prune-regional", action="store_true")
     ap.add_argument("--base", default=None, metavar="REV|DIR", help="the pristine state the patch is made against and the PAL/JP fragment is cut from "
                     "(rel_hoist.py --patch-base/--regional-from; default HEAD): a work copy whose tree is not HEAD needs a directory laid out like the repository")
+    ap.add_argument("--prep", action="append", default=[], metavar="PATCH",
+                    help="a patch the hoist needs first (a recut of tus.json, an absorbed asm unit...; git apply --unidiff-zero): applied to the work copy before "
+                    "the chain, in this order, and reverted at the end in reverse order; the files they touch go into the hoist patch (repeatable)")
+    ap.add_argument("--prep-cmd", action="append", default=[], metavar="CMD",
+                    help="like --prep for a script that edits tracked files (run from the repository root, e.g. 'python3 prep_umc.py'): the work copy must have no "
+                    "uncommitted change of a tracked file; what the script changed is kept as OUT/prep_N.patch and reverted at the end (files it creates are not covered)")
     ap.add_argument("--no-verify", action="store_true", help="stop after the patch (steps 1-5)")
     ap.add_argument("--in-place", action="store_true", help="allow a tree that is not a work copy (the text is put back all the same)")
     a = ap.parse_args()
@@ -217,7 +306,27 @@ def main():
     saved = src.read_bytes()
     patch = out / f"{stem}_hoist.patch"
     ok_strict = False
+    preps = []
     try:
+        for pp in a.prep:
+            cp = subprocess.run(["git", "apply", "--unidiff-zero", str(Path(pp).resolve())], cwd=ROOT, capture_output=True, text=True)
+            if cp.returncode != 0:
+                log.bad(f"--prep {pp} does not apply to the work copy: {cp.stderr.strip()[:300]}")
+                raise SystemExit(f"rel_hoist_check: --prep {pp} does not apply (is the work copy pristine?)")
+            preps.append(Path(pp).resolve())
+            log.say(f"== 0. preparation: {pp} applied to the work copy (reverted at the end)")
+        for n, cmd in enumerate(a.prep_cmd, 1):
+            if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", *PREP_PATHS], cwd=ROOT, capture_output=True, text=True).stdout.strip():
+                raise SystemExit("rel_hoist_check: --prep-cmd needs a work copy without uncommitted change of a tracked file under config src include state docs (the script's own edits are what is reverted)")
+            cp = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True)
+            diff = subprocess.run(["git", "diff", "--binary", "--", *PREP_PATHS], cwd=ROOT, capture_output=True, text=True).stdout
+            pp = out / f"prep_{n}.patch"
+            pp.write_text(diff)
+            if cp.returncode != 0 or not diff:
+                subprocess.run(["git", "apply", "-R", str(pp)], cwd=ROOT) if diff else None
+                raise SystemExit(f"rel_hoist_check: --prep-cmd {cmd!r}: " + (f"exit {cp.returncode}: {(cp.stderr or cp.stdout).strip()[-300:]}" if cp.returncode else "changed no tracked file"))
+            preps.append(pp.resolve())
+            log.say(f"== 0. preparation: `{cmd}` ran; its edits are {pp} (reverted at the end)")
         p = Project()
         module = tu.split("/")[1]
         log.say(f"== 1. text ({a.text}, {len(text.splitlines())} lines)")
@@ -282,24 +391,40 @@ def main():
                 cmd.append("--prune-regional")
             if a.base:
                 cmd += ["--patch-base", a.base, "--regional-from", a.base]
+            # rel_hoist.py diffs only the files it stages itself: what a preparation edited elsewhere (original_assembly.json, a deleted .s,
+            # tus.json...) would be lost from the patch, so every file of a preparation goes in as --patch-also (last: it takes a list)
+            prep_files = sorted({f for pp in preps for f in patch_files(pp)} - {f"src/{tu}"})
+            if prep_files:
+                cmd += ["--patch-also"] + prep_files
+                log.say(f"  preparation files added to the patch (--patch-also): {', '.join(prep_files)}")
             rc, o = run(cmd, log)
             log.say("\n".join("  " + x[:300] for x in o.splitlines() if not re.match(r"\s+(drop|tail|head)\b", x))[-3000:])
             if rc != 0:
                 log.bad(f"rel_hoist.py exit {rc}")
             elif not a.no_verify:
                 src.write_bytes(saved)  # pristine again: the patch carries the new text
-                if a.base:
-                    log.say("  tu_patch check skipped (--base: the tree is not HEAD)")
-                    rc = 0
-                else:
-                    rc, o = run(N + [sys.executable, "tools/fzgx/tu_patch.py", "check", str(patch)], log)
-                    log.say("  tu_patch check: " + (o.splitlines()[-1] if o else f"rc={rc}"))
+                base = a.base or "HEAD"
+                prepared = [f for f in dirty_files(patch, base) if f != f"src/{tu}"]
+                lost = outside_patch(patch, base, tu)
+                if lost:
+                    log.bad(f"the work copy differs from {base} in {len(lost)} file(s) the patch does not hold ({', '.join(lost[:6])}"
+                            + (" ..." if len(lost) > 6 else "") + "): a preparation outside the patch is lost; give it as --prep / --prep-cmd")
+                if prepared:
+                    log.say(f"  the work copy carries a preparation ({len(prepared)} file(s) of the patch differ from {base}: "
+                            + ", ".join(prepared[:6]) + (" ..." if len(prepared) > 6 else "") + "): the patch holds it; the checks below run on the pristine text")
+                # the check runs on the pristine files of the patch, not on the work tree: with a preparation in the tree every hunk of it is already there
+                rc, o = run(N + [sys.executable, "tools/fzgx/tu_patch.py", "check", "--root", str(pristine_root(patch, base, out / "pristine")), str(patch)], log)
+                log.say("  tu_patch check (pristine " + base + "): " + (o.splitlines()[-1] if o else f"rc={rc}"))
                 if rc != 0:
-                    log.bad("the patch is not independent of the pristine tree")
+                    log.bad("the patch is not independent of the pristine tree: " + (o.splitlines()[0][:200] if o else ""))
                 else:
-                    verify(a, p, tu, stem, patch, out, log)
+                    with Pristine(patch, base):
+                        verify(a, p, tu, stem, patch, out, log)
     finally:
         src.write_bytes(saved)
+        for pp in reversed(preps):
+            cp = subprocess.run(["git", "apply", "-R", "--unidiff-zero", str(pp)], cwd=ROOT, capture_output=True, text=True)
+            log.say(f"  preparation {pp.name} reverted" if cp.returncode == 0 else f"  REVERT OF THE PREPARATION {pp} FAILED: {cp.stderr.strip()[:300]}")
     log.say("")
     log.say(f"== {'OK' if ok_strict and not log.problems else 'NOT OK'}: strict plan {'accepted' if ok_strict else 'refused'}, {len(log.problems)} problem(s)")
     for x in log.problems:

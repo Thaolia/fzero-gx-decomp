@@ -881,6 +881,67 @@ def refresh_symbols(p, module: str, tu: Optional[str], symbols, dry_run: bool = 
     return ""
 
 
+def move_symbols(p, module: str, to_tu: str, from_tu: str, symbols, dry_run: bool = False) -> str:
+    """Move the declaration blocks of `symbols` from `from_tu`'s header to `to_tu`'s, when a data window moved
+    (tus.json) and the objects now belong to the other TU. The blocks are regenerated for `to_tu` (counts, own-block
+    mark) and inserted in address order among the header's blocks; nothing else in either header changes.
+    Returns "" on success or the failure text."""
+    import subprocess
+    prefix = Path("include") / p.module_src_prefix(module)
+    src, dst = prefix / f"{from_tu.rsplit('.', 1)[0]}.h", prefix / f"{to_tu.rsplit('.', 1)[0]}.h"
+    syms = p.symbols(module)
+    fresh = tu_header(p, module, to_tu, only=list(symbols))
+    new_blocks = {}
+    for blk in fresh.split("\n\n"):
+        m = re.search(r"(?m)^// (\w+):", blk)
+        if m:
+            new_blocks[m.group(1)] = _guard_typedefs(blk.strip("\n") + "\n").rstrip("\n")
+    absent = [s for s in symbols if s not in new_blocks]
+    if absent:
+        return f"not generated for {dst}: {absent}"
+    old_src, old_dst = src.read_text(), dst.read_text()
+    parts = old_src.split("\n\n")
+    kept, removed = [], set()
+    for blk in parts:
+        m = re.search(r"(?m)^// (\w+):", blk)
+        if m and m.group(1) in symbols:
+            removed.add(m.group(1))
+        else:
+            kept.append(blk)
+    if removed != set(symbols):
+        return f"not declared in {src}: {sorted(set(symbols) - removed)}"
+    dparts = old_dst.split("\n\n")
+    if any(re.search(rf"(?m)^// {re.escape(n)}:", b) for n in symbols for b in dparts):
+        return f"already declared in {dst}"
+    for name in sorted(symbols, key=lambda n: syms[n].addr):
+        at = len(dparts) - 1  # before the closing #endif block
+        for i, blk in enumerate(dparts):
+            m = re.search(r"(?m)^// (\w+):", blk)
+            q = syms.get(m.group(1)) if m else None
+            if q is not None and q.section == syms[name].section and q.addr > syms[name].addr:
+                at = i
+                break
+        dparts.insert(at, new_blocks[name])
+    text_src = "\n".join(_include_shared_types("\n\n".join(kept).split("\n")))
+    text_dst = "\n".join(_include_shared_types("\n\n".join(dparts).split("\n")))
+    if dry_run:
+        _show_diff(src, old_src, text_src)
+        _show_diff(dst, old_dst, text_dst)
+        return ""
+    src.write_text(text_src)
+    dst.write_text(text_dst)
+    for path, old in ((src, old_src), (dst, old_dst)):
+        chk = Path(".fzgx") / "header_selfcheck.c"
+        chk.write_text(selfcheck(path.read_text(), f"{p.module_src_prefix(module)}/{path.name}"))
+        cp = subprocess.run(["build/tools/wibo", "build/compilers/GC/1.3.2/mwcceppc.exe", "-nodefaults", "-nosyspath", "-proc", "gekko",
+                             "-i", "include", "-c", str(chk), "-o", str(chk.with_suffix(".o"))], text=True, capture_output=True)
+        if cp.returncode != 0:
+            src.write_text(old_src)
+            dst.write_text(old_dst)
+            return (cp.stdout + cp.stderr)[-3000:] or "self-check failed"
+    return ""
+
+
 def regenerate_module(p, module: str, min_refs: int = 20) -> Dict[str, str]:
     """globals.h plus every TU header of the module; returns {header: failure} for any that failed."""
     failures: Dict[str, str] = {}

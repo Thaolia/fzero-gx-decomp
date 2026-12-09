@@ -11,7 +11,9 @@ and no libclang: it reads the entries and the sources they name.
 
 DEAD (exit 1)
   - tumatch_triage.json only: the entry names a TU that is not a TU of tumatch's census (hoisted or collapsed, renamed, gone) or a
-    function that is no symbol of the TU's units (`tumatch.py --check-triage`, r720)
+    function that is no symbol of the TU's units (`tumatch.py --check-triage`, r720); the same run reports `LEFT-CENSUS` (r730): rows of
+    state/portable/tumatch_baseline.json for a TU that left the census without being hoisted (renamed or cut without `--rename`,
+    or its units lost their `tu`): nothing measures it any more
   - the entry has no `why`, or is not an object; a regular expression (`*_re` field) that does not compile
   - `file` names no file (a glob: no file at all)
   - `fn` / `function` (a name or a list of names) is not a word of the file's text (several files of a glob: of none)
@@ -228,7 +230,9 @@ def census_check():
     if p.returncode not in (0, 1):
         tail = (p.stderr.strip().splitlines() or ["no message"])[-1][:200]
         return [], [f"tumatch_triage.json: census check skipped (tumatch.py --check-triage exit {p.returncode}: {tail})"]
-    return [f"tumatch_triage.json: {x[len('DEAD triage '):]}" for x in p.stdout.splitlines() if x.startswith("DEAD triage ")], []
+    dead = [f"tumatch_triage.json: {x[len('DEAD triage '):]}" for x in p.stdout.splitlines() if x.startswith("DEAD triage ")]
+    dead += [f"tumatch_baseline.json: {x[len('LEFT-CENSUS '):]}" for x in p.stdout.splitlines() if x.startswith("LEFT-CENSUS ")]
+    return dead, []
 
 
 def main(argv):
