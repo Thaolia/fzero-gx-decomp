@@ -304,6 +304,7 @@ def main():
     src = ROOT / "src" / tu
     text = Path(a.text).read_text()
     saved = src.read_bytes()
+    after_prep = saved   # the TU file as the preparation leaves it: `git apply -R` of a preparation that edits the TU needs exactly this text back
     patch = out / f"{stem}_hoist.patch"
     ok_strict = False
     preps = []
@@ -327,6 +328,7 @@ def main():
                 raise SystemExit(f"rel_hoist_check: --prep-cmd {cmd!r}: " + (f"exit {cp.returncode}: {(cp.stderr or cp.stdout).strip()[-300:]}" if cp.returncode else "changed no tracked file"))
             preps.append(pp.resolve())
             log.say(f"== 0. preparation: `{cmd}` ran; its edits are {pp} (reverted at the end)")
+        after_prep = src.read_bytes()
         p = Project()
         module = tu.split("/")[1]
         log.say(f"== 1. text ({a.text}, {len(text.splitlines())} lines)")
@@ -338,9 +340,26 @@ def main():
         src.write_text(text)
 
         log.say("== 2. function level: the text as ONE object against the retail units (HEAD configuration)")
-        rc, o = run(N + [sys.executable, "tools/portable/tumatch.py", "--only", tu, "--no-cache", "--json", str(out / "tumatch.json")], log)
+        # objdiff.json (flags, retail targets) is the one of the base: a preparation that changes the unit set (a recut, a merged unit) makes
+        # units.json name units it does not have (r740: tumatch stopped with "no unit ..." and this step reported "no result"), so the step
+        # reads the base's units.json and puts the prepared one back after
+        units_file = ROOT / "config/GFZE01/units.json"
+        prepared_units = units_file.read_bytes()
+        base_units = tu_patch.reader(a.base)("config/GFZE01/units.json")
+        swap = bool(preps) and base_units is not None and base_units.encode() != prepared_units
+        if swap:
+            units_file.write_text(base_units)
+            log.say("  (the preparation changes units.json: this step reads the base's units; objdiff.json is the base's too)")
+        try:
+            rc, o = run(N + [sys.executable, "tools/portable/tumatch.py", "--only", tu, "--no-cache", "--json", str(out / "tumatch.json")], log)
+        finally:
+            if swap:
+                units_file.write_bytes(prepared_units)
         try:
             d = json.loads((out / "tumatch.json").read_text())
+            if not d["tus"]:
+                log.say("  nothing measured: the base units.json has no unit with this TU (a TU the preparation creates or renames); "
+                        "functions a preparation moves into the TU are never measured here either")
             for t, r in d["tus"].items():
                 f = r["funcs"]
                 good = [k for k, v in f.items() if v["st"] in ("exact", "pool")]
@@ -421,7 +440,7 @@ def main():
                     with Pristine(patch, base):
                         verify(a, p, tu, stem, patch, out, log)
     finally:
-        src.write_bytes(saved)
+        src.write_bytes(after_prep)
         for pp in reversed(preps):
             cp = subprocess.run(["git", "apply", "-R", "--unidiff-zero", str(pp)], cwd=ROOT, capture_output=True, text=True)
             log.say(f"  preparation {pp.name} reverted" if cp.returncode == 0 else f"  REVERT OF THE PREPARATION {pp} FAILED: {cp.stderr.strip()[:300]}")

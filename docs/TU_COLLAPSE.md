@@ -1228,3 +1228,34 @@ Three hoists were measured, none delivered; the window of `cloth.c` was proved a
   that names no archive; on the host the neighbour is the string `"fats"`, which strcpy dereferences. Host-only helper `fzgx_car_name` in `car.c` (`#ifndef
   __MWERKS__`; an empty name gives `_p.arc.lz`, not found either) used by `fn_1_7F518` and `fn_1_7F58C`; the MWCC branch is unchanged. Hypothesis, not measured:
   retail copies instruction bytes into the 32-byte `name` buffer, which may overflow depending on where the first NUL falls. Not run on the console.
+
+### Config-only hoists of one-unit TUs (r740, lot 3, 2026-12-09)
+
+- Census (`rel_diag --measure` + `rel_hoist_check --no-verify` on a work copy, 145 block TUs not hoisted): 73 TUs (1,645 functions, every one matching at TU level) have a strict hoist plan
+  that is CONFIG ONLY: the unit already owns `.text/.rodata/.data/.bss` as one `collapsed` unit (`rel/<m>/<tu>/<first fn>.c`), the hoist renames its source to `rel/<m>/<tu>.c`
+  (3 hunks: `splits.txt`, two in `units.json`: `source`, `tu` -> `collapsed`). 72 are refused: 38 scaffold (`__fzgx_obj_`/`fzgx_pool_*` left in the object), 7 regional pool
+  bindings, 5 two compiler profiles, 3 no plan (interview.c 147 k lines timeout, background_b.c, sel_b.c), 19 a range/alignment/section refusal (alloc, alloc_b, car, game_b,
+  motasglist, motasglist_b, ord_tbl, ranking_b, sprite, stcoli, sfd_adxt, sfd_tim, mwsfdfrm, mwsfdply, pilotpoint, replay_mode, story_mode, bg_san_d, background_c).
+- Proof stronger than `rel_hoist` strict (r700 lesson): the hoisted unit compiled as built by `unitcheck` (MWCC, GFZE01) has, section by section, the same bytes (`.text .rodata .data .sdata... .rela*`; `.bss` by size), the same symbols (name, value, size, info, section: FILE entries
+  left out) and the same `.comment` as the baseline object of the collapsed unit it replaces, for 73 of 73 (`elfsame.py` does not compare the string tables, `.symtab`
+  as bytes, `.mwcats.text` or `.line`; GFZE01 only: PAL/JP are proved by the integrator's GFZP01 link and, for fragments, `regcheck`); and, against the RETAIL split object, function by function (`objcmp.py`, relocations resolved to retail addresses): effect.c 190 functions / 1,631 text relocations,
+  `.rodata` 263 words, `.data` 1,156 words and 345 relocations, 0 difference; accessory.c 101 / 2,631, `.data` 1,069 words + 313 relocations, 0; font.c 76 / 610, `.rodata` 685
+  relocations, `.data` 424, 0 (the object keeps the five stripped helpers, `strip_allow.txt`).
+- Applied in r740: `main_rel/effect.c` (190 functions, 34 devices in the file, USA only), `main_rel/accessory.c` (101 functions, 4 devices, USA only) and `main_rel/font.c` (76 functions, 9 PAL/JP fragment objects, regcheck 0 difference), the font hoist WITHOUT the owner decision below: devices 794 -> 794 (a
+  hoist of a TU whose scaffolding is already gone removes nothing: `rel_diag`'s "removable" is an upper bound that does not apply here), `tuboundary --tu` 0 hit, gccone OK, lint 0,
+  auditall --files 0 new. 
+- Known: `tus.json` windows of `avline.c` [0x1c68c, 0x1d62c] and `effect.c` [0x1d62c, 0x1d8a8] disagree with `splits.txt` (avline `.data` 0x1c670..0x1c698, effect 0x1c698..0x1d8a8):
+  the six objects 0x1c698..0x1d62c are read only by effect.c. The hoist follows `splits.txt` (unchanged by it); the `tus.json` fix is a separate lot (diagnostic metadata).
+- Census: `tucensus` 145 -> 142 TU (effect, accessory, font); their rows stay in the baselines as for the other hoisted TUs.
+- Not applied: the other 70 strict plans (`all/*.patch`; no step 6 of `rel_hoist_check`, no GFZP01 compile of the 38 E+J+P TUs) and the font.c owner decision (the two dead statics `get_tex_id` and `font_test` are
+  original code that the link strips, 794 -> 792 if their markers become plain comments; retail `.data` holds their strings and no retail code references them).
+
+### cloth.c / bg_common.c recut at fn_1_102FD0 (r740, lot 4, 2026-12-09)
+
+`fn_1_102FD0 .. fn_1_1030A4` (seven functions, `.text` 0x102FD0..0x1030D4) leave cloth.c and head bg_common.c. Grade of evidence: call-graph closure and data ownership, not bytes (like the title/operation recut of r730):
+the ten cloth.c functions neither call them nor touch an object of bg_common; the seven touch no object of cloth.c; the six bg_common functions they call have no other caller; `lbl_1_data_3F244` (`ClothPartRule[8]`), in
+bg_common's `.data` window, is read only by `fn_1_102FD0`; `fn_1_103090`/`fn_1_1030A4` are the ctor/dtor of `LightClothEntry` with `fn_1_1030D4`/`fn_1_103264` and the same four callers. Measured on the old cloth.o against the two new objects:
+head `.text` 0x1B1C B and 183 relocations, tail 0x104 B and 17 relocations, `.rodata` 0xD4 and `.data` 0x1CC identical. The gate needs `--accept` (cloth.o shrinks, one unit is new, no function byte changes). Replay: `lot4_truth/recut_cloth_bg_common.py`
+(tus.json, splits.txt, units.json, both sources, two dataimports citations), then `_rekey.py --rename rel/main_rel/cloth.c:rel/main_rel/bg_common.c --write` (19 fn keys). `fn_12_336CC` stays in uty_ppc.c: inferred, the evidence leans to mwsfdfrm.c
+(a twin of `fn_12_3379C`, same four callees; the flag `-use_lmw_stmw on` it needs does not separate the two). `GFZP01` `tus.json` is an unmaintained snapshot in E coordinates, no tool reads it.
+

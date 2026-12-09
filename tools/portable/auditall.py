@@ -13,14 +13,14 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase shadowpad ownerwide slotwalk idxext (the `*_audit.py`
 scripts, each started with `--json`), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
 source). textword is textword_audit.py's source mode (W/A rows), textobj its `--objects --from-source` mode (O rows:
 a string of the MWCC baseline reversed in a host object). sibview (class 44, r700: two sibling views of one object that overlap on the host and not on retail,
 `sibview_triage.json`) and rawaddr (class 46: a GameCube address folded from a constant expression and used as a pointer; HIGH/MED
 rows only, the INFO rows are listed by the tool itself) were wired in r710; rawbase (class 47, M-148: a raw offset >= 0x20 over a base
-expression nobody types; an open row is `med`, a row closed in `rawbase_triage.json` is `info`, class R-base-closed) in r720. deadcopy keeps one key per file for its SAFE rows (the
+expression nobody types; an open row is `med`, a row closed in `rawbase_triage.json` is `info`, class R-base-closed) in r720. slotwalk (class 45, M-147: a record walked as an array of pointer-wide slots whose host layout does not tile them; proved high, likely med, weak/triaged info) and idxext (class 49, M-149: a small literal that reaches the index of a smaller table; proved high, likely med, guarded/sentinel/triaged info) in r740. deadcopy keeps one key per file for its SAFE rows (the
 dead groups are thousands). stream and ctxview are judged by their own triage files too (portcheck --audits all
 reads them through tools/portable/portaudits.py, with portcheck_known.json for their `likely` rows); their adapters
 live here. Nothing is edited. The subprocesses run at `nice 15`.
@@ -252,6 +252,13 @@ KEY_RULES = [
     ("linkcheck|gccall", r"^(?:L-compile|G-gcc)$", _PATH + r": ", ""),
     ("ctxview", r"^C-", r"\s*\(" + _PATH + r"\)", ""),
     ("regread", r"^R-varargs-short$", r"\[table \d+\]", "[table]"),
+    # idxext: the byte size of the table, the literals that reach the index and where they are set are witnesses; the table, the index node and the stride name the finding
+    ("idxext", r"^I-ext$", r"\s*\(\d+ bytes\)", ""),
+    ("idxext", r"^I-ext$", r":\s*value\(s\).*$", ""),
+    # shadowpad: the offsets are the finding's evidence, not its identity
+    ("shadowpad", r"^P-shadow", r"retail 0x[0-9A-F]+ host 0x[0-9A-F]+", ""),
+    # slotwalk: the record variable and the walker it is handed to name the finding; the slot list (member names, sizes, padding) is layout
+    ("slotwalk", r"^S-slot$", r":\s*slot \d+ .*$", ""),
     # rawbase: the base expression is the finding; the offsets read (and their widths) are what the person reads, not the identity
     ("rawbase", r"^R-base", r"\s+read at .*$", ""),
     ("stack", r"^S-", r"\bavail \d+ ext \d+", ""),
@@ -619,7 +626,7 @@ def ad_idxunder(d):
     """idxunder_audit.py (M-058): key = check|file|fn|minuend - K, no line numbers; the guarded and signed-pointer rows
     (`coincidence`) are not keys: the tool lists them with --all only"""
     rows = d["findings"] if isinstance(d, dict) else d
-    sev = {"proved": "high", "likely": "med", "triaged": "info"}
+    sev = {"proved": "high", "likely": "med", "weak": "info", "triaged": "info"}
     return [F(r["check"], r["file"], r["fn"], r["key"].split("|", 3)[3], sev[r["rank"]], r.get("line"))
             for r in rows if r["rank"] in sev]
 
@@ -821,6 +828,54 @@ def ad_rawbase(d):
               "info" if r.get("why") else "med", r.get("line")) for r in d]
 
 
+def ad_shadowpad(d):
+    """shadowpad_audit.py (class 48, M-150): one row per byte-prefix view (a `u8 x[N >= 0x20]` followed by a pointer or a scalar member) whose
+    object the host lays out wider. key = P-shadow|file|View.member for an OPEN row (sev from the tool: high proved, med likely/name/shift,
+    low generic/sameview/open) and P-shadow-closed|... for a row shadowpad_triage.json closes with verdict `safe` (info). The info ranks the
+    tool decides itself (same, nowiden, unread, unused, selected, retailonly, aliased) are not rows of the baseline: the 'closed' keys of the
+    triage keep the "0 rows while the baseline holds keys" guard armed, and a view that stops being aliased (the M-150 shape) comes back as a
+    P-shadow row. The retail/host offsets are in the message of --json only (KEY_RULES)."""
+    keep = {"proved", "likely", "generic", "name", "shift", "sameview", "open", "triaged"}
+    sev = {"high": "high", "med": "med", "low": "low", "info": "info"}
+    return [F("P-shadow-closed" if r["rank"] == "triaged" else "P-shadow", r["file"], "%s.%s" % (r["view"], r["member"]),
+              "retail 0x%X host 0x%X" % (r.get("retail", 0), r.get("host", 0)), sev[r["sev"]], r.get("line"))
+            for r in d if r["rank"] in keep]
+
+
+def ad_ownerwide(d):
+    """ownerwide_audit.py (class 50, M-152): a host pointer slot of an FZGX_OWNER object whose 8 bytes hold the start of another member
+    (the retail 4-byte pointer followed by narrow members). key = O-wide|file|owner|slot offsets; a row of ownerwide_triage.json is info."""
+    return [F("O-wide", r["file"], r["owner"], "wide %s at +0x%X overlaps %s at +0x%X" % (r["wide"], r["off"], r["other"], r["off2"]),
+              "info" if r["triaged"] else "high", r["line"]) for r in d]
+
+
+def ad_slotwalk(d):
+    """slotwalk_audit.py (class 45, M-147): one row per (caller, record variable, walker). key = S-slot|file|caller|`Record var` -> callee arg N: the
+    slot that is not a pointer. proved = an automatic record whose slot holds padding or a narrow member (stack garbage reaches the walk): high;
+    likely = a global/static record or a mismatch of whole members: med; a row of slotwalk_triage.json: info. The walker's evidence (a helper
+    two calls down) is in the --json text only."""
+    sev = {"proved": "high", "likely": "med", "weak": "info", "triaged": "info"}
+    out = []
+    for r in d:
+        tgt = ("-> %s arg %d" % (r["callee"], r["arg"])) if r["check"] == "call" else "walked in place"
+        out.append(F("S-slot", r["file"], r["fn"], "`%s %s` %s: %s" % (r["record"], r["var"], tgt, "; ".join(r["mismatch"])),
+                     sev[r["rank"]], r.get("line")))
+    return out
+
+
+def ad_idxext(d):
+    """idxext_audit.py (class 49, M-149): a literal of the value set of an index node reaches past the table. key = I-ext|file|function|`table`
+    indexed by `node` at stride S (the byte size, the values and where the literal is set are witnesses: KEY_RULES). proved = the literal is set in the
+    sink's own function with no comparison of the index there: high; likely = it reaches the index through assignments and arguments: med;
+    guarded (the function compares the index node somewhere), sentinel (0xFF-like values only) and triaged rows: info."""
+    sev = {"proved": "high", "likely": "med", "guarded": "info", "sentinel": "info", "triaged": "info"}
+    return [F("I-ext", r["file"], r["fn"],
+              "`%s` (%d bytes) indexed by `%s` at stride %d: value(s) %s set at %s" % (
+                  r["table"], r["total"], r["node"].split(":", 2)[-1].split(":")[-1], r["stride"],
+                  ",".join(str(v) for v in r["values"]), r["src"]),
+              sev[r["rank"]], r.get("line")) for r in d]
+
+
 TOOLS = {
     "stack": ("stack_audit.py", [], ad_stack, None),
     "stride": ("stride_audit.py", [], ad_stride, "pos"),
@@ -881,6 +936,10 @@ TOOLS = {
     "ctxview": ("ctxview_audit.py", [], ad_ctxview, None),
     "sibview": ("sibview_audit.py", [], ad_sibview, None),
     "rawaddr": ("rawaddr_audit.py", [], ad_rawaddr, "pos"),
+    "shadowpad": ("shadowpad_audit.py", ["--all"], ad_shadowpad, None),
+    "ownerwide": ("ownerwide_audit.py", [], ad_ownerwide, None),
+    "slotwalk": ("slotwalk_audit.py", [], ad_slotwalk, None),
+    "idxext": ("idxext_audit.py", [], ad_idxext, None),
     "gccall": ("gccall.sh", [], ad_gccall, "pos"),
 }
 # scripts a tool imports besides _clang.py: part of its cache fingerprint (a triage file the audit reads counts too)
@@ -901,6 +960,9 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
         "ptrwalk": ["ptrwalk_scan.py", "rawgaps_scan.py", "copy_audit.py", "stack_audit.py", "stride_audit.py", "ptrwalk_triage.json"], "imgaddr": ["trunc_audit.py", "imgaddr_triage.json"],
         "stream": ["stream_triage.json"], "ctxview": ["ctxview_scan.py", "ctxview_triage.json"],
         "sibview": ["sibview_scan.py", "sibview_triage.json", "viewshift_audit.py"],
+        "shadowpad": ["sibview_scan.py", "viewshift_audit.py", "shadowpad_triage.json"],
+        "ownerwide": ["ownerwide_triage.json"],
+        "slotwalk": ["slotwalk_triage.json"], "idxext": ["idxext_triage.json"],
         "linkcheck": ["mwcc_objs.py", "extsize_audit.py"]}
 # audits whose own command line takes `--regional` (r350): they parse through _clang.source_files, which then adds the PAL/JP
 # fragment units of the *_regional.c files (both regions, identical texts once), and the row's file is the `*_regional.c`
@@ -911,11 +973,11 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
 # --objects mode). `--no-regional` runs without it.
 REGIONAL = {"stack", "stride", "evalorder", "overlay", "handle", "byteorder", "view", "copy", "decl", "hdr", "race", "rodata",
             "fnptr", "trunc", "lp64", "libembed", "localinit", "numconv", "extsize", "protomatch", "rawgaps",
-            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "cbslot", "poolcap", "gxstore", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview", "rawaddr"}
+            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "cbslot", "poolcap", "gxstore", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview", "rawaddr", "slotwalk", "idxext"}
 # audits that parse through _clang.py but then compile with GCC in --jobs threads (not slotted): they keep the N/P workers
 GCC_PHASE = {"shortarr", "swapcover"}
 # audits whose own command line has no --jobs (argparse would reject it)
-NO_JOBS = {"twin", "rawbase"}
+NO_JOBS = {"twin", "rawbase", "ownerwide"}
 # exit statuses that are a report, not a crash (textword_audit exits 1 while a finding remains)
 OK_RC = {"textword": (0, 1), "textobj": (0, 1)}
 # Every tools/portable/*_audit.py is wired into TOOLS above or listed here with the reason it is not (`--wiring`, also run first by every
@@ -950,7 +1012,7 @@ TIMEOUT_FACTOR = 3.0
 TIMEOUT_MIN = 1800
 TIMEOUT_UNTIMED = 4 * 3600
 # slowest first so that the pool stays full
-ORDER = ["ctxview", "sibview", "rawaddr", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawbase", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
+ORDER = ["ctxview", "sibview", "shadowpad", "rawaddr", "ownerwide", "slotwalk", "idxext", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawbase", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]

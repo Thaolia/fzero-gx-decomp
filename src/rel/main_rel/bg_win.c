@@ -372,8 +372,13 @@ u32 fn_1_15BB34__fzgx_obj_lbl_1_bss_8FDA8[53];
 #else
 FZGX_OWNER(lbl_1_bss_8FD60);
 #define fn_1_15BB34__lbl_1_bss_8FD60 (*(uptr *)lbl_1_bss_8FD60__fzgx_owner)
-#define fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_4 (*(u16 *)(lbl_1_bss_8FD60__fzgx_owner + 0x4))
-#define fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_6 (*(u16 *)(lbl_1_bss_8FD60__fzgx_owner + 0x6))
+/* retail keeps the item list pointer in the 4 bytes at +0 and two u16 at +4 / +6; the host pointer takes the 8 bytes of the object,
+   so the two u16 are objects of their own (M-152: at +4/+6 they overwrote its upper half) */
+u16 bg_win_cursor_pos;
+u16 bg_win_cursor_hold;
+typedef char bg_win_item_list_fits_8FD60[(sizeof(lbl_1_bss_8FD60) >= sizeof(uptr)) ? 1 : -1];
+#define fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_4 bg_win_cursor_pos
+#define fn_1_15BB34__lbl_1_bss_8FD60__fzgx_offset_6 bg_win_cursor_hold
 FZGX_OWNER(lbl_1_bss_8FD68);
 #define fn_1_15BB34__fzgx_obj_lbl_1_bss_8FD68 (*(u32 (*)[16])(lbl_1_bss_8FD68__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_1_bss_8FDA8);
@@ -444,8 +449,10 @@ FZGX_OWNER(lbl_1_bss_8F9A0);
 #define fn_1_15BBC4__fzgx_obj_lbl_1_bss_8F9A0 (*(u16 (*)[15][32])(lbl_1_bss_8F9A0__fzgx_owner + 0x0))
 FZGX_OWNER(lbl_1_bss_8FD60);
 #define fn_1_15BBC4__fzgx_obj_lbl_1_bss_8FD60 (*(u32 *)(lbl_1_bss_8FD60__fzgx_owner + 0x0))
-#define fn_1_15BBC4__lbl_1_bss_8FD60__fzgx_offset_4 (*(u16 *)(lbl_1_bss_8FD60__fzgx_owner + 0x4))
-#define fn_1_15BBC4__lbl_1_bss_8FD60__fzgx_offset_6 (*(u16 *)(lbl_1_bss_8FD60__fzgx_owner + 0x6))
+extern u16 bg_win_cursor_pos;
+extern u16 bg_win_cursor_hold;
+#define fn_1_15BBC4__lbl_1_bss_8FD60__fzgx_offset_4 bg_win_cursor_pos
+#define fn_1_15BBC4__lbl_1_bss_8FD60__fzgx_offset_6 bg_win_cursor_hold
 #endif
 
 #pragma section code_type ".fzgxpool"

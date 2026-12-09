@@ -1,0 +1,54 @@
+[
+ {
+  "file": "src/dol/SetExiInterruptMask.c",
+  "table": "Ecb",
+  "why": "r740: the literal (4 or 5: `lbl_1_bss_718B1 = 5`, the \"no card selected\" value of memcard.c fn_1_AA590, and the slot argument 2/4 of fn_1_AA6D8 calls) reaches `chan` only through DoMount / CARDMountAsync (CARDMount.c, an object the port drops: linkcheck.py --all L-dropped); with the nodes of the 80 dropped objects removed from idxext's graph, `chan` of the EXI functions holds only 0 and 1 (path analysis, same graph). The kept EXI code is reached by the port through its own CARD layer with the real channel"
+ },
+ {
+  "file": "src/dol/WriteCallback_CARDDir.c",
+  "fn": "__CARDUpdateDir",
+  "table": "lbl_80177960",
+  "why": "r740: same flow as SetExiInterruptMask.c (literal 2/4/5 -> chan only through DoMount / CARDMountAsync, CARDMount.c dropped by the port): with the dropped objects cut out of the graph `chan` of __CARDUpdateDir holds no literal"
+ },
+ {
+  "file": "src/dol/card/CARDBios.c",
+  "why": "r740: the port drops dol/card/CARDBios.c: it defines CARDFreeBlocks, CARDGetResultCode, CARDInit, fn_8002A744, fn_8002A74C, fn_8002A7AC (+1) (linkcheck.py --all, L-dropped): the object is not in the port's archive link, no function of it runs on the port"
+ },
+ {
+  "file": "src/dol/card/CARDFormat.c",
+  "why": "r740: the port drops dol/card/CARDFormat.c: it defines CARDFormatAsync (linkcheck.py --all, L-dropped): the object is not in the port's archive link, no function of it runs on the port"
+ },
+ {
+  "file": "src/dol/card/CARDMount.c",
+  "why": "r740: the port drops dol/card/CARDMount.c: it defines CARDMountAsync, CARDProbeEx, CARDUnmount, fn_8002DFE0 (linkcheck.py --all, L-dropped): the object is not in the port's archive link, no function of it runs on the port"
+ },
+ {
+  "file": "src/dol/card/CARDRdwr.c",
+  "why": "r740: the port drops dol/card/CARDRdwr.c: it defines fn_8002C0A0 (linkcheck.py --all, L-dropped): the object is not in the port's archive link, no function of it runs on the port"
+ },
+ {
+  "file": "src/dol/card/CARDUnlock.c",
+  "table": "lbl_80177960",
+  "why": "r740: same flow (literal 2/4/5 -> chan only through DoMount, CARDMount.c, dropped by the port): with the dropped objects cut out of the graph `chan` of __CARDUnlock holds no literal and ReadArrayUnlock only 0"
+ },
+ {
+  "file": "src/dol/gx/GXAttr.c",
+  "why": "r740: false path: `for (i = GX_VA_POS; ...)` (literal 9) and `for (i = 0; i < 8; ++i) GXSetVtxAttrFmtv(i, ...)` in GXInit.c __GXInitGX reuse the local `i`; the audit is flow-insensitive, the call only sees 0..7 (8 formats of 4 bytes each)",
+  "fn": "GXSetVtxAttrFmtv"
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_800674FC",
+  "why": "r740: id 0x10 takes the `if (port & 0x10)` branch of fn_800674FC (sasnd_core.c) and loops over the 16 entries; only `(u16)id` below 0x10 indexes unk_5AB4 / unk_5AD4 (a bit test, which the audit does not count as a guard)"
+ },
+ {
+  "file": "src/rel/main_rel/game_b.c",
+  "fn": "fn_1_412A0",
+  "why": "r740: false path: name_entry.c fn_8_FF9C reuses the local `v1`: `v1 = 1; fn_1_412A0(v1); v1 = 154; fn_1_48140(v1);` (154 and 158 are assigned AFTER the call of fn_1_412A0; the audit is flow-insensitive)"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "fn": "fn_10_21C20",
+  "why": "r740: view smaller than its object: `*(u8 (*)[816])&lbl_10_data_1E80` is the retail size of `char *lbl_10_data_1E80[34][6]` (34 rows of 24 bytes); the host object has 34 rows of 48 bytes (1632), rows 17..33 stay inside the real object: undefined behaviour only (-Warray-bounds), not a wrong read. Fix (sel_b.c, not this lot): `((uptr (*)[6])lbl_10_data_1E80)[row][column]` on the host"
+ }
+]

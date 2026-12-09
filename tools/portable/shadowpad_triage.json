@@ -1,0 +1,226 @@
+[
+ {
+  "file": "src/rel/car_colchg/car_colchg.c",
+  "view": "ColchgScene",
+  "member": "init",
+  "verdict": "safe",
+  "why": "r740: a static .data table defined with this view type itself ({name[0x20], function pointers} initialised by function addresses, indexed by the same view), nothing reads it through another record: the host layout is the view's own (lbl_9_data_1B8[9])"
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "view": "OptionScene",
+  "member": "func",
+  "verdict": "safe",
+  "why": "r740: a static .data table defined with this view type itself ({name[0x20], function pointers} initialised by function addresses, indexed by the same view), nothing reads it through another record: the host layout is the view's own (lbl_4_data_1260[10])"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "view": "SelScene",
+  "member": "init",
+  "verdict": "safe",
+  "why": "r740: a static .data table defined with this view type itself ({name[0x20], function pointers} initialised by function addresses, indexed by the same view), nothing reads it through another record: the host layout is the view's own (lbl_10_data_908)"
+ },
+ {
+  "file": "src/rel/story/story_mode.c",
+  "view": "StoryModeEntry",
+  "member": "init",
+  "verdict": "safe",
+  "why": "r740: a static .data table defined with this view type itself ({name[0x20], function pointers} initialised by function addresses, indexed by the same view), nothing reads it through another record: the host layout is the view's own (lbl_7_data_13A58[19])"
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "view": "MovieTask",
+  "member": "init",
+  "verdict": "safe",
+  "why": "r740: a static .data table defined with this view type itself ({name[0x20], function pointers} initialised by function addresses, indexed by the same view), nothing reads it through another record: the host layout is the view's own (lbl_5_data_40[4])"
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "view": "fn_3_BA0_CustomizeEntry",
+  "member": "function",
+  "verdict": "safe",
+  "why": "r740: second view of the CustomizeScene table lbl_3_data_1230[21] (cast at fn_3_BA0): same stride on the host (name[0x20] + three handlers = 0x38 for both), the table is defined with CustomizeScene"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "view": "unk_8",
+  "member": "unk_20",
+  "verdict": "safe",
+  "why": "r740: BgState's nested record is a declaration that nothing dereferences (lbl_1_bss_38454 is only #defined/#undefined around the TU); no object is read through it"
+ },
+ {
+  "file": "src/rel/main_rel/car_test_b.c",
+  "view": "unk_8",
+  "member": "unk_20",
+  "verdict": "safe",
+  "why": "r740: same dead BgState declaration as car.c (no access through ->unk_8->unk_20)"
+ },
+ {
+  "file": "src/rel/main_rel/face.c",
+  "view": "FaceEntry_2",
+  "member": "unk60",
+  "verdict": "safe",
+  "why": "r740: entries are allocated in face.c:139 as 6 * sizeof(Obj_1_bss_7ACD8_Target) (host size) and the views (Ent, FaceEntry, FaceEntry_2, EnemyCtrlFace) put the widening slot `uptr unk60` where Obj_1_bss_7ACD8_Target does (host 0x60, comment M-122): the object is created through the owner type"
+ },
+ {
+  "file": "src/rel/main_rel/enemy_ctrl_b.c",
+  "view": "EnemyCtrlFace",
+  "member": "unk_60",
+  "verdict": "safe",
+  "why": "r740: same face-entry family as face.c (entries from fn_1_D1780, 6 * sizeof(Obj_1_bss_7ACD8_Target)); host 0x60 on every view"
+ },
+ {
+  "file": "src/rel/main_rel/phys.c",
+  "view": "E8938State",
+  "member": "current",
+  "verdict": "safe",
+  "why": "r740: the object is the CarProgress that CarBody::links.unk_49C points to (CarProgress *, car_types.h:154; the cast `(E8938State *)v2->links.unk_49C`); CarProgress::unk_90 is a pointer at retail 0x90 and host 0x90 (measured: nothing widens before 0x90), the view reads host 0x90"
+ },
+ {
+  "file": "src/rel/main_rel/phys.c",
+  "view": "DFBBCLapInfo",
+  "member": "lap",
+  "verdict": "safe",
+  "why": "r740: same CarProgress object as E8938State (CarBody::links.unk_49C, CarProgress::unk_90 pointer, retail 0x90 = host 0x90)"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "view": "Obj10846C",
+  "member": "positions",
+  "verdict": "safe",
+  "why": "r740: AccessoryWork (accessory_work.h) is the owner type with `positions` at retail 0x64 and host 0x80 (measured by the audit), the same host offset as both views (Obj10846C and the 126DE8 copy are full-width views: every member before the pad is typed)"
+ },
+ {
+  "file": "src/rel/main_rel/som.c",
+  "view": "SomSource",
+  "member": "dst",
+  "verdict": "safe",
+  "why": "r740: the only caller (live_camera.c:4300/4313) passes &lbl_1_bss_3B30, an Obj_1_bss_3B30 whose unk_80 is the same pointer at host 0x80 (a char path[0x80] precedes it: nothing widens)"
+ },
+ {
+  "file": "src/rel/profile/profile.c",
+  "view": "Course",
+  "member": "table",
+  "verdict": "safe",
+  "why": "r740: the object is a MotaSkel (Slot.field_8 is Fn8E7D0Part::unk_8, rob_car.h:43 `MotaSkel *`, comment 'Fn8E7D0Part's slot 0'); MotaSkel::motion sits at retail 0x24 and host 0x28, the view's host offset"
+ },
+ {
+  "file": "src/rel/profile/profile.c",
+  "view": "Sig_fn_1_933D8_EventData",
+  "member": "field_24",
+  "verdict": "safe",
+  "why": "r740: same MotaSkel object as Course (Rob skeleton pointer); MotaSkel::motion retail 0x24 host 0x28 = the view"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "view": "fn_14_2C80_Data",
+  "member": "unk_24",
+  "verdict": "safe",
+  "why": "r740: elem->unk_150 is Fn8E7D0Car::unk_148[0].unk_8, a `MotaSkel *` (rob_car.h:43,169 ROB_CAR_SKEL = 0x150); MotaSkel::motion retail 0x24 host 0x28 = the view; elem's pads take rob_offsets.h host offsets"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "view": "fn_10_13ECC_lbl_1_bss_8B3A0",
+  "member": "unk_A4",
+  "verdict": "safe",
+  "why": "r740: the object is the global lbl_1_bss_8B3A0 (Obj_1_bss_8B3A0 / SelGlobal / GameLink views), whose unk_A4 is the GameLinkRec pointer at retail 0xA4 and host 0xA8: the audit's same-host-offset anchors"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "view": "fn_17_1798_TextRow",
+  "member": "text",
+  "verdict": "safe",
+  "why": "r740: the rows are defined by the TU with this view's size (IV_TEXT_ROW_SIZE = sizeof(fn_17_1798_TextRow) on the host, 0x138 only under FZGX_RETAIL_LAYOUT; the fzgx_pool_data_* tables are u8 (*)[sizeof(row)]): the row object is created through the view; the text pointer is a real pointer (host 0x138)"
+ },
+ {
+  "file": "src/rel/main_rel/rep_memcard.c",
+  "view": "RepMemcardSource",
+  "member": "unk_134",
+  "verdict": "safe",
+  "why": "r740: the only callers (interview.c:4011-4039, fn_1_154ED0) pass TextRow rows of the same table (fn_17_1798_TextRow::text: host 0x138): both views put the pointer at host 0x138"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_adxt.c",
+  "view": "MovieData_u1",
+  "member": "field_0cfc",
+  "verdict": "safe",
+  "why": "r740: SFD_MOVIE_SEEK_SOURCE (sfd_transport.h:408) is always null ('no code stores it'): `data == 0` selects the null branch, the view is never dereferenced"
+ },
+ {
+  "file": "include/game/main_rel/car_types.h",
+  "view": "CarPart",
+  "member": "unk_340",
+  "verdict": "safe",
+  "why": "r740: CarPart is the host's own definition of a part record (sizeof 0x380 = StaticDispRecord, measured with gcc; unk_340 at 0x340 on both); every user strides by 3 * sizeof(CarPart); the link the audit found goes through the generic fn_80008BA8:0 (memcpy)"
+ },
+ {
+  "file": "src/dol/dvd/dvdfs.c",
+  "view": "OSBootInfo",
+  "member": "FSTLocation",
+  "verdict": "safe",
+  "why": "r740: the view of console low memory (0x80000000): OS.c:15-21 documents that the OS/DVD objects that read the low-memory block are 'not reached by the port' (the port replaces OSInit and fills its own low memory)"
+ },
+ {
+  "file": "src/dol/fn_80070AC0.c",
+  "view": "fn_80070AC0_State",
+  "member": "unk_90",
+  "verdict": "safe",
+  "why": "r740: unk_90 is stored and read back only by fn_80070AC0 itself (lines 81-88, the matrix-stack top); the other readers of lbl_801A6D00 read below 0x90 (rawbase triage); unk_94 is host-aliased to mathutil_stack_top_ptr"
+ },
+ {
+  "file": "src/rel/main_rel/alloc_b.c",
+  "view": "CamRecord",
+  "member": "unk_58",
+  "verdict": "safe",
+  "why": "r740: the cast is `(CamRecord *)FZGX_RUN(p_lbl_1_bss_F68[n], live_camera / game_camera_entries)`: the real objects are the 0x1FC-byte float/byte camera records, named by FZGX_RUN; Obj_1_bss_F68_Target (which has pointers before 0x58) is the table that holds them, not their type"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "view": "Object",
+  "member": "halfa0",
+  "verdict": "safe",
+  "why": "r740: fn_1_F2780 allocates the block itself (fn_1_4630 of (1 << 16) + 0x14c) and writes halfa0 through the view; the audit's chain goes through the allocator's result (@fn_1_4630:ret), the pointee of State::object is nothing but this block"
+ },
+ {
+  "file": "src/rel/sample/_prolog.c",
+  "view": "PrologModule",
+  "member": "size",
+  "verdict": "safe",
+  "why": "r740: the module image header read from the disc: M-039 (60666078) made _prolog read and write the big-endian 32-bit words on any host; OSModuleHeader is the SDK's own host layout, a different object"
+ },
+ {
+  "file": "src/rel/main_rel/sound.c",
+  "view": "fn_1_A2E5C_SoundData",
+  "member": "unk_6C0",
+  "verdict": "real",
+  "why": "r740 REAL (second class-48 view of fn_1_A2E5C): data = Car::unk_3A0 is the machine's StaticDispSet (3 records, retail 0x360 each, 0xA20); retail `lha 0x6C0(unk_3A0)` is records[2].index (2 * 0x360). sizeof(CarPart) = sizeof(StaticDispRecord) = 0x380 on the host (gcc), so the view reads 0x6C0 = records[1].object (0x380 + 0x340), the low half of a pointer, and records[2].index is at 0x700. Fix: soundview_host.patch (`CarPart unk_0[2]` in place of `u8 unk_0[0x6C0]`, MWCC-neutral: unitcheck 25 units and regcheck 16 regional objects 0 differ, sizeof(CarPart) == 0x360 checked under FZGX_RETAIL_LAYOUT)"
+ },
+ {
+  "file": "src/rel/main_rel/sound_regional.c",
+  "view": "SoundData",
+  "member": "unk_6C0",
+  "verdict": "real",
+  "why": "r740 REAL: the PAL/JP copy of the same view (fn_1_A2E5C in sound_regional.c); same fix in soundview_host.patch (car_types.h include moved out of the #else)"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "view": "MemcardCard",
+  "member": "unk_8C",
+  "verdict": "safe",
+  "why": "r740: the memcard work object is allocated by fn_1_AAB98 as sizeof(fn_1_AAB98_Obj) (memcard.c:2112, memcard_card.h) and fn_1_AAB98_Obj::unk_8C / unk_DC sit at host 0x90 / 0xF0, the offsets of this view (measured by the audit; MemcardCard, CardMgr and B03CC_Work all agree); the `CarProgress` link of the audit is the heap free fn_1_46B4:1 (37 unrelated records)"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "view": "B03CC_Work",
+  "member": "unk_8C",
+  "verdict": "safe",
+  "why": "r740: the memcard work object is allocated by fn_1_AAB98 as sizeof(fn_1_AAB98_Obj) (memcard.c:2112, memcard_card.h) and fn_1_AAB98_Obj::unk_8C / unk_DC sit at host 0x90 / 0xF0, the offsets of this view (measured by the audit; MemcardCard, CardMgr and B03CC_Work all agree); the `CarProgress` link of the audit is the heap free fn_1_46B4:1 (37 unrelated records)"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "view": "B03CC_Work",
+  "member": "unk_DC",
+  "verdict": "safe",
+  "why": "r740: the memcard work object is allocated by fn_1_AAB98 as sizeof(fn_1_AAB98_Obj) (memcard.c:2112, memcard_card.h) and fn_1_AAB98_Obj::unk_8C / unk_DC sit at host 0x90 / 0xF0, the offsets of this view (measured by the audit; MemcardCard, CardMgr and B03CC_Work all agree); the `CarProgress` link of the audit is the heap free fn_1_46B4:1 (37 unrelated records)"
+ }
+]

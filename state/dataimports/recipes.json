@@ -111,7 +111,7 @@
       ["s32", "type"],
       ["char *", "str"]
     ],
-    "evidence": "cloth.c:fn_1_102FD0 passes lbl_1_data_3F244 as the rule table of burner.c:fn_1_9D0EC, whose matched C walks NameRule {s32 type; char *str;} records until str is NULL (type 0 prefix, 1 exact, 2 suffix match against a model part name). Retail holds 8 such records: seven with a string relocation at +4 (_NOISE, GATEWAKU01/02, GATEPANEL01/02, FLAG, REPAIRPOINT) and a terminator {3, NULL}."
+    "evidence": "bg_common.c:fn_1_102FD0 passes lbl_1_data_3F244 as the rule table of background.c:fn_1_9D0EC, whose matched C walks NameRule {s32 type; char *str;} records until str is NULL (type 0 prefix, 1 exact, 2 suffix match against a model part name). Retail holds 8 such records: seven with a string relocation at +4 (_NOISE, GATEWAKU01/02, GATEPANEL01/02, FLAG, REPAIRPOINT) and a terminator {3, NULL}."
   },
   "lbl_1_data_3F28C": {
     "type": "ClothBoxFace",
@@ -120,7 +120,7 @@
       ["u8", "vtx", 4],
       ["f32", "normal", 3]
     ],
-    "evidence": "cloth.c:fn_1_1050D0 steps lbl_1_data_3F28C by 16 bytes for i < 6 and reads the four bytes at +0..+3 as indices into the eight vertices of lbl_1_data_3F2EC. Retail: six quads of a box, each followed by three floats that are its unit face normal (+-1.0 on one axis, 0 elsewhere)."
+    "evidence": "bg_common.c:fn_1_1050D0 steps lbl_1_data_3F28C by 16 bytes for i < 6 and reads the four bytes at +0..+3 as indices into the eight vertices of lbl_1_data_3F2EC. Retail: six quads of a box, each followed by three floats that are its unit face normal (+-1.0 on one axis, 0 elsewhere)."
   },
   "lbl_1_data_3F2EC": {
     "type": "ClothBoxVertex",
@@ -130,6 +130,6 @@
       ["f32", "y"],
       ["f32", "z"]
     ],
-    "evidence": "cloth.c:fn_1_1050D0 reads lbl_1_data_3F2EC as Vec[] indexed by the face bytes of lbl_1_data_3F28C (0..7) and writes x, y, z to the GX FIFO. Retail: 8 x 12 bytes, the corners of a box (x +-22.3, y 7.8 or -7.0, z 14.6 or -6.7)."
+    "evidence": "bg_common.c:fn_1_1050D0 reads lbl_1_data_3F2EC as Vec[] indexed by the face bytes of lbl_1_data_3F28C (0..7) and writes x, y, z to the GX FIFO. Retail: 8 x 12 bytes, the corners of a box (x +-22.3, y 7.8 or -7.0, z 14.6 or -6.7)."
   }
 }

@@ -11,6 +11,7 @@
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/cloth.h"
 #include "rel/main_rel/cloth_entry.h"
+#include "rel/main_rel/game_mode.h"
 #include "game/vec3.h"
 
 extern f32 lbl_1_rodata_78E8[19];
@@ -229,6 +230,87 @@ typedef struct {
 
 extern void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, Vec3 *pos, Vec3 *up,
                         Vec3 *dir, Vec3 *side);
+
+/* fzgx:begin fn_1_102FD0 */
+extern void fn_1_105744(void);
+extern s32 fn_1_106DB4(u32 arg0, uptr arg1);
+extern void fn_1_9D0EC(void *arg0, s32 arg1, void *arg2, s32 (*arg3)(s32, void *));
+extern void fn_1_103AA8(void);
+// Initialize the cloth subsystem and reset its shared state.
+void fn_1_102FD0(void) {
+    fn_1_105744();
+    fn_1_9D0EC((void *)COLI_HDR->sub54, COLI_HDR->sub54Count,
+               lbl_1_data_3F244, (s32 (*)(s32, void *))fn_1_106DB4);
+    fn_1_103AA8();
+    lbl_1_bss_85288[0] = -1;
+    lbl_1_bss_85288[1] = -1;
+}
+/* fzgx:end fn_1_102FD0 */
+
+/* fzgx:begin fn_1_10302C */
+// fn_1_10302C: empty in retail (single blr).
+void fn_1_10302C(void) {
+}
+/* fzgx:end fn_1_10302C */
+
+/* fzgx:begin fn_1_103030 */
+extern void fn_1_103AD4(void);
+extern void fn_1_105768(void);
+void fn_1_103030(void) {
+    fn_1_103AD4();
+    fn_1_105768();
+}
+/* fzgx:end fn_1_103030 */
+
+/* fzgx:begin fn_1_103054 */
+// fn_1_103054: empty in retail (single blr).
+void fn_1_103054(void) {
+}
+/* fzgx:end fn_1_103054 */
+
+/* fzgx:begin fn_1_103058 */
+void fn_1_10576C(void);
+// Runs the cloth update unless the global state is one of the inactive modes.
+void fn_1_103058(void) {
+    s16 state = lbl_1_bss_960;
+
+    if (state != 10 && state != 14) {
+        fn_1_10576C();
+    }
+}
+/* fzgx:end fn_1_103058 */
+
+/* fzgx:begin fn_1_103090 */
+#ifdef __MWERKS__
+/* WARNING: compiler-diff device, not original code: retail keeps a copy of the count at +0x74 and a
+   self pointer to the point array at +0x78. Outside MWCC they are not stored: they do not fit beside
+   the 8-byte list node on LP64, and fn_1_103264 takes the array address from the entry. */
+typedef struct ClothState {
+    u8 _pad68[0x68];
+    void *field_68;
+    u8 _pad6c[8];
+    void *field_74;
+    void *field_78;
+    u8 field_7c;
+} ClothState;
+#endif
+
+void fn_1_103090(LightClothEntry *entry) {
+#ifdef __MWERKS__
+    ClothState *self = (ClothState *)entry;
+    self->field_74 = self->field_68;
+    self->field_78 = &self->field_7c;
+#endif
+}
+/* fzgx:end fn_1_103090 */
+
+/* fzgx:begin fn_1_1030A4 */
+void fn_1_1030A4(LightClothEntry *self) {
+    if (self->count != 0) {
+        fn_1_9E5B8(&self->link.node);
+    }
+}
+/* fzgx:end fn_1_1030A4 */
 
 /* fzgx:begin fn_1_1030D4 */
 #include "fpscr.h"

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "version.h"
 #include "game/main_rel/car_types.h"
+#include "fzgx_layout.h"
 #include "rel/main_rel/game_task.h"
 #include "fzgx_interior.h"
 #include "rel_module.h"
@@ -3803,8 +3804,12 @@ typedef struct {
 } fn_1_A2E5C_SoundState;
 
 
+/* unk_6C0 is the first member of the third CarPart of the machine's part set: 2 * 0x360 on retail, 2 * sizeof(CarPart) where pointers are 8 bytes */
+#if FZGX_RETAIL_LAYOUT
+typedef char fn_1_A2E5C_part_size_check[(sizeof(CarPart) == 0x360) ? 1 : -1];
+#endif
 typedef struct {
-    u8 unk_0[0x6C0];
+    CarPart unk_0[2];
     s16 unk_6C0;
 } fn_1_A2E5C_SoundData;
 

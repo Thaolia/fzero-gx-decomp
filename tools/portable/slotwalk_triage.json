@@ -1,0 +1,8 @@
+[
+ {
+  "file": "src/rel/movie_module/sfd_ply.c",
+  "fn": "fn_12_2B6B0",
+  "record": "SfdLibraryWork",
+  "why": "r740: flow-insensitive: the local `p_lbl_12_bss_7C64` is assigned `(uptr *)&lbl_12_bss_7C64` (line 450, only to reach reset_in_progress through a cast) and, before the walk at 497-502, `(uptr *)lbl_12_bss_7C64.handles` (an array of uptr, which tiles the 8-byte slots); the walk `current = *p; p++` runs over handles, never over the record's first slots"
+ }
+]

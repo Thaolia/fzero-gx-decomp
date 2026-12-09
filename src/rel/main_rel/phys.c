@@ -174,6 +174,18 @@ typedef struct {
 } E3C38Obj;
 CHECK_SIZE_FIXED(E3C38Obj, 0x1A8);
 PHYS_HIT_CHECK(E3C38Obj, hit_car);
+/* the offsets of a view over the 0x1A8-byte element are retail's on every target (no pointer before +0x160) */
+CHECK_OFFSET_FIXED(E3C38Obj, unk_2C, 0x2C);
+CHECK_OFFSET_FIXED(E3C38Obj, unk_54, 0x54);
+CHECK_OFFSET_FIXED(E3C38Obj, unk_11C, 0x11C);
+CHECK_OFFSET_FIXED(E3C38Obj, unk_128, 0x128);
+CHECK_OFFSET_FIXED(E3C38Obj, unk_138, 0x138);
+CHECK_OFFSET_FIXED(E3C38Obj, kind_mask, 0x140);
+CHECK_OFFSET_FIXED(E3C38Obj, unk_148, 0x148);
+CHECK_OFFSET_FIXED(E3C38Obj, unk_14C, 0x14C);
+CHECK_OFFSET_FIXED(E3C38Obj, unk_150, 0x150);
+CHECK_OFFSET_FIXED(E3C38Obj, unk_158, 0x158);
+CHECK_OFFSET_FIXED(E3C38Obj, pad_15C, 0x15C);
 
 typedef struct {
     u8 pad_0[0x8];
@@ -217,6 +229,10 @@ typedef struct {
 } E5CC4Obj;
 CHECK_SIZE_FIXED(E5CC4Obj, 0x1A8);
 PHYS_HIT_CHECK(E5CC4Obj, hit_car);
+CHECK_OFFSET_FIXED(E5CC4Obj, unk_138, 0x138);
+CHECK_OFFSET_FIXED(E5CC4Obj, unk_148, 0x148);
+CHECK_OFFSET_FIXED(E5CC4Obj, unk_158, 0x158);
+CHECK_OFFSET_FIXED(E5CC4Obj, unk_1A0, 0x1A0);
 
 typedef struct {
     u8 pad_0[0x7C];
@@ -224,6 +240,12 @@ typedef struct {
     u8 pad_88[0x3EC];
     s8 unk_474;
 } E3C38Car;
+/* A view over CarBody (fn_1_86254's record), whose first pointer is at +0x484: the offsets read here (also the raw
+   +0x7C..+0x84 position read of fn_1_DE9C4) are retail's on every target. */
+CHECK_OFFSET_FIXED(CarBody, pos, 0x7C);
+CHECK_OFFSET_FIXED(CarBody, unk_474, 0x474);
+typedef char E3C38Car_unk_7C_is_CarBody[(LAYOUT_OFFSETOF(E3C38Car, unk_7C) == LAYOUT_OFFSETOF(CarBody, pos)) ? 1 : -1];
+typedef char E3C38Car_unk_474_is_CarBody[(LAYOUT_OFFSETOF(E3C38Car, unk_474) == LAYOUT_OFFSETOF(CarBody, unk_474)) ? 1 : -1];
 
 typedef struct E8938Vec { f32 x, y, z; } E8938Vec;
 
@@ -1882,6 +1904,10 @@ __declspec(section ".fzgxpool") static void fn_1_DE9C4__fzgx_pool_prime7(void) {
 #pragma section code_type ".text"
 
 typedef struct fn_1_DE9C4_Arg0 DE9C4Arg0;
+CHECK_OFFSET_FIXED(DE9C4Arg0, unk_54, 0x54);
+CHECK_OFFSET_FIXED(DE9C4Arg0, unk_78, 0x78);
+CHECK_OFFSET_FIXED(DE9C4Arg0, unk_138, 0x138);
+CHECK_OFFSET_FIXED(DE9C4Arg0, unk_15C, 0x15C);
 PHYS_SLOT_CHECK(DE9C4Arg0, unk_160, 0);
 PHYS_SLOT_CHECK(DE9C4Arg0, unk_164, 1);
 PHYS_SLOT_CHECK(DE9C4Arg0, unk_168, 2);
@@ -4333,6 +4359,10 @@ typedef struct {
     fn_1_E2DCC_Vec3 unk_14;
     u32 unk_20;
 } Record24;
+CHECK_SIZE_FIXED(Record24, 0x24);
+CHECK_OFFSET_FIXED(Record24, unk_14, 0x14);
+CHECK_OFFSET_FIXED(Record24, unk_20, 0x20);
+typedef char Record24_size_is_ColiEmitter[(sizeof(Record24) == sizeof(ColiEmitter)) ? 1 : -1];
 
 /* a 0x38-byte record of the course header's list at +0xB8 */
 typedef struct {
@@ -4345,6 +4375,22 @@ typedef struct {
     fn_1_E2DCC_Vec3 unk_20;
     fn_1_E2DCC_Vec3 unk_2C;
 } Record38;
+/* The array fn_1_E2DCC walks is the host copy stcoli.c builds (ColiRec38, `story++` and fn_1_E3324's
+   `trigger += sizeof(ColiRec38)` take the same stride): retail's 0x38 bytes, where the animation pointer
+   takes 8 bytes on the host and moves unk_14.. by 4 (0x40 bytes). Never read a record from the course
+   file through this type. */
+CHECK_SIZE(Record38, 0x38);
+CHECK_OFFSET(Record38, unk_10, 0x10);
+CHECK_OFFSET(Record38, unk_14, 0x14);
+CHECK_OFFSET(Record38, unk_20, 0x20);
+CHECK_OFFSET(Record38, unk_2C, 0x2C);
+typedef char Record38_size_is_ColiRec38[(sizeof(Record38) == sizeof(ColiRec38)) ? 1 : -1];
+typedef char Record38_unk_3_is_ColiRec38[(LAYOUT_OFFSETOF(Record38, unk_3) == LAYOUT_OFFSETOF(ColiRec38, unk_3)) ? 1 : -1];
+typedef char Record38_unk_4_is_ColiRec38[(LAYOUT_OFFSETOF(Record38, unk_4) == LAYOUT_OFFSETOF(ColiRec38, unk_4)) ? 1 : -1];
+typedef char Record38_unk_10_is_ColiRec38[(LAYOUT_OFFSETOF(Record38, unk_10) == LAYOUT_OFFSETOF(ColiRec38, anim)) ? 1 : -1];
+typedef char Record38_unk_14_is_ColiRec38[(LAYOUT_OFFSETOF(Record38, unk_14) == LAYOUT_OFFSETOF(ColiRec38, unk_14)) ? 1 : -1];
+typedef char Record38_unk_20_is_ColiRec38[(LAYOUT_OFFSETOF(Record38, unk_20) == LAYOUT_OFFSETOF(ColiRec38, unk_20)) ? 1 : -1];
+typedef char Record38_unk_2C_is_ColiRec38[(LAYOUT_OFFSETOF(Record38, unk_2C) == LAYOUT_OFFSETOF(ColiRec38, unk_2C)) ? 1 : -1];
 
 typedef struct {
     u8 pad_0[0xE];
@@ -4369,6 +4415,13 @@ typedef struct {
     fn_1_E2DCC_Vec3 *unk_168;
     fn_1_E2DCC_Vec3 *unk_16C;
 } fn_1_E2DCC_PhysObj;
+CHECK_OFFSET_FIXED(fn_1_E2DCC_PhysObj, unk_E, 0xE);
+CHECK_OFFSET_FIXED(fn_1_E2DCC_PhysObj, unk_54, 0x54);
+CHECK_OFFSET_FIXED(fn_1_E2DCC_PhysObj, unk_78, 0x78);
+CHECK_OFFSET_FIXED(fn_1_E2DCC_PhysObj, unk_94, 0x94);
+CHECK_OFFSET_FIXED(fn_1_E2DCC_PhysObj, unk_F4, 0xF4);
+CHECK_OFFSET_FIXED(fn_1_E2DCC_PhysObj, unk_138, 0x138);
+CHECK_OFFSET_FIXED(fn_1_E2DCC_PhysObj, unk_15C, 0x15C);
 PHYS_SLOT_CHECK(fn_1_E2DCC_PhysObj, unk_160, 0);
 PHYS_SLOT_CHECK(fn_1_E2DCC_PhysObj, unk_164, 1);
 PHYS_SLOT_CHECK(fn_1_E2DCC_PhysObj, unk_168, 2);

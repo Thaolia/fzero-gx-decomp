@@ -55,19 +55,20 @@ typedef struct {
     u8 unk_82C;
 } SoundState;
 
+#include "game/main_rel/car_types.h"
 #ifdef __MWERKS__
 typedef struct {
     u8 unk_0[0x3A0];
     void *unk_3A0;
 } SoundObject;
 #else
-#include "game/main_rel/car_types.h"
 /* the host Car is wider than retail's (pointers are 8 bytes): unk_3A0 sits at 0x410 there, not 0x3A0 */
 typedef Car SoundObject;
 #endif
 
+/* unk_6C0 is the first member of the third CarPart of the machine's part set: 2 * 0x360 on retail, 2 * sizeof(CarPart) where pointers are 8 bytes */
 typedef struct {
-    u8 unk_0[0x6C0];
+    CarPart unk_0[2];
     s16 unk_6C0;
 } SoundData;
 

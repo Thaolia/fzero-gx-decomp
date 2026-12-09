@@ -22864,7 +22864,18 @@
       "fn_1_1024C4",
       "fn_1_1024F8",
       "fn_1_102750",
-      "fn_1_102C08",
+      "fn_1_102C08"
+    ],
+    "status": "matching",
+    "matching_for": ["GFZE01"],
+    "mw_version": null,
+    "extra_cflags": [],
+    "collapsed": true
+  },
+  {
+    "module": "main_rel",
+    "source": "rel/main_rel/bg_common/fn_1_102FD0.c",
+    "symbols": [
       "fn_1_102FD0",
       "fn_1_10302C",
       "fn_1_103030",
@@ -22875,9 +22886,9 @@
     ],
     "status": "matching",
     "matching_for": ["GFZE01"],
-    "mw_version": null,
+    "mw_version": "GC/1.3.2",
     "extra_cflags": [],
-    "collapsed": true
+    "tu": "rel/main_rel/bg_common.c"
   },
   {
     "module": "main_rel",
@@ -23387,7 +23398,7 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/accessory/fn_1_107900.c",
+    "source": "rel/main_rel/accessory.c",
     "symbols": [
       "fn_1_107900",
       "fn_1_107930",
@@ -23495,7 +23506,7 @@
     "matching_for": ["GFZE01"],
     "mw_version": "GC/1.3.2",
     "extra_cflags": [],
-    "tu": "rel/main_rel/accessory.c"
+    "collapsed": true
   },
   {
     "module": "main_rel",
@@ -24236,7 +24247,7 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/font/fn_1_487EC.c",
+    "source": "rel/main_rel/font.c",
     "symbols": [
       "fn_1_487EC",
       "fn_1_48A0C",
@@ -24322,7 +24333,7 @@
       "-fp_contract",
       "off"
     ],
-    "tu": "rel/main_rel/font.c"
+    "collapsed": true
   },
   {
     "module": "main_rel",
@@ -60248,7 +60259,7 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/effect/fn_1_584D4.c",
+    "source": "rel/main_rel/effect.c",
     "symbols": [
       "fn_1_584AC",
       "fn_1_584D4",
@@ -60443,9 +60454,9 @@
     ],
     "status": "matching",
     "matching_for": ["GFZE01"],
-    "tu": "rel/main_rel/effect.c",
     "mw_version": "GC/1.3.2",
-    "extra_cflags": []
+    "extra_cflags": [],
+    "collapsed": true
   },
   {
     "module": "main_rel",
