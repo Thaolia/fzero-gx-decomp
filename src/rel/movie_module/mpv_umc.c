@@ -77,14 +77,6 @@ extern void fn_12_1F1AC(MPVMCContext_u1 *context);
 extern void fn_12_1F61C(MPVMCContext_u1 *context);
 extern void fn_12_1EF80(MPVMCContext_u1 *context);
 
-#ifndef __MWERKS__
-/* The asm unit fn_12_12564: the motion-compensation quantizer formats (see sfxmc.h). */
-void fn_12_12564(void) {
-    fzgx_platform_set_gqr(4, 0x00040004);
-    fzgx_platform_set_gqr(3, 0x00070004);
-    fzgx_platform_set_gqr(5, 0x3F073F04);
-}
-#endif
 
 /* fzgx:begin fn_12_112D4 */
 /* --- rel/movie_module/fn_12_112D4.c --- */
@@ -583,6 +575,32 @@ void fn_12_124A0(MPVContext_u1 *context) {
     fn_12_12324((u8 *)context->transform.blocks, output, context->clip_base);
 }
 /* fzgx:end fn_12_124A0 */
+
+/* fzgx:begin fn_12_12564 */
+/* Original assembly (CodeWarrior asm function): programs GQR4, GQR3 and GQR5, the quantizer formats of the
+ * motion-compensation row kernels above (sfxmc.h) and of the frame setup that calls it. */
+#ifdef __MWERKS__
+asm void fn_12_12564(void) {
+    nofralloc
+    li r0, 0x4
+    oris r0, r0, 0x4
+    mtspr GQR4, r0
+    li r0, 0x4
+    oris r0, r0, 0x7
+    mtspr GQR3, r0
+    li r0, 0x3f04
+    oris r0, r0, 0x3f07
+    mtspr GQR5, r0
+    blr
+}
+#else
+void fn_12_12564(void) {
+    fzgx_platform_set_gqr(4, 0x00040004);
+    fzgx_platform_set_gqr(3, 0x00070004);
+    fzgx_platform_set_gqr(5, 0x3F073F04);
+}
+#endif
+/* fzgx:end fn_12_12564 */
 
 /* fzgx:begin fn_12_1258C */
 /* --- rel/movie_module/fn_12_1258C.c --- */

@@ -279,6 +279,14 @@
       "evidence": "Retail 0x892E8..0x892FC: frameless leaf zeroing three words with subf r4,r4,r4 on a dummy parameter (callers load li r4,0). subf rX,rX,rX occurs nowhere else in the 16 targets; compiled code zeroes with li (cardev/r3_892E8 scan). SMB1 mathutil asm zeroes by self-subtraction."
     }
   ],
+  "src/rel/movie_module/mpv_umc.c": [
+    {
+      "symbol": "fn_12_12564",
+      "form": "asm-function",
+      "sha256": "058ec057249fdd461494f11a9f89f977866c11720b7f1838d88da20877c4e1c1",
+      "evidence": "Retail 0x12564..0x1258C: frameless leaf that programs GQR4, GQR3 and GQR5 (li r0 / oris r0 / mtspr, privileged), the quantizer formats of the motion-compensation psq_l/psq_st kernels of the same TU (sfxmc.h) and of the frame setup that calls it (mpv_frm.c fn_12_A858 calls fn_12_33698, which saves GQR2..7, then fn_12_12564 and fn_12_52E8, which program them). It lies inside the one mpv_umc object, between fn_12_124A0 and fn_12_1258C, so it was a function of mpv_umc.c. MWCC GC/1.3.2 -O4,p materialises such constants as lis/addi (probe: gqr_put5(0x3F073F04) -> lis r3,0x3f07; addi r0,r3,0x3f04; return 0x70004 -> lis; addi), never the li-low-half-first, oris sequence, and has no mtspr intrinsic (a `__mtspr(917, x)` probe compiles to an external call; gqr.h writes the GQRs through inline asm). Same retail form as the other Sofdec GQR units fn_12_52E8, fn_12_33664, fn_12_33698."
+    }
+  ],
   "src/dol/os/OSCache.c": [
     {
       "symbol": "DCEnable",

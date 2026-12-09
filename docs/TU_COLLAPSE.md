@@ -1155,14 +1155,19 @@ Three hoists were measured, none delivered; the window of `cloth.c` was proved a
   fragment for `fn_3_1F81C` (E+J) and `fn_3_28378` (all) costs 0 with `--prune-regional`, +3 without; `TB_*` (`fn_3_2BFB4`) might fall (-1,
   untested); net estimate -1..+2. Tool defects: `rel_pool_literals --retire` converts 1 read of 76 (macro-expanded sites print `lines [0]`),
   `rel_hoist_src` drops scaffold tables the code still references, `rel_diag` does not see devices written in macros.
-- **mpv_umc.c (hoist ready, waiting for the owner).** An asm unit cannot stay next to a hoisted TU: `fn_12_12564` opens a 0x28-byte hole in the
+- **mpv_umc.c (hoisted, owner go 2026-12-09: asm function in `src/`).** An asm unit cannot stay next to a hoisted TU: `fn_12_12564` opens a 0x28-byte hole in the
   only `.text` (`rel_hoist` strict: ".text ranges of the units are not contiguous"). The tested way is to make it an `asm` function of the TU
   (precedents `fn_1_892CC` in `car.c`, `fn_1_9DFB8` in `background_b.c`; `.s` removed, `original_assembly.json` entry, the port keeps its C
   `fzgx_platform_set_gqr`): 0 marker, devices 794 -> 794, the object's `.text` has 0 differing word against retail, the 13 other functions are
   instruction- and relocation-identical. Evidence it is not C: `gqr_put5(0x3F073F04)` compiles to `lis; addi`, never `li; oris`, and `__mtspr(917, x)`
-  is an external call. Needs the owner's decision (asm in `src/`, ASM_POLICY section 2). The same road is open for `fn_12_52E8` (dct_fsri.c),
+  is an external call. The owner approved it (asm in `src/`, ASM_POLICY section 2). The same road is open for `fn_12_52E8` (dct_fsri.c),
   `fn_12_D0B8` (mpv_lib.c), `fn_12_33664`/`fn_12_33698` (uty_ppc.c), `fn_12_3CB74`/`fn_12_3D144` (cftyp422_ppc.c), each with its own evidence.
   `rel_hoist_check` refuses a hoist that needs a config preparation ("patch not independent of the pristine tree"): checked by hand.
+  Applied after the owner's go ("go mpv_umc"): `fn_12_12564` is an `asm` function of `mpv_umc.c` (`#ifdef __MWERKS__` asm body, the port keeps its
+  C `fzgx_platform_set_gqr`), `src/rel/movie_module/fn_12_12564.s` is deleted, `config/original_assembly.json` has the reviewed span, the three units
+  of the TU (`fn_12_112D4`, `fn_12_12564`, `fn_12_1258C`) are one split `rel/movie_module/mpv_umc.c` (0x112D4..0x126B0). Gate: devices 794 -> 794,
+  mwcc 4,371 -> 4,370 units with 4,369 common objects and 0 differing, 16/16 on GFZE01 and GFZP01. `tumatch`: the TU leaves the census (148 -> 147 TU,
+  4,004 / 4,322 -> 3,991 / 4,309: its 13 functions all matched), no dead triage entry; the baseline keeps its 13 rows (as for every hoisted TU).
 - **cloth.c / bg_common.c `.data` window: proved, applied.** A TU addresses its `.data` objects and literals from `...data.0` (the start of its own
   section), so a function that loads `lbl_1_data_X` and then reads `r + 0xFC`, `r + 0x1C4` (its `__FILE__` string) proves that X is the start of that
   TU's `.data`: `fn_1_10688C` loads `lbl_1_data_3F188` and reaches `"bg_common.c"` at 0x3F34C, the hoisted `cloth` object ends at 0x3F188. The window
