@@ -1037,6 +1037,13 @@ int fn_1_8623C(void);
 uptr fn_1_86244(void);
 void *fn_1_86254(int index);
 uptr fn_1_8627C(s32 index);
+/* Host index of lbl_1_bss_6D838. The u32 slot parameters below receive -1 from callers (camera unk_6 without a followed car); on
+ * PPC32 the 32-bit wrap lands just before the table, on LP64 a zero-extended 0xffffffff * 0x640 lands 4 GiB away (M-155). */
+#ifdef __MWERKS__
+#define CAR_SLOT(i) (i)
+#else
+#define CAR_SLOT(i) ((s32)(i))
+#endif
 u32 fn_1_862A8(u32 arg0, struct fn_1_862A8_Arg1 *arg1);
 void fn_1_862D4(int index, Vec3 *out);
 void fn_1_8636C(int index, void *arg);
@@ -5367,7 +5374,7 @@ u32 fn_1_862A8(u32 arg0, struct fn_1_862A8_Arg1 *arg1) {
     CarBody *v0;
     u32 v1;
     u32 v2;
-    v0 = &lbl_1_bss_6D838[arg0];
+    v0 = &lbl_1_bss_6D838[CAR_SLOT(arg0)];
     v1 = v0->unk_1BC;
     v2 = v0->unk_1C0;
     arg1->unk_0 = v1;
@@ -5442,7 +5449,7 @@ u32 fn_1_864E8(int index) {
 
 /* fzgx:begin fn_1_864FC */
 u32 fn_1_864FC(u32 index) {
-    return lbl_1_bss_6D838[index].unk_58C;
+    return lbl_1_bss_6D838[CAR_SLOT(index)].unk_58C;
 }
 /* fzgx:end fn_1_864FC */
 
@@ -5555,7 +5562,7 @@ u32 fn_1_8677C(u32 arg0) {
     CarBody *v0;
     u8 v1;
 
-    v0 = &lbl_1_bss_6D838[arg0];
+    v0 = &lbl_1_bss_6D838[CAR_SLOT(arg0)];
     v1 = 0;
     while (v1 < 4) {
         if ((v0->unk_244[v1].unk_0 & 0x4) != 0) {
@@ -5572,7 +5579,7 @@ u32 fn_1_867CC(u32 arg0, struct fn_1_867CC_Arg1 *arg1) {
     CarBody *v0;
     u32 v1;
     u32 v2;
-    v0 = &lbl_1_bss_6D838[arg0];
+    v0 = &lbl_1_bss_6D838[CAR_SLOT(arg0)];
     v1 = v0->unk_4A0;
     v2 = v0->unk_4A4;
     arg1->unk_0 = v1;
@@ -8974,19 +8981,19 @@ u32 fn_1_8C884(u32 arg0) {
 
 /* fzgx:begin fn_1_8C8C4 */
 f32 fn_1_8C8C4(u32 index) {
-    return lbl_1_bss_6D838[index].unk_1F4;
+    return lbl_1_bss_6D838[CAR_SLOT(index)].unk_1F4;
 }
 /* fzgx:end fn_1_8C8C4 */
 
 /* fzgx:begin fn_1_8C8DC */
 f32 fn_1_8C8DC(u32 index) {
-    return lbl_1_bss_6D838[index].unk_1F8;
+    return lbl_1_bss_6D838[CAR_SLOT(index)].unk_1F8;
 }
 /* fzgx:end fn_1_8C8DC */
 
 /* fzgx:begin fn_1_8C8F4 */
 f32 fn_1_8C8F4(u32 index) {
-    return lbl_1_bss_6D838[index].unk_1FC;
+    return lbl_1_bss_6D838[CAR_SLOT(index)].unk_1FC;
 }
 /* fzgx:end fn_1_8C8F4 */
 
