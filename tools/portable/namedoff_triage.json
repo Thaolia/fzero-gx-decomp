@@ -153,5 +153,20 @@
   "file": "src/rel/sel/sel_b.c",
   "struct": "fn_10_D044_lbl_1_bss_8B3A0",
   "why": "r315: view of lbl_1_bss_8B3A0 whose pad adds 2 * (sizeof(void *) - 4) for the object's two widened pointers (comment at the pad); the member lands where the real Obj_1_bss_8B3A0 has it (checked with libclang: unk_E0 at 0xE8, unk_140 at 0x148, i.e. +8 over retail)"
+ },
+ {
+  "file": "src/rel/main_rel/phys.c",
+  "struct": "PhysObj",
+  "why": "r760: the hook record of fn_1_E87FC (an AvMaterialHook: bg_san.c stores it in lbl_1_data_2A7E0.unk_2C, the first of the stage object's three `lights` material hooks, which background.c hands to fn_1_5638C = fn_80074A7C): unk_C/10/14/18 are the record's `state` words (the TEV stage, texcoord, texmap counters it increments), named by their retail offset like BgTexObj in bg_common.c; pad_0 is AV_HOOK_STATE_OFS (0xC retail, 0x18 on the host) and avdisp_mat.c checks that offset against LAYOUT_OFFSETOF(struct fn_80075908_Callback, state) on both layouts, so the host members land on the real `state`"
+ },
+ {
+  "file": "src/rel/main_rel/driver_regional.c",
+  "struct": "Fn1A75dcResult",
+  "why": "r760: the PAL/JP text of driver.c's Fn1A75dcResult (same verdict as driver.c: the host pad is 0x10 because TexFile's header pointer widens; unk_8 is the pointer slot read through the type)"
+ },
+ {
+  "file": "src/rel/main_rel/driver_regional.c",
+  "struct": "Resource",
+  "why": "r760: the PAL/JP text of driver.c's Resource (same verdict as driver.c: host pad 0x10 for TexFile's widened header pointer)"
  }
 ]

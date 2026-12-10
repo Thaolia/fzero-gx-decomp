@@ -42,6 +42,12 @@ BOOL fn_8006A8CC(ARCHandle *handle, char *path, u32 maxlen);
 
 u32 fn_8006A3DC(ARCHeader *src, ARCHandle *dst) {
     u8 *data;
+#ifndef __MWERKS__
+    /* archive.c fn_1_12A4B0 returns NULL when heap 2 could not hold the archive: report it as an invalid archive (its caller panics) */
+    if (src == NULL) {
+        return 0;
+    }
+#endif
     if (FZGX_BE32_FIELD(src->magic) != 0x55AA382D) {
         OSPanic(lbl_801A6610, 0x3b, lbl_80132788);
     }

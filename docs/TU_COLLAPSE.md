@@ -1259,3 +1259,34 @@ head `.text` 0x1B1C B and 183 relocations, tail 0x104 B and 17 relocations, `.ro
 (tus.json, splits.txt, units.json, both sources, two dataimports citations), then `_rekey.py --rename rel/main_rel/cloth.c:rel/main_rel/bg_common.c --write` (19 fn keys). `fn_12_336CC` stays in uty_ppc.c: inferred, the evidence leans to mwsfdfrm.c
 (a twin of `fn_12_3379C`, same four callees; the flag `-use_lmw_stmw on` it needs does not separate the two). `GFZP01` `tus.json` is an unmaintained snapshot in E coordinates, no tool reads it.
 
+
+### Config-only hoists (no source change), the other 70 (r760, lot 5, 2026-12-10)
+
+- What: the 70 strict plans of r740 that were not applied (effect, accessory, font went in r740). Each is the same three-hunk config edit (the three integrated in r740 needed nothing more: `83efa46a` touches for them only `splits.txt` and `units.json`, no `tus.json`, ledger or baseline) (`splits.txt` header, `units.json` `source`,
+  `tu` -> `collapsed`; 13 of them also carry the plan's range hunk: ten `.bss align:8 -> align:32` (`car_colchg`, `avline`, `burner`, `enemy_ctrl_b`, `game`, `mdlload`, `memcard`, `rob`,
+  `option/name_entry`, `story_mode_b`) and four extents (`sfd_ply` `.data` end +4, `mdlload` `.rodata` end +4, `option/_prolog_c` `.bss` end +4, `emb_memcard` `.bss` end 0x7EDC0 -> 0x7EDA4); `option/name_entry`
+  adds one blank line at the end of `option/splits.txt`; two units keep no `collapsed` key: `avline`, `som`). The patches of r740 are line-numbered and moved with the tree: they are now replayed by
+  `hoist_lots.py`, which locates every edit by CONTENT inside the block of the unit (found by its `"source"` line), checks the preconditions, is idempotent and never re-serialises `units.json`
+  (`--lots 1,2,...`, `--tus`, `--skip`, `--check`). Its result is byte for byte the result of the 70 r740 patches applied to HEAD (diff of the two trees: empty).
+- Measured on one work copy, 10 cumulative lots (each lot = everything before it + its TUs; `configure.py` + `ninja build/GFZE01/ok` + `build/GFZP01/ok` after every lot): **GFZE01 `16 files OK` after
+  each of the 10 lots; GFZP01 `16 files OK` after every lot that changes its graph (lots 1, 2, 3, 7, 9, 10: the 36 E+J+P TUs and `memcard`), `ninja: no work to do` after the E-only lots 4, 5, 6, 8 (the
+  graph of the P build does not read their units); `mwcc_objs.py compare` against the HEAD objects: `differing 0` on every common object (4,359 ... 4,302), and the only objects absent from one side are
+  exactly the renamed units (`<tu>/<first fn>.o` -> `<tu>.o`: 13, 22, 32, 40, 47, 51, 58, 65, 66, 70, checked against the plan's old and new names); every one of the 70 pairs is `elfsame.py` identical
+  (sections `.text .rodata .data .sdata... .rela*` byte for byte, `.bss` size, symbols name/value/size/info/section, `.comment`); devices `grep` 794 after each lot.** Lot 9 was first measured in an
+  output directory that still held the objects of the previous pass (4,376 objects "after"): the numbers above are from a fresh directory.
+- Step 6 of `rel_hoist_check.py` on the pristine tree for ALL 70 TUs (about 9 s each): strict plan accepted, `devices: 794 -> 794`, `gccone` OK, `gccone --warn` no new line, lint 0, `auditall --files` 0 new,
+  `regcheck` 28 + 19 regional objects (memcard, sel_static_disp_b) 0 differ; the patch the tool writes has the same `-`/`+` lines as r740's for the 70 (a config-only hoist leaves the text of the TU alone, so
+  gccone/auditall/devices cannot move: this is a confirmation, not new information). Whole tree, measured on the copy at lots 1..9 (the 66 deliverable) AND at lots 1..10: `uv run tools/fzgx.py lint` 0 finding, `devicecheck.py --expect 794` 0 error (794), `triagecheck.py` 0 dead,
+  `auditall.py --wiring` 0 problem (config-only, independent of the lot); `tucensus.py` 142 -> **76 TU at lots 1..9** (76 pass, 0 failure key) and 72 at lots 1..10 (72 pass); `tumatch.py` **76 TU, 2,372 / 2,690 functions
+  (88.2 %), OPEN 0, 0 left the census without a hoist, exit 0 at lots 1..9**, 72 TU 2,337 / 2,655 (88.0 %) at lots 1..10 (the 4 lot-10 TUs match 35 of 35 on their own: `--only` 18/18, 1/1, 5/5, 11/11). The 1,278 functions of the
+  70 TUs leave the census; tumatch keeps the rows of hoisted TUs in the baseline on purpose (86 TUs / 2,111 rows at lots 1..9); `state/portable/*_baseline.json` need no key change (no failure key, no row lost).
+- Classification (docs of the lot: `classification.md`): 66 deliverable (lots 1-9), 4 "to examine" (lot 10), 0 refused. The four: `enemy_ctrl_c` (last function `fn_1_D123C` reads `lbl_1_data_3D670`, which only
+  `face.c` reads otherwise), `relocation` (the last function of `sound.c`, `fn_1_A5AA0`, reads `lbl_1_bss_6F5C0/6F5C4`, which only `relocation.c` reads otherwise), `mwsfdsst` (`fn_12_3B65C` reads
+  `lbl_12_rodata_2E10/2E68`, only `cftyp422_ppc.c` otherwise): `tuboundary.py --module` names the cut of each of them as probably wrong, a hoist would name the unit after a cut that a recut has to move;
+  `emb_memcard` (68 `FZGX_OWNER` aliases, 58 view-typed objects owned elsewhere, stale window): the rename removes nothing. They are byte-identical like the others and link; the owner decides.
+  `mps_lib` and `sel_static_disp_b` carry a weaker plan note (an object their first/last functions share with a neighbour, no "only" reader, `tuboundary` 0 hit): delivered, flagged "reserve".
+- Not proved: GFZJ01 is not linkable here (no `orig/GFZJ01`). The 3 E+J TUs (`avline`, `bg_lig`, `car_test`) and the 36 E+J+P ones keep their `matching_for` and their source; what changes is the name of the unit and,
+  for the 13 listed above, a split extent or alignment. J is argued, not linked: for all 70 `rel_hoist_check` step 1 says "no code between blocks" (the whole-file source is the text the per-block units compile), and
+  the GFZE01 object of the hoisted unit is `elfsame` identical to the old one. Subsets of a lot are not measured (the units are disjoint, so a subset is expected to hold; the lots are proved as prefixes).
+- `emb_memcard` also hands back 28 bytes of `.bss` (0x7EDC0 -> 0x7EDA4): `symbols.txt` has no object in 0x7EDA4..0x7EDC0 (`lbl_3_bss_7EDA0` size 4 ends at 0x7EDA4, `lbl_3_bss_7EDC0` is the next one, read by
+  `emb_memcard_b`, the `tuboundary` hit `emb_memcard_b | emb_paste_editor`): alignment padding is the likely reading (HYPOTHESIS); the link is `16 files OK` with it.

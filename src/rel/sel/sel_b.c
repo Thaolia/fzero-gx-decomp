@@ -8423,7 +8423,7 @@ void fn_10_21978(void) {
 
 /* fzgx:begin fn_10_21C20 */
 uptr fn_10_21C20(s16 row, s16 column) {
-    return ((uptr (*)[6])(*(u8 (*)[816])&lbl_10_data_1E80))[row][column];
+    return ((uptr (*)[6])lbl_10_data_1E80)[row][column];
 }
 /* fzgx:end fn_10_21C20 */
 

@@ -192,7 +192,7 @@ extern Tbl lbl_1_rodata_91F4;
 extern const f32 lbl_1_rodata_8A24;
 extern void fn_1_52718(const FontDrawPacket *packet);
 extern Word8 lbl_1_rodata_86D8;
-extern u32 lbl_1_rodata_8700[16];
+extern u16 lbl_1_rodata_8700[32];
 extern const f32 lbl_1_rodata_8740;
 extern u16 lbl_1_rodata_8754[10];
 extern const f32 lbl_1_rodata_8768;

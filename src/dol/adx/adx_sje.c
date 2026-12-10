@@ -1,5 +1,16 @@
 #include "types.h"
 #include "adx/adxstm.h"
+#include "fzgx_endian.h"
+
+/* The ADX header and footer words are read back big-endian (adx_dcd.c); MWCC keeps the plain store of the
+ * field type (a store through the unsigned type of FZGX_BE*_STORE schedules the inlined writers differently). */
+#ifdef __MWERKS__
+#define ADXSJE_STORE16(dst, v) (*(dst) = (v))
+#define ADXSJE_STORE32(dst, v) (*(dst) = (v))
+#else
+#define ADXSJE_STORE16(dst, v) FZGX_BE16_STORE((dst), (v))
+#define ADXSJE_STORE32(dst, v) FZGX_BE32_STORE((dst), (v))
+#endif
 
 typedef struct SJCK {
     unsigned char *data;
@@ -552,7 +563,7 @@ static inline s32 fn_80048340_put16(struct fn_80048340_stream *arg1,
         return 0;
     }
     dst = blk.ptr;
-    *dst = *(const s16 *)p;
+    ADXSJE_STORE16(dst, *(const s16 *)p);
     (*(fn_80048340_FnC *)(arg1->vtable + 32))(arg1, 1, &blk);
     return 1;
 }
@@ -568,7 +579,7 @@ static inline s32 fn_80048340_put16n(struct fn_80048340_stream *arg1,
         return 0;
     }
     dst = blk.ptr;
-    *dst = *(const s16 *)p;
+    ADXSJE_STORE16(dst, *(const s16 *)p);
     (*(fn_80048340_FnC *)(arg1->vtable + 32))(arg1, 1, &blk);
     return 1;
 }
@@ -584,7 +595,7 @@ static inline s32 fn_80048340_put32(struct fn_80048340_stream *arg1,
         return 0;
     }
     dst = blk.ptr;
-    *dst = *p;
+    ADXSJE_STORE32(dst, *p);
     (*(fn_80048340_FnC *)(arg1->vtable + 32))(arg1, 1, &blk);
     return 1;
 }
@@ -817,7 +828,7 @@ static inline void adxsje_put16(SJ *output, void *data) {
         output->interface->unget_chunk(output, 0, &chunk);
     } else {
         s16 *cursor = (s16 *)chunk.data;
-        *cursor++ = *(s16 *)data;
+        ADXSJE_STORE16(cursor++, *(s16 *)data);
         output->interface->put_chunk(output, 1, &chunk);
     }
 }

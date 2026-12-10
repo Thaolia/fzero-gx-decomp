@@ -11,7 +11,7 @@
 # What the copy holds (everything a measuring tool reads from the tree; none of it is written back):
 #   - `git clone --local` of REPO at its HEAD (no remote: `git show HEAD:...`, `git apply -R` and tu_patch check work;
 #     uncommitted changes of REPO are NOT in the copy, it is HEAD);
-#   - links build/compilers, build/binutils, build/tools and orig to REPO's (read-only inputs, large);
+#   - copies build/compilers, build/binutils and build/tools (~210 MB; links let download_tool rewrite the repository's own) and links orig to REPO's (read-only input, large);
 #   - a copy of build/GFZE01 (split configs, asm, generated units, objects: the tools write their scratch files there),
 #     build/GFZP01 and build/GFZJ01 (include/ and the version splits only), build.ninja, compile_commands.json, and objdiff.json taken
 #     from build/GFZE01/ (the root file belongs to whichever version was configured last);
@@ -44,7 +44,9 @@ git -C "$DST" remote remove origin   # nothing in the copy can push or fetch
 printf '/orig\n/build/compilers\n/build/binutils\n/build/tools\n' >> "$DST/.git/info/exclude"   # the links are not tracked files
 echo "== links"
 mkdir -p "$DST/build" "$DST/.fzgx/portable"
-for l in compilers binutils tools; do ln -s "$SRC/build/$l" "$DST/build/$l"; done
+# copies, not links: the copy runs ninja, whose download_tool rewrites build/tools, build/binutils and
+# build/compilers/info.txt in place when it sees a version mismatch (r760: it rewrote the repository's own tools through the links)
+for l in compilers binutils tools; do cp -a "$SRC/build/$l" "$DST/build/$l"; done
 [ -e "$SRC/orig" ] && ln -s "$(readlink -f "$SRC/orig")" "$DST/orig"
 PORT=${FZGX_PORT:-$(readlink -f "$SRC/.fzgx/portable/port" 2>/dev/null || true)}
 [ -n "$PORT" ] && [ -d "$PORT" ] && ln -s "$PORT" "$DST/.fzgx/portable/port" || echo "(no port checkout found: gccone/portcheck need FZGX_PORT)"

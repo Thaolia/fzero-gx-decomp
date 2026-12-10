@@ -357,7 +357,7 @@ extern const f32 lbl_1_rodata_86F8;
 extern const f32 lbl_1_rodata_86FC;
 extern f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];
 extern void OSPanic(const char *file, int line, const char *msg, ...);
-extern u32 lbl_1_rodata_8700[16];
+extern u16 lbl_1_rodata_8700[32];
 extern const f32 lbl_1_rodata_8740;
 extern u16 lbl_1_rodata_8754[10];
 extern const f32 lbl_1_rodata_8768;

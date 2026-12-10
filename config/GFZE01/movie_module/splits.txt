@@ -23,10 +23,10 @@ rel/movie_module/fn_12_35EC.c:
 rel/movie_module/fn_12_4E14.c:
 	.text       start:0x00004E14 end:0x00004E28 align:4
 
-rel/movie_module/mpv_cmc/fn_12_8AEC.c:
+rel/movie_module/mpv_cmc.c:
 	.text       start:0x00008AEC end:0x00008B4C align:4
 
-rel/movie_module/mpv_get/fn_12_A9C4.c:
+rel/movie_module/mpv_get.c:
 	.text       start:0x0000A9C4 end:0x0000ABDC align:4
 
 rel/movie_module/mpv_lib.c:
@@ -38,45 +38,45 @@ rel/movie_module/mpv_umc.c:
 rel/movie_module/sfd_adxt/fn_12_2018C.c:
 	.text       start:0x0002018C end:0x0002166C align:4
 
-rel/movie_module/sfd_aoap/fn_12_2166C.c:
+rel/movie_module/sfd_aoap.c:
 	.text       start:0x0002166C end:0x00021C00 align:4
 
-rel/movie_module/sfd_buf/fn_12_21C00.c:
+rel/movie_module/sfd_buf.c:
 	.text       start:0x00021C00 end:0x00022FBC align:4
 
-rel/movie_module/sfd_con/fn_12_22FBC.c:
+rel/movie_module/sfd_con.c:
 	.text       start:0x00022FBC end:0x00023F00 align:4
 	.bss        start:0x000069B0 end:0x00007A50 align:16
 
-rel/movie_module/sfd_hds/fn_12_23F34.c:
+rel/movie_module/sfd_hds_b.c:
 	.text       start:0x00023F34 end:0x00024950 align:4
 
-rel/movie_module/sfd_mem/fn_12_24D78.c:
+rel/movie_module/sfd_mem.c:
 	.text       start:0x00024D78 end:0x00024E94 align:4
 
-rel/movie_module/sfd_mps/fn_12_24E94.c:
+rel/movie_module/sfd_mps.c:
 	.text       start:0x00024E94 end:0x000267C0 align:4
 
-rel/movie_module/sfd_ply/fn_12_2B138.c:
+rel/movie_module/sfd_ply.c:
 	.text       start:0x0002B138 end:0x0002CD8C align:4
-	.data       start:0x00000CF0 end:0x00000D0C align:8
+	.data       start:0x00000CF0 end:0x00000D10 align:8
 
 rel/movie_module/fn_12_2CD8C.c:
 	.text       start:0x0002CD8C end:0x0002D008 align:4
 
-rel/movie_module/sfd_see/fn_12_2D008.c:
+rel/movie_module/sfd_see.c:
 	.text       start:0x0002D008 end:0x0002D500 align:4
 
 rel/movie_module/sfd_tim/fn_12_2DAB4.c:
 	.text       start:0x0002DAB4 end:0x0002ED74 align:4
 
-rel/movie_module/sfd_tim/fn_12_2EDAC.c:
+rel/movie_module/sfd_tim_c.c:
 	.text       start:0x0002EDAC end:0x0002F1B4 align:4
 
-rel/movie_module/sfd_trn/fn_12_2F1B4.c:
+rel/movie_module/sfd_trn.c:
 	.text       start:0x0002F1B4 end:0x0002F8A0 align:4
 
-rel/movie_module/sfd_vom/fn_12_2FB54.c:
+rel/movie_module/sfd_vom.c:
 	.text       start:0x0002FB54 end:0x0002FD9C align:4
 
 rel/movie_module/SFTMR_AddTsum.c:
@@ -96,7 +96,7 @@ rel/movie_module/mwsfdsl.c:
 	.rodata     start:0x000012E0 end:0x000015D0 align:8
 	.bss        start:0x0001B780 end:0x0001B8A0 align:32
 
-rel/movie_module/mwstm/fn_12_34E90.c:
+rel/movie_module/mwstm.c:
 	.text       start:0x00034E90 end:0x0003500C align:4
 
 rel/movie_module/fn_12_3500C.c:
@@ -113,7 +113,7 @@ rel/movie_module/mwsfdlib.c:
 rel/movie_module/mwsfdply/fn_12_38DC8.c:
 	.text       start:0x00038DC8 end:0x00039A68 align:4
 
-rel/movie_module/mwsfdsvr/fn_12_3A888.c:
+rel/movie_module/mwsfdsvr.c:
 	.text       start:0x0003A888 end:0x0003B15C align:4
 
 rel/movie_module/cftfx/fn_12_3D730.c:
@@ -123,7 +123,7 @@ rel/movie_module/cftfx/fn_12_3D730.c:
 rel/movie_module/fn_12_3E394.c:
 	.text       start:0x0003E394 end:0x0003EBEC align:4
 
-rel/movie_module/sfd_set/fn_12_2D500.c:
+rel/movie_module/sfd_set.c:
 	.text       start:0x0002D500 end:0x0002DAB4 align:4
 
 rel/movie_module/mpv_hdec/fn_12_ABDC.c:
@@ -135,7 +135,7 @@ rel/movie_module/fn_12_68C.c:
 rel/movie_module/sfx_cnv/fn_12_8E4.c:
 	.text       start:0x000008E4 end:0x00003074 align:4
 
-rel/movie_module/mps_lib/fn_12_6A90.c:
+rel/movie_module/mps_lib.c:
 	.text       start:0x00006A90 end:0x00006ECC align:4
 	.bss        start:0x00004DB0 end:0x00004DB8 align:16
 
@@ -151,7 +151,7 @@ rel/movie_module/mpvabdec.c:
 	.text       start:0x000126B0 end:0x0001EF80 align:4
 	.data       start:0x000000D0 end:0x00000CD0 align:8
 
-rel/movie_module/mwsfdsvm/MWSFSVM_Error.c:
+rel/movie_module/mwsfdsvm.c:
 	.text       start:0x00034B64 end:0x00034E90 align:4
 	.bss        start:0x0001B8A0 end:0x0001B9B0 align:32
 
@@ -170,7 +170,7 @@ rel/movie_module/dct_fsri.c:
 rel/movie_module/fn_12_57F0.c:
 	.text       start:0x000057F0 end:0x00005810 align:4
 
-rel/movie_module/mps_dec/fn_12_5810.c:
+rel/movie_module/mps_dec.c:
 	.text       start:0x00005810 end:0x0000670C align:4
 
 rel/movie_module/mwsfdfrm/fn_12_3379C.c:
@@ -185,7 +185,7 @@ rel/movie_module/mwsfdcre.c:
 rel/movie_module/uty_ppc.c:
 	.text       start:0x00033664 end:0x0003379C align:4
 
-rel/movie_module/mps_get/fn_12_683C.c:
+rel/movie_module/mps_get.c:
 	.text       start:0x0000683C end:0x00006A90 align:4
 
 rel/movie_module/fn_12_332DC.c:
@@ -200,22 +200,22 @@ rel/movie_module/fn_12_33428.c:
 rel/movie_module/muldiv.c:
 	.text       start:0x000334A0 end:0x000335A4 align:4
 
-rel/movie_module/uty_tmr/fn_12_335A4.c:
+rel/movie_module/uty_tmr.c:
 	.text       start:0x000335A4 end:0x00033664 align:4
 
-rel/movie_module/sfd_hds/fn_12_23F00.c:
+rel/movie_module/sfd_hds.c:
 	.text       start:0x00023F00 end:0x00023F34 align:4
 
 rel/movie_module/mpv_vlc/fn_12_E0F4.c:
 	.text       start:0x0000E0F4 end:0x000112D4 align:4
 
-rel/movie_module/sfd_mpvf/fn_12_2A85C.c:
+rel/movie_module/sfd_mpvf.c:
 	.text       start:0x0002A85C end:0x0002ACA8 align:4
 
-rel/movie_module/sfd_pl2/fn_12_2ACA8.c:
+rel/movie_module/sfd_pl2.c:
 	.text       start:0x0002ACA8 end:0x0002B138 align:4
 
-rel/movie_module/sud_lib/fn_12_4D4.c:
+rel/movie_module/sud_lib.c:
 	.text       start:0x000004D4 end:0x0000068C align:4
 
 rel/movie_module/mpv_deli.c:
@@ -225,7 +225,7 @@ rel/movie_module/fn_12_670C.c:
 	.text       start:0x0000670C end:0x0000683C align:4
 	.data       start:0x00000030 end:0x00000068 align:8
 
-rel/movie_module/sfd_tim/fn_12_2ED74.c:
+rel/movie_module/sfd_tim_b.c:
 	.text       start:0x0002ED74 end:0x0002EDAC align:4
 
 rel/movie_module/_prolog.c:
@@ -249,7 +249,7 @@ rel/movie_module/fn_12_A374.c:
 	.text       start:0x0000A374 end:0x0000A660 align:4
 	.data       start:0x00000068 end:0x000000B0 align:8
 
-rel/movie_module/mpv_err/fn_12_A660.c:
+rel/movie_module/mpv_err.c:
 	.text       start:0x0000A660 end:0x0000A7B0 align:4
 	.bss        start:0x00004E60 end:0x00004E78 align:32
 
@@ -260,7 +260,7 @@ rel/movie_module/mwsfdset.c:
 rel/movie_module/mpv_frm.c:
 	.text       start:0x0000A7B0 end:0x0000A9C4 align:4
 
-rel/movie_module/mpv_dec/fn_12_8BD8.c:
+rel/movie_module/mpv_dec.c:
 	.text       start:0x00008BD8 end:0x0000A0D8 align:4
 
 rel/movie_module/fn_12_3CB74.c:
@@ -269,7 +269,7 @@ rel/movie_module/fn_12_3CB74.c:
 rel/movie_module/fn_12_3D144.c:
 	.text       start:0x0003D144 end:0x0003D624 align:4
 
-rel/movie_module/sfd_uo/fn_12_2F8A0.c:
+rel/movie_module/sfd_uo.c:
 	.text       start:0x0002F8A0 end:0x0002FB54 align:4
 
 rel/movie_module/fn_12_D0B8.c:
@@ -282,7 +282,7 @@ rel/movie_module/fn_12_1EF80.c:
 rel/movie_module/fn_12_20168.c:
 	.text       start:0x00020168 end:0x0002018C align:4
 
-rel/movie_module/mpv_cmc/fn_12_8B4C.c:
+rel/movie_module/mpv_cmc_b.c:
 	.text       start:0x00008B4C end:0x00008BD8 align:4
 
 rel/movie_module/fn_12_D42C.c:
@@ -298,7 +298,7 @@ rel/movie_module/sfd_lib/fn_12_24950.c:
 rel/movie_module/fn_12_3D624.c:
 	.text       start:0x0003D624 end:0x0003D730 align:4
 
-rel/movie_module/mpv_cdec/fn_12_7870.c:
+rel/movie_module/mpv_cdec.c:
 	.text       start:0x00007870 end:0x00008AEC align:4
 
 rel/movie_module/data/lbl_12_bss_0.c:

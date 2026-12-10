@@ -80,7 +80,7 @@ extern const f32 lbl_1_rodata_86D4;
 extern const u32 lbl_1_rodata_86D8[8];
 extern const f32 lbl_1_rodata_86F8;
 extern const f32 lbl_1_rodata_86FC;
-extern const u32 lbl_1_rodata_8700[16];
+extern const u16 lbl_1_rodata_8700[32];
 extern const f32 lbl_1_rodata_8740;
 extern const u32 lbl_1_rodata_8744[4];
 extern const u16 lbl_1_rodata_8754[10];
@@ -731,8 +731,10 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_86FC __attribute__((aligned
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u32 lbl_1_rodata_8700[16] __attribute__((aligned(8))) = {
-    0x00000000U, 0x000C0058U, 0x00000058U, 0x000C0058U, 0x00000058U, 0x000C0058U, 0x000000B0U, 0x000C0058U, 0x000C0000U, 0x000C0058U, 0x000C0058U, 0x000C0058U, 0x000C0058U, 0x000C0058U, 0x000C00B0U, 0x000C0058U
+/* eight (x, y, w, h) s16 rects per sel_static_disp.c fn_1_13354C selection, read as halfwords after a word copy */
+__declspec(section ".rodata") const u16 lbl_1_rodata_8700[32] __attribute__((aligned(8))) = {
+    0x0000U, 0x0000U, 0x000CU, 0x0058U, 0x0000U, 0x0058U, 0x000CU, 0x0058U, 0x0000U, 0x0058U, 0x000CU, 0x0058U, 0x0000U, 0x00B0U, 0x000CU, 0x0058U,
+    0x000CU, 0x0000U, 0x000CU, 0x0058U, 0x000CU, 0x0058U, 0x000CU, 0x0058U, 0x000CU, 0x0058U, 0x000CU, 0x0058U, 0x000CU, 0x00B0U, 0x000CU, 0x0058U
 };
 #pragma explicit_zero_data reset
 

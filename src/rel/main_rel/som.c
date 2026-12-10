@@ -105,8 +105,9 @@ u32 *fn_1_1304C(SomSource *source, LoadFile *image) {
     buffers[0] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, (const char *)&lbl_1_data_5188, 0x243);
     buffers[1] = fn_1_45D0(lbl_801A6410[0], lbl_1_data_5184, (const char *)&lbl_1_data_5188, 0x244);
 #ifndef __MWERKS__
-    /* fn_1_45D0 returns NULL when heap 2 is out of memory; retail streams into it regardless. */
-    if (buffers[0] == NULL || buffers[1] == NULL) {
+    /* fn_1_45D0 returns NULL when heap 2 is out of memory; retail streams into it regardless. The same holds for
+       the destination archive.c fn_1_12A4B0 hands over (mdlload.c tests its block first); the decoder writes `*out++` */
+    if (buffers[0] == NULL || buffers[1] == NULL || dst == NULL) {
         if (buffers[0] != NULL) {
             fn_1_46B4(lbl_801A6410[0], buffers[0], (const char *)&lbl_1_data_5188, 0x278);
         }

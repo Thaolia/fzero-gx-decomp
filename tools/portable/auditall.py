@@ -13,8 +13,9 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase shadowpad ownerwide slotwalk idxext (the `*_audit.py`
-scripts, each started with `--json`), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase shadowpad ownerwide slotwalk idxext namedoff (the `*_audit.py`
+scripts, each started with `--json`), gccsweep (`gccsweep.py`: the port's GCC warnings of every source, ranked; high/med rows and the rows
+triaged in `gccsweep_triage.json`, r760), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
 source). textword is textword_audit.py's source mode (W/A rows), textobj its `--objects --from-source` mode (O rows:
 a string of the MWCC baseline reversed in a host object). sibview (class 44, r700: two sibling views of one object that overlap on the host and not on retail,
@@ -257,6 +258,10 @@ KEY_RULES = [
     ("idxext", r"^I-ext$", r":\s*value\(s\).*$", ""),
     # shadowpad: the offsets are the finding's evidence, not its identity
     ("shadowpad", r"^P-shadow", r"retail 0x[0-9A-F]+ host 0x[0-9A-F]+", ""),
+    # namedoff: the retail and host offsets are the evidence; the host one moves with every pointer widened before the member
+    ("namedoff", r"^N-", r";\s*retail .*$", ""),
+    # gccsweep: the constant and the value it wraps to are GCC's arithmetic on the literal, not the finding (the cast and the function are)
+    ("gccsweep", r"^G-overflow$", r"changes value from '[^']*' to '[^']*'", "changes value"),
     # slotwalk: the record variable and the walker it is handed to name the finding; the slot list (member names, sizes, padding) is layout
     ("slotwalk", r"^S-slot$", r":\s*slot \d+ .*$", ""),
     # rawbase: the base expression is the finding; the offsets read (and their widths) are what the person reads, not the identity
@@ -876,6 +881,32 @@ def ad_idxext(d):
               sev[r["rank"]], r.get("line")) for r in d]
 
 
+def ad_namedoff(d):
+    """namedoff_audit.py (class 26, M-135; wired r760): a member whose NAME or comment claims a retail offset (`unk_4104`, `pad_410C`, `/* 0x410C */`)
+    that the host layout no longer has. key = N-<class>|file|Record.member|`name claims 0xN`: the retail and host offsets are the evidence and move with
+    every widened pointer before the member (KEY_RULES). proved = high, likely = med, a row closed by namedoff_triage.json (a `why` that names the host
+    layout, or a CHECK_OFFSET_FIXED) = info, kept as a closed key; the coincidence rows (a widened member everything reaches through the type, a stale
+    name) are the tool's own `--all` listing."""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"proved": "high", "likely": "med", "triaged": "info"}
+    return [F("N-" + r["cls"], r["file"], "%s.%s" % (r["struct"], r["member"]), "name claims 0x%X; retail %s host %s" % (
+                  r["N"] or 0, "0x%X" % r["R"] if r["R"] is not None else "-", "0x%X" % r["H"] if r["H"] is not None else "-"),
+              sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
+def ad_gccsweep(d):
+    """gccsweep.py (r315; wired r760): GCC's own diagnostics of every source of the host build with the port's flags (GFZE01; `--version GFZP01` by hand
+    for the PAL/JP fragments: no med row there on r760). high and med rows and the rows closed by gccsweep_triage.json (info, a closed key); the info
+    classes the tool keeps for the record (format-nonliteral, conversion-narrow64, potential null dereferences, maybe-uninitialized: 1073 rows) are its
+    `--all` listing. key = G-<class>|file|function|message, the message without locations or compiler temporaries."""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"high": "high", "med": "med", "triaged": "info"}
+    # the ` #n` of the tool's own key (n-th identical warning of one function) stays: a second warning of a triaged function is a new key
+    return [F("G-" + r["class"], r["file"], r["fn"], r["msg"] + (" " + r["key"].rsplit(" ", 1)[1] if re.search(r" #\d+$", r["key"]) else ""),
+              sev[r["rank"]], r.get("line")) for r in rows if r["rank"] in sev]
+
+
 TOOLS = {
     "stack": ("stack_audit.py", [], ad_stack, None),
     "stride": ("stride_audit.py", [], ad_stride, "pos"),
@@ -940,6 +971,8 @@ TOOLS = {
     "ownerwide": ("ownerwide_audit.py", [], ad_ownerwide, None),
     "slotwalk": ("slotwalk_audit.py", [], ad_slotwalk, None),
     "idxext": ("idxext_audit.py", [], ad_idxext, None),
+    "namedoff": ("namedoff_audit.py", [], ad_namedoff, None),
+    "gccsweep": ("gccsweep.py", [], ad_gccsweep, "pos"),
     "gccall": ("gccall.sh", [], ad_gccall, "pos"),
 }
 # scripts a tool imports besides _clang.py: part of its cache fingerprint (a triage file the audit reads counts too)
@@ -962,7 +995,8 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
         "sibview": ["sibview_scan.py", "sibview_triage.json", "viewshift_audit.py"],
         "shadowpad": ["sibview_scan.py", "viewshift_audit.py", "shadowpad_triage.json"],
         "ownerwide": ["ownerwide_triage.json"],
-        "slotwalk": ["slotwalk_triage.json"], "idxext": ["idxext_triage.json"],
+        "slotwalk": ["slotwalk_triage.json"], "idxext": ["idxext_triage.json"], "namedoff": ["namedoff_triage.json"],
+        "gccsweep": ["gccsweep_triage.json", "linkcheck.py", "regunits.py"],
         "linkcheck": ["mwcc_objs.py", "extsize_audit.py"]}
 # audits whose own command line takes `--regional` (r350): they parse through _clang.source_files, which then adds the PAL/JP
 # fragment units of the *_regional.c files (both regions, identical texts once), and the row's file is the `*_regional.c`
@@ -973,7 +1007,7 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
 # --objects mode). `--no-regional` runs without it.
 REGIONAL = {"stack", "stride", "evalorder", "overlay", "handle", "byteorder", "view", "copy", "decl", "hdr", "race", "rodata",
             "fnptr", "trunc", "lp64", "libembed", "localinit", "numconv", "extsize", "protomatch", "rawgaps",
-            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "cbslot", "poolcap", "gxstore", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview", "rawaddr", "slotwalk", "idxext"}
+            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "cbslot", "poolcap", "gxstore", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview", "rawaddr", "slotwalk", "idxext", "namedoff"}
 # audits that parse through _clang.py but then compile with GCC in --jobs threads (not slotted): they keep the N/P workers
 GCC_PHASE = {"shortarr", "swapcover"}
 # audits whose own command line has no --jobs (argparse would reject it)
@@ -984,7 +1018,6 @@ OK_RC = {"textword": (0, 1), "textobj": (0, 1)}
 # full run): an audit that nobody runs is a class of bug nobody sees (rawbase_audit.py, r710, was written for M-148 and never started by
 # the check). A reason is a fact (what judges the rows, why no adapter yet); an entry goes when the audit is wired.
 NOT_WIRED = {
-    "namedoff_audit.py": "run by hand (class 26, r315): its rows are judged by namedoff_triage.json; no adapter for auditall yet",
     "pool_order_audit.py": "run by hand (class 14, byte order of word pools): no adapter for auditall yet; scaffold_audit.py imports it",
     "reentry_audit.py": "run by hand (r600, REL re-entry): a cold parse of the module files takes ~30 min; its rows are judged by "
                         "reentry_triage.json; no adapter for auditall yet",
@@ -997,6 +1030,8 @@ READS_OK = {
     ("deadcopy", "unitcheck.py"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
     ("fpfuse", "extsize_audit.py"): "linkcheck.py's --extsize path only: fpfuse loads linkcheck.py as a module and calls port_dir, "
                                     "load_probe_build, export_tree, game_flags and selection, never its main",
+    ("gccsweep", "extsize_audit.py"): "linkcheck.py's --extsize path only: gccsweep loads linkcheck.py as a module and calls port_dir, "
+                                      "load_probe_build, export_tree, game_flags and selection, never its main",
     ("deadcopy", "gccone.sh"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
     ("deadcopy", "regcheck.py"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
 }
@@ -1012,7 +1047,7 @@ TIMEOUT_FACTOR = 3.0
 TIMEOUT_MIN = 1800
 TIMEOUT_UNTIMED = 4 * 3600
 # slowest first so that the pool stays full
-ORDER = ["ctxview", "sibview", "shadowpad", "rawaddr", "ownerwide", "slotwalk", "idxext", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawbase", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
+ORDER = ["ctxview", "sibview", "shadowpad", "namedoff", "gccsweep", "rawaddr", "ownerwide", "slotwalk", "idxext", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawbase", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]
@@ -1967,7 +2002,7 @@ def main(argv):
                 if compat is None:
                     compat = stamp((f"{port}/src/compat", f"{port}/build/probe/include"))
                 pstamp = compat
-            if t == "linkcheck":   # its own cache is keyed by the files the compile read: not by the port's sources
+            if t in ("linkcheck", "gccsweep"):   # its own cache is keyed by the files the compile read: not by the port's sources
                 mk = Path(port) / "Makefile"     # (the NX_SRC lists build the whitelist of what the port provides)
                 pstamp = stamp((f"{port}/src",)) + (hashlib.sha1(mk.read_bytes()).hexdigest() if mk.exists() else "")
             if t in REGIONAL:       # the on/off state is part of the fingerprint: `--no-regional` must not read a regional cache
@@ -2010,7 +2045,7 @@ def main(argv):
         def jobs_of(n):
             if slots and slot_aware(n) and n not in GCC_PHASE:
                 return jobs_total
-            return max(per, jobs_total // 2) if slots and n == "gccall" else per      # gccall: one GCC per job, not slotted
+            return max(per, jobs_total // 2) if slots and n in ("gccall", "gccsweep") else per      # gccall, gccsweep: one GCC per job, not slotted
         results = list(ex.map(lambda n: run_tool(n, jobs_of(n), files, cache_dir, use_cache, fp.get(n), opt("--from-dir"), afp,
                                                  slots, limits[n]), names))
     wall = time.time() - t0
