@@ -994,7 +994,10 @@ static struct { u32 w_0[18]; void *p_48[8]; u32 w_68[9]; void *p_8C[3]; } fn_1_E
 #ifdef __MWERKS__
 static GhostHandler fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_handlers[17] = {(GhostHandler)fn_1_ECDFC__fzgx_offset_0, (GhostHandler)fn_1_ECE04__fzgx_offset_0, (GhostHandler)fn_1_ECF88__fzgx_offset_0, (GhostHandler)fn_1_EE3F4__fzgx_offset_0, (GhostHandler)fn_1_EEB44__fzgx_offset_0, (GhostHandler)fn_1_EF5DC__fzgx_offset_0, (GhostHandler)fn_1_EF764__fzgx_offset_0, (GhostHandler)fn_1_EF85C__fzgx_offset_0, (GhostHandler)fn_1_EF920__fzgx_offset_0, (GhostHandler)fn_1_EF978__fzgx_offset_0, (GhostHandler)fn_1_EFA18__fzgx_offset_0, (GhostHandler)fn_1_EF0A4__fzgx_offset_0, (GhostHandler)fn_1_EF484__fzgx_offset_0, (GhostHandler)fn_1_EF4F4__fzgx_offset_0, (GhostHandler)fn_1_EFA88__fzgx_offset_0, (GhostHandler)fn_1_EFA4C__fzgx_offset_0, (GhostHandler)fn_1_F0164__fzgx_offset_0}; /* fzgx-allow: A1 measured pool bytes and bindings */
 #else
-#define fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_handlers ((GhostHandler *)&lbl_1_data_3E434)
+/* table A of retail (lbl_1_data_3E358 + 0x98): the 17 per-frame logic handlers (ECDFC, ECE04, ..., EEB44 at 4, ...), the last 17
+ * of the 20 pointers of lbl_1_data_3E3E4. Table B (lbl_1_data_3E434) is the display table fn_1_E9C68 indexes. */
+#include "rel/main_rel/data/lbl_1_data_3E3E4.h"
+#define fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_handlers ((GhostHandler *)((u8 *)&lbl_1_data_3E3E4 + 3 * sizeof(void *)))
 #endif
 static struct { void *p_0[17]; u32 w_44[11]; void *p_70[6]; u32 w_88[8]; void *p_A8[6]; u32 w_C0[8]; void *p_E0[6]; } fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_gap_DC = {  /* fzgx-allow: A1 measured pool bytes and bindings */
     {fn_1_ECE00__fzgx_offset_0, fn_1_ECF68__fzgx_offset_0, fn_1_ED540__fzgx_offset_0, fn_1_EE530__fzgx_offset_0, fn_1_EF0A0__fzgx_offset_0, fn_1_EF5E0__fzgx_offset_0, fn_1_EF768__fzgx_offset_0, fn_1_EF860__fzgx_offset_0, fn_1_EF924__fzgx_offset_0, fn_1_EF97C__fzgx_offset_0, fn_1_EFA1C__fzgx_offset_0, fn_1_EF0A8__fzgx_offset_0, fn_1_EF488__fzgx_offset_0, fn_1_EF4F8__fzgx_offset_0, fn_1_EFA8C__fzgx_offset_0, ghost_reset__fzgx_offset_0, fn_1_F0168__fzgx_offset_0},
