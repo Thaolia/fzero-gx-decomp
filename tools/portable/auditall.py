@@ -13,7 +13,7 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase shadowpad ownerwide slotwalk idxext namedoff (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase shadowpad ownerwide slotwalk idxext namedoff aliasarm uidx (the `*_audit.py`
 scripts, each started with `--json`), gccsweep (`gccsweep.py`: the port's GCC warnings of every source, ranked; high/med rows and the rows
 triaged in `gccsweep_triage.json`, r760), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
@@ -21,7 +21,8 @@ source). textword is textword_audit.py's source mode (W/A rows), textobj its `--
 a string of the MWCC baseline reversed in a host object). sibview (class 44, r700: two sibling views of one object that overlap on the host and not on retail,
 `sibview_triage.json`) and rawaddr (class 46: a GameCube address folded from a constant expression and used as a pointer; HIGH/MED
 rows only, the INFO rows are listed by the tool itself) were wired in r710; rawbase (class 47, M-148: a raw offset >= 0x20 over a base
-expression nobody types; an open row is `med`, a row closed in `rawbase_triage.json` is `info`, class R-base-closed) in r720. slotwalk (class 45, M-147: a record walked as an array of pointer-wide slots whose host layout does not tile them; proved high, likely med, weak/triaged info) and idxext (class 49, M-149: a small literal that reaches the index of a smaller table; proved high, likely med, guarded/sentinel/triaged info) in r740. deadcopy keeps one key per file for its SAFE rows (the
+expression nobody types; an open row is `med`, a row closed in `rawbase_triage.json` is `info`, class R-base-closed) in r720. slotwalk (class 45, M-147: a record walked as an array of pointer-wide slots whose host layout does not tile them; proved high, likely med, weak/triaged info) and idxext (class 49, M-149: a small literal that reaches the index of a smaller table; proved high, likely med, guarded/sentinel/triaged info) in r740. aliasarm (class 52, M-154, r770: the two arms of an `#ifdef __MWERKS__` pair that name one retail object, a host `#define`/extern against the MWCC arm's table or storage: another address, other content, another member on LP64, another element type; proved high, likely med, triaged info; scaffold/unused/weak/extent/decl rows are the tool's own `--all` listing) in r770.
+uidx (class 53, M-155: a 32-bit unsigned index that receives a negative value; a negative literal or a signed expression reaching an unsigned index node is high, the same through a member/global or inside `+ -` arithmetic is med, a node the function tests / a row of `uidx_triage.json` is info) in r770. deadcopy keeps one key per file for its SAFE rows (the
 dead groups are thousands). stream and ctxview are judged by their own triage files too (portcheck --audits all
 reads them through tools/portable/portaudits.py, with portcheck_known.json for their `likely` rows); their adapters
 live here. Nothing is edited. The subprocesses run at `nice 15`.
@@ -256,10 +257,15 @@ KEY_RULES = [
     # idxext: the byte size of the table, the literals that reach the index and where they are set are witnesses; the table, the index node and the stride name the finding
     ("idxext", r"^I-ext$", r"\s*\(\d+ bytes\)", ""),
     ("idxext", r"^I-ext$", r":\s*value\(s\).*$", ""),
+    # uidx: the value that reaches the index (and the function that produces it) is the witness; the table, the index node and the stride name the finding
+    ("uidx", r"^U-idx$", r"\s*<-.*$", ""),
+    ("uidx", r"^U-idx$", r"\s*stride \d+", ""),
     # shadowpad: the offsets are the finding's evidence, not its identity
     ("shadowpad", r"^P-shadow", r"retail 0x[0-9A-F]+ host 0x[0-9A-F]+", ""),
     # namedoff: the retail and host offsets are the evidence; the host one moves with every pointer widened before the member
     ("namedoff", r"^N-", r";\s*retail .*$", ""),
+    # aliasarm: the finding is the alias (tier|file|name); the two addresses, the bytes that differ and the member paths are the evidence
+    ("aliasarm", r"^[ABCD]-", r";\s.*$", ""),
     # gccsweep: the constant and the value it wraps to are GCC's arithmetic on the literal, not the finding (the cast and the function are)
     ("gccsweep", r"^G-overflow$", r"changes value from '[^']*' to '[^']*'", "changes value"),
     # slotwalk: the record variable and the walker it is handed to name the finding; the slot list (member names, sizes, padding) is layout
@@ -881,6 +887,17 @@ def ad_idxext(d):
               sev[r["rank"]], r.get("line")) for r in d]
 
 
+def ad_uidx(d):
+    """uidx_audit.py (class 53, M-155; wired r770): an index node of a 32-bit unsigned type (u32, unsigned int, an enum without negative enumerators) that a
+    negative literal or a signed expression reaches: PowerPC wraps `table + (u32)-1 * size` in 32 bits (a read just before the table), the host zero-extends
+    (about 4 GiB * size away). key = U-idx|file|function|`table[node]` stride S (the value that reaches it and where it is produced are witnesses: KEY_RULES).
+    high = reaches a direct sink through parameters, locals and returns only; med = through a member or a global, or into `+ -` arithmetic; guarded (the
+    sink's function tests the node) and triaged rows (uidx_triage.json) are info and stay as closed keys."""
+    sev = {"high": "high", "med": "med", "guarded": "info", "triaged": "info"}
+    return [F("U-idx", r["file"], r["fn"], "`%s[%s]` stride %d <- %s" % (r["table"], r["node"], r["stride"], r["src"]), sev[r["rank"]], r.get("line"))
+            for r in d]
+
+
 def ad_namedoff(d):
     """namedoff_audit.py (class 26, M-135; wired r760): a member whose NAME or comment claims a retail offset (`unk_4104`, `pad_410C`, `/* 0x410C */`)
     that the host layout no longer has. key = N-<class>|file|Record.member|`name claims 0xN`: the retail and host offsets are the evidence and move with
@@ -892,6 +909,24 @@ def ad_namedoff(d):
     return [F("N-" + r["cls"], r["file"], "%s.%s" % (r["struct"], r["member"]), "name claims 0x%X; retail %s host %s" % (
                   r["N"] or 0, "0x%X" % r["R"] if r["R"] is not None else "-", "0x%X" % r["H"] if r["H"] is not None else "-"),
               sev[r["rank"]], r.get("line"))
+            for r in rows if r["rank"] in sev]
+
+
+def ad_aliasarm(d):
+    """aliasarm_audit.py (class 52, M-154; wired r770): the two arms of an `#ifdef __MWERKS__` pair that name one retail object. key =
+    <tier>|file|alias name|head: A-addr (the host arm designates another retail address than the MWCC arm means), A-bundle (an alias of a host-only
+    bundle object that reaches another start than its name says), B-content (the MWCC arm lists data that differs from the retail image or the host
+    initialiser at the designated address), C-lp64 (on the host the offset reaches another member of the target than the PPC32 offset does), D-elem (the
+    alias is an array of another element type or size than the MWCC object). The two addresses, the bytes and the member paths are evidence, not key
+    (KEY_RULES). proved = high, likely = med, triaged (aliasarm_triage.json, `why` mandatory) = info, a closed key. scaffold (every use is in
+    `.fzgxpool` code MWCC links out), unused, weak (a pad or byte array: the host layout cannot be judged), extent (a view window of another length)
+    and decl (two declarations of one object: decl/hdr/extsize judge those) are the tool's own `--all` listing."""
+    rows = d["findings"] if isinstance(d, dict) else d
+    sev = {"proved": "high", "likely": "med", "triaged": "info"}
+    head = {"A-addr": "the host arm designates another retail address", "A-bundle": "an alias of a host bundle reaches another start than its name",
+            "B-content": "the MWCC arm's data differs from the retail image", "C-lp64": "the host offset reaches another member than retail's",
+            "D-elem": "the host alias has another element type or size"}
+    return [F(r["tier"], r["file"], r["name"], head[r["tier"]] + "; " + r["msg"], sev[r["rank"]], r.get("line"))
             for r in rows if r["rank"] in sev]
 
 
@@ -972,6 +1007,8 @@ TOOLS = {
     "slotwalk": ("slotwalk_audit.py", [], ad_slotwalk, None),
     "idxext": ("idxext_audit.py", [], ad_idxext, None),
     "namedoff": ("namedoff_audit.py", [], ad_namedoff, None),
+    "aliasarm": ("aliasarm_audit.py", [], ad_aliasarm, None),
+    "uidx": ("uidx_audit.py", [], ad_uidx, None),
     "gccsweep": ("gccsweep.py", [], ad_gccsweep, "pos"),
     "gccall": ("gccall.sh", [], ad_gccall, "pos"),
 }
@@ -995,7 +1032,7 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
         "sibview": ["sibview_scan.py", "sibview_triage.json", "viewshift_audit.py"],
         "shadowpad": ["sibview_scan.py", "viewshift_audit.py", "shadowpad_triage.json"],
         "ownerwide": ["ownerwide_triage.json"],
-        "slotwalk": ["slotwalk_triage.json"], "idxext": ["idxext_triage.json"], "namedoff": ["namedoff_triage.json"],
+        "slotwalk": ["slotwalk_triage.json"], "idxext": ["idxext_triage.json"], "namedoff": ["namedoff_triage.json"], "aliasarm": ["aliasarm_triage.json"], "uidx": ["uidx_triage.json"],
         "gccsweep": ["gccsweep_triage.json", "linkcheck.py", "regunits.py"],
         "linkcheck": ["mwcc_objs.py", "extsize_audit.py"]}
 # audits whose own command line takes `--regional` (r350): they parse through _clang.source_files, which then adds the PAL/JP
@@ -1007,7 +1044,7 @@ DEPS = {"extsize": ["hdr_audit.py", "decl_audit.py"], "rawoff": ["padview_audit.
 # --objects mode). `--no-regional` runs without it.
 REGIONAL = {"stack", "stride", "evalorder", "overlay", "handle", "byteorder", "view", "copy", "decl", "hdr", "race", "rodata",
             "fnptr", "trunc", "lp64", "libembed", "localinit", "numconv", "extsize", "protomatch", "rawgaps",
-            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "cbslot", "poolcap", "gxstore", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview", "rawaddr", "slotwalk", "idxext", "namedoff"}
+            "initview", "ptrwalk", "fmtargs", "idxunder", "threadsites", "viewshift", "cbview", "cbsize", "cbslot", "poolcap", "gxstore", "shortarr", "bitfield", "unionview", "leakpair", "fpfuse", "staleobj", "textobj", "imgaddr", "stream", "ctxview", "rawaddr", "slotwalk", "idxext", "namedoff", "uidx"}
 # audits that parse through _clang.py but then compile with GCC in --jobs threads (not slotted): they keep the N/P workers
 GCC_PHASE = {"shortarr", "swapcover"}
 # audits whose own command line has no --jobs (argparse would reject it)
@@ -1047,7 +1084,7 @@ TIMEOUT_FACTOR = 3.0
 TIMEOUT_MIN = 1800
 TIMEOUT_UNTIMED = 4 * 3600
 # slowest first so that the pool stays full
-ORDER = ["ctxview", "sibview", "shadowpad", "namedoff", "gccsweep", "rawaddr", "ownerwide", "slotwalk", "idxext", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawbase", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
+ORDER = ["ctxview", "sibview", "shadowpad", "namedoff", "aliasarm", "gccsweep", "rawaddr", "ownerwide", "slotwalk", "idxext", "uidx", "fpfuse", "libembed", "heapbudget", "leakpair", "staleobj", "viewshift", "cbview", "cbsize", "cbslot", "gxstore", "swapcover", "regread", "poolcap", "shortarr", "bitfield", "unionview", "localinit", "initview", "lp64", "stream", "byteorder", "padview", "rawoff", "rawbase", "rawgaps", "ptrwalk", "threadsites", "idxunder", "fmtargs", "view",
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]

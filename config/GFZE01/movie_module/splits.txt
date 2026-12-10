@@ -155,11 +155,11 @@ rel/movie_module/mwsfdsvm.c:
 	.text       start:0x00034B64 end:0x00034E90 align:4
 	.bss        start:0x0001B8A0 end:0x0001B9B0 align:32
 
-rel/movie_module/MWSST_StartSj.c:
-	.text       start:0x0003B5CC end:0x0003CB74 align:4
+rel/movie_module/cftyp422_ppc.c:
+	.text       start:0x0003B65C end:0x0003CB74 align:4
 
 rel/movie_module/mwsfdsst/MWSST_Pause.c:
-	.text       start:0x0003B15C end:0x0003B5CC align:4
+	.text       start:0x0003B15C end:0x0003B65C align:4
 
 rel/movie_module/dct_fsri.c:
 	.text       start:0x00004E28 end:0x000057F0 align:4

@@ -1,0 +1,660 @@
+[
+ {
+  "file": "src/dol/__mem.c",
+  "fn": "memcpy",
+  "table": "s",
+  "node": "n",
+  "why": "r770: byte count of a copy (the signed argument is `length - result_start`, the second part of a split copy of sfd_mps): no negative literal reaches it, and a negative count would copy 4 GiB on PPC as well, not a host-only difference"
+ },
+ {
+  "file": "src/dol/__mem.c",
+  "fn": "memcpy",
+  "table": "d",
+  "node": "n",
+  "why": "r770: byte count of a copy (the signed argument is `length - result_start`, the second part of a split copy of sfd_mps): no negative literal reaches it, and a negative count would copy 4 GiB on PPC as well, not a host-only difference"
+ },
+ {
+  "file": "src/dol/adx/adx_bsc.c",
+  "fn": "fn_800454B4",
+  "table": "default_pan",
+  "node": "arg1",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); ADX channel number of the ADXT API (0/1). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/arc.c",
+  "fn": "fn_8006A768",
+  "table": "FSTEntries",
+  "node": "entry",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); entrynum of the SDK path walk (a directory entry number the SDK validates; the DVD twin panics on `entry >= numEntries`). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/av/avdisp_state.c",
+  "fn": "fn_800734A8",
+  "table": "?",
+  "node": "arg0",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX stage number of the avdisp material record. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/av/avdisp_state.c",
+  "fn": "fn_800745A4",
+  "table": "?",
+  "node": "arg0",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX state slot of the avdisp material record. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/dvd/dvdfs.c",
+  "fn": "entryToPath",
+  "table": "FstStart",
+  "node": "entry",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); entrynum of DVDConvertEntrynumToPath (the SDK checks it against the entry count). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/fn_800137C4.c",
+  "fn": "fn_800137C4",
+  "table": "lbl_8015CC10",
+  "node": "channel",
+  "why": "r770: the caller fn_8006B294 returns before the call for `index >= 4 || index < 0` (lg.c:555)"
+ },
+ {
+  "file": "src/dol/fn_800206FC.c",
+  "fn": "fn_800207E8",
+  "table": "lbl_8015D100",
+  "node": "index",
+  "why": "r770: the argument is the counter of `for (i = 31; i != 0; i--)` in fn_80022BF4 (31..1): never negative"
+ },
+ {
+  "file": "src/dol/gx/GXTev.c",
+  "fn": "GXSetTevSwapMode",
+  "table": "teva",
+  "node": "stage",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX tev stage id (0..15). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTev.c",
+  "fn": "GXSetTevSwapModeTable",
+  "table": "tevKsel",
+  "node": "table",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX swap table id (0..3). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTev.c",
+  "fn": "GXSetTevOrder",
+  "table": "texmapId",
+  "node": "stage",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX tev stage / colour channel id (GX_COLOR_NULL is tested before the table read). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTev.c",
+  "fn": "GXSetTevOrder",
+  "table": "lbl_8012B3B8",
+  "node": "color",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX tev stage / colour channel id (GX_COLOR_NULL is tested before the table read). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "fn_800361F0",
+  "table": "lbl_801A6538",
+  "node": "map",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX texture map id (0..7). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "fn_800361F0",
+  "table": "lbl_801A6540",
+  "node": "map",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX texture map id (0..7). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "fn_800361F0",
+  "table": "lbl_801A6548",
+  "node": "map",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX texture map id (0..7). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "fn_800361F0",
+  "table": "lbl_801A6550",
+  "node": "map",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX texture map id (0..7). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "fn_800361F0",
+  "table": "lbl_801A6558",
+  "node": "map",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX texture map id (0..7). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "fn_800361F0",
+  "table": "lbl_801A6560",
+  "node": "map",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX texture map id (0..7). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "fn_800361F0",
+  "table": "lbl_801A6568",
+  "node": "map",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX texture map id (0..7). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "fn_800361F0",
+  "table": "tImage0",
+  "node": "map",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX texture map id (0..7). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/GXTexture.c",
+  "fn": "fn_800361F0",
+  "table": "tMode0",
+  "node": "map",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX texture map id (0..7). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "fn_80025D5C",
+  "table": "half",
+  "node": "x",
+  "why": "r770: pan / surround pan 0..127 (initialised 0x40 / 0x7f, set by the AX mixer API); `dx = 0x7f - x` is u32 in the original, so a negative pan would already leave the 0x80-entry table on retail"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "fn_80025D5C",
+  "table": "half",
+  "node": "y",
+  "why": "r770: pan / surround pan 0..127 (initialised 0x40 / 0x7f, set by the AX mixer API); `dx = 0x7f - x` is u32 in the original, so a negative pan would already leave the 0x80-entry table on retail"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "fn_80025D5C",
+  "table": "extra",
+  "node": "x",
+  "why": "r770: pan / surround pan 0..127 (initialised 0x40 / 0x7f, set by the AX mixer API); `dx = 0x7f - x` is u32 in the original, so a negative pan would already leave the 0x80-entry table on retail"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "fn_80025D5C",
+  "table": "words",
+  "node": "x",
+  "why": "r770: pan / surround pan 0..127 (initialised 0x40 / 0x7f, set by the AX mixer API); `dx = 0x7f - x` is u32 in the original, so a negative pan would already leave the 0x80-entry table on retail"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "fn_80025D5C",
+  "table": "words",
+  "node": "y",
+  "why": "r770: pan / surround pan 0..127 (initialised 0x40 / 0x7f, set by the AX mixer API); `dx = 0x7f - x` is u32 in the original, so a negative pan would already leave the 0x80-entry table on retail"
+ },
+ {
+  "file": "src/dol/si/SISteering.c",
+  "fn": "fn_80013428",
+  "table": "lbl_8015CC10",
+  "node": "channel",
+  "why": "r770: the caller fn_8006B294 returns before the call for `index >= 4 || index < 0` (lg.c:555)"
+ },
+ {
+  "file": "src/dol/si/SISteering.c",
+  "fn": "fn_800136E8",
+  "table": "lbl_8015CC10",
+  "node": "channel",
+  "why": "r770: the caller fn_8006B294 returns before the call for `index >= 4 || index < 0` (lg.c:555)"
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "fn": "fn_3_BFC",
+  "table": "destination",
+  "node": "prefix_length",
+  "why": "r770: `prefix - buffer`: pointer difference of a search forward from `buffer` (prefix points into it), not negative"
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "fn": "fn_3_990C",
+  "table": "?",
+  "node": "<cast>",
+  "why": "r770: `(u32)idx` of the selected player slot: the same `idx` indexes the same table signed on the lines above it"
+ },
+ {
+  "file": "src/rel/customize/emb_paste_editor.c",
+  "fn": "fn_3_11FD0",
+  "table": "lbl_3_data_2F78",
+  "node": "index",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); language id (lbl_801A66B4: 0..5). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/_prolog_b.c",
+  "fn": "fn_1_3BB0",
+  "table": "?",
+  "node": "arg0",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); controller port 0..3. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/_prolog_b.c",
+  "fn": "fn_1_3F8C",
+  "table": "?",
+  "node": "priority",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); task priority slot (archive link unk_2C). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/_prolog_b_regional.c",
+  "fn": "fn_1_3BB0",
+  "table": "?",
+  "node": "arg0",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); controller port 0..3. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/_prolog_b_regional.c",
+  "fn": "fn_1_3F8C",
+  "table": "?",
+  "node": "priority",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); task priority slot (archive link unk_2C). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/accessory.c",
+  "fn": "fn_1_10DDE4",
+  "table": "a",
+  "node": "<cast>",
+  "why": "r770: `(u32)cols.value`: the column count of the cloth grid, used as the divisor of `(i - 2) % cols.value` in the same function (> 0)"
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12AB38",
+  "table": "entry",
+  "node": "index",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); archive slot (ArchiveState.unk_0 set by fn_1_12A2D0 after its entry-validity check, or by the slot search loop). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/bg_common.c",
+  "fn": "fn_1_10576C",
+  "table": "a",
+  "node": "v21",
+  "why": "r770: v21 is clamped to 0..9 by the `< 0` / `> 9` tests on the lines above the table read"
+ },
+ {
+  "file": "src/rel/main_rel/bg_common.c",
+  "fn": "fn_1_10576C",
+  "table": "?",
+  "node": "v21",
+  "why": "r770: v21 is clamped to 0..9 by the `< 0` / `> 9` tests on the lines above the table read"
+ },
+ {
+  "file": "src/rel/main_rel/bg_win.c",
+  "fn": "fn_1_15C5A4",
+  "table": "?",
+  "node": "v1",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); v0 is a font scale step of `unk_54 / lbl_1_rodata_DD58`. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/bg_win.c",
+  "fn": "fn_1_15EFEC",
+  "table": "p_lbl_1_data_3D544",
+  "node": "v2",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); player index (arg0). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8C5DC",
+  "table": "base",
+  "node": "index",
+  "why": "r770: the caller (background.c fn_1_9C724) calls fn_1_8C5DC(target) under `target >= 0 && target < fn_1_86624()`; the -1 of `target = -1` is the other branch"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8C66C",
+  "table": "base",
+  "node": "index",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); racer / car slot of the callers (coli_b `r->id`, effect.c `unk_18`): the M-155 table (lbl_1_bss_6D838), but the callers pass an object's own car slot, not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8C6A0",
+  "table": "base",
+  "node": "index",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); racer / car slot of the caller (story_mode_b `id`): the M-155 table (lbl_1_bss_6D838), but not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8C6D4",
+  "table": "base",
+  "node": "index",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); car slot of the caller (coli_b `obj->f_4`): the M-155 table (lbl_1_bss_6D838), but not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8C704",
+  "table": "base",
+  "node": "index",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); car slot of the caller (coli_b `obj->f_4`): the M-155 table (lbl_1_bss_6D838), but not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8C884",
+  "table": "base",
+  "node": "arg0",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); racer slot `racer->unk_4` of the racer being updated (game.c fn_1_32A40): the M-155 table (lbl_1_bss_6D838), but not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/custom_memcard.c",
+  "fn": "fn_1_13198C",
+  "table": "?",
+  "node": "off",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); entry id of the custom-machine slot (id * 0x20 into the slot table). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/custom_memcard.c",
+  "fn": "fn_1_131C08_update",
+  "table": "?",
+  "node": "index",
+  "why": "r770: `v12 = arg0->unk_64` is compared with a u8 (`v12 == (u8)fn_1_D66B0()`) in the same function and is a player/slot number; no negative literal reaches it and nothing in the tree tests it against 0 or -1. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/custom_memcard.c",
+  "fn": "fn_1_131C08_update",
+  "table": "angles",
+  "node": "index",
+  "why": "r770: `v12 = arg0->unk_64` is compared with a u8 (`v12 == (u8)fn_1_D66B0()`) in the same function and is a player/slot number; no negative literal reaches it and nothing in the tree tests it against 0 or -1. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/custom_memcard.c",
+  "fn": "fn_1_131C08",
+  "table": "?",
+  "node": "v12",
+  "why": "r770: `v12 = arg0->unk_64` is compared with a u8 (`v12 == (u8)fn_1_D66B0()`) in the same function and is a player/slot number; no negative literal reaches it and nothing in the tree tests it against 0 or -1. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_EC910",
+  "table": "value",
+  "node": "n",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); unk_90 is the ghost count of the state block. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_F0508_store_record",
+  "table": "?",
+  "node": "idx",
+  "why": "r770: idx = `count - 1` with count = GHOST_BSS.unk_174E (u8 ghost slot count, 0 after ghost_reset): the same `[count - 1]` idiom as fn_1_E9680 (ghost.c:947, count incremented first); not proved for every call site of fn_1_F0508"
+ },
+ {
+  "file": "src/rel/main_rel/ghost.c",
+  "fn": "fn_1_F0508",
+  "table": "?",
+  "node": "idx",
+  "why": "r770: idx = `count - 1` with count = GHOST_BSS.unk_174E (u8 ghost slot count, 0 after ghost_reset): the same `[count - 1]` idiom as fn_1_E9680 (ghost.c:947, count incremented first); not proved for every call site of fn_1_F0508"
+ },
+ {
+  "file": "src/rel/main_rel/load.c",
+  "fn": "fn_1_46838",
+  "table": "state",
+  "node": "arg0",
+  "why": "r770: the -1 of fn_1_465D0 is stored in the profile state ids (subs[].id, cursor); profile.c fn_16_1038 calls fn_1_46838 only under `id != -1` (profile.c:20287, 20295, 20302)"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_B171C",
+  "table": "name",
+  "node": "size",
+  "why": "r770: `end - start`: pointer difference of a scan forward from `start`, not negative"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_B5258",
+  "table": "destination",
+  "node": "prefix_length",
+  "why": "r770: `prefix - buffer`: pointer difference of a search forward from `buffer`, not negative"
+ },
+ {
+  "file": "src/rel/main_rel/memcard_regional.c",
+  "fn": "fn_1_B5258",
+  "table": "destination",
+  "node": "prefix_length",
+  "why": "r770: `prefix - buffer`: pointer difference of a search forward from `buffer`, not negative"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "fn": "fn_1_F2F84",
+  "table": "v10",
+  "node": "v11",
+  "why": "r770: `(v3 + 0x10000) - 270` with v3 >= 0: positive"
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "fn": "replay_update_last",
+  "table": "?",
+  "node": "offset",
+  "why": "r770: `i + 2` of the replay key index: only a negative i below -2 would make it negative; no negative literal reaches i"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "fn": "fn_1_956EC",
+  "table": "?",
+  "node": "off",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); motion id (0..0x2C) times 4. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp.c",
+  "fn": "fn_1_13ABA8",
+  "table": "?",
+  "node": "bitMask",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); language id (lbl_801A66B4) times 4. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp_b.c",
+  "fn": "fn_1_14328C",
+  "table": "lbl_1_bss_26B04",
+  "node": "arg2",
+  "why": "r770: fn_1_5910() is the local player index (0..3), the index of `lbl_1_data_3D544[fn_1_5910()]` all over the game"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp_b.c",
+  "fn": "fn_1_143780",
+  "table": "?",
+  "node": "arg2",
+  "why": "r770: fn_1_5910() is the local player index (0..3), the index of `lbl_1_data_3D544[fn_1_5910()]` all over the game"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp_b_regional.c",
+  "fn": "fn_1_14328C",
+  "table": "lbl_1_bss_26B04",
+  "node": "arg2",
+  "why": "r770: fn_1_5910() is the local player index (0..3), the index of `lbl_1_data_3D544[fn_1_5910()]` all over the game"
+ },
+ {
+  "file": "src/rel/main_rel/sel_static_disp_b_regional.c",
+  "fn": "fn_1_143780",
+  "table": "?",
+  "node": "arg2",
+  "why": "r770: fn_1_5910() is the local player index (0..3), the index of `lbl_1_data_3D544[fn_1_5910()]` all over the game"
+ },
+ {
+  "file": "src/rel/movie_module/fn_12_1EF80.c",
+  "fn": "fn_12_1FADC",
+  "table": "s",
+  "node": "pitch",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); MPEG picture pitch (the plane stride of the reference frame, > 0). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/movie_module/mpv_dec.c",
+  "fn": "fn_12_9594",
+  "table": "?",
+  "node": "<cast>",
+  "why": "r770: the read is in the `((u32)index >> 7) == 0` branch: index < 128 there"
+ },
+ {
+  "file": "src/rel/movie_module/mpv_umc.c",
+  "fn": "mpvumc_ChromaRow",
+  "table": "lbl_12_bss_6968",
+  "node": "mc_table",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); mc_table is the half-pel flag 0/1 of the motion vector. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/movie_module/mpv_umc.c",
+  "fn": "fn_12_12324",
+  "table": "p",
+  "node": "stride",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); MPEG plane stride (> 0). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_buf.c",
+  "fn": "fn_12_21D30",
+  "table": "unk_114C",
+  "node": "arg1",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); Sofdec buffer slot (field1AF8). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_trn.c",
+  "fn": "fn_12_2F210",
+  "table": "transports",
+  "node": "arg1",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); Sofdec transport id (entry->transport). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "fn_4_4DF8",
+  "table": "lbl_4_data_1AF8",
+  "node": "bit",
+  "why": "r770: bit = 31 - __cntlzw(button mask): -1 only for an empty (0) mask; every action has a default button in the data (not proved against a user-cleared binding)"
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "fn_4_4DF8",
+  "table": "lbl_4_data_1CE0",
+  "node": "bit",
+  "why": "r770: bit = 31 - __cntlzw(button mask): -1 only for an empty (0) mask; every action has a default button in the data (not proved against a user-cleared binding)"
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "fn_4_4DF8",
+  "table": "lbl_4_data_2180",
+  "node": "bit",
+  "why": "r770: bit = 31 - __cntlzw(button mask): -1 only for an empty (0) mask; every action has a default button in the data (not proved against a user-cleared binding)"
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "fn_4_4DF8",
+  "table": "lbl_4_data_2504",
+  "node": "bit",
+  "why": "r770: bit = 31 - __cntlzw(button mask): -1 only for an empty (0) mask; every action has a default button in the data (not proved against a user-cleared binding)"
+ },
+ {
+  "file": "src/rel/sel/sel_b.c",
+  "fn": "fn_10_21E30",
+  "table": "lbl_10_data_2CDC",
+  "node": "lang",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); language id (lbl_801A66B4, 5 mapped to 0). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/av/avdisp_mtx.c",
+  "fn": "fn_800749B0",
+  "table": "lbl_8019F040__fzgx_offset_50",
+  "node": "index",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); matrix slot of objput (the `index == 0` branch is the identity matrix, `index - 1` the others). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/av/avdisp_mtx.c",
+  "fn": "fn_800749B0",
+  "table": "?",
+  "node": "index",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); matrix slot of objput (the `index == 0` branch is the identity matrix, `index - 1` the others). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/dvd/dvdfs.c",
+  "fn": "DVDConvertPathToEntrynum",
+  "table": "pathPtr",
+  "node": "length",
+  "why": "r770: `ptr - pathPtr`: pointer difference of a forward scan, never negative"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_8870",
+  "table": "fn_17_8870__fzgx_pool_data_628E8",
+  "node": "lbl_17_bss_54",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); language id (lbl_801A66B4 copied to lbl_17_bss_54). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_8870",
+  "table": "fn_17_8870__fzgx_pool_data_629B8",
+  "node": "lbl_17_bss_54",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); language id (lbl_801A66B4 copied to lbl_17_bss_54). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_8B44",
+  "table": "fn_17_8B44__fzgx_pool_data_629B8",
+  "node": "lbl_17_bss_54",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); language id (lbl_801A66B4 copied to lbl_17_bss_54). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12A350",
+  "table": "?",
+  "node": "unk_0",
+  "why": "r770: ArchiveState.unk_0 takes `value` of fn_1_12A2D0 only after its `entry->unk_0 == 1` validity check (else OSPanic), the -1 of Car.unk_324 never gets stored; the other writer is the slot loop"
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12A6D8",
+  "table": "?",
+  "node": "unk_0",
+  "why": "r770: ArchiveState.unk_0 takes `value` of fn_1_12A2D0 only after its `entry->unk_0 == 1` validity check (else OSPanic), the -1 of Car.unk_324 never gets stored; the other writer is the slot loop"
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12AAC8",
+  "table": "?",
+  "node": "unk_0",
+  "why": "r770: ArchiveState.unk_0 takes `value` of fn_1_12A2D0 only after its `entry->unk_0 == 1` validity check (else OSPanic), the -1 of Car.unk_324 never gets stored; the other writer is the slot loop"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas_c.c",
+  "fn": "fn_1_FD844",
+  "table": "FD844_PART_LODS",
+  "node": "off",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); obj->lod * FD844_PTR (level of detail 0..). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas_c_regional.c",
+  "fn": "fn_1_FD844",
+  "table": "FD844_PART_LODS",
+  "node": "off",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); obj->lod * FD844_PTR (level of detail 0..). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_86A10",
+  "table": "?",
+  "node": "arg0",
+  "why": "r770: the caller fn_1_C72D4 / fn_1_C771C (enemy_ctrl_b.c) returns for `mode == -1 || mode < 0` (the camera's -1 of M-155) before it passes `mode` on"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "game_save_heap_free",
+  "table": "lbl_1_bss_25C84",
+  "node": "heap",
+  "why": "r770: the -1 of face.c (lbl_1_data_3D924 after fn_1_D17E8) is not stored when fn_1_36330 reads it: fn_1_D1780 creates the heap right before `heap = fn_1_D2FB0()`"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "fn": "fn_1_95950",
+  "table": "v0",
+  "node": "unk_88",
+  "why": "r770: fn_1_12CCB0 returns -1 for a kind without that variant; driver.c tests `slot >= 0` and the sel / pilotpoint / profile callers loop over the variant count (not proved for every caller); car->unk_88 is the motion id stored by fn_1_8E7D0"
+ },
+ {
+  "file": "src/rel/main_rel/rob.c",
+  "fn": "fn_1_95950",
+  "table": "lbl_1_data_26674",
+  "node": "unk_88",
+  "why": "r770: fn_1_12CCB0 returns -1 for a kind without that variant; driver.c tests `slot >= 0` and the sel / pilotpoint / profile callers loop over the variant count (not proved for every caller); car->unk_88 is the motion id stored by fn_1_8E7D0"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "fn_10_9788",
+  "table": "v3",
+  "node": "value",
+  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); v4.value = `*(s16 *)(v3 + 20) << 2`, a cursor field of the link record. Not proved by a value-range analysis"
+ }
+]

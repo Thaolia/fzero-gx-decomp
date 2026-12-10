@@ -663,12 +663,6 @@ void fn_1_A0214(void) {
 /* fzgx:end fn_1_A0214 */
 
 /* fzgx:begin fn_1_A02F0 */
-
-
-
-
-
-
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one
  * section base; the fzgx_pool_gap_ objects span the retail objects in between, which this function does not touch */
 #ifdef __MWERKS__
@@ -806,7 +800,6 @@ void fn_1_A04AC(u32 arg0, u32 arg1) {
 /* fzgx:end fn_1_A04AC */
 
 /* fzgx:begin fn_1_A04C4 */
-
 struct fn_1_A04C4_lbl_1_bss_6EA98 {
     u8 pad_0[0xD];
     u8 unk_D;
@@ -928,11 +921,6 @@ void fn_1_A04C4(void) {
 /* fzgx:end fn_1_A04C4 */
 
 /* fzgx:begin fn_1_A0680 */
-
-
-
-
-
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -1130,14 +1118,6 @@ void fn_1_A0680(void) {
 /* fzgx:end fn_1_A0680 */
 
 /* fzgx:begin fn_1_A0978 */
-
-
-
-
-
-
-
-
 typedef struct fn_1_A0978_SoundEntry {
     u32 unk_0;
     u8 pad_4[0x2C];
@@ -1305,12 +1285,6 @@ void fn_1_A0978(void) {
 /* fzgx:end fn_1_A0978 */
 
 /* fzgx:begin fn_1_A0AA4 */
-
-
-
-
-
-
 static inline void fn_1_A0AA4_send(s32 channel, u32 command, s32 value) {
     fn_1_A2DF4(channel, command, value);
 }
@@ -1904,12 +1878,6 @@ void fn_1_A0D7C(void) {
 /* fzgx:end fn_1_A0D7C */
 
 /* fzgx:begin fn_1_A116C */
-
-
-
-
-
-
 #if VERSION == VERSION_PAL
 /* PAL unloads channel 1 whatever the screen asked for */
 #define SND_BANK_UNLOAD(n) fn_800677D8(1)
@@ -2156,7 +2124,6 @@ void fn_1_A1360(void) {
 /* fzgx:end fn_1_A1360 */
 
 /* fzgx:begin fn_1_A1364 */
-
 /* Waits for the callback to clear the flag; after 100 ms, clears it, sets 0x6EAA5 and calls fn_1_A04C4. */
 static inline void fn_1_A1364_wait(void) {
     fn_1_A116C__lbl_1_bss_6EA9C__fzgx_offset_4 = OSGetTick();
@@ -2214,15 +2181,6 @@ void fn_1_A1364(void) {
 /* fzgx:end fn_1_A1364 */
 
 /* fzgx:begin fn_1_A1588 */
-
-
-
-
-
-
-
-
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
 u32 fn_1_A1588__fzgx_obj_lbl_1_bss_6EA98;
@@ -2376,11 +2334,6 @@ void fn_1_A1588(void *h, u8 track) {
 /* fzgx:end fn_1_A1588 */
 
 /* fzgx:begin fn_1_A176C */
-
-
-
-
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
 u32 fn_1_A1588__fzgx_obj_lbl_1_bss_6EA98;
@@ -2718,15 +2671,6 @@ void fn_1_A1CE8(u32 arg0) {
 /* fzgx:end fn_1_A1CE8 */
 
 /* fzgx:begin fn_1_A1DCC */
-
-
-
-
-
-
-
-
-
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
 u32 fn_1_A1588__fzgx_obj_lbl_1_bss_6EA98;
@@ -2916,7 +2860,6 @@ end:
 /* fzgx:end fn_1_A1DCC */
 
 /* fzgx:begin fn_1_A2210 */
-
 typedef struct {
     s8 id;      /* voice line index, -1 = none */
     u8 pad;
@@ -3136,7 +3079,6 @@ void fn_1_A2210(u8 cue)
 /* fzgx:end fn_1_A2210 */
 
 /* fzgx:begin fn_1_A24CC */
-
 typedef struct {
     ADXTHandle *unk_0;
     ADXTHandle *unk_4;
@@ -3282,7 +3224,6 @@ void fn_1_A24CC(void) {
 /* fzgx:end fn_1_A24CC */
 
 /* fzgx:begin fn_1_A266C */
-
 typedef struct {
     ADXTHandle *unk_0;
     ADXTHandle *unk_4;
@@ -3562,7 +3503,6 @@ void fn_1_A266C(void) {
 /* fzgx:end fn_1_A266C */
 
 /* fzgx:begin fn_1_A2A70 */
-
 #ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const u32 fn_1_A2A70_fzgx_pool_table1[1] = {0x43300000};  /* fzgx-allow: A1 retail pool bytes */
@@ -3755,10 +3695,6 @@ void fn_1_A2A70(u32 arg0, s32 arg1) {
 /* fzgx:end fn_1_A2A70 */
 
 /* fzgx:begin fn_1_A2D84 */
-
-
-
-
 void fn_1_A2D84(u32 arg0) {
     if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
         fn_80067898(arg0);
@@ -4248,7 +4184,6 @@ void fn_1_A31E4(void) {
 /* fzgx:end fn_1_A31E4 */
 
 /* fzgx:begin fn_1_A33F0 */
-
 typedef struct {
     u8 unk_0[0x740];
     u8 unk_740;
@@ -4371,10 +4306,6 @@ void fn_1_A33F0(s32 arg0, f32 arg1) {
 /* fzgx:end fn_1_A33F0 */
 
 /* fzgx:begin fn_1_A358C */
-
-
-
-
 /* WARNING: compiler-diff device, not original code: opt_propagation off; removal changes 12 disassembly lines (sound/fn_1_A358C.c) */
 #pragma opt_propagation off
 #ifdef __MWERKS__
@@ -4424,10 +4355,6 @@ void fn_1_A358C(s32 arg0) {
 /* fzgx:end fn_1_A358C */
 
 /* fzgx:begin fn_1_A3654 */
-
-
-
-
 typedef struct SoundCarEntry {
     u8 unk_0;
     u8 unk_1;
@@ -4558,7 +4485,6 @@ void fn_1_A3654(void *player, u32 id) {
 /* fzgx:end fn_1_A3654 */
 
 /* fzgx:begin fn_1_A3A1C */
-
 typedef struct {
     u8 unk_0[0x740];
     u8 unk_740;
@@ -4691,10 +4617,6 @@ void fn_1_A3A1C(void) {
 /* fzgx:end fn_1_A3A1C */
 
 /* fzgx:begin fn_1_A3BD8 */
-
-
-
-
 typedef struct fn_1_A3BD8_SoundEntry {
     u32 unk_0;
     u8 pad_4[0x2C];
@@ -4832,7 +4754,6 @@ void fn_1_A3BD8(s32 index, u32 value) {
 /* fzgx:end fn_1_A3BD8 */
 
 /* fzgx:begin fn_1_A3C78 */
-
 #ifdef __MWERKS__
 void fn_1_A3C78(s32 arg0, s32 arg1) {
     u8 *base;
@@ -4889,8 +4810,6 @@ void fn_1_A3C78(s32 arg0, s32 arg1) {
 /* fzgx:end fn_1_A3C78 */
 
 /* fzgx:begin fn_1_A3D5C */
-
-
 #pragma pool_data off
 
 #define ABS(x) __abs(x)
@@ -5006,11 +4925,6 @@ u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
 /* fzgx:end fn_1_A3D5C */
 
 /* fzgx:begin fn_1_A4268 */
-
-
-
-
-
 /* The sound TU's .bss (retail lbl_1_bss_6EA98): retail addresses every
    object below off one section base register, so they are defined here in
    retail order. */
@@ -5243,10 +5157,6 @@ void fn_1_A4268(void *arg0, u32 arg1, u32 arg2, u32 arg3) {
 /* fzgx:end fn_1_A4268 */
 
 /* fzgx:begin fn_1_A47F4 */
-
-
-
-
 #pragma pool_data off
 
 static inline f32 fn_1_A47F4_CLAMP(f32 x, f32 lo, f32 hi) {
@@ -5712,7 +5622,6 @@ void fn_1_A5470(s32 value) {
 /* fzgx:end fn_1_A5470 */
 
 /* fzgx:begin fn_1_A54FC */
-
 typedef struct fn_1_A54FC_SoundData {
     u8 pad_000[0x740];
     u8 unk_740;
@@ -5888,10 +5797,6 @@ void fn_1_A5858(u8 value) {
 /* fzgx:end fn_1_A5858 */
 
 /* fzgx:begin fn_1_A5864 */
-
-
-
-
 void fn_1_A5864(void) {
     if (lbl_1_bss_6EAD0.unk_0 != 0) {
         if (lbl_1_bss_6EAD0.unk_0->unk_0 != 0 &&
@@ -5924,10 +5829,6 @@ void fn_1_A5864(void) {
 /* fzgx:end fn_1_A5864 */
 
 /* fzgx:begin fn_1_A59AC */
-
-
-
-
 // Updates active sound handles and emits the sound-system notification when enabled.
 #ifdef __MWERKS__
 void fn_1_A59AC(void) {
@@ -5975,105 +5876,3 @@ void fn_1_A59AC(void) {
 }
 #endif
 /* fzgx:end fn_1_A59AC */
-
-/* fzgx:begin fn_1_A5AA0 */
-#include "fzgx_endian.h"
-#include "layout_check.h"
-
-
-typedef struct Fn1A5AA0Section {
-    u8 pad_0[0x20];
-    u32 unk20;
-    u8 pad_24[0x10];
-#ifdef __MWERKS__
-    void (*unk34)(void);
-#else
-    /* The prolog offset of the disc REL header: 32 bits, so fixSize stays at 0x48 (M-052). */
-    u32 unk34;
-#endif
-    u8 pad_38[0x10];
-    u32 unk48;
-} Fn1A5AA0Section;
-CHECK_OFFSET_FIXED(Fn1A5AA0Section, unk20, 0x20);
-CHECK_OFFSET_FIXED(Fn1A5AA0Section, unk48, 0x48);
-
-typedef struct Fn1A5AA0Object {
-    void *unk0;
-    void *unk4;
-} Fn1A5AA0Object;
-
-/* The strings from lbl_1_data_33FF0 + 0x150 on are lbl_1_data_34140, a separate object. */
-#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
-#define SOUND_LINK_STR(p, off) ((p) + (off))
-#else
-extern u8 lbl_1_data_34140[0x54];
-#define SOUND_LINK_STR(p, off) ((void)(p), lbl_1_data_34140 + ((off) - 0x150))
-#endif
-
-void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
-    u8 *p = (u8 *)&lbl_1_data_33FF0;
-    AvFile buf;
-    u32 count;
-    s32 flag;
-    u32 avail;
-    uptr link;
-    Fn1A5AA0Section *s;
-    u32 sz;
-    void *b;
-
-    if ((s32)lbl_1_bss_6F5C0 >= 10) {
-        OSReport((const char *)(p + 0x148), arg0);
-        OSPanic((const char *)SOUND_LINK_STR(p, 0x150), 0x3b, (const char *)SOUND_LINK_STR(p, 0x160));
-    }
-
-    count = lbl_1_bss_6F5C0;
-    lbl_1_bss_6F5C0 = count + 1;
-#ifdef __MWERKS__
-    *(u32 *)((u8 *)&lbl_1_bss_6F5C4 + (count << 2)) = (uptr)arg1;
-#else
-    /* The stack of loaded modules holds full pointers (lbl_1_bss_6F5C0.c). */
-    ((void **)lbl_1_bss_6F5C4)[count] = arg1;
-#endif
-    arg1->unk0 = 0;
-    arg1->unk4 = 0;
-
-    if (fn_80006B70(arg0, &buf) != 0) {
-        avail = (fn_80006DE8(&buf) + 0x1f) & ~0x1f;
-        flag = avail;
-        arg1->unk0 = (void *)fn_1_45D0(lbl_801A6410, avail, (const char *)SOUND_LINK_STR(p, 0x150), 0x48);
-        flag = fn_80006D1C(&buf, arg1->unk0, flag, 0);
-        fn_80006CE4(&buf);
-
-        if (flag != 0) {
-            s = (Fn1A5AA0Section *)arg1->unk0;
-            /* The REL header is big-endian disc data until OSLink. */
-            link = ((((0x1f) + ((uptr)s)) + FZGX_BE32_LOAD(&s->unk48))) & ~0x1f;
-            sz = (u32)((link + FZGX_BE32_LOAD(&s->unk20)) - (uptr)s);
-
-            if (sz > avail) {
-                flag = ((s32)fn_80009CD4(s, sz, (const char *)SOUND_LINK_STR(p, 0x150), 0x55));
-                if (flag == 0) {
-                    b = (void *)fn_1_45D0(lbl_801A6410, FZGX_BE32_LOAD(&((Fn1A5AA0Section *)arg1->unk0)->unk20), (const char *)SOUND_LINK_STR(p, 0x150), 0x58);
-                    arg1->unk4 = b;
-                    link = (uptr)b;
-                }
-            }
-
-            if (flag != 0) {
-                OSLinkFixed(arg1->unk0, (void *)link);
-            } else {
-                OSLink(arg1->unk0, (void *)link);
-            }
-
-            FZGX_MODULE_ENTRY(void (*)(void), arg1->unk0, FZGX_MODULE_PROLOG,
-                              ((Fn1A5AA0Section *)arg1->unk0)->unk34)();
-        } else {
-            OSReport((const char *)(p + 0x148), arg0);
-            OSPanic((const char *)SOUND_LINK_STR(p, 0x150), 0x64, (const char *)SOUND_LINK_STR(p, 0x17c));
-        }
-    } else {
-        OSReport((const char *)(p + 0x148), arg0);
-        OSPanic((const char *)SOUND_LINK_STR(p, 0x150), 0x69, (const char *)SOUND_LINK_STR(p, 0x190));
-    }
-}
-/* fzgx:end fn_1_A5AA0 */

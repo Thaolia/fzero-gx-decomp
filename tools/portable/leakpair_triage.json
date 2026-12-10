@@ -311,7 +311,7 @@
   "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
  },
  {
-  "file": "src/rel/main_rel/enemy_ctrl_c.c",
+  "file": "src/rel/main_rel/face.c",
   "fn": [
    "fn_1_D123C"
   ],
@@ -376,7 +376,7 @@
   "why": "r500: block of an object nobody frees block by block: retail has the same acquire (the row exists on both parses; the retail size is printed when it is constant) and no release in the tree, so the block lives until the heap it was taken from is re-created (heap 1: fn_1_451C; the race heap: fn_1_36330). The host adds the sizeof difference of its records, times the run-time count for the `count * sizeof(...)` sizes (no constant to sum: the port's `mem:` log gives the figure)"
  },
  {
-  "file": "src/rel/main_rel/sound.c",
+  "file": "src/rel/main_rel/relocation.c",
   "fn": [
    "fn_1_A5AA0"
   ],

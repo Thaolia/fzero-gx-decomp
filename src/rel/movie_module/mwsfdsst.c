@@ -233,3 +233,15 @@ void fn_12_3B540(MwsStHandle_u2 *self) {
     }
 }
 /* fzgx:end fn_12_3B540 */
+
+/* fzgx:begin MWSST_StartSj */
+void MWSST_StartSj(MwsStHandle *handle) {
+    if (MWSST_Pause_mwsst_IsValid(handle) == 1) {
+        void *backend = handle->backend;
+        SJ *stream = handle->stream;
+        if ((*((MwsStManager *)&lbl_12_data_E90)).interface != 0 && (*((MwsStManager *)&lbl_12_data_E90)).interface->start_sj != 0) {
+            (*((MwsStManager *)&lbl_12_data_E90)).interface->start_sj(backend, stream);
+        }
+    }
+}
+/* fzgx:end MWSST_StartSj */

@@ -72662,7 +72662,7 @@
   {
    "symbol": "fn_1_A5AA0",
    "module": "main_rel",
-   "unit": "rel/main_rel/sound/fn_1_A5AA0.c",
+   "unit": "rel/main_rel/relocation/fn_1_A5AA0.c",
    "addr": 678560,
    "size": 504,
    "status": "matched",
@@ -78221,7 +78221,7 @@
   {
    "symbol": "fn_1_D123C",
    "module": "main_rel",
-   "unit": "rel/main_rel/enemy_ctrl_c/fn_1_D123C.c",
+   "unit": "rel/main_rel/face/fn_1_D1780.c",
    "addr": 856636,
    "size": 1348,
    "status": "matched",
@@ -113258,7 +113258,7 @@
   {
    "symbol": "MWSST_StartSj",
    "module": "movie_module",
-   "unit": "rel/movie_module/MWSST_StartSj.c",
+   "unit": "rel/movie_module/mwsfdsst/MWSST_Pause.c",
    "addr": 243148,
    "size": 144,
    "status": "matched",
@@ -113275,7 +113275,7 @@
   {
    "symbol": "fn_12_3B65C",
    "module": "movie_module",
-   "unit": "rel/movie_module/MWSST_StartSj.c",
+   "unit": "rel/movie_module/cftyp422_ppc.c",
    "addr": 243292,
    "size": 2196,
    "status": "matched",
@@ -113292,7 +113292,7 @@
   {
    "symbol": "fn_12_3BEF0",
    "module": "movie_module",
-   "unit": "rel/movie_module/MWSST_StartSj.c",
+   "unit": "rel/movie_module/cftyp422_ppc.c",
    "addr": 245488,
    "size": 652,
    "status": "matched",
@@ -113309,7 +113309,7 @@
   {
    "symbol": "fn_12_3C17C",
    "module": "movie_module",
-   "unit": "rel/movie_module/MWSST_StartSj.c",
+   "unit": "rel/movie_module/cftyp422_ppc.c",
    "addr": 246140,
    "size": 812,
    "status": "matched",
@@ -113326,7 +113326,7 @@
   {
    "symbol": "fn_12_3C4A8",
    "module": "movie_module",
-   "unit": "rel/movie_module/MWSST_StartSj.c",
+   "unit": "rel/movie_module/cftyp422_ppc.c",
    "addr": 246952,
    "size": 1060,
    "status": "matched",
@@ -113343,7 +113343,7 @@
   {
    "symbol": "fn_12_3C8CC",
    "module": "movie_module",
-   "unit": "rel/movie_module/MWSST_StartSj.c",
+   "unit": "rel/movie_module/cftyp422_ppc.c",
    "addr": 248012,
    "size": 680,
    "status": "matched",

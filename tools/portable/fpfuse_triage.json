@@ -63,7 +63,7 @@
   "why": "MWCC unrolls the loop; every source site is an explicit fma (FZGX_DMADD_EQ / FZGX_MADD_EQ), GCC does not unroll: a counting artefact, not a value difference (r580)"
  },
  {
-  "file": "src/rel/movie_module/MWSST_StartSj.c",
+  "file": "src/rel/movie_module/cftyp422_ppc.c",
   "fn": "fn_12_3B65C",
   "why": "MWCC unrolls the loop; every source site is an explicit fma (FZGX_DMADD_EQ / FZGX_MADD_EQ), GCC does not unroll: a counting artefact, not a value difference (r580)"
  },

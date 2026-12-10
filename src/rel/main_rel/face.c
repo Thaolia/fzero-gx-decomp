@@ -55,32 +55,20 @@ extern void *lbl_1_bss_7ACF8[2];
 extern void strcpy(void *, const void *);
 extern void strcat(void *, const void *);
 
+/* fzgx:begin fn_1_D123C */
+#include "game/main_rel/car_types.h"
+#include "fzgx_endian.h"
+#include "rel/main_rel/loadfile.h"
 
-/* fzgx:begin fn_1_D1780 */
-void fn_1_D1780(void) {
-    uptr result;
-
-    lbl_1_bss_7ACEC = 0x40000;
-    result = FACE_ALLOC(0x40000, 0x14a);
-    lbl_1_bss_7ACF0 = result;
-    lbl_1_data_3D924 = fn_80008F88((void *)result, (void *)(result + lbl_1_bss_7ACEC));
-}
-/* fzgx:end fn_1_D1780 */
-
-/* fzgx:begin fn_1_D17E8 */
-void fn_1_D17E8(void) {
-    fn_80009064(lbl_1_data_3D924);
-    fn_1_46B4(lbl_801A6410, (void *)(uptr)lbl_1_bss_7ACF0, (const char *)lbl_1_data_3DA2C, 0x152);
-    lbl_1_data_3D924 = -1;
-}
-/* fzgx:end fn_1_D17E8 */
-
-/* fzgx:begin fn_1_D1848 */
-extern void *fn_1_4630(u32, u32, u8 *, u32);
-extern u8 fn_1_86624(void);
-extern void *memset(void *, int, u32);
-typedef u8 Sig_GXGetTexBufferSize_GXBool;
-extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
+extern void DCInvalidateRange(void *addr, u32 nBytes);
+extern s16 fn_1_12C7B8(s16 arg);
+extern u32 fn_1_12C930(u32);
+extern s8 fn_1_86690(s8 index);
+extern void *fn_1_868C0(s8 index);
+extern void fn_80006E10(const char *path);
+extern void *fn_80071100(void *arg0, void *arg1, void *arg2);
+extern int sprintf(char *s, const char *format, ...);
+extern u8 lbl_1_bss_9C[12];
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__
@@ -117,6 +105,159 @@ static void fzgx_bss_layout(void) {
     s = *(u8 *)&fn_1_D1780__fzgx_obj_lbl_1_bss_7ACE8;
 }
 #pragma section code_type ".text"
+/* avload.c's TexFile: texture count, the texture headers after it, the file, owned-storage flag. */
+typedef struct FaceTexFile { u32 count; void *headers; u8 *file; u32 owned; } FaceTexFile;
+/* The model table fn_80071100 fills (avdisp_tail.c's fn_80078DA8_out): its flag word follows the pointer at +8, so it is at
+   0x10 under MWCC but 0x14 on LP64, where fn_800711A8 reads it (an owned-flag left set leaks the block). */
+typedef struct FaceModelTable { u32 count; u32 unk_4; void *entries; u32 unk_C; u32 flags; } FaceModelTable;
+
+s32 fn_1_D123C(u8 arg0) {
+    u8 *base = (u8 *)&lbl_1_data_3D670;
+    char buf[0x78];
+    LoadFile res;
+    s32 sid;
+    void *ptr;
+    s16 f;
+    uptr v4;
+    u8 v1;
+    u8 v5;
+    FaceTexFile *entry;
+    u32 *aligned;
+    u32 size;
+    u32 *aligned2;
+    u32 size2;
+    u32 *entry2;
+
+    fn_80006E10((const char *)FZGX_DATA_STR(base, 0x2BC, lbl_1_data_3D928, 0x4));
+    sid = (s8)arg0;
+    v1 = fn_1_12C7B8(fn_1_86690(sid));
+    ptr = fn_1_868C0(sid);
+    v4 = ((uptr *)lbl_1_data_20D1C)[(s16)fn_1_12C930(v1)];
+    f = ((Car *)ptr)->cv;
+    v5 = f;
+    v5 %= 4;
+    if (v5 != 0 && v5 != 4) {
+        sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x2C4, lbl_1_data_3D928, 0xc), v4, v5);
+        if (fn_1_45730(buf, &res) == 0) {
+            sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x2D8, lbl_1_data_3D928, 0x20), v4);
+            OSReport((const char *)FZGX_DATA_STR(base, 0x2E4, lbl_1_data_3D928, 0x2c), v1, v5);
+        }
+        fn_1_45850(&res);
+    } else {
+        sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x2D8, lbl_1_data_3D928, 0x20), v4);
+    }
+    if (lbl_1_bss_960 == 9) {
+        switch ((s8)lbl_1_bss_9C[0]) {
+        case 3:
+            if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x318, lbl_1_data_3D928, 0x60));
+            break;
+        case 5:
+            if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x32C, lbl_1_data_3D928, 0x74));
+            break;
+        case 4:
+            if (v1 == 0x17 && v5 != 0) {
+                switch (arg0 % 5) {
+                case 0: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x340, lbl_1_data_3D928, 0x88)); break;
+                case 1: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x358, lbl_1_data_3D928, 0xa0)); break;
+                case 2: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x370, lbl_1_data_3D928, 0xb8)); break;
+                case 3: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x388, lbl_1_data_3D928, 0xd0)); break;
+                default: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3A0, lbl_1_data_3D928, 0xe8)); break;
+                }
+            }
+            break;
+        }
+    }
+    if (fn_1_45730(buf, &res) == 0) {
+        fn_80006E10((const char *)FZGX_DATA_STR(base, 0x3B8, lbl_1_data_3D928, 0x100));
+        return 0;
+    }
+    size = fn_1_45B2C(&res);
+    if ((*(void ***)&lbl_1_bss_7ACE0)[arg0] != 0) {
+        entry = (FaceTexFile *)(*(void ***)&lbl_1_bss_7ACE0)[arg0];
+    } else {
+        entry = (FaceTexFile *)fn_1_45D0(lbl_801A6410,
+                             (((size + 0x1F) & ~0x1F) + 0x20),
+                             (void *)FZGX_DATA_STR(base, 0x3BC, lbl_1_data_3DA2C, 0x0), 0xD2);
+    }
+    aligned = (u32 *)(((uptr)entry + 0x3F) & ~0x1F);
+    DCInvalidateRange(aligned, size);
+    fn_1_458A0(&res, aligned, size, 0);
+    entry->count = FZGX_BE32_LOAD(aligned);
+    entry->headers = &aligned[1];
+    entry->file = (u8 *)aligned;
+    entry->owned = 0;
+    (*(void ***)&lbl_1_bss_7ACE0)[arg0] = entry;
+    sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3C4, lbl_1_data_3DA2C, 0x8), v4);
+    if (lbl_1_bss_960 == 9) {
+        switch ((s8)lbl_1_bss_9C[0]) {
+        case 3:
+            if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3D0, lbl_1_data_3DA2C, 0x14));
+            break;
+        case 5:
+            if (v1 == 6) sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3E4, lbl_1_data_3DA2C, 0x28));
+            break;
+        case 4:
+            if (v1 == 0x17 && v5 != 0) {
+                switch (arg0 % 5) {
+                case 0: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x3F8, lbl_1_data_3DA2C, 0x3c)); break;
+                case 1: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x410, lbl_1_data_3DA2C, 0x54)); break;
+                case 2: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x428, lbl_1_data_3DA2C, 0x6c)); break;
+                case 3: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x440, lbl_1_data_3DA2C, 0x84)); break;
+                default: sprintf(buf, (const char *)FZGX_DATA_STR(base, 0x458, lbl_1_data_3DA2C, 0x9c)); break;
+                }
+            }
+            break;
+        }
+    }
+    if (fn_1_45730(buf, &res) == 0) {
+        fn_80006E10((const char *)FZGX_DATA_STR(base, 0x3B8, lbl_1_data_3D928, 0x100));
+        return 0;
+    }
+    size2 = fn_1_45B2C(&res);
+    if ((*(void ***)&lbl_1_bss_7ACDC)[arg0] != 0) {
+        entry2 = (u32 *)(*(void ***)&lbl_1_bss_7ACDC)[arg0];
+    } else {
+        entry2 = (u32 *)fn_1_45D0(lbl_801A6410,
+                             (((size2 + 0x1F) & ~0x1F) + 0x20),
+                             (void *)FZGX_DATA_STR(base, 0x3BC, lbl_1_data_3DA2C, 0x0), 0x121);
+    }
+    aligned2 = (u32 *)((u8 *)entry2 + 0x20);
+    DCInvalidateRange(aligned2, size2);
+    fn_1_458A0(&res, aligned2, size2, 0);
+    fn_80071100(aligned2, entry2, (*(void ***)&lbl_1_bss_7ACE0)[arg0]);
+    ((FaceModelTable *)entry2)->flags &= ~1;
+    (*(void ***)&lbl_1_bss_7ACDC)[arg0] = entry2;
+    fn_80006E10((const char *)FZGX_DATA_STR(base, 0x3B8, lbl_1_data_3D928, 0x100));
+    return 1;
+}
+/* fzgx:end fn_1_D123C */
+
+/* fzgx:begin fn_1_D1780 */
+void fn_1_D1780(void) {
+    uptr result;
+
+    lbl_1_bss_7ACEC = 0x40000;
+    result = FACE_ALLOC(0x40000, 0x14a);
+    lbl_1_bss_7ACF0 = result;
+    lbl_1_data_3D924 = fn_80008F88((void *)result, (void *)(result + lbl_1_bss_7ACEC));
+}
+/* fzgx:end fn_1_D1780 */
+
+/* fzgx:begin fn_1_D17E8 */
+void fn_1_D17E8(void) {
+    fn_80009064(lbl_1_data_3D924);
+    fn_1_46B4(lbl_801A6410, (void *)(uptr)lbl_1_bss_7ACF0, (const char *)lbl_1_data_3DA2C, 0x152);
+    lbl_1_data_3D924 = -1;
+}
+/* fzgx:end fn_1_D17E8 */
+
+/* fzgx:begin fn_1_D1848 */
+extern void *fn_1_4630(u32, u32, u8 *, u32);
+extern u8 fn_1_86624(void);
+extern void *memset(void *, int, u32);
+typedef u8 Sig_GXGetTexBufferSize_GXBool;
+extern u32 GXGetTexBufferSize(u16, u16, u32, Sig_GXGetTexBufferSize_GXBool, u8);
+
 
 extern void OSReport(const char *, ...);
 #pragma section code_type ".fzgxpool"
@@ -160,7 +301,6 @@ void fn_1_D1848(void) {
 /* fzgx:end fn_1_D1848 */
 
 /* fzgx:begin fn_1_D19B8 */
-
 #if FZGX_RETAIL_LAYOUT
 extern f32 lbl_1_rodata_26F8[22];
 #else
@@ -253,7 +393,6 @@ void fn_1_D19B8(u8 *arg0) {
 /* fzgx:end fn_1_D19B8 */
 
 /* fzgx:begin fn_1_D1C94 */
-
 extern u32 lbl_1_data_3D924;
 
 typedef struct {
@@ -545,7 +684,6 @@ void fn_1_D2110(FaceObj *o) {
 /* fzgx:end fn_1_D2110 */
 
 /* fzgx:begin fn_1_D2404 */
-
 typedef struct FaceEntry {
     u32 flags;
     u32 id;

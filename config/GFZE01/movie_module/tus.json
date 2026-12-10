@@ -1963,7 +1963,7 @@
    "file": "mwsfdsst.c",
    "text": [
     242012,
-    245488
+    243292
    ],
    "functions": [
     "fn_12_3B15C",
@@ -1971,26 +1971,22 @@
     "MWSST_Pause",
     "MWSST_GetStat",
     "fn_12_3B540",
-    "MWSST_StartSj",
-    "fn_12_3B65C"
+    "MWSST_StartSj"
    ],
    "source": "CRI Sofdec crimw/dev/sofdec/src/mwply/mwsfdsst.c",
    "how": {
     "name": 4,
-    "donor-size": 2,
-    "inferred": 1
-   },
-   "notes": [
-    "fn_12_3B65C: inferred: called from sfx_alp fn_12_34E4; the donor mwsfdsbt/mwsfx objects are absent"
-   ]
+    "donor-size": 2
+   }
   },
   {
    "file": "cftyp422_ppc.c",
    "text": [
-    245488,
+    243292,
     251696
    ],
    "functions": [
+    "fn_12_3B65C",
     "fn_12_3BEF0",
     "fn_12_3C17C",
     "fn_12_3C4A8",
@@ -2003,8 +1999,12 @@
    "how": {
     "donor-order": 3,
     "donor-size": 2,
-    "interior": 2
-   }
+    "interior": 2,
+    "inferred": 1
+   },
+   "notes": [
+    "fn_12_3B65C: inferred: reads lbl_12_rodata_2E10 (the CRI CFT version string, first object of the TU's .rodata) like fn_12_3BEF0 and fn_12_3D624, and no mwsfdsst object (lbl_12_data_E90); called from sfx_alp fn_12_34E4"
+   ]
   },
   {
    "file": "cftfx.c",

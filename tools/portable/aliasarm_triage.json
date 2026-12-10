@@ -1,0 +1,26 @@
+[
+ {
+  "file": "src/rel/movie_module/mwsfdsvr.c",
+  "name": "lbl_12_rodata_2D28",
+  "tier": "A-addr",
+  "why": "a view window, not a wrong object: the host view starts at lbl_12_rodata_2D5C (0x34 bytes in) and padding_0 is shortened by MWSFDSVR_POOL_SKIP (0x34), so every member keeps its retail address (start_failed: 0x2D28 + 92 = 0x2D5C + 0x28 = 0x2D84); the MWCC arm keeps the original start. The comment above the struct states it (M-043 view past its object)"
+ },
+ {
+  "file": "src/rel/sel/record.c",
+  "name": "lbl_10_rodata_1D70",
+  "tier": "A-addr",
+  "why": "a view window, not a wrong object: the host view starts at lbl_10_rodata_1D8C (0x1C bytes in) and pad_0 is shortened by FN_10_266AC_POOL_SKIP (0x1C), so every member keeps its retail address (unk_38: 0x1D70 + 0x38 = 0x1D8C + 0x1C = 0x1DA8); stated in the comment above the struct (M-043 view past its object)"
+ },
+ {
+  "file": "src/rel/main_rel/background.c",
+  "name": "fzgx_pool_init_fzgx_burner_string_c",
+  "tier": "B-content",
+  "why": "a marked compiler-diff device (WARNING comment at the definition): the MWCC pool copy stops at the next measured object, retail's string runs on to \".gma.lz\" and its NUL, which the host copy spells in full; the host text is the retail string"
+ },
+ {
+  "file": "src/dol/thp/THPDec_hdr.c",
+  "name": "fzgx_pool_rodata_lbl_8008FF50_50",
+  "tier": "D-elem",
+  "why": "a marked compiler-diff device (WARNING comment): the host table is f64[8], the MWCC table the same 64 bytes as u32 pairs (0x3FF00000,0 = 1.0, 0x3FF63150,0xC0000000 = 1.3870398998260498 ...); a u32 pair reads swapped on a little-endian host, so the values are the same and the type is the one the code uses"
+ }
+]
