@@ -41,7 +41,8 @@ header's declarations from the first file (in file order) that includes it, as a
 `--jobs 1` used to give): that record is then seen only when that file declares it, and a TU added before it can change the rows.
 Neither depends on --jobs (a header was read by the first file of each worker: the rows did).
 `--file OLD.c=REL.c` audits an old revision (`git show <fix>~1:path > OLD.c`) instead of the tree: only those files
-are scanned, REL.c names them in the report. Explicit paths are scanned instead of the whole tree.
+are scanned, REL.c names them in the report. `--only SUBSTR` and explicit paths narrow the rows to those files (an explicit path also reports every row of `include/`, which belongs to no .c); the scan is the whole tree
+(r790: the sizes of the other files' records and their casts are evidence).
 Known false positives: a literal that happens to equal a record size but is a field offset or a count of another
 object (medium evidence); a retail-only constant under `#ifdef __MWERKS__` is not seen (host branch parsed).
 Exit status is 0.
@@ -59,6 +60,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang as C  # noqa: E402
+import _only  # noqa: E402
 
 ci, K = C.ci, C.K
 ROOT = C.ROOT
@@ -475,12 +477,15 @@ def main():
             filemap[str(Path(old).resolve())] = relname
     skip = {"--only", "--json", "--md", "--jobs", "--alloc", "--file"}
     explicit = [a for j, a in enumerate(argv) if not a.startswith("--") and (j == 0 or argv[j - 1] not in skip)]
+    only = opt("--only")
+    explicit_abs = [str(Path(a).resolve()) for a in explicit]
     if filemap:
         files = list(filemap)
-    elif explicit:
-        files = [str(Path(a).resolve()) for a in explicit]
     else:
-        files = [str(ROOT / f) for f in C.source_files(argv, data=True)]
+        # the record sizes and the casts that name a record come from the whole tree: `--only` and the explicit files narrow the rows, not the scan
+        # (r790: car.c fn_1_83694 `car + 0x1fc` was a medium CarProgress row of a one-file run and no row of the whole tree)
+        files = [str(ROOT / f) for f in C.source_files(_only.read_all(argv), data=True)]
+        files += [f for f in explicit_abs if f not in files]
     EXTRA_DIRS.extend(str(Path(f).resolve().parent) + "/" for f in files if not Path(f).resolve().is_relative_to(ROOT))
     sizes, names, fields, members = {}, defaultdict(set), defaultdict(list), {}
     for r in merge_types(C.scan(files, types_file, options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES, label="files (types)",
@@ -653,10 +658,12 @@ def main():
                              "candidates": [f"{dname(k)} (host {host:#x}) stepped by element, retail {ppc_size:#x} like "
                                             f"{dname(t)} (host {sizes[t]['lp']:#x}) [{lv}, {sh} shared members]"
                                             for lv, t, sh in shown]})
-    only = opt("--only")
     out = []
+    explicit_rel = {C.rel(f) or f for f in explicit_abs}       # a regional unit reads as the `*_regional.c` it was cut from
     for f in findings:
         rawfile = f["rawfile"]
+        if explicit and not filemap and not _only.listed(rawfile, explicit_rel) and str(ROOT / rawfile) not in explicit_abs:
+            continue
         if filemap:
             if rawfile not in filemap:
                 continue

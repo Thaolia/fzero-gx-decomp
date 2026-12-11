@@ -30,13 +30,15 @@ class, check the callee's source).
 
 Usage (from the repository root):
     python3 tools/portable/stack_audit.py [--only SUBSTR] [--jobs N] [--json OUT] [--md OUT] [FILE.c ...] [TREE.c=OLDCOPY.c ...]
-(TREE.c=OLDCOPY.c scans OLDCOPY.c in place of TREE.c: validation on a pre-fix text)
+(TREE.c=OLDCOPY.c scans OLDCOPY.c in place of TREE.c: validation on a pre-fix text). `--only SUBSTR` and the FILE.c arguments narrow the rows to
+those files; the scan is the whole tree (r790: the extent a callee reaches is read from its definition, which is in another file).
 """
 import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _only  # noqa: E402
 from _clang import K, ci, rel, scan, source_files, strip  # noqa: E402
 
 TK = ci.TypeKind
@@ -546,8 +548,9 @@ def report(results):
 
 
 def main(argv):
-    explicit = [a for a in argv[1:] if a.endswith(".c") and Path(a).exists()]
-    files = explicit or source_files(argv, data=False)
+    # FILE.c arguments and --only narrow the rows, not the scan: the extent a callee reaches is read from its definition in another file (r790)
+    explicit, only = _only.positional(argv), _only.value(argv)
+    files = _only.with_explicit(source_files(_only.read_all(argv), data=False), explicit)
     for a in argv[1:]:
         if "=" in a and a.split("=")[0].endswith(".c"):
             tree, new = a.split("=", 1)
@@ -556,6 +559,10 @@ def main(argv):
             files = [f for f in files if f != tree] + [new]
     results = list(scan(files, per_file, cache=True, salt=sorted(SUBST.items())))
     out = report(results)
+    if explicit:
+        want = _only.rels(explicit)
+        out = [r for r in out if _only.listed(r["file"], want)]
+    out = [r for r in out if _only.keep(only, r["file"])]
     counts = {}
     for r in out:
         counts[r["cls"]] = counts.get(r["cls"], 0) + 1

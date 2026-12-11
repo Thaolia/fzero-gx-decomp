@@ -64,8 +64,8 @@ comes back at a higher severity stays visible). Keys are stable (`R-shift|file|v
 
 --only SUBSTR   report rows whose file, view or record contains SUBSTR (the whole tree is still scanned: a view and its record are in
                 different files; the per-file results are cached in .fzgx/portable/scan_cache like the other audits')
---scope SUBSTR  scan only the sources whose path contains SUBSTR (explicit FILE.c arguments do the same); records that no scanned
-                file names are unknown to the scan, so a view of a record from elsewhere is not seen
+--scope SUBSTR  scan only the sources whose path contains SUBSTR; records that no scanned file names are unknown to the scan, so a
+                view of a record from elsewhere is not seen (FILE.c arguments since r790 narrow the rows to those files, the scan is the whole tree)
 --rev REV       audit a git revision (`git archive` into a scratch copy, a private scan cache; the whole tree is scanned cold, about 6
                 minutes): `--rev 95b107f4~1 --only ranking_c` reports RankingModel (HIGH, named struct), `--only sel_static_disp_c`
                 DispObject.value HIGH / .children MED (flow from AurObj), `--only bg_cas.c` DrawRecord (MED, named struct);
@@ -137,6 +137,7 @@ import fnmatch  # noqa: E402
 import multiprocessing  # noqa: E402
 
 import _clang as C  # noqa: E402
+import _only  # noqa: E402
 import portflags  # noqa: E402
 from _clang import K, ci  # noqa: E402
 
@@ -967,9 +968,12 @@ def main():
     explicit = [a for i, a in enumerate(sys.argv[1:], 1) if a.endswith(".c") and sys.argv[i - 1] not in valued]
     common = portflags.clang_front(port) + ["-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"), "-I", str(port / "build/probe/include"),
               *portflags.version_defines("GFZE01"), "-ferror-limit=0", "-w"]
-    files = explicit or C.source_files([], data=True)
-    if opt("--scope") and not explicit:
+    # FILE.c arguments narrow the rows, not the scan (r790); --scope is the form that narrows the scan
+    files = C.source_files([], data=True)
+    if opt("--scope"):
         files = [f for f in files if opt("--scope") in f]
+        print("viewshift_audit: --scope narrows the scan: a view of a record that no scanned file names is not seen, the rows are not the whole tree's", file=sys.stderr)
+    files = _only.with_explicit(files, explicit)
     jobs = []
     for f in files:
         p = ROOT / f
@@ -1002,6 +1006,9 @@ def main():
         if opt("--raw"):
             Path(opt("--raw")).write_bytes(pickle.dumps(results))
     rows, pairs, recs = evaluate(results)
+    if explicit:
+        want = _only.rels(explicit)
+        rows = [r for r in rows if _only.listed(r["file"], want)]
     only = opt("--only")
     if only:
         rows = [r for r in rows if only in r["file"] or only in r["view"] or only in r["record"]]

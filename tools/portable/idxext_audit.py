@@ -32,7 +32,7 @@ Not seen: arithmetic on the way (`x + 1`), a value that comes from data (a file,
 is data too, only the literal 50 is code), a value stored in or read from a member (`p->count = 50` ... `tbl[p->count]`), a callee that writes through a pointer argument, a table reached through a pointer variable (extent unknown), `switch` cases, negative
 literals (`-1` sentinels: idxunder_audit's class).
 
-  python3 tools/portable/idxext_audit.py [FILE.c ...] [--only SUBSTR] [--jobs N] [--rev REV] [--all] [--check] [--json OUT]
+  python3 tools/portable/idxext_audit.py [FILE.c ...] [--only SUBSTR (rows of the matching files; the scan is the whole tree)] [--jobs N] [--rev REV] [--all] [--check] [--json OUT]
         [--triage F | --no-triage] [--no-scan-cache]
   --all     also the guarded and triaged rows
   --check   exit status 1 when an untriaged proved/likely row is shown (default 0: the rows are a report)
@@ -93,6 +93,7 @@ if __name__ == "__main__":
     _rev_reexec()
 
 import _clang as C  # noqa: E402
+import _only  # noqa: E402
 from _clang import K, ci  # noqa: E402
 
 TK = ci.TypeKind
@@ -399,7 +400,8 @@ def main():
     argv = sys.argv[1:]
     pos = [a for a in argv if a.endswith(".c") and not a.startswith("--")
            and argv[argv.index(a) - 1] not in ("--only", "--json", "--jobs", "--triage")]
-    files = [str(C.ROOT / f) for f in C.source_files(argv)]
+    only = _only.value(argv)      # the report only: a literal reaches an index through assignments and calls of other files (r790)
+    files = [str(C.ROOT / f) for f in C.source_files(_only.read_all(argv))]
     if pos:
         known = [f for f in files if any(f.endswith(p) for p in pos)]
         files = known + [str((C.ROOT / p).resolve()) for p in pos if not any(f.endswith(p) for f in known)]
@@ -452,6 +454,8 @@ def main():
         rows.append(dict(rank="triaged" if why else rank, file=s["file"], line=s["line"], fn=s["fn"], table=s["table"], node=s["node"],
                          total=s["total"], stride=s["stride"], values=bad[:6], src="%s:%s:%d" % src, why=why, guarded=guarded))
     rows.sort(key=lambda r: ({"proved": 0, "likely": 1, "guarded": 2, "sentinel": 3, "triaged": 4}[r["rank"]], r["file"], r["line"]))
+    if only:
+        rows = [r for r in rows if only in r["file"]]
     show = [r for r in rows if r["rank"] in ("proved", "likely") or "--all" in argv]
     for r in show:
         print("[%s] I-ext %s:%d %s: `%s` (%d bytes) indexed by %s at stride %d, value(s) %s, first set at %s%s" % (

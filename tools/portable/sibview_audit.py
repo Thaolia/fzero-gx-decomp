@@ -50,8 +50,8 @@ Keys are stable: `S-clobber|file(a)|a.member|b.member` with the pair in sorted o
 
 --only SUBSTR   report rows whose file, record or member contains SUBSTR (the whole tree is still scanned: the views are in different
                 files; the per-file results are cached in .fzgx/portable/scan_cache)
---scope SUBSTR  scan only the sources whose path contains SUBSTR (explicit FILE.c arguments do the same: a view of a record that
-                no scanned file names is unknown to the scan)
+--scope SUBSTR  scan only the sources whose path contains SUBSTR: a view of a record that no scanned file names is unknown to the scan
+                (the rows are not the whole tree's; FILE.c arguments since r790 narrow the rows to those files, the scan is the whole tree)
 --groups SUBSTR print the group (records joined by links) of every record whose name contains SUBSTR and the pairs that qualify as
                 siblings (agreeing members), with the numbers of the test: how to find out why a pair is or is not a row
 --rev REV       audit a git revision (`git archive` into a scratch copy, scanned cold, about 10 minutes; the mechanism of viewshift_audit
@@ -117,6 +117,7 @@ if __name__ == "__main__":
 
 import _clang as C  # noqa: E402
 import portflags  # noqa: E402
+import _only  # noqa: E402
 import sibview_scan  # noqa: E402
 import viewshift_audit as V  # noqa: E402
 from _clang import ci  # noqa: E402
@@ -361,9 +362,13 @@ def main():
     common = portflags.clang_front(port) + ["-I", str(ROOT / "include"), "-I", str(ROOT / "build/GFZE01/include"),
                                             "-I", str(port / "build/probe/include"), *portflags.version_defines("GFZE01"),
                                             "-ferror-limit=0", "-w"]
-    files = explicit or C.source_files([], data=True)
-    if opt("--scope") and not explicit:
+    # FILE.c arguments narrow the rows, not the scan (r790: a one-file scan knows 75 records and lost two of the three rows of enemy_ctrl_b.c);
+    # --scope is the form that narrows the scan
+    files = C.source_files([], data=True)
+    if opt("--scope"):
         files = [f for f in files if opt("--scope") in f]
+        print("sibview_audit: --scope narrows the scan: a view of a record that no scanned file names is not seen, the rows are not the whole tree's", file=sys.stderr)
+    files = _only.with_explicit(files, explicit)
     jobs = []
     for f in files:
         p = ROOT / f
@@ -400,6 +405,9 @@ def main():
         Path(opt("--raw")).write_bytes(pickle.dumps(results))
     gq = [opt("--groups")] if opt("--groups") else None
     rows, groups, pairs, recs = evaluate(results, int(opt("--fan", FAN)), int(opt("--agree", AGREE)), PROVED, gq)
+    if explicit:
+        want = _only.rels(explicit)
+        rows = [r for r in rows if _only.listed(r["file"], want)]
     only = opt("--only")
     if only:
         rows = [r for r in rows if only in r["file"] or only in r["a"] or only in r["b"] or only in r["a_member"] or only in r["b_member"]]

@@ -48,6 +48,7 @@ import json
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
+import _only  # noqa: E402
 from _clang import ARGS, K, ROOT, parse_memo, ppc_args, rel, scan, slotted, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 
@@ -248,7 +249,8 @@ def judge(file, name, decl_file, uses):
 
 
 def main(argv):
-    files = source_files(argv, data=True)
+    only = _only.value(argv)      # the report only: a declaration is judged against the definition, which another file holds (r790)
+    files = source_files(_only.read_all(argv), data=True)
     defs, exts, acc = {}, [], {}
     import pickle
     cache = argv[argv.index("--cache") + 1] if "--cache" in argv else None
@@ -345,6 +347,8 @@ def main(argv):
         for (name, fa, fb), (a, b, notes) in merged.items():
             res.append(dict(file=fa, line=a["line"], sym=name, declared=a["tspell"], dsize=a["size"], defined=b["tspell"],
                             defsize=b["size"], deffile=fb, uses=[], kind="D-def", verdict="bad", notes=sorted(set(notes))))
+    if only:
+        res = [o for o in res if only in o["file"]]
     if "--json" in argv:
         open(argv[argv.index("--json") + 1], "w").write(json.dumps(res, indent=1))
     for o in sorted(res, key=lambda r: (r["verdict"], r["file"], r["line"])):

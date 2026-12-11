@@ -64,7 +64,7 @@ it and replaces the entries named by `--file` (an old revision of a file extract
 `git show REV:path`, reported as REL/PATH), so a historic defect is judged against the current rest
 of the tree; with `--file` only the given files' findings are printed (`--all-files` for every
 file). `--root` takes headers from DIR/include (an old revision's include/). `--only` narrows the
-files parsed (and so the cross-file indexes). Code under `#ifdef __MWERKS__` is not seen.
+rows to the files that match (the whole tree is parsed for the cross-file indexes: r790; it used to narrow the parse). Code under `#ifdef __MWERKS__` is not seen.
 Exit status is 0; findings are for review.
 """
 import collections
@@ -929,9 +929,7 @@ def main():
             jobs.append((src, as_, ["--target=aarch64-none-elf"] + common + inc,
                          ["--target=powerpc-none-eabi"] + common + inc))
     else:
-        rels = _clang.source_files([], data=True)
-        if opt("--only"):
-            rels = [r for r in rels if opt("--only") in r]
+        rels = _clang.source_files([], data=True)        # --only narrows the rows, not the parse: a view is judged against the definition in another file (r790)
         for r in rels:
             if (ROOT / r).exists():
                 jobs.append((str(ROOT / r), r, ["--target=aarch64-none-elf"] + common,
@@ -959,6 +957,8 @@ def main():
     if opt("--raw"):
         Path(opt("--raw")).write_bytes(pickle.dumps(results))
     findings = evaluate(results, report_files)
+    if opt("--only") and not extra:
+        findings = [f for f in findings if opt("--only") in f["file"]]
     want = opt("--verdict", "all")
     if want != "all":
         findings = [f for f in findings if f["verdict"] == want]

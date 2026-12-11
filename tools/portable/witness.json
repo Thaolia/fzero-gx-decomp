@@ -41,7 +41,7 @@
    ],
    "min_sev": "high",
    "expect_head_silent": true,
-   "note": "car.c before b0bbc69a (CAR_SLOT): u32 slot parameters of lbl_1_bss_6D838 fed -1 / signed ids by callers in other files, so the run needs the whole tree (no FILE argument, no --only: `--rev b0bbc69a~1 --only car.c`, the call of the docstring, reports only fn_1_862A8 and fn_1_867CC on r780)"
+   "note": "car.c before b0bbc69a (CAR_SLOT): u32 slot parameters of lbl_1_bss_6D838 fed -1 / signed ids by callers in other files, so the run needs the whole tree; `--only car.c` used to narrow the parse to car.c and reported only fn_1_862A8 and fn_1_867CC (r780), it narrows the rows only since r790 and gives the four (the docstring's call `--rev b0bbc69a~1 --only car.c`)"
   },
   {
    "id": "idxext-M149",
@@ -1089,7 +1089,8 @@
    ],
    "min_sev": "high",
    "expect_head_silent": true,
-   "timeout": 3600,
+   "slow": true,
+   "timeout": 14400,
    "note": "_prolog.c before 1ec33e92 (M-115): fn_1_814 writes the language into the string literal \"ja.gmo\""
   },
   {
@@ -1197,26 +1198,340 @@
    ],
    "note": "d4d8ded7 = c0e41335~1 (M-144): DFBBCObj.hit_vel (a Vec at +0x170) lands on the pointer slots unk_168/unk_16C of the physics element views (4 HIGH rows, bg_for.c; bg_for.c is merged into phys.c on HEAD); a FILE overlay of phys.c, bg_for.c and phys_elem.h on HEAD reports none of them, so the whole tree of the revision is exported",
    "slow": true
+  },
+  {
+   "id": "textword-M133",
+   "tool": "textword",
+   "class": 15,
+   "request": "M-133",
+   "fix": "b0a3ccf2",
+   "files": [
+    "src/rel/customize/_prolog.c",
+    "src/rel/customize/emb_memcard.c",
+    "src/rel/customize/toolkit.c",
+    "src/rel/main_rel/ghost.c"
+   ],
+   "args": [],
+   "keys": [
+    "^textword\\|W\\|src/rel/customize/_prolog\\.c\\|fn_3_8A90__fzgx_pool_lbl_3_data_178\\|Selected parts and pilot",
+    "^textword\\|W\\|src/rel/customize/_prolog\\.c\\|fn_3_8A90__fzgx_pool_lbl_3_data_2FC\\|Save current changes",
+    "^textword\\|W\\|src/rel/customize/toolkit\\.c\\|fn_3_18960__fzgx_pool_data_lbl_3_data_3618_424\\|OK to erase the emblem",
+    "^textword\\|W\\|src/rel/main_rel/ghost\\.c\\|fn_1_EC910__fzgx_pool_table_164\\|Staff Ghost",
+    "^textword\\|W\\|src/rel/main_rel/ghost\\.c\\|fn_1_EC910__fzgx_pool_table_19C\\|SELECT GHOST"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "b0a3ccf2~1 (M-133): customize/_prolog.c, toolkit.c and ghost.c carry English text as bare big-endian u32 literals (the CUSTOMIZE text reversed in groups of 4); the source mode of textword (a text scan, no compile) reports W rows; at HEAD the same texts are wrapped (FZGX_BE32_WORD) and no row remains for them"
+  },
+  {
+   "id": "gccsweep-M041",
+   "tool": "gccsweep",
+   "class": 21,
+   "request": "M-041",
+   "fix": "245e49a7",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/main_rel/som.c",
+    "src/rel/main_rel/replay.c",
+    "src/rel/main_rel/live_camera.c",
+    "src/rel/sample/_prolog.c"
+   ],
+   "keys": [
+    "^gccsweep\\|G-return-local-addr\\|src/rel/main_rel/som\\.c\\|fn_1_1304C\\|",
+    "^gccsweep\\|G-return-local-addr\\|src/rel/main_rel/live_camera\\.c\\|fn_1_1289C\\|",
+    "^gccsweep\\|G-return-local-addr\\|src/rel/sample/_prolog\\.c\\|fn_18_444\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "245e49a7~1 (M-041): the LZSS decoders of som.c, live_camera.c and sample/_prolog.c hand out the address of a dead local on a host; GCC -Wreturn-local-addr, rev mode on the four files the fix touched (a few seconds, the sweep compiles only the named files)"
+  },
+  {
+   "id": "gccsweep-M136",
+   "tool": "gccsweep",
+   "class": 16,
+   "request": "M-136",
+   "fix": "6c553de7",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/main_rel/car.c"
+   ],
+   "keys": [
+    "^gccsweep\\|G-format\\|src/rel/main_rel/car\\.c\\|fn_1_81164\\|format .%d. expects a matching",
+    "^gccsweep\\|G-restrict\\|src/rel/main_rel/car\\.c\\|fn_1_7F58C\\|.sprintf. argument 3 overlaps destination object .car."
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "6c553de7~1 (M-136): car.c sprintf(buf, \"%s_cv%d.tpl\", buf) with a missing argument (-Wformat) and destination = source (-Wrestrict), found by GCC itself; rev mode on car.c (the cheap twin of fmtargs-M136, which reads the same text through libclang)"
+  },
+  {
+   "id": "regread-M136",
+   "tool": "regread",
+   "class": [
+    5,
+    31
+   ],
+   "request": "M-136",
+   "fix": "6c553de7",
+   "files": [
+    "src/rel/main_rel/car.c"
+   ],
+   "args": [],
+   "keys": [
+    "^regread\\|R-varargs-short\\|src/rel/main_rel/car\\.c\\|fn_1_81164\\|sprintf %s_cv%d\\.tpl r6",
+    "^regread\\|R-varargs-short\\|src/rel/main_rel/car\\.c\\|fn_1_7F58C\\|sprintf %s_cv%d\\.tpl r6"
+   ],
+   "min_sev": "info",
+   "note": "6c553de7~1 (M-136): the retail asm of fn_1_81164 and fn_1_7F58C reads r6 for the %d of sprintf(buf, \"%s_cv%d.tpl\", buf) that the C never passed. The row comes from the retail asm and the C declarations, so it stays on HEAD (closed in regread_triage.json: info, no expect_head_silent): this entry pins the recall of the audit on the class-31 shape, not the disappearance of a row"
+  },
+  {
+   "id": "stride-M106",
+   "tool": "stride",
+   "class": 10,
+   "request": "M-106",
+   "fix": "eaa11d5f",
+   "files": [
+    "src/dol/lg/lg.c",
+    "src/dol/data/lbl_80199670.c"
+   ],
+   "args": [],
+   "keys": [
+    "^stride\\|R-buffer\\|src/dol/data/lbl_80199670\\.c\\|\\|18720 lbl_80199670",
+    "^stride\\|R-stride\\|src/dol/lg/lg\\.c\\|fn_8006AF94\\|4680 Mul",
+    "^stride\\|R-stride\\|src/dol/lg/lg\\.c\\|fn_8006B188\\|4680 AddAssign"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "eaa11d5f~1 (M-106): lg.c and lbl_80199670.c address the controller entries with the PowerPC LGFFData size 0x1248 (4680) and size the data unit as 18720 bytes; R-stride / R-buffer HIGH"
+  },
+  {
+   "id": "initview-r250",
+   "tool": "initview",
+   "class": 13,
+   "request": "r250",
+   "fix": "b0a3ccf2",
+   "pre": "a3d98353",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/main_rel/rob.c",
+    "src/rel/main_rel/motasglist_b.c"
+   ],
+   "keys": [
+    "^initview\\|L-flow\\|src/rel/main_rel/rob\\.c\\|fn_1_438AC\\|lbl_1_data_26CC8 via MotaBone\\.mirror view MotaMirror"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "a3d98353 (the r250 miss of rob.c MotaMirror; the table is fixed in b0a3ccf2): lbl_1_data_26CC8 reaches fn_1_438AC through fn_1_426AC -> MotaBone.mirror, flags 0x18 vs 0; the `--rev` validation of initview_audit.py. localinit finds 0 rows there (that is the point of the audit)"
+  },
+  {
+   "id": "extsize-r230",
+   "tool": "extsize",
+   "class": 7,
+   "request": "r230",
+   "fix": "0b3ddd10",
+   "pre": "da5c2835",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}"
+   ],
+   "keys": [
+    "^extsize\\|E-access\\|src/rel/main_rel/enemy_ctrl_b\\.c\\|lbl_1_rodata_26F8\\|",
+    "^extsize\\|E-access\\|src/rel/main_rel/sel_static_disp\\.c\\|lbl_1_rodata_26F8\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "slow": true,
+   "note": "da5c2835 (the tree before round r230, the validation of extsize_audit.py: E-access `bad` x9): lbl_1_rodata_26F8 is f32[22] in enemy_ctrl_b.c and sel_static_disp.c and read as the 26-word FontDrawPacket; fixed by r240 (0b3ddd10). Whole tree at a revision: slow"
+  },
+  {
+   "id": "lp64-M043",
+   "tool": "lp64",
+   "class": 6,
+   "request": "M-043",
+   "fix": "b0c619d5",
+   "files": [
+    "src/rel/customize/customize.c",
+    "src/rel/main_rel/_prolog.c",
+    "src/rel/main_rel/ghost.c",
+    "src/rel/main_rel/face.c",
+    "src/rel/main_rel/phys.c",
+    "src/rel/main_rel/ranking.c",
+    "src/rel/main_rel/replay.c",
+    "src/rel/main_rel/driver.c",
+    "src/rel/main_rel/enemy_ctrl.c",
+    "src/rel/main_rel/camera_c.c"
+   ],
+   "args": [],
+   "keys": [
+    "^lp64\\|X-copy\\|src/rel/customize/customize\\.c\\|\\|.fn_3_ACF4__fzgx_obj_lbl_3_bss_140. is a storage of its own",
+    "^lp64\\|X-copy\\|src/rel/main_rel/_prolog\\.c\\|\\|._prolog__fzgx_obj_lbl_1_bss_C. is a storage of its own",
+    "^lp64\\|X-copy\\|src/rel/main_rel/camera_c\\.c\\|\\|.fn_1_B724__fn_1_B724_fzgx_obj_camera_flag_0. is a storage of its own",
+    "^lp64\\|X-copy\\|src/rel/main_rel/driver\\.c\\|\\|.fn_1_A9250__fzgx_obj_lbl_1_data_3599C. is a storage of its own"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "slow": true,
+   "note": "b0c619d5~1 (M-043): ten of the 38 files of the fix with the per-function copies of pointer-free retail objects as storage of their own (X-copy HIGH: a write through one name is not seen through the other outside MWCC); the entry restores only the files that still exist at HEAD under the same name"
+  },
+  {
+   "id": "byteorder-M084",
+   "tool": "byteorder",
+   "class": 14,
+   "request": "M-084",
+   "fix": "260554a8",
+   "files": [
+    "src/rel/main_rel/data/lbl_1_data_2CC30.c",
+    "include/rel/main_rel/background.h",
+    "include/rel/main_rel/data/lbl_1_data_2CC30.h"
+   ],
+   "args": [],
+   "keys": [
+    "^byteorder\\|B-text-def\\|src/rel/main_rel/data/lbl_1_data_2CC30\\.c\\|lbl_1_data_2CC30\\|text kept as numbers"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "260554a8~1 (M-084): lbl_1_data_2CC30 holds the model-list names and strings as 4-byte integers (the strings read as `s%s%lpt..zl.`); B-text-def. The M-090 colour word (4a94ff09, class 14) gives no byteorder row on its pre-fix text"
+  },
+  {
+   "id": "gccall-M004",
+   "tool": "gccall",
+   "class": 23,
+   "request": "M-004",
+   "fix": "c0a46bc1",
+   "files": [
+    "src/rel/main_rel/font.c"
+   ],
+   "args": [
+    "src/rel/main_rel/font.c"
+   ],
+   "keys": [
+    "^gccall\\|G-gcc\\|src/rel/main_rel/font\\.c\\|\\|error: implicit declaration of function .__builtin_va_info."
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "c0a46bc1~1 (M-004): font.c calls va_start of the MWCC library (__builtin_va_info) and does not compile with GCC; gccall.sh through the shell adapter of witness.py (the regional twin font_regional.c would need the PAL/JP build directories, which the throwaway tree leaves out)"
+  },
+  {
+   "id": "lp64-M055",
+   "tool": "lp64",
+   "class": 4,
+   "request": "M-055",
+   "fix": "fe10d829",
+   "files": [
+    "src/dol/sasnd/sasnd_core.c",
+    "src/rel/main_rel/sound.c"
+   ],
+   "args": [],
+   "keys": [
+    "^lp64\\|P-trunc\\|src/rel/main_rel/sound\\.c\\|fn_1_9FFD8\\|argument 4 \\(uptr, passed as i8\\) reaches parameter 4 .u32."
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "slow": true,
+   "note": "fe10d829~1 (M-055): sound.c declares `extern s32 fn_80068BFC();` unprototyped and sasnd_core.c takes the work buffer as u32: the uptr argument 4 of fn_1_9FFD8 is cut (P-trunc HIGH). The new sasnd_api.h is absent before the fix, so only the two sources are restored"
+  },
+  {
+   "id": "linkcheck-r270",
+   "tool": "linkcheck",
+   "class": 25,
+   "request": "r270",
+   "fix": "08ba5852",
+   "files": [
+    "src/rel/main_rel/rob.c"
+   ],
+   "args": [],
+   "keys": [
+    "^linkcheck\\|L-undef\\|src/rel/main_rel/rob\\.c\\|fzgx_skl_block_size\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "08ba5852~1 (r270, class 25): rob.c references `fzgx_skl_block_size` that no committed file defines (the definition came with game_b.c in the fix commit); L-undef HIGH. Only rob.c is restored: the symbol has no definition and no use at HEAD, so the row is the missing definition, not the 28 other rows of an old rob.c on a new tree"
+  },
+  {
+   "id": "decl-M047",
+   "tool": "decl",
+   "class": 7,
+   "request": "M-047",
+   "fix": "b80cc72c",
+   "files": [
+    "src/dol/data/ResetFunctionInfo.c",
+    "src/dol/data/ResetFunctionQueue.c",
+    "src/dol/data/RunQueue.c",
+    "src/dol/data/lbl_80124598.c",
+    "src/dol/data/lbl_8015CF68.c",
+    "src/dol/data/lbl_801A64A0.c",
+    "src/dol/data/lbl_801A67D8.c",
+    "src/dol/data/lbl_801A6990.c",
+    "src/dol/data/lbl_801A69A0.c",
+    "src/dol/data/lbl_801A6A18.c",
+    "src/dol/data/lbl_801A6C10.c",
+    "include/dol/os_thread_statics.h"
+   ],
+   "args": [],
+   "keys": [
+    "^decl\\|D-size\\|src/dol/ai/ai\\.c\\|lbl_801A69A0\\|declared AISCallback defined u8\\[4\\] declared larger",
+    "^decl\\|D-size\\|src/dol/ax/AXAlloc\\.c\\|lbl_8015D100\\|declared AXVPBNode \\*\\[64\\] defined void \\*\\[32\\]",
+    "^decl\\|D-size\\|src/dol/os/OSReset\\.c\\|ResetFunctionQueue\\|declared OSResetQueue defined u8\\[8\\]",
+    "^decl\\|D-size\\|src/dol/os/OSResetSW\\.c\\|lbl_801A67D8\\|declared OSResetCallback defined u8\\[4\\]"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "slow": true,
+   "note": "b80cc72c~1 (M-047, the last 31 objects declared larger than their definition): the OS/AI/AX data units of src/dol/data defined u8[4], u8[8] and void *[32] under users that declare a callback, a queue and 64 node pointers; D-size HIGH"
+  },
+  {
+   "id": "view-M093",
+   "tool": "view",
+   "class": 8,
+   "request": "M-093",
+   "fix": "986bfc93",
+   "files": [
+    "src/rel/main_rel/coli_b.c"
+   ],
+   "args": [],
+   "keys": [
+    "^view\\|V-param\\|src/rel/main_rel/coli_b\\.c\\|fn_1_2ABD4\\|argument 9 of .fn_1_15578. is .fn_1_2ABD4_Body. but the definition takes .Racer.",
+    "^view\\|V-param\\|src/rel/main_rel/coli_b\\.c\\|fn_1_2AF0C\\|argument 0 of .fn_1_2ABD4. is .HoverMachine. but the definition takes .fn_1_2ABD4_Body."
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "slow": true,
+   "note": "986bfc93~1 (M-093): fn_1_2ABD4 of coli_b.c reads the car through a private view at the PowerPC offsets (fn_1_2ABD4_Body) and passes it where fn_1_15578 takes a Racer, and the hover machine to fn_1_2ABD4 as another type; V-param HIGH"
+  },
+  {
+   "id": "textobj-M133",
+   "tool": "textobj",
+   "class": 15,
+   "request": "M-133",
+   "fix": "b0a3ccf2",
+   "files": [
+    "src/rel/customize/_prolog.c"
+   ],
+   "args": [
+    "--only",
+    "customize/_prolog.c"
+   ],
+   "keys": [
+    "^textobj\\|O\\|src/rel/customize/_prolog\\.c\\|fn_3_8A90__fzgx_pool_lbl_3_data_178\\|Selected parts and pilot"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "slow": true,
+   "note": "b0a3ccf2~1 (M-133): the objects mode of textword (the data section of the compiled host object against the MWCC baseline): the CUSTOMIZE prompt `Selected parts and pilot` is present only reversed per 4 bytes and a relocation reaches it (live); the source mode of the same text is textword-M133"
   }
  ],
  "no_witness": {
-  "cbslot": "M-131 (the witness chain) is open and not proved: there is no fixed text to restore",
+  "cbslot": "M-131 (the witness chain, class 43) is closed with no decomp change and not proved: there is no fixed text to restore (r790: no commit of this repository changes a callback-slot width)",
   "deadcopy": "not a bug-class audit (dead declarations, SAFE/KEEP/HEADER): nothing it reports is a defect fixed from a witness",
-  "decl": "validated on the port's pre-fix b58578e00 (a commit of the port repository, not of this clone); D-size/D-shape rows were fixed over several lots, no single pre-fix file",
-  "extsize": "validated on `--rev da5c2835` (E-access x9) but a whole-tree libclang pass over an exported revision takes about 20 minutes cold: recorded in the docstring, not automated",
   "fpfuse": "owner decision of 2026-12-05 (exact floating point port), not a defect found by the port: no pre-fix text",
-  "gccall": "shell audit that prints a log, not JSON rows: witness.py reads rows through the auditall adapters",
-  "gccsweep": "classes 16/21/51 (M-041 e713847d, M-136, som.c NULL dst of e1540c47): not tried, needs the port's GCC over a whole exported pre-fix tree",
-  "initview": "found the MotaMirror table of rob.c at a3d98353 and the fn_1_76704 screen rectangles; fixed inside round commits with no isolated pre-fix file recorded",
   "leakpair": "its rows are a budget (init/exit pairs that leak on retail as well), no defect was fixed from a row",
-  "linkcheck": "a property of the link and of the commit under test (L-staged, L-undef), not of one pre-fix file",
-  "lp64": "about 2,000 findings fixed over lots 1-7 (cc31fb7, 58798b2, ...): no single pre-fix text; the witnesses of the audits that took over its classes cover them",
-  "protomatch": "validated on the port's pre-fix b58578e00 (185 of 188 `pointer` rows), a commit of the port repository, not of this clone",
-  "regread": "r350 audit; its witness (archive.c fn_1_12A350, M-136) has no isolated fix commit recorded (candidate: 6c553de7~1)",
-  "stride": "M-106 / M-097 / M-066 pre-fix texts are not recorded in its docstring (candidate: 88e28cf4~1, whose R-pool rows heapbudget already pins)",
-  "textobj": "M-133 was fixed in the r275-r295 round (b0a3ccf2, many files), the validation was on retail objects, not on one pre-fix file",
-  "textword": "M-133 was fixed in the r275-r295 round (b0a3ccf2, many files), no isolated pre-fix file recorded",
-  "threadsites": "class 28 (fn_1_106D30, ARQ callback) was bounded in the port, no fix commit in this repository",
-  "view": "no recorded validation text (V-cast / V-param rows of the 2026-11 lots)"
+  "protomatch": "validated on the port's pre-fix b58578e00 (185 of 188 `pointer` rows), a commit of the port repository, not of this clone; r790: M-055 (fe10d829~1: sasnd_core.c, sound.c overlaid on HEAD's headers, the new sasnd_api.h is absent before the fix) gives no protomatch row: the audit judges a definition against the headers' prototypes and the callers it can match, and the fix added the prototype in the same commit",
+  "threadsites": "class 28 (fn_1_106D30, ARQ callback) was bounded in the port, no fix commit in this repository; the audit's rows are a table of thread-creating sites (T-create proved/likely) judged by threadsites_triage.json, no text was fixed from a row"
  }
 }

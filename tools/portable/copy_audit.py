@@ -47,7 +47,8 @@ address: the copy is then right and the retail size is the host size of that mem
 Usage (from the repository root):
     python3 tools/portable/copy_audit.py [--only SUBSTR] [--jobs N] [--all] [--json OUT] [--md OUT] [FILE.c ...] [TREE.c=OLDCOPY.c ...]
 (TREE.c=OLDCOPY.c scans OLDCOPY.c in place of TREE.c: validation on a pre-fix text; the other files of
-the tree are scanned as they are, so a wrapper defined elsewhere (effect.c) is still found)
+the tree are scanned as they are, so a wrapper defined elsewhere (effect.c) is still found). `--only SUBSTR` and the FILE.c arguments narrow the
+rows to those files; the scan is the whole tree (r790: a copy is judged against layouts and wrappers of other files).
 """
 import json
 import re
@@ -55,6 +56,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _only  # noqa: E402
 from _clang import K, ci, rel, scan, source_files, strip  # noqa: E402
 from stack_audit import binop, intval as _lit, unop  # noqa: E402
 
@@ -687,10 +689,9 @@ def report(r1, r2, show_all):
 
 def main(argv):
     global WRAP_NAMES
-    explicit = [a for a in argv[1:] if a.endswith(".c") and Path(a).exists()]
-    files = source_files(argv, data=False)
-    if explicit:
-        files = explicit if not ("--only" in argv) else files
+    # FILE.c arguments and --only narrow the rows, not the scan: a copy is judged against the layouts and the wrappers of other files (r790)
+    explicit, only = _only.positional(argv), _only.value(argv)
+    files = _only.with_explicit(source_files(_only.read_all(argv), data=False), explicit)
     for a in argv[1:]:
         if "=" in a and a.split("=")[0].endswith(".c"):
             tree, new = a.split("=", 1)
@@ -709,6 +710,10 @@ def main(argv):
     else:
         r2 = []
     out = report(r1, r2, show_all)
+    if explicit:
+        want = _only.rels(explicit)
+        out = [o for o in out if _only.listed(o["file"], want)]
+    out = [o for o in out if _only.keep(only, o["file"])]
     counts = {}
     for o in out:
         counts[(o["cls"], o["sev"])] = counts.get((o["cls"], o["sev"]), 0) + 1

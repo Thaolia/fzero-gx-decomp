@@ -22,6 +22,7 @@ For each entry of tools/portable/witness.json (fields below):
      the next ones minutes). Only one run at a time per tree (a lock); a run that was killed is healed by the next one.
   2. the audit runs there the way auditall.py starts it (`TOOLS[tool]` script and extra arguments, `--jobs N`, `--json OUT`) with the entry's
      `args`; its rows go through the SAME adapter and key function as auditall.py (`tool|class|file|function|message`, KEY_RULES applied);
+     a shell audit (`gccall.sh`, auditall's `.sh` entries) is started as `bash script -j N args` and its stdout is the raw text its adapter reads;
   3. the verdict: PASS (every regex of `keys` matches a row of at least `min_sev`), FAIL (a regex matches no row: the audit lost recall, or the
      witness is stale), ERROR (the audit crashed, timed out or printed no JSON), SKIP (the state cannot be rebuilt: revision not in the clone,
      file absent at that revision; the reason is printed).
@@ -76,7 +77,8 @@ def adapt_main(tool, jpath):
     """--adapt TOOL JSON (cwd = the tree the audit ran in): the rows of the audit's JSON as auditall.py keys them, printed as JSON."""
     sys.path.insert(0, str(HERE))
     import auditall
-    data = json.loads(Path(jpath).read_text())
+    text = Path(jpath).read_text()
+    data = text if auditall.TOOLS[tool][0].endswith(".sh") else json.loads(text)
     rows = {}
     for f in auditall.TOOLS[tool][2](data):
         k = auditall.key_of(tool, f)
@@ -220,8 +222,6 @@ def audit_rows(root, e, args, jobs, timeout, auditall):
     """(error, rows) of one run of the entry's audit in `root`."""
     tool = e["tool"]
     script, extra, _ad, _fast = auditall.TOOLS[tool]
-    if script.endswith(".sh"):
-        return "shell audits (gccall) have no JSON rows: no witness possible", []
     path = root / "tools/portable" / script
     if not path.exists():
         return f"the audit script tools/portable/{script} is gone", []
@@ -232,12 +232,18 @@ def audit_rows(root, e, args, jobs, timeout, auditall):
 def _audit_rows(root, e, args, jobs, timeout, auditall, path, out):
     tool = e["tool"]
     extra = auditall.TOOLS[tool][1]
-    cmd = [sys.executable, str(path)] + ([] if tool in auditall.NO_JOBS else ["--jobs", str(jobs)]) + ["--json", str(out)] + list(extra) + args
+    shell = str(path).endswith(".sh")
+    if shell:       # gccall.sh: no --json, the FAIL blocks on stdout are the rows (auditall.run_tool reads them the same way); exit 1 = a file fails
+        cmd = ["bash", str(path), "-j", str(jobs)] + list(extra) + args
+    else:
+        cmd = [sys.executable, str(path)] + ([] if tool in auditall.NO_JOBS else ["--jobs", str(jobs)]) + ["--json", str(out)] + list(extra) + args
     env = dict(os.environ, PYTHONHASHSEED="0", PYTHONFAULTHANDLER="1")
     t0 = time.time()
     rc, so, se = run(["nice", "-n", "15"] + cmd, root, timeout, env)
-    if rc not in auditall.OK_RC.get(tool, (0,)):
+    if rc not in ((0, 1) if shell else auditall.OK_RC.get(tool, (0,))):
         return f"exit {rc} after {time.time() - t0:.0f}s: " + "\n".join((se or so).strip().splitlines()[-6:]), []
+    if shell:
+        out.write_text(so)
     if not out.exists():
         return "no JSON written: " + "\n".join((se or so).strip().splitlines()[-4:]), []
     rc, so, se = run([sys.executable, str(root / "tools/portable/witness.py"), "--adapt", tool, str(out)], root, 300, env)

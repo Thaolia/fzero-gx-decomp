@@ -72,6 +72,7 @@ if __name__ == "__main__" and ("-h" in sys.argv[1:] or "--help" in sys.argv[1:])
 sys.path.insert(0, str(HERE))
 import _clang as C  # noqa: E402
 import trunc_audit as TA  # noqa: E402
+import _only  # noqa: E402
 from _clang import K, ci, scan, source_files  # noqa: E402
 
 TK = ci.TypeKind
@@ -360,7 +361,7 @@ def main():
     valued = {"--only", "--jobs", "--json", "--md", "--raw", "--from-raw", "--triage"}
     explicit = [a for i, a in enumerate(sys.argv[1:], 1)
                 if a.endswith(".c") and "=" not in a and sys.argv[i - 1] not in valued and Path(a).exists()]
-    files = source_files(sys.argv, data=True)
+    files = source_files(_only.read_all(sys.argv), data=True)     # --only narrows the rows, not the parse: the census and the round trips span files (r790)
     for a in sys.argv[1:]:
         if "=" in a and a.split("=")[0].endswith(".c"):
             tree, new = a.split("=", 1)

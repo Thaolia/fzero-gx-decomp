@@ -72,6 +72,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fnptr_audit as FA  # noqa: E402
+import _only  # noqa: E402
 from _clang import K, ci, rel, scan, source_files  # noqa: E402
 from stack_audit import binop, unop  # noqa: E402
 
@@ -887,7 +888,7 @@ def solve(res):
 
 def main(argv):
     explicit = [a for a in argv[1:] if a.endswith(".c") and "=" not in a and Path(a).exists()]
-    files = source_files(argv, data=True)
+    files = source_files(_only.read_all(argv), data=True)     # --only narrows the rows, not the parse: a cut and its read back are in different files (r790)
     for a in argv[1:]:
         if "=" in a and a.split("=")[0].endswith(".c"):
             tree, new = a.split("=", 1)

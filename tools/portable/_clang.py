@@ -334,7 +334,7 @@ def _scan_env(salt, shared=None):
     for a in sys.argv[1:]:
         if skip:
             skip = False
-        elif a in ("--json", "--md", "--jobs", "--raw", "--from-raw"):
+        elif a in ("--json", "--md", "--jobs", "--raw", "--from-raw", "--only"):    # --only narrows a report (r790): the entries of a file are the same
             skip = True
         elif (not a.endswith(".c") or "=" in a) and a not in ("--list", "--first-reader"):
             args.append(a)

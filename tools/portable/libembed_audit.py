@@ -68,7 +68,7 @@ unk_C8, unk_EC, unk_F4 of SndVoice (HIGH); the working tree reports none of them
 Usage (decomp root, system python3 with python3-clang):
   python3 tools/portable/libembed_audit.py [FILE.c ...] [--only SUBSTR] [--rev REV] [--all] [--jobs N]
         [--json OUT] [--md OUT] [--port PORT_ROOT]
-  --only SUBSTR  scan the files whose path contains SUBSTR and report rows whose file, symbol or type does
+  --only SUBSTR  report the rows whose file, symbol or type contains SUBSTR (the whole tree is still read, r790); FILE.c arguments report their file's rows
   --rev REV      read include/ and the listed (or selected) files from git revision REV
   --all          also print INFO and LOW rows
 Exit status: 0 (findings are a report, not a failure).
@@ -90,6 +90,7 @@ if __name__ == "__main__" and ("-h" in sys.argv[1:] or "--help" in sys.argv[1:])
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang  # noqa: E402
+import _only  # noqa: E402
 import portflags  # noqa: E402
 
 ci, K, ROOT = _clang.ci, _clang.K, _clang.ROOT
@@ -743,7 +744,10 @@ def main():
         subprocess.run("git archive %s include src | tar -x -C %s" % (rev, tmp), shell=True, check=True, cwd=ROOT)
         root = ROOT_TREE = tmp
     common = portflags.clang_front(port) + ["-I", str(root / "include"), "-I", str(port / "build/probe/include"), *portflags.version_defines("GFZE01"), "-ferror-limit=0", "-w"]
-    files = explicit or _clang.source_files(sys.argv, data=True)
+    # --only narrows the rows, not the parse: the sizes of the game's own records come from the files that define them (r790);
+    # explicit files are reported on, the rest of the tree is still read
+    files = _clang.source_files(_only.read_all(sys.argv), data=True)
+    files += [f for f in explicit if f not in files]
     jobs = []
     for f in files:
         p = root / f
@@ -785,7 +789,9 @@ def main():
     show_all = "--all" in sys.argv
     order = {"HIGH": 0, "MEDIUM": 1, "LOW": 2, "INFO": 3}
     findings = sorted(findings, key=lambda f: (order[f["rank"]], f["cls"], f["file"], f["line"], f["sym"]))
-    if only and not explicit:
+    if explicit:
+        findings = [f for f in findings if f["file"] in explicit]
+    if only:
         findings = [f for f in findings if only in f["file"] or only in f["sym"] or only in f["fn"] or only in f["type"]]
     shown = [f for f in findings if show_all or f["rank"] in ("HIGH", "MEDIUM")]
     cnt = defaultdict(int)

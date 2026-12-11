@@ -50,13 +50,15 @@ does not.
 Usage (from the repository root):
     python3 tools/portable/fnptr_audit.py [--only SUBSTR] [--jobs N] [--all] [--json OUT] [--md OUT] [FILE.c ...] [TREE.c=OLDCOPY.c ...]
 (TREE.c=OLDCOPY.c scans OLDCOPY.c in place of TREE.c: validation on a pre-fix text; the other files of
-the tree are scanned as they are, so the installed callees are still found)
+the tree are scanned as they are, so the installed callees are still found). `--only SUBSTR` narrows the rows to the files that match;
+the callees a site resolves to are read from the whole tree (r790: it used to narrow the parse as well and lost them).
 """
 import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _only  # noqa: E402
 from _clang import K, ci, rel, scan, source_files, strip  # noqa: E402
 from stack_audit import binop, unop  # noqa: E402
 
@@ -483,20 +485,20 @@ def report(res, show_all):
 
 def main(argv):
     explicit = [a for a in argv[1:] if a.endswith(".c") and "=" not in a and Path(a).exists()]
-    files = source_files(argv, data=True)
+    only = _only.value(argv)        # the report only: the callees a site resolves to are installed by other files (r790)
+    files = source_files(_only.read_all(argv), data=True)
     for a in argv[1:]:
         if "=" in a and a.split("=")[0].endswith(".c"):
             tree, new = a.split("=", 1)
             new = str(Path(new).resolve())
             SUBST[new] = tree
             files = [f for f in files if f != tree] + [new]
-    if explicit and "--only" not in argv:
-        # callees are still resolved against the whole tree; only the reports are narrowed
-        pass
     res = list(scan(files, per_file, label="files", cache=True, salt=sorted(SUBST.items())))
     out = report(res, "--all" in argv)
     if explicit:
         out = [o for o in out if o["file"] in explicit]
+    if only:
+        out = [o for o in out if only in o["file"]]
     for o in out:
         print(f"{o['sev'].upper():4} {o['cls']:8} {o['file']}:{o['line']} {o['fn']}: "
               f"{o['slot']} -> {o['callee'] or '-'}: {o['detail']}")

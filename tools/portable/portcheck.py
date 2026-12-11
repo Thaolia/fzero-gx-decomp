@@ -30,8 +30,11 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
          compile, a symbol defined twice. FAIL on a HIGH row. The first run compiles the whole tree (minutes, cached
          in .fzgx/portable/linkcheck_cache). Skipped when no src/ or include/ file changed.
   lint   `uv run tools/fzgx.py lint` with --lint
-  audits tools/portable/auditall.py --files <affected .c> with --audits: the portability audits that scan only the
-         given files (stride_audit, evalorder_audit, localinit_audit, deadcopy_audit, gccall) against state/portable/audit_baseline.json; a finding
+  audits tools/portable/auditall.py --files <affected .c> with --audits: the portability audits that take files
+         (stride_audit and evalorder_audit read the whole tree, from the parse cache, and report the given files since r790: a callee's size or
+         writes and a record's size are evidence from other files, a one-file scan made the car.c `508 Add` row of fn_1_83694; localinit_audit,
+         deadcopy_audit, gccall scan only the given files). The first run of this form on a tree is a cold whole-tree parse of stride and
+         evalorder (about 100 s and 500 s: over the audit budget below, WARN once), the next ones are warm. The rows are compared against state/portable/audit_baseline.json; a finding
          of severity med or higher missing from the baseline fails. The whole-tree audits are not run here
          (`python3 tools/portable/auditall.py` runs all of them, ~30 min niced).
   audits all   (`--audits all`) the audits that bit the port, on the change and against the baseline: stride evalorder
@@ -44,7 +47,7 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
          tools/portable/portcheck_known.json (`portaudits.py --write-known`; without that file `likely` is only
          listed). Each audit runs as
          auditall.py runs it (whole tree, warm scan cache .fzgx/portable/scan_cache) and its rows are filtered to the
-         changed files and their includers; stride/evalorder/localinit/gccall scan only those files. The time of each
+         changed files and their includers; stride/evalorder read the whole tree and report those files, localinit/gccall scan only those files. The time of each
          audit is printed with its row and the totals as `audits: N nouveaux (K high), M connus`. At most 4 jobs
          (parser processes) in all, niced. See tools/portable/portaudits.py.
          The audits that parse the sources run with `--regional` (the PAL/JP fragment units of the *_regional.c files,

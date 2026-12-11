@@ -30,7 +30,8 @@ code that compiles for the host only (`#ifdef __MWERKS__` branches are not parse
   python3 tools/portable/evalorder_audit.py [--only SUBSTR] [--files F.c ...] [--include-dir D] [--jobs N]
         [--min-sev high|info] [--json OUT.json] [--md OUT.md]
 
-`--files` scans exactly those files (scratch copies of old sources) instead of the units of the build;
+`--files` scans exactly those files (scratch copies of old sources) instead of the units of the build; `--only SUBSTR` and plain FILE.c
+arguments narrow the rows to those files, the scan is the whole tree (r790: a callee's writes are read from its definition);
 `--include-dir` puts a directory ahead of include/. Exit status is 0.
 """
 import collections
@@ -41,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang as C  # noqa: E402
+import _only  # noqa: E402
 import portflags  # noqa: E402
 
 ci = C.ci
@@ -463,9 +465,9 @@ def main():
             files.append(sys.argv[i])
             i += 1
     else:
-        files = [a for a in sys.argv[1:] if a.endswith(".c") and Path(a).exists()]
-        if not files:
-            files = C.source_files(sys.argv, data=True)
+        # FILE.c arguments and --only narrow the rows, not the scan: a callee's global writes are read from its definition in another file (r790)
+        explicit = _only.positional(sys.argv)
+        files = _only.with_explicit(C.source_files(_only.read_all(sys.argv), data=True), explicit)
     if opt("--include-dir"):
         C.ARGS[0:0] = ["-I", str(Path(opt("--include-dir")).resolve())]
     C.ARGS.extend(["-Wunsequenced", *portflags.pick("-fsigned-char")])
@@ -479,8 +481,12 @@ def main():
     eff = closure(summ)
     findings = analyse(results, summ, eff)
     only = opt("--only")
-    if "--files" not in sys.argv and only:
-        findings = [f for f in findings if only in f["file"] or only in f["fn"]]
+    if "--files" not in sys.argv:
+        if explicit:
+            want = _only.rels(explicit)
+            findings = [f for f in findings if _only.listed(f["file"], want)]
+        if only:
+            findings = [f for f in findings if only in f["file"] or only in f["fn"]]
     if opt("--min-sev") == "high":
         findings = [f for f in findings if f["sev"] == "high"]
     errs = sum(r["errs"] for r in results)

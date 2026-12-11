@@ -18,8 +18,6 @@ extern u32 fn_1_157920(void);
 extern void fn_1_4060(void);
 
 /* fzgx:begin fn_1_1577D0 */
-extern f32 lbl_1_rodata_D920;
-
 typedef CreditRecord Obj_1_bss_8F574_At0;
 CHECK_SIZE(Obj_1_bss_8F574_At0, 0x1C);
 
@@ -35,7 +33,7 @@ uptr lbl_1_data_4C788[3] = {(uptr)lbl_1_data_4A430, (uptr)lbl_1_data_4B368, (upt
 
 f32 fn_1_1577D0(u32 arg0, u32 arg1, f32 arg2) {
     lbl_1_bss_8F568 = arg0;
-    lbl_1_bss_8F56C = lbl_1_rodata_D920;
+    lbl_1_bss_8F56C = 0.0f;
     lbl_1_bss_8F570 = arg2;
     lbl_1_bss_8F574 = (Obj_1_bss_8F574_At0 *)lbl_1_data_4C788[(s8)arg1];
     lbl_1_bss_8F578 = 1;

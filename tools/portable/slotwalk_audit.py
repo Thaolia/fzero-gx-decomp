@@ -35,7 +35,7 @@ copied into a pointer array by `memcpy`, a walk written as `*(void **)((u8 *)p +
 parameter is an integer address. The join is by function NAME across files (two static helpers of one name, or the PAL/JP fragments,
 share their facts).
 
-  python3 tools/portable/slotwalk_audit.py [FILE.c ...] [--only SUBSTR] [--jobs N] [--rev REV] [--all] [--check] [--json OUT]
+  python3 tools/portable/slotwalk_audit.py [FILE.c ...] [--only SUBSTR (rows of the matching files; the scan is the whole tree)] [--jobs N] [--rev REV] [--all] [--check] [--json OUT]
         [--triage F | --no-triage] [--no-scan-cache]
   --all     also the triaged rows and the walkers with no caller that hands a record
   --check   exit status 1 when an untriaged proved/likely row is shown (default 0: the rows are a report)
@@ -96,6 +96,7 @@ if __name__ == "__main__":
     _rev_reexec()
 
 import _clang as C  # noqa: E402
+import _only  # noqa: E402
 from _clang import K, ci  # noqa: E402
 
 TK = ci.TypeKind
@@ -428,7 +429,8 @@ def main():
     argv = sys.argv[1:]
     pos = [a for a in argv if a.endswith(".c") and not a.startswith("--")
            and argv[argv.index(a) - 1] not in ("--only", "--json", "--jobs", "--triage")]
-    files = [str(C.ROOT / f) for f in C.source_files(argv)]
+    only = _only.value(argv)      # the report only: a walker and the record handed to it are often in different files (r790)
+    files = [str(C.ROOT / f) for f in C.source_files(_only.read_all(argv))]
     if pos:
         known = [f for f in files if any(f.endswith(p) for p in pos)]
         files = known + [str((C.ROOT / p).resolve()) for p in pos if not any(f.endswith(p) for f in known)]
@@ -488,6 +490,8 @@ def main():
         if r["why"]:
             r["rank"] = "triaged"
         out.append(r)
+    if only:
+        out = [r for r in out if only in r["file"]]
     show = [r for r in out if r["rank"] in ("proved", "likely") or "--all" in argv]
     for r in sorted(show, key=lambda r: ({"proved": 0, "likely": 1, "weak": 2, "triaged": 3}[r["rank"]], r["file"], r["line"])):
         tgt = ("-> %s arg %d" % (r["callee"], r["arg"])) if r["check"] == "call" else "walked in place"

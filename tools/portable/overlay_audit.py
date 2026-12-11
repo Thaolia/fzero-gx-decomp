@@ -39,6 +39,7 @@ a union-like cast; pointer-typed locals copied from a global are not followed. C
 
 Usage (run from the decomp root, system python3 with python3-clang):
   python3 tools/portable/overlay_audit.py [FILE.c ...] [--only SUBSTR] [--jobs N] [--json OUT]
+      (--only: the rows whose file contains SUBSTR, the whole tree is parsed; FILE.c: exactly those files are the views compared)
       [--md OUT] [--raw OUT.pickle] [--load RAW.pickle] [--rev REV] [--port PORT_ROOT]
 `--rev REV` reads the named files and the whole include/ tree from git revision REV (a historic
 defect, e.g. `--rev ed783c3b~1 src/rel/main_rel/ord_tbl.c src/rel/main_rel/coli.c ...`); the files
@@ -58,6 +59,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang  # noqa: E402
+import _only  # noqa: E402
 import portflags  # noqa: E402
 
 ci, K, ROOT = _clang.ci, _clang.K, _clang.ROOT
@@ -490,7 +492,9 @@ def main():
         subprocess.run("git archive %s include | tar -x -C %s" % (rev, tmp), shell=True, check=True, cwd=ROOT)
         root = tmp
     common = portflags.clang_front(port) + ["-I", str(root / "include"), "-I", str(port / "build/probe/include"), *portflags.version_defines("GFZE01"), "-ferror-limit=0", "-w"]
-    files = explicit or _clang.source_files(sys.argv, data=True)
+    # --only narrows the rows, not the parse: a view is compared with the other definitions of its object, which are in other files (r790);
+    # the FILE.c arguments stay the set of views compared (`--rev` on a historic defect)
+    files = explicit or _clang.source_files(_only.read_all(sys.argv), data=True)
     jobs = []
     for f in files:
         real = ROOT / f
@@ -528,6 +532,8 @@ def main():
     if opt("--raw"):
         Path(opt("--raw")).write_bytes(pickle.dumps(results))
     findings = sorted(evaluate(results), key=lambda f: (f["check"], f["sym"], f["file"], f["line"]))
+    if opt("--only") and not explicit:
+        findings = [f for f in findings if _only.keep(opt("--only"), f["file"])]
     by = collections.Counter(f["check"] for f in findings)
     lines = ["# overlay_audit", "", f"{len(findings)} finding(s): " + ", ".join(f"{c} {n}" for c, n in sorted(by.items())), ""]
     lines += [f"- [{f['check']}] {f['sym']}: {f['msg']}" for f in findings]

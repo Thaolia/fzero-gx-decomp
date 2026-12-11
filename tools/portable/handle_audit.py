@@ -60,6 +60,7 @@ import clang.cindex as ci
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang  # noqa: E402
+import _only  # noqa: E402
 import handle_viewptr  # noqa: E402
 from _clang import K, scan, source_files  # noqa: E402
 from _clang import rel as _rel  # noqa: E402
@@ -474,13 +475,14 @@ def main(argv):
     skip = {i + 1 for i, a in enumerate(argv) if a in valued}
     explicit = [a for i, a in enumerate(argv[1:], 1) if i not in skip and a.endswith(".c")]
     report_only = None
+    only = _only.value(argv)        # the report only: the stores and the widened sites that give a row its confidence are in other files (r790)
     if explicit:
-        base = source_files(argv) if "--context-all" in argv else []
+        base = source_files(_only.read_all(argv)) if "--context-all" in argv else []
         files = base + [e for e in explicit if e not in base]
         report_only = {rel(str(Path(e).resolve())) or e for e in explicit}
         report_only |= set(explicit)
     else:
-        files = source_files(argv)
+        files = source_files(_only.read_all(argv))
     results = list(scan(files, per_file, 0, cache=True))
 
     ctxs = {"mmu_keys": set(), "stores": collections.defaultdict(set)}
@@ -510,7 +512,7 @@ def main(argv):
             widen_keys[w["key"]].append(w)
 
     def keep(path):
-        return report_only is None or path in report_only
+        return (report_only is None or path in report_only) and _only.keep(only, path)
 
     rows, seen = [], set()
     for w in widen:

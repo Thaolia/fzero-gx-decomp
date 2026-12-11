@@ -2866,6 +2866,9 @@ def main():
             rels = _clang.source_files([])
         if "--only" in sys.argv:
             rels = [r for r in rels if opt("--only") in r]
+            if not opt("--index"):
+                print("lp64_audit: --only narrows the parse; X, P and C-infer rows join the definitions of every file, so without --index "
+                      "(the x_defs/p_defs of a whole-tree report) the rows can be fewer than the whole tree's", file=sys.stderr)
         files = [(str(ROOT / r), r, None) for r in rels if (ROOT / r).exists()]
     jobs = []
     for path, as_, incdir in files:

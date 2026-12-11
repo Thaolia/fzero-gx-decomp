@@ -37,6 +37,7 @@ Keys: `U-idx|file|function|`table[node]` stride S`.
 
   python3 tools/portable/uidx_audit.py [FILE.c ...] [--only SUBSTR] [--jobs N] [--rev REV] [--all] [--check] [--json OUT]
         [--triage F | --no-triage] [--no-scan-cache] [--regional]
+  --only    the rows of the files that match; the scan is the whole tree (r790: a negative value reaches an index from callers in other files)
   --all     also the guarded and triaged rows
   --check   exit status 1 when an untriaged high/med row is shown (default 0: the rows are a report)
 Validated: `--rev b0bbc69a~1 --only car.c` (the tree before M-155's host CAR_SLOT) reports `fn_1_862A8` and its siblings, fed by the signed
@@ -100,6 +101,7 @@ if __name__ == "__main__":
     _rev_reexec()
 
 import _clang as C  # noqa: E402
+import _only  # noqa: E402
 from _clang import K, ci  # noqa: E402
 
 TK = ci.TypeKind
@@ -750,7 +752,8 @@ def main():
     argv = sys.argv[1:]
     pos = [a for a in argv if a.endswith(".c") and not a.startswith("--")
            and argv[argv.index(a) - 1] not in ("--only", "--json", "--jobs", "--triage")]
-    files = [str(C.ROOT / f) for f in C.source_files(argv)]
+    only = _only.value(argv)      # the report only: a value reaches an index through callers in other files (r790)
+    files = [str(C.ROOT / f) for f in C.source_files(_only.read_all(argv))]
     if pos:
         known = [f for f in files if any(f.endswith(p) for p in pos)]
         files = known + [str((C.ROOT / p).resolve()) for p in pos if not any(f.endswith(p) for f in known)]
@@ -890,6 +893,8 @@ def main():
         rows.append(row)
     order = {"high": 0, "med": 1, "guarded": 2, "triaged": 3}
     rows.sort(key=lambda r: (order[r["rank"]], r["file"], r["line"], r["fn"]))
+    if only:
+        rows = [r for r in rows if only in r["file"]]
     show = [r for r in rows if r["rank"] in ("high", "med") or "--all" in argv]
     for r in show:
         print("[%s] U-idx %s:%d %s: `%s[%s]` (%s, %s, stride %d)%s <- %s%s%s" % (

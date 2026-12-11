@@ -38,6 +38,7 @@ import re
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
+import _only  # noqa: E402
 from _clang import ARGS, K, ROOT, generated_header, rel, scan, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 
@@ -152,13 +153,9 @@ def judge(d, f):
 
 
 def main(argv):
-    files = source_files(argv, data=True)
-    if "--only" not in argv:
-        files = sorted(set(files) | {str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*_regional.c")})
-    else:
-        sub = argv[argv.index("--only") + 1]
-        files = sorted(set(files) | {str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*_regional.c")
-                                     if sub in str(p)})
+    only = _only.value(argv)      # the report only: a declaration is compared with a definition that another file holds (r790)
+    files = source_files(_only.read_all(argv), data=True)
+    files = sorted(set(files) | {str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*_regional.c")})
     decls, defs = [], {}
     for path, rows in zip(files, scan(files, per_file, label="files", cache=True)):
         for d in rows:
@@ -189,6 +186,8 @@ def main(argv):
                         "severity": SEVERITY[check], "file": d["file"], "function": d["name"], "why": why,
                         "declared": d["sig"], "definition": f["sig"], "defined_in": f["file"],
                         "generated": d["file"].startswith("include/") and generated_header(d["file"])})
+    if only:
+        res = [r for r in res if only in r["file"]]
     if "--defects-only" in argv:
         res = [r for r in res if r["severity"] == "defect"]
     res.sort(key=lambda r: (r["severity"], r["check"], r["file"], r["function"], r["key"]))
