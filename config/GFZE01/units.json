@@ -1234,7 +1234,7 @@
   },
   {
     "module": "customize",
-    "source": "rel/customize/customize/fn_3_BD98.c",
+    "source": "rel/customize/emb_memcard.c",
     "symbols": [
       "fn_3_BD98",
       "fn_3_BE10",
@@ -1252,7 +1252,7 @@
     "matching_for": ["GFZE01"],
     "mw_version": null,
     "extra_cflags": [],
-    "tu": "rel/customize/emb_memcard.c"
+    "collapsed": true
   },
   {
     "module": "customize",

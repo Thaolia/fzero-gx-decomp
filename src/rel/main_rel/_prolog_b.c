@@ -2628,6 +2628,18 @@ u32 fn_1_451C(void) {
 }
 /* fzgx:end fn_1_451C */
 
+#ifndef __MWERKS__
+/* Host only (class 51, owner go 2026-12-11): retail's heap never fills, so its callers have no failure path; on the host a full heap
+   (M-105) used to surface as a fault at 0, 0x20 or 0xFC far from the cause. Say which heap, how much, and who asked (the file argument is
+   printed as an address: it is not guaranteed to be a host string). fatal is set where a NULL result is dereferenced at once. */
+static void fzgx_alloc_failed(int heap, s32 size, const char *file, int line, int fatal) {
+    OSReport("fzgx: heap %d cannot give %d bytes (caller file %lx line %d)\n", heap, (int)size, (unsigned long)(uptr)file, line);
+    if (fatal) {
+        OSPanic("_prolog_b.c", __LINE__, "heap allocation failed (see the line above)");
+    }
+}
+#endif
+
 /* fzgx:begin fn_1_45D0 */
 void *fn_1_45D0(int heap, s32 size, const char *file, int line) {
     void *ptr;
@@ -2639,6 +2651,9 @@ void *fn_1_45D0(int heap, s32 size, const char *file, int line) {
     ptr = fn_80009830(heap, size, file, line);
     if (ptr == NULL) {
         fn_800090A4(heap);
+#ifndef __MWERKS__
+        fzgx_alloc_failed(heap, size, file, line, 0);
+#endif
         return NULL;
     }
     return ptr;
@@ -2656,6 +2671,9 @@ void *fn_1_4630(int heap, s32 size, const char *file, int line) {
         void *block = fn_80009830(heap, size, file, line);
         if (block == NULL) {
             fn_800090A4(heap);
+#ifndef __MWERKS__
+            fzgx_alloc_failed(heap, size, file, line, 1);
+#endif
             ptr = NULL;
         } else {
             ptr = block;

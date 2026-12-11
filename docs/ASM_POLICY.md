@@ -122,6 +122,11 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
 - `.bss`-order helpers (owner, 2026-12-08, r710): a plain `static` helper that MWCC inlines into its caller and that exists to name the
   `.bss` objects in retail's first-use order (`sfdmpv_copy_bufs`, `sfdmpv_copy_pair` in `sfd_mpv.c`, `fn_12_388C4_format` in `mwsfdlib.c`) is
   treated like the pool-order helpers below: no marker, an extension of the r690 rule to the `.bss` order. It is not a placeholder (it is called).
+- Dead retail statics with a retail trace (owner, 2026-12-11, r790): `get_tex_id` and `font_test` in `main_rel/font.c` are functions the original wrote
+  and the link stripped (retail holds their strings and constants: the error text `ARAM FONT SEARCH ERROR at get_tex_id` in `.data 1C39C`; the magenta colour,
+  240.0f, 0.09f, 0.095f and "It's Font\nTest." for `font_test`). Their bodies and `font_test`'s name are reconstructions, so they are written as
+  ordinary code with a plain comment ("Original dead static") and no marker: 794 -> 792. `font_int_to_float` has no name or string trace (only a
+  `.rodata 10F8` constant), so it stays a marked placeholder. `strip_allow.txt` lines 50 and 53 still say "placeholder".
 - The `__rlwnm` intrinsic is original code (owner, 2026-12-08, r710). A variable-count bit test that no C spelling reproduces (24 spellings measured
   for `fn_1_F89E4`, `fn_1_F8CF0`, `fn_1_F8C50`: none identical) is written with the `__rlwnm` intrinsic and carries no marker, as already in
   `story_mode_b.c`, `emblem.c`, `toolkit_regional.c`, `sel.c` and `emb_memcard_b.c`. The 12 sites of `spline_d_b.c` and their 12 copies in
