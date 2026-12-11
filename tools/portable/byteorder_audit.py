@@ -77,6 +77,25 @@ USR over every file scanned (definitions, views and reads live in different file
               A/C-infer classes). Missed: reads through a pointer loaded from raw offsets (`*(u8 **)(base + k)`),
               through the result of a call (`*fn(...)`), two-level pointers (`(*words)[0]`), and 2+ calls deep.
 
+  D-blob      (r780) the compile-time twin of D-file: a table of 1- or 2-byte integers initialised in disc byte order (`const u8
+              t[] = {0x12, 0x34, ...}`, a retail `.rodata`/`.data` object: the blobword_audit.py byte-array objects whose aligned
+              groups change value when byte-swapped) read natively as 2/4-byte integers or floats through a pointer that
+              W-cast / B-bytes cannot follow because the view is not in the expression: a pointer variable (local, global, record
+              member; `const void *p = t; ((u32 *)p)[i]`), an element of a pointer table (`{t_a, t_b}`, `(uptr)t_a`), a returned
+              pointer, a `const void *` parameter the callee reads wider (`--disc-hops`, default one call deep), a cast to a record
+              with f32 members (`r->x`). The flow is D-file's (assignments, initialisers, returns, memcpy-like copies, parameters),
+              forwards from the tables only. Silent: the table converted in place (a call to a `*to_host*` / `bswap*` function or an
+              in-place `p[i] = f(p[i])` store on it, on a pointer derived from it, or on a callee's parameter it reaches), reads
+              through FZGX_BE*_LOAD (a function call on the host), byte reads, `memcpy` into a byte buffer, tables whose groups are
+              palindromes, tables of host numbers (`u32` initialisers), and a read that names the table itself (W-cast / B-bytes).
+              `high` = no call crossed, `medium` = one call deep. The message names the reader's side (`w <- p`), the evidence the table.
+              False positives: one pointer variable reused for a table and for an unrelated buffer (flow-insensitive), a callee that
+              takes the table through a `void *` it only forwards, a table the host converts through a route the audit does not see
+              (a conversion function not named like one). Missed: records with byte members (`{u32 a; u8 pad[N];}` objects:
+              a typed read of their own members cannot be told from a native read of bytes; W-cast sees the direct casts), a record
+              copied by value out of the table (`FxRec v = *r;` then `v.x`), pointers loaded from raw offsets, two calls deep.
+              `--no-blob` skips it. Fixture: tools/portable/byteshapes_fixture.c, `byteshapes_check.py`.
+
 Disc data read natively through pointers into loaded files is also the D check of lp64_audit.py (not repeated).
 Each finding carries `sev`: `high` (initialiser evidence for the object, or a double split read), `medium`
 (plausible, weaker evidence) or `info` (a store through the view, copies of unknown data). `--min-sev` filters.
@@ -90,7 +109,7 @@ copies of whole data sections) are skipped and counted; at most 4096 leaves per 
 
   python3 tools/portable/byteorder_audit.py [--only SUBSTR] [--files F.c ...] [--include-dir D] [--jobs N]
         [--min-sev high|medium|info] [--list] [--json OUT.json] [--md OUT.md]
-        (D-file: `--disc-hops N` calls followed into parameters, default 1; `--no-disc` skips the check)
+        (D-file, D-blob: `--disc-hops N` calls followed into parameters, default 1; `--no-disc` skips D-file, `--no-blob` D-blob)
 
 `--files` scans exactly those files (scratch copies of old sources) instead of the units of the build;
 `--include-dir` puts a directory ahead of include/ (old copies of headers, quoted includes).
@@ -98,6 +117,7 @@ copies of whole data sections) are skipped and counted; at most 4096 leaves per 
 """
 import collections
 import json
+import math
 import linecache
 import re
 import sys
@@ -115,6 +135,8 @@ FLOATKINDS = {TK.FLOAT, TK.DOUBLE, TK.LONGDOUBLE}
 ARRKINDS = (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY)
 MAX_VAR_BYTES = 262144      # larger initialisers (scaffold copies of whole data sections) are skipped
 LEAF_CAP = 4096
+HOSTADJ = ("FZGX_U8_", "FZGX_S16_", "FZGX_BE")      # an initialiser leaf spelt with one of these is already in host order for its reader
+BVAL_CAP = 4096             # initialiser values kept per 1/2-byte integer object (D-blob: is the table disc-order data)
 SAFE_BODY = re.compile(r"FZGX_F64_|FzgxF64Words|FZGX_BE\d*_|FZGX_BE_F32|FONT_COLOR_")
 SKIP_LINE = re.compile(SAFE_BODY.pattern)      # rebuilt by safe_macros() with the macros defined over those helpers
 ASSIGN = ci.BinaryOperator.Assign
@@ -292,6 +314,17 @@ def leaf_tokens(leaf):
     return re.findall(r"[A-Za-z_]\w*|0[xX][0-9a-fA-F]+[uUlL]*|\d+[uUlL]*|\S", txt)
 
 
+def macro_head(leaf):
+    """[name] of the macro whose expansion made this leaf (libclang gives such a leaf an empty extent at the macro call), else []."""
+    f = leaf.extent.start.file
+    if f is None:
+        return []
+    if f.name not in _src:
+        _src[f.name] = Path(f.name).read_bytes()
+    m = re.match(rb"[A-Za-z_]\w*", _src[f.name][leaf.extent.start.offset:leaf.extent.start.offset + 64])
+    return [m.group(0).decode("latin-1")] if m else []
+
+
 def literal_value(leaf):
     """(wrapped, value or None) of an initialiser leaf, read from its tokens."""
     toks = leaf_tokens(leaf)
@@ -320,7 +353,7 @@ class Defs:
         self.var = ""
         self.vars = {}
 
-    def leaf(self, key, name, fl, esz, cls, wrapped, value, nonzero):
+    def leaf(self, key, name, fl, esz, cls, wrapped, value, nonzero, bval=None, hostadj=False):
         self.n += 1
         if self.var:
             v = self.vars.setdefault(self.var, {"key": self.var, "name": self.owner, "file": fl[0], "line": fl[1],
@@ -332,7 +365,10 @@ class Defs:
                     v["words"].append(value)
         d = self.o.setdefault(key, {"name": name, "file": fl[0], "line": fl[1], "esz": esz, "cls": cls,
                                     "words": [], "wrapped": False, "data": False, "owner": self.owner,
-                                    "first": (wrapped, value)})
+                                    "first": (wrapped, value), "bvals": [], "hostadj": False})
+        d["hostadj"] |= hostadj
+        if esz in (1, 2) and cls == "int" and len(d["bvals"]) < BVAL_CAP:
+            d["bvals"].append(bval)
         if cls == "int" and esz == 4:
             if wrapped:
                 d["wrapped"] = True
@@ -387,9 +423,15 @@ def consume(defs, src, t, key, name, fl):
             return True
     u = unit(t)
     wrapped, val = (False, None)
+    bval, hostadj = None, False
     if u[1] == "int" and u[0] == 4:
         wrapped, val = literal_value(nd)
-    defs.leaf(key, name, fl, u[0], u[1], wrapped, val, not (val == 0 and not wrapped))
+    elif u[1] == "int" and u[0] in (1, 2):
+        bval = literal_value(nd)[1]
+        if bval is not None:
+            bval &= (1 << (8 * u[0])) - 1
+        hostadj = any(t.startswith(HOSTADJ) for t in (leaf_tokens(nd) or macro_head(nd)))      # FZGX_U8_PAIR(S)/QUAD, FZGX_S16_PAIR: written for the typed read
+    defs.leaf(key, name, fl, u[0], u[1], wrapped, val, not (val == 0 and not wrapped), bval, hostadj)
     return True
 
 
@@ -734,6 +776,8 @@ DISC_LOADERS = {"DVDRead": 1, "DVDReadPrio": 1, "DVDReadAsync": 1, "DVDReadAsync
 DISC_COPIERS = {"memcpy": (0, 1), "memmove": (0, 1), "fn_80008BA8": (0, 1)}      # (destination, source)
 LIBC_CALLEES = {"memcpy", "memmove", "memset", "memcmp", "strcpy", "strncpy", "strcat", "strncat", "strcmp", "strncmp",
                 "strlen", "strchr", "strrchr", "strstr", "sprintf", "snprintf", "vsprintf", "printf", "OSReport", "memchr"}
+# D-blob: a call that converts its buffer argument in place (the AHX_TABLE_TO_HOST shape); a load/store helper does not
+CONVERT_RE = re.compile(r"to_host|bswap|byteswap|swap_in_place|convert_be", re.I)
 SWAPPISH = re.compile(r"swap|bswap|byteswap|endian|fzgx_be\w*_(?:load|store)", re.I)
 DISC_HOPS = 1                     # how many calls an argument may be followed into a parameter
 
@@ -741,7 +785,8 @@ DISC_HOPS = 1                     # how many calls an argument may be followed i
 def disc_scan(tu, path, pool_lines):
     """Per-file facts of the D-file check: pointer-root keys of assignments, calls, returns, native reads of
     2+ byte numbers and in-place swaps. The merge (disc_merge) joins them across files."""
-    out = {"assign": [], "calls": [], "reads": [], "swaps": [], "rets": [], "wparams": [], "adv": [], "casts": []}
+    out = {"assign": [], "calls": [], "reads": [], "swaps": [], "rets": [], "wparams": [], "adv": [], "casts": [],
+           "iassign": [], "cvt": [], "breads": []}      # iassign / cvt / breads: used by the D-blob check only (blob_merge)
     pidx = {}
 
     def pkey(r):
@@ -778,9 +823,9 @@ def disc_scan(tu, path, pool_lines):
             return {key_of_decl(r)} if r is not None and r.kind == K.FIELD_DECL and addrish(e.type) else set()
         if k == K.ARRAY_SUBSCRIPT_EXPR:
             c = kids(e)
-            if c and canon(c[0].type).kind in ARRKINDS and addrish(e.type):
-                a = strip_all(c[0])                  # a table of pointers: the table itself is the key
-                if a is not None and a.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):
+            a = strip_all(c[0]) if c else None       # (r780) the base is an implicit array-to-pointer cast: its own type is the pointer
+            if a is not None and canon(a.type).kind in ARRKINDS and addrish(e.type):
+                if a.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):          # a table of pointers: the table itself is the key
                     r = a.referenced
                     if r is not None and r.kind in (K.VAR_DECL, K.PARM_DECL, K.FIELD_DECL):
                         return {pkey(r)}
@@ -857,11 +902,133 @@ def disc_scan(tu, path, pool_lines):
             return q.kind == TK.VOID or (q.kind in INTKINDS and size(q) == 1)
         return st.kind in INTKINDS and size(st) == 8
 
+    def init_walk(node, t, key, d=0):
+        """D-blob: the addresses stored by an initialiser (`{a, b}`, `(uptr)a`, `{.data = a}` members) are assignments
+        to the object, to the member for a record, to the table for an array."""
+        t = canon(t)
+        if d > 6:
+            return
+        if node.kind == K.INIT_LIST_EXPR:
+            sub = kids(node)
+            if t.kind == TK.RECORD:
+                for f, ch in zip(t.get_fields(), sub):
+                    init_walk(ch, f.type, key_of_decl(f), d + 1)
+            elif t.kind in ARRKINDS:
+                et = canon(t.element_type)
+                if et.kind in INTKINDS and size(et) < 8:
+                    return                            # a table of numbers holds no address (a large data table costs time here)
+                for ch in sub:
+                    init_walk(ch, t.element_type, key, d + 1)
+        elif addrish(t):
+            src = roots(node)
+            if src:
+                out["iassign"].append((key, sorted(src)))
+
+    def blob_init(var):
+        ch = kids(var)
+        if ch:
+            init_walk(ch[-1], var.type, key_of_decl(var))
+
+    def lit(e):
+        """Value of a small non-negative integer literal, else None."""
+        e = strip_all(e)
+        if e is None or e.kind != K.INTEGER_LITERAL:
+            return None
+        t = next(iter(e.get_tokens()), None)
+        m = re.fullmatch(r"(0[xX][0-9a-fA-F]+|\d+)[uUlL]*", t.spelling) if t is not None else None
+        return int(m.group(1), 0) if m else None
+
+    def addoff(x, y):
+        """(constant, stride) offsets added: the stride is the gcd of the element sizes of the non-literal indexes (None: exact)."""
+        if x is None or y is None:
+            return None
+        st = x[1] if y[1] is None else y[1] if x[1] is None else math.gcd(x[1], y[1])
+        return (x[0] + y[0], st)
+
+    def ptr_off(e, d=0):
+        """(constant, stride) byte offset of the pointer expression `e` from the start of the storage its root names (`p + 0xCC`,
+        `&p->f`, `(u8 *)p + 8`, `p + i`); (0, None) for a bare root; None when unknown. The constant part is a lower bound of the real
+        offset (the root pointer may have moved before)."""
+        e = strip_all(e)
+        if e is None or d > 8:
+            return None
+        if e.kind == K.BINARY_OPERATOR and e.binary_operator == ci.BinaryOperator.Add:
+            c = kids(e)
+            if len(c) != 2:
+                return None
+            base, idx = (c[0], c[1]) if canon(c[0].type).kind in (TK.POINTER,) + ARRKINDS else (c[1], c[0])
+            bt = canon(base.type)                     # the type the sum sees: `(u8 *)p + 8` steps bytes whatever p is
+            sc = size(canon(bt.get_pointee())) if bt.kind == TK.POINTER and canon(bt.get_pointee()).kind != TK.VOID else 1
+            v = lit(idx)
+            return addoff(ptr_off(base, d + 1), (v * max(sc, 1), None) if v is not None else (0, max(sc, 1)))
+        if e.kind == K.UNARY_OPERATOR and is_addr(e):
+            c = kids(e)
+            return lv_off(c[0], d + 1) if c else None
+        return (0, None)
+
+    def lv_off(n, d=0):
+        """(constant, stride) byte offset of the lvalue chain `n` (member, index, deref) from the start of its root's storage."""
+        n = strip_all(n)
+        if n is None or d > 8:
+            return None
+        c = kids(n)
+        if n.kind == K.MEMBER_REF_EXPR and c:
+            b = c[0]                                  # not stripped: `((Rec *)p)->f` names Rec through the cast
+            bt = canon(b.type)
+            rt = canon(bt.get_pointee()) if bt.kind == TK.POINTER else bt
+            try:
+                fo = rt.get_offset(n.spelling)
+            except Exception:
+                return None
+            base = ptr_off(b, d + 1) if bt.kind == TK.POINTER else lv_off(b, d + 1)
+            return None if fo is None or fo < 0 else addoff(base, (fo // 8, None))
+        if n.kind == K.ARRAY_SUBSCRIPT_EXPR and c:
+            v = lit(c[1]) if len(c) > 1 else None
+            b = strip_all(c[0])
+            base = ptr_off(b, d + 1) if canon(b.type).kind == TK.POINTER else lv_off(b, d + 1)
+            es = max(size(n.type), 1)
+            return addoff(base, (v * es, None) if v is not None else (0, es))
+        if n.kind == K.UNARY_OPERATOR and is_deref(n) and c:
+            return ptr_off(c[0], d + 1)
+        return (0, None)
+
+    def copy_temps(body):
+        """Hashes of the local scalars that only receive a value and are only stored to memory (`a = src[0]; dst[0] = a;`): a
+        read assigned to one is a raw copy, the byte order is kept."""
+        roles = {}
+
+        def w(n, parents):
+            if n.kind == K.DECL_REF_EXPR:
+                r = n.referenced
+                if r is not None and r.kind == K.VAR_DECL and r.storage_class != ci.StorageClass.STATIC and \
+                        r.semantic_parent is not None and r.semantic_parent.kind == K.FUNCTION_DECL:
+                    i = len(parents) - 1
+                    while i >= 0 and parents[i].kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR, K.CSTYLE_CAST_EXPR):
+                        i -= 1
+                    p = parents[i] if i >= 0 else None
+                    role = "other"
+                    if p is not None and p.kind == K.BINARY_OPERATOR and p.binary_operator == ASSIGN:
+                        pk = kids(p)
+                        if len(pk) == 2 and strip_all(pk[0]) is not None and strip_all(pk[0]).hash == n.hash:
+                            role = "def"
+                        elif len(pk) == 2 and strip_all(pk[1]) is not None and strip_all(pk[1]).hash == n.hash and \
+                                is_lv_chain(strip_all(pk[0])):
+                            role = "sink"
+                    roles.setdefault(r.hash, set()).add(role)
+            for c in n.get_children():
+                if c.kind != K.TYPE_REF:
+                    w(c, parents + [n])
+        w(body, [])
+        return {h for h, r in roles.items() if r <= {"def", "sink"} and "sink" in r}
+
+    ctemps = set()
+
     def visit(n, parents, fn):
         k = n.kind
         if k == K.CXX_UNARY_EXPR:                  # sizeof / alignof: unevaluated
             return
         if k == K.VAR_DECL:
+            blob_init(n)
             c = kids(n)
             if c and addrish(n.type) and canon(n.type).kind != TK.RECORD:
                 src = roots(c[-1])
@@ -888,6 +1055,7 @@ def disc_scan(tu, path, pool_lines):
                         readsame = any(is_lv_chain(x) and lvbase(x) & S for x in c[1].walk_preorder())
                         if contains_call_with(c[1], S) or (shifty and readsame):
                             out["swaps"].append(sorted(S))
+                            out["cvt"].append(sorted(S))
         elif k == K.UNARY_OPERATOR and addrish(n.type) and not is_deref(n) and not is_addr(n) and \
                 any(t.spelling in ("++", "--") for t in n.get_tokens()):
             c = kids(n)
@@ -912,6 +1080,8 @@ def disc_scan(tu, path, pool_lines):
                     rec.append((i, sorted(r)))
                 if SWAPPISH.search(n.spelling) and r:
                     out["swaps"].append(sorted(r))
+                if CONVERT_RE.search(n.spelling) and r:
+                    out["cvt"].append(sorted(r))
             if rec:
                 l = n.location
                 out["calls"].append((n.spelling, rec, str(l.file) if l.file else "?", l.line))
@@ -932,10 +1102,22 @@ def disc_scan(tu, path, pool_lines):
                     if f == path and l.line not in pool_lines and not SKIP_LINE.search(linecache.getline(f, l.line)):
                         out["reads"].append((f, l.line, fn.spelling, sorted(S), n.type.spelling, size(n.type),
                                              n.kind != K.MEMBER_REF_EXPR))
+                        cp = False
+                        if p is not None and p.kind == K.BINARY_OPERATOR and p.binary_operator == ASSIGN and len(pk) == 2 \
+                                and pk[1] is not None and pk[1].hash == n.hash and pk[0] is not None:
+                            cp = is_lv_chain(pk[0]) or (pk[0].kind == K.DECL_REF_EXPR and pk[0].referenced is not None
+                                                        and pk[0].referenced.hash in ctemps)
+                        elif p is not None and p.kind == K.VAR_DECL and p.hash in ctemps:
+                            cp = True
+                        out["breads"].append((f, l.line, fn.spelling, sorted(S), n.type.spelling, size(n.type), lv_off(n), cp))
         for c in n.get_children():
             if c.kind != K.TYPE_REF:
                 visit(c, parents + [n], fn)
 
+    for v in tu.cursor.get_children():
+        if v.kind == K.VAR_DECL and v.location.file is not None and str(v.location.file) == path and \
+                v.extent.end.offset - v.extent.start.offset <= MAX_VAR_BYTES:
+            blob_init(v)
     for fn in tu.cursor.get_children():
         if fn.kind == K.FUNCTION_DECL and fn.is_definition() and fn.location.file is not None \
                 and str(fn.location.file) == path:
@@ -947,6 +1129,8 @@ def disc_scan(tu, path, pool_lines):
                         out["wparams"].append((f"P:{fn.spelling}:{i}", fn.spelling))
             for b in kids(fn):
                 if b.kind == K.COMPOUND_STMT:
+                    ctemps.clear()
+                    ctemps.update(copy_temps(b))
                     visit(b, [fn], fn)
     return out
 
@@ -1077,6 +1261,163 @@ def disc_merge(results, hops=None, weak=True):
         rows.setdefault((f, ln, fn), (sev, f"{sz}-byte {ty} read through {'' if o.startswith('untyped') else 'a buffer filled by '}{o} ({k}"
                                            f"{', ' + str(c) + ' call(s) deep' if c else ''}) without FZGX_BE*/swap"))
     return [(f, ln, fn, msg, sev) for (f, ln, fn), (sev, msg) in rows.items()]
+
+
+def blob_swap(vals, width):
+    """Some aligned group of `width` known values changes when reversed (blobword_audit.swap_changes)."""
+    for k in range(0, len(vals) - width + 1, width):
+        g = vals[k:k + width]
+        if None not in g and g != g[::-1]:
+            return True
+    return False
+
+
+def blob_changes(sd, sz, off):
+    """Whether a `sz`-byte native read of the seed table `sd` at the offsets `off` (constant, stride: see disc_scan.lv_off; None unknown)
+    gets another value than on a big-endian machine: some possible aligned group of the table's initialiser changes when reversed. An
+    offset at or past the end of the table is another object (a record view laid over a section); an unknown value counts as a change."""
+    if off is None:
+        return bool(sd["chg"].get(sz, sd["chg"].get(4)))
+    c, st = off
+    vals, es = sd["vals"], sd["esz"]
+    offs = range(c, sd["nbytes"], st) if st else [c]
+    for o in list(offs)[:4096]:
+        if o + sz > sd["nbytes"] or o % es:
+            continue
+        g = vals[o // es:o // es + sz // es]
+        if len(g) < sz // es or None in g or g != g[::-1]:
+            return True
+    return False
+
+
+def blob_seeds(defs):
+    """D-blob sources: the keys of the variables initialised as a table of 1- or 2-byte integers (`u8 t[] = {0x12, 0x34, ...}`) in
+    disc byte order. A seed records for each read width whether some aligned group changes value when byte-swapped (`chg`: a 2-byte
+    read of a table whose only non-zero data is `FF FF` gets the same value either way), and its size in bytes. Not seeds: records
+    with byte members (a typed read of their own members would be taken for a native read of bytes), tables with a leaf written
+    with FZGX_U8_PAIR(S)/QUAD, FZGX_S16_PAIR or FZGX_BE* (host order for the typed reader by construction)."""
+    seeds = {}
+    for k, d in defs.items():
+        if not k.startswith("v:") or d["cls"] != "int" or d["esz"] not in (1, 2) or d["wrapped"] or not d["data"] or \
+                d.get("hostadj"):
+            continue
+        vals = list(d.get("bvals") or [])
+        chg = {}
+        if d["esz"] == 1:
+            chg = {2: blob_swap(vals, 2), 4: blob_swap(vals, 4)}
+        else:
+            chg = {4: blob_swap(vals, 2)}
+        if any(chg.values()):
+            seeds[k] = dict(d, chg=chg, vals=vals, nbytes=len(vals) * d["esz"])
+    return seeds
+
+
+def readable(key):
+    """Short name of a flow key for a message: `P:fn:i` is parameter i of fn, `R:fn` the result of fn, else the last USR component."""
+    if key.startswith("P:"):
+        _, fn, i = key.split(":")
+        return f"{fn} param {i}"
+    if key.startswith("R:"):
+        return f"{key[2:]}()"
+    return key.split("@")[-1]
+
+
+def blob_merge(results, defs, hops=None):
+    """D-blob (r780): disc-order byte tables read natively wider than a byte through a pointer the W-cast / B-bytes expression checks
+    cannot follow. The seeds are the byte tables (blob_seeds); the taint spreads the way disc_merge's does (pointer variables,
+    members and tables, initialisers, returns, `memcpy`-like copies, `hops` calls into parameters) but forwards only, one search per
+    table; a read (`p[i]`, `*p`, `p->f` of 2/4-byte integers and floats, from disc_scan) through a tainted key is a row, unless
+      - the read is as wide as the table's elements (an s16 table read as s16), or the table's data does not change at that width,
+      - the read is a raw copy (`*dst++ = *src++`, `a = src[0]; dst[0] = a;`: the byte order is kept),
+      - its constant offset from the start of the storage is at or past the end of the table (a record view laid over a section: the
+        member belongs to another object),
+      - the table is converted in place (a call to a `*to_host*`/`bswap*` function, or an in-place `p[i] = f(p[i])` store, on it, on a
+        pointer derived from it, or on a callee's parameter it reaches).
+    Reads that name the table itself (no variable in between) are W-cast / B-bytes rows already and are not repeated. `sev`: high
+    without a call crossed, medium one call deep."""
+    hops = DISC_HOPS if hops is None else hops
+    seeds = blob_seeds(defs)
+    if not seeds:
+        return []
+    assign, calls, rets, reads, cvt = [], [], [], [], []
+    for r in results:
+        d = r["disc"]
+        assign += d["assign"] + d["iassign"]
+        calls += d["calls"]
+        rets += d["rets"]
+        reads += d["breads"]
+        cvt += d["cvt"]
+    fwd = collections.defaultdict(list)
+    for dst, srcs in assign:
+        for s in srcs:
+            fwd[s].append((dst, 0))
+    for fnname, srcs in rets:
+        for s in srcs:
+            fwd[s].append(("R:" + fnname, 0))
+    for callee, rec, f, ln in calls:
+        for i, ks in rec:
+            if callee in DISC_COPIERS and i == DISC_COPIERS[callee][0]:
+                for ko in [x for j, x in rec if j == DISC_COPIERS[callee][1]]:
+                    for a in ks:
+                        for b in ko:
+                            if not a.startswith("R:") and not b.startswith("R:"):
+                                fwd[b].append((a, 0))
+            if callee not in LIBC_CALLEES:
+                for kk in ks:
+                    fwd[kk].append((f"P:{callee}:{i}", 1))
+    converted = set(k for s in cvt for k in s)
+    for callee, rec, f, ln in calls:
+        for i, ks in rec:
+            if f"P:{callee}:{i}" in converted:
+                converted.update(ks)
+    reach = collections.defaultdict(dict)                  # key -> {table: (calls crossed, parent key)}
+    for o in sorted(seeds):
+        seen, q = {o: (0, None)}, collections.deque([o])
+        while q:
+            k = q.popleft()
+            c = seen[k][0]
+            for nk, cost in fwd.get(k, ()):
+                if c + cost <= hops and nk not in seen:
+                    seen[nk] = (c + cost, k)
+                    q.append(nk)
+        if any(k in converted for k in seen):               # converted in place somewhere along its flow
+            continue
+        for k, v in seen.items():
+            if k != o:
+                reach[k][o] = v
+    rows = {}
+    for f, ln, fn, S, ty, sz, off, cp in reads:
+        if cp:
+            continue
+        best = None
+        for k in S:
+            for o, (c, par) in reach.get(k, {}).items():
+                sd = seeds[o]
+                if sz <= sd["esz"] or not blob_changes(sd, sz, off):
+                    continue
+                if best is None or (c, o) < (best[0], best[1]):
+                    best = (c, o, k)
+        if best is None:
+            continue
+        c, o, k = best
+        origins = sorted({o2 for kk in S for o2, (c2, _) in reach.get(kk, {}).items()
+                          if sz > seeds[o2]["esz"] and blob_changes(seeds[o2], sz, off)})
+        path, x = [k], k
+        while len(path) < 6:
+            par = reach[x][o][1]
+            if par is None or par == o:
+                break
+            path.append(par)
+            x = par
+        chain = " <- ".join(readable(y) for y in path)        # the message names the reader's side only: stable when a table gains an entry
+        sd = seeds[o]
+        rows.setdefault((f, ln, fn), ("high" if c == 0 else "medium",
+                                      f"{sz}-byte {ty} read natively through {chain}"
+                                      f"{' (' + str(c) + ' call(s) deep)' if c else ''}, which holds initialised {sd['esz']}-byte table data "
+                                      f"without FZGX_BE*/swap",
+                                      f"bytes of {sd['name']} [def {C.rel(sd['file']) or sd['file']}:{sd['line']}]"
+                                      + (f" and {len(origins) - 1} more table(s)" if len(origins) > 1 else "")))
+    return [(f, ln, fn, msg, sev, ev) for (f, ln, fn), (sev, msg, ev) in rows.items()]
 
 
 def scan_file(tu, path):
@@ -1438,6 +1779,8 @@ def merge(results):
                 defs[d["key"]] = dict(d)
             else:
                 cur["words"] = (cur["words"] + d["words"])[:64]
+                cur["bvals"] = (cur.get("bvals", []) + d.get("bvals", []))[:BVAL_CAP]
+                cur["hostadj"] = cur.get("hostadj", False) or d.get("hostadj", False)
                 cur["wrapped"] |= d["wrapped"]
                 cur["data"] |= d["data"]
     edges = collections.defaultdict(set)
@@ -1605,6 +1948,11 @@ def merge(results):
     if "--no-disc" not in sys.argv:
         for f, ln, fn, msg, sev in disc_merge(results, int(opt("--disc-hops", DISC_HOPS))):
             add("D-file", sev, f, ln, fn, msg)
+    if "--no-blob" not in sys.argv:
+        bb = {(f["file"], f["line"]) for f in findings if f["check"] == "B-bytes"}
+        for f, ln, fn, msg, sev, ev in blob_merge(results, defs, int(opt("--disc-hops", DISC_HOPS))):
+            if ((C.rel(f) or f), ln) not in bb:       # a read B-bytes already reports is not a second row
+                add("D-blob", sev, f, ln, fn, msg, ev)
     reads = {}
     for r in results:
         for k, v in r["reads"].items():

@@ -31,6 +31,10 @@ The script is a fast textual scan (no libclang; ~10 s over the tree):
    `*_to_host`/`*TO_HOST*` (the row lists them; the reader is still to be proved), `low` when every reference is, `low` too when
    nothing references it (a pool the MWCC code reads as literals). Not reported: a `char` array (a string: the Shift-JIS format
    primers of camera_c.c decode as plausible floats) and a definition under `#ifdef __MWERKS__` (the host never compiles it).
+   D-blob (r780, byteorder_audit.py, not this script): the reader that W-cast cannot see because the cast is not in the
+   expression: the table held in a pointer variable (local, global, record member), put in a pointer table (`{lbl_x, ...}`,
+   `(uptr)lbl_x`), passed as `const void *` to a function that reads it wider, returned, or cast to a record with f32 members.
+   `tools/portable/byteshapes_fixture.c` has one positive per shape and the negatives; `byteshapes_check.py` runs both audits on it.
 4. Severity: `high` when some aligned group of the object's bytes changes value when byte-swapped (a W-cast or
    W-extern then reads a wrong value on the host), `info` when every aligned group is a palindrome (00 00 00 00,
    FF FF FF FF: same value either way), so the read is correct by accident.
@@ -46,6 +50,7 @@ Usage (decomp root):
   python3 tools/portable/blobword_audit.py [--only SUBSTR] [--rev REV] [--all] [--json OUT] [--md OUT]
   --only SUBSTR   report objects or files whose name contains SUBSTR
   --rev REV       read the sources from a git revision instead of the working tree
+  --files F.c ... scan exactly these files (the fixture tools/portable/byteshapes_fixture.c); last option on the line
   --all           also print `info` rows
   --json/--md     write the findings
 Exit status: 0 (findings are a report, not a failure).
@@ -77,9 +82,13 @@ SAFE_RE = re.compile(r"FZGX_BE|GCMF_|__builtin_bswap|_swap\b|bswap")
 SKIP_DIRS = ("build", ".fzgx", "third_party", "orig")
 
 
-def read_tree(rev):
+def read_tree(rev, only_files=None):
     files = {}
-    if rev:
+    if only_files:
+        for f in only_files:
+            p = Path(f).resolve()
+            files[str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p)] = p.read_text("utf-8", "replace")
+    elif rev:
         out = subprocess.run(["git", "ls-tree", "-r", "--name-only", rev, "--", "src", "include"],
                              cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
         paths = [p for p in out if p.endswith((".c", ".h"))]
@@ -427,7 +436,7 @@ def main(argv):
         return argv[argv.index(name) + 1] if name in argv else None
 
     only, rev = opt("--only"), opt("--rev")
-    files = read_tree(rev)
+    files = read_tree(rev, argv[argv.index("--files") + 1:] if "--files" in argv else None)
     objs = collect_objects(files)
     findings = scan_readers(files, objs, only) + float_tables(files, objs, only)
     findings.sort(key=lambda f: (f["sev"] != "high", f["file"], f["line"]))

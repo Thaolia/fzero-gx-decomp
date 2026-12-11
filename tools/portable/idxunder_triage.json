@@ -65,6 +65,11 @@
   "why": "r340: the module being unloaded is on the module stack (count >= 1) and the function panics when it is not the top entry; retail reads the same slot"
  },
  {
+  "file": "src/rel/main_rel/relocation_regional.c",
+  "fn": "fn_1_A5C98",
+  "why": "r780: the PAL/JP fragment of relocation.c fn_1_A5C98 (same block as the USA one): the module being unloaded is on the module stack (count >= 1) and the function panics when it is not the top entry; retail reads the same slot"
+ },
+ {
   "file": "src/rel/main_rel/screen_effect_b.c",
   "fn": "fn_1_7AA50",
   "why": "r340: `c[k].keys[0]` is read just before: the curve has at least one key (retail indexes the same way)"

@@ -8788,7 +8788,7 @@ u32 fn_1_8C66C(u32 index) {
 
     base = lbl_1_bss_6D838;
     if (base != 0) {
-        addr = &base[index];
+        addr = &base[CAR_SLOT(index)];
     } else {
         addr = 0;
     }
@@ -8804,7 +8804,7 @@ f32 fn_1_8C6A0(u32 index) {
 
     base = lbl_1_bss_6D838;
     if (base != 0) {
-        car = &base[index];
+        car = &base[CAR_SLOT(index)];
     } else {
         car = 0;
     }
@@ -8821,7 +8821,7 @@ u32 fn_1_8C6D4(u32 index) {
     // Return the requested car's value from its state block.
     base = lbl_1_bss_6D838;
     if (base != 0) {
-        car = &base[index];
+        car = &base[CAR_SLOT(index)];
     } else {
         car = 0;
     }
@@ -8839,7 +8839,7 @@ u32 fn_1_8C704(u32 index) {
 
     base = lbl_1_bss_6D838;
     if (base != 0) {
-        addr = &base[index];
+        addr = &base[CAR_SLOT(index)];
     } else {
         addr = 0;
     }
@@ -8971,7 +8971,7 @@ u32 fn_1_8C884(u32 arg0) {
 
     base = lbl_1_bss_6D838;
     if (base != 0) {
-        p = base[arg0].unk_49C;
+        p = base[CAR_SLOT(arg0)].unk_49C;
     } else {
         p = 0;
     }

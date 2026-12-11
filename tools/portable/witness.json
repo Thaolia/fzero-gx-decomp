@@ -1,0 +1,1222 @@
+{
+ "about": "tools/portable/witness.py: one entry per audit with a recorded pre-fix witness (the fields are described in the docstring of witness.py)",
+ "entries": [
+  {
+   "id": "aliasarm-M154",
+   "tool": "aliasarm",
+   "class": 52,
+   "request": "M-154",
+   "fix": "5e648b9c",
+   "files": [
+    "src/rel/main_rel/ghost.c"
+   ],
+   "args": [
+    "src/rel/main_rel/ghost.c"
+   ],
+   "keys": [
+    "^aliasarm\\|A-addr\\|src/rel/main_rel/ghost\\.c\\|fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_handlers\\|",
+    "^aliasarm\\|B-content\\|src/rel/main_rel/ghost\\.c\\|fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_handlers\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "ghost.c before 5e648b9c: the host arm of the handler-table alias designates the display table lbl_1_data_3E434, the MWCC arm means lbl_1_data_3E3F0 (lbl_1_data_3E358 + 0x98); A-addr and B-content proved"
+  },
+  {
+   "id": "uidx-M155",
+   "tool": "uidx",
+   "class": 53,
+   "request": "M-155",
+   "fix": "b0bbc69a",
+   "files": [
+    "src/rel/main_rel/car.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^uidx\\|U-idx\\|src/rel/main_rel/car\\.c\\|fn_1_862A8\\|",
+    "^uidx\\|U-idx\\|src/rel/main_rel/car\\.c\\|fn_1_864FC\\|",
+    "^uidx\\|U-idx\\|src/rel/main_rel/car\\.c\\|fn_1_8677C\\|",
+    "^uidx\\|U-idx\\|src/rel/main_rel/car\\.c\\|fn_1_867CC\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "car.c before b0bbc69a (CAR_SLOT): u32 slot parameters of lbl_1_bss_6D838 fed -1 / signed ids by callers in other files, so the run needs the whole tree (no FILE argument, no --only: `--rev b0bbc69a~1 --only car.c`, the call of the docstring, reports only fn_1_862A8 and fn_1_867CC on r780)"
+  },
+  {
+   "id": "idxext-M149",
+   "tool": "idxext",
+   "class": 49,
+   "request": "M-149",
+   "fix": "5d8b6a71",
+   "files": [
+    "src/rel/main_rel/car.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^idxext\\|I-ext\\|src/rel/main_rel/car\\.c\\|fn_1_7F518\\|`lbl_1_data_1F4FC` indexed by `car_type`"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "car.c before 5d8b6a71 (M-149 host guard fzgx_car_name): the literal 50 of fn_1_34E08 reaches lbl_1_data_1F4FC[car_type] (41 entries); HEAD keeps the row as `guarded` (info)"
+  },
+  {
+   "id": "slotwalk-M147",
+   "tool": "slotwalk",
+   "class": 45,
+   "request": "M-147",
+   "fix": "c0e41335",
+   "files": [
+    "src/rel/main_rel/screen_effect_b.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^slotwalk\\|S-slot\\|src/rel/main_rel/screen_effect_b\\.c\\|fn_1_7ACDC\\|`LoadArgs args` -> fn_1_1384C"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "screen_effect_b.c before c0e41335: LoadArgs {sptr a; uptr b; uptr c; u32 d;} handed to the pointer-slot walker fn_1_1384C; the fix adds LoadArgs_has_no_padding"
+  },
+  {
+   "id": "rawaddr-M146",
+   "tool": "rawaddr",
+   "class": 46,
+   "request": "M-146",
+   "fix": "c0e41335",
+   "files": [
+    "src/rel/main_rel/reset.c"
+   ],
+   "args": [
+    "src/rel/main_rel/reset.c"
+   ],
+   "keys": [
+    "^rawaddr\\|P-cast\\|src/rel/main_rel/reset\\.c\\|fn_1_D3214\\|0x80700000",
+    "^rawaddr\\|P-cast\\|src/rel/main_rel/reset\\.c\\|fn_1_D3474\\|0x80700000"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "reset.c before c0e41335: RESET_AREA built as (u32)0x8070 << 16 and used as a pointer (memset/memcpy of 32 bytes at 0x80700000)"
+  },
+  {
+   "id": "idxunder-M058",
+   "tool": "idxunder",
+   "class": 27,
+   "request": "M-058",
+   "fix": "99fdaaf",
+   "files": [
+    "src/rel/main_rel/ghost.c"
+   ],
+   "args": [
+    "--no-triage",
+    "src/rel/main_rel/ghost.c"
+   ],
+   "keys": [
+    "^idxunder\\|I-wrap\\|src/rel/main_rel/ghost\\.c\\|fn_1_F2740\\|a - 1"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "ghost.c before 99fdaaf (M-058): `(a - 1) * 6 + b` with a == 0 indexes the time table; HEAD ranks the row guarded (info)",
+   "slow": true
+  },
+  {
+   "id": "rawbase-M148",
+   "tool": "rawbase",
+   "class": 47,
+   "request": "M-148",
+   "fix": "f28e5540",
+   "files": [
+    "src/rel/main_rel/enemy_ctrl_b.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^rawbase\\|R-base\\|src/rel/main_rel/enemy_ctrl_b\\.c\\|fn_1_CDC8C\\|`\\(\\*\\(\\(HudSource\\*\\)&lbl_1_bss_84\\)\\)\\.unk_8`"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "enemy_ctrl_b.c before f28e5540 (M-148): fn_1_CDC8C reads CarProgress at +0xF8/+0xFC through a u8 * member of HudSource; HEAD keeps it as R-base-closed (info) in rawbase_triage.json"
+  },
+  {
+   "id": "shadowpad-M150",
+   "tool": "shadowpad",
+   "class": 48,
+   "request": "M-150",
+   "fix": "3dd44ca4",
+   "files": [
+    "src/rel/main_rel/sound.c",
+    "src/rel/main_rel/sound_regional.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^shadowpad\\|P-shadow\\|src/rel/main_rel/sound\\.c\\|SoundObject\\.unk_3A0\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "sound.c before 3dd44ca4 (M-150): SoundObject {u8 unk_0[0x3A0]; void *unk_3A0;} is the return type of fn_1_86854, whose definition returns the full host Car"
+  },
+  {
+   "id": "shadowpad-M150b",
+   "tool": "shadowpad",
+   "class": 48,
+   "request": "M-150b",
+   "fix": "83efa46a",
+   "files": [
+    "src/rel/main_rel/sound.c",
+    "src/rel/main_rel/sound_regional.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^shadowpad\\|P-shadow\\|src/rel/main_rel/sound\\.c\\|fn_1_A2E5C_SoundData\\.unk_6C0\\|"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "sound.c before 83efa46a (M-150b): the second shadow view (SoundData: CarPart unk_0[2]) over the same object"
+  },
+  {
+   "id": "ownerwide-M152",
+   "tool": "ownerwide",
+   "class": 50,
+   "request": "M-152",
+   "fix": "83efa46a",
+   "files": [
+    "src/rel/main_rel/bg_win.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^ownerwide\\|O-wide\\|src/rel/main_rel/bg_win\\.c\\|lbl_1_bss_8FD60\\|wide uptr at \\+0x0 overlaps u16 at \\+0x4",
+    "^ownerwide\\|O-wide\\|src/rel/main_rel/bg_win\\.c\\|lbl_1_bss_8FD60\\|wide uptr at \\+0x0 overlaps u16 at \\+0x6"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "bg_win.c before 83efa46a (M-152): the host pointer at +0 of lbl_1_bss_8FD60 overwritten by the two u16 stores at +4/+6"
+  },
+  {
+   "id": "blobword-M117",
+   "tool": "blobword",
+   "class": 13,
+   "request": "M-117",
+   "fix": "9623a099",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "lbl_1_data_67F0"
+   ],
+   "keys": [
+    "^blobword\\|W-cast\\|src/rel/main_rel/load\\.c\\|fn_1_479F0\\|lbl_1_data_67F0",
+    "^blobword\\|W-cast\\|src/rel/main_rel/load\\.c\\|fn_1_47A60\\|lbl_1_data_67F0"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "9623a099~1: fn_1_479F0/fn_1_47A60 read the u8 load table lbl_1_data_67F0 as words"
+  },
+  {
+   "id": "blobword-M118",
+   "tool": "blobword",
+   "class": 13,
+   "request": "M-118",
+   "fix": "36383f09",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "lbl_1_rodata_85AC"
+   ],
+   "keys": [
+    "^blobword\\|W-cast\\|src/rel/main_rel/sel_static_disp\\.c\\|fn_1_140EE8\\|lbl_1_rodata_85AC"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "36383f09~1: fn_1_140EE8 reads the u8 image-id table lbl_1_rodata_85AC through a u32 cast"
+  },
+  {
+   "id": "blobstruct-M125",
+   "tool": "blobstruct",
+   "class": 13,
+   "request": "M-125",
+   "fix": "7820bc83",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "lbl_1_rodata_8180"
+   ],
+   "keys": [
+    "^blobstruct\\|S-copy\\|src/rel/main_rel/archive\\.c\\|fn_1_12C930\\|lbl_1_rodata_8180 view MappingTable",
+    "^blobstruct\\|S-copy\\|src/rel/main_rel/archive\\.c\\|fn_1_12D404_value\\|",
+    "^blobstruct\\|S-copy\\|src/rel/main_rel/archive\\.c\\|map_type\\|",
+    "^blobstruct\\|S-extern\\|src/rel/main_rel/archive\\.c\\|\\|lbl_1_rodata_8180 view Tbl"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "7820bc83~1 (M-125): the byte table lbl_1_rodata_8180 copied/viewed as structs: 3 S-copy and 1 S-extern, all high"
+  },
+  {
+   "id": "wordrec-M119",
+   "tool": "wordrec",
+   "class": 13,
+   "request": "M-119",
+   "fix": "a968acc4",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "lbl_1_data_26728"
+   ],
+   "keys": [
+    "^wordrec\\|R-assign\\|src/rel/main_rel/rob\\.c\\|fn_1_8E7D0\\|lbl_1_data_26728 as Part92554"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "a968acc4~1 (M-119): word array lbl_1_data_26728 read as Part92554 records (0x24 against 0x30 bytes)"
+  },
+  {
+   "id": "padview-M120",
+   "tool": "padview",
+   "class": 8,
+   "request": "M-120",
+   "fix": "294dbed1",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "main_rel/driver.c"
+   ],
+   "keys": [
+    "^padview\\|P-pad\\|src/rel/main_rel/driver\\.c\\|fn_1_A75DC\\|Fn1A75dcEntry over DriverModel field unk_108"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "294dbed1~1 (M-120): fn_1_A75DC views Car::unk_394 through a retail-offset pad"
+  },
+  {
+   "id": "padview-M122",
+   "tool": "padview",
+   "class": 8,
+   "request": "M-122",
+   "fix": "e3b118f5",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "main_rel/face.c"
+   ],
+   "keys": [
+    "^padview\\|P-stride\\|src/rel/main_rel/face\\.c\\|fn_1_D2404\\|FaceManager over FaceMgrGlobal"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "e3b118f5~1 (M-122): FaceEntry stepped at the retail stride"
+  },
+  {
+   "id": "padptr-M123",
+   "tool": "padptr",
+   "class": 8,
+   "request": "M-123",
+   "fix": "382ae005",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}"
+   ],
+   "keys": [
+    "^padptr\\|P-hidden\\|src/rel/main_rel/coli\\.c\\|fn_1_15578\\|ModelRef\\.model",
+    "^padptr\\|P-hidden\\|src/rel/main_rel/coli\\.c\\|fn_1_163BC\\|ModelRef\\.model"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "382ae005~1 (M-123): ModelRef.model after a pad whose retail offset is not a multiple of 8",
+   "slow": true
+  },
+  {
+   "id": "rawoff-M124",
+   "tool": "rawoff",
+   "class": 8,
+   "request": "M-124",
+   "fix": "a74aac41",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "enemy_ctrl_c.c"
+   ],
+   "keys": [
+    "^rawoff\\|R-raw\\|src/rel/main_rel/enemy_ctrl_c\\.c\\|fn_1_D123C\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "a74aac41~1 (M-124): fn_1_D123C clears the owned flag at a retail byte offset of a widened record"
+  },
+  {
+   "id": "ptralloc-M121",
+   "tool": "ptralloc",
+   "class": 11,
+   "request": "M-121",
+   "fix": "2a956aba",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "face.c"
+   ],
+   "keys": [
+    "^ptralloc\\|A-ptrarray\\|src/rel/main_rel/face\\.c\\|fn_1_D1848\\|fn_1_4630 -> lbl_1_bss_7ACDC -> list4",
+    "^ptralloc\\|A-ptrarray\\|src/rel/main_rel/face\\.c\\|fn_1_D1848\\|fn_1_4630 -> lbl_1_bss_7ACE0 -> list8"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "2a956aba~1 (M-121): two pointer lists allocated with 4 bytes per entry"
+  },
+  {
+   "id": "handle-M107",
+   "tool": "handle",
+   "class": 3,
+   "request": "M-107",
+   "fix": "9f3b062f",
+   "files": [
+    "src/rel/main_rel/effect.c"
+   ],
+   "args": [],
+   "keys": [
+    "^handle\\|H-viewptr\\|src/rel/main_rel/effect\\.c\\|\\|view Eff62E9C declares pointer `unk_34` at retail \\+0x34",
+    "^handle\\|H-viewptr\\|src/rel/main_rel/effect\\.c\\|\\|view SelfObj_64388 declares pointer `node`",
+    "^handle\\|H-viewptr\\|src/rel/main_rel/effect\\.c\\|\\|view Fn161070 declares pointer `field34`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "effect.c before 9f3b062f (M-107): 16 views declare a pointer at the retail offset 0x34/0x38 where the record holds a 32-bit handle"
+  },
+  {
+   "id": "copy-M110",
+   "tool": "copy",
+   "class": 10,
+   "request": "M-110",
+   "fix": "4f18cdfd",
+   "files": [
+    "src/rel/main_rel/car.c",
+    "src/rel/main_rel/effect_car.c",
+    "src/rel/main_rel/driver.c"
+   ],
+   "args": [],
+   "keys": [
+    "^copy\\|C-mismatch\\|src/rel/main_rel/car\\.c\\|fn_1_82724\\|fn_1_58E3C N=232 struct CarInitEvent"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "car.c, effect_car.c, driver.c before 4f18cdfd (M-110): the 232-byte CarInitEvent copy by fn_1_58E3C cuts pointer-like leaves on the host"
+  },
+  {
+   "id": "heapbudget-M105",
+   "tool": "heapbudget",
+   "class": "gap: memory budget",
+   "request": "M-105",
+   "fix": "666ade49",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--no-triage"
+   ],
+   "keys": [
+    "^heapbudget\\|R-budget\\|src/rel/main_rel/motasglist\\.c\\|fn_1_41518\\|host-only fn_1_45D0",
+    "^heapbudget\\|R-budget\\|src/rel/main_rel/stcoli\\.c\\|coli_host_alloc\\|host-only fn_1_45D0"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "666ade49~1 (M-105): the race heap's host-only collision records overflow the retail heap budget (2 MED rows)",
+   "slow": true
+  },
+  {
+   "id": "heapbudget-M066",
+   "tool": "heapbudget",
+   "class": 10,
+   "request": "M-066",
+   "fix": "88e28cf4",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--no-triage"
+   ],
+   "keys": [
+    "^heapbudget\\|R-pool\\|src/rel/car_colchg/car_colchg\\.c\\|_prolog\\|",
+    "^heapbudget\\|R-pool\\|src/rel/interview/interview\\.c\\|_prolog\\|g:lbl_17_bss_14",
+    "^heapbudget\\|R-pool\\|src/rel/option/_prolog\\.c\\|_prolog\\|",
+    "^heapbudget\\|R-pool\\|src/rel/pilotpoint/pilotpoint\\.c\\|_prolog\\|",
+    "^heapbudget\\|R-pool\\|src/rel/profile/profile\\.c\\|_prolog\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "88e28cf4~1 (M-066): task pools smaller than their node count on the host (R-pool HIGH), before TASK_POOL_SIZE",
+   "slow": true
+  },
+  {
+   "id": "staleobj-M134",
+   "tool": "staleobj",
+   "class": 38,
+   "request": "M-134",
+   "fix": "6c850dd1",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--parse-only",
+    "rel/main_rel/bg_cas",
+    "--only",
+    "bg_cas_c.c",
+    "--no-triage"
+   ],
+   "keys": [
+    "^staleobj\\|S-cur\\|src/rel/main_rel/bg_cas_c\\.c\\|fn_1_FD3A8\\|lbl_1_data_3EFA8"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "6c850dd1~1 (M-134): the stamp preview texture object is stale at the first use (the docstring spells the revision 6c850dd13~1, the same commit)"
+  },
+  {
+   "id": "shortarr-M140",
+   "tool": "shortarr",
+   "class": 33,
+   "request": "M-140",
+   "fix": "84c9b081",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "bg_cas_c.c",
+    "--no-triage",
+    "--asm"
+   ],
+   "keys": [
+    "^shortarr\\|S-short\\|src/rel/main_rel/bg_cas_c\\.c\\|fn_1_FCFA4\\|Manager\\.part"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "84c9b081~1 (M-140): Manager.part[1] indexed past its dimension, GCC cuts the loop",
+   "slow": true
+  },
+  {
+   "id": "poolcap-r610",
+   "tool": "poolcap",
+   "class": 39,
+   "request": "r610",
+   "fix": "40e18c3d",
+   "pre": "73231ba3",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--no-triage"
+   ],
+   "keys": [
+    "^poolcap\\|P-cap\\|src/rel/main_rel/_prolog\\.c\\|_prolog\\|fn_1_54868 -> fn_1_548AC"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "40e18c3d~1 (r610): the 0x18000-byte ord_tbl frame pool against the host sizeof of its callers' records"
+  },
+  {
+   "id": "localinit-SELECT",
+   "tool": "localinit",
+   "class": 13,
+   "request": "SELECT MODE",
+   "fix": "0cc840f9",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "sel/sel_b.c"
+   ],
+   "keys": [
+    "^localinit\\|L-init\\|src/rel/sel/sel_b\\.c\\|fn_10_13ECC\\|loc_C4"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "0cc840f9^ (SELECT MODE): the initialised int array loc_C4 reinterpreted through a struct view"
+  },
+  {
+   "id": "numconv-0kmh",
+   "tool": "numconv",
+   "class": 22,
+   "request": "r225",
+   "fix": "b0e2e118",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "enemy_ctrl_b.c"
+   ],
+   "keys": [
+    "^numconv\\|N-f2i\\|src/rel/main_rel/enemy_ctrl_b\\.c\\|fn_1_CADC4\\|",
+    "^numconv\\|N-f2i\\|src/rel/main_rel/enemy_ctrl_b\\.c\\|fn_1_CAEBC\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "b0e2e118~1 (0 km/h report): (s32)fn_1_8652C() of a NaN speed in the readout (fn_1_CADC4, fn_1_CAEBC)"
+  },
+  {
+   "id": "unionview-r9bfb",
+   "tool": "unionview",
+   "class": 1,
+   "request": "r9bfb",
+   "fix": "9bfb0a13",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/main_rel/live_camera.c",
+    "src/rel/main_rel/ghost.c"
+   ],
+   "keys": [
+    "^unionview\\|U-trunc\\|src/rel/main_rel/live_camera\\.c\\|fn_1_F6A8_Bss1148\\.unk_67C\\|",
+    "^unionview\\|U-view\\|src/rel/main_rel/ghost\\.c\\|GhostBss7B180\\.unk_16B4\\|fn_1_EEB44"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "9bfb0a13~1: pointers written as (uptr)fn_1_4630(..) and read as (void *) through union fields (live_camera.c), the (T **)&work->unk_16B4 family (ghost.c)"
+  },
+  {
+   "id": "gxstore-a164",
+   "tool": "gxstore",
+   "class": 40,
+   "request": "r120",
+   "fix": "a1646b47",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--no-triage",
+    "src/dol/av/mathutil.c",
+    "src/rel/main_rel/accessory.c",
+    "src/dol/av/avdisp_mat.c"
+   ],
+   "keys": [
+    "^gxstore\\|G-call\\|src/rel/main_rel/accessory\\.c\\|fn_1_109114\\|fn_8006E250\\(arg 1\\) via base",
+    "^gxstore\\|G-call\\|src/rel/main_rel/accessory\\.c\\|fn_1_117424\\|rope_skin\\(arg 1\\) via skin",
+    "^gxstore\\|G-copy\\|src/rel/main_rel/accessory\\.c\\|fn_1_108128\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "a1646b47~1 (r120): 36 of the 37 sites converted by the commit (fn_8006E250 / lbl_8006E1B0 with a model vertex as dst, struct copies)"
+  },
+  {
+   "id": "gxstore-7e95",
+   "tool": "gxstore",
+   "class": 40,
+   "request": "r120",
+   "fix": "7e955c43",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--no-triage",
+    "src/rel/main_rel/cloth.c",
+    "src/rel/main_rel/bg_san.c",
+    "src/rel/main_rel/bg_cas_d.c"
+   ],
+   "keys": [
+    "^gxstore\\|G-copy\\|src/rel/main_rel/cloth\\.c\\|fn_1_1024F8\\|",
+    "^gxstore\\|G-copy\\|src/rel/main_rel/bg_san\\.c\\|fn_1_D9D8C\\|",
+    "^gxstore\\|G-copy\\|src/rel/main_rel/bg_cas_d\\.c\\|fn_1_10161C\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "7e955c43~1 (r120): struct copies into model vertices that became FZGX_BE_WORD3_ASSIGN / FZGX_BE_VEC3_STORE"
+  },
+  {
+   "id": "overlay-M098",
+   "tool": "overlay",
+   "class": 9,
+   "request": "M-098",
+   "fix": "ed783c3b",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/main_rel/ord_tbl.c",
+    "src/rel/main_rel/coli.c"
+   ],
+   "keys": [
+    "^overlay\\|O-overlap\\|src/rel/main_rel/ord_tbl\\.c\\|lbl_801A66CC\\|.*OrdTblWork@0x0 vs src/rel/main_rel/coli\\.c ColiWork@0x0"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "ed783c3b~1 (M-098): OrdTblWork.initSize / currSize overlap ColiWork.radius on LP64 only (one shared work block, several views)"
+  },
+  {
+   "id": "fmtargs-M136",
+   "tool": "fmtargs",
+   "class": 16,
+   "request": "M-136",
+   "fix": "6c553de7",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}"
+   ],
+   "keys": [
+    "^fmtargs\\|MISSING\\|src/rel/main_rel/car\\.c\\|fn_1_81164\\|lbl_1_data_2053C",
+    "^fmtargs\\|DST=SRC\\|src/rel/main_rel/car\\.c\\|fn_1_7F58C\\|lbl_1_data_20530 arg1"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "6c553de7~1 (M-136): sprintf with a missing argument (the retail value is (u8)to, read from r6) and sprintf with destination = source",
+   "slow": true
+  },
+  {
+   "id": "stream-M130",
+   "tool": "stream",
+   "class": 12,
+   "request": "M-130",
+   "fix": "c0d81a39",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}"
+   ],
+   "keys": [
+    "^stream\\|S-proved\\|src/rel/movie_module/mpvabdec\\.c\\|MPVABDEC_IntraBlock\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "c0d81a39~1 (M-130): the video bitstream of mpvabdec.c read as native words (next_buffer = *stream++)",
+   "slow": true
+  },
+  {
+   "id": "swapcover-M139",
+   "tool": "swapcover",
+   "class": 30,
+   "request": "M-139",
+   "fix": "ccc9f1f2",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/main_rel/burner.c"
+   ],
+   "keys": [
+    "^swapcover\\|S-uncovered\\|src/rel/main_rel/burner\\.c\\|fn_1_983CC\\|0x44\\.\\.0x78 \\+0x38\\*i"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "ccc9f1f2~1 (M-139): the swap of the .fmi image covers 14 joints, not the flame descriptors 0x44..0x78 + 0x38 * i"
+  },
+  {
+   "id": "cbsize-M101",
+   "tool": "cbsize",
+   "class": 9,
+   "request": "M-101",
+   "fix": "6f79bd09",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/main_rel/objput.c",
+    "src/dol/av/avload.c",
+    "src/rel/main_rel/load.c",
+    "src/dol/fn_80070AC0.c",
+    "src/dol/fn_80070E1C.c"
+   ],
+   "keys": [
+    "^cbsize\\|S-over\\|src/rel/main_rel/objput\\.c\\|lbl_1_bss_6C7DC\\|LoadFile"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "6f79bd09~1 (M-101): a 100-byte buffer returned by the getter fn_1_565E8, sized for the 0x5C-byte retail LoadFile (0x80 on the host)"
+  },
+  {
+   "id": "cbview-r550",
+   "tool": "cbview",
+   "class": 36,
+   "request": "r550",
+   "fix": "03518620",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/dol/av/avdisp_mat.c",
+    "src/rel/main_rel/bg_cas_b.c",
+    "src/rel/main_rel/bg_common.c",
+    "src/rel/main_rel/phys.c",
+    "src/rel/main_rel/bg_san.c",
+    "src/rel/main_rel/bg_san_b.c",
+    "src/rel/main_rel/mdlload.c"
+   ],
+   "keys": [
+    "^cbview\\|K-shift\\|src/rel/main_rel/bg_cas_b\\.c\\|CasState\\|alloc",
+    "^cbview\\|K-shift\\|src/rel/main_rel/bg_common\\.c\\|BgTexObj\\|state",
+    "^cbview\\|K-shift\\|src/rel/main_rel/phys\\.c\\|PhysObj\\|unk_C ",
+    "^cbview\\|K-shift\\|src/rel/main_rel/mdlload\\.c\\|D523C_State\\|unk_C "
+   ],
+   "min_sev": "high",
+   "note": "03518620~1 (r550): the material hook record (state at 0xC retail, 0x18 on the host) named by raw offset in the three hooks; the fourth (D523C_State) is still wrong on HEAD"
+  },
+  {
+   "id": "bitfield-M141",
+   "tool": "bitfield",
+   "class": 32,
+   "request": "M-141",
+   "fix": "84c9b081",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/main_rel/camera_b.c"
+   ],
+   "keys": [
+    "^bitfield\\|B-cast\\|src/rel/main_rel/camera_b\\.c\\|fn_1_ABAC\\|ABACByteFlags"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "84c9b081~1 = af37513e (M-141): ABACByteFlags bitfield order (MWCC from the MSB, GCC from the LSB) over shared storage"
+  },
+  {
+   "id": "viewshift-M135",
+   "tool": "viewshift",
+   "class": 29,
+   "request": "M-135",
+   "fix": "5aa8e4b5",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/customize/emb_paste_editor.c",
+    "src/rel/main_rel/bg_cas_c.c"
+   ],
+   "keys": [
+    "^viewshift\\|R-shift\\|src/rel/main_rel/bg_cas_c\\.c\\|Texture\\|unk_40E4"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "5aa8e4b5~1 (M-135): FD844_Slot scales at the retail offsets +0x4104/+0x4108 of a Texture whose pointers moved"
+  },
+  {
+   "id": "viewshift-repmemcard",
+   "tool": "viewshift",
+   "class": 29,
+   "request": "M-138",
+   "fix": "910cb4e8",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/main_rel/rep_memcard.c"
+   ],
+   "keys": [
+    "^viewshift\\|R-raw\\|src/rel/main_rel/rep_memcard\\.c\\|fn_1_155120\\|\\+0x34"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "910cb4e8~1: the replay text buffer written at the retail offsets +0x34/+0x35 (unk_34/unk_35)"
+  },
+  {
+   "id": "namedoff-M135",
+   "tool": "namedoff",
+   "class": 26,
+   "request": "M-135",
+   "fix": "5aa8e4b5",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}"
+   ],
+   "keys": [
+    "^namedoff\\|N-a\\|src/rel/main_rel/bg_cas_c\\.c\\|FD844_Slot\\.unk_4104\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "5aa8e4b5~1 (M-135): FD844_Slot.pad_F0[FD844_SLOT_FIELDS - 0xF0] moves unk_4104 off its name (class a)",
+   "slow": true
+  },
+  {
+   "id": "twin-r175",
+   "tool": "twin",
+   "class": 24,
+   "request": "r175",
+   "fix": "7820bc83",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}"
+   ],
+   "keys": [
+    "^twin\\|T-marker-missing\\|src/rel/main_rel/camera_b_regional\\.c\\|fn_1_8B10\\|Car"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "7820bc83~1 (r175): the PAL copy of camera_b lacks the host marker (Car) its USA twin received"
+  },
+  {
+   "id": "ctxview-r240",
+   "tool": "ctxview",
+   "class": 8,
+   "request": "r240",
+   "fix": "69e8ccef",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--scope",
+    "movie_module"
+   ],
+   "keys": [
+    "^ctxview\\|C-proved\\|src/rel/movie_module/mps_lib\\.c\\|fn_12_6A90_report_error\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "488a4872 = 69e8ccef~1 (r240): the MovieError views of mps_lib.c against MovieModule, all cast from lbl_12_bss_4DB8[0]"
+  },
+  {
+   "id": "rawgaps-r285",
+   "tool": "rawgaps",
+   "class": 10,
+   "request": "r285",
+   "fix": "c6699e67",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--scope",
+    "src/rel/movie_module"
+   ],
+   "keys": [
+    "^rawgaps\\|G-call\\|src/rel/movie_module/mpv_dec\\.c\\|fn_12_975C\\|R:0x18"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "c6699e67~1 (r285): mpv_dec.c fn_12_975C reads the decoder's callbacks (words at +0x18, +0x1C, +0x20, +0x298..+0x2B0) as functions"
+  },
+  {
+   "id": "libembed-M126",
+   "tool": "libembed",
+   "class": 7,
+   "request": "M-126",
+   "fix": "9739a3b3",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "sasnd"
+   ],
+   "keys": [
+    "^libembed\\|E-field\\|src/dol/sasnd/sasnd_voice\\.c\\|fn_8005DCEC\\|SndVoice\\.unk_70 AXART_PITCH",
+    "^libembed\\|E-slot\\|src/dol/sasnd/sasnd_voice\\.c\\|fn_8005DCEC\\|SndVoice\\.unk_C8 AXART_LFO"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "9739a3b3^ (M-126): the SndVoice articulator slots (unk_70, unk_7C, ... unk_F4) are 4-byte retail slots holding AXART library types that are larger on LP64; the docstring call (--only sasnd, whole tree); the rows are in sasnd_voice.c (a run with sasnd_core.c as FILE argument reports nothing)"
+  },
+  {
+   "id": "viewshift-M138",
+   "tool": "viewshift",
+   "class": 29,
+   "request": "M-138",
+   "fix": "95b107f4",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "RankingModel"
+   ],
+   "keys": [
+    "^viewshift\\|R-shift\\|src/rel/main_rel/ranking_c\\.c\\|RankingModel\\|position",
+    "^viewshift\\|R-shift\\|src/rel/main_rel/ranking_c\\.c\\|RankingModel\\|angle_x"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "95b107f4~1 (M-138): RankingModel wrote pos at the retail offset 0xC of a ColiSub54 whose members moved (the whole-tree call: a file list does not reach the record's definition)",
+   "slow": true
+  },
+  {
+   "id": "idxunder-r490",
+   "tool": "idxunder",
+   "class": 37,
+   "request": "r490",
+   "fix": "03518620",
+   "files": [
+    "src/rel/main_rel/ghost.c"
+   ],
+   "args": [
+    "--no-triage",
+    "src/rel/main_rel/ghost.c"
+   ],
+   "keys": [
+    "^idxunder\\|I-wrap\\|src/rel/main_rel/ghost\\.c\\|fn_1_EB8F4\\|courseA - 1"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "ghost.c before 03518620 (r490): fn_1_EB8F4 indexes lbl_1_data_3E5B4 with the u32 courseA - 1 (M-058 shape); the fix guards it under #ifndef __MWERKS__; HEAD ranks the row guarded (info)",
+   "slow": true
+  },
+  {
+   "id": "ptrwalk-M135",
+   "tool": "ptrwalk",
+   "class": 11,
+   "request": "M-135",
+   "fix": "5aa8e4b5",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "src/rel/customize/emb_paste_editor.c"
+   ],
+   "keys": [
+    "^ptrwalk\\|A-off\\|src/rel/customize/emb_paste_editor\\.c\\|fn_3_12B14\\|Pool\\.items\\|ptr\\|off = x \\* 4"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "5aa8e4b5~1 (M-135): the emblem editor frees its pool by pointer index (k * 4 walked 8-byte entries)",
+   "slow": true
+  },
+  {
+   "id": "byteorder-r120",
+   "tool": "byteorder",
+   "class": 12,
+   "request": "r120",
+   "fix": "a1646b47",
+   "files": [
+    "src/dol/av/mathutil.c",
+    "src/rel/main_rel/accessory.c",
+    "src/dol/av/avdisp_mat.c"
+   ],
+   "args": [
+    "--files",
+    "src/dol/av/mathutil.c",
+    "src/rel/main_rel/accessory.c",
+    "src/dol/av/avdisp_mat.c"
+   ],
+   "keys": [
+    "^byteorder\\|D-model\\|src/rel/main_rel/accessory\\.c\\|fn_1_109114\\|model pointer passed to fn_8006E250",
+    "^byteorder\\|D-model\\|src/rel/main_rel/accessory\\.c\\|fn_1_108920\\|read of a unsigned int in a GMA model buffer"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "a1646b47~1 (r120): big-endian GMA model data read or written natively (accessory.c, the 36 sites converted by a1646b47)"
+  },
+  {
+   "id": "fnptr-M116",
+   "tool": "fnptr",
+   "class": 2,
+   "request": "M-116",
+   "fix": "1fe5cabb",
+   "files": [
+    "src/dol/av/avload.c"
+   ],
+   "args": [],
+   "keys": [
+    "^fnptr\\|F-result\\|src/dol/av/avload\\.c\\|fn_80070F44\\|lbl_801A6D24 -> fn_1_565E8",
+    "^fnptr\\|F-result\\|src/dol/av/avload\\.c\\|fn_80071484\\|lbl_801A6D24 -> fn_1_565E8"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "avload.c before 1fe5cabb (M-116): the open callback's pointer result kept in an int (F-result against fn_1_565E8, F-arg, F-local); the run is whole-tree (the callees are in load.c)"
+  },
+  {
+   "id": "imgaddr-M116",
+   "tool": "imgaddr",
+   "class": 2,
+   "request": "M-116",
+   "fix": "1fe5cabb",
+   "files": [
+    "src/dol/av/avload.c"
+   ],
+   "args": [],
+   "keys": [
+    "^imgaddr\\|I-roundtrip\\|src/dol/av/avload\\.c\\|fn_80070F44\\|",
+    "^imgaddr\\|I-roundtrip\\|src/dol/av/avload\\.c\\|fn_80071484\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "avload.c before 1fe5cabb (M-116): the open callback result (an image address) kept in an s32 and read back by the size/read/close callbacks"
+  },
+  {
+   "id": "trunc-M116",
+   "tool": "trunc",
+   "class": 2,
+   "request": "M-116",
+   "fix": "1fe5cabb",
+   "files": [
+    "src/dol/av/avload.c"
+   ],
+   "args": [],
+   "keys": [
+    "^trunc\\|T-roundtrip\\|src/dol/av/avload\\.c\\|fn_80070F44\\|",
+    "^trunc\\|T-roundtrip\\|src/dol/av/avload\\.c\\|fn_80071484\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "avload.c before 1fe5cabb (M-116): a pointer cut to 32 bits and used as a pointer parameter of an installed callee"
+  },
+  {
+   "id": "rodata-M115",
+   "tool": "rodata",
+   "class": 20,
+   "request": "M-115",
+   "fix": "1ec33e92",
+   "files": [
+    "src/rel/main_rel/_prolog.c"
+   ],
+   "args": [
+    "--only",
+    "_prolog"
+   ],
+   "keys": [
+    "^rodata\\|R-literal\\|src/rel/main_rel/_prolog\\.c\\|fn_1_814\\|assign -> \"ja\\.gmo\""
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "timeout": 3600,
+   "note": "_prolog.c before 1ec33e92 (M-115): fn_1_814 writes the language into the string literal \"ja.gmo\""
+  },
+  {
+   "id": "race-M112",
+   "tool": "race",
+   "class": 19,
+   "request": "M-112",
+   "fix": "25c73e3b",
+   "files": [
+    "src/dol/sasnd/sasnd_core.c"
+   ],
+   "args": [],
+   "keys": [
+    "^race\\|R-order\\|src/dol/sasnd/sasnd_core\\.c\\|\\|lbl_801A6C80->voice\\[\\]\\{state,obj\\} obj cleared before state is set"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "sasnd_core.c before 25c73e3b (M-112): the audio callback dereferences voice[].obj that the game thread clears before the state (R-order); the other sasnd files (b954c88a~1) are the HEAD text"
+  },
+  {
+   "id": "hdr-M117",
+   "tool": "hdr",
+   "class": 13,
+   "request": "M-117",
+   "fix": "9623a099",
+   "files": [
+    "src/rel/main_rel/load.c"
+   ],
+   "args": [
+    "--extent"
+   ],
+   "keys": [
+    "^hdr\\|B-padword\\|src/rel/main_rel/load\\.c\\|lbl_1_data_67F0\\|"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "load.c before 9623a099 (M-117): fn_1_479F0/fn_1_47A60 read lbl_1_data_67F0 (a u8 pad of disc-order bytes) through entry[0] / entry[i * 2]; B-padword medium; run with --extent (auditall starts hdr without it)"
+  },
+  {
+   "id": "stack-r120",
+   "tool": "stack",
+   "class": 18,
+   "request": "M-103",
+   "fix": "7e955c43",
+   "files": [
+    "src/rel/main_rel/live_camera.c",
+    "src/rel/main_rel/background.c",
+    "src/rel/main_rel/bg_san_d.c",
+    "src/rel/main_rel/effect.c",
+    "src/rel/main_rel/mdlload.c"
+   ],
+   "args": [],
+   "keys": [
+    "^stack\\|S-write\\|src/rel/main_rel/background\\.c\\|fn_1_9ADCC\\|fn_1_862D4 arg1 local temp_word",
+    "^stack\\|S-write\\|src/rel/main_rel/effect\\.c\\|fn_1_5FE30\\|",
+    "^stack\\|S-write\\|src/rel/main_rel/mdlload\\.c\\|fn_1_D3E90\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "7e955c43~1 (M-103): callees that write a whole record into a small stack local (live_camera, background, bg_san_d, effect, mdlload)"
+  },
+  {
+   "id": "evalorder-M102",
+   "tool": "evalorder",
+   "class": 17,
+   "request": "M-102",
+   "fix": "7e955c43",
+   "files": [
+    "src/rel/main_rel/rob.c",
+    "src/rel/main_rel/bg_cas.c"
+   ],
+   "args": [
+    "--files",
+    "src/rel/main_rel/rob.c",
+    "src/rel/main_rel/bg_cas.c"
+   ],
+   "keys": [
+    "^evalorder\\|E-arg-assign\\|src/rel/main_rel/bg_cas\\.c\\|fn_1_FB18C\\|",
+    "^evalorder\\|E-arg-calls\\|src/rel/main_rel/rob\\.c\\|fn_1_977BC\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "7e955c43~1 (M-102): bg_cas.c's `unk_4--` read and written in one expression, rob.c's two RNG draws in one call"
+  },
+  {
+   "id": "sibview-M144",
+   "tool": "sibview",
+   "class": 44,
+   "request": "M-144",
+   "fix": "c0e41335",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--no-triage"
+   ],
+   "keys": [
+    "^sibview\\|S-clobber\\|src/rel/main_rel/bg_for\\.c\\|DFBBCObj\\.hit_vel\\|fn_1_E2DCC_PhysObj\\.unk_168",
+    "^sibview\\|S-clobber\\|src/rel/main_rel/bg_for\\.c\\|DFBBCObj\\.hit_vel\\|fn_1_DE9C4_Arg0\\.unk_16C"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "head_keys": [
+    "^sibview\\|S-clobber\\|src/rel/main_rel/(bg_for|phys)\\.c\\|DFBBCObj\\.hit_vel\\|"
+   ],
+   "note": "d4d8ded7 = c0e41335~1 (M-144): DFBBCObj.hit_vel (a Vec at +0x170) lands on the pointer slots unk_168/unk_16C of the physics element views (4 HIGH rows, bg_for.c; bg_for.c is merged into phys.c on HEAD); a FILE overlay of phys.c, bg_for.c and phys_elem.h on HEAD reports none of them, so the whole tree of the revision is exported",
+   "slow": true
+  }
+ ],
+ "no_witness": {
+  "cbslot": "M-131 (the witness chain) is open and not proved: there is no fixed text to restore",
+  "deadcopy": "not a bug-class audit (dead declarations, SAFE/KEEP/HEADER): nothing it reports is a defect fixed from a witness",
+  "decl": "validated on the port's pre-fix b58578e00 (a commit of the port repository, not of this clone); D-size/D-shape rows were fixed over several lots, no single pre-fix file",
+  "extsize": "validated on `--rev da5c2835` (E-access x9) but a whole-tree libclang pass over an exported revision takes about 20 minutes cold: recorded in the docstring, not automated",
+  "fpfuse": "owner decision of 2026-12-05 (exact floating point port), not a defect found by the port: no pre-fix text",
+  "gccall": "shell audit that prints a log, not JSON rows: witness.py reads rows through the auditall adapters",
+  "gccsweep": "classes 16/21/51 (M-041 e713847d, M-136, som.c NULL dst of e1540c47): not tried, needs the port's GCC over a whole exported pre-fix tree",
+  "initview": "found the MotaMirror table of rob.c at a3d98353 and the fn_1_76704 screen rectangles; fixed inside round commits with no isolated pre-fix file recorded",
+  "leakpair": "its rows are a budget (init/exit pairs that leak on retail as well), no defect was fixed from a row",
+  "linkcheck": "a property of the link and of the commit under test (L-staged, L-undef), not of one pre-fix file",
+  "lp64": "about 2,000 findings fixed over lots 1-7 (cc31fb7, 58798b2, ...): no single pre-fix text; the witnesses of the audits that took over its classes cover them",
+  "protomatch": "validated on the port's pre-fix b58578e00 (185 of 188 `pointer` rows), a commit of the port repository, not of this clone",
+  "regread": "r350 audit; its witness (archive.c fn_1_12A350, M-136) has no isolated fix commit recorded (candidate: 6c553de7~1)",
+  "stride": "M-106 / M-097 / M-066 pre-fix texts are not recorded in its docstring (candidate: 88e28cf4~1, whose R-pool rows heapbudget already pins)",
+  "textobj": "M-133 was fixed in the r275-r295 round (b0a3ccf2, many files), the validation was on retail objects, not on one pre-fix file",
+  "textword": "M-133 was fixed in the r275-r295 round (b0a3ccf2, many files), no isolated pre-fix file recorded",
+  "threadsites": "class 28 (fn_1_106D30, ARQ callback) was bounded in the port, no fix commit in this repository",
+  "view": "no recorded validation text (V-cast / V-param rows of the 2026-11 lots)"
+ }
+}

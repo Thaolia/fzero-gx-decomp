@@ -135,9 +135,6 @@ rel/main_rel/sound/fn_1_A2D84.c:
 rel/main_rel/sound/fn_1_A5590.c:
 	.text       start:0x000A5590 end:0x000A5AA0 align:4
 
-rel/main_rel/relocation/fn_1_A5AA0.c:
-	.text       start:0x000A5AA0 end:0x000A5C98 align:4
-
 rel/main_rel/memcard.c:
 	.text       start:0x000AA590 end:0x000C39FC align:4
 	.rodata     start:0x00004AE0 end:0x00005168 align:8
@@ -164,12 +161,12 @@ rel/main_rel/enemy_ctrl.c:
 	.data       start:0x0003D138 end:0x0003D290 align:8
 	.bss        start:0x0007AC48 end:0x0007ACA0 align:32
 
-rel/main_rel/enemy_ctrl_c/fn_1_D0D88.c:
+rel/main_rel/enemy_ctrl_c.c:
 	.text       start:0x000D0D88 end:0x000D123C align:4
 	.rodata     start:0x00006078 end:0x000060A0 align:8
 	.data       start:0x0003D648 end:0x0003D670 align:8
 
-rel/main_rel/face/fn_1_D1780.c:
+rel/main_rel/face/fn_1_D123C.c:
 	.text       start:0x000D123C end:0x000D3214 align:4
 	.data       start:0x0003DB40 end:0x0003DBC0 align:8
 
@@ -435,8 +432,8 @@ rel/main_rel/sel_static_disp_c/fn_1_14E09C.c:
 rel/main_rel/sel_static_disp_c/fn_1_14BED0.c:
 	.text       start:0x0014BED0 end:0x0014BFD8 align:4
 
-rel/main_rel/relocation/fn_1_A5C98.c:
-	.text       start:0x000A5C98 end:0x000A5D88 align:4
+rel/main_rel/relocation.c:
+	.text       start:0x000A5AA0 end:0x000A5D88 align:4
 
 rel/main_rel/sel_static_disp/fn_1_140EE8.c:
 	.text       start:0x00140EE8 end:0x0014108C align:4

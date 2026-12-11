@@ -301,41 +301,6 @@
   "why": "r770: the caller (background.c fn_1_9C724) calls fn_1_8C5DC(target) under `target >= 0 && target < fn_1_86624()`; the -1 of `target = -1` is the other branch"
  },
  {
-  "file": "src/rel/main_rel/car.c",
-  "fn": "fn_1_8C66C",
-  "table": "base",
-  "node": "index",
-  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); racer / car slot of the callers (coli_b `r->id`, effect.c `unk_18`): the M-155 table (lbl_1_bss_6D838), but the callers pass an object's own car slot, not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
- },
- {
-  "file": "src/rel/main_rel/car.c",
-  "fn": "fn_1_8C6A0",
-  "table": "base",
-  "node": "index",
-  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); racer / car slot of the caller (story_mode_b `id`): the M-155 table (lbl_1_bss_6D838), but not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
- },
- {
-  "file": "src/rel/main_rel/car.c",
-  "fn": "fn_1_8C6D4",
-  "table": "base",
-  "node": "index",
-  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); car slot of the caller (coli_b `obj->f_4`): the M-155 table (lbl_1_bss_6D838), but not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
- },
- {
-  "file": "src/rel/main_rel/car.c",
-  "fn": "fn_1_8C704",
-  "table": "base",
-  "node": "index",
-  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); car slot of the caller (coli_b `obj->f_4`): the M-155 table (lbl_1_bss_6D838), but not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
- },
- {
-  "file": "src/rel/main_rel/car.c",
-  "fn": "fn_1_8C884",
-  "table": "base",
-  "node": "arg0",
-  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); racer slot `racer->unk_4` of the racer being updated (game.c fn_1_32A40): the M-155 table (lbl_1_bss_6D838), but not the camera's `unk_6` of M-155. Not proved by a value-range analysis"
- },
- {
   "file": "src/rel/main_rel/custom_memcard.c",
   "fn": "fn_1_13198C",
   "table": "?",
@@ -656,5 +621,19 @@
   "table": "v3",
   "node": "value",
   "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); v4.value = `*(s16 *)(v3 + 20) << 2`, a cursor field of the link record. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_C1394",
+  "table": "lbl_1_bss_77380",
+  "node": "value",
+  "why": "r780: `card.value` is the old `state->unk_1A` (copied to unk_16 before the -123 branch). unk_1A is -1 after fn_1_B9DE8 (request init), after the cancel of BA144 case 5 and after fn_1_C1394 itself; every request that ends in fn_1_C1394 (ghost fn_1_EF860, rep_memcard fn_1_154A08, emb_memcard fn_3_C328, option fn_4_ACF0 -> fn_4_AD44 -> fn_4_AD78 -> fn_4_ADB0) is first selected through fn_1_BA144, whose only `return 0` exits (case 6 count == 1, case 6 confirm, case 7 confirm, case 5 confirm) follow `unk_1A = unk_16` with unk_16 = 0 or 1; fn_1_C0510 indexes the same table with req->unk_1A unguarded. Every caller changes state right after the call, so unk_1A is never read twice. A -1 here would zero 127 records of 7168 bytes ending just before the table in retail too (the previous object, lbl_1_bss_77344, is 0x30 bytes: live memcard state), so retail does not take this path. Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_C1394",
+  "table": "?",
+  "node": "value",
+  "why": "r780: false positive of the shared anonymous-struct member node: this sink is `SortEntries(lbl_1_bss_77380[card.value], lbl_1_bss_7A39C[card.value])` in `for (; (s32)card.value < 2; card.value++)` after `card.value = 0`, so the index is 0 or 1; the -1 comes from the other use of the same member in the -123 branch (row above)"
  }
 ]

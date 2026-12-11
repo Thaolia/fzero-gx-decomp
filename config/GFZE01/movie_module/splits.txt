@@ -158,7 +158,7 @@ rel/movie_module/mwsfdsvm.c:
 rel/movie_module/cftyp422_ppc.c:
 	.text       start:0x0003B65C end:0x0003CB74 align:4
 
-rel/movie_module/mwsfdsst/MWSST_Pause.c:
+rel/movie_module/mwsfdsst.c:
 	.text       start:0x0003B15C end:0x0003B65C align:4
 
 rel/movie_module/dct_fsri.c:

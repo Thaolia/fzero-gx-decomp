@@ -1,0 +1,23 @@
+# Rows blobword_audit.py and byteorder_audit.py give on tools/portable/byteshapes_fixture.c (see byteshapes_check.py).
+# TOOL CHECK NAME   # shape  (HEAD = the audits before r780: `yes` the row existed, `NEW` D-blob)
+blobword W-cast fx_p01_direct          # S1 cast in the expression (HEAD yes)
+byteorder B-bytes fx_s1_direct         # S1 (HEAD yes)
+byteorder B-bytes q                    # S2b `const u8 *q = tbl; *(u32 *)(q + k)` (HEAD yes: a byte pointer variable keeps the element size)
+byteorder D-blob fx_p02_local          # S2 `const void *p = tbl; const u32 *w = p; w[i]` (HEAD missed)
+byteorder D-blob fx_p03_global         # S3 global pointer variable `const u8 *g = tbl;` read in another function (HEAD missed)
+byteorder D-blob fx_p04_sum            # S4 `const void *` parameter, the callee reads it as u32 (HEAD missed; medium: one call deep)
+byteorder D-blob fx_p05_table          # S5 element of a pointer table `{tbl_a, tbl_b}` (HEAD missed)
+byteorder D-blob fx_p06_uptr           # S6 `(uptr)tbl` in an integer table (HEAD missed)
+byteorder D-blob fx_p07_record         # S7 cast to a record with f32 members (HEAD missed)
+byteorder D-blob fx_p08_floats         # S8 big-endian float table read through a pointer table (HEAD: W-float on the object only)
+blobword W-float fx_s8_floats          # S8 object side (HEAD yes)
+blobword W-float fx_s8b_floats         # S8 object side (HEAD yes)
+byteorder D-blob fx_p09_member         # S9 pointer kept in a record member, initialised statically (HEAD missed)
+byteorder D-blob fx_p10_return         # S10 pointer returned by a function (HEAD missed)
+byteorder D-blob fx_p11_pairs          # S11 s16 pairs read through a pointer table, M-128 (HEAD missed)
+byteorder D-blob fx_p12_rows           # S12 member of a record array read through a variable index (HEAD missed)
+# Silent on purpose (rows that must NOT appear): fx_n01 byte reads, fx_n02 memcpy into a byte buffer, fx_n03 FZGX_BE*_LOAD (direct, pointer
+# variable, pointer table), fx_n04 table converted in place by FX_TABLE_TO_HOST, fx_n05 callee reading bytes, fx_n06 palindromic groups,
+# fx_n07 table of host u32 numbers, fx_n08 copy into a host buffer read through FZGX_BE32_LOAD, fx_n09 s16 table read as s16,
+# fx_n10 initialiser written with FZGX_U8_PAIR (host order), fx_n11 record view past the end of the table, fx_n12 raw word copy,
+# fx_n13 empty list (only zeros at the member's offsets).
