@@ -173,6 +173,17 @@ def data_ranges(p, module, elf, names, force=False):
         if not sec or not sec["size"]:
             continue
         cands = _tu_cluster(p, module, names, name, excl.get(name, []), notes)
+        if name == ".data" and cands:
+            # r800: objects no function of the module reads (a dead string, a table read through the section base) lie inside the TU's
+            # `data` window of tus.json but are no "exclusive symbol": without them the range starts at the first object a function names
+            # (replay_mode: 0x18 instead of 0, the object 0xb0 B against 0x98 B of retail)
+            tus = json.loads((p.module_config_dir(module) / "tus.json").read_text())["tus"]
+            mine = next((t for t in tus if names and set(names) <= set(t["functions"])), None)
+            if mine and mine.get("data") and mine["data"][1] > mine["data"][0]:
+                refs = {r for fn in p.function_asm(module).values() for r in fn.refs}
+                dead = [s for s in rsyms.values() if s.section == name and s.kind == "object" and s.name not in refs
+                        and mine["data"][0] <= s.addr < mine["data"][1]]
+                cands = cands + [s for s in dead if s not in cands]
         if not cands:
             problems.append(f"{name}: the object has {sec['size']:#x} B but no retail symbol of that section is read only by this TU's functions: "
                             "its objects sit in symbols other TUs read too (the TU map is wrong at that end, or the objects are one shared symbol). "

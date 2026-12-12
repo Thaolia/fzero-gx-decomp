@@ -613,7 +613,7 @@ void fn_12_13D0(SfxHandle *arg0, SFXFrameInfo *arg1, uptr arg2) {
 /* fzgx:end fn_12_13D0 */
 
 /* fzgx:begin fn_12_147C */
-/* WARNING: compiler-diff device, not original code: file-level use_lmw_stmw on (retail prologues use stmw/lmw; 21 of 296 movie_module files carry it, so it may be the vendor build setting of these Sofdec objects, circumstantial); without it 1330 dump lines */
+/* Repeats the unit's own -use_lmw_stmw on (units.json: retail prologues use stmw/lmw; 21 of 296 movie_module files carry it, so it may be the vendor build setting of these Sofdec objects, circumstantial); the pragma only makes the whole-TU compile match */
 #pragma use_lmw_stmw on
 #pragma pool_data on
 #pragma readonly_strings on

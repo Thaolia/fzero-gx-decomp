@@ -1108,10 +1108,10 @@ f32 lbl_1_data_1C508 = 1.0f;
 u16 lbl_1_bss_646D0;
 u16 lbl_1_bss_646D2;
 
-/* WARNING: compiler-diff device, not original code. A bulk explicit-data replacement failed the retail hash.
-   This stripped placeholder preserves the assert strings (.data 1C50C "sprite.c", 1C518) and
-   its .bss footprint survive (the buffer 4E6D0 and the halfword 646D0 are first used here, before 4F724's count).
-   Named by its message; the body is a guess. */
+/* Original dead static: the link strips it, retail keeps its assert strings (.data 1C50C "sprite.c", 1C518); a bulk explicit-data
+   replacement failed the retail hash. Its .bss footprint survives too
+   (the buffer 4E6D0 and the halfword 646D0 are first used here, before 4F724's count).
+   Named by its message; the body is a reconstruction. */
 static void SprBufChg(void) {
     if (lbl_1_data_1C504 != lbl_1_bss_4E6D0) {
         OSPanic("sprite.c", 0, "You must do SprBufUnChg() before using SprBufChg()");

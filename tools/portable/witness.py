@@ -30,10 +30,21 @@ For each entry of tools/portable/witness.json (fields below):
   `head_min_sev` (the fix is supposed to silence the audit: if it does not, either the fix regressed or the audit is too loud).
   `--check` exits 1 on any FAIL or ERROR (SKIP is reported, never fatal). `--fast` leaves out the entries marked `slow`.
 
+A tool that is not an auditall audit (portflags.py --check, triagecheck.py: the checks of classes 35 and 41) is a SCRIPT entry
+(`kind: "script"`, r800): `script` (a file of tools/portable/) runs with `args` in the throwaway tree after the files of the pre-fix revision
+were restored, its stdout + stderr (and exit status) are the evidence: every regex of `keys` must match the text (re.search, MULTILINE)
+and, when `pre_exit` is given, the exit status must be in that list; with `expect_head_silent` the live tree's run must exit with
+`head_exit` (default 0, a list, or null) and match none of `head_keys` (default: none). Script entries are never counted as audits of auditall.
+
 witness.json: {"entries": [ENTRY, ...], "no_witness": {AUDIT: reason}}. Every audit of auditall.TOOLS has an entry or a reason (`--coverage`,
 and `--check` refuses a file that misses one: a new audit brings its witness or its reason in the same patch). ENTRY =
   id              unique name `<tool>-<M-xxx or tag>`
-  tool            the auditall TOOLS name (auditall.py --wiring lists them)
+  tool            the auditall TOOLS name (auditall.py --wiring lists them); a script entry names its tool freely
+  kind            "audit" (default) or "script" (see above)
+  script          script entries: the file of tools/portable/ that is run (python3, or bash for .sh)
+  pre_exit        script entries: the exit statuses the pre-fix run must have (default: any)
+  head_exit       script entries: the exit status (or a list of them, or null: not checked) the live tree's run must have (default 0)
+  skip_when       script entries: regexes that, found in the pre-fix run's text, make the entry SKIP (the tool skipped its own check: no port checkout)
   class           bug class number(s) of docs/PORTABLE_BUG_CLASSES.md
   request         M-xxx (or r-number) of the request the witness comes from
   fix             the commit that fixed it: the pre-fix state is `<pre>` = `<fix>~1` unless `pre` is given
@@ -189,6 +200,8 @@ class Tree:
     def restore(self, path):
         data = show(self.path, "HEAD", path)
         t = self.path / path
+        if path.startswith("tools/portable/") and (ROOT / path).is_file():
+            data = (ROOT / path).read_bytes()      # the audits under test are the live tree's (sync_tools), an overlay of one must not revert them to HEAD
         if data is None:
             if t.exists():
                 t.unlink()
@@ -255,6 +268,74 @@ def _audit_rows(root, e, args, jobs, timeout, auditall, path, out):
         return f"adapter output unreadable: {ex}", []
 
 
+def script_run(root, e, args, timeout):
+    """(error, exit status, text) of one run of the script of a script entry in `root` (stdout + stderr)."""
+    path = root / "tools/portable" / e["script"]
+    if not path.exists():
+        return f"the script tools/portable/{e['script']} is gone", 0, ""
+    cmd = (["bash"] if path.suffix == ".sh" else [sys.executable]) + [str(path)] + list(args)
+    rc, so, se = run(["nice", "-n", "15"] + cmd, root, timeout, dict(os.environ, PYTHONHASHSEED="0"))
+    if rc == 124:
+        return se.strip().splitlines()[-1], rc, so
+    return "", rc, so + se
+
+
+def judge_script(e, tree, with_head):
+    """The verdict of a script entry (the same PASS / FAIL / ERROR / SKIP as an audit entry)."""
+    res = {"id": e["id"], "tool": e["tool"], "status": "", "why": "", "secs": 0.0, "head": ""}
+    t0 = time.time()
+    pre = pre_rev(e)
+    timeout = e.get("timeout", 600)
+    try:
+        if not rev_ok(ROOT, pre):
+            res.update(status="SKIP", why=f"revision {pre} is not in this clone (shallow history?)")
+            return res
+        gone = [f for f in e.get("files", []) if show(ROOT, pre, f) is None]
+        if gone:
+            res.update(status="SKIP", why=f"absent at {pre}: {', '.join(gone)}")
+            return res
+        for f in e.get("files", []):
+            tree.put(pre, f)
+        eargs = [a.replace("{pre}", pre) for a in e.get("args", [])]
+        err, rc, text = script_run(tree.path, e, eargs, timeout)
+        tree.restore_all()
+        if err:
+            res.update(status="ERROR", why=err)
+            return res
+        skip = [rx for rx in e.get("skip_when", []) if re.search(rx, text, re.M)]
+        if skip:
+            res.update(status="SKIP", why=f"the tool did not run its check here ({skip[0]})")
+            return res
+        miss = [rx for rx in e["keys"] if not re.search(rx, text, re.M)]
+        wrong = e.get("pre_exit") is not None and rc not in e["pre_exit"]
+        if miss or wrong:
+            res.update(status="FAIL", why=(f"no line for {len(miss)} of {len(e['keys'])} keys: " + "; ".join(miss) if miss else "")
+                       + (f" exit {rc}, expected one of {e['pre_exit']}" if wrong else "")
+                       + f"  [last lines: {' / '.join(text.strip().splitlines()[-3:])[:200]}]")
+        else:
+            res.update(status="PASS", why=f"exit {rc}, {len(e['keys'])} keys found")
+        if with_head and e.get("expect_head_silent"):
+            hargs = [a.replace("{pre}", pre) for a in e["head_args"]] if "head_args" in e else eargs
+            hexit = e.get("head_exit", [0])
+            hexit = None if hexit is None else (hexit if isinstance(hexit, list) else [hexit])
+            err, hrc, htext = script_run(ROOT, e, hargs, timeout)
+            loud = [rx for rx in e.get("head_keys", []) if re.search(rx, htext, re.M)]
+            if err:
+                res["head"] = "ERROR " + err
+                res["status"] = "ERROR" if res["status"] == "PASS" else res["status"]
+            elif loud or (hexit is not None and hrc not in hexit):
+                res["head"] = f"LOUD exit {hrc}" + (f", keys {loud}" if loud else "")
+                if res["status"] == "PASS":
+                    res.update(status="FAIL", why=("the live tree's run still matches " + str(loud) if loud else f"the live tree's run exits {hrc} (expected {hexit})")
+                               + ": " + " / ".join(htext.strip().splitlines()[-2:])[:200])
+            else:
+                res["head"] = "silent"
+    finally:
+        tree.restore_all()
+        res["secs"] = round(time.time() - t0, 1)
+    return res
+
+
 def matching(rows, rxs, min_sev):
     """{regex: [rows]} for the rows of at least min_sev."""
     lo = SEV[min_sev]
@@ -262,6 +343,8 @@ def matching(rows, rxs, min_sev):
 
 
 def judge(e, tree, jobs, with_head, auditall):
+    if e.get("kind") == "script":
+        return judge_script(e, tree, with_head)
     res = {"id": e["id"], "tool": e["tool"], "status": "", "why": "", "secs": 0.0, "head": ""}
     t0 = time.time()
     pre = pre_rev(e)
@@ -327,13 +410,33 @@ def judge(e, tree, jobs, with_head, auditall):
 
 def coverage(entries, no_witness, auditall):
     """Audits of auditall.TOOLS that have neither an entry nor a reason in `no_witness`; reasons that are stale: [text]."""
-    have = {e["tool"] for e in entries}
+    have = {e["tool"] for e in entries if e.get("kind") != "script"}
     bad = [f"{t}: an audit with no witness entry and no `no_witness` reason (add the entry in the patch that wires the audit)"
            for t in sorted(set(auditall.TOOLS) - have - set(no_witness))]
     bad += [f"no_witness {t}: no such audit in auditall.TOOLS" for t in sorted(set(no_witness) - set(auditall.TOOLS))]
     bad += [f"no_witness {t}: the audit has an entry now (drop the reason)" for t in sorted(set(no_witness) & have)]
     bad += [f"no_witness {t}: the reason is empty" for t, why in sorted(no_witness.items()) if not str(why).strip()]
     return bad
+
+
+CLASS_DOC = ROOT / "docs/PORTABLE_BUG_CLASSES.md"
+
+
+def class_numbers(value):
+    """The bug class numbers an entry's `class` field names (an int, a list, or a text such as `gap: memory budget`: none)."""
+    vals = value if isinstance(value, list) else [value]
+    return {v for v in vals if isinstance(v, int)}
+
+
+def class_coverage(entries, doc=CLASS_DOC):
+    """(all classes of the catalogue, classes with a witness entry) from the first column of the catalogue table of docs/PORTABLE_BUG_CLASSES.md."""
+    allc = set()
+    if doc.exists():
+        allc = {int(m.group(1)) for m in re.finditer(r"^\| (\d+) \| ", doc.read_text(), re.M)}
+    have = set()
+    for e in entries:
+        have |= class_numbers(e.get("class"))
+    return allc, have & allc if allc else have
 
 
 def validate(entries, auditall):
@@ -343,7 +446,17 @@ def validate(entries, auditall):
     for e in entries:
         i = e.get("id", "?")
         bad += [f"{i}: field `{k}` missing" for k in need if k not in e]
-        if e.get("tool") not in auditall.TOOLS:
+        script = e.get("kind", "audit") == "script"
+        if e.get("kind", "audit") not in ("audit", "script"):
+            bad.append(f"{i}: kind {e.get('kind')!r}")
+        if script:
+            if not e.get("script"):
+                bad.append(f"{i}: a script entry needs `script`")
+            elif not (HERE / e["script"]).exists():
+                bad.append(f"{i}: tools/portable/{e['script']} does not exist")
+            if e.get("mode", "overlay") != "overlay":
+                bad.append(f"{i}: a script entry is an overlay (the script runs on restored files)")
+        elif e.get("tool") not in auditall.TOOLS:
             bad.append(f"{i}: `{e.get('tool')}` is not an auditall tool")
         if not e.get("keys"):
             bad.append(f"{i}: no keys (a witness with nothing to find always passes)")
@@ -352,7 +465,7 @@ def validate(entries, auditall):
                 re.compile(rx)
             except re.error as ex:
                 bad.append(f"{i}: bad regex {rx!r}: {ex}")
-            if not rx.startswith("^" + e.get("tool", "") + "\\|"):
+            if not script and not rx.startswith("^" + e.get("tool", "") + "\\|"):
                 bad.append(f"{i}: key {rx!r} does not start with ^{e.get('tool')}\\| (an auditall key is tool|class|file|function|message)")
         for k in ("min_sev", "head_min_sev"):
             if k in e and e[k] not in SEV:
@@ -377,6 +490,11 @@ def probe(e, tree, jobs, auditall, rx):
                 if not tree.put(pre, f):
                     print(f"witness: {f} is absent at {pre}", file=sys.stderr)
                     return 2
+        if e.get("kind") == "script":
+            err, rc, text = script_run(tree.path, e, eargs, e.get("timeout", 600))
+            tree.restore_all()
+            print(text.rstrip() + f"\n(exit {rc})" if not err else "ERROR " + err)
+            return 1 if err else 0
         err, rows = audit_rows(tree.path, e, eargs, jobs, e.get("timeout", 3600), auditall)
     finally:
         tree.restore_all()
@@ -424,7 +542,11 @@ def main():
         if a.check or a.coverage:
             return 2
     if a.coverage:
-        print(f"witness: {len({e['tool'] for e in entries})} audits with a witness, {len(no_witness)} with a reason, {len(auditall.TOOLS)} wired")
+        print(f"witness: {len({e['tool'] for e in entries if e.get('kind') != 'script'})} audits with a witness, {len(no_witness)} with a reason, "
+              f"{len(auditall.TOOLS)} wired")
+        allc, have = class_coverage(entries)
+        if allc:
+            print(f"witness: {len(have)} of {len(allc)} bug classes with a witness; without: " + (", ".join(map(str, sorted(allc - have))) or "none"))
         return 0
     ids = [e["id"] for e in entries]
     if len(ids) != len(set(ids)):
@@ -445,7 +567,7 @@ def main():
         for e in entries:
             print(f"{e['id']:<28} {e['tool']:<11} class {str(e['class']):<7} {e['request']:<8} fix {e['fix'][:8]} {e.get('mode', 'overlay'):<7}"
                   f"{' slow' if e.get('slow') else '     '} {','.join(e.get('files', [])) or ' '.join(e.get('args', []))}")
-        print(f"{len(entries)} entries, {len({e['tool'] for e in entries})} audits")
+        print(f"{len(entries)} entries, {len({e['tool'] for e in entries if e.get('kind') != 'script'})} audits")
         return 0
     if a.fast:
         entries = [e for e in entries if not e.get("slow")]

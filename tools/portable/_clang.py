@@ -45,6 +45,80 @@ ARGS = ["--target=aarch64-none-elf",
         *portflags.version_defines("GFZE01", declspec=False)]
 
 
+def _speed_up_cindex():
+    """Cheaper spellings of four things the Python bindings do for every cursor, none of which can change a result (an audit's walk makes
+    millions of such calls; the parse itself is 0.2 s per file, the rest of a file's time is here):
+      * `Cursor.is_null` (called by every null-guarded method and by `from_result`) compares the cursor with the null cursor through
+        clang_equalCursors, which compares the kind first: another kind is never equal, so the call is skipped (the stock check
+        runs when the kinds agree);
+      * `from_id` of the enumerations (`Cursor.kind`, `Type.kind`...) builds the enum member through `Enum.__call__` each time: the same
+        member is returned from a dict (an unknown id still raises: nothing is stored for it);
+      * `Cursor.get_children` builds a ctypes callback per call: one callback serves all calls (the same list of the same cursors, each
+        holding its translation unit);
+      * the null guard of the other methods tests the kind in place instead of calling `is_null` (the same exception for a null cursor).
+    A bindings build without these names keeps the stock code."""
+    try:
+        ci.conf.lib                     # loads the library now: the null cursor is made when it is registered
+        null_kind = ci.conf.null_cursor._kind_id
+        stock_is_null = ci.Cursor.is_null
+
+        def is_null(self):
+            return self._kind_id == null_kind and stock_is_null(self)
+
+        visit = ci.conf.lib.clang_visitChildren
+
+        def visitor(child, _parent, data):
+            assert not child.is_null()
+            child._tu = data[1]._tu
+            data[0].append(child)
+            return 1
+        callback = ci.cursor_visit_callback(visitor)
+
+        def get_children(self):
+            if self.is_null():
+                raise Exception("Tried calling method on a null-cursor.")
+            children = []
+            visit(self, callback, [children, self])
+            return iter(children)
+
+        for cls in ci.BaseEnumeration.__subclasses__():
+            stock = cls.from_id.__func__
+            if stock is not ci.BaseEnumeration.from_id.__func__:
+                continue                # an enumeration with a from_id of its own keeps it
+
+            def from_id(c, ident, stock=stock, seen={}):
+                try:
+                    return seen[ident]
+                except KeyError:
+                    seen[ident] = member = stock(c, ident)
+                    return member
+            cls.from_id = classmethod(from_id)
+        def lean(guarded):
+            """the null guard of `cursor_null_guard` with the kind test in place, one call less per method; None for another function"""
+            code = getattr(guarded, "__code__", None)
+            if code is None or guarded.__qualname__ != "cursor_null_guard.<locals>.inner" or code.co_freevars != ("func",):
+                return None
+            func = guarded.__closure__[0].cell_contents
+
+            def inner(self, *args, **kwargs):
+                if self._kind_id == null_kind and stock_is_null(self):
+                    raise Exception("Tried calling method on a null-cursor.")
+                return func(self, *args, **kwargs)
+            return inner
+        ci.Cursor.is_null = is_null
+        ci.Cursor.get_children = get_children
+        for name, attr in list(vars(ci.Cursor).items()):
+            if isinstance(attr, property) and attr.fget is not None and (fget := lean(attr.fget)):
+                setattr(ci.Cursor, name, property(fget, attr.fset, attr.fdel, attr.__doc__))
+            elif (new := lean(attr)) is not None:
+                setattr(ci.Cursor, name, new)
+    except Exception:    # noqa: BLE001 - no library, another bindings version: the stock behaviour is the reference
+        pass
+
+
+_speed_up_cindex()
+
+
 def ppc_args(args=None):
     """`args` (default ARGS) for the 32-bit parse of retail's layout: the powerpc target without -fsigned-char and -D__SWITCH__,
     which the port's own probe32 does not have either (MWCC's plain char is unsigned). The compat header stays: it only
@@ -108,9 +182,21 @@ def _regunits():
     return regunits
 
 
+_NOREL = object()
+_rel_memo = {}      # path as given -> rel(); the tree's symlinks and ROOT do not change while a process runs, and a walk asks for the same few files thousands of times (realpath: a third of a sibview parse)
+
+
 def rel(path):
     """The path of a file of the repository relative to it (None outside). A generated PAL/JP fragment unit
     (`--regional`, tools/portable/regunits.py) reads as the `*_regional.c` it was cut from: the stable file of its rows."""
+    key = path if isinstance(path, str) else str(path)
+    r = _rel_memo.get(key, _NOREL)
+    if r is _NOREL:
+        r = _rel_memo[key] = _rel(path)
+    return r
+
+
+def _rel(path):
     try:
         r = str(Path(path).resolve().relative_to(ROOT))
     except ValueError:
@@ -192,7 +278,8 @@ def slotted(fn):
 
 def _record_stat(kind, detail=""):
     """One line `kind<TAB>detail` appended to FZGX_SCAN_STATS (auditall.py's per-audit cache report): hit, none (no entry),
-    env (scripts, flags or command line changed), dep (a file the parse read changed: the path), off (cache disabled)."""
+    env (scripts, flags or command line changed), dep (a file the parse read changed: the path), off (cache disabled); and `done` for each
+    file that was parsed and extracted (auditall.py reads the file's age as the audit's progress: a cold run is long, not stuck)."""
     f = os.environ.get("FZGX_SCAN_STATS")
     if not f:
         return
@@ -444,6 +531,7 @@ def scan(files, per_file, options=0, label="files", cache=False, salt=""):
                 if cache:
                     r, deps = r
                     _scan_cache_store(per_file, f, options, salt, env, r, deps)
+                    _record_stat("done", f)
             if n % 500 == 0:
                 print(f"{n}/{len(files)} {label}", file=sys.stderr)
             yield r
@@ -551,6 +639,7 @@ def job_cached(fn, salt="", shared=False):
                 finally:
                     ci.Index.parse = orig
                 stats = _stable_stats(deps, t0)
+            _record_stat("done", str(job[1] if len(job) > 1 else job)[:200])
             if stats is None or not _cacheable(res):
                 return res
             try:

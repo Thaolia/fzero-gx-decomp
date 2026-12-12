@@ -88,6 +88,10 @@ longest audit. `--timeout SECS` (or $FZGX_AUDITALL_TIMEOUT) replaces every limit
 (the files its processes hold, from /proc, and the Python stacks printed by faulthandler on SIGABRT, are named in `AUDIT TIMEOUT: tool: ...`;
 then SIGKILL to the whole group: its workers and compilers go too) and the run ends with exit status 3, which wins over 1 and 2.
 The audits are no longer in the terminal's process group: auditall kills them itself on SIGINT/SIGTERM/SIGHUP.
+A derived limit (not `--timeout`) is a limit on an audit that makes no progress since r800 (the r790 cold run was killed at 3 times a cold time recorded on a
+quieter machine while it was still filling the parse cache): past it, an audit whose stats file (FZGX_SCAN_STATS, one `done` line per file parsed and extracted
+by `_clang.scan`/`job_cached`) was written within the last STALL_LIMIT (900) seconds keeps running, up to TIMEOUT_HARD (8 h) in all; one that writes no such line is
+stopped at the limit as before.
 WIRING (r720). Every `tools/portable/*_audit.py` is in TOOLS or in NOT_WIRED with the reason it is not; TOOLS and ORDER name the same
 audits; DEPS files exist and hold the triage file the audit's own script names. `--wiring` runs only this check (exit 1 on a problem);
 every run without --files prints the problems first as `WIRING ...` and ends `auditall: WIRING` with exit status 1.
@@ -1080,6 +1084,15 @@ READS_OK = {
 # `--timeout SECS` (or $FZGX_AUDITALL_TIMEOUT) replaces every limit, `--timeout 0` removes them. The status of a run with a timed-out
 # audit is EXIT_TIMEOUT (it wins over 1 and 2).
 EXIT_TIMEOUT = 3
+# r800: a derived limit (not --timeout) is a limit on an audit that makes no progress. The r790 cold run was killed at 3 times the recorded
+# cold time (sibview 2835 s, libembed 2760 s) while the audits were still storing files in the parse cache: the recorded time came from a
+# quieter machine, and three audits sharing the CPU slots take three times as long. An audit that ran out its limit is given more time
+# as long as its stats file (FZGX_SCAN_STATS: _clang.py appends a `done` line per file parsed and extracted) was written within the last
+# STALL_LIMIT seconds, up to TIMEOUT_HARD seconds in all. An audit that never writes it (a script that does not use the scan cache) keeps
+# the plain limit.
+STALL_LIMIT = 900
+PROGRESS_POLL = 60      # seconds between two looks at the stats file once the limit is past
+TIMEOUT_HARD = 8 * 3600
 TIMEOUT_FACTOR = 3.0
 TIMEOUT_MIN = 1800
 TIMEOUT_UNTIMED = 4 * 3600
@@ -1088,6 +1101,28 @@ ORDER = ["ctxview", "sibview", "shadowpad", "namedoff", "aliasarm", "gccsweep", 
          "trunc", "imgaddr", "race", "blobstruct", "linkcheck", "overlay", "blobword", "handle", "stride", "evalorder", "fnptr",
          "hdr", "decl", "copy", "stack", "wordrec", "ptralloc", "protomatch", "rodata", "padptr", "numconv", "extsize", "twin",
          "textword", "deadcopy", "textobj", "gccall"]
+
+
+# sentinel (class 54, M-155 / M-149 family, r800): wired here, after TOOLS / DEPS / REGIONAL / ORDER / KEY_RULES exist, so that the whole audit is one hunk.
+def ad_sentinel(d):
+    """sentinel_audit.py (class 54; wired r800): a sentinel or out-of-domain value (-1, 0xFFFF, the "not found" return of a search loop, `x - K` below its
+    guard's lower bound) that reaches a table index (S-idx), a shift count (S-shl: a 32-bit shift whose count & 63 is 32 or more) or an `x - K` offset
+    (S-off). key = S-<kind>|file|function|`table[node]` (the value, its source and the path are witnesses: KEY_RULES). high = reaches the node through
+    parameters, locals and returns only; med = through a member, a global or an array (a name-based carrier shared by every instance); low =
+    unproved (a lookup that returns its signed parameter unchanged and a constant elsewhere); a row closed in sentinel_triage.json is info. A guarded
+    row (the sink's function tests the node for that value) is no finding and is not reported."""
+    sev = {"high": "high", "med": "med", "low": "low", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["fn"], "`%s[%s]` <- %s" % (r["table"], r["node"], r["src"]) if r["cls"] != "S-shl" else
+              "`%s %s` <- %s" % (r["table"], r["node"], r["src"]), sev[r["rank"]], r.get("line")) for r in d if r["rank"] in sev]
+
+
+TOOLS["sentinel"] = ("sentinel_audit.py", [], ad_sentinel, None)
+DEPS["sentinel"] = ["sentinel_triage.json", "uidx_audit.py"]
+READS_OK[("sentinel", "uidx_triage.json")] = "uidx_audit.py's own TRIAGE: sentinel imports helpers from it (fold, peel, base_name), never its main"
+REGIONAL.add("sentinel")
+ORDER.insert(ORDER.index("uidx") + 1, "sentinel")
+_KEY_RULES.append(({"sentinel"}, re.compile(r"^S-"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("sentinel", r"^S-", r"\s*<-.*$", ""))
 
 # --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
 # (tool, class regex, file regex, severity or None, verdict, reason)
@@ -1631,17 +1666,36 @@ def abort_group(pgid, per_pid=1.0, most=16):
             time.sleep(0.05)
 
 
-def run_limited(cmd, timeout, **kw):
+def progress_age(path):
+    """Seconds since `path` was last written (infinity when it does not exist)."""
+    try:
+        return time.time() - os.stat(path).st_mtime
+    except OSError:
+        return float("inf")
+
+
+def run_limited(cmd, timeout, progress=None, **kw):
     """subprocess.run(cmd, capture_output=True, text=True, **kw) with a time limit that really stops the audit: `run(timeout=)` kills
     only the direct child and then waits for the pipes forever when a worker it forked still holds them. The audit runs in a
     process group of its own; on timeout the files its processes hold are read from /proc, its Python processes get SIGABRT (faulthandler
-    prints their stacks), then the whole group SIGKILL, and ToolTimeout carries what was found."""
+    prints their stacks), then the whole group SIGKILL, and ToolTimeout carries what was found.
+    `progress` (the audit's stats file): past `timeout` the audit goes on while the file was written within STALL_LIMIT seconds (see there),
+    for TIMEOUT_HARD seconds at most."""
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
                          start_new_session=True, **kw)
     _LIVE.add(p.pid)
+    started = time.time()
     try:
         try:
-            out, err = p.communicate(timeout=timeout or None)
+            wait = timeout or None
+            while True:
+                try:
+                    out, err = p.communicate(timeout=wait)
+                    break
+                except subprocess.TimeoutExpired:
+                    if progress is None or progress_age(progress) >= STALL_LIMIT or time.time() - started >= TIMEOUT_HARD:
+                        raise
+                    wait = PROGRESS_POLL
         except subprocess.TimeoutExpired:
             busy = sources_in_progress(p.pid)
             abort_group(p.pid)
@@ -1690,7 +1744,7 @@ def timeout_message(name, limit, stats, to):
     return msg
 
 
-def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="", slots=None, timeout=None):
+def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="", slots=None, timeout=None, extend=False):
     script, extra, adapter, _fast = TOOLS[name]
     t0 = time.time()
     res = {"tool": name, "ok": False, "findings": [], "secs": 0.0, "cached": False, "error": "", "ran": False, "scan": None}
@@ -1744,7 +1798,7 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="",
             env["FZGX_GCC_CACHE"] = str(cache_dir / "gcc")
         if slots:
             env["FZGX_SLOT_DIR"], env["FZGX_SLOTS"] = str(slots[0]), str(slots[1])
-        p = run_limited(cmd, timeout, cwd=ROOT, env=env)
+        p = run_limited(cmd, timeout, progress=stats if extend else None, cwd=ROOT, env=env)
     except OSError as e:
         res["error"] = f"cannot start: {e}"
         res["secs"] = time.time() - t0
@@ -1753,6 +1807,9 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="",
         res["secs"] = time.time() - t0
         res["timeout"] = timeout
         res["error"] = timeout_message(name, timeout, stats, to)
+        if extend and res["secs"] > (timeout or 0) + 120:
+            res["error"] += (f"\n  it ran {res['secs']:.0f} s, past its limit: the parse cache was still being filled; it stored no file for "
+                             f"the last {progress_age(stats):.0f} s (limit {STALL_LIMIT} s)")
         return res
     res["secs"] = time.time() - t0
     res["ran"] = True
@@ -2084,7 +2141,7 @@ def main(argv):
                 return jobs_total
             return max(per, jobs_total // 2) if slots and n in ("gccall", "gccsweep") else per      # gccall, gccsweep: one GCC per job, not slotted
         results = list(ex.map(lambda n: run_tool(n, jobs_of(n), files, cache_dir, use_cache, fp.get(n), opt("--from-dir"), afp,
-                                                 slots, limits[n]), names))
+                                                 slots, limits[n], override is None), names))
     wall = time.time() - t0
     if not files and "--from-dir" not in argv:
         save_timings(cache_dir, timings, results)

@@ -211,7 +211,7 @@ void fn_12_3D968(void* table)
 
 /* fzgx:begin fn_12_3DBDC */
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
-/* WARNING: compiler-diff device, not original code: file-level use_lmw_stmw on (stmw/lmw prologues; 21 of 296 movie_module files carry it, possibly the vendor build setting, circumstantial) */
+/* The unit's own -use_lmw_stmw on (units.json: stmw/lmw prologues; 21 of 296 movie_module files carry it, possibly the vendor build setting, circumstantial) */
 
 /* --- rel/movie_module/fn_12_3DBDC.c --- */
 /* --- rel/movie_module/fn_12_3DBDC.c --- */

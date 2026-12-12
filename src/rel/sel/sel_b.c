@@ -4409,7 +4409,7 @@ void fn_10_14FDC(SelCupState *state) {
         {0x50, 0xC8, 0x140, 0x1B8, 0x230},
     };
     u16 barWidth[6] = {0, 0, 0, 0xB0, 0x8E, 0x74};
-    /* WARNING: compiler-diff device, not original code (carried from main): unusedWidth and unusedColors are
+    /* Unread initialised locals (carried from main): unusedWidth and unusedColors are
      * unused initialized locals. They give pool 0x5FC..0x618, a table that nothing reads. */
     u16 unusedWidth[6] = {0, 0, 0, 0x3D, 0x2C, 0x1F};
     fn_10_14FDC_SelColor unusedColors[5] = {

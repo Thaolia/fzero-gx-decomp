@@ -1524,14 +1524,148 @@
    "expect_head_silent": true,
    "slow": true,
    "note": "b0a3ccf2~1 (M-133): the objects mode of textword (the data section of the compiled host object against the MWCC baseline): the CUSTOMIZE prompt `Selected parts and pilot` is present only reversed per 4 bytes and a relocation reaches it (live); the source mode of the same text is textword-M133"
+  },
+  {
+   "id": "hdr-r670",
+   "tool": "hdr",
+   "class": 42,
+   "request": "r670",
+   "fix": "13070f56",
+   "files": [
+    "include/rel/interview/interview.h"
+   ],
+   "args": [
+    "--only",
+    "lbl_17_data_63190"
+   ],
+   "keys": [
+    "^hdr\\|H-blob\\|include/rel/interview/interview\\.h\\|lbl_17_data_63190\\|declared u8\\[2624\\]"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "13070f56~1 (r670): interview.h declares lbl_17_data_63190 as u8[0xA40] while the host object is fn_17_50F0_Data_63190 (`T obj __asm__(\"lbl_17_data_63190\")`, 5248 bytes): the class-42 join of a definition and a declaration through the asm label (hdr_audit def_name, r660); the row is H-blob HIGH and the fix declares u8[41 * 16 * sizeof(void *)]"
+  },
+  {
+   "id": "portflags-r500",
+   "tool": "portflags",
+   "kind": "script",
+   "script": "portflags.py",
+   "class": 35,
+   "request": "r450",
+   "fix": "03518620",
+   "files": [
+    "tools/portable/gccone.sh",
+    "tools/portable/linkcheck.py"
+   ],
+   "args": [
+    "--check"
+   ],
+   "keys": [
+    "^FAIL  hard-coded flag lists outside portflags: 2 file",
+    "^\\s+tools/portable/gccone\\.sh: lines",
+    "^\\s+tools/portable/linkcheck\\.py: lines"
+   ],
+   "pre_exit": [
+    2
+   ],
+   "skip_when": [
+    "portflags --check: SKIP"
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^FAIL  hard-coded flag lists",
+    "^\\s+tools/portable/gccone\\.sh: lines",
+    "^\\s+tools/portable/linkcheck\\.py: lines"
+   ],
+   "head_exit": null,
+   "note": "03518620~1 (r450 flags analysis): gccone.sh and linkcheck.py hold a flag list of their own (no -fno-aggressive-loop-optimizations, gccone.sh also no -fno-strict-aliasing); portflags.py of the working tree (`--check`, exit 2: a hard-coded list outside portflags.json) finds both, the fix (03518620) makes both read portflags.json. HEAD is judged on the two file rows only: a port-side DIFF (exit 1) or an absent port checkout (SKIP) is not the class"
+  },
+  {
+   "id": "triagecheck-r660",
+   "tool": "triagecheck",
+   "kind": "script",
+   "script": "triagecheck.py",
+   "class": 41,
+   "request": "r660",
+   "fix": "4de44cdf",
+   "files": [
+    "tools/portable/ctxview_triage.json",
+    "tools/portable/ptrwalk_triage.json",
+    "tools/portable/regread_triage.json",
+    "tools/portable/swapcover_triage.json"
+   ],
+   "args": [
+    "--only",
+    "ctxview,ptrwalk,regread,swapcover"
+   ],
+   "keys": [
+    "^DEAD ctxview_triage\\.json\\[\\d+\\]: fn 'fn_1_10161C' is not a word of src/rel/main_rel/bg_cas_d\\.c",
+    "^DEAD ctxview_triage\\.json\\[\\d+\\]: fn 'fn_1_F5D94_distance' is not a word of src/rel/main_rel/spline\\.c",
+    "^DEAD ptrwalk_triage\\.json\\[\\d+\\]: fn 'fn_1_10161C' is not a word of src/rel/main_rel/bg_cas_d\\.c",
+    "^DEAD regread_triage\\.json\\[\\d+\\]: fn 'fn_1_152A28' is not a word of src/rel/main_rel/bg_aur\\.c",
+    "^DEAD swapcover_triage\\.json\\[\\d+\\]: fn 'fn_1_F85A0' is not a word of src/rel/main_rel/spline\\.c"
+   ],
+   "pre_exit": [
+    1
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^DEAD (ctxview|ptrwalk|regread|swapcover)_triage"
+   ],
+   "head_exit": null,
+   "note": "4de44cdf~1 (r660): the triage entries of four files still name the file a function had before the r650 recut (bg_cas_d.c -> cloth_a.c, spline.c -> spline_b.c / spline_d.c, bg_aur.c -> bg_aur_b.c; at 4de44cdf~1 the named files do not hold the functions: checked with git show), so the rows they were written for stayed untriaged, silently (the class text counts 8 stale entries in 5 files; 5 DEAD rows in these four files are what triagecheck.py reports on the pre-fix text); triagecheck.py is not an auditall audit (a static check of the triage files), hence a script entry. twin_triage.json is judged against the rows of a run (`twin_audit.py --check-triage`, not an auditall audit) and is not covered here"
+  },
+  {
+   "id": "fpfuse-r520",
+   "tool": "fpfuse",
+   "class": 34,
+   "request": "r520",
+   "fix": "03518620",
+   "files": [
+    "src/rel/main_rel/coli.c",
+    "src/rel/main_rel/live_camera.c"
+   ],
+   "args": [
+    "src/rel/main_rel/coli.c",
+    "src/rel/main_rel/live_camera.c"
+   ],
+   "keys": [
+    "^fpfuse\\|F-fuse\\|src/rel/main_rel/coli\\.c\\|fn_1_203E4\\|fused",
+    "^fpfuse\\|F-fuse\\|src/rel/main_rel/live_camera\\.c\\|fn_1_10AF0\\|fused",
+    "^fpfuse\\|F-fuse\\|src/rel/main_rel/live_camera\\.c\\|fn_1_1212C\\|fused"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "03518620~1 (r450-r550, owner decision 2026-12-05: the port must be exact in floating point): coli.c and live_camera.c before their conversion to include/fzgx_ppcfp.h helpers; three functions do not use the helpers and none of the three GCC contraction modes gives retail's count of fused operations (F-fuse HIGH; 30 rows in the two files, 14 of them F-fuse); after the conversion they are F-helper INFO. The class is a decision, not a defect of a request, but the pre-conversion text is a real state that the audit must flag"
+  },
+  {
+   "id": "sentinel-M155",
+   "tool": "sentinel",
+   "class": [
+    53,
+    54
+   ],
+   "request": "M-155",
+   "fix": "b0bbc69a",
+   "files": [
+    "src/rel/main_rel/car.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^sentinel\\|S-idx\\|src/rel/main_rel/car\\.c\\|fn_1_862A8\\|"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "car.c before b0bbc69a (CAR_SLOT): `lbl_1_bss_6D838[arg0]` of fn_1_862A8 (u32 arg0) is fed -1 by camera_get_mode() (camera.c: `value = fn_1_6B48(index); if (value == 0xff) value = -1`, with the unk_6 = -1 of camera mode 5 behind it): the value comes from camera.c, so the run needs the whole tree and the overlay of car.c only. HEAD still has the sink (CAR_SLOT sign-extends: the read lands before the table on both targets, not 4 GiB away), so the HEAD row is closed in sentinel_triage.json (head_args = args without --no-triage): info < med. Rows of the same run at r800 on the pre-fix car.c: S-idx fn_1_862A8 high (the witness), and the rows of the audit's other findings in car.c that HEAD has too"
   }
  ],
  "no_witness": {
-  "cbslot": "M-131 (the witness chain, class 43) is closed with no decomp change and not proved: there is no fixed text to restore (r790: no commit of this repository changes a callback-slot width)",
+  "cbslot": "M-131 (the witness chain, class 43) is closed with no decomp change and not proved: there is no fixed text to restore (r790: no commit of this repository changes a callback-slot width; r800: `git log -S` on the callbacks fn_12_2B25C / fn_12_2F210 finds recuts only, and cbslot_triage.json holds no row of a defect). A witness would be a synthetic file, which this table does not hold",
   "deadcopy": "not a bug-class audit (dead declarations, SAFE/KEEP/HEADER): nothing it reports is a defect fixed from a witness",
-  "fpfuse": "owner decision of 2026-12-05 (exact floating point port), not a defect found by the port: no pre-fix text",
   "leakpair": "its rows are a budget (init/exit pairs that leak on retail as well), no defect was fixed from a row",
-  "protomatch": "validated on the port's pre-fix b58578e00 (185 of 188 `pointer` rows), a commit of the port repository, not of this clone; r790: M-055 (fe10d829~1: sasnd_core.c, sound.c overlaid on HEAD's headers, the new sasnd_api.h is absent before the fix) gives no protomatch row: the audit judges a definition against the headers' prototypes and the callers it can match, and the fix added the prototype in the same commit",
-  "threadsites": "class 28 (fn_1_106D30, ARQ callback) was bounded in the port, no fix commit in this repository; the audit's rows are a table of thread-creating sites (T-create proved/likely) judged by threadsites_triage.json, no text was fixed from a row"
+  "protomatch": "validated on the port's pre-fix b58578e00 (185 of 188 `pointer` rows), a commit of the port repository, not of this clone; r790: M-055 (fe10d829~1: sasnd_core.c, sound.c overlaid on HEAD's headers, the new sasnd_api.h is absent before the fix) gives no protomatch row: the audit judges a definition against the headers' prototypes and the callers it can match, and the fix added the prototype in the same commit; r800: 506c4d87 (mwsfdcre.c, `extern void fn_12_3AA58(void)` -> the real `u32 (MwsPlayer *)`, the only prototype fix of this clone that names a definition) overlaid at 506c4d87~1 gives 0 rows too (the audit judges a definition against the headers' prototypes and the callers it can match; the table-only use of fn_12_3AA58 has none)",
+  "threadsites": "class 28 (fn_1_106D30, ARQ callback) was bounded in the port, no fix commit in this repository (r800: `git log -S fn_1_106CAC` finds the audit's own commit, recuts and the TU collapses, none changes the state word the thread entry writes); the audit's rows are a table of thread-creating sites (T-create proved/likely) judged by threadsites_triage.json, no text was fixed from a row"
  }
 }

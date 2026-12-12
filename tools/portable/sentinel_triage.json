@@ -1,0 +1,60 @@
+[
+ {
+  "src": "_prolog.c:fn_1_ECC:",
+  "why": "-1 is the dispatcher's 'no mode pending' (lbl_1_bss_960/962/968/96A): fn_1_ECC (_prolog.c) tests `!= -1` before it indexes lbl_1_data_460 / lbl_1_data_7C0 and before it runs a per-mode callback, and stores the value it just tested into 960/962, so a mode callback (fn_5_320, fn_10_*, fn_15_350 ...) and the module loader fn_1_A96FC run with a current mode >= 0; the callbacks are reached only through those tables (read: _prolog.c fn_1_ECC, load.c fn_1_479F0 called from game.c with `mode = lbl_1_bss_960` after the store)"
+ },
+ {
+  "src": "car.c:advance_slot:",
+  "why": "advance_slot has one caller, fn_1_8E084 (car.c): the -1 ('no usable LOD slot') is stored in car->lod and replaced by 5 three statements later in the same function (`if (slot == -1) { car->lod = 5; ...}`), nothing runs between; the member-name merge carries it to every reader of Car.lod (read: car.c fn_1_8E084, the only `advance_slot(` call in src)"
+ },
+ {
+  "src": "CARDOpen.c:CARDClose:",
+  "why": "CARDClose sets fileInfo->chan = -1 to invalidate the handle; every CARD entry that takes a CARDFileInfo starts with __CARDGetControlBlock(fileInfo->chan) (CARDClose CARDOpen.c:99, CARDRead/CARDWrite through __CARDSeek CARDRead.c:28, which returns on < 0), and __CARDGetControlBlock returns -128 for chan < 0 (CARDBios.c:522) before a control block or an EXI table is indexed; the later `fileInfo->chan` uses (CARDWrite.c:109/125, CARDRead.c:142/157) run after it; the EXI / CARD sinks get chan from there or from the API's own argument (0 or 1): the path through CARDFileInfo.chan is a name merge (read)"
+ },
+ {
+  "src": "SIBios.c:CompleteTransfer:",
+  "why": "SIInterruptHandler copies `chan = Si.chan` into a local before CompleteTransfer stores Si.chan = -1 (SIBios.c:152-155), SITransferNext and the `Type[chan]` test use that local (read: SIBios.c:108-160)"
+ },
+ {
+  "src": "archive.c:fn_1_12CCB0:",
+  "why": "fn_1_12CCB0 returns -1 only for a variant index past the count that fn_1_12CB04 gives for the same machine kind (0x15: 1 variant, 0x21: 2, any other kind: 0; archive.c 1990-2100); every caller tests the result (driver.c 238/303/357: `>= 0`) or bounds the variant index by fn_1_12CB04 or switches on it (pilotpoint.c 1826/1839, profile.c 20285-20311 `count = fn_1_12CB04(index)`, profile.c 37311, sel.c 5315, interview.c 19476-19487, winning.c 1926-1940) (read)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_7F49C",
+  "why": "suspicion (a) of r790: -1 is fn_1_12C710's value for an id with no machine (id < 0 or >= 44, the custom machines 50..57; fn_1_12C930 maps 0..40 to themselves: lbl_1_rodata_8180, archive.c 1853-1876). The four callers that pass it index with an id that is 0..43 by construction: winning.c 842 (fn_15_644, entries memset to 0 and edited by `(x + dir + 41) % 41`, winning.c 705-708/806, run only with bit 29 of lbl_15_bss_14, set when the previous game mode lbl_1_bss_964 is 10), winning.c 2486 (the robs of fn_15_2AE4 get `c` collapsed to the custom machine's base id `unk_81A0` when `c >= 41`, winning.c 1805-1834), interview.c 3680 (fn_17_DB4, the same memset and `% 41`, interview.c 2775-2780/3623) and interview.c 117249 (fn_17_58E0, shown only with bit 31 of lbl_17_bss_58, which fn_17_DB4 sets, 3735); every other caller of fn_1_7F49C passes the raw id (read; mode 10 is not shown to be unreachable in a shipped build, the argument does not need it)"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_6D60",
+  "why": "fn_1_12C710 returns -1 for a custom machine; `times[type * 2]` is a halfword read two bytes before `IV_DATA(data, 0x2c88)`, whose host arm names lbl_17_data_62A48 at offset 0x240 (interview.c 2433-2443): the read lands on bytes 574-575 of the same 660-byte object, the bytes retail reads, no fault; the value is an ADX delay (read)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_862A8",
+  "why": "since b0bbc69a (M-155) CAR_SLOT sign-extends the index on the host: camera mode 5 or no target gives lbl_1_bss_6D838[-1], a read of three u32 (unk_1BC..1C4) from the 0x640 bytes before the table, as on retail, not an address 4 GiB away; mdlload.c:945 tests `mode != -1`; the row is closed for the sign-extended form only (`src` below): without CAR_SLOT the index is 4294967295 (zero-extended) and the row is open (read: car.c 5372-5385, camera.c 585-598)",
+  "src": ", index -1"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8D894",
+  "why": "the -1 is stored in unk_474 after the two indexed stores of the same call (car.c 9553-9558), and the task-created flag 0x04000000 set at the top makes a second pass skip the block (read: car.c 9540-9560)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8D988",
+  "why": "the loop skips a car whose 0x04000000 flag is set, sets it, indexes with unk_474, then stores -1 after the last use (read: car.c 9571-9590)"
+ },
+ {
+  "file": "src/dol/av/avdisp_state.c",
+  "fn": "fn_80073A58",
+  "class": "S-off",
+  "why": "`(index - 5) * 0x1c` is a term of `(u8 *)lbl_801A6D38 + (index - 5) * 0x1c + 0x894` (index 4..7 gives -1..2 of the three-entry groups): the sum is the offset 0x878 or more inside lbl_801A6D38, not an address before it; the audit sees the inner pointer addition alone (read: avdisp_state.c 763-769 and 985-989)"
+ },
+ {
+  "file": "src/dol/av/avdisp_state.c",
+  "fn": "fn_80073E8C",
+  "class": "S-off",
+  "why": "`(index - 5) * 0x1c` is a term of `(u8 *)lbl_801A6D38 + (index - 5) * 0x1c + 0x894` (index 4..7 gives -1..2 of the three-entry groups): the sum is the offset 0x878 or more inside lbl_801A6D38, not an address before it; the audit sees the inner pointer addition alone (read: avdisp_state.c 763-769 and 985-989)"
+ }
+]
