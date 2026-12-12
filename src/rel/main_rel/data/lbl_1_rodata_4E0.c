@@ -115,25 +115,45 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_4E0[5] __attribute__((align
 #else
 /* live_camera.c reads the literal pool 0x4E0..0x59F through one view: outside MWCC the pool
    is one object here, so that view does not depend on how the linker places the separate literals. */
-const struct {
+/* The members are typed as live_camera.c reads them: an f64 where it reads a double (+0x68 and +0x78), two f32
+   where it reads words of a double the data unit declares (+0x70/+0x74 in update_mode, +0x80..+0x9C in
+   fn_1_F3D0). A double stored natively would put those words in the other order than retail's. */
+#include "layout_check.h"
+typedef struct {
     f32 v_4E0[5];
     f32 v_4F4[19];
     f64 v_540;
-    f64 v_548[2];
-    f64 v_558[5];
+    f64 v_548;
+    f32 v_550[2];
+    f64 v_558;
+    f32 v_560[8];
     f64 v_580;
     f64 v_588;
     f64 v_590;
     f32 v_598;
     f32 v_59C;
-} lbl_1_rodata_4E0 = {
+} Lbl1Rodata4E0Pool;
+
+/* retail offsets from 0x4E0 (config/GFZE01/main_rel/symbols.txt) */
+CHECK_OFFSET_FIXED(Lbl1Rodata4E0Pool, v_540, 0x60);
+CHECK_OFFSET_FIXED(Lbl1Rodata4E0Pool, v_548, 0x68);
+CHECK_OFFSET_FIXED(Lbl1Rodata4E0Pool, v_550, 0x70);
+CHECK_OFFSET_FIXED(Lbl1Rodata4E0Pool, v_558, 0x78);
+CHECK_OFFSET_FIXED(Lbl1Rodata4E0Pool, v_560, 0x80);
+CHECK_OFFSET_FIXED(Lbl1Rodata4E0Pool, v_580, 0xA0);
+CHECK_OFFSET_FIXED(Lbl1Rodata4E0Pool, v_598, 0xB8);
+CHECK_SIZE_FIXED(Lbl1Rodata4E0Pool, 0xC0);
+
+const Lbl1Rodata4E0Pool lbl_1_rodata_4E0 = {
     {1.0f, 300.0f, 320.0f, 234.0f, 230.0f},
     {0.0f, 0.5f, 2.0f, 0.00999999978f, 0.0199999996f, 4.6836089e-39f, 3.57331108e-43f,
      3.57331108e-43f, 0.0f, 1.57499993f, -1.58818684e-23f, 0.600000024f, 62.0f, 16.0f,
      0.200000003f, 3.0f, 940.0f, 650.0f, 36.0f},
     4503601774854144.0,
-    {4503599627370496.0, 3.5838372269097715e+29},
-    {210.0, 8589936766.25, 5.7646086925404078e+18, 8.5027972636328591e+18, 6.6292986514893701e+18},
+    4503599627370496.0,
+    {9350.0f, 1800.0f},
+    210.0,
+    {32.0f, 484.0f, 424.0f, 588.0f, 443.0f, 480.0f, 430.0f, 0.0f},
     0.75,
     0.80000000000000004,
     1.0,
