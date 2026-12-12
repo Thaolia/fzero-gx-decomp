@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sofdec/sfd_movie.h"
+#include "sofdec/sfh_handle.h"
 
 typedef struct MovieBuffer {
     u8 data[0x894];
@@ -81,7 +82,7 @@ extern void fn_12_24570(fn_12_24570_MovieModule *self);
 extern void *fn_12_57F0(void *dst, const void *src, u32 size);
 extern int fn_12_24670(fn_12_24670_MovieModule *self, void *arg, int size);
 extern void fn_12_33178(void);
-extern u8 lbl_12_bss_7A50[520];
+extern u8 lbl_12_bss_7A50[SFH_HANDLE_TABLE_SIZE];
 extern void fn_12_331A8(s32, u8 *);
 
 /* fzgx:begin fn_12_23F00 */

@@ -3513,7 +3513,13 @@ void fn_1_14CAC8(void) {
 /* the retail TU's .data from lbl_1_data_42878, the section base this function addresses: the symbol page of
  * the name entry grid (42CC8), the ASCII NG words (43410) and the Shift-JIS NG words (43C30); the
  * fzgx_pool_gap_ objects span the retail objects in between */
+#ifdef __MWERKS__
 char fn_1_14CEB8__fzgx_obj_lbl_1_data_42878[4] = "NON";
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_1_data_42878);
+#define fn_1_14CEB8__fzgx_obj_lbl_1_data_42878 (*(char (*)[4])(lbl_1_data_42878__fzgx_owner + 0x0))
+#endif
 u8 fn_1_14CEB8__fzgx_pool_gap_4287C[0x44C] = {1};
 #ifdef __MWERKS__
 u8 fn_1_14CEB8__fzgx_obj_lbl_1_data_42CC8[0x50] = {1};

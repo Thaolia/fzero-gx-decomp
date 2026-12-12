@@ -4202,6 +4202,14 @@ s8 fn_1_83D28(Car *car, f32 scale)
     f32 threshold;
 
     level = fn_1_84124(car, 1, 0, (void *)&value);
+#ifndef __MWERKS__
+    /* host only: fn_1_84124 gives -1 for a car whose lod_mask has no bit 0..4 (no model loaded: fn_1_80294 returns early for an
+     * id of -1 or >= 0x29); retail reads lods[-1], the host dereferences a pointer-wide neighbour. -1 is also what the
+     * `object == 0` test below returns, and fn_1_84408 handles it. */
+    if (level < 0) {
+        return -1;
+    }
+#endif
     if (car->unk_390 & 0x04000000) {
         object = (CarModel *)FZGX_MMU_ADDR(car->unk_3A0->unk_344[level]->unk_8->unk_0);
     } else {
@@ -4762,6 +4770,13 @@ void fn_1_84860(Car *car) {
     lbl_1_bss_6D9C0[body->index] = enable;
     if (lbl_1_bss_6D9C0[body->index] != 0) {
         mode = fn_1_7B054();
+#ifndef __MWERKS__
+        /* host only: fn_1_7B054() is -1 while a course loads and after fn_1_79100; retail reads the byte before the table, the
+         * host would index the pointer table lbl_1_data_2A8D8 with it (0x70 is the size of lbl_1_data_2B0D4) */
+        if ((u32)mode >= 0x70u) {
+            mode = 0;
+        }
+#endif
         color = (*lbl_1_data_2A8D8[lbl_1_data_2B0D4[mode]])->color;
         if (mode == 40) {
             if (lbl_1_bss_6D87C[body->index] < 15) {
@@ -4780,6 +4795,11 @@ void fn_1_84860(Car *car) {
         fn_1_55FD0(color.r / 255.0f, color.g / 255.0f, color.b / 255.0f);
     } else {
         mode = fn_1_7B054();
+#ifndef __MWERKS__
+        if ((u32)mode >= 0x70u) {
+            mode = 0;
+        }
+#endif
         if (mode == 40 && lbl_1_bss_6D87C[body->index] > 0) {
             lbl_1_bss_6D87C[body->index]--;
             t = (t = lbl_1_bss_6D87C[body->index] / 15.0f) < 0.0 ? 0.0 : (t > 1.0 ? 1.0 : t);

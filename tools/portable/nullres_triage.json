@@ -1,0 +1,6 @@
+[
+ {"src": "src/dol/os/OSRtc.c:LockSram:",
+  "why": "SDK idiom: __OSLockSram returns NULL only when the SRAM control block is already locked; the SDK's own callers (OSRtc.c, CARD, DVD error store, OSReset) pair lock and unlock with interrupts disabled in between and dereference without a test, as the Dolphin SDK source does. The decomp keeps the SDK's shape; no second locker exists on the host (single game thread, no re-entry)."},
+ {"src": "src/dol/VI.c:getTiming:",
+  "why": "SDK idiom: getTiming returns NULL for a video mode that is not in its table; VIConfigure / __VIInit / the register writers take the mode from the game's own GXRenderModeObj tables (NTSC/PAL/MPAL/EURGB60 modes the table holds) and the Dolphin SDK source dereferences the result unchecked. An unknown mode is not reachable from the decomp's rmode tables."}
+]

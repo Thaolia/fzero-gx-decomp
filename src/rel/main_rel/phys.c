@@ -6236,6 +6236,7 @@ void fn_1_E5AE0(s16 a, s16 b, f32 w, f32 h) {
 /* fzgx:begin fn_1_E5CC4 */
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one section
  * base; the fzgx_pool_gap_ objects span the retail data in between, which this function does not touch */
+#ifdef __MWERKS__
 u8 *fn_1_E5CC4__fzgx_obj_lbl_1_bss_7AE88;
 s16 fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_4;
 s16 fn_1_E5CC4__fzgx_pool_gap_7AE8E;
@@ -6255,6 +6256,27 @@ u8 *fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_28;
 s16 fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_2C;
 s16 fn_1_E5CC4__fzgx_pool_gap_7AEB6;
 u8 fn_1_E5CC4__fzgx_pool_gap_7AEB8[0x294];
+#else
+#define fn_1_E5CC4__fzgx_obj_lbl_1_bss_7AE88 (*(u8 **)&lbl_1_bss_7AE88.unk_0)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_4 (lbl_1_bss_7AE88.unk_4)
+#define fn_1_E5CC4__fzgx_pool_gap_7AE8E (*(s16 *)&lbl_1_bss_7AE88.pad_6)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_8 (*(u8 **)&lbl_1_bss_7AE88.unk_8)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_C (lbl_1_bss_7AE88.unk_C)
+#define fn_1_E5CC4__fzgx_pool_gap_7AE96 (*(s16 *)&lbl_1_bss_7AE88.pad_E)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_10 (*(u8 **)&lbl_1_bss_7AE88.unk_10)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_14 (lbl_1_bss_7AE88.unk_14)
+#define fn_1_E5CC4__fzgx_pool_gap_7AE9E (*(s16 *)&lbl_1_bss_7AE88.pad_16)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_18 (*(u8 **)&lbl_1_bss_7AE88.unk_18)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_1C (lbl_1_bss_7AE88.unk_1C)
+#define fn_1_E5CC4__fzgx_pool_gap_7AEA6 (*(s16 *)&lbl_1_bss_7AE88.pad_1E)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_20 (*(u8 **)&lbl_1_bss_7AE88.unk_20)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_24 (lbl_1_bss_7AE88.unk_24)
+#define fn_1_E5CC4__fzgx_pool_gap_7AEAE (*(s16 *)&lbl_1_bss_7AE88.pad_26)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_28 (*(u8 **)&lbl_1_bss_7AE88.unk_28)
+#define fn_1_E5CC4__lbl_1_bss_7AE88__fzgx_offset_2C (lbl_1_bss_7AE88.unk_2C)
+#define fn_1_E5CC4__fzgx_pool_gap_7AEB6 (*(s16 *)&lbl_1_bss_7AE88.pad_2E)
+#define fn_1_E5CC4__fzgx_pool_gap_7AEB8 (*(u8 (*)[0x294])&lbl_1_bss_7AEB8)
+#endif
 #ifdef __MWERKS__
 s16 fn_1_E5CC4__fzgx_obj_lbl_1_bss_7B14C;
 s16 fn_1_E5CC4__lbl_1_bss_7B14C__fzgx_offset_2;

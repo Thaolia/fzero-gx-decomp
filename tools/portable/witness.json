@@ -1659,6 +1659,75 @@
    "min_sev": "high",
    "expect_head_silent": true,
    "note": "car.c before b0bbc69a (CAR_SLOT): `lbl_1_bss_6D838[arg0]` of fn_1_862A8 (u32 arg0) is fed -1 by camera_get_mode() (camera.c: `value = fn_1_6B48(index); if (value == 0xff) value = -1`, with the unk_6 = -1 of camera mode 5 behind it): the value comes from camera.c, so the run needs the whole tree and the overlay of car.c only. HEAD still has the sink (CAR_SLOT sign-extends: the read lands before the table on both targets, not 4 GiB away), so the HEAD row is closed in sentinel_triage.json (head_args = args without --no-triage): info < med. Rows of the same run at r800 on the pre-fix car.c: S-idx fn_1_862A8 high (the witness), and the rows of the audit's other findings in car.c that HEAD has too"
+  },
+  {
+   "id": "threadsites-c28-pin",
+   "tool": "threadsites",
+   "kind": "pin",
+   "class": 28,
+   "request": "r340",
+   "keys": [
+    "^threadsites\\|T-create\\|src/rel/main_rel/bg_common\\.c\\|fn_1_106D30\\|lbl_1_bss_854B8 \\. unk_6E0\\|fn_1_106CAC$"
+   ],
+   "min_sev": "low",
+   "note": "class 28 has no pre-fix text in this repository (the ARQ callback fn_1_106D30 was bounded in the port, `4b67233`; r800: no commit here changes the state word the thread entry writes). The row is the creator site itself as HEAD has it: OSCreateThread of lbl_1_bss_854B8.unk_6E0 in fn_1_106D30, entry fn_1_106CAC, callback class ARQ (via ARQPostRequest), bound full, so `low` (threadsites_triage.json: harmless). The key carries no severity: a bound that goes missing turns the same key into a `med` or `high` row, which this pin still finds (it pins recall of the creator site, not the bound). FAIL: the audit no longer sees the site, or fn_1_106D30 was rewritten: read class 28 again."
+  },
+  {
+   "id": "gccsweep-c51-pin",
+   "tool": "gccsweep",
+   "kind": "pin",
+   "class": 51,
+   "request": "M-105",
+   "keys": [
+    "^gccsweep\\|G-null-dereference\\|src/rel/main_rel/car\\.c\\|fn_1_8B9B8\\|null pointer dereference$"
+   ],
+   "min_sev": "info",
+   "note": "class 51, first shape only (an inlined `base ? &base[i] : 0` followed by a dereference): fn_1_8B9B8's `progress(0)->unk_FC`, the one row of that shape that auditall keys (a `med` row of gccsweep closed by gccsweep_triage.json: reachability not proved, so `info` on HEAD). The 57 `potential` rows (the car getters fn_1_8C48C..fn_1_8C884 among them) are the tool's `--all` listing and not auditall keys. The second shape (an allocator result stored through) has no audit and no pin: gccsweep gives 0 rows on the pre-fix `_prolog_b.c` of 5c8f0672. FAIL: the row is gone because the audit lost recall, or because fn_1_8B9B8 was fixed (then the pin must be replaced by a witness on the commit before that fix)."
+  },
+  {
+   "id": "f64view-M156",
+   "tool": "f64view",
+   "class": 55,
+   "request": "M-156",
+   "fix": "9466f1375a9a19453ddb180e1f8679bd0779781b",
+   "mode": "overlay",
+   "files": [
+    "src/rel/main_rel/live_camera.c",
+    "src/rel/main_rel/data/lbl_1_rodata_4E0.c"
+   ],
+   "args": [
+    "--scope",
+    "live_camera.c,lbl_1_rodata_4E0.c"
+   ],
+   "keys": [
+    "^f64view\\|F-split\\|src/rel/main_rel/live_camera\\.c\\|fn_1_F3D0\\|`lbl_1_rodata_4E0` f32 in f64 `v_558\\[1\\]`",
+    "^f64view\\|F-split\\|src/rel/main_rel/live_camera\\.c\\|fn_1_F3D0\\|`lbl_1_rodata_4E0` f32 in f64 `v_558\\[2\\]`",
+    "^f64view\\|F-split\\|src/rel/main_rel/live_camera\\.c\\|fn_1_F3D0\\|`lbl_1_rodata_4E0` f32 in f64 `v_558\\[3\\]`",
+    "^f64view\\|F-split\\|src/rel/main_rel/live_camera\\.c\\|fn_1_F3D0\\|`lbl_1_rodata_4E0` f32 in f64 `v_558\\[4\\]`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "M-156 (class 55): fn_1_F3D0 reads f32 at +0x80..+0x98 of lbl_1_rodata_4E0 through `fn_1_F3D0_Rodata`; the host pool declared those bytes as `f64 v_558[5]` (little-endian), retail's big-endian words are 32.0/484.0, 424.0/588.0, 443.0/480.0, 430.0/0.0. The pre-fix text is live_camera.c + data/lbl_1_rodata_4E0.c of the commit before the fix (25f0bcc5, the parent of the fix 9466f137). `--scope` parses only those two files (the pool is defined in one and read in the other, the flow is local to them), so the entry costs seconds instead of a cold whole-tree parse; the whole-tree run (auditall) reports the same rows. The keys name fn_1_F3D0 only: `update_mode` (live_camera.c, `pool + 0x70` / `0x74`, v_548[1]) is a second high row of the same pool and is not part of this witness, so the head check does not depend on it."
+  },
+  {
+   "id": "nullres-M150",
+   "tool": "nullres",
+   "class": 56,
+   "request": "M-150",
+   "fix": "3dd44ca4",
+   "files": [
+    "src/rel/main_rel/sound.c",
+    "src/rel/main_rel/sound_regional.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^nullres\\|N-deref\\|src/rel/main_rel/sound\\.c\\|fn_1_A2E5C\\|`data`"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "sound.c before 3dd44ca4 (M-150): `data = (SoundData *)fn_1_86854(...)->unk_3A0; data->unk_6C0` reads Car.unk_3A0 through SoundObject.unk_3A0, a private prefix view (`u8 unk_0[0x3A0]; void *unk_3A0`); the NULL is the 0 that customize/_prolog.c stores into the same retail slot through another view (fn_3_4C58_Entry) and that burner.c / driver.c / bg_cas_c.c test, so the row crosses a link of `unk_XXXX` members (rank med: the name is also tested). HEAD tests `data != NULL` first: the path is guarded and the key is absent. The row `fn_1_86854(fn_1_86690(arg0))` (a lookup miss, high) is on HEAD too and is not a witness key. The fix commit is real (3dd44ca4: `git log --grep M-150`), so `fix` is not the placeholder FIX_COMMIT."
   }
  ],
  "no_witness": {
@@ -1666,6 +1735,6 @@
   "deadcopy": "not a bug-class audit (dead declarations, SAFE/KEEP/HEADER): nothing it reports is a defect fixed from a witness",
   "leakpair": "its rows are a budget (init/exit pairs that leak on retail as well), no defect was fixed from a row",
   "protomatch": "validated on the port's pre-fix b58578e00 (185 of 188 `pointer` rows), a commit of the port repository, not of this clone; r790: M-055 (fe10d829~1: sasnd_core.c, sound.c overlaid on HEAD's headers, the new sasnd_api.h is absent before the fix) gives no protomatch row: the audit judges a definition against the headers' prototypes and the callers it can match, and the fix added the prototype in the same commit; r800: 506c4d87 (mwsfdcre.c, `extern void fn_12_3AA58(void)` -> the real `u32 (MwsPlayer *)`, the only prototype fix of this clone that names a definition) overlaid at 506c4d87~1 gives 0 rows too (the audit judges a definition against the headers' prototypes and the callers it can match; the table-only use of fn_12_3AA58 has none)",
-  "threadsites": "class 28 (fn_1_106D30, ARQ callback) was bounded in the port, no fix commit in this repository (r800: `git log -S fn_1_106CAC` finds the audit's own commit, recuts and the TU collapses, none changes the state word the thread entry writes); the audit's rows are a table of thread-creating sites (T-create proved/likely) judged by threadsites_triage.json, no text was fixed from a row"
+  "threadsites": "class 28 (fn_1_106D30, ARQ callback) was bounded in the port, no fix commit in this repository (r800: `git log -S fn_1_106CAC` finds the audit's own commit, recuts and the TU collapses, none changes the state word the thread entry writes); the audit's rows are a table of thread-creating sites (T-create proved/likely) judged by threadsites_triage.json, no text was fixed from a row r810: a `pin` entry (threadsites-c28-pin) pins the creator row of fn_1_106D30 on HEAD; it is not a witness (no fixed text), so the reason stays."
  }
 }

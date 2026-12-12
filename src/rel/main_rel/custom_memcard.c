@@ -515,7 +515,13 @@ FZGX_OWNER(lbl_1_bss_8E380);
 #endif
 u8 fn_1_1312F0__fzgx_pool_lbl_1_bss_8CA40_gap_8E381;
 u16 fn_1_1312F0__fzgx_pool_lbl_1_bss_8CA40_gap_8E381_fill_8E382;
+#ifdef __MWERKS__
 u32 fn_1_1312F0__fzgx_obj_lbl_1_bss_8E384[17];
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_1_bss_8E384);
+#define fn_1_1312F0__fzgx_obj_lbl_1_bss_8E384 (*(u32 (*)[17])(lbl_1_bss_8E384__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {

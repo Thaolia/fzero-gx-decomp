@@ -825,7 +825,13 @@ u32 fn_8_6C90__lbl_8_bss_544[3];
 FZGX_OWNER(lbl_8_bss_544);
 #define fn_8_6C90__lbl_8_bss_544 (*(u32 (*)[3])(lbl_8_bss_544__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_8_6C90__fzgx_obj_lbl_8_bss_550;
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_8_bss_550);
+#define fn_8_6C90__fzgx_obj_lbl_8_bss_550 (*(u32 *)(lbl_8_bss_550__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fzgx_bss_layout(void) {
@@ -1431,7 +1437,13 @@ u32 fn_8_71A8__lbl_8_bss_544[3];
 FZGX_OWNER(lbl_8_bss_544);
 #define fn_8_71A8__lbl_8_bss_544 (*(u32 (*)[3])(lbl_8_bss_544__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_8_71A8__fzgx_obj_lbl_8_bss_550;
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_8_bss_550);
+#define fn_8_71A8__fzgx_obj_lbl_8_bss_550 (*(u32 *)(lbl_8_bss_550__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_8_71A8_fzgx_bss_layout(void) {
@@ -2724,7 +2736,13 @@ u32 fn_8_7C4C__lbl_8_bss_544[3];
 FZGX_OWNER(lbl_8_bss_544);
 #define fn_8_7C4C__lbl_8_bss_544 (*(u32 (*)[3])(lbl_8_bss_544__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_8_7C4C__fzgx_obj_lbl_8_bss_550;
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_8_bss_550);
+#define fn_8_7C4C__fzgx_obj_lbl_8_bss_550 (*(u32 *)(lbl_8_bss_550__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_8_7C4C_fzgx_bss_layout(void) {
@@ -4510,7 +4528,11 @@ s32 fn_8_9B44_fzgx_obj_lbl_8_bss_2AC;
 #define fn_8_988C__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
 #define fn_8_9B44_fzgx_obj_lbl_8_bss_2AC (*(s32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
+#ifdef __MWERKS__
 s32 fn_8_9B44_fzgx_obj_lbl_8_bss_2B0;
+#else
+#define fn_8_9B44_fzgx_obj_lbl_8_bss_2B0 (*(s32 *)((u8 *)&lbl_8_bss_2B0 + 0x0))
+#endif
 #ifdef __MWERKS__
 s32 fn_8_9B44_fzgx_obj_lbl_8_bss_2B4;
 s32 fn_8_9B44_fzgx_obj_lbl_8_bss_2B8;
@@ -4731,7 +4753,11 @@ u32 fn_8_9FB4__fzgx_obj_lbl_8_bss_2AC;
 #else
 #define fn_8_9FB4__fzgx_obj_lbl_8_bss_2AC (*(u32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_8_9FB4__fzgx_obj_lbl_8_bss_2B0;
+#else
+#define fn_8_9FB4__fzgx_obj_lbl_8_bss_2B0 (*(u32 *)((u8 *)&lbl_8_bss_2B0 + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_8_9FB4__lbl_8_bss_2B4;
 u32 fn_8_9FB4__lbl_8_bss_2B8;
@@ -6612,7 +6638,11 @@ u32 fn_8_ADF4__fzgx_obj_lbl_8_bss_2AC;
 #define fn_8_ADF4__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
 #define fn_8_ADF4__fzgx_obj_lbl_8_bss_2AC (*(u32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_8_ADF4__fzgx_obj_lbl_8_bss_2B0;
+#else
+#define fn_8_ADF4__fzgx_obj_lbl_8_bss_2B0 (*(u32 *)((u8 *)&lbl_8_bss_2B0 + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_8_ADF4__fzgx_obj_lbl_8_bss_2B4;
 u32 fn_8_ADF4__fzgx_obj_lbl_8_bss_2B8;
@@ -6848,7 +6878,11 @@ u32 fn_8_B138__fzgx_obj_lbl_8_bss_2AC;
 #define fn_8_B138__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
 #define fn_8_B138__fzgx_obj_lbl_8_bss_2AC (*(u32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_8_B138__fzgx_obj_lbl_8_bss_2B0;
+#else
+#define fn_8_B138__fzgx_obj_lbl_8_bss_2B0 (*(u32 *)((u8 *)&lbl_8_bss_2B0 + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_8_B138__fzgx_obj_lbl_8_bss_2B4;
 u32 fn_8_B138__fzgx_obj_lbl_8_bss_2B8;
@@ -7088,7 +7122,11 @@ u32 fn_8_B380__fzgx_obj_lbl_8_bss_2AC;
 #else
 #define fn_8_B380__fzgx_obj_lbl_8_bss_2AC (*(u32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_8_B380__fzgx_obj_lbl_8_bss_2B0;
+#else
+#define fn_8_B380__fzgx_obj_lbl_8_bss_2B0 (*(u32 *)((u8 *)&lbl_8_bss_2B0 + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_8_B380__lbl_8_bss_2B4;
 u32 fn_8_B380__lbl_8_bss_2B8;
@@ -9037,7 +9075,11 @@ s32 fn_8_C038_fzgx_obj_lbl_8_bss_2AC;
 #define fn_8_C038__fzgx_obj_lbl_8_bss_2A8 (*(s16 *)((u8 *)&lbl_8_bss_2A8 + 0x0))
 #define fn_8_C038_fzgx_obj_lbl_8_bss_2AC (*(s32 *)((u8 *)&lbl_8_bss_2AC + 0x0))
 #endif
+#ifdef __MWERKS__
 s32 fn_8_C038_fzgx_obj_lbl_8_bss_2B0;
+#else
+#define fn_8_C038_fzgx_obj_lbl_8_bss_2B0 (*(s32 *)((u8 *)&lbl_8_bss_2B0 + 0x0))
+#endif
 #ifdef __MWERKS__
 s32 fn_8_C038_fzgx_obj_lbl_8_bss_2B4;
 #else

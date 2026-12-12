@@ -45,7 +45,7 @@ rel/main_rel/coli/fn_1_14F04.c:
 	.rodata     start:0x000006C8 end:0x00000840 align:8
 	.data       start:0x00005548 end:0x000056D8 align:8
 
-rel/main_rel/game_b/fn_1_40F54.c:
+rel/main_rel/game_b.c:
 	.text       start:0x00040F54 end:0x00041518 align:4
 	.data       start:0x00006640 end:0x00006710 align:8
 	.bss        start:0x00038450 end:0x000384B8 align:8

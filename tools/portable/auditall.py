@@ -1124,6 +1124,56 @@ ORDER.insert(ORDER.index("uidx") + 1, "sentinel")
 _KEY_RULES.append(({"sentinel"}, re.compile(r"^S-"), re.compile(r"\s*<-.*$"), ""))
 KEY_RULES.append(("sentinel", r"^S-", r"\s*<-.*$", ""))
 
+
+# f64view (class 55, M-156, r810): wired here, after TOOLS / DEPS / REGIONAL / ORDER / KEY_RULES exist, so that the whole audit is one hunk.
+def ad_f64view(d):
+    """f64view_audit.py (class 55; wired r810): a narrow view over the bytes of a wider member of a pointer-free object (an `f32` / `u32` / `u16` / `u8` at
+    +4 of an `f64` / `u64`: the HIGH word on retail, the LOW word on the little-endian host), or a wide view over narrower members (an `f64` over two `f32`).
+    One row = one object, one function and one covering member, F-split (the access lies inside the member) or F-join (it covers several). key =
+    F-<kind>|file|function|`obj` view types in|over `member` (the offsets, the values retail and the host read, and `via a call parameter` are witnesses:
+    KEY_RULES). high = a load whose initialiser is known and whose two sides read different bits (no call crossed, or a parameter that resolves to one
+    object); med = a store, an unknown leaf, or a parameter several callers feed; low = the same bits on both sides, or an object with no initialiser;
+    a row closed in f64view_triage.json is info."""
+    sev = {"high": "high", "med": "med", "low": "low", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["fn"], r["msg"] + " <- " + r["detail"], sev[r["rank"]], r.get("line")) for r in d if r["rank"] in sev]
+
+
+TOOLS["f64view"] = ("f64view_audit.py", [], ad_f64view, None)
+DEPS["f64view"] = ["f64view_triage.json"]
+REGIONAL.add("f64view")
+ORDER.insert(ORDER.index("sentinel") + 1, "f64view")
+_KEY_RULES.append(({"f64view"}, re.compile(r"^F-"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("f64view", r"^F-", r"\s*<-.*$", ""))
+
+# nullres (class 56, M-105 / M-150 family, r810): wired here, in one hunk like sentinel.
+def ad_nullres(d):
+    """nullres_audit.py (class 56; wired r810): a NULL that retail never sees and the host can produce (an allocator that fails, a lookup that misses, a
+    pointer member that is NULL for a state the host reaches, a host-only `return NULL`) used as a base without a test that covers the path: `e->m`, `*e`,
+    `e[i]`, the pointer arguments of memcpy/memset/strcpy... key = N-deref|N-call|file|function|`path` (the origin of the NULL and the chain are witnesses:
+    KEY_RULES). high = an allocation failure or a lookup miss through results, parameters and locals only; med = the same through a member, a global or
+    an array, or another NULL result / argument; low = a member some function tests for NULL, a link of members of different records, a derived
+    NULL + offset; a row closed in nullres_triage.json, a host-only arm or a fatal allocator is info. A guarded row is no finding and is not reported."""
+    sev = {"high": "high", "med": "med", "low": "low", "info": "info", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["fn"], "`%s` <- %s: %s" % (r["base"], r["what"], r["src"]), sev[r["rank"]], r.get("line")) for r in d
+            if r["rank"] in sev]
+
+
+TOOLS["nullres"] = ("nullres_audit.py", [], ad_nullres, None)
+DEPS["nullres"] = ["nullres_triage.json", "uidx_audit.py"]
+READS_OK[("nullres", "uidx_triage.json")] = "uidx_audit.py's own TRIAGE: nullres imports helpers from it (fold, binop, record_name), never its main"
+REGIONAL.add("nullres")
+ORDER.insert(ORDER.index("f64view") + 1, "nullres")
+_KEY_RULES.append(({"nullres"}, re.compile(r"^N-"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("nullres", r"^N-", r"\s*<-.*$", ""))
+# a decimal offset of the path (`(v0+2792)`, `workArea+(3+1)*(8*1024)`) is a layout number: the same access under another offset is one finding
+_KEY_RULES.append(({"nullres"}, re.compile(r"^N-"), re.compile(r"(?<![\w.\[])\d{4,}(?![\w.\]])"), "N"))
+KEY_RULES.append(("nullres", r"^N-", r"(?<![\w.\[])\d{4,}(?![\w.\]])", "N"))
+
+
+# stream S-proved rows name the regional fragment the buffer comes from (`src/rel/title/operation_regional.c`): a generated-path witness, not part of the finding (r810)
+_KEY_RULES.append(({"stream"}, re.compile(r"^S-"), re.compile(r"\s+src/rel/\S+_regional\.c"), ""))
+KEY_RULES.append(("stream", r"^S-", r"\s+src/rel/\S+_regional\.c", ""))
+
 # --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
 # (tool, class regex, file regex, severity or None, verdict, reason)
 _R130 = "666ade49 (r130): byteorder/evalorder/stack leftovers cleared with evidence"

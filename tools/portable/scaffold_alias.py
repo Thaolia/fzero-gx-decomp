@@ -30,6 +30,12 @@ from the devkitA64 probe objects): equal and writable, it is aliased; equal and 
 it is left as it is and reported as a kept read-only duplicate; different, it is aliased only when
 its unit's `pool` mapping in units.json rebinds the name to that owner and offset (the matching build
 then never uses its bytes: a layout primer such as `= {1}`), and refused otherwise.
+A copy that nothing reaches outside MWCC needs no owner, type or size check (r810):
+  - dropped: no reference at all (a later `#define copy OTHER` redirects its uses, or nothing uses it): the definition
+    is wrapped in `#ifdef __MWERKS__ ... #endif` and is no storage elsewhere;
+  - sink: every reference is inside a static function that nothing calls (a layout primer, `s = *(u8 *)&copy`): the
+    owner must still have one C definition, and the view is the same `#define`; the byte offset is the PowerPC one, which
+    on LP64 may not be a member of the owner (nothing ever executes it), so the replacement carries a comment saying so.
 Everything else is reported.
 
 Run from the decomp root with the system python3:
@@ -166,6 +172,18 @@ def view_type(t):
     return t.spelling, dims
 
 
+def access_mode(r, name):
+    """How the copy `name` is reached outside MWCC in file result `r`: "drop" (no reference at all: the matching
+    build's `#define`s redirect its uses, or nothing uses it), "sink" (every reference is inside a static function
+    that nothing calls: a layout primer, dead code outside MWCC), or None (the copy is really used)."""
+    refs = [o for n, o, _, _ in r["refs"] if n == name]
+    if not refs:
+        return "drop"
+    dead = [(a, b) for fn, st, a, b in r["funcs"] if st and not any(
+        n == fn and not a <= o <= b for n, o in r["fnrefs"])]
+    return "sink" if all(any(a <= o <= b for a, b in dead) for o in refs) else None
+
+
 def has_initializer(cur):
     depth = 0
     for tok in cur.get_tokens():
@@ -179,6 +197,32 @@ def has_initializer(cur):
     return False
 
 
+def has_asm_label(cur):
+    """`T name __asm__("symbol") = ...`: the definition IS the retail symbol, whatever its C name says."""
+    return any(tok.spelling in ("__asm__", "__asm", "asm") for tok in cur.get_tokens())
+
+
+def host_only(text, offset):
+    """True when `offset` lies in text only a compiler other than MWCC reads (`#ifndef __MWERKS__`, or the `#else` of
+    `#ifdef __MWERKS__`): wrapping a definition there in `#ifdef __MWERKS__` would delete it."""
+    stack = []
+    for line in text[:offset].splitlines():
+        m = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b\s*(.*)", line)
+        if not m:
+            continue
+        d, arg = m.groups()
+        if d in ("ifdef", "ifndef", "if"):
+            kind = "other"
+            if "__MWERKS__" in arg:
+                kind = "nomw" if d == "ifndef" or "!defined" in arg or arg.startswith("!") else "mw"
+            stack.append(kind)
+        elif d == "else" and stack and stack[-1] in ("mw", "nomw"):
+            stack[-1] = "nomw" if stack[-1] == "mw" else "mw"
+        elif d == "endif" and stack:
+            stack.pop()
+    return "nomw" in stack
+
+
 def per_file(tu, path):
     """Every variable definition and every use of a copy name in `path` itself (pickled)."""
     errors = [f"{d.location.line}: {d.spelling}" for d in tu.diagnostics
@@ -186,11 +230,16 @@ def per_file(tu, path):
               and d.location.file.name == path]
     errors += [d.spelling for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error
                and (d.location.file is None or d.location.file.name != path)][:3]
-    defs, decls, refs = [], [], []
+    defs, decls, refs, funcs, fnrefs = [], [], [], [], []
     for c in tu.cursor.walk_preorder():
         loc = c.location
         if loc.file is None or loc.file.name != path:
             continue
+        if c.kind == K.FUNCTION_DECL and c.is_definition():
+            funcs.append((c.spelling, c.storage_class == ci.StorageClass.STATIC, c.extent.start.offset,
+                          c.extent.end.offset))
+        elif c.kind == K.DECL_REF_EXPR and c.referenced is not None and c.referenced.kind == K.FUNCTION_DECL:
+            fnrefs.append((c.spelling, loc.offset))
         if c.kind == K.VAR_DECL:
             name = c.spelling
             file_scope = c.semantic_parent is not None and c.semantic_parent.kind == K.TRANSLATION_UNIT
@@ -205,7 +254,7 @@ def per_file(tu, path):
             defs.append({
                 "name": name, "line": loc.line, "start": c.extent.start.offset, "end": c.extent.end.offset,
                 "file_scope": file_scope, "static": c.storage_class == ci.StorageClass.STATIC,
-                "init": has_initializer(c), "ro": read_only(c.type), "type": c.type.spelling,
+                "init": has_initializer(c), "asm": has_asm_label(c), "ro": read_only(c.type), "type": c.type.spelling,
                 "layout": scalar_layout(c.type) if file_scope else None, "elem": spelled, "dims": dims,
                 "unsafe": unsafe_reason(c.type), "size": c.type.get_size(),
                 "copy": is_copy(name), "macro": c.extent.start.file is None
@@ -214,7 +263,8 @@ def per_file(tu, path):
             ref = c.referenced
             local = ref is not None and ref.location.file is not None and ref.location.file.name == path
             refs.append((c.spelling, loc.offset, loc.line, local))
-    return {"path": path, "errors": errors[:5], "defs": defs, "decls": decls, "refs": refs}
+    return {"path": path, "errors": errors[:5], "defs": defs, "decls": decls, "refs": refs, "funcs": funcs,
+            "fnrefs": fnrefs}
 
 
 def ppc_sizes(tu, path):
@@ -502,7 +552,7 @@ def main():
     files = source_files(sys.argv, data=True)
     allfiles = source_files([], data=True) if "--only" in sys.argv else files
     absfiles = [str(ROOT / f) for f in allfiles]
-    scanned = {rel(r["path"]): r for r in scan(absfiles, per_file, label="files")}
+    scanned = {rel(r["path"]): r for r in scan(absfiles, per_file, label="files", cache=True)}
     table = retail_symbols()
     pool, pool_sections = pool_bindings()
     retail_at = {(mod, sec, name): start for (mod, sec), v in table.items() for start, _, name, _ in v}
@@ -546,8 +596,25 @@ def main():
             if d["macro"]:
                 row["reason"], row["detail"] = "other", "defined by a macro"
                 continue
+            if d["asm"]:
+                row["reason"], row["detail"] = "other", "has an asm label: it is the retail symbol itself"
+                continue
             # An initialized copy is compared with the owner's bytes after the probes.
             row["_init"], row["_ro"] = d["init"], d["init"] and d["ro"]
+            mode = access_mode(r, d["name"])
+            if mode and users.get(d["name"]):
+                row["reason"], row["detail"] = "other", "used by other files: " + \
+                    ", ".join(sorted(users[d["name"]])[:3])
+                continue
+            if mode == "drop":
+                # Nothing reads or writes the copy outside MWCC (a later `#define copy OTHER` redirects its uses, or
+                # it is never used): no storage is needed, whatever its owner's type.
+                row["verdict"], row["_mode"], row["_owner"], row["_odefs"] = "candidate", "drop", None, []
+                row["_init"] = row["_ro"] = False
+                continue
+            row["_mode"] = mode
+            if mode == "sink":
+                row["_init"] = row["_ro"] = False
             hits = owner_of(table, mod, sec, addr)
             if len(hits) != 1:
                 row["reason"] = "no_owner_definition"
@@ -577,7 +644,7 @@ def main():
                 row["reason"], row["detail"] = "other", "owner defined in an excluded file"
                 continue
             bad = next((od for _, od in odefs if od["unsafe"]), None)
-            if bad or d["unsafe"]:
+            if (bad or d["unsafe"]) and mode != "sink":
                 row["reason"] = "pointer_or_size"
                 row["detail"] = (f"owner {oname} ({bad['type']}): {bad['unsafe']}" if bad
                                  else f"copy ({d['type']}): {d['unsafe']}")
@@ -585,14 +652,14 @@ def main():
             if "(unnamed" in d["elem"] or "(anonymous" in d["elem"]:
                 row["reason"], row["detail"] = "other", "unnamed type cannot be spelled in a cast"
                 continue
-            if users.get(d["name"]):
+            if users.get(d["name"]) and mode != "sink":
                 row["reason"], row["detail"] = "other", "used by other files: " + \
                     ", ".join(sorted(users[d["name"]])[:3])
                 continue
             row["verdict"] = "candidate"
             row["_rebound"] = pool.get((f, d["name"])) == (oname, addr - ostart)
             unit, secs = pool_sections.get((f, block_function(d["name"])), (None, {}))
-            if d["init"] and not row["_rebound"] and sec in secs and (mod, sec, secs[sec][0]) in retail_at:
+            if row["_init"] and not row["_rebound"] and sec in secs and (mod, sec, secs[sec][0]) in retail_at:
                 # Provisional: confirmed below from the unit's MWCC object (the copy's section offset).
                 row["_rebound"], row["_secbind"] = True, (unit, sec, retail_at[(mod, sec, secs[sec][0])]
                                                           + secs[sec][1])
@@ -620,12 +687,16 @@ def main():
             early = [ln for n, o, ln, _ in r["refs"] if n == name and o < first]
             decl = [ln for n, o, ln in r["decls"] if n == name]
             macro = re.search(rf"^[ \t]*#[ \t]*define[ \t]+{re.escape(name)}\b", texts[f], re.M)
+            if all(row.get("_mode") == "drop" for row in group):
+                macro = None        # the macro is what redirects the copy's uses: it is why nothing references it
             if early:
                 why = f"used before its definition (line {early[0]})"
             elif decl:
                 why = f"also declared at line {decl[0]}"
             elif macro:
                 why = f"also a macro name in the file: line {texts[f].count(chr(10), 0, macro.start()) + 1}"
+        if not why and any(host_only(texts[f], row["_d"]["start"]) for row in group):
+            why = "defined in text only a compiler other than MWCC reads"
         if not why:
             for row in group:
                 s, e, prob = statement_region(texts[f], row["_d"])
@@ -633,7 +704,8 @@ def main():
                     why = prob
                     break
                 row["_region"] = (s, e)
-        if not why and len({replacement(row["_d"], *row["_owner"][::2]) for row in group}) != 1:
+        if not why and len({replacement(row["_d"], *row["_owner"][::2]) if row["_owner"] else None
+                            for row in group}) != 1:
             why = "definitions of the name in the file disagree"
         if why:
             for row in group:
@@ -663,7 +735,7 @@ def main():
     # Measured sizes: devkitA64 GCC probes (one compile per source file) and libclang powerpc-eabi.
     need, keep = collections.defaultdict(set), collections.defaultdict(set)
     for row in rows:
-        if row["verdict"] == "candidate":
+        if row["verdict"] == "candidate" and not row.get("_mode"):
             need[row["file"]].add(row["name"])
             for of, od in row["_odefs"]:
                 need[of].add(od["name"])
@@ -680,7 +752,7 @@ def main():
     _clang.ARGS = _clang.ppc_args(_clang.ARGS)
     ppc = {rel(p): s for p, s in scan([str(ROOT / f) for f in sorted(need)], ppc_sizes, label="ppc files")}
     for row in rows:
-        if row["verdict"] != "candidate":
+        if row["verdict"] != "candidate" or row.get("_mode"):
             continue
         d, (oname, osize, off) = row["_d"], row["_owner"]
         csz, cerr = gcc[row["file"]]
@@ -746,7 +818,11 @@ def main():
     edits = collections.defaultdict(list)
     for row in rows:
         if row["verdict"] == "candidate":
-            row["verdict"] = "aliased"
+            row["verdict"] = "dropped" if row.get("_mode") == "drop" else "aliased"
+            if row.get("_mode") == "drop":
+                row["reason"] = "no reference outside MWCC"
+            elif row.get("_mode") == "sink":
+                row["reason"] = "referenced only by unused static functions (layout primers)"
             edits[row["file"]].append(row)
     changed = []
     for f, group in sorted(edits.items()):
@@ -771,15 +847,22 @@ def main():
             if (s and re.search(r"\bvolatile\b", first) and not re.search(r"/\*|//", first)
                     and re.fullmatch(r"\s*(/\*.*\*/|//.*)\s*", text[ps:s - 1]) and "fzgx:" not in text[ps:s]):
                 s = ps
-            alt = [INTERIOR] if in_noprologue_block(text, s) else []
+            alt = []
             for row in run:
+                if row["_owner"] is None:
+                    continue
                 oname, _, off = row["_owner"]
                 if f"FZGX_OWNER({oname});" not in alt:
                     alt.append(f"FZGX_OWNER({oname});")
                 alt.append(replacement(row["_d"], oname, off))
-            new = "#ifdef __MWERKS__\n" + text[s:e] + "\n#else\n" + "\n".join(alt) + "\n#endif"
+            if any(row.get("_mode") == "sink" for row in run):
+                alt.insert(0, "/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */")
+            if alt and in_noprologue_block(text, s):
+                alt.insert(0, INTERIOR)
+            new = "#ifdef __MWERKS__\n" + text[s:e] + "\n" + ("#else\n" + "\n".join(alt) + "\n" if alt else "") + "#endif"
             out = out[:s] + new + out[e:]
-        if not re.search(r'^\s*#\s*include\s+"fzgx_interior\.h"', out[:include_point(out)], re.M):
+        if any(row["_owner"] is not None for row in group) and not re.search(
+                r'^\s*#\s*include\s+"fzgx_interior\.h"', out[:include_point(out)], re.M):
             p = include_point(out)
             out = out[:p] + INTERIOR + "\n" + out[p:]
         changed.append(f)

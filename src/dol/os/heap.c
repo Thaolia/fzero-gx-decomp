@@ -1,4 +1,5 @@
 #include "types.h"
+#include "layout_check.h"
 
 /* A modified Dolphin SDK OSAlloc: the heap state can be switched between eight saved contexts. */
 
@@ -7,12 +8,16 @@
 #define InRange(cell, arenaStart, arenaEnd) ((uptr)arenaStart <= (uptr)cell) && ((uptr)cell < (uptr)arenaEnd)
 #define OFFSET(n, a) (((uptr)(n)) & ((a) - 1))
 
+/* The cell header is 0x20 bytes on retail and must stay so on every target: every heap block pays one header, and with the
+ * pointers and the `long` widened the header became 0x40 bytes (M-105: heap 2 short by 28 KB). The pad takes what
+ * the three members leave of the 0x20 bytes (0x14 on retail). */
 typedef struct Cell {
     struct Cell *prev;
     struct Cell *next;
     long size;
-    u8 pad_C[0x14];
+    u8 pad_C[0x20 - 2 * sizeof(struct Cell *) - sizeof(long)];
 } Cell;
+CHECK_SIZE_FIXED(Cell, 0x20);
 
 #define HEADERSIZE ((sizeof(Cell) + ALIGNMENT - 1) & ~(ALIGNMENT - 1))
 #define MINOBJSIZE (HEADERSIZE + ALIGNMENT)
@@ -459,3 +464,46 @@ long fn_80009FA4(int heap) {
 long fn_80009FB4(void *ptr) {
     return ((Cell *)((u8 *)ptr - HEADERSIZE))->size;
 }
+
+#ifndef __MWERKS__
+/* Host only: what a failed allocation needs to say whether the heap is full or fragmented (M-105). Reads the lists the
+ * way OSCheckHeap does but never trusts them: a damaged list ends the walk instead of faulting. freeBytes sums the
+ * payload of every free cell, largestFree is the biggest single payload, blocks counts the allocated cells; a negative
+ * blocks means the lists were not walkable. */
+void fzgx_heap_stats(int heap, long *freeBytes, long *largestFree, long *blocks) {
+    HeapDesc *hd;
+    Cell *cell;
+    long n;
+
+    *freeBytes = 0;
+    *largestFree = 0;
+    *blocks = 0;
+    fn_8000951C(heap);
+    if (HeapArray == NULL || heap < 0 || heap >= NumHeaps || HeapArray[heap].size < 0) {
+        *blocks = -1;
+        fn_800095A4();
+        return;
+    }
+    hd = &HeapArray[heap];
+    for (cell = hd->free, n = 0; cell != NULL; cell = cell->next, n++) {
+        if ((uptr)cell < (uptr)ArenaStart || (uptr)cell >= (uptr)ArenaEnd || n > 0x100000 || cell->size < (long)HEADERSIZE) {
+            *blocks = -1;
+            fn_800095A4();
+            return;
+        }
+        *freeBytes += cell->size - HEADERSIZE;
+        if (cell->size - (long)HEADERSIZE > *largestFree) {
+            *largestFree = cell->size - HEADERSIZE;
+        }
+    }
+    for (cell = hd->allocated, n = 0; cell != NULL; cell = cell->next, n++) {
+        if ((uptr)cell < (uptr)ArenaStart || (uptr)cell >= (uptr)ArenaEnd || n > 0x100000) {
+            *blocks = -1;
+            fn_800095A4();
+            return;
+        }
+    }
+    *blocks = n;
+    fn_800095A4();
+}
+#endif

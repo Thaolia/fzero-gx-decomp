@@ -1197,6 +1197,7 @@ typedef CustomizeColor fn_3_E64_Color;
 
 /* Retail .data head (lbl_3_data_0 .. 0xC6): the part index tables. */
 /* lbl_3_data_0 (0xA8 bytes) and the rest of the part index tables. */
+#ifdef __MWERKS__
 u16 fn_3_E64__fzgx_obj_lbl_3_data_0[0x54] = {
     0x0001, 0x0000, 0x0003, 0x0007, 0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D,
     0x000E, 0x000F, 0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017,
@@ -1208,6 +1209,11 @@ u16 fn_3_E64__fzgx_obj_lbl_3_data_0[0x54] = {
     0x001C, 0x001D, 0x001E, 0x001F, 0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025,
     0x0026, 0x0027, 0x0028, 0xFFFF
 };
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_3_data_0);
+#define fn_3_E64__fzgx_obj_lbl_3_data_0 (*(u16 (*)[84])(lbl_3_data_0__fzgx_owner + 0x0))
+#endif
 u16 fn_3_E64__fzgx_pool_probe_head_rest[99 - 0x54] = {
     0xFFFF, 0x0000, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
     0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF
@@ -3318,7 +3324,13 @@ FZGX_OWNER(lbl_3_bss_20848);
 FZGX_OWNER(lbl_3_bss_2084C);
 #define fn_3_39F0__fzgx_obj_lbl_3_bss_2084C (*(uptr *)(lbl_3_bss_2084C__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 uptr fn_3_39F0__fzgx_obj_lbl_3_bss_20850;
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_3_bss_20850);
+#define fn_3_39F0__fzgx_obj_lbl_3_bss_20850 (*(uptr *)(lbl_3_bss_20850__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_3_39F0__fzgx_obj_lbl_3_bss_20854[3];
 u32 fn_3_39F0__fzgx_obj_lbl_3_bss_20860[1088];
@@ -4275,7 +4287,13 @@ FZGX_OWNER(lbl_3_bss_20848);
 FZGX_OWNER(lbl_3_bss_2084C);
 #define fn_3_48E0__lbl_3_bss_2084C (*(uptr *)(lbl_3_bss_2084C__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_3_48E0__lbl_3_bss_20850;
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_3_bss_20850);
+#define fn_3_48E0__lbl_3_bss_20850 (*(u32 *)(lbl_3_bss_20850__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_3_48E0__lbl_3_bss_20854[3];
 CustomizeEntry fn_3_48E0__lbl_3_bss_20860[4];
@@ -4747,7 +4765,13 @@ FZGX_OWNER(lbl_3_bss_18);
 #define fn_3_5070__fn_3_5070_gap_lbl_3_bss_18__fzgx_offset_2 (*(u8 (*)[1])(lbl_3_bss_18__fzgx_owner + 0x2))
 #define fn_3_5070__lbl_3_bss_18__fzgx_offset_5 (*(u8 *)(lbl_3_bss_18__fzgx_owner + 0x5))
 #endif
+#ifdef __MWERKS__
 u8 fn_3_5070__fn_3_5070_gap_lbl_3_bss_18__fzgx_offset_6[0xD0];
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_3_bss_18);
+#define fn_3_5070__fn_3_5070_gap_lbl_3_bss_18__fzgx_offset_6 (*(u8 (*)[208])(lbl_3_bss_18__fzgx_owner + 0x6))
+#endif
 #ifdef __MWERKS__
 Obj_3_bss_F0 fn_3_5070__lbl_3_bss_F0;
 #else
@@ -6092,7 +6116,13 @@ FZGX_OWNER(lbl_3_data_B8);
 #define fn_3_679C__fzgx_obj_lbl_3_data_B8 (*(s32 *)(lbl_3_data_B8__fzgx_owner + 0x0))
 #endif
 u8 fn_3_679C__fzgx_pool_gap_BC[0x1134 - 0xBC] = {1};
+#ifdef __MWERKS__
 u8 fn_3_679C__fzgx_obj_lbl_3_data_1134[0x30] = {1};
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_3_data_1134);
+#define fn_3_679C__fzgx_obj_lbl_3_data_1134 (*(u8 (*)[48])(lbl_3_data_1134__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u8 fn_3_679C__lbl_3_data_1134__fzgx_offset_30[0x6C] = {1};
 s16 fn_3_679C__lbl_3_data_1134__fzgx_offset_9C = 1;
@@ -6731,7 +6761,13 @@ FZGX_OWNER(lbl_3_data_B8);
 #define fn_3_7038__fzgx_obj_lbl_3_data_B8 (*(s32 *)(lbl_3_data_B8__fzgx_owner + 0x0))
 #endif
 u8 fn_3_7038__fzgx_pool_gap_BC[0x1134 - 0xBC] = {1};
+#ifdef __MWERKS__
 u8 fn_3_7038__fzgx_obj_lbl_3_data_1134[0x4C] = {1};
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_3_data_1134);
+#define fn_3_7038__fzgx_obj_lbl_3_data_1134 (*(u8 (*)[76])(lbl_3_data_1134__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u8 fn_3_7038__lbl_3_data_1134__fzgx_offset_4C[0x54] = {1};
 #else
@@ -7552,7 +7588,13 @@ FZGX_OWNER(lbl_3_data_B8);
 #define fn_3_7CF8__fzgx_obj_lbl_3_data_B8 (*(s32 *)(lbl_3_data_B8__fzgx_owner + 0x0))
 #endif
 u8 fn_3_7CF8__fzgx_pool_gap_BC[0x1134 - 0xBC] = {1};
+#ifdef __MWERKS__
 u8 fn_3_7CF8__fzgx_obj_lbl_3_data_1134[0x4C] = {1};
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_3_data_1134);
+#define fn_3_7CF8__fzgx_obj_lbl_3_data_1134 (*(u8 (*)[76])(lbl_3_data_1134__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u8 fn_3_7CF8__lbl_3_data_1134__fzgx_offset_4C[0x54] = {1};
 #else
@@ -8433,6 +8475,7 @@ extern u8 lbl_3_data_F60__fzgx_offset_0[] __asm__("lbl_3_data_F60");
 extern u8 lbl_3_data_FA4__fzgx_offset_0[] __asm__("lbl_3_data_FA4");
 extern u8 lbl_3_data_FF4__fzgx_offset_0[] __asm__("lbl_3_data_FF4");
 #endif
+#ifdef __MWERKS__
 static u32 fn_3_8A90__fzgx_obj_lbl_3_data_0[0xA8/4] = {  /* fzgx-allow: A1 retail data bytes */
     0x10000, 0x30007, 0x80009, 0xA000B, 0xC000D, 0xE000F, 0x100011, 0x120013,
     0x140015, 0x160017, 0x180019, 0x1A001B, 0x1C001D, 0x1E001F, 0x200021, 0x220023,
@@ -8442,6 +8485,7 @@ static u32 fn_3_8A90__fzgx_obj_lbl_3_data_0[0xA8/4] = {  /* fzgx-allow: A1 retai
     0x260027, 0x28FFFF
 };
 static u32 fn_3_8A90__lbl_3_data_A8[3] = {0xFFFF0000, 0xFFFFFFFF, 0xFFFFFFFF};  /* fzgx-allow: A1 retail data bytes */
+#endif
 #ifdef __MWERKS__
 static u32 fn_3_8A90__lbl_3_data_B4 = 0xFFFFFFFF;
 #else
@@ -10767,6 +10811,7 @@ extern u8 lbl_3_data_F60__fzgx_offset_0[] __asm__("lbl_3_data_F60");
 extern u8 lbl_3_data_FA4__fzgx_offset_0[] __asm__("lbl_3_data_FA4");
 extern u8 lbl_3_data_FF4__fzgx_offset_0[] __asm__("lbl_3_data_FF4");
 #endif
+#ifdef __MWERKS__
 static u32 fn_3_A12C__fzgx_obj_lbl_3_data_0[0xA8/4] = {  /* fzgx-allow: A1 retail data bytes */
     0x10000, 0x30007, 0x80009, 0xA000B, 0xC000D, 0xE000F, 0x100011, 0x120013,
     0x140015, 0x160017, 0x180019, 0x1A001B, 0x1C001D, 0x1E001F, 0x200021, 0x220023,
@@ -10776,6 +10821,7 @@ static u32 fn_3_A12C__fzgx_obj_lbl_3_data_0[0xA8/4] = {  /* fzgx-allow: A1 retai
     0x260027, 0x28FFFF
 };
 static u32 fn_3_A12C__lbl_3_data_A8[3] = {0xFFFF0000, 0xFFFFFFFF, 0xFFFFFFFF};  /* fzgx-allow: A1 retail data bytes */
+#endif
 #ifdef __MWERKS__
 static u32 fn_3_A12C__lbl_3_data_B4 = 0xFFFFFFFF;
 #else

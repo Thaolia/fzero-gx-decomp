@@ -56,5 +56,289 @@
   "fn": "fn_80073E8C",
   "class": "S-off",
   "why": "`(index - 5) * 0x1c` is a term of `(u8 *)lbl_801A6D38 + (index - 5) * 0x1c + 0x894` (index 4..7 gives -1..2 of the three-entry groups): the sum is the offset 0x878 or more inside lbl_801A6D38, not an address before it; the audit sees the inner pointer addition alone (read: avdisp_state.c 763-769 and 985-989)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_864E8",
+  "src": "camera.c:camera_get_mode:",
+  "why": "the -1 is camera_get_mode() (camera.c 575-597: no camera state, state bit 31, camera mode 11 via fn_1_6B48). fn_1_864E8 only reads the u32 flags word of car -1: lbl_1_bss_6D838 is a pointer to a heap array, the read lands in the 0x640 bytes before it as on retail and no pointer is taken (bg_common.c 1493 passes camera_get_mode() untested and is that harmless read). The callers that use the flags further test the value first: ranking_c.c 195, bg_san_c.c 448/458, bg_aur.c 685, enemy_ctrl_b.c 943/1062 (`mode < 0` returns), bg_san_d.c 414 (`mode == -1` returns), background.c 5587 (`target >= 0`), mdlload.c 512/940 (`!= -1`), live_camera.c 1630 (`unk_6 >= 0 && unk_2 != 5 && unk_2 != -1`); accessory_b.c 343/346 see fn_1_86810 (read, not run)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_86810",
+  "src": "camera.c:fn_1_6B48:",
+  "why": "fn_1_6B48 returns -1 for no camera state, state bit 31, camera mode 11, and live_camera unk_6 (possibly -1) in modes 9/10 (camera.c 651-672). The only caller that feeds it that value is fn_1_12907C (accessory_b.c 332-350, `id = fn_1_6B48(player)`): fn_1_6EC0 returns 0 (the function returns) for no state, bit 31 and modes 9/10; for mode 11 the task `Check` (fn_1_128F54, accessory_b.c 215-225) stores dist = 0.0 for that player (`item.value == 0xFFFFFFFF` compares the s16 -1 as unsigned: true) and fn_1_12907C returns on `0.0f == dist` before fn_1_864E8 / fn_1_86810 / fn_1_8627C; mode 11 is set by fn_1_5370(3, ..) (game.c 5267 after fn_1_128F10 zeroed the arrays, 6163, 6260; winning.c 953/972) between frames. NOT proved: a frame in which the mode changes to 11 between the `Check` and `CheckDisp` tasks would reach fn_1_86810(-1) (a host-only `id < 0` return in fn_1_12907C is held for the owner, r810 lot 6). Every other caller passes a car index (story_mode_b, game.c 5327, replay.c loops, enemy_ctrl_b ids, face.c loop) (read, not run)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8627C",
+  "src": "live_camera.c:fn_1_EE44:",
+  "why": "the -1 is live_camera unk_6 (-1 for modes 5 / -1, live_camera.c 1755) and camera_get_mode(); the callers that hand those to fn_1_8627C test them first: ranking_c.c 195, bg_san_c.c 448/458, bg_aur.c 685, enemy_ctrl_b.c 943/1062 (`mode < 0` returns), bg_san_d.c 414 (`mode == -1` returns), background.c 5587 (`target >= 0`), mdlload.c 512/940 (`!= -1`), live_camera.c 1630 (`unk_6 >= 0 && unk_2 != 5 && unk_2 != -1`); accessory_b.c 353/355 follow the fn_1_86810 entry. The other callers pass car ids (loop counters, car->id, record ids) (read, not run)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_83858_human",
+  "src": "car.c:fn_1_8D894:",
+  "why": "the -1 is a car's unk_474 (the port, s8) stored by fn_1_8D894 / fn_1_8D988; the inline helper is called from three places of fn_1_83858, all in the branch where `port = (s8)car->unk_474; if (port == -1) { clear } else { ... }` has already excluded -1, and unk_474 holds only j / i (0..3, car.c 3913, 9620) or -1 (read: car.c fn_1_83858)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_818BC_move",
+  "src": "game.c:fn_1_3867C:",
+  "why": "the -1 is the `kind = -1` fill of the 41 empty entries (game.c 6278-6281). car->kind is read only after `car->tex[from] == NULL` returns, and tex[] is set only by fn_1_80294, which returns for an entry with id == -1 or >= 0x29 before it sets any texture or `car->kind = id` (car.c 2701-2703, 2768); a part car (flag 0x04000000) returns at the top of the function (read: car.c 3321-3350)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_870BC",
+  "src": "game.c:fn_1_3867C:",
+  "why": "the -1 is the `kind = -1` fill of the empty entries (game.c 6278-6281); `lbl_1_data_1F5A0[car->kind]` runs only for c != 0, and the only caller with c != 0 is fn_1_84860 (car.c 4835; sel_b.c 3880/3903, toolkit_b.c, profile.c, emb_memcard_b.c, custom_memcard.c, shadowmap.c, sel_static_disp_b.c and car_colchg.c all pass 0), which has already read `*car->lods[idx].models` for the same car (a car with kind -1 has no model: fn_1_80294 sets kind and lods together) (read; a car with no model would fault earlier on `lods[idx].models`, a NULL-pointer case, class 51)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8D5F0",
+  "src": "bg_aur_b.c:fn_1_151EF8:",
+  "why": "the -1 is the `GridCell.id = -1` fill of the empty cells (bg_aur_b.c 252, fn_1_151EF8 / 152208 / 152510); the callers that pass table[].id read it after `table[].id = ids[i]` with ids[i] != -1, and the ids come from retail data that holds -1 or 0..57 (sel.c 161-176 lbl_10_data_324 / 408, customize.c 382-389 lbl_3_data_0); fn_1_151EF8 skips id >= 0x29 before its calls (read)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8D690",
+  "src": "bg_aur_b.c:fn_1_151EF8:",
+  "why": "the -1 is the `GridCell.id = -1` fill of the empty cells (bg_aur_b.c 252); the two calls (bg_aur_b.c 268, 274) follow `table[].id = ids[i]` with ids[i] != -1 and `id >= 0x29` continue, ids from retail data holding -1 or 0..57 (sel.c 161-176); _prolog.c 314 passes a u8 (read)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8D72C",
+  "src": "bg_aur_b.c:fn_1_151EF8:",
+  "why": "the -1 is the `GridCell.id = -1` fill of the empty cells (bg_aur_b.c 252); the call (bg_aur_b.c 271) follows `table[].id = ids[i]` with ids[i] != -1 and `id >= 0x29` continue, ids from retail data holding -1 or 0..57 (sel.c 161-176); game.c 4966 passes a loop value r in 0..40 (read)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8DD54",
+  "node": "state",
+  "src": "screen_effect_b.c:fn_1_79100:",
+  "why": "flow-insensitive merge of the local `state`: it is assigned fn_1_7B054() (the course id, -1 outside a race) in the limit switch and `car->lod` just before the index; at `lbl_1_bss_6E82C[i][state]` state = car->lod = fn_1_84408(car) with `state != 5`, and fn_1_84408 returns up / down / 3 only when they are not -1 (car.c 4468-4490: both -1 gives 3, one -1 gives the other), so 0..4 (read)"
+ },
+ {
+  "file": "src/rel/main_rel/cloth.c",
+  "fn": "fn_1_101BC4",
+  "src": "cloth.c:fn_1_101BC4:",
+  "why": "`v14` is -1 until the search loop finds a node (`v14 = (sptr)v12; break`), and the only use of it as an offset sits under `if ((v14 + 0x10000U) != 65535)`: `sptr` is 64-bit on the host, so -1 + 65536 is 65535 and -1 takes the else branch exactly as the 32-bit retail test does (the audit does not read this spelling of `v14 != -1`); every other value is a loop index below `v0` (read: cloth.c fn_1_101BC4)"
+ },
+ {
+  "file": "src/rel/movie_module/mpv_dec.c",
+  "fn": "fn_12_975C",
+  "src": "mpv_dec.c:fn_12_9594:",
+  "why": "`v15` takes fn_12_9594's -1 at the call, `if (v15 | t3) break;` leaves the macroblock loop on the next statement, and the shift `<< v15` is only reached after `v15 = v11 & 7` (0..7) has been assigned again at the top of the refill block, so the -1 never reaches the shift; there is no `continue` or `goto` between the break and that assignment (read: mpv_dec.c fn_12_975C, the loop body)"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_B9C38",
+  "src": "memcard.c:fn_1_B4AC0:",
+  "why": "false positive of a reused scratch variable: the -5 is stored in `v26` (a `-5` into `unk_4` of the object, fn_1_B4AC0:8578) but the argument of `fn_1_B9C38(v26)` is `v26 = v21.value` assigned on the line before; `v21.value` is the card loop counter 0..1 (`v21.value = 0; do {...; v21.value++;} while (v21.value < 2)`), and the two other callers pass 0 and 1 (read: memcard.c fn_1_B4AC0, fn_1_B9BE0, fn_1_B9C0C)"
+ },
+ {
+  "src": "memcard.c:fn_1_BA144:",
+  "why": "fn_1_BA144's `unk_1A = unk_1C = -1` (state 5, B pressed) is the 'nothing committed' marker and is never copied into a card index: the state 5 is entered only at the two stores `unk_22 = 5`, each right after `unk_1A = unk_16; unk_1C = unk_18` (so unk_1A is the card 0/1 that was committed), the hot-plug paths leave it only for the states 1, 3 and 4, and the B branch copies `unk_16 = unk_1A` before it stores the -1, then switches to state 4; unk_16 is only assigned 0 or 1 (memset 0, the hot-plug stores 0/1, the 0/1 buttons, the copy of a committed value). Every `return 0` comes with unk_1A set; the other readers of unk_1A / unk_1C (fn_1_C0B0C, the save request at 12847) run after that return, and the only other copy `unk_16 = unk_1A` is fn_1_C1394 (13124), which every caller runs in a request-completion state reached after fn_1_BA144 returned 0 with a commit (emb_memcard.c states 1..4 after fn_3_C128's result 0, rep_memcard.c state 8, option/_prolog_c.c fn_4_ADB0, ghost.c fn_1_EF860 with unk_14 == 8) and re-arms the marker (`unk_1A = -1`, state 3) so the next commit sets it again; fn_1_C1394 itself tests `!= -1` for its dst pointer (read, the ghost and replay request sequences are not traced step by step: memcard.c 10690-11104 and 13107-13160, fn_1_B9DE8 init, callers emb_memcard.c 513, rep_memcard.c 206, option/_prolog_c.c 107). The chan / card / index sinks that name this seed (BA_*, fn_1_B8170, fn_1_B8338, `<< chan`, the CARD/EXI tables in the DOL) get their value from unk_16 / unk_18"
+ },
+ {
+  "src": "memcard.c:fn_1_B277C:",
+  "file": "src/dol/__mem.c",
+  "fn": "memcpy",
+  "why": "the 0xFFFFFFFF is `unk_B8` of the card object, stored when the directory scan machine (fn_1_B277C, kind 4) starts a listing step; the byte counts that reach `memcpy` through unk_B8 (fn_1_AD1E4, fn_1_B03CC) are set per request by fn_1_AA6D8 (`unk_B8 = param->unk_10` or the object's own size, kinds 0..2) before those machines run, and kind 4 never runs them (read: memcard.c fn_1_AA6D8 2120-2185, fn_1_B277C 6980). A 4 GiB copy would crash retail and the host the same way: this is no port divergence, only an unreachable marker"
+ },
+ {
+  "file": "src/dol/perf/perf.c",
+  "fn": "fn_8003E13C",
+  "src": "perf.c:fn_8003E284:",
+  "why": "`lbl_801A6584` is written with `idx` (0..lbl_801A6C50 - 1) two statements before the first use in fn_8003E13C and no call between them stores -1: the -1 comes from fn_8003E284 (the stop) and the PMC handler fn_8003E344, which restores a valid index before it returns (read)"
+ },
+ {
+  "file": "src/rel/customize/emb_memcard.c",
+  "fn": "fn_3_BE88",
+  "src": "emb_memcard.c:fn_3_C3B4:",
+  "why": "the dispatcher's -1 is lbl_3_data_1A14 after fn_3_C3B4 (the last state, which also sets lbl_3_bss_A179C = 1) and its initial value; fn_3_BE88 is called only from fn_3_1A068 / fn_3_1A0F4 in the branch where lbl_3_bss_A2458 == 0 and lbl_3_bss_A179C == 0, and after the finish state the A179C branch runs fn_3_BEF0, then the A2458 branch runs fn_3_BD98 / fn_3_BE10 which store lbl_3_data_1A18 = 0, so the first fn_3_BE88 of a new run takes state 0 before it dispatches (read: toolkit.c 795-835, emb_memcard.c 395-445, 575-590)"
+ },
+ {
+  "fn": "fn_1_4010",
+  "src": "alloc.c:fn_1_4DE0:",
+  "why": "the -1 is `obj->unk_6 = -1` of the screen-fade task's finish callback fn_1_4DE0; fn_1_4010 is called at alloc.c 126 with `data->unk_6` assigned the result of fn_1_3F8C(...) on the line before, and at game.c 5521 with the result of fn_1_3F8C (a task slot) (read)"
+ },
+ {
+  "file": "src/rel/main_rel/bg_win.c",
+  "fn": "fn_1_15E260",
+  "src": "game.c:fn_1_2C97C:",
+  "why": "every call of fn_1_15E260 tests `unk_475 != -1` first (the -1 is the CPU racers' 'no human slot' of fn_1_2C97C): game.c fn_1_32600 (`if (obj->unk_475 != -1)` before both calls) (read; fn_1_15E3E0, fn_1_327F8's unguarded `fn_1_15E3E0(arg0->unk_475, v3)`, tests `index != -1` itself and has no row)"
+ },
+ {
+  "file": "src/rel/main_rel/bg_win.c",
+  "fn": "fn_1_15E330",
+  "src": "game.c:fn_1_2C97C:",
+  "why": "every call of fn_1_15E330 tests `unk_475 != -1` first (the -1 is the CPU racers' 'no human slot' of fn_1_2C97C): game.c fn_1_327F8 (`if (arg0->unk_475 != -1)` before the call at the end) (read; fn_1_15E3E0, fn_1_327F8's unguarded `fn_1_15E3E0(arg0->unk_475, v3)`, tests `index != -1` itself and has no row)"
+ },
+ {
+  "file": "src/rel/main_rel/bg_win.c",
+  "fn": "fn_1_15E540",
+  "src": "game.c:fn_1_2C97C:",
+  "why": "every call of fn_1_15E540 tests `unk_475 != -1` first (the -1 is the CPU racers' 'no human slot' of fn_1_2C97C): game.c fn_1_327F8 (inside the first `unk_475 != -1` block) and the teardown loop at game.c 4896-4902 (`v != -1`) (read; fn_1_15E3E0, fn_1_327F8's unguarded `fn_1_15E3E0(arg0->unk_475, v3)`, tests `index != -1` itself and has no row)"
+ },
+ {
+  "file": "src/rel/main_rel/bg_win.c",
+  "fn": "fn_1_15E5E4",
+  "src": "game.c:fn_1_2C97C:",
+  "why": "every call of fn_1_15E5E4 tests `unk_475 != -1` first (the -1 is the CPU racers' 'no human slot' of fn_1_2C97C): game.c fn_1_327F8 (inside the first `unk_475 != -1` block) (read; fn_1_15E3E0, fn_1_327F8's unguarded `fn_1_15E3E0(arg0->unk_475, v3)`, tests `index != -1` itself and has no row)"
+ },
+ {
+  "file": "src/rel/main_rel/bg_win.c",
+  "fn": "fn_1_15E688",
+  "src": "game.c:fn_1_2C97C:",
+  "why": "every call of fn_1_15E688 tests `unk_475 != -1` first (the -1 is the CPU racers' 'no human slot' of fn_1_2C97C): game.c fn_1_327F8 (`if (arg0->unk_475 != -1)` before the call) (read; fn_1_15E3E0, fn_1_327F8's unguarded `fn_1_15E3E0(arg0->unk_475, v3)`, tests `index != -1` itself and has no row)"
+ },
+ {
+  "file": "src/rel/main_rel/bg_win.c",
+  "fn": "fn_1_15E764",
+  "src": "game.c:fn_1_2C97C:",
+  "why": "every call of fn_1_15E764 tests `unk_475 != -1` first (the -1 is the CPU racers' 'no human slot' of fn_1_2C97C): game.c 4475 (`if (racer->unk_475 != -1)` before the call) (read; fn_1_15E3E0, fn_1_327F8's unguarded `fn_1_15E3E0(arg0->unk_475, v3)`, tests `index != -1` itself and has no row)"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_32200_countdown",
+  "src": "game.c:fn_1_2C97C:",
+  "why": "fn_1_32200_countdown is called only inside `if (racer->unk_475 != -1)` of fn_1_32200 (game.c 4112-4140) (read)"
+ },
+ {
+  "file": "src/rel/main_rel/camera_b.c",
+  "fn": "fn_1_ABAC",
+  "src": "car.c:fn_1_8D894:",
+  "why": "both sinks sit under `if ((s8)controller != -1 && ...)` (camera_b.c 1790), the value 255 the audit holds for the u8 `controller` is -1 as `(s8)` (read)"
+ },
+ {
+  "file": "src/rel/main_rel/enemy_ctrl_b.c",
+  "fn": "fn_1_D0428_course_name",
+  "src": "screen_effect_b.c:fn_1_79100:",
+  "why": "the index is clamped: `course = CLAMP(fn_1_7B054(), 0, 110)` before it indexes the name table (read)"
+ },
+ {
+  "file": "src/rel/main_rel/background.c",
+  "fn": "fn_1_9C724",
+  "src": "car.c:fn_1_8A1B4:",
+  "why": "`index` is `progress->unk_B8[0]` only under `progress->unk_B8[0] >= 0`, or `progress->unk_140` only under `progress->unk_140 >= 0` (background.c 5622-5628) (read)"
+ },
+ {
+  "fn": "fn_1_14E9E4",
+  "src": "sel_static_disp_c.c:fn_1_14F090:",
+  "why": "fn_1_14F090(value, occurrence) returns -1 only for a category outside 0..2 or an occurrence of 25 and up (computed on the GFZE01 data unit and checked against orig/GFZP01 main.rel, which holds the same bytes of lbl_1_rodata_B8D8 / BD88 / C6E8 / 99D8: the category column of the three tables is 0 x 25, 1 x 25, 2 x 25, identical, and fn_1_14F01C counts 25 per category); its callers keep inside that: the loops `i < fn_1_14F01C(cat)` of sel_static_disp_c.c, `random % fn_1_14F01C(cat)` (fn_1_14D5CC), the clamped cursor of customize/_prolog.c 212-273, `fn_1_14F090(i, 0)` for i < 3 (5073), and pilotpoint.c 4770, whose three ordinals are fn_1_15B3E8 / 3F8 / 408 = lbl_1_bss_8F878.unk_3A / 3B / 3C, stored only by fn_1_1598C4 under `arg2 < fn_1_14F01C(0)` / `arg3 < fn_1_14F01C(1)` / `arg4 < fn_1_14F01C(2)` (u8 arguments, else 0) or left 0 (ranking_d.c 237-251). So no id that reaches this function is -1 (read)"
+ },
+ {
+  "fn": "fn_1_14EBF8",
+  "src": "sel_static_disp_c.c:fn_1_14F090:",
+  "why": "fn_1_14F090(value, occurrence) returns -1 only for a category outside 0..2 or an occurrence of 25 and up (computed on the GFZE01 data unit and checked against orig/GFZP01 main.rel, which holds the same bytes of lbl_1_rodata_B8D8 / BD88 / C6E8 / 99D8: the category column of the three tables is 0 x 25, 1 x 25, 2 x 25, identical, and fn_1_14F01C counts 25 per category); its callers keep inside that: the loops `i < fn_1_14F01C(cat)` of sel_static_disp_c.c, `random % fn_1_14F01C(cat)` (fn_1_14D5CC), the clamped cursor of customize/_prolog.c 212-273, `fn_1_14F090(i, 0)` for i < 3 (5073), and pilotpoint.c 4770, whose three ordinals are fn_1_15B3E8 / 3F8 / 408 = lbl_1_bss_8F878.unk_3A / 3B / 3C, stored only by fn_1_1598C4 under `arg2 < fn_1_14F01C(0)` / `arg3 < fn_1_14F01C(1)` / `arg4 < fn_1_14F01C(2)` (u8 arguments, else 0) or left 0 (ranking_d.c 237-251). So no id that reaches this function is -1 (read)"
+ },
+ {
+  "fn": "fn_1_14ED00",
+  "src": "sel_static_disp_c.c:fn_1_14F090:",
+  "why": "fn_1_14F090(value, occurrence) returns -1 only for a category outside 0..2 or an occurrence of 25 and up (computed on the GFZE01 data unit and checked against orig/GFZP01 main.rel, which holds the same bytes of lbl_1_rodata_B8D8 / BD88 / C6E8 / 99D8: the category column of the three tables is 0 x 25, 1 x 25, 2 x 25, identical, and fn_1_14F01C counts 25 per category); its callers keep inside that: the loops `i < fn_1_14F01C(cat)` of sel_static_disp_c.c, `random % fn_1_14F01C(cat)` (fn_1_14D5CC), the clamped cursor of customize/_prolog.c 212-273, `fn_1_14F090(i, 0)` for i < 3 (5073), and pilotpoint.c 4770, whose three ordinals are fn_1_15B3E8 / 3F8 / 408 = lbl_1_bss_8F878.unk_3A / 3B / 3C, stored only by fn_1_1598C4 under `arg2 < fn_1_14F01C(0)` / `arg3 < fn_1_14F01C(1)` / `arg4 < fn_1_14F01C(2)` (u8 arguments, else 0) or left 0 (ranking_d.c 237-251). So no id that reaches this function is -1 (read)"
+ },
+ {
+  "fn": "fn_1_14F270",
+  "src": "sel_static_disp_c.c:fn_1_14F090:",
+  "why": "fn_1_14F090(value, occurrence) returns -1 only for a category outside 0..2 or an occurrence of 25 and up (computed on the GFZE01 data unit and checked against orig/GFZP01 main.rel, which holds the same bytes of lbl_1_rodata_B8D8 / BD88 / C6E8 / 99D8: the category column of the three tables is 0 x 25, 1 x 25, 2 x 25, identical, and fn_1_14F01C counts 25 per category); its callers keep inside that: the loops `i < fn_1_14F01C(cat)` of sel_static_disp_c.c, `random % fn_1_14F01C(cat)` (fn_1_14D5CC), the clamped cursor of customize/_prolog.c 212-273, `fn_1_14F090(i, 0)` for i < 3 (5073), and pilotpoint.c 4770, whose three ordinals are fn_1_15B3E8 / 3F8 / 408 = lbl_1_bss_8F878.unk_3A / 3B / 3C, stored only by fn_1_1598C4 under `arg2 < fn_1_14F01C(0)` / `arg3 < fn_1_14F01C(1)` / `arg4 < fn_1_14F01C(2)` (u8 arguments, else 0) or left 0 (ranking_d.c 237-251). So no id that reaches this function is -1 (read)"
+ },
+ {
+  "fn": "fn_1_14F344",
+  "src": "sel_static_disp_c.c:fn_1_14F090:",
+  "why": "fn_1_14F090(value, occurrence) returns -1 only for a category outside 0..2 or an occurrence of 25 and up (computed on the GFZE01 data unit and checked against orig/GFZP01 main.rel, which holds the same bytes of lbl_1_rodata_B8D8 / BD88 / C6E8 / 99D8: the category column of the three tables is 0 x 25, 1 x 25, 2 x 25, identical, and fn_1_14F01C counts 25 per category); its callers keep inside that: the loops `i < fn_1_14F01C(cat)` of sel_static_disp_c.c, `random % fn_1_14F01C(cat)` (fn_1_14D5CC), the clamped cursor of customize/_prolog.c 212-273, `fn_1_14F090(i, 0)` for i < 3 (5073), and pilotpoint.c 4770, whose three ordinals are fn_1_15B3E8 / 3F8 / 408 = lbl_1_bss_8F878.unk_3A / 3B / 3C, stored only by fn_1_1598C4 under `arg2 < fn_1_14F01C(0)` / `arg3 < fn_1_14F01C(1)` / `arg4 < fn_1_14F01C(2)` (u8 arguments, else 0) or left 0 (ranking_d.c 237-251). So no id that reaches this function is -1 (read)"
+ },
+ {
+  "fn": "fn_1_14FEAC",
+  "src": "sel_static_disp_c.c:fn_1_14F090:",
+  "why": "fn_1_14F090(value, occurrence) returns -1 only for a category outside 0..2 or an occurrence of 25 and up (computed on the GFZE01 data unit and checked against orig/GFZP01 main.rel, which holds the same bytes of lbl_1_rodata_B8D8 / BD88 / C6E8 / 99D8: the category column of the three tables is 0 x 25, 1 x 25, 2 x 25, identical, and fn_1_14F01C counts 25 per category); its callers keep inside that: the loops `i < fn_1_14F01C(cat)` of sel_static_disp_c.c, `random % fn_1_14F01C(cat)` (fn_1_14D5CC), the clamped cursor of customize/_prolog.c 212-273, `fn_1_14F090(i, 0)` for i < 3 (5073), and pilotpoint.c 4770, whose three ordinals are fn_1_15B3E8 / 3F8 / 408 = lbl_1_bss_8F878.unk_3A / 3B / 3C, stored only by fn_1_1598C4 under `arg2 < fn_1_14F01C(0)` / `arg3 < fn_1_14F01C(1)` / `arg4 < fn_1_14F01C(2)` (u8 arguments, else 0) or left 0 (ranking_d.c 237-251). So no id that reaches this function is -1 (read)"
+ },
+ {
+  "fn": "fn_1_14D6D8",
+  "src": "fn_1_14F270:",
+  "why": "the -1 is fn_1_14F270's miss (`wanted` past the enabled count of the category); pilotpoint.c 1675 / 1678 call it with j = 0 first and `continue` only when the entry fails the test, entry j = 0 of each category under the mask 0x80000000 (lbl_14_data_2F30, never written) is index 0 / 25 / 50 with the flags 0x80000000 / 0x80000000 / 0x80000009 (computed from lbl_1_rodata_99D8), which pass both tests, so the loop breaks at j = 0 and never reaches a j past the 12 enabled entries (read)"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "fn": "fn_14_2590",
+  "src": "sel_static_disp_c.c:fn_1_14F19C:",
+  "why": "`1 << fn_1_14F19C(unk_0, k, mask)`: unk_0 is fn_1_14D5CC(k, mask, ...)'s result, an entry whose flags satisfy `mask & flags != 0` (the same mask), which is exactly what fn_1_14F19C counts, so it returns that entry's ordinal among the enabled entries (0..11 for the mask 0x80000000, 12 are enabled per category; 24 at most for any mask: the shift is below 32) and never its -1 (read, computed on lbl_1_rodata_99D8)"
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_1EC2C",
+  "src": "sel_static_disp_c.c:fn_1_14F118:",
+  "why": "`entry` is the catalogue record fn_1_14E9E4 copied (lbl_1_rodata_9CDC); computed: record i has unk_0 == i and unk_2 == the category of entry i (the column of lbl_1_rodata_B8D8 / BD88 / C6E8, 75 of 75), so fn_1_14F118(entry->unk_0, kind) finds the entry at index i - 25 * kind (0..24) and never returns -1; the id comes from the customize part lists built from the catalogue (read)"
+ },
+ {
+  "file": "src/dol/os/heap.c",
+  "fn": "fn_80009064",
+  "src": "bitmap.c:fn_1_484CC:",
+  "why": "the -1 is BitmapHeap.handle stored by fn_1_484CC after its call (bitmap.c 395-398); fn_1_484CC returns at 380 when the handle is -1 before the call, and the only writers of the member are load.c 1488-1490 (the -1 init), bitmap.c 83, 367 (a handle from fn_80008F88) and 398; the callees between 380 and 395 (fn_8006FDEC, fn_1_48214) do not name the member (grep over src: `BitmapHeap` / `lbl_1_data_6CA0` appear only in bitmap.c, load.c 1488-1490 and the data unit) (read)"
+ },
+ {
+  "file": "src/dol/os/heap.c",
+  "fn": "fn_80009830",
+  "src": "heap.c:fn_80008EC8:",
+  "why": "the -1 is __OSCurrHeap before the first OSSetCurrentHeap: OSInitAlloc stores CurrHeap = -1 (heap.c 95) and the allocation front end sets it on the first allocation (GCN_Mem_Alloc.c 20-35, 45-55: `if (lbl_801A6410 == -1) { ...fn_80008E84(fn_80008F60(..)) }`), before the game or any module allocates; the heap argument of the main_rel allocators (fn_1_45D0 / fn_1_46B4 / fn_1_4630) and of game.c's fn_1_36330 is lbl_801A6410 read after that boot (read: heap.c 68-95, GCN_Mem_Alloc.c, _prolog_b.c 2620-2710)"
+ },
+ {
+  "file": "src/dol/os/heap.c",
+  "fn": "fn_80009AA8",
+  "why": "two sources reach this sink. The -1: the -1 is __OSCurrHeap before the first OSSetCurrentHeap: OSInitAlloc stores CurrHeap = -1 (heap.c 95) and the allocation front end sets it on the first allocation (GCN_Mem_Alloc.c 20-35, 45-55: `if (lbl_801A6410 == -1) { ...fn_80008E84(fn_80008F60(..)) }`), before the game or any module allocates; the heap argument of the main_rel allocators (fn_1_45D0 / fn_1_46B4 / fn_1_4630) and of game.c's fn_1_36330 is lbl_801A6410 read after that boot (read: heap.c 68-95, GCN_Mem_Alloc.c, _prolog_b.c 2620-2710). The -5: memcard.c fn_1_B4AC0 stores the result code -5 in `v26` (memcard.c 8578, `unk_4 = v26`) and the function reuses v26 as a scratch variable (lot 7 of r810 read it as a false positive of the same kind for fn_1_B9C38); it is a status, not a heap handle: the heap argument of every fn_1_46B4 call in memcard.c is lbl_801A6410 or a pointer-typed field (read)"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "game_save_heap_free",
+  "src": "heap.c:fn_80008EC8:",
+  "why": "fn_1_36330 passes lbl_801A6410 (via lbl_1_bss_26C30) to the inlined game_save_heap_free: the -1 is __OSCurrHeap before the first OSSetCurrentHeap: OSInitAlloc stores CurrHeap = -1 (heap.c 95) and the allocation front end sets it on the first allocation (GCN_Mem_Alloc.c 20-35, 45-55: `if (lbl_801A6410 == -1) { ...fn_80008E84(fn_80008F60(..)) }`), before the game or any module allocates; the heap argument of the main_rel allocators (fn_1_45D0 / fn_1_46B4 / fn_1_4630) and of game.c's fn_1_36330 is lbl_801A6410 read after that boot (read: heap.c 68-95, GCN_Mem_Alloc.c, _prolog_b.c 2620-2710)"
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12A2D0",
+  "src": "_prolog.c:fn_3_6E14:",
+  "why": "lbl_3_data_11D4 is the customize module's own handle (-1 = none): the only flows of it into archive.c are fn_3_6E14 (customize/_prolog.c 6630-6632 `if (lbl_3_data_11D4 != -1) { fn_1_12A2B8(1); fn_1_12A2D0(lbl_3_data_11D4); }` and 6644-6645 the same for fn_1_12A734); fn_1_12A2B8 is an archive.c flag setter that cannot name a customize symbol, and no other function of customize writes the global between the test and the call (writers: the initializer 2095, 6251 a handle, 6648 and the .unk_0 view at 5644, all outside that span). fn_1_12A2D0 stores `value` in lbl_1_bss_897A0 (archive.c 381), the member the three readers below take as unk_0, only after `entry->unk_0 == 1` of that very entry, and the only other writer of lbl_1_bss_897A0 is the loop index i of fn_1_12A350 (405) (read; the second candidate of fn_1_12A734, the car_colchg `Car.unk_324 = -1` fill, is a different row and stays open)"
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12A350",
+  "src": "_prolog.c:fn_3_6E14:",
+  "why": "lbl_3_data_11D4 is the customize module's own handle (-1 = none): the only flows of it into archive.c are fn_3_6E14 (customize/_prolog.c 6630-6632 `if (lbl_3_data_11D4 != -1) { fn_1_12A2B8(1); fn_1_12A2D0(lbl_3_data_11D4); }` and 6644-6645 the same for fn_1_12A734); fn_1_12A2B8 is an archive.c flag setter that cannot name a customize symbol, and no other function of customize writes the global between the test and the call (writers: the initializer 2095, 6251 a handle, 6648 and the .unk_0 view at 5644, all outside that span). fn_1_12A2D0 stores `value` in lbl_1_bss_897A0 (archive.c 381), the member the three readers below take as unk_0, only after `entry->unk_0 == 1` of that very entry, and the only other writer of lbl_1_bss_897A0 is the loop index i of fn_1_12A350 (405) (read; the second candidate of fn_1_12A734, the car_colchg `Car.unk_324 = -1` fill, is a different row and stays open)"
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12A6D8",
+  "src": "_prolog.c:fn_3_6E14:",
+  "why": "lbl_3_data_11D4 is the customize module's own handle (-1 = none): the only flows of it into archive.c are fn_3_6E14 (customize/_prolog.c 6630-6632 `if (lbl_3_data_11D4 != -1) { fn_1_12A2B8(1); fn_1_12A2D0(lbl_3_data_11D4); }` and 6644-6645 the same for fn_1_12A734); fn_1_12A2B8 is an archive.c flag setter that cannot name a customize symbol, and no other function of customize writes the global between the test and the call (writers: the initializer 2095, 6251 a handle, 6648 and the .unk_0 view at 5644, all outside that span). fn_1_12A2D0 stores `value` in lbl_1_bss_897A0 (archive.c 381), the member the three readers below take as unk_0, only after `entry->unk_0 == 1` of that very entry, and the only other writer of lbl_1_bss_897A0 is the loop index i of fn_1_12A350 (405) (read; the second candidate of fn_1_12A734, the car_colchg `Car.unk_324 = -1` fill, is a different row and stays open)"
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12AAC8",
+  "src": "_prolog.c:fn_3_6E14:",
+  "why": "lbl_3_data_11D4 is the customize module's own handle (-1 = none): the only flows of it into archive.c are fn_3_6E14 (customize/_prolog.c 6630-6632 `if (lbl_3_data_11D4 != -1) { fn_1_12A2B8(1); fn_1_12A2D0(lbl_3_data_11D4); }` and 6644-6645 the same for fn_1_12A734); fn_1_12A2B8 is an archive.c flag setter that cannot name a customize symbol, and no other function of customize writes the global between the test and the call (writers: the initializer 2095, 6251 a handle, 6648 and the .unk_0 view at 5644, all outside that span). fn_1_12A2D0 stores `value` in lbl_1_bss_897A0 (archive.c 381), the member the three readers below take as unk_0, only after `entry->unk_0 == 1` of that very entry, and the only other writer of lbl_1_bss_897A0 is the loop index i of fn_1_12A350 (405) (read; the second candidate of fn_1_12A734, the car_colchg `Car.unk_324 = -1` fill, is a different row and stays open)"
+ },
+ {
+  "file": "src/rel/sel/sel.c",
+  "fn": "fn_10_C210",
+  "src": "sel.c:fn_10_12D8:",
+  "why": "lbl_10_bss_14 is the sel module's own 'no mode pending' variable (-1 at 2503, 2795, 2860, 3478); fn_10_C210 has three callers (sel.c 2927, 3188, 3262), each right after `lbl_10_bss_14 = 14;` (2918, 3180, 3251) with only fn_10_C258 (a sel.c getter that writes nothing, 7554), fn_1_12F17C, fn_1_4A00 (registers a task) and fn_1_A2D84 in between: none of them can store to a sel module symbol, so the argument is 14 (read)"
+ },
+ {
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8627C",
+  "src": "camera.c:fn_1_6B48:",
+  "why": "since the r810 guard rules the path through live_camera.c is closed (its use is tested) and the audit reports the second path of the same -1: fn_1_6B48 -> fn_1_12907C `id` -> fn_1_8627C (accessory_b.c 353/355), the caller lot 6 argued for fn_1_86810 (its entry for `camera.c:fn_1_6B48:`): fn_1_12907C returns on 0.0f == dist before fn_1_864E8 / fn_1_86810 / fn_1_8627C when the camera state is absent, bit 31 or mode 11; NOT proved (a frame in which the mode changes to 11 between the `Check` and `CheckDisp` tasks), same caveat as lot 6's entry (read)"
+ },
+ {
+  "file": "src/dol/ahx/ahx_decode.c",
+  "fn": "fn_800510D8",
+  "src": "effect.c:fn_1_5F9B8:",
+  "why": "a hub through memset: the 255 reaches AhxDecoder.unk_354 only through `memset(&decoder->unk_354, 0, 48)` (ahx_decode.c 479, 501), whose pointer parameter is shared with every other memset caller (the audit treats `&member` passed to a function as an in/out element); memset writes a constant byte, never a marker. The real writer of unk_354 is `obj->unk_354 = tmp_fn_800501F4` (336), a value read from the stream header: a 2-entry table indexed by header data is a class 49 domain question (the type or the header bounds it), not a sentinel (read)"
+ },
+ {
+  "file": "src/rel/main_rel/enemy_ctrl_b.c",
+  "fn": "fn_1_D07C4",
+  "src": "game.c:fn_1_2C97C:",
+  "why": "fn_1_D07C4 has one caller, game.c 4255 (`fn_1_D07C4((u8)arg0->unk_475, ..)`), inside `if (arg0->unk_475 != -1)` (4247); Racer.unk_475 is written only by the setup loops of game.c 1669-1671, 6158-6160, 6359-6361, 6908-6910 (0 / -1), ghost.c 9099 (0) and car.c 3918 (a slot 0..3), none of them reached from fn_1_15E540 / fn_1_15E5E4 / fn_1_D07C4 between the test and the call (same argument as lot 7's bg_win entries) (read)"
  }
 ]

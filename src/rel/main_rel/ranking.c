@@ -147,13 +147,25 @@ RankEntry *fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF20;
 #else
 #define fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF20 (*(RankEntry **)&lbl_1_bss_8EF20.unk_0)
 #endif
+#ifdef __MWERKS__
 u32 fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_4[15];
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_1_bss_8EF20);
+#define fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_4 (*(u32 (*)[15])(lbl_1_bss_8EF20__fzgx_owner + 0x4))
+#endif
 #ifdef __MWERKS__
 u32 fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_40;
 #else
 #define fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_40 (lbl_1_bss_8EF20.unk_40)
 #endif
+#ifdef __MWERKS__
 u32 fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_44;
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_1_bss_8EF20);
+#define fn_1_1554D0__lbl_1_bss_8EF20__fzgx_offset_44 (*(u32 *)(lbl_1_bss_8EF20__fzgx_owner + 0x44))
+#endif
 #ifdef __MWERKS__
 RankEntry fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF68[10];
 u8 fn_1_1554D0__lbl_1_bss_8EF68__fzgx_offset_230[0x248];

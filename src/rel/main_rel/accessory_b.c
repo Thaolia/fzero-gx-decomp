@@ -340,6 +340,13 @@ void fn_1_12907C(void) {
     if (0.0f == dist) {
         return;
     }
+#ifndef __MWERKS__
+    /* host only: fn_1_6B48 is -1 in camera mode 11; fn_1_128F54 zeroes dist for it, this covers a frame in which the mode
+     * changed between the two tasks. Retail reads car -1, the host dereferences its unk_49C. */
+    if (id < 0) {
+        return;
+    }
+#endif
     if (fn_1_864E8(id) & 0x10880) {
         return;
     }

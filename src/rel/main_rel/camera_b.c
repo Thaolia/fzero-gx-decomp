@@ -1032,6 +1032,7 @@ static char *fn_1_90E0_lbl_1_data_36CC[8] = {
     fn_1_90E0_lbl_1_data_36AC, fn_1_90E0_lbl_1_data_36B8, fn_1_90E0_lbl_1_data_36C0, fn_1_90E0_lbl_1_data_36C8
 };
 /* the table of fn_1_8B10: retail lbl_1_data_36EC (the unit's pool key and export bind the name) */
+#ifdef __MWERKS__
 u32 fn_1_90E0__lbl_1_data_36EC[0x36] = {
     0x3FC00000, 0x0, 0xFF2C0000, 0x3FC00000, 0x0, 0xFF2C0000, 0x3FC00000, 0x0,
     0x1AAA0000, 0x403C28F6, 0x40E6147B, 0xF7EF0000, 0x40800000, 0x40A00000, 0xFA000000, 0x404F5C29,
@@ -1041,6 +1042,7 @@ u32 fn_1_90E0__lbl_1_data_36EC[0x36] = {
     0x4089999A, 0x660000, 0x40133333, 0x40E00000, 0x11050000, 0x40C00000, 0x41200000, 0xF4F90000,
     0x40C00000, 0x4124CCCD, 0xFD080000, 0x40923D71, 0x41711EB8, 0x11050000
 };
+#endif
 #ifndef __MWERKS__
 /* the same table with its s16 fields typed, so that it reads correctly on any byte order */
 extern fn_1_8B10_CameraEntry fn_1_90E0__lbl_1_data_36EC_entries[6] __asm__("lbl_1_data_36EC");

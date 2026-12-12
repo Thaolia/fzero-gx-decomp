@@ -1430,7 +1430,9 @@ FZGX_OWNER(lbl_1_data_2ABAC);
 #define fn_1_9A1E8__fzgx_obj_lbl_1_data_2ABAC (*(Data2ABAC (*)[22])(lbl_1_data_2ABAC__fzgx_owner + 0x0))
 #endif
 u8 fn_1_9A1E8__fzgx_pool_gap_2AEC4[0x2C8D0 - 0x2AEC4] = {1};
+#ifdef __MWERKS__
 Data2C8D0 fn_1_9A1E8__fzgx_obj_lbl_1_data_2C8D0 = {1};
+#endif
 #ifdef __MWERKS__
 BurnerColor fn_1_9A1E8__fzgx_obj_lbl_1_data_2C900 = {1};
 BurnerColor fn_1_9A1E8__fzgx_obj_lbl_1_data_2C910[37] = {1};
@@ -6319,7 +6321,9 @@ Obj_1_data_2A7E0 fn_1_9D77C__fzgx_obj_lbl_1_data_2A7E0 = {0};
 #define fn_1_9D77C__fzgx_obj_lbl_1_data_2A7E0 lbl_1_data_2A7E0
 #endif
 u8 fn_1_9D77C__fzgx_pool_fzgx_gap_2A8D8[0x2CC70 - 0x2A8D8] = {1};
+#ifdef __MWERKS__
 u8 fn_1_9D77C__fzgx_obj_lbl_1_data_2CC70[0x8] = {1};
+#endif
 #ifdef __MWERKS__
 u8 fn_1_9D77C__fzgx_pool_fzgx_obj_lbl_1_data_2CC78[0x18] = {1};
 #else
@@ -6333,7 +6337,9 @@ static TblEntry fn_1_9D77C__fzgx_tbl_2CCA4[3] = {{1, lbl_1_data_2CC90}, {1, (con
 #define fn_1_9D77C__fzgx_pool_fzgx_obj_lbl_1_data_2CC78 fn_1_9D77C__fzgx_tbl_2CC78
 #endif
 u8 fn_1_9D77C__fzgx_pool_fzgx_gap_2CC90[0xC] = {1};
+#ifdef __MWERKS__
 u8 fn_1_9D77C__fzgx_obj_lbl_1_data_2CC9C[0x8] = {1};
+#endif
 #ifdef __MWERKS__
 u8 fn_1_9D77C__fzgx_pool_fzgx_obj_lbl_1_data_2CCA4[0x18] = {1};
 #else

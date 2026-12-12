@@ -62075,7 +62075,7 @@
   },
   {
     "module": "main_rel",
-    "source": "rel/main_rel/game_b/fn_1_40F54.c",
+    "source": "rel/main_rel/game_b.c",
     "symbols": [
       "fn_1_40F54",
       "fn_1_40F78",
@@ -62095,7 +62095,7 @@
     "matching_for": ["GFZE01"],
     "mw_version": "GC/1.3.2",
     "extra_cflags": [],
-    "tu": "rel/main_rel/game_b.c"
+    "collapsed": true
   },
   {
     "module": "main_rel",

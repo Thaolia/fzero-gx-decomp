@@ -1818,6 +1818,7 @@ const char *fn_1_F3D0__fzgx_pool_fzgx_obj_lbl_1_data_4400[8] = {
 };
 char fn_1_F3D0__fzgx_pool_fzgx_obj_lbl_1_data_4420[16] = "live_camera.c";
 char fn_1_F3D0__fzgx_pool_fzgx_obj_lbl_1_data_4430[16] = "livecam error\n";
+#ifdef __MWERKS__
 void (*fn_1_F3D0__fzgx_obj_lbl_1_data_4440[14])(void) = {
     (void (*)(void))fn_1_1138C, (void (*)(void))fn_1_11748, (void (*)(void))fn_1_11ABC, (void (*)(void))fn_1_11E98, (void (*)(void))fn_1_107B8, (void (*)(void))fn_1_10268, fn_1_DA34,
     (void (*)(void))fn_1_11544, (void (*)(void))fn_1_1189C, (void (*)(void))fn_1_11C08, (void (*)(void))fn_1_1212C, (void (*)(void))fn_1_10AF0, (void (*)(void))fn_1_103B0, fn_1_DA34,
@@ -1827,13 +1828,16 @@ u32 fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_data_4484[28] = {
     0x00010000, 0x1, 0x3, 0x5, 0x7, 0x8, 0x9, 0xA, 0xB, 0xD, 0xE, 0xF, 0x10, 0x11,
     0x15, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x1,
 };
+#endif
 #ifdef __MWERKS__
 u32 fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_data_44F4[3] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
 #else
 FZGX_OWNER(lbl_1_data_44F4);
 #define fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_data_44F4 (*(u32 (*)[3])(lbl_1_data_44F4__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u16 fn_1_F3D0__lbl_1_data_44F4__fzgx_offset_C[4] = { 0x2A, 0x2A, 0x3C, 0 };
+#endif
 #ifdef __MWERKS__
 char fn_1_F3D0__fzgx_obj_lbl_1_data_4508[12] = "AUTO CAMERA";
 char fn_1_F3D0__fzgx_obj_lbl_1_data_4514[14] = "COURSE CAMERA";
@@ -1861,6 +1865,7 @@ const char *fn_1_F3D0__lbl_1_data_4568__fzgx_offset_C[7] = {
     fn_1_F3D0__fzgx_obj_lbl_1_data_4530, fn_1_F3D0__fzgx_obj_lbl_1_data_4540, fn_1_F3D0__fzgx_obj_lbl_1_data_4554,
     fn_1_F3D0__fzgx_obj_lbl_1_data_4568,
 };
+#ifdef __MWERKS__
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_28[8] = "\x81\xF4%s";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_30[16] = "\x81\xF4" "Brain Cleaner";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_40[32] = "\x81\xF4" "Cover of Mute City's theme";
@@ -1869,11 +1874,13 @@ char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_7C[4] = "%s";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_80[4] = "]";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_84[4] = "[";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_88[8] = "\t\n\v\f\r";
+#endif
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_90[16] = "GAME CAMERA\n";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_A0[24] = "LIVE WITH GAME CAMERA\n";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_B8[16] = "SELECT CAMERA\n";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_C8[4] = "%s\n";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_CC[4] = "%4d";
+#ifdef __MWERKS__
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_D0[4] = "cam";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_D4[28] = "livecam_stage_demo_%d.bin";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_F0[28] = "livecam_stage_demo_1.bin";
@@ -1888,6 +1895,7 @@ char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_1A4[16] = "livecam_%d.bin";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_1B4[16] = "livecam_1.bin";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_1C4[20] = "livecam_ball_%d.bin";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_1D8[20] = "livecam_ball_1.bin";
+#endif
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
 #ifdef __MWERKS__

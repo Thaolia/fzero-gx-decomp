@@ -75,6 +75,7 @@ struct SigPtr {
 extern struct Pool lbl_801A6410;
 u8 lbl_1_data_6710[0x10] = {0};
 extern void *fn_1_45D0(u32 heap, u32 size, char *file, int line);
+extern void OSPanic(const char *file, int line, const char *msg, ...);
 
 /* fzgx:begin fn_1_41518 */
 #if !FZGX_RETAIL_LAYOUT
@@ -86,6 +87,16 @@ extern void *fn_1_45D0(u32 heap, u32 size, char *file, int line);
 static int mal_fits(size_t block, u32 offset, u32 count, size_t stride) {
     return block == 0 || count == 0 || (offset < block && count <= (block - offset) / stride);
 }
+
+/* The copies below exist only on the host and are written at once: fn_1_45D0 reports a full heap and returns NULL (so does
+ * a zero-sized request, which is not an error), and the first store would fault at 0 far from the cause (M-105). */
+static void *mota_host_check(void *block, u32 size) {
+    if (block == NULL && size != 0) {
+        OSPanic("motasglist.c", __LINE__, "heap allocation failed (see the line above)");
+    }
+    return block;
+}
+#define MOTA_HOST_ALLOC(size, line) mota_host_check(fn_1_45D0(lbl_801A6410.unk_0, (size), "motasglist.c", (line)), (size))
 #endif
 
 Out *fn_1_41518(In *p) {
@@ -165,7 +176,7 @@ Out *fn_1_41518(In *p) {
     }
     return out;
 #else
-    Out *out = (Out *)fn_1_45D0(lbl_801A6410.unk_0, MOTALIST_ALLOC_SIZE, "motasglist.c", 0x63);
+    Out *out = (Out *)MOTA_HOST_ALLOC(MOTALIST_ALLOC_SIZE, 0x63);
     In *arg0 = p;
     size_t block = fzgx_noted_block_size(arg0);
     /* a block too small for the 0x28-byte header is read as an all-zero one */
@@ -192,7 +203,7 @@ Out *fn_1_41518(In *p) {
      * (keys and key tracks too, which retail reads in place); fn_1_41850 frees the copies. */
     out->unk_00 = h->unk_20;
     out->unk_02 = FZGX_BE16_LOAD(&h->unk_22) | 4;
-    out->unk_0C = (Elem *)fn_1_45D0(lbl_801A6410.unk_0, (nentries * sizeof(MotaEntry) + 31) & ~31, "motasglist.c", 0x67);
+    out->unk_0C = (Elem *)MOTA_HOST_ALLOC((nentries * sizeof(MotaEntry) + 31) & ~31, 0x67);
     out->unk_10 = nentries;
     out->unk_12 = 0;
     out->unk_04 = 0;
@@ -200,7 +211,7 @@ Out *fn_1_41518(In *p) {
     out->unk_24 = nkeys;
     out->unk_18 = FZGX_BE32_LOAD(&h->unk_18);
     out->unk_26 = ntracks;
-    out->unk_28 = (Ent12 *)fn_1_45D0(lbl_801A6410.unk_0, (ntracks * sizeof(MotaTrack) + 31) & ~31, "motasglist.c", 0x70);
+    out->unk_28 = (Ent12 *)MOTA_HOST_ALLOC((ntracks * sizeof(MotaTrack) + 31) & ~31, 0x70);
     out->unk_14 = (u8 *)arg0 + FZGX_BE32_LOAD(&h->unk_1C);
     out->unk_1C = 0;
     out->unk_08 = 0;
@@ -217,7 +228,7 @@ Out *fn_1_41518(In *p) {
     if (nkeys != 0) {
         const u8 *kp = (const u8 *)arg0 + FZGX_BE32_LOAD(&h->unk_14);
 
-        out->unk_20 = (MotaKey *)fn_1_45D0(lbl_801A6410.unk_0, (nkeys * sizeof(MotaKey) + 31) & ~31, "motasglist.c", 0x7c);
+        out->unk_20 = (MotaKey *)MOTA_HOST_ALLOC((nkeys * sizeof(MotaKey) + 31) & ~31, 0x7c);
         for (i = 0; i < nkeys; i++, kp += 0x10) {
             MotaKey *k = &out->unk_20[i];
 
@@ -231,8 +242,8 @@ Out *fn_1_41518(In *p) {
             k->right = FZGX_BE16_LOAD(kp + 14);
         }
     }
-    out->unk_2C = (SigData *)fn_1_45D0(lbl_801A6410.unk_0, ((nsignals << 4) + 31) & ~31, "motasglist.c", 0x82);
-    out->unk_30 = (SigData *)fn_1_45D0(lbl_801A6410.unk_0, ((nsignals << 4) + 31) & ~31, "motasglist.c", 0x83);
+    out->unk_2C = (SigData *)MOTA_HOST_ALLOC(((nsignals << 4) + 31) & ~31, 0x82);
+    out->unk_30 = (SigData *)MOTA_HOST_ALLOC(((nsignals << 4) + 31) & ~31, 0x83);
     for (i = 0; i < nsignals; i++) {
         fn_1_42458(&out->unk_2C[i], (const SigData *)lbl_1_data_6710);
         fn_1_42458(&out->unk_30[i], (const SigData *)lbl_1_data_6710);
@@ -241,7 +252,7 @@ Out *fn_1_41518(In *p) {
         MotaKeyTrack *tracks = NULL;
 
         if (nentries * nsignals != 0) {
-            tracks = (MotaKeyTrack *)fn_1_45D0(lbl_801A6410.unk_0, (nentries * nsignals * sizeof(MotaKeyTrack) + 31) & ~31, "motasglist.c", 0x8b);
+            tracks = (MotaKeyTrack *)MOTA_HOST_ALLOC((nentries * nsignals * sizeof(MotaKeyTrack) + 31) & ~31, 0x8b);
             for (i = 0; i < nentries * nsignals; i++) {
                 tracks[i].unk_00 = paths[i * 4];
                 tracks[i].count = paths[i * 4 + 1];

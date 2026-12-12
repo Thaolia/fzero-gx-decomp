@@ -1335,3 +1335,51 @@ head `.text` 0x1B1C B and 183 relocations, tail 0x104 B and 17 relocations, `.ro
 - Shared data or bss: `game_b` (`.data` ends at 0x676f, not a symbol boundary; `lbl_1_data_6710/6720` read by motasglist, `6730` by load), `bg_san_d` (`.bss` 0xa0 B, `lbl_1_bss_3BE0` also read by background, bg_aur, bg_cas), `stcoli`, `ord_tbl` (`.bss` 0x8000 B), `mwsfdfrm` (`.data` 0x31 B without an exclusive symbol).
 - Pool bindings: `coli`, `coli_b` (`own` / `pool_for` need a manual look; `coli` also has an unbalanced `fzgx:begin/end`). `regional/objput.c` is already one unit.
 - Scaffold blockers, not re-measured: `face` (owner go needed), `title`, `ranking`, `ranking_c`, `replay`, `car_test_b`, `cftfx`, `dct_ac`, `mpv_hdec`, `mpv_vlc`, `mwsfdsfx`, `sfx_cnv`, `sfd_lib`, `name_entry_b`, `bg_cas`, `accessory_b`, `winning`, `sel`, `sel_b`, `bg_lig_b`, `bg_aur`, `camera_b`, `custom_memcard`, and every multi-unit TU.
+
+### r810: `main_rel/game_b.c` hoisted (config only)
+
+- Census: the strict plan (`rel_hoist_check.py --no-verify`, the TU's own text, work copy of HEAD 25f0bcc5) was re-run on 39 one-unit block TUs (38 measured, `sel_b` timed out)
+  that r790/r800 had refused or not measured, and on 12 multi-unit TUs (11 measured, `background` timed out). Exactly one is accepted now: `game_b` (13 functions, `.text 0x40f54..0x41518`,
+  `.data 0x6640..0x6710`, `.bss 0x38450..0x384b8`, GFZE01 only). The r790 refusal ("`.data` ends at 0x676f, objects read by motasglist/load") no longer
+  holds: `splits.txt` already gives the unit `.data` up to 0x6710 (a symbol boundary; `lbl_1_data_6710/6720/6730` belong to `motasglist`/`load`), the TU
+  object has 0xcf B against retail's 0xd0 (the range ends on the next retail symbol boundary), 0 of 51 words differ.
+- The hoist: unit `rel/main_rel/game_b/fn_1_40F54.c` -> `rel/main_rel/game_b.c`, `tu` -> `collapsed` (the r740/r760 three-hunk form). `.bss` stays `align:8`
+  (0x38450 is not 32-aligned, so no `align:32` hunk). Four `.bss` objects of the range (`lbl_1_bss_38454/38458/38460/384B4`) are read by other TUs: the plan
+  prints them as notes (the TU defines them, the others read them as globals), not problems.
+- Measured (work copy, `configure.py` + `ninja` of my own, GFZE01 and GFZP01): `ninja build/GFZE01/ok` -> `16 files OK`, `ninja build/GFZP01/ok` -> `16 files OK`
+  (E-only unit: the P graph is untouched); `mwcc_objs.py compile` of the whole tree before and after, `compare`: `before 4374 after 4374 common 4373 differing 0`,
+  only before `game_b/fn_1_40F54.o`, only after `game_b.o`; the renamed pair has `.text .data .bss .comment .rela.text .rela.data` byte for byte (1476 / 207 / 104 /
+  484 / 1008 / 84 bytes), 36 defined symbols equal, relocations equal; only `.symtab`/`.strtab` differ (the object's own file name). `rel_hoist_check.py` step 6
+  on the pristine tree: `tu_patch check` 1 patch 0 conflicts, devices 777 -> 777, `gccone` OK, `gccone --warn` 0 warning lines, lint 0, `auditall --files`
+  `OK (1185s, 8 audits, 0 new)` (the long time is the machine load). Step 2 on the pristine tree: 13 / 13 functions match as one object. `devicecheck.py --expect 777` 0 error. `tumatch --only game_b`: "a hoisted (collapsed) TU is one unit
+  and is not in this census"; its 13 rows stay in `tumatch_baseline.json` (all `exact`), as for the other hoisted TUs. The gate needs `--accept` (the unit set
+  changed). `state/ledger.json` keeps the old unit name (as at r760/r800).
+- A whole-tree `tumatch.py` was started and stopped after 39 min under load 25 (not completed). Census (computed from the baseline rows): 68 TU 2190 / 2508 -> 67 TU 2177 / 2495.
+- Why `unitcheck` was not used: the unit name changes; the comparison is the compile-tree compare above.
+
+### r810 rejects (strict plan with the TU's own text, 2026-12-12; first refusal as printed)
+
+Whole-module or one-unit TUs, all matching at TU level (the function count is "N / N functions match" unless noted):
+
+- Scaffolding (owner objects to hoist into the source first, a source job): `bg_lig_b` (`fn_1_D6748__fzgx_pool_table*`), `car_test_b` (`__fzgx_obj_lbl_1_bss_6D620/6D7F4`),
+  `ranking` and `ranking_c` (`__fzgx_obj_*`, `fzgx_pool_primer*`), `replay` (`__fzgx_obj_lbl_1_bss_7EFD0..`), `customize` and `emb_memcard_b` (`__fzgx_offset_0`),
+  `cftfx`, `dct_ac`, `mpv_hdec`, `mpv_vlc`, `mwsfdsfx`, `sfd_lib`, `sfx_cnv`, `sel/name_entry_b`, `title/_prolog` (also an unbalanced `fzgx:begin/end`), `title/title`,
+  `title/operation_b`; multi-unit `bg_cas_c`, `screen_effect`, `custom_memcard`, `effect_car`, `bg_common`, `live_camera`, `operation_c` (several of them also have
+  functions that do not match as one object: 20/23, 33/36, 26/27, 15/37, 27/35, 29/37, 4/7).
+- `own` / `pool_for` bindings ("regional pool bindings need a manual look", `rel_hoist.py` line 326, a guard that stays): `bg_cas`, `coli`, `coli_b`, `accessory_b`,
+  `sel/sel`, `winning` (its `.fzgxpool` primer `fzgx_pool_prime_suffix` writes 9.0f and 1.04f that no retail code reads: the object would carry the primer),
+  multi-unit `camera_b`.
+- Alignment of the range start: `alloc_b` (`.rodata` 0x18c), `alloc` (`.data` 0x33cc), `car` (`.rodata` 0x3d34), `sfd_tim` (`.rodata` 0xe34).
+- Pool order / end: `motasglist` (`.rodata` differs at 0xf30: the three floats `lbl_1_rodata_F30/F34/F38` are named extern reads, the retail words live in the data
+  import unit `lbl_1_rodata_F30.c`, outside the unit's split 0xF40..0xF50; `rel_pool_literals.py --check --score` turns the three reads into literals and puts the 5
+  compiled objects in retail order, but `fn_1_41E34` drops 100.0 -> 72.4 %, so it is not applied), `motasglist_b` (0xf50), `sfd_adxt` (0xa50), `mwsfdply` (`.rodata`
+  ends 0x2488 not a symbol boundary; the object pools one 8-byte conversion constant where retail has the string `45323131`: not an ordering problem,
+  `rel_pool_order.py --try --score` finds nothing to move), `sprite` (0x2750), `background_c` (pool restart `@78 -> lbl_1_rodata_42D4` outside the range).
+- Shared `.bss`/`.data`: `bg_san_d` (`lbl_1_bss_3BE0` also read by background, bg_aur, bg_cas), `ord_tbl`, `stcoli`, `mwsfdfrm` (`.data` 0x31 B with no exclusive symbol).
+- Two compiler profiles: `bg_aur` (18/20), `bg_win` (22/33).
+- Not measured: `sel_b` (91 functions: 600 s timeout of the step 2 compile under load 20+), `background` (420 s timeout), `customize/_prolog` (51 units, stopped), the other
+  multi-unit TUs (r740 census: scaffold or two profiles). `profile` and `interview` (whole-module TUs): `rel_diag.py --module M --all --measure` says the text does
+  not compile as one unit (`profile`: `identifier 'lbl_16_data_0' redeclared ... char[6][2048]`; `interview`: `identifier 'lbl_17_data_0' redeclared ... unsigned char[420]`),
+  so both stay source jobs; `sample` (4 functions, one unit `rel/sample/_prolog.c`, E+P) has no block TU (`rel_diag` finds 0 TU) and its TU name `sample.c` is
+  provisional (no filename anchor, see "Sample REL TU map"): a rename would claim an unproven name.
+- `face` was not started (owner go).

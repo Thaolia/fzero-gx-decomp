@@ -1,0 +1,7 @@
+[
+ {
+  "file": "src/dol/av/avdisp_tail.c",
+  "fn": "fn_800794F0",
+  "why": "fn_800794F0 is the 16-bytes-per-pass word copy loop of the AV display code (`((u32 *)dst)[i] = ((u32 *)src)[i]`, four words, then the tail): the u32 loads and stores over the u16 pairs of lbl_14_data_2AB4 / lbl_10_bss_1C / lbl_14_bss_110 move the bytes unchanged in either byte order, nothing computes on the number (read 2026-12-12, r810)"
+ }
+]

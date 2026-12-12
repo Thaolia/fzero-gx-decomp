@@ -2168,7 +2168,13 @@ u32 fn_1_77C5C__lbl_1_bss_6C8D8;
 FZGX_OWNER(lbl_1_bss_6C8D8);
 #define fn_1_77C5C__lbl_1_bss_6C8D8 (*(u32 *)(lbl_1_bss_6C8D8__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_77C5C__lbl_1_bss_6C8DC[2];
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_1_bss_6C8DC);
+#define fn_1_77C5C__lbl_1_bss_6C8DC (*(u32 (*)[2])(lbl_1_bss_6C8DC__fzgx_owner + 0x0))
+#endif
 #ifdef __MWERKS__
 u32 fn_1_77C5C__lbl_1_bss_6C8E4;
 u32 fn_1_77C5C__lbl_1_bss_6C8E8;

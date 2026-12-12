@@ -5529,9 +5529,9 @@ void fn_1_36330(void) {
     }
 #if !FZGX_RETAIL_LAYOUT
     /* The race heap keeps retail's size, but on the host it also holds stcoli.c's host copy of the
-       collision records (coli_host_alloc: 0xFD380 bytes in 1331 blocks on one course, nothing in retail),
-       and its cells carry 0x40-byte headers instead of 0x20. The port measured mdlload.c 28 KB short.
-       Host-only budget; heap 1 keeps over 11 MB free at that point. */
+       collision records (coli_host_alloc: 0xFD380 bytes in 1331 blocks on one course, nothing in retail).
+       The port measured mdlload.c 28 KB short when the cells still carried 0x40-byte headers instead of 0x20
+       (heap.c's Cell is 0x20 bytes on every target now). Host-only budget; heap 1 keeps over 11 MB free at that point. */
     lbl_1_bss_26C3C += 0x200000;
 #endif
     lbl_1_bss_26C40 = (uptr)fn_1_4630(lbl_801A6410, lbl_1_bss_26C3C, "game.c", 0x19C4);

@@ -70,6 +70,9 @@ typedef struct fn_12_6D5C_MovieObject {
     s32 state;
 } fn_12_6D5C_MovieObject;
 CHECK_SIZE_FIXED(fn_12_6D5C_MovieObject, 16);
+CHECK_OFFSET_FIXED(fn_12_6D5C_MovieObject, callback_arg0, 4);
+CHECK_OFFSET_FIXED(fn_12_6D5C_MovieObject, callback_arg1, 8);
+CHECK_OFFSET_FIXED(fn_12_6D5C_MovieObject, state, 0xC);
 
 typedef void (*fn_12_6DE8_MovieCallback)(u32);
 
@@ -88,6 +91,14 @@ typedef struct fn_12_6DE8_MovieObject {
     s32 count;
     MovieItem items[];
 } fn_12_6DE8_MovieObject;
+CHECK_SIZE_FIXED(MovieItem, 0xC0);
+CHECK_OFFSET_FIXED(fn_12_6DE8_MovieObject, count, 0xC);
+CHECK_OFFSET_FIXED(fn_12_6DE8_MovieObject, items, 0x10);
+#if !FZGX_RETAIL_LAYOUT
+/* mps_host_hook() indexes the side table with these two constants. */
+typedef char mps_entry_size_matches_item[(sizeof(MovieItem) == MPS_ENTRY_SIZE) ? 1 : -1];
+CHECK_OFFSET_FIXED(fn_12_6DE8_MovieObject, items, MPS_WORK_HEADER_SIZE);
+#endif
 extern uptr lbl_12_bss_4DB0;
 extern uptr lbl_12_bss_4DB8[2];
 extern void fn_12_33428(u32 *dst, u32 value, u32 count);
@@ -116,6 +127,7 @@ typedef struct fn_12_6A90_MovieError {
     s32 error;
 } fn_12_6A90_MovieError;
 CHECK_SIZE_FIXED(fn_12_6A90_MovieError, 12);
+CHECK_OFFSET_FIXED(fn_12_6A90_MovieError, error, 8);
 
 
 static inline s32 fn_12_6A90_report_error(s32 unused, s32 error) {
@@ -204,6 +216,10 @@ typedef struct MovieModule {
     s32 count;
     MovieEntry entries[1];
 } MovieModule;
+CHECK_SIZE_FIXED(MovieEntry, 0xC0);
+CHECK_OFFSET_FIXED(MovieEntry, unk10, 0x10);
+CHECK_OFFSET_FIXED(MovieModule, count, 0xC);
+CHECK_OFFSET_FIXED(MovieModule, entries, 0x10);
 
 static inline MovieEntry *fn_12_6B28_find(MovieModule *module) {
     MovieEntry *entry;
@@ -311,6 +327,7 @@ typedef struct fn_12_6CA8_MovieModule_u1 {
     MPS_HOOK(fn_12_6CA8_MovieCallback, callback);
     MPS_HOOK(void *, argument);
 } fn_12_6CA8_MovieModule_u1;
+CHECK_SIZE_FIXED(fn_12_6CA8_MovieModule_u1, 12);
 
 typedef struct fn_12_6CA8_MovieError {
     MPS_HOOK(fn_12_6CA8_MovieCallback, callback);
@@ -318,6 +335,7 @@ typedef struct fn_12_6CA8_MovieError {
     s32 error;
 } fn_12_6CA8_MovieError;
 CHECK_SIZE_FIXED(fn_12_6CA8_MovieError, 12);
+CHECK_OFFSET_FIXED(fn_12_6CA8_MovieError, error, 8);
 
 
 static inline s32 check_module(fn_12_6CA8_MovieModule_u1 *module) {
@@ -393,6 +411,7 @@ typedef struct fn_12_6DE8_MovieError {
     s32 error;
 } fn_12_6DE8_MovieError;
 CHECK_SIZE_FIXED(fn_12_6DE8_MovieError, 12);
+CHECK_OFFSET_FIXED(fn_12_6DE8_MovieError, error, 8);
 
 
 static inline s32 fn_12_6DE8_check_item(MovieItem *item) {

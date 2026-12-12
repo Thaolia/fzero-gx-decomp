@@ -891,15 +891,19 @@ u8 fn_1_21E4__lbl_1_data_2B78[4] = { 1, 1, 1, 1 };
 #endif
 
 /* TU .bss */
+#ifdef __MWERKS__
 u32 fn_1_21E4__lbl_1_bss_978;
+#endif
 #ifdef __MWERKS__
 u32 fn_1_21E4__lbl_1_bss_978__fzgx_offset_4;
 #else
 FZGX_OWNER(lbl_1_bss_978);
 #define fn_1_21E4__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_21E4__lbl_1_bss_980[4];
 u16 fn_1_21E4__lbl_1_bss_990[4];
+#endif
 #ifdef __MWERKS__
 InputPad fn_1_21E4__lbl_1_bss_990__fzgx_offset_8[4];
 #else
@@ -1295,22 +1299,28 @@ u16 out0;
 u16 out1;
 } Fn1_2F04_Bits;
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_1_2F04__lbl_1_bss_978;
+#endif
 #ifdef __MWERKS__
 u32 fn_1_2F04__lbl_1_bss_978__fzgx_offset_4;
 #else
 FZGX_OWNER(lbl_1_bss_978);
 #define fn_1_2F04__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_2F04__lbl_1_bss_980[4];
 u16 fn_1_2F04__lbl_1_bss_990[4];
+#endif
 #ifdef __MWERKS__
 InputPad fn_1_2F04__lbl_1_bss_990__fzgx_offset_8[4];
 #else
 FZGX_OWNER(lbl_1_bss_990);
 #define fn_1_2F04__lbl_1_bss_990__fzgx_offset_8 (*(InputPad (*)[4])(lbl_1_bss_990__fzgx_owner + 0x8))
 #endif
+#ifdef __MWERKS__
 InputPad fn_1_2F04__lbl_1_bss_9C8[4];
+#endif
 #ifdef __MWERKS__
 InputPortButtons fn_1_2F04__fzgx_obj_lbl_1_bss_9F8[4];
 InputPortAxes fn_1_2F04__fzgx_obj_lbl_1_bss_A48[4];
@@ -1571,22 +1581,28 @@ void fn_1_3238(void) {
 
 /* fzgx:begin fn_1_3308 */
 /* the retail TU's .bss objects this function uses, at their retail offsets, so MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_1_3308__lbl_1_bss_978;
+#endif
 #ifdef __MWERKS__
 u32 fn_1_3308__lbl_1_bss_978__fzgx_offset_4;
 #else
 FZGX_OWNER(lbl_1_bss_978);
 #define fn_1_3308__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_3308__lbl_1_bss_980[4];
 u16 fn_1_3308__lbl_1_bss_990[4];
+#endif
 #ifdef __MWERKS__
 InputPad fn_1_3308__lbl_1_bss_990__fzgx_offset_8[4];
 #else
 FZGX_OWNER(lbl_1_bss_990);
 #define fn_1_3308__lbl_1_bss_990__fzgx_offset_8 (*(InputPad (*)[4])(lbl_1_bss_990__fzgx_owner + 0x8))
 #endif
+#ifdef __MWERKS__
 InputPad fn_1_3308__lbl_1_bss_9C8[4];
+#endif
 #ifdef __MWERKS__
 InputPortButtons fn_1_3308__fzgx_obj_lbl_1_bss_9F8[4];
 InputPortAxes fn_1_3308__fzgx_obj_lbl_1_bss_A48[4];
@@ -1602,14 +1618,18 @@ FZGX_OWNER(lbl_1_bss_A88);
 FZGX_OWNER(lbl_1_bss_AA0);
 #define fn_1_3308__fzgx_obj_lbl_1_bss_AA0 (*(InputConfig (*)[4][3])(lbl_1_bss_AA0__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 InputAxisFloats fn_1_3308__lbl_1_bss_BF0[4];
+#endif
 #ifdef __MWERKS__
 InputControlFloats fn_1_3308__fzgx_obj_lbl_1_bss_C70[4];
 #else
 FZGX_OWNER(lbl_1_bss_C70);
 #define fn_1_3308__fzgx_obj_lbl_1_bss_C70 (*(InputControlFloats (*)[4])(lbl_1_bss_C70__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_3308__lbl_1_bss_CC0[4];
+#endif
 #ifdef __MWERKS__
 u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_4[4][13];
 u8 fn_1_3308__lbl_1_bss_CC0__fzgx_offset_38[4][12];
@@ -1857,22 +1877,28 @@ struct fn_1_3920_Out {
 };
 
 /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
 u32 fn_1_3920__lbl_1_bss_978;
+#endif
 #ifdef __MWERKS__
 u32 fn_1_3920__lbl_1_bss_978__fzgx_offset_4;
 #else
 FZGX_OWNER(lbl_1_bss_978);
 #define fn_1_3920__lbl_1_bss_978__fzgx_offset_4 (*(u32 *)(lbl_1_bss_978__fzgx_owner + 0x4))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_3920__lbl_1_bss_980[4];
 u16 fn_1_3920__lbl_1_bss_990[4];
+#endif
 #ifdef __MWERKS__
 InputPad fn_1_3920__lbl_1_bss_990__fzgx_offset_8[4];
 #else
 FZGX_OWNER(lbl_1_bss_990);
 #define fn_1_3920__lbl_1_bss_990__fzgx_offset_8 (*(InputPad (*)[4])(lbl_1_bss_990__fzgx_owner + 0x8))
 #endif
+#ifdef __MWERKS__
 InputPad fn_1_3920__lbl_1_bss_9C8[4];
+#endif
 #ifdef __MWERKS__
 InputPortButtons fn_1_3920__fzgx_obj_lbl_1_bss_9F8[4];
 InputPortAxes fn_1_3920__fzgx_obj_lbl_1_bss_A48[4];
@@ -1888,14 +1914,18 @@ FZGX_OWNER(lbl_1_bss_A88);
 FZGX_OWNER(lbl_1_bss_AA0);
 #define fn_1_3920__fzgx_obj_lbl_1_bss_AA0 (*(InputConfig (*)[4][3])(lbl_1_bss_AA0__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 InputAxisFloats fn_1_3920__lbl_1_bss_BF0[4];
+#endif
 #ifdef __MWERKS__
 InputControlFloats fn_1_3920__fzgx_obj_lbl_1_bss_C70[4];
 #else
 FZGX_OWNER(lbl_1_bss_C70);
 #define fn_1_3920__fzgx_obj_lbl_1_bss_C70 (*(InputControlFloats (*)[4])(lbl_1_bss_C70__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u8 fn_1_3920__lbl_1_bss_CC0[4];
+#endif
 #ifdef __MWERKS__
 u8 fn_1_3920__lbl_1_bss_CC0__fzgx_offset_4[4][13];
 u8 fn_1_3920__lbl_1_bss_CC0__fzgx_offset_38[4][12];
@@ -2632,8 +2662,16 @@ u32 fn_1_451C(void) {
 /* Host only (class 51, owner go 2026-12-11): retail's heap never fills, so its callers have no failure path; on the host a full heap
    (M-105) used to surface as a fault at 0, 0x20 or 0xFC far from the cause. Say which heap, how much, and who asked (the file argument is
    printed as an address: it is not guaranteed to be a host string). fatal is set where a NULL result is dereferenced at once. */
+extern void fzgx_heap_stats(int heap, long *freeBytes, long *largestFree, long *blocks);
 static void fzgx_alloc_failed(int heap, s32 size, const char *file, int line, int fatal) {
+    long freeBytes;
+    long largestFree;
+    long blocks;
+
     OSReport("fzgx: heap %d cannot give %d bytes (caller file %lx line %d)\n", heap, (int)size, (unsigned long)(uptr)file, line);
+    /* Free total above the request with a smaller largest cell is fragmentation, a free total below it is a full heap. */
+    fzgx_heap_stats(heap, &freeBytes, &largestFree, &blocks);
+    OSReport("fzgx: heap %d holds %ld blocks, %ld free bytes in all, the largest free cell %ld\n", heap, blocks, freeBytes, largestFree);
     if (fatal) {
         OSPanic("_prolog_b.c", __LINE__, "heap allocation failed (see the line above)");
     }

@@ -471,7 +471,13 @@ u32 fn_1_12A4B0__fzgx_obj_lbl_1_bss_8B2E0[48];
 FZGX_OWNER(lbl_1_bss_8B2E0);
 #define fn_1_12A4B0__fzgx_obj_lbl_1_bss_8B2E0 (*(u32 (*)[48])(lbl_1_bss_8B2E0__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_12A4B0__fzgx_obj_lbl_1_bss_8B3A0[83];
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_1_bss_8B3A0);
+#define fn_1_12A4B0__fzgx_obj_lbl_1_bss_8B3A0 (*(u32 (*)[83])(lbl_1_bss_8B3A0__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_12A4B0_fzgx_bss_layout(void) {
@@ -618,7 +624,13 @@ u32 fn_1_12A7C4__fzgx_obj_lbl_1_bss_8B2E0[48];
 FZGX_OWNER(lbl_1_bss_8B2E0);
 #define fn_1_12A7C4__fzgx_obj_lbl_1_bss_8B2E0 (*(u32 (*)[48])(lbl_1_bss_8B2E0__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_12A7C4__fzgx_obj_lbl_1_bss_8B3A0[83];
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_1_bss_8B3A0);
+#define fn_1_12A7C4__fzgx_obj_lbl_1_bss_8B3A0 (*(u32 (*)[83])(lbl_1_bss_8B3A0__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_12A7C4_fzgx_bss_layout(void) {
@@ -882,7 +894,13 @@ u32 fn_1_12AC28__fzgx_obj_lbl_1_bss_8B2E0[48];
 FZGX_OWNER(lbl_1_bss_8B2E0);
 #define fn_1_12AC28__fzgx_obj_lbl_1_bss_8B2E0 (*(u32 (*)[48])(lbl_1_bss_8B2E0__fzgx_owner + 0x0))
 #endif
+#ifdef __MWERKS__
 u32 fn_1_12AC28__fzgx_obj_lbl_1_bss_8B3A0[83];
+#else
+/* only an unused layout primer takes its address: the offset is the PowerPC one, not a host member */
+FZGX_OWNER(lbl_1_bss_8B3A0);
+#define fn_1_12AC28__fzgx_obj_lbl_1_bss_8B3A0 (*(u32 (*)[83])(lbl_1_bss_8B3A0__fzgx_owner + 0x0))
+#endif
 
 #pragma section code_type ".fzgxpool"
 static void fn_1_12AC28_fzgx_bss_layout(void) {

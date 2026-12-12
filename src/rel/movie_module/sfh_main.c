@@ -8,12 +8,7 @@ struct fn_12_330E0_lbl_12_bss_1B75C {
 };
 #include "fzgx_endian.h"
 
-typedef struct SFHHandle {
-    int state;
-    const unsigned char *header;
-    int header_size;
-    int version;
-} SFHHandle;
+#include "sofdec/sfh_handle.h"
 
 typedef struct SFHObjectInfo {
     int capacity;
@@ -1122,6 +1117,10 @@ typedef struct MovieEntry {
     u32 arg1;
     u32 unk_0c;
 } MovieEntry;
+#if !FZGX_RETAIL_LAYOUT
+/* fn_12_3310C walks the table fn_12_331A8 clears (SFHHandle records) with this view */
+_Static_assert(sizeof(MovieEntry) == sizeof(SFHHandle), "MovieEntry and SFHHandle have one stride");
+#endif
 
 MovieEntry *fn_12_3310C(const void *arg0, u32 arg1) {
     MovieEntry *entry;

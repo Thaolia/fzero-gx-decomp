@@ -7,8 +7,9 @@ An audit of tools/portable/ is written after the port found a bug and is validat
 audit that finds nothing is green). This script re-runs them.
 
   python3 tools/portable/witness.py --list                      the entries (id, audit, class, request, fix commit, files)
-  python3 tools/portable/witness.py [--only TOOL|ID[,..]] [--check] [--head] [--tree DIR] [--jobs N] [--json OUT] [-v] [--fast]
-  python3 tools/portable/witness.py --coverage                  every audit of auditall.TOOLS has an entry or a `no_witness` reason (exit 2 if not)
+  python3 tools/portable/witness.py [--only TOOL|ID[,..]] [--check] [--head] [--tree DIR] [--jobs N] [--parallel 2] [--json OUT] [-v] [--fast]
+  python3 tools/portable/witness.py --coverage                  every audit of auditall.TOOLS has an entry or a `no_witness` reason (exit 2 if not);
+                                                               audits and bug classes with a witness / with a pin only / without
   python3 tools/portable/witness.py --probe ID[,ID] [--rows REGEX]  a new witness: print the keys of the rows of the entry ID as they are
                                                                (copy the lines you want into `keys`; `--rows` keeps the matching ones)
 
@@ -36,18 +37,30 @@ were restored, its stdout + stderr (and exit status) are the evidence: every reg
 and, when `pre_exit` is given, the exit status must be in that list; with `expect_head_silent` the live tree's run must exit with
 `head_exit` (default 0, a list, or null) and match none of `head_keys` (default: none). Script entries are never counted as audits of auditall.
 
+A PIN entry (`kind: "pin"`, r810) is for a bug class that has no pre-fix text to restore (the fix is in the port, the request closed with no decomp
+change, or the audit reports no row on any pre-fix text): it says "this row must stay reported on HEAD". The audit runs on the LIVE tree (no
+throwaway tree, no restored file, no `--head` needed) with `args` and every regex of `keys` must match an auditall key of at least `min_sev`.
+PASS means the audit still sees the row; FAIL means the row is gone: the audit lost recall, or the code was fixed (then read the class row of
+docs/PORTABLE_BUG_CLASSES.md again and replace the pin by a real witness or drop it). A pin is weaker than a witness (it proves recall on the text
+HEAD has, not on the defect) and is counted separately: an audit that has only a pin keeps its `no_witness` reason, and `--coverage` lists the
+classes with a witness, with a pin only, and without either. Never write a pin for a row that does not exist on HEAD: a class with no row stays
+a class without a witness.
+
+A draft entry that still carries a placeholder (`"fix": "FIX_COMMIT"`) or a field the file does not know (`"rev"`: the field is `fix`) is a
+problem of the file: every run but `--probe` stops with exit 2 and names the entry; `--probe` of a draft works with an explicit `pre`.
+
 witness.json: {"entries": [ENTRY, ...], "no_witness": {AUDIT: reason}}. Every audit of auditall.TOOLS has an entry or a reason (`--coverage`,
 and `--check` refuses a file that misses one: a new audit brings its witness or its reason in the same patch). ENTRY =
   id              unique name `<tool>-<M-xxx or tag>`
   tool            the auditall TOOLS name (auditall.py --wiring lists them); a script entry names its tool freely
-  kind            "audit" (default) or "script" (see above)
+  kind            "audit" (default), "script" or "pin" (see above; a pin has no fix, pre, files, mode, head_* or expect_head_silent)
   script          script entries: the file of tools/portable/ that is run (python3, or bash for .sh)
   pre_exit        script entries: the exit statuses the pre-fix run must have (default: any)
   head_exit       script entries: the exit status (or a list of them, or null: not checked) the live tree's run must have (default 0)
   skip_when       script entries: regexes that, found in the pre-fix run's text, make the entry SKIP (the tool skipped its own check: no port checkout)
   class           bug class number(s) of docs/PORTABLE_BUG_CLASSES.md
   request         M-xxx (or r-number) of the request the witness comes from
-  fix             the commit that fixed it: the pre-fix state is `<pre>` = `<fix>~1` unless `pre` is given
+  fix             the commit that fixed it (a hash of this repository): the pre-fix state is `<pre>` = `<fix>~1` unless `pre` is given
   pre             optional explicit revision of the pre-fix state
   mode            "overlay" (default): `files` are restored from `pre` into the throwaway tree (HEAD for the rest);
                   "rev": the audit's own `--rev` exports the whole tree of `pre` (args hold `--rev` and `{pre}`); slower, coherent
@@ -59,9 +72,17 @@ and `--check` refuses a file that misses one: a new audit brings its witness or 
   expect_head_silent  true: with --head none of `head_keys` (default `keys`) may match a row of `head_min_sev` or more
   head_min_sev    default `med`: the closed rows of a triage file and the `guarded` rows stay as info keys on HEAD
   slow            true: more than about 100 s on a warm tree (left out by --fast)
+  (a pin needs: id, tool, kind, class, request, keys, note; and may have args, min_sev, slow, timeout)
   timeout         seconds (default 3600: a cold whole-tree libclang audit takes 10 to 25 minutes on a loaded machine)
   note            why the entry looks the way it does (the commit, the rows seen on the day it was recorded)
-Exit status: 0 all PASS/SKIP, 1 a FAIL or ERROR with --check, 2 usage or the throwaway tree cannot be used.
+--parallel 2 (r810) runs the two halves of the entries side by side: one thread does the pre-fix runs one after the other in the throwaway tree,
+another the live-tree runs (the HEAD half of an audit entry, the pins) one after the other; an entry is judged when both halves are in, the
+verdicts are the same as with --parallel 1 (the default) and the wall time is about the longer of the two sums instead of their sum. The peak
+is two audits at once, each with `--jobs N` workers: a machine that is budgeted for one audit stays with the default. In both modes the live-tree
+half of an entry reuses the run of an earlier entry of the same invocation with the same audit and the same arguments (`heapbudget`, `lp64`,
+`shadowpad`, `idxunder` entries that differ only in their pre-fix files): the live tree is the same for both. Each line prints the time of
+both halves, `(pre Ns, head Ns)`.
+Exit status: 0 all PASS/SKIP, 1 a FAIL or ERROR with --check, 2 usage, a witness file with a problem, or the throwaway tree cannot be used.
 """
 import argparse
 import fcntl
@@ -255,6 +276,8 @@ def _audit_rows(root, e, args, jobs, timeout, auditall, path, out):
     rc, so, se = run(["nice", "-n", "15"] + cmd, root, timeout, env)
     if rc not in ((0, 1) if shell else auditall.OK_RC.get(tool, (0,))):
         return f"exit {rc} after {time.time() - t0:.0f}s: " + "\n".join((se or so).strip().splitlines()[-6:]), []
+    if "Traceback (most recent call last)" in (se or ""):       # auditall.run_tool: a traceback is a failure, never zero rows (a worker died, the audit went on)
+        return "the audit printed a traceback: " + "\n".join(se.strip().splitlines()[-6:]), []
     if shell:
         out.write_text(so)
     if not out.exists():
@@ -320,6 +343,8 @@ def judge_script(e, tree, with_head):
             hexit = None if hexit is None else (hexit if isinstance(hexit, list) else [hexit])
             err, hrc, htext = script_run(ROOT, e, hargs, timeout)
             loud = [rx for rx in e.get("head_keys", []) if re.search(rx, htext, re.M)]
+            if not err and re.search(r"^Traceback \(most recent call last\)", htext, re.M):
+                err = "the script crashed on the live tree (a crash is not a silent run, whatever head_exit says): " + " / ".join(htext.strip().splitlines()[-2:])[:200]
             if err:
                 res["head"] = "ERROR " + err
                 res["status"] = "ERROR" if res["status"] == "PASS" else res["status"]
@@ -342,34 +367,82 @@ def matching(rows, rxs, min_sev):
     return {rx: [r for r in rows if SEV[r["sev"]] >= lo and re.search(rx, r["key"])] for rx in rxs}
 
 
-def judge(e, tree, jobs, with_head, auditall):
-    if e.get("kind") == "script":
-        return judge_script(e, tree, with_head)
+def head_args_of(e, pre):
+    """The arguments of the live-tree run of an audit entry (`head_args`, or the entry's own without `--rev X` and `--no-triage`)."""
+    if "head_args" in e:
+        return [a.replace("{pre}", pre) for a in e["head_args"]]
+    return [a for a in strip_rev([a.replace("{pre}", pre) for a in e.get("args", [])]) if a != "--no-triage"]
+
+
+def head_outcome(e, jobs, auditall, memo):
+    """The live-tree half of an audit entry: {"skip": text} | {"err": text} | {"rows": [...], "secs": s}. `memo` (a dict or None) keeps the
+    outcome of an (audit, arguments) pair that ran without error: the live tree does not change during an invocation."""
+    t0 = time.time()
+    pre = pre_rev(e)
+    hargs = head_args_of(e, pre)
+    missing = [a for a in hargs if a.startswith(("src/", "include/")) and a.endswith((".c", ".h")) and not (ROOT / a).exists()]
+    if missing:
+        return {"skip": "SKIP (absent at HEAD: " + ", ".join(missing) + ")", "secs": 0.0}
+    key = (e["tool"], tuple(hargs))
+    if memo is not None and key in memo:
+        return {**memo[key], "secs": 0.0, "reused": True}
+    err, hrows = audit_rows(ROOT, e, hargs, jobs, e.get("timeout", 3600), auditall)
+    out = {"err": err, "rows": hrows, "secs": time.time() - t0}
+    if memo is not None and not err:
+        memo[key] = out
+    return out
+
+
+def apply_head(res, e, outcome):
+    """Fold the live-tree half into the verdict: an entry that passed fails when its witness key is still reported on HEAD."""
+    if "skip" in outcome:
+        res["head"] = outcome["skip"]
+    elif outcome.get("err"):
+        res["head"] = "ERROR " + outcome["err"]
+        res["status"] = "ERROR" if res["status"] == "PASS" else res["status"]
+        res["why"] += "; HEAD run: " + outcome["err"]
+    else:
+        hh = matching(outcome["rows"], e.get("head_keys", e["keys"]), e.get("head_min_sev", "med"))
+        loud = sorted({r["key"] for h in hh.values() for r in h})
+        if loud:
+            res["head"] = "LOUD " + " / ".join(k[:140] for k in loud[:3])
+            if res["status"] == "PASS":
+                res.update(status="FAIL", why="the witness key is still reported on HEAD (expect_head_silent): " + loud[0][:160])
+        else:
+            res["head"] = "silent"
+    res["head_secs"] = round(outcome.get("secs", 0.0), 1)
+    res["secs"] = round(res.get("pre_secs", 0.0) + res["head_secs"], 1)
+
+
+def judge_pre(e, tree, jobs, auditall):
+    """The pre-fix half of an audit entry, run in the throwaway tree: (verdict, True when the live-tree half applies to it).
+    A SKIP, an ERROR and a stale entry are final (no live-tree half)."""
     res = {"id": e["id"], "tool": e["tool"], "status": "", "why": "", "secs": 0.0, "head": ""}
     t0 = time.time()
     pre = pre_rev(e)
     timeout = e.get("timeout", 3600)
+    wants_head = False
     try:
         if not rev_ok(ROOT, pre):
             res.update(status="SKIP", why=f"revision {pre} is not in this clone (shallow history?)")
-            return res
+            return res, False
         if e["tool"] not in auditall.TOOLS:
             res.update(status="FAIL", why=f"the audit {e['tool']} is no longer in auditall.TOOLS (witness stale or audit dropped)")
-            return res
+            return res, False
         mode = e.get("mode", "overlay")
         eargs = [a.replace("{pre}", pre) for a in e.get("args", [])]
         if mode == "overlay":
             gone = [f for f in e.get("files", []) if show(ROOT, pre, f) is None]
             if gone:
                 res.update(status="SKIP", why=f"absent at {pre}: {', '.join(gone)}")
-                return res
+                return res, False
             for f in e.get("files", []):
                 tree.put(pre, f)
         err, rows = audit_rows(tree.path, e, eargs, jobs, timeout, auditall)
         tree.restore_all()
         if err:
             res.update(status="ERROR", why=err)
-            return res
+            return res, False
         hits = matching(rows, e["keys"], e.get("min_sev", "info"))
         miss = [rx for rx, h in hits.items() if not h]
         res["rows"] = len(rows)
@@ -381,36 +454,60 @@ def judge(e, tree, jobs, with_head, auditall):
                        + ("  [rows in the files: " + " / ".join(n[:140] for n in near) + "]" if near else ""))
         else:
             res.update(status="PASS", why=f"{len(rows)} rows, {sum(len(h) for h in hits.values())} witness rows")
-        if with_head and e.get("expect_head_silent"):
-            hargs = [a.replace("{pre}", pre) for a in e["head_args"]] if "head_args" in e else [
-                    a for a in strip_rev(eargs) if a != "--no-triage"]
-            missing = [a for a in hargs if a.startswith(("src/", "include/")) and a.endswith((".c", ".h")) and not (ROOT / a).exists()]
-            if missing:
-                res["head"] = "SKIP (absent at HEAD: " + ", ".join(missing) + ")"
-            else:
-                err, hrows = audit_rows(ROOT, e, hargs, jobs, timeout, auditall)
-                if err:
-                    res["head"] = "ERROR " + err
-                    res["status"] = "ERROR" if res["status"] == "PASS" else res["status"]
-                    res["why"] += "; HEAD run: " + err
-                else:
-                    hh = matching(hrows, e.get("head_keys", e["keys"]), e.get("head_min_sev", "med"))
-                    loud = sorted({r["key"] for h in hh.values() for r in h})
-                    if loud:
-                        res["head"] = "LOUD " + " / ".join(k[:140] for k in loud[:3])
-                        if res["status"] == "PASS":
-                            res.update(status="FAIL", why="the witness key is still reported on HEAD (expect_head_silent): " + loud[0][:160])
-                    else:
-                        res["head"] = "silent"
+        wants_head = bool(e.get("expect_head_silent"))
     finally:
         tree.restore_all()
+        res["pre_secs"] = round(time.time() - t0, 1)
+        res["secs"] = res["pre_secs"]
+    return res, wants_head
+
+
+def judge(e, tree, jobs, with_head, auditall, memo=None):
+    """The verdict of one entry, both halves one after the other."""
+    if e.get("kind") == "script":
+        return judge_script(e, tree, with_head)
+    if e.get("kind") == "pin":
+        return judge_pin(e, jobs, auditall)
+    res, wants_head = judge_pre(e, tree, jobs, auditall)
+    if with_head and wants_head:
+        apply_head(res, e, head_outcome(e, jobs, auditall, memo))
+    return res
+
+
+def judge_pin(e, jobs, auditall):
+    """The verdict of a pin entry: the audit runs on the live tree and every key must still match a row (no pre-fix state, no throwaway tree)."""
+    res = {"id": e["id"], "tool": e["tool"], "status": "", "why": "", "secs": 0.0, "head": "pin"}
+    t0 = time.time()
+    try:
+        if e["tool"] not in auditall.TOOLS:
+            res.update(status="FAIL", why=f"the audit {e['tool']} is no longer in auditall.TOOLS (pin stale or audit dropped)")
+            return res
+        missing = [a for a in e.get("args", []) if a.startswith(("src/", "include/")) and a.endswith((".c", ".h")) and not (ROOT / a).exists()]
+        if missing:
+            res.update(status="FAIL", why="the pinned file is gone: " + ", ".join(missing) + " (the code moved or was deleted: re-read the pin)")
+            return res
+        err, rows = audit_rows(ROOT, e, list(e.get("args", [])), jobs, e.get("timeout", 3600), auditall)
+        if err:
+            res.update(status="ERROR", why=err)
+            return res
+        hits = matching(rows, e["keys"], e.get("min_sev", "info"))
+        miss = [rx for rx, h in hits.items() if not h]
+        res["rows"] = len(rows)
+        res["matched"] = {rx: [r["key"] for r in h] for rx, h in hits.items()}
+        if miss:
+            res.update(status="FAIL", why=f"the pinned row is gone, {len(miss)} of {len(hits)} keys ({len(rows)} rows): " + "; ".join(miss)
+                       + "  [the audit lost recall, or the code was fixed: read the class row of docs/PORTABLE_BUG_CLASSES.md again, then replace the pin"
+                       " by a witness or drop it]")
+        else:
+            res.update(status="PASS", why=f"{len(rows)} rows, {sum(len(h) for h in hits.values())} pinned rows")
+    finally:
         res["secs"] = round(time.time() - t0, 1)
     return res
 
 
 def coverage(entries, no_witness, auditall):
     """Audits of auditall.TOOLS that have neither an entry nor a reason in `no_witness`; reasons that are stale: [text]."""
-    have = {e["tool"] for e in entries if e.get("kind") != "script"}
+    have = {e["tool"] for e in entries if e.get("kind") not in ("script", "pin")}
     bad = [f"{t}: an audit with no witness entry and no `no_witness` reason (add the entry in the patch that wires the audit)"
            for t in sorted(set(auditall.TOOLS) - have - set(no_witness))]
     bad += [f"no_witness {t}: no such audit in auditall.TOOLS" for t in sorted(set(no_witness) - set(auditall.TOOLS))]
@@ -429,34 +526,74 @@ def class_numbers(value):
 
 
 def class_coverage(entries, doc=CLASS_DOC):
-    """(all classes of the catalogue, classes with a witness entry) from the first column of the catalogue table of docs/PORTABLE_BUG_CLASSES.md."""
+    """(all classes of the catalogue, classes with a witness entry, classes with a pin and no witness) from the first column of the catalogue
+    table of docs/PORTABLE_BUG_CLASSES.md."""
     allc = set()
     if doc.exists():
         allc = {int(m.group(1)) for m in re.finditer(r"^\| (\d+) \| ", doc.read_text(), re.M)}
-    have = set()
+    have, pinned = set(), set()
     for e in entries:
-        have |= class_numbers(e.get("class"))
-    return allc, have & allc if allc else have
+        (pinned if e.get("kind") == "pin" else have).update(class_numbers(e.get("class")))
+    if allc:
+        have &= allc
+        pinned &= allc
+    return allc, have, pinned - have
+
+
+FIELDS = {"id", "tool", "kind", "script", "pre_exit", "head_exit", "skip_when", "class", "request", "fix", "pre", "mode", "files", "args", "head_args",
+          "keys", "head_keys", "min_sev", "expect_head_silent", "head_min_sev", "slow", "timeout", "note"}
+PIN_NO = ("fix", "pre", "mode", "files", "head_args", "head_keys", "head_min_sev", "expect_head_silent", "script", "pre_exit", "head_exit", "skip_when")
+REV_RX = re.compile(r"[0-9a-f]{7,40}(?:[~^][0-9]*)*")
+
+
+def shallow_clone():
+    return git(ROOT, "rev-parse", "--is-shallow-repository")[1].strip() == b"true"
+
+
+def rev_problems(e, shallow):
+    """The problems of the revisions an entry names (`fix`, `pre`): a text that is not a hash (a forgotten `FIX_COMMIT`), or, in a clone with
+    its whole history, a hash that is not a commit. In a shallow clone a hash that is absent stays a SKIP at run time (it may be older than the clone)."""
+    bad = []
+    for k in ("fix", "pre"):
+        v = e.get(k)
+        if v is None:
+            continue
+        if not isinstance(v, str) or not REV_RX.fullmatch(v):
+            bad.append(f"{e.get('id', '?')}: `{k}` is {v!r}, not a commit hash of this repository (a placeholder left in a draft entry? "
+                       "write the hash of the fix commit)")
+        elif not shallow and not rev_ok(ROOT, v):
+            bad.append(f"{e.get('id', '?')}: `{k}` {v!r} is not a commit of this repository")
+    return bad
 
 
 def validate(entries, auditall):
     """The problems of the witness file itself (no audit is run): [text]."""
     bad = []
-    need = ("id", "tool", "class", "request", "fix", "keys", "note")
+    shallow = shallow_clone()
     for e in entries:
         i = e.get("id", "?")
+        kind = e.get("kind", "audit")
+        pin = kind == "pin"
+        need = ("id", "tool", "class", "request", "keys", "note") + (() if pin else ("fix",))
         bad += [f"{i}: field `{k}` missing" for k in need if k not in e]
-        script = e.get("kind", "audit") == "script"
-        if e.get("kind", "audit") not in ("audit", "script"):
+        for k in sorted(set(e) - FIELDS):
+            bad.append(f"{i}: unknown field `{k}`" + (" (the commit of the fix is `fix`; the pre-fix state is `pre`, default `fix`~1)" if k == "rev" else ""))
+        if kind not in ("audit", "script", "pin"):
             bad.append(f"{i}: kind {e.get('kind')!r}")
-        if script:
+        if pin:
+            bad += [f"{i}: a pin has no `{k}` (it runs on the live tree, there is no pre-fix state)" for k in PIN_NO if k in e]
+            if e.get("tool") not in auditall.TOOLS:
+                bad.append(f"{i}: `{e.get('tool')}` is not an auditall tool")
+        else:
+            bad += rev_problems(e, shallow)
+        if kind == "script":
             if not e.get("script"):
                 bad.append(f"{i}: a script entry needs `script`")
             elif not (HERE / e["script"]).exists():
                 bad.append(f"{i}: tools/portable/{e['script']} does not exist")
             if e.get("mode", "overlay") != "overlay":
                 bad.append(f"{i}: a script entry is an overlay (the script runs on restored files)")
-        elif e.get("tool") not in auditall.TOOLS:
+        elif not pin and e.get("tool") not in auditall.TOOLS:
             bad.append(f"{i}: `{e.get('tool')}` is not an auditall tool")
         if not e.get("keys"):
             bad.append(f"{i}: no keys (a witness with nothing to find always passes)")
@@ -465,11 +602,13 @@ def validate(entries, auditall):
                 re.compile(rx)
             except re.error as ex:
                 bad.append(f"{i}: bad regex {rx!r}: {ex}")
-            if not script and not rx.startswith("^" + e.get("tool", "") + "\\|"):
+            if kind != "script" and not rx.startswith("^" + e.get("tool", "") + "\\|"):
                 bad.append(f"{i}: key {rx!r} does not start with ^{e.get('tool')}\\| (an auditall key is tool|class|file|function|message)")
         for k in ("min_sev", "head_min_sev"):
             if k in e and e[k] not in SEV:
                 bad.append(f"{i}: {k} {e[k]!r} is not info, low, med or high")
+        if pin:
+            continue
         if e.get("mode", "overlay") not in ("overlay", "rev"):
             bad.append(f"{i}: mode {e.get('mode')!r}")
         if e.get("mode") == "rev" and "--rev" not in e.get("args", []):
@@ -481,7 +620,22 @@ def validate(entries, auditall):
     return bad
 
 
+def print_rows(rows, rx):
+    for r in sorted(rows, key=lambda r: (-SEV[r["sev"]], r["key"])):
+        if not rx or re.search(rx, r["key"]):
+            print(f"{r['sev']:<5} {r['key']}")
+    print(f"{len(rows)} rows", flush=True)
+
+
 def probe(e, tree, jobs, auditall, rx):
+    """Run one entry (a draft included) and print what it finds. `tree` is None for a pin (it runs on the live tree)."""
+    if e.get("kind") == "pin":
+        err, rows = audit_rows(ROOT, e, list(e.get("args", [])), jobs, e.get("timeout", 3600), auditall)
+        if err:
+            print("ERROR " + err)
+            return 1
+        print_rows(rows, rx)
+        return 0
     pre = pre_rev(e)
     eargs = [x.replace("{pre}", pre) for x in e.get("args", [])]
     try:
@@ -501,11 +655,51 @@ def probe(e, tree, jobs, auditall, rx):
     if err:
         print("ERROR " + err)
         return 1
-    for r in sorted(rows, key=lambda r: (-SEV[r["sev"]], r["key"])):
-        if not rx or re.search(rx, r["key"]):
-            print(f"{r['sev']:<5} {r['key']}")
-    print(f"{len(rows)} rows", flush=True)
+    print_rows(rows, rx)
     return 0
+
+
+def run_sequential(entries, tree, jobs, with_head, auditall, emit):
+    memo = {}
+    for e in entries:
+        emit(judge(e, tree, jobs, with_head, auditall, memo))
+
+
+def run_overlapped(entries, tree, jobs, with_head, auditall, emit):
+    """--parallel 2: one thread does the pre-fix halves in the throwaway tree, one the live-tree halves (HEAD runs, pins); every half is the
+    function the sequential path calls, and the verdict of an entry is made when both are in, in the order of the file."""
+    from concurrent.futures import ThreadPoolExecutor
+    memo = {}
+    pre_ex, head_ex = ThreadPoolExecutor(1, thread_name_prefix="pre"), ThreadPoolExecutor(1, thread_name_prefix="head")
+    plan = []
+    for e in entries:
+        kind = e.get("kind", "audit")
+        if kind == "script":        # quick; its HEAD half runs in the same thread, as in the sequential path
+            plan.append((e, pre_ex.submit(judge_script, e, tree, with_head), None))
+        elif kind == "pin":
+            plan.append((e, head_ex.submit(judge_pin, e, jobs, auditall), None))
+        else:
+            hf = head_ex.submit(head_outcome, e, jobs, auditall, memo) if with_head and e.get("expect_head_silent") else None
+            plan.append((e, pre_ex.submit(judge_pre, e, tree, jobs, auditall), hf))
+    try:
+        for e, pf, hf in plan:
+            if e.get("kind", "audit") != "audit":
+                emit(pf.result())
+                continue
+            res, wants_head = pf.result()
+            if hf is not None and wants_head:
+                apply_head(res, e, hf.result())
+            emit(res)
+    except KeyboardInterrupt:
+        for _e, pf, hf in plan:
+            pf.cancel()
+            if hf is not None:
+                hf.cancel()
+        print("witness: interrupted (the throwaway tree is healed by the next run)", file=sys.stderr, flush=True)
+        os._exit(130)
+    finally:
+        pre_ex.shutdown()
+        head_ex.shutdown()
 
 
 def main():
@@ -520,7 +714,10 @@ def main():
     ap.add_argument("--fast", action="store_true", help="skip the entries marked slow")
     ap.add_argument("--tree", help="the throwaway tree (default: <tmp>/fzgx_witness/<hash>)")
     ap.add_argument("--no-seed-cache", action="store_true", help="do not copy the live tree's scan cache into a new throwaway tree")
-    ap.add_argument("--jobs", type=int, default=6)
+    ap.add_argument("--jobs", type=int, default=6, help="workers of each audit run")
+    ap.add_argument("--parallel", type=int, choices=(1, 2), default=1,
+                    help="2: the pre-fix runs (throwaway tree) and the live-tree runs (HEAD half, pins) go side by side, two audits at once at the peak; "
+                         "same verdicts, shorter wall time (default 1)")
     ap.add_argument("--json", help="write the verdicts here")
     ap.add_argument("--probe", help="run the entry ID and print every row key with its severity (to write the `keys` of a new entry)")
     ap.add_argument("--rows", help="with --probe: only the keys that match this regex")
@@ -542,11 +739,15 @@ def main():
         if a.check or a.coverage:
             return 2
     if a.coverage:
-        print(f"witness: {len({e['tool'] for e in entries if e.get('kind') != 'script'})} audits with a witness, {len(no_witness)} with a reason, "
-              f"{len(auditall.TOOLS)} wired")
-        allc, have = class_coverage(entries)
+        wit = {e["tool"] for e in entries if e.get("kind") not in ("script", "pin")}
+        pin = {e["tool"] for e in entries if e.get("kind") == "pin"} - wit
+        print(f"witness: {len(wit)} audits with a witness, {len(pin)} with a pin only ({', '.join(sorted(pin)) or 'none'}), "
+              f"{len(no_witness) - len(pin & set(no_witness))} without (a reason each, `no_witness`), {len(auditall.TOOLS)} wired")
+        allc, have, pinned = class_coverage(entries)
         if allc:
-            print(f"witness: {len(have)} of {len(allc)} bug classes with a witness; without: " + (", ".join(map(str, sorted(allc - have))) or "none"))
+            none = sorted(allc - have - pinned)
+            print(f"witness: {len(have)} of {len(allc)} bug classes with a witness, {len(pinned)} with a pin only ({', '.join(map(str, sorted(pinned))) or 'none'}), "
+                  f"{len(none)} without: " + (", ".join(map(str, none)) or "none"))
         return 0
     ids = [e["id"] for e in entries]
     if len(ids) != len(set(ids)):
@@ -557,6 +758,11 @@ def main():
         if not entries:
             print(f"witness: no entry {a.probe}", file=sys.stderr)
             return 2
+        for e in entries:       # a draft is probed with an explicit `pre` while its `fix` is still a placeholder
+            if e.get("kind") != "pin" and not rev_ok(ROOT, pre_rev(e)):
+                print(f"witness: {e['id']}: the pre-fix revision {pre_rev(e)} is not a commit of this repository (a `fix` placeholder? probe a draft "
+                      "with an explicit `pre`, the revision of the pre-fix state)", file=sys.stderr)
+                return 2
     elif a.only:
         want = set(a.only.split(","))
         entries = [e for e in entries if e["tool"] in want or e["id"] in want]
@@ -565,15 +771,20 @@ def main():
             return 2
     if a.list:
         for e in entries:
-            print(f"{e['id']:<28} {e['tool']:<11} class {str(e['class']):<7} {e['request']:<8} fix {e['fix'][:8]} {e.get('mode', 'overlay'):<7}"
+            how = "pin" if e.get("kind") == "pin" else e.get("mode", "overlay")
+            print(f"{e['id']:<28} {e['tool']:<11} class {str(e['class']):<7} {e['request']:<8} {'fix ' + e['fix'][:8] if 'fix' in e else 'pin     '} {how:<7}"
                   f"{' slow' if e.get('slow') else '     '} {','.join(e.get('files', [])) or ' '.join(e.get('args', []))}")
-        print(f"{len(entries)} entries, {len({e['tool'] for e in entries if e.get('kind') != 'script'})} audits")
+        kinds = [e.get("kind", "audit") for e in entries]
+        print(f"{len(entries)} entries ({kinds.count('audit')} witness, {kinds.count('script')} script, {kinds.count('pin')} pin), "
+              f"{len({e['tool'] for e in entries if e.get('kind') not in ('script', 'pin')})} audits with a witness")
         return 0
     if a.fast:
         entries = [e for e in entries if not e.get("slow")]
-    tree = Tree(a.tree or Path(tempfile.gettempdir()) / "fzgx_witness" / hashlib.sha1(str(ROOT).encode()).hexdigest()[:8], ROOT,
-                not a.no_seed_cache)
-    tree.prepare()
+    tree = None
+    if any(e.get("kind") != "pin" for e in entries):      # a pin runs on the live tree and needs no throwaway tree
+        tree = Tree(a.tree or Path(tempfile.gettempdir()) / "fzgx_witness" / hashlib.sha1(str(ROOT).encode()).hexdigest()[:8], ROOT,
+                    not a.no_seed_cache)
+        tree.prepare()
     t0 = time.time()
     if a.probe:
         rc = 0
@@ -582,18 +793,21 @@ def main():
             rc = max(rc, probe(e, tree, a.jobs, auditall, a.rows))
         return rc
     results = []
-    for e in entries:
-        r = judge(e, tree, a.jobs, a.head, auditall)
+
+    def emit(r):
         results.append(r)
         head = f"  HEAD {r['head']}" if r["head"] else ""
-        print(f"{r['status']:<5} {r['id']:<28} {r['secs']:>6.1f}s  {r['why'][:300]}{head}", flush=True)
+        split = f" (pre {r['pre_secs']:.0f}s, head {r['head_secs']:.0f}s)" if "head_secs" in r else ""
+        print(f"{r['status']:<5} {r['id']:<28} {r['secs']:>6.1f}s  {r['why'][:300]}{head}{split}", flush=True)
         if a.verbose:
             for rx, ks in r.get("matched", {}).items():
                 for k in ks[:3]:
                     print(f"        {k[:200]}")
+
+    (run_overlapped if a.parallel > 1 else run_sequential)(entries, tree, a.jobs, a.head, auditall, emit)
     cnt = {s: sum(1 for r in results if r["status"] == s) for s in ("PASS", "FAIL", "ERROR", "SKIP")}
     print(f"witness: {cnt['PASS']} PASS, {cnt['FAIL']} FAIL, {cnt['ERROR']} ERROR, {cnt['SKIP']} SKIP of {len(results)} entries in "
-          f"{time.time() - t0:.0f}s (tree {tree.path})")
+          f"{time.time() - t0:.0f}s (tree {tree.path if tree else 'none: pins only'})")
     if a.json:
         Path(a.json).write_text(json.dumps(results, indent=1))
     return 1 if a.check and (cnt["FAIL"] or cnt["ERROR"]) else 0
