@@ -2584,7 +2584,7 @@ extern void *OSGetArenaLo(void);
    Its literal is .rodata 3A50 (100.0f), created before fn_1_80294's local initializer ids[6] (.rodata 3A54).
    The retail body is not known: this placeholder only recreates the literal 3A50 in retail order.
    WARNING: compiler-diff device, not original code (the body is a placeholder that only rebuilds the literals) */
-/* WARNING: compiler-diff device, not original code */
+/* The placeholder described above. */
 static f32 car_literal_order_3A50(f32 x)
 {
     return 100.0f * x;
@@ -4534,6 +4534,13 @@ void *fn_1_8472C(Fn18472CObject *obj) {
     if (obj->field_6 >= 0x29) {
         index = obj->field_6 - 0x32;
     }
+#ifndef __MWERKS__
+    /* host only: the garage has four records; ids 0x29..0x30 and 0x36.. (a corrupt garage record, ghost or demo
+     * data) would index outside it. Retail reads whatever lies there; NULL takes the default colour path. */
+    if ((u32)index >= 4u) {
+        index = -1;
+    }
+#endif
 
     if (index == -1) {
         return NULL;
@@ -4650,7 +4657,7 @@ static const GXColor burner_tint_reset = {0, 0, 0, 0};
    Its literals are .rodata 3B70..3B7F (f64 0.0, f64 1.0), created before fn_1_84860's first literal (15.0f at .rodata 3B80).
    The retail body is not known: this placeholder only recreates the literals 3B70..3B7F in retail order.
    WARNING: compiler-diff device, not original code (the body is a placeholder that only rebuilds the literals) */
-/* WARNING: compiler-diff device, not original code */
+/* The placeholder described above. */
 static f64 car_literal_order_3B70(f64 x)
 {
     if (x < 0.0) {
@@ -4806,6 +4813,12 @@ void fn_1_84860(Car *car) {
             if (body->unk_6 >= 41) {
                 model = body->unk_6 - 50;
             }
+#ifndef __MWERKS__
+            /* host only: see fn_1_8472C, the garage has four records */
+            if ((u32)model >= 4u) {
+                model = -1;
+            }
+#endif
             fn_1_151BDC(model == -1 ? NULL : &((BurnerBig *)fn_1_36AD0())[model]);
             fn_1_86E08(car->body);
             if (car->unk_390 & 0x40000) {
@@ -7220,7 +7233,7 @@ void fn_1_892E8(u32 *p, u32 val) {
    Its literals are .rodata 3C34..3C38 (200.0f, 40000.0f), created before fn_1_892FC's local initializer table (.rodata 3C3C).
    The retail body is not known: this placeholder only recreates the literals 3C34..3C38 in retail order.
    WARNING: compiler-diff device, not original code (the body is a placeholder that only rebuilds the literals) */
-/* WARNING: compiler-diff device, not original code */
+/* The placeholder described above. */
 static f32 car_literal_order_3C34(f32 x)
 {
     f32 y;
@@ -8300,7 +8313,7 @@ void fn_1_8B8A4(void *arg) {
    Its literal is .rodata 3CF0 (f64 -1.0), created before fn_1_8B9B8's first literal (f64 0.05 at .rodata 3CF8).
    The retail body is not known: this placeholder only recreates the literal 3CF0 in retail order.
    WARNING: compiler-diff device, not original code (the body is a placeholder that only rebuilds the literals) */
-/* WARNING: compiler-diff device, not original code */
+/* The placeholder described above. */
 static f64 car_literal_order_3CF0(f64 x)
 {
     return -1.0 * x;

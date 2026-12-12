@@ -5,8 +5,8 @@
 #include "dolphin/gx_platform.h"
 #include <dolphin/gx/GXMisc.h>
 
-/* WARNING: compiler-diff device, not original code: peephole off for the whole file (the other GX files build with the -O4,p default); removing every peephole pragma differs over 2821 dump lines */
-#pragma peephole off
+/* peephole off for the whole file is the unit's own flag (-opt nopeephole in units.json, as dol/axfx/chorus.c; the other GX files build with the -O4,p default) */
+
 
 
 

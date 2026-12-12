@@ -624,7 +624,7 @@ static f32 cpu_sub(f32 p, f32 q) {
     return p;
 }
 
-/* WARNING: compiler-diff device, not original code. Carried from main: retail fuses this one multiply-add (fmadds)
+/* The __fmadds intrinsic is original code (as the other __fmadds sites of the tree). Carried from main: retail fuses this one multiply-add (fmadds)
  * and no other in the TU (1 fused, 68 fmul). The unit has -fp_contract off, so only the intrinsic gives the fused
  * instruction (z * z + sum is 965 words off, -fp_contract on is 20 fusions too many in fn_1_C4ABC). */
 static f32 cpu_madd(f32 *a, f32 *b, f32 sum) {

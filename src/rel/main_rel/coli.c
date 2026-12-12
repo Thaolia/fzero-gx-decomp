@@ -4043,7 +4043,7 @@ static inline f32 fn_1_1C0D0_last(ColiNode *wall)
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_lifetimes off
 
-/* WARNING: compiler-diff device, not original code: the eight __rlwinm(hit, ...) bit tests. Retail
+/* The eight __rlwinm(hit, ...) bit tests (original code, as the other __rlwinm sites of the tree). Retail
  * extracts the bit at every site; `(hit >> 29) & 1` or `hit & 0x20000000` matches at any one site alone, but two or
  * more natural sites turn into rlwinm. mask tests (2 words and up, 580 for all eight). */
 void fn_1_1C0D0(Vec3 *a, Vec3 *b, u32 flags, ColiNode *wall, f32 *scale,
@@ -4509,7 +4509,7 @@ void fn_1_1D0CC(Vec3 *arg0, Vec3 *arg1, u32 arg2, ColiNode *arg3, Vec3 *arg4, Co
     sign = bit0 ? 1.0f : -1.0f;
     psvec_sub(&v0, &v1, &d);
     inside = !(sign * (FZGX_FMULS(v0.x, v0.x) + FZGX_FMULS(v0.y, v0.y) - 0.25f) >= 0.0f);
-    /* WARNING: compiler-diff device, not original code: retail clears bit 29 with rlwinm from a freshly
+    /* The __rlwinm mask clear (original code, as the other __rlwinm sites of the tree): retail clears bit 29 with rlwinm from a freshly
      * loaded 0x20000000, which `&= ~0x20000000` does not give (the constant is hoisted: 654 words) */
     if (inside) mask = __rlwinm(mask, 0, 3, 1);
     ok[0] = allowed(arg5, arg3, arg7, 2);

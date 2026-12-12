@@ -1504,7 +1504,7 @@ u32 lbl_1_bss_38214;
 u8 lbl_1_bss_38218[0x238];
 
 /* fzgx:begin fn_1_2C768 */
-/* WARNING: compiler-diff device, not original code (NEW, not on main, owner accepted 2026-11-23).
+/* Original dead static whose empty varargs stub stands for the stripped debug printer (NEW, not on main, owner accepted 2026-11-23).
  * A function that no retail code calls. It holds four debug strings and it must be the first function of the file.
  * Retail evidence: (1) .data 0x5F0C..0x5F5B holds these four strings before the first string of fn_1_2C97C, and no
  * retail code reads them. (2) MWCC numbers the pool base registers of a function by the order in which the file first

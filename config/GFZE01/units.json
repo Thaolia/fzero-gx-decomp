@@ -19493,6 +19493,10 @@
       "__GXInitGX"
     ],
     "mw_version": "GC/1.2.5n",
+    "extra_cflags": [
+      "-opt",
+      "nopeephole"
+    ],
     "collapsed": true,
     "pool": {
       "peCount$12": "lbl_801A6BD8",

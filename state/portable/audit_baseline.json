@@ -3177,8 +3177,6 @@
  "sentinel|S-idx|src/rel/main_rel/car.c|fn_1_83858_human|`unk_0[unk_474]`": {"reason": "untriaged", "sev": "med", "verdict": "untriaged"},
  "sentinel|S-idx|src/rel/main_rel/car.c|fn_1_83D28|`lods[level]`": {"reason": "untriaged", "sev": "high", "verdict": "untriaged"},
  "sentinel|S-idx|src/rel/main_rel/car.c|fn_1_83D28|`unk_344[level]`": {"reason": "untriaged", "sev": "high", "verdict": "untriaged"},
- "sentinel|S-idx|src/rel/main_rel/car.c|fn_1_8472C|`?[index]`": {"reason": "untriaged", "sev": "high", "verdict": "untriaged"},
- "sentinel|S-idx|src/rel/main_rel/car.c|fn_1_84860|`?[model]`": {"reason": "untriaged", "sev": "high", "verdict": "untriaged"},
  "sentinel|S-idx|src/rel/main_rel/car.c|fn_1_84860|`lbl_1_data_2B0D4[mode]`": {"reason": "untriaged", "sev": "med", "verdict": "untriaged"},
  "sentinel|S-idx|src/rel/main_rel/car.c|fn_1_84860|`lods[idx]`": {"reason": "informational row of the tool itself (not a defect)", "sev": "info", "verdict": "info"},
  "sentinel|S-idx|src/rel/main_rel/car.c|fn_1_84860|`unk_344[idx]`": {"reason": "informational row of the tool itself (not a defect)", "sev": "info", "verdict": "info"},
