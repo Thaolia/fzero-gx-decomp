@@ -1236,6 +1236,7 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   `MPS work: 32 entries, 32 free` after every init, 0 `CRI-ERR` lines, and a handle from every `fn_12_2BAE0`.
   What the harness is not: the DOL (ADXT, LSC, OS) is stubbed, so `mwPlyCreateSofdec` itself still returns NULL later (a stub of a stream function);
   only the Sofdec create (`fn_12_2BCF4`) was run to success; no picture, no timing, no play.
+- r810 follow-up, three regions in one NRO (owner question 2026-12-13): `tools/portable/version_manifest.py` (new) lists, per version, the C files, defines, SDK address table and dtk modules, and the share of USA's 17,401 functions built from C: PAL 2,910 (16.7 %), JP 3,368 (19.4 %; `orig/GFZJ01` is not here). The limit of a PAL or JP build is verified code, not packaging: see `docs/NRO_REGIONS.md` (plan, cost, blockers). Not measured yet: how many of the unverified USA units would match PAL if compiled with `-DVERSION_GFZP01` against the PAL splits.
 - `linkcheck.py`: `fzgx_reldata_<module>_start/_end` and `fzgx_relbss_<module>_start/_end` are defined by the port's own link script
   (`game_archive.py`), which this tool's link replay does not use; they are not reported as undefined.
 - `byteorder_audit.py` D-file high rows left (r155): OSReboot.c `__OSReboot` reads the apploader header natively (the GameCube
