@@ -1254,6 +1254,14 @@ void fn_1_A0978(void) {
     slot = fn_1_A0978__fzgx_obj_lbl_1_bss_6F1E4;
     for (i = 0; i < fn_1_A0978__fzgx_obj_lbl_1_bss_6F2C4; slot++, i++) {
         id = slot->unk_1;
+#ifndef __MWERKS__
+        /* M-158: a slot that plays no car's sound keeps unk_1 = 0xFF (fn_1_A0680, fn_1_A116C). The pair arrays hold 30 cars;
+         * retail's bss around them takes the 0xFF-th pair's counter byte, the port's link puts the replay object there
+         * (idle[255].b = lbl_1_bss_7EFD8 + 0x47, recent[255].b = + 0x0B). */
+        if ((u32)id >= 30) {
+            continue;
+        }
+#endif
         flags = fn_1_864E8(id);
         if (!(flags & 0x800000)) {
             s8 *count;
