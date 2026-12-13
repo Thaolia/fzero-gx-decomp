@@ -56,11 +56,15 @@ Stages
                 range is not defined by the object. `--no-layout` skips the first check and lets the hash decide (slow: halving);
               nm-predicted (`undefined X (no module defines it)`): when a link error shows that a compiled object leaves a symbol
                 undefined, every other enabled unit with an undefined symbol that no retail object of the version and no other
-                unit defines is dropped in the same round (`nm -u` against `nm -g --defined-only`);
+                unit defines is dropped in the same round (`nm -u` against `nm -g --defined-only`; r810 lot 18: only the targets
+                of relocations outside the `.fzgxpool` primer count and the names `ldscript.tpl` defines are defined: lot 16's
+                predictor dropped 144 units that link);
               link-measured: a `multiply-defined` / `undefined` linker error that names the unit (or the unit holding the address
                 of the symbol), the DOL layout drift read from main.elf (`DOL layout drifts by N bytes between A and B`: mwld
                 dead-stripped symbols of the unit's object), a hash that differs for a module (halving over that module's units),
-                and, for an error no heuristic attributes, halving over everything enabled.
+                and, for an error no heuristic attributes, halving over everything enabled. Each halving step is a full split +
+                link (about 20 s with the DOL): `--no-layout` over 134 units was stopped after 70 minutes, so select the candidates
+                first (`--matching`) and pass `--jobs` (it caps the link and bisect ninja runs too).
             `--resume` keeps the drops of an earlier, stopped run.
   finalize  units.json = base + the version on the units of verified.json (or `--matching`): the patch of the round. Then
             `ninja build/V/ok` must print `16 files OK` (it is what `verify` last ran), `ninja build/GFZE01/ok` too.
@@ -503,7 +507,8 @@ REG_TOKEN = re.compile(r"^(r\d+|f\d+|cr\d|lr|ctr|sp|ha|h|l|sda21|sda2|0x[0-9a-f]
 
 def name_tokens(text):
     """The symbol-like words of an instruction text (not the mnemonic, registers, numbers or relocation suffixes)."""
-    words = re.findall(r"[A-Za-z_$@.][A-Za-z0-9_$@.]*", text)[1:]
+    # `(?<![\w$@.])`: the `x` of a hex immediate (`0x2b4`) is not a word (r810 lot 18: it made a displacement difference look like a renamed symbol)
+    words = re.findall(r"(?<![\w$@.])[A-Za-z_$@.][A-Za-z0-9_$@.]*", text)[1:]
     words = [re.sub(r"@(?:ha|h|l|sda21|sda2)$", "", w) for w in words]   # `sym@ha`, `sym@sda21`: the relocation kind is not part of the name
     return [w for w in words if not REG_TOKEN.match(w)]
 
@@ -607,7 +612,7 @@ def stage_report(a, out):
 
 def link_check(a, out, name="link"):
     """`ninja build/<V>/ok`: (ok, last lines). The check is dtk shasum over the version's 16 files."""
-    p = run(["ninja", "build/%s/ok" % a.version], out / (name + ".log"), check=False)
+    p = run(["ninja"] + (["-j", str(a.jobs)] if a.jobs else []) + ["build/%s/ok" % a.version], out / (name + ".log"), check=False)
     # "16 files OK" is only printed when the check runs: after a relink with identical bytes ninja has no work left
     return p.returncode == 0, p.stdout[-1500:]
 
@@ -860,6 +865,9 @@ def unresolved(a, out, rows):
             if not any("/".join(parts[i:]) in stems for i in range(len(parts))):
                 retail.append(f.relative_to(ROOT).as_posix())
     nm = str(ROOT / "build/binutils/powerpc-eabi-nm")
+    tpl = ROOT / "config" / a.version / "ldscript.tpl"   # the linker script defines `_stack_addr`, `__ArenaLo`... : no object does
+    if tpl.exists():
+        defined.update(re.findall(r"^\s*(\w+)\s*=", tpl.read_text(), re.M))
     for i in range(0, len(retail), 200):
         p = subprocess.run([nm, "-g", "--defined-only"] + retail[i:i + 200], cwd=ROOT, stdout=subprocess.PIPE,
                            stderr=subprocess.DEVNULL, text=True)
@@ -883,6 +891,8 @@ def unresolved(a, out, rows):
                 else:
                     defined.add(parts[-1])
     out_ = {}
+    for f in list(undef):   # a name that only the layout primer (`.fzgxpool`, which the linker ignores and poolfix empties) uses is no link error
+        undef[f] = [u for u in undef[f] if u in reloc_targets(f)]
     for f, us in undef.items():
         bad = [u for u in us if u not in defined and not u.startswith(("_savegpr", "_restgpr", "_savefpr", "_restfpr"))]
         if bad:
@@ -894,6 +904,19 @@ def unresolved(a, out, rows):
         for r in pal_symbol_units(a, out, rows, None, u):
             out_.setdefault(r["source"], []).append(u)
     return out_
+
+
+def reloc_targets(obj):
+    """The symbols that the relocations of `obj` (a path under ROOT) name, except those of the `.fzgxpool` primer section."""
+    p = subprocess.run([str(ROOT / "build/binutils/powerpc-eabi-objdump"), "-r", obj], cwd=ROOT, stdout=subprocess.PIPE,
+                       stderr=subprocess.DEVNULL, text=True)
+    names, skip = set(), False
+    for line in p.stdout.splitlines():
+        if line.startswith("RELOCATION RECORDS FOR"):
+            skip = "[.fzgxpool]" in line
+        elif not skip and line[:1] in "0123456789abcdef" and len(line.split()) >= 3:
+            names.add(re.sub(r"[+-]0x[0-9a-fA-F]+$", "", line.split()[2]))
+    return names
 
 
 def undefined_in(version, rows, name):
@@ -951,7 +974,7 @@ def hash_culprits(a, out, keep):
             set_marks(out, set(live) - drop)
             apply_enable(a, out)
             split_version(a, out)
-            p = run(["ninja", "build/%s/ok" % a.version], out / "bisect.log", check=False)
+            p = run(["ninja"] + (["-j", str(a.jobs)] if a.jobs else []) + ["build/%s/ok" % a.version], out / "bisect.log", check=False)
             f = failing_files(p.stdout)
             return ("main.dol" not in f) if mod == "main" else not any(file_module(x) == mod for x in f)
 
