@@ -4583,6 +4583,12 @@ void fn_1_A3A1C(void) {
     i = 0;
     while (i < lbl_1_bss_6F2C4) {
         id = row->id;
+        if ((u32)id >= 30) {
+            /* M-158 (same class as fn_1_A0978): a slot with no car keeps id 0xFF; counters[255] is 510 bytes past the 30-pair array */
+            row++;
+            i++;
+            continue;
+        }
         flags = fn_1_864E8(id);
         pair = lbl_1_bss_6F31C.counters[id];
         if ((flags & 0x10) && fn_1_8652C(SND_CAR_INDEX(id)) > lbl_1_rodata_454C) {
