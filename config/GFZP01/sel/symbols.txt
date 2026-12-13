@@ -337,3 +337,4 @@ lbl_10_bss_55CE0 = .bss:0x00055CE0; // type:object
 lbl_10_bss_55CE1 = .bss:0x00055CE1; // type:object
 lbl_10_bss_55CE2 = .bss:0x00055CE2; // type:object
 rgn_lbl_10_data_6BD0 = .data:0x00006BD0; // type:object
+lbl_10_data_6A48 = .data:0x00006E20; // type:object size:0x20 data:string

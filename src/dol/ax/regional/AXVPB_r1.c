@@ -1,0 +1,146 @@
+/* PAL (GFZP01) sub-range fragment of dol/ax/AXVPB.c: the USA source without the functions PAL compiles differently or that need a device (fn_800224EC, fn_80022BF4, fn_80022E5C, fn_80022E68, fn_80022EA4, fn_800230A0, fn_800230A4, fn_80023168, fn_800231C4, fn_80023228, fn_80023284, fn_80023394, fn_80023438, fn_800234D0, fn_80023568). USA does not build this file. */
+#include "dolphin/hw_regs.h"
+#include "types.h"
+#include "fzgx_endian.h"
+#include "fzgx_interior.h"
+#include "dolphin/ax.h"
+
+extern BOOL OSDisableInterrupts(void);
+extern BOOL OSRestoreInterrupts(BOOL);
+extern u16 lbl_80164D60[35328];
+extern u32 lbl_801A6B60;
+extern u32 lbl_801A6B64;
+extern u32 lbl_801A6B68;
+extern void DCFlushRange(void *, u32);
+extern void DCInvalidateRange(void *, u32);
+
+
+u32 fn_800224E4(void) {
+    return lbl_801A6B68;
+}
+
+struct fn_800224EC_Arg0 {
+    u8 pad_0[0x18];
+    u32 unk_18;
+    u32 unk_1C;
+    u8 pad_20[0x8];
+    u32 unk_28;
+};
+
+void fn_800224EC(struct fn_800224EC_Arg0 *arg0);
+
+struct Sig_fn_80022450_fn_80022450_Arg0 {
+    u8 pad_0[0x52];
+    s16 unk_52, unk_54, unk_56, unk_58, unk_5A, unk_5C, unk_5E, unk_60, unk_62;
+};
+struct Sig_fn_800209FC_fn_800209FC_Arg0 {
+    u8 pad_0[8];
+    u32 unk_8;
+};
+struct Table54 { u8 pad[0x54]; u32 value; };
+struct Table14 { u8 pad[0x14]; u32 value; };
+
+extern u8 lbl_80124710[];
+extern uptr fn_800207E8(u32);
+extern u32 fn_800211F8(void);
+extern void fn_80022450(struct Sig_fn_80022450_fn_80022450_Arg0 *);
+extern void fn_800209FC(struct Sig_fn_800209FC_fn_800209FC_Arg0 *);
+#pragma opt_propagation off
+#pragma opt_lifetimes off
+void fn_80022BF4(u32 arg0);
+#pragma opt_lifetimes reset
+
+#pragma opt_propagation reset
+#pragma opt_lifetimes reset
+
+AXPB *fn_80022E5C(void);
+
+void fn_80022E68(AXVPB *arg0);
+
+/* one 0xEC-byte parameter block of the table at lbl_80164D60 is the AXPB the DSP reads, and one
+   0x224-byte entry of the table at lbl_80164D60+0x8B00 is the AXVPB (dolphin/ax.h) that owns it */
+typedef AXPB fn_80022EA4_Block;
+typedef AXVPB fn_80022EA4_Entry;
+
+/* lbl_80164D60 is four tables that the retail TU defined, so MWCC addresses them off one section base:
+ * 0x40 blocks of 0xEC bytes, 0x40 buffers of 0x40 and of 0x100 bytes, then 0x40 entries of 0x224 bytes */
+#ifdef __MWERKS__
+fn_80022EA4_Block fzgx_obj_lbl_80164D60[0x40];
+u8 fzgx_obj_lbl_80164D60__fzgx_offset_3B00[0x40][0x40];
+u8 fzgx_obj_lbl_80164D60__fzgx_offset_4B00[0x40][0x100];
+fn_80022EA4_Entry fzgx_obj_lbl_80164D60__fzgx_offset_8B00[0x40];
+#else
+/* the tables are views of lbl_80164D60, which the other AX code reads and writes */
+FZGX_OWNER(lbl_80164D60);
+#define fzgx_obj_lbl_80164D60 (*(fn_80022EA4_Block (*)[0x40])(lbl_80164D60__fzgx_owner + 0x0))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_3B00 (*(u8 (*)[0x40][0x40])(lbl_80164D60__fzgx_owner + 0x3B00))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_4B00 (*(u8 (*)[0x40][0x100])(lbl_80164D60__fzgx_owner + 0x4B00))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_8B00 (*(fn_80022EA4_Entry (*)[0x40])(lbl_80164D60__fzgx_owner + 0x8B00))
+#endif
+
+#pragma section code_type ".fzgxpool"
+static void layout____bss_0(void) {
+    volatile unsigned char sink; // fzgx-allow: S2 discarded layout primer
+    sink = *(unsigned char *)&fzgx_obj_lbl_80164D60;
+    sink = *(unsigned char *)&fzgx_obj_lbl_80164D60__fzgx_offset_3B00;
+    sink = *(unsigned char *)&fzgx_obj_lbl_80164D60__fzgx_offset_4B00;
+    sink = *(unsigned char *)&fzgx_obj_lbl_80164D60__fzgx_offset_8B00;
+}
+#pragma section code_type ".text"
+
+extern void fn_800209DC(fn_80022EA4_Entry *entry);
+/* fn_80022E68, which retail inlines here */
+static inline void fn_80022E68_inline(fn_80022EA4_Entry *entry) {
+    entry->pb.state = 0;
+    entry->pb.itd.flag = 0;
+    entry->sync = 164;
+    entry->updateCounter = 0;
+    entry->updateMS = 0;
+    AXVPB_BUF_SET(entry->updateWrite, entry->updateData);
+    entry->pb.update.updNum[4] = 0;
+    entry->pb.update.updNum[3] = 0;
+    entry->pb.update.updNum[2] = 0;
+    entry->pb.update.updNum[1] = 0;
+    entry->pb.update.updNum[0] = 0;
+}
+
+void fn_80022EA4(void);
+
+// fn_800230A0: empty in retail (single blr).
+void fn_800230A0(void);
+
+void fn_800230A4(AXVPB *arg0, s32 arg1);
+
+void fn_80023168(AXVPB *state, u16 value);
+
+void fn_800231C4(AXVPB *work);
+
+void fn_80023228(AXVPB *work, s16 field_178, s16 field_17a);
+
+/* The ADPCM block's gain and predictor/scale halfwords as one word: gain in the high half on the
+   console; outside MWCC the halfwords are host-order members of the parameter block. */
+#ifdef __MWERKS__
+#define AXVPB_GAIN_PRED(p, gain) (*(u32 *)(p) = (u32)(gain) << 16)
+#else
+#define AXVPB_GAIN_PRED(p, gain) (*(u16 *)(p) = (gain), *(u16 *)((u8 *)(p) + 2) = 0)
+#endif
+
+void fn_80023284(AXVPB *work, u8 *src);
+
+void fn_80023394(uptr arg0, uptr arg1);
+
+void fn_80023438(void *arg0, void *arg1);
+
+extern f32 lbl_801A6F78[2];
+extern u32 __cvt_fp2unsigned(f64 value);
+typedef struct Fn800234D0State {
+    u8 pad_000[0x1c];
+    u32 flags;
+    u8 pad_020[0x1be];
+    u16 value_high;
+    u16 value_low;
+} Fn800234D0State;
+
+void fn_800234D0(Fn800234D0State *state, f32 value);
+
+void fn_80023568(void *arg0, void *arg1);

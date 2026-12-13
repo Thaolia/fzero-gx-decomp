@@ -14,18 +14,18 @@ port compiles (relative to `src/`, with the module, the kind and the function co
 `orig/<ID>` exists here. It applies configure.py's selection rules (`unit_matches`, `matching_for`, regional fragments), so it cannot
 drift from what the decomp links; it exits 1 if a selected file is missing under `src/`.
 
-## What it says (r810 after the PAL sweep and its second pass, 17,401 functions in USA)
+## What it says (r810 after the PAL sweep, its second pass, the regional fragments and PAL round 2, 17,401 functions in USA)
 
 | Version | files | units | functions built from C | share | disc here |
 |---|---|---|---|---|---|
 | GFZE01 (USA) | 3,881 | 4,389 | 17,401 | 100 % | yes |
-| GFZP01 (PAL) | 1,044 (41 regional fragment files) | 1,447 | 4,871 | 28.0 % | yes |
+| GFZP01 (PAL) | 2,921 | 3,426 | 9,896 | 56.9 % | yes |
 | GFZJ01 (JP) | 405 (33 regional fragments) | 665 | 3,368 | 19.4 % | no |
 
-By module (PAL / JP): `movie_module` 100 % / 100 %, `car_colchg` 100 % / 100 %, `main` (the DOL) 59.0 % / 38.0 %, `main_rel` 13.3 % / 8.4 %,
-`customize` 13.5 % / 8.4 %, `interview` 24.8 % / 2.1 %, `title` 11.3 % / 2.2 %, `sel` 2.8 % / 0 %, `option` 1.3 % / 1.3 %, and 0 % for `story`,
-`pilotpoint`, `winning`, `replay`, `movie`, `profile` on PAL (JP: `profile` 0.5 %, `sel` 0 %, the others 0 %). Before the sweep PAL was 16.7 % (2,910 functions;
-`main` 28.6 %, `main_rel` 7.4 %); the first pass (600 units) made it 24.0 % (4,174), the second pass (210 more units, lot 18) 27.4 % (4,773); the regional fragments of lot 19 (below) 28.0 % (4,871).
+By module after round 2 (PAL; JP is as in the sweep: `main` 38.0 %, `main_rel` 8.4 %, `customize` 8.4 %, `option` 1.3 %, `interview` 2.1 %, `title` 2.2 %, `profile` 0.5 %, the rest 0 % but `movie_module` and `car_colchg` 100 %):
+`movie_module` 100 %, `car_colchg` 100 %, `sample` 100 %, `main` (the DOL) 74.1 %, `main_rel` 54.2 %, `story` 44.1 %, `sel` 38.9 %, `interview` 36.2 %, `option` 34.6 %, `title` 25.5 %,
+`customize` 20.7 %, `profile` 14.1 %, and 0 % for `pilotpoint`, `winning`, `replay`, `movie`. After the sweep (before round 2) PAL was `main` 59.0 %, `main_rel` 13.3 %. Before the sweep PAL was 16.7 % (2,910 functions;
+`main` 28.6 %, `main_rel` 7.4 %); the first pass (600 units) made it 24.0 % (4,174), the second pass (210 more units, lot 18) 27.4 % (4,773); the regional fragments of lot 19 (below) 28.0 % (4,871); PAL round 2 (lots 20 to 29, below) 56.9 % (9,896).
 
 A USA-only unit is *not verified* for the other version, not *different*: PAL and JP build only the units that match their retail bytes
 (`matching_for`, default every version) from the USA splits moved to their addresses, and the rest of their code is the retail object.
@@ -178,6 +178,43 @@ What stays open, with the reason measured (`$S/lot19/notes.md` has the unit list
 - 9 units not cut: 6 whose blocks or prologue carry a device marker: `fn_3_ACF4.c`, `fn_17_4E50.c`, `fn_1_F6A8.c`, `fn_1_A2A70.c`, `fn_1_A4BC8.c`, `fn_16_18CC.c`; `OSResetSW.c` (a
   mask and a split symbol that PAL names apart: `lbl_801A67E8+0x4` is `lbl_801A9C9C`).
 
+### PAL round 2 (r810 lots 20 to 29): 28.0 % -> 56.9 %
+
+Ten agents worked ten disjoint lists of the unplaced units in work copies of HEAD 8556d5ac (lot 24, the alignment-flagged and `symbol ... is not defined` units of `main_rel`,
+had not reported when this was integrated; it is not in the numbers). Each lot passed its own gate (PAL `16 files OK` and `dtk shasum` 0, USA `16 files OK` and all 4,750 compiled
+USA objects `cmp`-equal to the main tree's, `fzgx lint` 0, 777 devices); the nine delivered patches were then merged by script into one copy, which passed the same gate, and applied to the
+tree, where `gate.py` passed (166 s). Gains are the lots' own measurements added up: they equal the merged copy's manifest (4,871 + 5,025 = 9,896).
+
+| lot | what | PAL functions gained | how |
+|---|---|---|---|
+| 20 | DOL `noname` units (137) | +154 (104 units) | PAL address found by content (USA bytes, relocations masked, searched in the PAL `main.dol`), PAL symbol named with the USA name in `config/GFZP01/symbols.txt` |
+| 21, 22 | `main_rel` `noname` data (2,188 units) | +1,965 / +1,825 (782 / 826 units) | same, in the PAL `main.rel`; 992 + 928 units have a unique full-length match, the others are placed by the object order between named neighbours; 857 of 857 symbols HEAD already named agree with the content-derived addresses |
+| 23 | `noname` of the other modules + the 22 `symbol ... is not defined` units | +223 (74 units) | the second class is one cause: the PAL range holds a dtk auto name where the object has the USA name; the PAL-side rename (`USA_NAME = .sec:0xADDR`) or `pool_for` `=NAME` fixes 17 of 22 |
+| 25 | `customize` near misses | +37 (28 fragments) | regional fragments with PAL's layout offsets and pool primers rebuilt from PAL's `.rodata` (`customize.rel` equals the retail sha1) |
+| 26 | near misses of interview / profile / sel / title / main_rel | +49 (24 fragments) | same; `fn_16_4E90` converts `2.0f / (u16)fn_1_486C4(...)` (PAL: unsigned 16 bit) |
+| 27 | DOL `size` units (42) | +229 (63 fragments) | sub-interval fragments (`regional_split` = the contiguous identical functions, `source` = a copy of the USA file without the others); `dvdlow.c` as natural C (`DVDLowClearCallback` clears `WaitingCoverClose`, `size:0x1C`) |
+| 28 | REL `size` units (42) | +394 | PAL has no `size:` on its data objects, so dtk stretches them to the next symbol: 7 `size:` lines and renames in `config/GFZP01` place 5 whole units; new "code only" fragments (101, 330 functions, data stays the retail object's); 9 fragments that overlapped the new whole units lose GFZP01 |
+| 29 | `shift` and `covered` units (80) | +149 | 28 whole units replace the fragments that owned part of their range; 59 fragments lose GFZP01; `fn_80072014` is `rgn_fn_80073620` in PAL (the relocation of the PAL object of the range at the same offsets), which also unblocks `car_test_b/fn_1_7E8F4.c` |
+
+What the merge needed (so the next round does not rediscover it): the lots' own copies each named PAL addresses with USA names, and a pool map elsewhere still pointed at the old dtk auto name
+(`lbl_1_bss_6F730`, `LastResetEnd_801A9D18`, ...): seven entries were dropped (the key is now the PAL name itself) and three `...data.0` entries were pointed at the new name. After merging all lots,
+build PAL once and read the link errors: they name the pair. `version_sweep.py`'s size probe is only refreshed by the mtime of `config/GFZP01/symbols.txt`, so `touch` it after editing a module's
+`symbols.txt` (two lots lost over a thousand units to that stale probe); `layout_risks` reports only the first reason per unit; `verify` overwrites `plan.json` with the bisect state. None of these is fixed in the tool.
+
+What stays open, measured:
+
+- **Alignment, about 500 data units**: the PAL start address is 4 mod 8 and MWCC's `.data` section alignment is always 8 (`aligned(1/4/8)` and `pack(1/4)` all give `2**3`); enabling them together made `main_rel.rel`, `customize.rel`
+  and `profile.rel` differ. Closing it needs one object of the run at an 8-aligned PAL address or a new mechanism: owner decision.
+- **Content differs in PAL**: 53 units of lot 23 (the cheapest, `custom_memcard/fn_1_1312F0`, differs in four `lis` constants), the 12 language-table units and 59 USA-only language-string units of `main_rel` (`GER`/`FRE`/`SPA`/`ITA`), SDK build-stamp strings, GX (`GXData` +0xB8 from 0x410),
+  `CARDStatEx`, `GXPerf`, `sasnd_fx`: regional-fragment or matching work.
+- **Collapsed REL TUs with data of their own** (`game` 133 functions, `rob` 55, `toolkit` 34, `winning` 39, `title` 30, `load` 25, `screen_effect_b` 21, `emblem` 17): their PAL text matches by content but the old regional prologue plus the USA blocks does not compile (three tries of three); text-only pieces are needed.
+- **Needs an owner go** (each would raise the 777 devices, or touches `config/original_assembly.json`): 10 `interview` units (+21 functions, 777 -> 781; trial patch `lot26_trial_ivmarkers.patch`), 3 `customize` units (`_epilog`, `fn_3_ACF4`, `toolkit_b/fn_3_2BFB4`, +12 functions, 777 -> 780), 13 + 65 DOL functions behind marked macros (777 -> 792 at least),
+  9 block-level markers (`fn_17_4E50`, `fn_1_F6A8`, `fn_1_A2A70`, `fn_1_A4BC8`, `fn_16_18CC`, `fn_1_9BBE4`, `fn_1_EB8F4`, `fn_1_ED540`, `fn_1_14A328`), `replay_mode.c` and `pilotpoint.c` (14 markers; PAL has 0x84 fewer bytes of code), 17 asm bodies of lot 27 refused by lint A3 (the registry is keyed by path; their sha256 equal the registry's) and 4 asm functions of lot 29 (`InitMetroTRK`, `_BBA`, `fn_80024E6C`, `fn_80025004`), `camera_c/fn_1_B870`.
+- **`lbl_80095EC0`** (DOL): placed, but `assets/lbl_80095EC0.inc` is extracted by `config/GFZE01/config.yml` and `config/GFZP01/config.yml` has no such entry.
+- **Weakest evidence**: 31 lot 20 units rest on content inside a named-neighbour window only (sdata2 constants 0.0, 1.0, 3.0: the link cannot tell two identical 8-byte slots apart); the PAL `.bss` placements of lots 21 to 23 rest on the relocation chain and named neighbours, since `.bss` has no bytes.
+- **Audit**: the PAL copies repeat USA findings under their own paths (379 new rows at `med` or above, 391 of the 422 path mentions in regional copies; the three outside them are `T-narrow` rows for `lbl_3_bss_21960` passed through `u32` in `CARDUnlock.c` and `archive.c`, USA files this commit does not touch; not investigated); the baseline was refreshed, none of the new rows is triaged. Nothing here is compiled by the port yet.
+- JP is untouched: no JP mark was added or changed (no `orig/GFZJ01`).
+
 ### What the sweep taught about dtk and the link
 
 - `dtk dol split` refuses a split that starts or ends inside a function it detected, and `symbols.txt` of PAL gives the size of few functions: the plan
@@ -224,8 +261,8 @@ AArch64, on an NRO of about 18 MB today.
 
 ## Blockers, in order
 
-- **PAL coverage** (above): 28.0 % of the PAL code is verified C after the sweep, its second pass and the regional fragments of lot 19 (47.0 % of the code functions); what limits it now is regional
-  fragments (PAL's layout differences) and naming for the `noname` data (table above). This, not the NRO packaging, is what limits a PAL build.
+- **PAL coverage** (above): 56.9 % of the PAL functions are verified C after the sweep, its two passes, the fragments of lot 19 and PAL round 2 (most of the gain of round 2 is data units: lots 21 and 22 alone are 3,790 data symbols of the 5,025; the code share rose less); what limits it now is
+  the alignment class, PAL-only text and the owner decisions listed under round 2. This, not the NRO packaging, is what limits a PAL build.
 - **JP**: `orig/GFZJ01` is not in this checkout, so JP cannot be rebuilt or verified here; its numbers come from the committed
   `matching_for` marks. The owner's JP image is needed to go further.
 - **PAL on the port today**: the console stays on a black screen (the port's README: the USA code asks for files a PAL disc names

@@ -97,3 +97,4 @@ lbl_17_data_640A0 = .data:0x00066474; // type:object
 lbl_17_data_6445C = .data:0x0006682C; // type:object
 lbl_17_data_644E8 = .data:0x000668C4; // type:object
 lbl_17_data_644F8 = .data:0x000668D4; // type:object
+fn_17_1794 = .text:0x000017C4; // type:function size:0x4
