@@ -11264,5 +11264,448 @@
     "regional_split": [
       "\t.bss        start:0x00000540 end:0x00000550 align:16"
     ]
+  },
+  {
+    "module": "customize",
+    "source": "rel/customize/_prolog/_epilog.c",
+    "symbols": [
+      "_epilog"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [],
+    "pool": {
+      "...bss.0": "lbl_3_bss_0",
+      "@14": "lbl_3_rodata_44",
+      "_epilog__fzgx_obj_lbl_3_bss_2084C": "lbl_3_bss_2084C",
+      "_epilog__fzgx_obj_lbl_3_bss_20850": "lbl_3_bss_20850",
+      "_epilog__fzgx_obj_lbl_3_bss_241E0": "lbl_3_bss_241E0",
+      "_epilog__lbl_3_bss_0": "lbl_3_bss_0",
+      "_epilog__lbl_3_bss_140": "lbl_3_bss_140",
+      "_epilog__lbl_3_bss_20854__fzgx_offset_0": "lbl_3_bss_20854",
+      "_epilog__lbl_3_bss_C__fzgx_offset_4": "lbl_3_bss_C+0x4"
+    },
+    "tu": "rel/customize/_prolog_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00000944 end:0x00000AF8 align:4"
+    ]
+  },
+  {
+    "module": "customize",
+    "source": "rel/customize/customize/fn_3_ACF4.c",
+    "symbols": [
+      "fn_3_ACF4",
+      "fn_3_AE74",
+      "fn_3_B270",
+      "fn_3_B5FC",
+      "fn_3_B6E4",
+      "fn_3_B984",
+      "fn_3_BA74",
+      "fn_3_BC60",
+      "fn_3_BD00",
+      "fn_3_BD30"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [],
+    "collapsed": true,
+    "pool": {
+      "...bss.0": "lbl_3_bss_0",
+      "...data.0": "lbl_3_data_0",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_0": "lbl_3_bss_0",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_120": "lbl_3_bss_120",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_140": "lbl_3_bss_140",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_18": "lbl_3_bss_18",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_20844": "lbl_3_bss_20844",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_20848": "lbl_3_bss_20848",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_2084C": "lbl_3_bss_2084C",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_20850": "lbl_3_bss_20850",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_20854": "lbl_3_bss_20854",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_20860": "lbl_3_bss_20860",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_21960": "lbl_3_bss_21960",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_241E0": "lbl_3_bss_241E0",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_24370": "lbl_3_bss_24370",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_2437C": "lbl_3_bss_2437C",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_243A8": "lbl_3_bss_243A8",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_8": "lbl_3_bss_8",
+      "fn_3_ACF4__fzgx_obj_lbl_3_bss_C": "lbl_3_bss_C",
+      "fn_3_ACF4__fzgx_pool_init_fzgx_obj_lbl_3_data_0": "lbl_3_data_0",
+      "fzgx_obj_lbl_3_bss_20": "lbl_3_bss_20",
+      "fzgx_obj_lbl_3_bss_F0": "lbl_3_bss_F0",
+      "lbl_3_data_11DC": "lbl_3_data_2D40"
+    },
+    "tu": "rel/customize/customize_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x0000ACF4 end:0x0000BD98 align:4"
+    ]
+  },
+  {
+    "module": "customize",
+    "source": "rel/customize/toolkit_b/fn_3_2BFB4.c",
+    "symbols": [
+      "fn_3_2BFB4"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "tu": "rel/customize/toolkit_b_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x0002BFB4 end:0x0002C164 align:4"
+    ],
+    "pool": {
+      "lbl_3_data_3D50": "lbl_3_data_6CA8",
+      "lbl_3_rodata_768": "lbl_3_rodata_788"
+    }
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/_epilog.c",
+    "symbols": [
+      "_epilog",
+      "fn_17_23C",
+      "fn_17_2B4",
+      "fn_17_394",
+      "fn_17_3F0"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "pool": {
+      "lbl_17_data_63E30": "lbl_17_data_66204"
+    },
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x000001DC end:0x000006C8 align:4"
+    ]
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/fn_17_2D24.c",
+    "symbols": [
+      "fn_17_2D24",
+      "fn_17_2D5C"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "collapsed": true,
+    "pool": {
+      "...bss.0": "lbl_17_bss_0",
+      "fn_17_72BC": "fn_17_731C",
+      "fn_17_72C0": "fn_17_7320"
+    },
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00002D24 end:0x00003090 align:4"
+    ]
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/fn_17_4858.c",
+    "symbols": [
+      "fn_17_4858",
+      "fn_17_48D0",
+      "fn_17_49B8",
+      "fn_17_49BC",
+      "fn_17_49DC"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "collapsed": true,
+    "pool": {
+      "...bss.0": "lbl_17_bss_0",
+      "...data.0": "lbl_17_data_0",
+      "@25": "lbl_17_data_0+0x63E50",
+      "@30": "lbl_17_data_0+0x640F8",
+      "@31": "lbl_17_data_0+0x64108",
+      "@32": "lbl_17_data_0+0x6410C",
+      "@33": "lbl_17_data_0+0x64120",
+      "@34": "lbl_17_data_0+0x64134",
+      "@35": "lbl_17_data_0+0x64140",
+      "@97": "lbl_17_rodata_18",
+      "lbl_17_data_63E50": "lbl_17_data_66224"
+    },
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00004858 end:0x00004E50 align:4"
+    ]
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/fn_17_65F4.c",
+    "symbols": [
+      "fn_17_65F4",
+      "fn_17_66C0"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "collapsed": true,
+    "pool": {
+      "...bss.0": "lbl_17_bss_0",
+      "...rodata.0": "lbl_17_rodata_0",
+      "@13": "lbl_17_bss_0+0x18",
+      "@22": "lbl_17_bss_0+0x20",
+      "@36": "lbl_17_bss_0+0x24C",
+      "@37": "lbl_17_bss_0+0x250",
+      "@38": "lbl_17_bss_0+0x254",
+      "@39": "lbl_17_bss_0+0x258"
+    },
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x000065F4 end:0x000067C4 align:4"
+    ]
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/fn_17_6B2C.c",
+    "symbols": [
+      "fn_17_6B2C",
+      "fn_17_6C30"
+    ],
+    "status": "matching",
+    "mw_version": null,
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "pool": {
+      "...data.0": "lbl_17_data_0",
+      "fn_17_6B2C__fzgx_obj_lbl_17_bss_D8": "lbl_17_bss_D8"
+    },
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00006B2C end:0x00006D60 align:4"
+    ]
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/fn_17_6D60.c",
+    "symbols": [
+      "fn_17_6D60"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00006D60 end:0x00006F30 align:4"
+    ],
+    "pool": {}
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/fn_17_1DA4.c",
+    "symbols": [
+      "fn_17_1DA4"
+    ],
+    "status": "matching",
+    "mw_version": null,
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "pool": {
+      "...bss.0": "lbl_17_bss_0",
+      "...data.0": "lbl_17_data_0",
+      "...rodata.0": "lbl_17_rodata_0",
+      "@110": "lbl_17_rodata_68",
+      "@17": "lbl_17_rodata_18",
+      "@19": "lbl_17_rodata_20",
+      "fn_17_1DA4__fzgx_obj_lbl_17_bss_0": "lbl_17_bss_0",
+      "fn_17_1DA4__fzgx_obj_lbl_17_bss_10": "lbl_17_bss_10",
+      "fn_17_1DA4__fzgx_obj_lbl_17_bss_58": "lbl_17_bss_58",
+      "fn_17_1DA4__fzgx_obj_lbl_17_bss_60": "lbl_17_bss_60",
+      "fn_17_1DA4__fzgx_obj_lbl_17_bss_D8": "lbl_17_bss_D8",
+      "fn_17_1DA4__fzgx_obj_lbl_17_bss_FA": "lbl_17_bss_D8+0x22",
+      "fn_17_1DA4__fzgx_obj_lbl_17_data_0": "lbl_17_data_0",
+      "fn_17_1DA4__lbl_17_bss_58__fzgx_offset_4": "lbl_17_bss_58+0x4",
+      "fn_17_1DA4__lbl_17_bss_D8__fzgx_offset_20": "lbl_17_bss_D8+0x20",
+      "fn_17_1DA4__lbl_17_bss_FA__fzgx_offset_12": "lbl_17_bss_D8+0x34",
+      "fn_17_1DA4__lbl_17_bss_FA__fzgx_offset_1E": "lbl_17_bss_D8+0x40",
+      "fn_17_1DA4__lbl_17_bss_FA__fzgx_offset_2E": "lbl_17_bss_D8+0x50",
+      "fn_17_1DA4__lbl_17_bss_FA__fzgx_offset_6": "lbl_17_bss_D8+0x28",
+      "fn_17_1DA4__lbl_17_bss_FA__fzgx_offset_A": "lbl_17_bss_D8+0x2C",
+      "fn_17_1DA4__lbl_17_bss_FA__fzgx_offset_E": "lbl_17_bss_D8+0x30"
+    },
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00001DA4 end:0x00002414 align:4"
+    ]
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/fn_17_2414.c",
+    "symbols": [
+      "fn_17_2414"
+    ],
+    "status": "matching",
+    "mw_version": null,
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "pool": {
+      "...rodata.0": "lbl_17_rodata_0",
+      "@17": "lbl_17_rodata_20",
+      "@26": "lbl_17_rodata_3C",
+      "@35": "lbl_17_rodata_68",
+      "...bss.0": "lbl_17_bss_0",
+      "...data.0": "lbl_17_data_0",
+      "fn_17_2414__fzgx_obj_lbl_17_bss_0": "lbl_17_bss_0",
+      "fn_17_2414__fzgx_obj_lbl_17_bss_10": "lbl_17_bss_10",
+      "fn_17_2414__fzgx_obj_lbl_17_bss_54": "lbl_17_bss_54",
+      "fn_17_2414__fzgx_obj_lbl_17_bss_60": "lbl_17_bss_60",
+      "fn_17_2414__fzgx_obj_lbl_17_bss_D8": "lbl_17_bss_D8",
+      "fn_17_2414__fzgx_obj_lbl_17_bss_FA": "lbl_17_bss_D8+0x22",
+      "fn_17_2414__fzgx_obj_lbl_17_data_0": "lbl_17_data_0",
+      "fn_17_2414__lbl_17_bss_D8__fzgx_offset_20": "lbl_17_bss_D8+0x20",
+      "fn_17_2414__lbl_17_bss_FA__fzgx_offset_12": "lbl_17_bss_D8+0x34",
+      "fn_17_2414__lbl_17_bss_FA__fzgx_offset_1E": "lbl_17_bss_D8+0x40",
+      "fn_17_2414__lbl_17_bss_FA__fzgx_offset_6": "lbl_17_bss_D8+0x28",
+      "fn_17_2414__lbl_17_bss_FA__fzgx_offset_A": "lbl_17_bss_D8+0x2C"
+    },
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00002414 end:0x00002938 align:4"
+    ]
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/fn_17_2938.c",
+    "symbols": [
+      "fn_17_2938"
+    ],
+    "status": "matching",
+    "mw_version": "GC/1.3.2",
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "pool": {
+      "...bss.0": "lbl_17_bss_0",
+      "...data.0": "lbl_17_data_0",
+      "@17": "lbl_17_rodata_20",
+      "@36": "lbl_17_rodata_38",
+      "@68": "lbl_17_data_63E50",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_0": "lbl_17_bss_0",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_10": "lbl_17_bss_10",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_14": "lbl_17_bss_14",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_18": "lbl_17_bss_18",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_20": "lbl_17_bss_20",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_54": "lbl_17_bss_54",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_58": "lbl_17_bss_58",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_60": "lbl_17_bss_60",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_D8": "lbl_17_bss_D8",
+      "fn_17_2938__fzgx_obj_lbl_17_bss_FA": "lbl_17_bss_D8+0x22",
+      "fn_17_2938__fzgx_obj_lbl_17_data_0": "lbl_17_data_0",
+      "fn_17_2938__lbl_17_bss_18__fzgx_offset_4": "lbl_17_bss_18+0x4",
+      "fn_17_2938__lbl_17_bss_58__fzgx_offset_4": "lbl_17_bss_58+0x4",
+      "fn_17_2938__lbl_17_bss_D8__fzgx_offset_20": "lbl_17_bss_D8+0x20",
+      "fn_17_2938__lbl_17_bss_FA__fzgx_offset_12": "lbl_17_bss_D8+0x34",
+      "fn_17_2938__lbl_17_bss_FA__fzgx_offset_16": "lbl_17_bss_D8+0x38",
+      "fn_17_2938__lbl_17_bss_FA__fzgx_offset_1A": "lbl_17_bss_D8+0x3C",
+      "fn_17_2938__lbl_17_bss_FA__fzgx_offset_1E": "lbl_17_bss_D8+0x40",
+      "fn_17_2938__lbl_17_bss_FA__fzgx_offset_6": "lbl_17_bss_D8+0x28",
+      "fn_17_2938__lbl_17_bss_FA__fzgx_offset_A": "lbl_17_bss_D8+0x2C",
+      "fn_17_2938__lbl_17_bss_FA__fzgx_offset_E": "lbl_17_bss_D8+0x30",
+      "fn_17_72C0": "fn_17_7320"
+    },
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00002938 end:0x00002B9C align:4"
+    ]
+  },
+  {
+    "module": "interview",
+    "source": "rel/interview/interview/fn_17_DB4.c",
+    "symbols": [
+      "fn_17_DB4"
+    ],
+    "status": "matching",
+    "mw_version": null,
+    "extra_cflags": [
+      "-fp_contract",
+      "off"
+    ],
+    "pool": {
+      "...bss.0": "lbl_17_bss_0",
+      "...data.0": "lbl_17_data_0",
+      "fn_17_DB4__fzgx_obj_lbl_17_bss_0": "lbl_17_bss_0",
+      "fn_17_DB4__fzgx_obj_lbl_17_bss_10": "lbl_17_bss_10",
+      "fn_17_DB4__fzgx_obj_lbl_17_bss_24": "lbl_17_bss_24",
+      "fn_17_DB4__fzgx_obj_lbl_17_bss_54": "lbl_17_bss_54",
+      "fn_17_DB4__fzgx_obj_lbl_17_bss_58": "lbl_17_bss_58",
+      "fn_17_DB4__fzgx_obj_lbl_17_bss_D8": "lbl_17_bss_D8",
+      "fn_17_DB4__fzgx_obj_lbl_17_bss_FA": "lbl_17_bss_D8+0x22",
+      "fn_17_DB4__fzgx_obj_lbl_17_data_0": "lbl_17_data_0",
+      "fn_17_DB4__lbl_17_bss_24__fzgx_offset_4": "lbl_17_bss_24+0x4",
+      "fn_17_DB4__lbl_17_bss_D8__fzgx_offset_20": "lbl_17_bss_D8+0x20",
+      "fn_17_DB4__lbl_17_bss_FA__fzgx_offset_2": "lbl_17_bss_D8+0x24",
+      "fn_17_DB4__lbl_17_bss_FA__fzgx_offset_4": "lbl_17_bss_D8+0x26",
+      "fn_17_DB4__lbl_17_bss_FA__fzgx_offset_6": "lbl_17_bss_D8+0x28"
+    },
+    "tu": "rel/interview/interview_pal_regional.c",
+    "matching_for": [
+      "GFZP01"
+    ],
+    "regional_split": [
+      "\t.text       start:0x00000DB4 end:0x00001794 align:4"
+    ]
   }
 ]

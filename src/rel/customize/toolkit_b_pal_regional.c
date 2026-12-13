@@ -5968,3 +5968,97 @@ void fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected) {
 }
 #undef PULSE
 /* fzgx:end fn_3_2B778 */
+
+/* fzgx:begin fn_3_2BFB4 */
+/* Retail reads the garage's string table as lbl_3_data_3D50 + 0x8f8 + 4 * index and its two format
+   strings as lbl_3_data_3D50 + 0xe58/0xe60; they are lbl_3_data_4648 (a table of pointers, 8 bytes each
+   on LP64) and lbl_3_data_4BA0. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define TB_V2_ROW(v2) ((v2) + 0x14f0)
+#define TB_V2_ROW0(p) ((u8 *)(p) + 0x14f0)
+#define TB_V2_STEP(v2, idx) ((v2) + ((idx) << 2))
+#define TB_READ(v2, k) (*(u32 *)((v2) + (k)))
+#define TB_STR(p, off, objoff) ((const char *)((u8 *)(p) + (off)))
+#else
+#define TB_V2_ROW(v2) ((u8 *)&lbl_3_data_4648)
+#define TB_V2_ROW0(p) ((void)(p), (u8 *)&lbl_3_data_4648)
+#define TB_V2_STEP(v2, idx) ((v2) + (idx) * sizeof(u8 *))
+#define TB_READ(v2, k) ((uptr)*(u8 **)((v2) + (k) / 4 * sizeof(u8 *)))
+#define TB_STR(p, off, objoff) (((void)(p), (const char *)lbl_3_data_4BA0 + (objoff)))
+#endif
+
+struct fn_3_2BFB4_lbl_3_rodata_788 {
+    u8 pad_0[0x234];
+    f32 unk_234;
+    u8 pad_238[0x1FC];
+    f32 unk_434;
+    u8 pad_438[0x25C];
+    f32 unk_694;
+};
+
+struct fn_3_2BFB4_lbl_3_data_3D50 {
+    u8 pad_0[0x8F8];
+    u8 unk_8F8[0x800];
+};
+
+
+#pragma opt_propagation off
+void fn_3_2BFB4(void) {
+    struct fn_3_2BFB4_lbl_3_data_3D50 *p_lbl_3_data_3D50;
+    struct fn_3_2BFB4_lbl_3_rodata_788 *p_lbl_3_rodata_768;
+    u8 * v2;
+    u8 t5;
+    f32 v4;
+    f32 v1;
+    f32 v0;
+    struct { u32 a[66]; } loc_60;
+    FontDrawPacket loc_8;
+    uptr lab_t3;
+
+    p_lbl_3_data_3D50 = (struct fn_3_2BFB4_lbl_3_data_3D50 *)&(*((struct fn_3_2BFB4_lbl_3_data_3D50 *)&lbl_3_data_3D50));
+    p_lbl_3_rodata_768 = (struct fn_3_2BFB4_lbl_3_rodata_788 *)&(*((struct fn_3_2BFB4_lbl_3_rodata_788 *)&lbl_3_rodata_768));
+    fn_1_133DBC(1);
+    fn_1_134AD4();
+    fn_1_13ABA8(0);
+    loc_8 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
+
+
+    v0 = TOOLKIT_B_POOL768(p_lbl_3_rodata_768, unk_694);
+    v1 = TOOLKIT_B_POOL768(p_lbl_3_rodata_768, unk_434);
+    v4 = TOOLKIT_B_POOL768(p_lbl_3_rodata_768, unk_234);
+    loc_8.image = (0x10000 - 31485);
+    loc_8.x = v0;
+    loc_8.y = v1;
+    loc_8.z = v4;
+    loc_8.flags = 10;
+    fn_1_4F734((FontDrawPacket *)&loc_8);
+    fn_1_13ABA8(0x24000000);
+    if ((sptr)(*((struct fn_3_2BFB4_lbl_801A66B4 *)&lbl_801A66B4)).unk_0 == 0) {
+    t5 = fn_1_B7C00();
+    if ((t5 & 0x1) != 0) {
+    v2 = (u8 *)(p_lbl_3_data_3D50);
+    v2 = TB_V2_ROW(v2);
+    v2 = TB_V2_STEP(v2, (s16)(*((struct fn_3_2BFB4_lbl_801A66B4 *)&lbl_801A66B4)).unk_0);
+    lab_t3 = TB_READ(v2, 0x4f8);
+    sprintf((char *)&loc_60, TB_STR(p_lbl_3_data_3D50, 0x1a4c, 8), TB_READ(v2, 0x4e0), lab_t3);
+    } else {
+    if ((((t5) & ((0xFF) & (0x2)))) != 0) {
+    v2 = TB_V2_ROW0(p_lbl_3_data_3D50);
+    v2 = TB_V2_STEP(v2, (s16)(*((struct fn_3_2BFB4_lbl_801A66B4 *)&lbl_801A66B4)).unk_0);
+    lab_t3 = TB_READ(v2, 0x510);
+    sprintf(((char *)&loc_60), TB_STR(p_lbl_3_data_3D50, 0x1a4c, 8), TB_READ(v2, 0x4e0), lab_t3);
+    } else {
+    v2 = TB_V2_ROW0(p_lbl_3_data_3D50);
+    v2 = TB_V2_STEP(v2, (s16)(*((struct fn_3_2BFB4_lbl_801A66B4 *)&lbl_801A66B4)).unk_0);
+    sprintf((char *)&loc_60, TB_STR(p_lbl_3_data_3D50, 0x1a54, 0x10), TB_READ(v2, 0x4e0));
+    }
+    }
+    } else {
+    v2 = TB_V2_ROW0(p_lbl_3_data_3D50);
+    v2 = (u8 *)TB_V2_STEP(v2, (s16)(*((struct fn_3_2BFB4_lbl_801A66B4 *)&lbl_801A66B4)).unk_0);
+    sprintf((char *)&loc_60, TB_STR(p_lbl_3_data_3D50, 0x1a54, 0x10), TB_READ(v2, 0x4e0));
+    }
+    fn_1_138120(&loc_60);
+}
+#pragma opt_propagation reset
+/* fzgx:end fn_3_2BFB4 */

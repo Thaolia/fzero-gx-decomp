@@ -463,6 +463,141 @@ void _prolog(void) {
 }
 /* fzgx:end _prolog */
 
+/* fzgx:begin _epilog */
+#include "rel/customize/globals.h"
+
+extern void fn_8006CE1C(f32);
+extern uptr fn_1_435C(uptr);
+extern void fn_1_46B4(int, void *, const char *, int);
+extern void fn_1_48140(int);
+extern void fn_80008BEC(void *, int, u32);
+
+typedef struct {
+    u8 pad[0x60];
+    uptr buffer; /* fn_1_8D168 frees it */
+} EpilogSlot;
+
+#ifdef __MWERKS__
+Obj_3_bss_0 _epilog__lbl_3_bss_0;
+#else
+FZGX_OWNER(lbl_3_bss_0);
+#define _epilog__lbl_3_bss_0 (*(Obj_3_bss_0 *)(lbl_3_bss_0__fzgx_owner + 0x0))
+#endif
+u8 _epilog__fzgx_pool_epilog_bss_8[8];
+#ifdef __MWERKS__
+uptr _epilog__lbl_3_bss_C__fzgx_offset_4;
+#else
+/* the heap buffer _prolog allocates (retail lbl_3_bss_C + 4): one object, wider than the retail slot */
+#define _epilog__lbl_3_bss_C__fzgx_offset_4 _prolog__lbl_3_bss_C__fzgx_offset_4
+#endif
+u8 _epilog__fzgx_pool_epilog_bss_14[0x12C];
+#ifdef __MWERKS__
+Obj_3_bss_140 _epilog__lbl_3_bss_140;
+#else
+FZGX_OWNER(lbl_3_bss_140);
+#define _epilog__lbl_3_bss_140 (*(Obj_3_bss_140 *)(lbl_3_bss_140__fzgx_owner + 0x0))
+#endif
+u8 _epilog__fzgx_pool_epilog_bss_20844[8];
+#ifdef __MWERKS__
+uptr _epilog__fzgx_obj_lbl_3_bss_2084C;
+#else
+FZGX_OWNER(lbl_3_bss_2084C);
+#define _epilog__fzgx_obj_lbl_3_bss_2084C (*(uptr *)(lbl_3_bss_2084C__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
+uptr _epilog__fzgx_obj_lbl_3_bss_20850;
+#else
+FZGX_OWNER(lbl_3_bss_20850);
+#define _epilog__fzgx_obj_lbl_3_bss_20850 (*(uptr *)(lbl_3_bss_20850__fzgx_owner + 0x0))
+#endif
+#ifdef __MWERKS__
+uptr _epilog__lbl_3_bss_20854__fzgx_offset_0;
+#else
+#define _epilog__lbl_3_bss_20854__fzgx_offset_0 lbl_3_bss_20854[0]
+#endif
+u8 _epilog__fzgx_pool_epilog_bss_20858[0x241E0 - 0x20858];
+#ifdef __MWERKS__
+EpilogSlot _epilog__fzgx_obj_lbl_3_bss_241E0[4];
+#else
+FZGX_OWNER(lbl_3_bss_241E0);
+#define _epilog__fzgx_obj_lbl_3_bss_241E0 (*(EpilogSlot (*)[4])(lbl_3_bss_241E0__fzgx_owner + 0x0))
+#endif
+
+typedef struct {
+    u8 pad0[0x2CC8];
+    char strA[0x1C];
+    char strB[0x5C];
+    char file[0x3C];
+    char fmt[0x10];
+} EpilogData;
+
+/* Retail reads these strings as lbl_3_data_0 + 0x1164 and up; they are members of lbl_3_data_1134 and
+   lbl_3_data_11DC. */
+#ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
+#define EPILOG_STR_A(data) ((data)->strA)
+#define EPILOG_STR_B(data) ((data)->strB)
+#define EPILOG_FILE(data) ((data)->file)
+#define EPILOG_FMT(data) ((data)->fmt)
+#else
+extern u8 lbl_3_data_11DC[0x54];
+#define EPILOG_STR_A(data) ((void)(data), lbl_3_data_1134.vehicle_archive)
+#define EPILOG_STR_B(data) ((void)(data), lbl_3_data_1134.parts_archive)
+#define EPILOG_FILE(data) ((void)(data), (char *)lbl_3_data_11DC)
+#define EPILOG_FMT(data) ((void)(data), (char *)lbl_3_data_11DC + 0x3C)
+#endif
+
+#pragma section RX ".fzgxpool"
+__declspec(section ".fzgxpool") void fzgx_bss_layout__epilog(void) {
+    fn_80008BEC(&_epilog__lbl_3_bss_0, 0, sizeof(_epilog__lbl_3_bss_0));
+    fn_80008BEC(_epilog__fzgx_pool_epilog_bss_8, 0, sizeof(_epilog__fzgx_pool_epilog_bss_8));
+    fn_80008BEC(&_epilog__lbl_3_bss_C__fzgx_offset_4, 0, sizeof(_epilog__lbl_3_bss_C__fzgx_offset_4));
+    fn_80008BEC(_epilog__fzgx_pool_epilog_bss_14, 0, sizeof(_epilog__fzgx_pool_epilog_bss_14));
+    fn_80008BEC(&_epilog__lbl_3_bss_140, 0, sizeof(_epilog__lbl_3_bss_140));
+    fn_80008BEC(_epilog__fzgx_pool_epilog_bss_20844, 0, sizeof(_epilog__fzgx_pool_epilog_bss_20844));
+    fn_80008BEC(&_epilog__fzgx_obj_lbl_3_bss_2084C, 0, sizeof(_epilog__fzgx_obj_lbl_3_bss_2084C));
+    fn_80008BEC(&_epilog__fzgx_obj_lbl_3_bss_20850, 0, sizeof(_epilog__fzgx_obj_lbl_3_bss_20850));
+    fn_80008BEC(&_epilog__lbl_3_bss_20854__fzgx_offset_0, 0, sizeof(_epilog__lbl_3_bss_20854__fzgx_offset_0));
+    fn_80008BEC(_epilog__fzgx_pool_epilog_bss_20858, 0, sizeof(_epilog__fzgx_pool_epilog_bss_20858));
+    fn_80008BEC(_epilog__fzgx_obj_lbl_3_bss_241E0, 0, sizeof(_epilog__fzgx_obj_lbl_3_bss_241E0));
+}
+
+void _epilog(void) {
+    EpilogData *data;
+    u16 i;
+
+    data = (EpilogData *)&lbl_3_data_0;
+    fn_8006CE1C(0.0f);
+    fn_1_3C78();
+    fn_1_435C(_epilog__fzgx_obj_lbl_3_bss_2084C);
+    fn_1_41A8();
+    fn_1_435C(_epilog__fzgx_obj_lbl_3_bss_20850);
+    fn_1_41A8();
+    fn_1_6400();
+    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__lbl_3_bss_C__fzgx_offset_4, EPILOG_FILE(data), 0x483);
+    _epilog__lbl_3_bss_C__fzgx_offset_4 = 0;
+    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__fzgx_obj_lbl_3_bss_2084C, EPILOG_FILE(data), 0x486);
+    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__fzgx_obj_lbl_3_bss_20850, EPILOG_FILE(data), 0x487);
+    OSReport(EPILOG_FMT(data), lbl_801A66C8[0]);
+    fn_1_46B4((*(u32 (*)[])&lbl_801A6410)[0], (void *)_epilog__lbl_3_bss_20854__fzgx_offset_0, EPILOG_FILE(data), 0x48A);
+    _epilog__lbl_3_bss_20854__fzgx_offset_0 = 0;
+    for (i = 0; i < 4; i++) {
+        fn_1_8D168(&_epilog__fzgx_obj_lbl_3_bss_241E0[i]);
+    }
+    fn_1_48140(0x9A);
+    fn_1_48140(0x89);
+    fn_1_412A0(1);
+    fn_1_412A0(3);
+    fn_80008BEC(&_epilog__lbl_3_bss_140, 0, 0x20700);
+    fn_3_11FA0();
+    fn_3_130A8();
+    lbl_1_bss_970.unk_4 = 0;
+    fn_1_56298(0.0f, 0.0f, 0.0f, 0.0f);
+    fn_1_A0AA4();
+    fn_1_46DC4((sptr)EPILOG_STR_A(data));
+    fn_1_46DC4((sptr)EPILOG_STR_B(data));
+}
+/* fzgx:end _epilog */
+
 /* fzgx:begin fn_3_5500 */
 typedef struct {
     u8 r, g, b, a;
