@@ -16,6 +16,7 @@
 #include "rel/main_rel/game_slot.h"
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/game_link.h"
+#include "rel/main_rel/replay_racer.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -4548,6 +4549,14 @@ static void apply_handicap(Input *in, Racer *r, f32 diff) {
  r->unk_4DC=1.0f-(f32)(0.2f*diff);
 }
 
+#ifndef __MWERKS__
+u8 fzgx_replay_racer_side[4][REPLAY_RACER_SLOTS];
+#endif
+#define REPLAY_STATE38(i) REPLAY_RACER_BYTE((&lbl_1_bss_7EFD8.unk_38), 4, 0, i)
+#define REPLAY_STATE3C(i) REPLAY_RACER_BYTE((&lbl_1_bss_7EFD8.unk_3C), 4, 1, i)
+#define REPLAY_RUMBLE_D70(i) REPLAY_RACER_BYTE(lbl_1_bss_D70, 8, 2, i)
+#define REPLAY_RUMBLE_2B60(i) REPLAY_RACER_BYTE(lbl_1_data_2B60, 4, 3, i)
+
 void fn_1_331EC(Racer *r) {
  Input in;
  s32 freeze=0;
@@ -4584,15 +4593,15 @@ void fn_1_331EC(Racer *r) {
   if(lbl_1_bss_3C30.unk_0&0x800000) {
    if(!fn_1_F2F34()) {
     r->unk_590=fn_1_3BB0(r->unk_474);
-    (&lbl_1_bss_7EFD8.unk_38)[r->unk_4]=r->unk_590;
-    (&lbl_1_bss_7EFD8.unk_3C)[r->unk_4]=lbl_1_data_2B60[r->unk_4];
-    lbl_1_bss_D70[r->unk_4]=lbl_1_data_2B60[r->unk_4];
+    REPLAY_STATE38(r->unk_4)=r->unk_590;
+    REPLAY_STATE3C(r->unk_4)=REPLAY_RUMBLE_2B60(r->unk_4);
+    REPLAY_RUMBLE_D70(r->unk_4)=REPLAY_RUMBLE_2B60(r->unk_4);
    } else {
-    r->unk_590=(&lbl_1_bss_7EFD8.unk_38)[r->unk_4];
-    lbl_1_bss_D70[r->unk_4]=(&lbl_1_bss_7EFD8.unk_3C)[r->unk_4];
+    r->unk_590=REPLAY_STATE38(r->unk_4);
+    REPLAY_RUMBLE_D70(r->unk_4)=REPLAY_STATE3C(r->unk_4);
    }
   } else {
-   lbl_1_bss_D70[r->unk_4]=lbl_1_data_2B60[r->unk_4];
+   REPLAY_RUMBLE_D70(r->unk_4)=REPLAY_RUMBLE_2B60(r->unk_4);
    r->unk_590=fn_1_3BB0(r->unk_474);
   }
  } else if(!(lbl_1_bss_3C30.unk_0&0x800) && lbl_1_bss_26B48 && r->unk_474!=-1) {
@@ -4623,6 +4632,10 @@ void fn_1_331EC(Racer *r) {
  if(lbl_1_bss_3C30.unk_0&0x8000) r->unk_0 |=1;
  if(lbl_1_bss_26B20[r->unk_4] && lbl_1_bss_3C2A==42) r->unk_0 |=1;
 }
+#undef REPLAY_STATE38
+#undef REPLAY_STATE3C
+#undef REPLAY_RUMBLE_D70
+#undef REPLAY_RUMBLE_2B60
 /* fzgx:end fn_1_331EC */
 
 /* fzgx:begin fn_1_33890 */
