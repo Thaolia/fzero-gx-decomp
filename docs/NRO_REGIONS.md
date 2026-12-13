@@ -19,13 +19,13 @@ drift from what the decomp links; it exits 1 if a selected file is missing under
 | Version | files | units | functions built from C | share | disc here |
 |---|---|---|---|---|---|
 | GFZE01 (USA) | 3,881 | 4,389 | 17,401 | 100 % | yes |
-| GFZP01 (PAL) | 1,035 (32 regional fragments) | 1,435 | 4,773 | 27.4 % | yes |
+| GFZP01 (PAL) | 1,044 (41 regional fragment files) | 1,447 | 4,871 | 28.0 % | yes |
 | GFZJ01 (JP) | 405 (33 regional fragments) | 665 | 3,368 | 19.4 % | no |
 
 By module (PAL / JP): `movie_module` 100 % / 100 %, `car_colchg` 100 % / 100 %, `main` (the DOL) 59.0 % / 38.0 %, `main_rel` 13.3 % / 8.4 %,
 `customize` 13.5 % / 8.4 %, `interview` 24.8 % / 2.1 %, `title` 11.3 % / 2.2 %, `sel` 2.8 % / 0 %, `option` 1.3 % / 1.3 %, and 0 % for `story`,
 `pilotpoint`, `winning`, `replay`, `movie`, `profile` on PAL (JP: `profile` 0.5 %, `sel` 0 %, the others 0 %). Before the sweep PAL was 16.7 % (2,910 functions;
-`main` 28.6 %, `main_rel` 7.4 %); the first pass (600 units) made it 24.0 % (4,174), the second pass (210 more units, lot 18) 27.4 % (4,773).
+`main` 28.6 %, `main_rel` 7.4 %); the first pass (600 units) made it 24.0 % (4,174), the second pass (210 more units, lot 18) 27.4 % (4,773); the regional fragments of lot 19 (below) 28.0 % (4,871).
 
 A USA-only unit is *not verified* for the other version, not *different*: PAL and JP build only the units that match their retail bytes
 (`matching_for`, default every version) from the USA splits moved to their addresses, and the rest of their code is the retail object.
@@ -138,6 +138,46 @@ Regional-fragment candidates (code units that do not match because of `reg` / `i
 `main_rel/sel_static_disp/fn_1_13F72C.c` 4, `profile/profile/fn_16_18CC.c` 4, `interview/interview/fn_17_4858.c` 3, `dol/dvd/dvdfs.c` 3,
 `main_rel/sound/fn_1_A4BC8.c` 3. The full list is the end of `version_sweep.py tables`.
 
+### Regional fragments for the near misses (r810 lot 19): 12 units, 98 functions, 28.0 %
+
+The near misses of the sweep are not naming jobs and not register allocation: the rows are the PAL values of the same C (assert line numbers, masks such as
+`0x28000000` -> `0x24000000`, data-layout offsets) and the names PAL's symbol tables give the same objects. A PAL fragment is the existing mechanism
+(`config/GFZE01/regional_fragments.json`, `matching_for: [GFZP01]`, `regional_split` = the USA split lines): a copy of the USA blocks of the unit in a
+`<tu>_pal_regional.c` (block units: the TU's prologue is copied with the device-marker items removed, a block that needs one is not cut) or, for a unit that is
+one whole source file, a copy `regional/<file>.c` named by the fragment's own `source` (a pool unit leaves the compile groups by `source`; `compile_source`
+does not take it out, which is why these fragments do not use it). The values in the copy are PAL's, read from the PAL retail object: the objdiff rows of the
+unit (our immediate or displacement against retail's) and the relocation tables of our object against the retail object of the range (`objdump -r`). The
+symbol names PAL gives otherwise (auto names such as `lbl_17_data_66224` where USA says `lbl_17_data_63E50`, `bootInfo_801A9D78`, `fn_4_BBB0` for a function the
+unit defines) go in the fragment's `pool` map (`tools/fzgx/poolfix.py`: a value `=NAME` renames a symbol the unit defines).
+
+Measured in a work copy of HEAD 10416c4a: `ninja build/GFZP01/ok` prints `16 files OK` and `dtk shasum -q -c config/GFZP01/build.sha1` exits 0 with the 12 fragments;
+`version_manifest.py` 0 problems, GFZP01 4,871 / 17,401 (28.0 %), code functions 3,478 of 7,395 (47.0 %); GFZE01 and GFZJ01 unchanged (the fragments are not read for
+USA), `devicecheck.py --expect 777`, `fzgx lint` 0 findings.
+
+| unit | functions | what PAL differs in |
+|---|---|---|
+| `dol/dvd/dvd.c` | 45 | the assert line of two functions (USA `0x287`, PAL `0x28a`); PAL names `bootInfo_801A9D78`, `DVDInitialized_801A9DB0`, `FirstTimeInBootrom_801A9DAC`, `lbl_801A9934` |
+| `dol/dvd/dvdfs.c` | 14 | assert lines of three functions (`0x2e6` -> `0x2ea`, `0x32c` -> `0x330`, `0x17b` -> `0x17f`, ...); names `lbl_801A9920`, `lbl_801267E8`; the function PAL names `fn_8001804C` (a callback table of the SDK refers to it) |
+| `rel/option/_prolog_c.c` | 10 | the constant `0x28000000` -> `0x24000000` (`lis r3, 0x2800` -> `0x2400`); two function names (`fn_4_BBB0`, `fn_4_BBF4`) |
+| `rel/title/name_entry.c` | 3 | the assert line `0x562` -> `0x5ca`, names |
+| `rel/main_rel/sel_static_disp/fn_1_13F72C.c` | 11 | four constants of four functions (`0x14f9` -> `0x1524`, `0x150b` -> `0x1536`, `0x1528` -> `0x1553`, `0x153e` -> `0x1569`) |
+| `rel/interview/interview/{_prolog,fn_17_3160,fn_17_3E08,fn_17_602C}.c` | 10 | assert lines (`0x81d` -> `0x831`, `0x9e8` -> `0x9fc`, `0xed7` -> `0xeeb`, `0x240` -> `0x254`, `0x241` -> `0x255`), `0xc5` -> `0xc6`; names `lbl_17_data_66224`, `lbl_17_data_66750`, `lbl_17_data_6674C` |
+| `rel/main_rel/sel_static_disp_c/fn_1_14F344.c` | 3 | one offset (`0x24c4` -> `0x2510`), name `lbl_1_rodata_CF48` |
+| `rel/main_rel/live_camera/fn_1_FA84.c` | 1 | `0x5c0`..`0x5c2` -> `0x605`..`0x607` |
+| `rel/title/operation_c/fn_8_FC5C.c` | 1 | five offsets (`0xa0` -> `0x210`, `0xc8` -> `0x238`, ...), names `lbl_8_data_13898`, `lbl_8_rodata_10D0`, `fn_8_DA40` |
+
+What stays open, with the reason measured (`$S/lot19/notes.md` has the unit list):
+
+- objdiff's 100 % is not the gate: it matched `lbl_17_data_6437C` against `lbl_17_data_66750` (same bytes) and only the link (`Failed to find symbol ... in any module`) said no.
+  The relocation tables of the object and of the retail object of the range are the check that found them; run the link.
+- `rel/replay/replay_mode.c` (19 functions) and `rel/pilotpoint/pilotpoint.c` (68 functions): objdiff 100 % with the PAL constants (`0xa7` -> `0xa8`: an id shifted by one) but
+  the files carry 5 and 9 device markers (a copy would raise 777 to 791), and the object is not the retail one: our `.text` is `0x84` bytes larger (the static `menu_panel` is
+  a function of ours, absent in PAL), so they are not closable by constants.
+- 68 further near-miss units (of the 89 of the list; 12 landed, 9 below) whose rows are data-layout offsets inside a section scaffold (`fn_3_5500.gap_BC[0xE80 - 0xBC]`, `_prolog.c`) or the shared literal pool
+  (`lfd f29, 0x98(r30)` -> `0xa0`, `toolkit_b.c`, `profile.c`): PAL's object sizes and pool order differ, the primer and the gaps need PAL's layout object by object.
+- 9 units not cut: 6 whose blocks or prologue carry a device marker: `fn_3_ACF4.c`, `fn_17_4E50.c`, `fn_1_F6A8.c`, `fn_1_A2A70.c`, `fn_1_A4BC8.c`, `fn_16_18CC.c`; `OSResetSW.c` (a
+  mask and a split symbol that PAL names apart: `lbl_801A67E8+0x4` is `lbl_801A9C9C`).
+
 ### What the sweep taught about dtk and the link
 
 - `dtk dol split` refuses a split that starts or ends inside a function it detected, and `symbols.txt` of PAL gives the size of few functions: the plan
@@ -153,6 +193,17 @@ Regional-fragment candidates (code units that do not match because of `reg` / `i
   `dtk shasum -q -c config/V/build.sha1` for the literal line.
 - `dtk rel make` stops at the first relocation target it does not find (one unit per 40 s round); `verify` finds them all at once by reading the
   undefined symbols of the compiled objects (`nm -u`, restricted to the targets of relocations outside `.fzgxpool`) against the global symbols of the retail objects dtk split (`build/V/obj` and `build/V/<module>/obj`) and the names `ldscript.tpl` defines.
+
+### Audit state of the PAL fragments (r810 lot 19)
+
+The 12 PAL fragments are copies of USA code with PAL values, so `auditall` reports the USA findings again under their paths: 112 new baseline rows
+(50 at `med` or above), 8 old `interview.c` overlay rows re-filed under the fragment that now defines `PrologBss`. 92 of the 112 have a twin row
+for the USA file (same finding, path and numbers apart); the other 20 are left **open, not triaged**: ten `T-type-differs` rows for copies of
+`option/_prolog_c.c` (identical `void fn(void)` signatures, the twin audit sees two definitions), the `ctxview` / `P-shadow` rows of `OSBootInfo`
+and `Obj_17_bss_D8_*`, `R-stride` `NameEntryHead` in `operation_c_pal_regional.c`, and one real mismatch: `include/rel/title/operation.h` declares
+`lbl_8_data_A1E8` as `u8[0xA0]` while `title/regional/name_entry.c` defines it as `NameEntryOption[8]` (160 bytes on PPC, 320 on LP64): a PAL-host
+build would see two sizes. None of these files is compiled by the port today (`compile_game.py` builds GFZE01 only); they must be cleaned before a PAL or
+three-region build, like the USA rows were.
 
 JP was not swept: `orig/GFZJ01` is absent here (the tool accepts `--version GFZJ01`).
 
@@ -173,7 +224,7 @@ AArch64, on an NRO of about 18 MB today.
 
 ## Blockers, in order
 
-- **PAL coverage** (above): 27.4 % of the PAL code is verified C after the sweep and its second pass (45.7 % of the code functions); what limits it now is regional
+- **PAL coverage** (above): 28.0 % of the PAL code is verified C after the sweep, its second pass and the regional fragments of lot 19 (47.0 % of the code functions); what limits it now is regional
   fragments (PAL's layout differences) and naming for the `noname` data (table above). This, not the NRO packaging, is what limits a PAL build.
 - **JP**: `orig/GFZJ01` is not in this checkout, so JP cannot be rebuilt or verified here; its numbers come from the committed
   `matching_for` marks. The owner's JP image is needed to go further.

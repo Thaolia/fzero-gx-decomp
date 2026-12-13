@@ -76,6 +76,9 @@ def all_units(ver, root=Path(".fzgx/portable/regfrag")):
             made.append("src/" + u["compile_source"])
             continue
         tu = u.get("tu")
+        if tu is None:
+            made.append("src/" + u["source"])   # a whole-file fragment (src/<dir>/regional/*.c), plain compilable C
+            continue
         if tu not in parsed:
             parsed[tu] = tufile.parse(Path("src", tu).read_text())
         dst = out / (Path(tu).stem + "__" + Path(u["source"]).name)
