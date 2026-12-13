@@ -19,13 +19,13 @@ drift from what the decomp links; it exits 1 if a selected file is missing under
 | Version | files | units | functions built from C | share | disc here |
 |---|---|---|---|---|---|
 | GFZE01 (USA) | 3,881 | 4,389 | 17,401 | 100 % | yes |
-| GFZP01 (PAL) | 3,008 | 3,520 | 10,579 | 60.8 % | yes |
+| GFZP01 (PAL) | 3,009 | 3,533 | 10,612 | 61.0 % | yes |
 | GFZJ01 (JP) | 405 (33 regional fragments) | 665 | 3,368 | 19.4 % | no |
 
 By module after round 2 (PAL; JP is as in the sweep: `main` 38.0 %, `main_rel` 8.4 %, `customize` 8.4 %, `option` 1.3 %, `interview` 2.1 %, `title` 2.2 %, `profile` 0.5 %, the rest 0 % but `movie_module` and `car_colchg` 100 %):
-`movie_module` 100 %, `car_colchg` 100 %, `sample` 100 %, `main` (the DOL) 75.5 %, `main_rel` 60.2 %, `story` 44.1 %, `sel` 38.9 %, `interview` 36.2 %, `option` 34.6 %, `title` 26.2 %,
-`customize` 20.7 %, `profile` 14.1 %, and 0 % for `pilotpoint`, `winning`, `replay`, `movie`. After the sweep (before round 2) PAL was `main` 59.0 %, `main_rel` 13.3 %.
-`main` 28.6 %, `main_rel` 7.4 %); the first pass (600 units) made it 24.0 % (4,174), the second pass (210 more units, lot 18) 27.4 % (4,773); the regional fragments of lot 19 (below) 28.0 % (4,871); PAL round 2 (lots 20 to 29, below) 56.9 % (9,896), with lot 24 60.8 % (10,579).
+`movie_module` 100 %, `car_colchg` 100 %, `sample` 100 %, `main` (the DOL) 75.5 %, `main_rel` 60.2 %, `story` 44.1 %, `sel` 38.9 %, `interview` 51.1 %, `option` 34.6 %, `title` 26.2 %,
+`customize` 22.1 %, `profile` 14.1 %, and 0 % for `pilotpoint`, `winning`, `replay`, `movie`. After the sweep (before round 2) PAL was `main` 59.0 %, `main_rel` 13.3 %.
+`main` 28.6 %, `main_rel` 7.4 %); the first pass (600 units) made it 24.0 % (4,174), the second pass (210 more units, lot 18) 27.4 % (4,773); the regional fragments of lot 19 (below) 28.0 % (4,871); PAL round 2 (lots 20 to 29, below) 56.9 % (9,896), with lot 24 60.8 % (10,579), with the owner's go for the 13 device-marked units (lots 30 and 31) 61.0 % (10,612; the commit message of 0088513a says 10,603 / 60.9 %, which is wrong: 10,579 + 21 + 12 = 10,612).
 
 A USA-only unit is *not verified* for the other version, not *different*: PAL and JP build only the units that match their retail bytes
 (`matching_for`, default every version) from the USA splits moved to their addresses, and the rest of their code is the retail object.
