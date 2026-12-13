@@ -19,13 +19,13 @@ drift from what the decomp links; it exits 1 if a selected file is missing under
 | Version | files | units | functions built from C | share | disc here |
 |---|---|---|---|---|---|
 | GFZE01 (USA) | 3,881 | 4,389 | 17,401 | 100 % | yes |
-| GFZP01 (PAL) | 2,921 | 3,426 | 9,896 | 56.9 % | yes |
+| GFZP01 (PAL) | 3,008 | 3,520 | 10,579 | 60.8 % | yes |
 | GFZJ01 (JP) | 405 (33 regional fragments) | 665 | 3,368 | 19.4 % | no |
 
 By module after round 2 (PAL; JP is as in the sweep: `main` 38.0 %, `main_rel` 8.4 %, `customize` 8.4 %, `option` 1.3 %, `interview` 2.1 %, `title` 2.2 %, `profile` 0.5 %, the rest 0 % but `movie_module` and `car_colchg` 100 %):
-`movie_module` 100 %, `car_colchg` 100 %, `sample` 100 %, `main` (the DOL) 74.1 %, `main_rel` 54.2 %, `story` 44.1 %, `sel` 38.9 %, `interview` 36.2 %, `option` 34.6 %, `title` 25.5 %,
-`customize` 20.7 %, `profile` 14.1 %, and 0 % for `pilotpoint`, `winning`, `replay`, `movie`. After the sweep (before round 2) PAL was `main` 59.0 %, `main_rel` 13.3 %. Before the sweep PAL was 16.7 % (2,910 functions;
-`main` 28.6 %, `main_rel` 7.4 %); the first pass (600 units) made it 24.0 % (4,174), the second pass (210 more units, lot 18) 27.4 % (4,773); the regional fragments of lot 19 (below) 28.0 % (4,871); PAL round 2 (lots 20 to 29, below) 56.9 % (9,896).
+`movie_module` 100 %, `car_colchg` 100 %, `sample` 100 %, `main` (the DOL) 75.5 %, `main_rel` 60.2 %, `story` 44.1 %, `sel` 38.9 %, `interview` 36.2 %, `option` 34.6 %, `title` 26.2 %,
+`customize` 20.7 %, `profile` 14.1 %, and 0 % for `pilotpoint`, `winning`, `replay`, `movie`. After the sweep (before round 2) PAL was `main` 59.0 %, `main_rel` 13.3 %.
+`main` 28.6 %, `main_rel` 7.4 %); the first pass (600 units) made it 24.0 % (4,174), the second pass (210 more units, lot 18) 27.4 % (4,773); the regional fragments of lot 19 (below) 28.0 % (4,871); PAL round 2 (lots 20 to 29, below) 56.9 % (9,896), with lot 24 60.8 % (10,579).
 
 A USA-only unit is *not verified* for the other version, not *different*: PAL and JP build only the units that match their retail bytes
 (`matching_for`, default every version) from the USA splits moved to their addresses, and the rest of their code is the retail object.
@@ -178,12 +178,11 @@ What stays open, with the reason measured (`$S/lot19/notes.md` has the unit list
 - 9 units not cut: 6 whose blocks or prologue carry a device marker: `fn_3_ACF4.c`, `fn_17_4E50.c`, `fn_1_F6A8.c`, `fn_1_A2A70.c`, `fn_1_A4BC8.c`, `fn_16_18CC.c`; `OSResetSW.c` (a
   mask and a split symbol that PAL names apart: `lbl_801A67E8+0x4` is `lbl_801A9C9C`).
 
-### PAL round 2 (r810 lots 20 to 29): 28.0 % -> 56.9 %
+### PAL round 2 (r810 lots 20 to 29): 28.0 % -> 60.8 %
 
-Ten agents worked ten disjoint lists of the unplaced units in work copies of HEAD 8556d5ac (lot 24, the alignment-flagged and `symbol ... is not defined` units of `main_rel`,
-had not reported when this was integrated; it is not in the numbers). Each lot passed its own gate (PAL `16 files OK` and `dtk shasum` 0, USA `16 files OK` and all 4,750 compiled
+Ten agents worked ten disjoint lists of the unplaced units in work copies of HEAD 8556d5ac (lot 24, the alignment-flagged and `symbol ... is not defined` units, reported after the first nine had been integrated (e72c1fb0, 56.9 %) and was merged in a second commit, 60.8 %). Each lot passed its own gate (PAL `16 files OK` and `dtk shasum` 0, USA `16 files OK` and all 4,750 compiled
 USA objects `cmp`-equal to the main tree's, `fzgx lint` 0, 777 devices); the nine delivered patches were then merged by script into one copy, which passed the same gate, and applied to the
-tree, where `gate.py` passed (166 s). Gains are the lots' own measurements added up: they equal the merged copy's manifest (4,871 + 5,025 = 9,896).
+tree, where `gate.py` passed (166 s). Gains are the lots' own measurements added up: they equal the merged copy's manifest (4,871 + 5,025 = 9,896; with lot 24, +685 less 2 for a fragment dropped at the merge, 10,579).
 
 | lot | what | PAL functions gained | how |
 |---|---|---|---|
@@ -203,7 +202,7 @@ build PAL once and read the link errors: they name the pair. `version_sweep.py`'
 
 What stays open, measured:
 
-- **Alignment, about 500 data units**: the PAL start address is 4 mod 8 and MWCC's `.data` section alignment is always 8 (`aligned(1/4/8)` and `pack(1/4)` all give `2**3`); enabling them together made `main_rel.rel`, `customize.rel`
+- **Alignment** (lot 24 lowered `aligned(N)` to the PAL address's lowest set bit in 55 data fragments, which closes the `.sbss` / `.bss` units; the rest is about 500 `.data` units of lots 21 and 22): the PAL start address is 4 mod 8 and MWCC's `.data` section alignment is always 8 (`aligned(1/4/8)` and `pack(1/4)` all give `2**3`); enabling them together made `main_rel.rel`, `customize.rel`
   and `profile.rel` differ. Closing it needs one object of the run at an 8-aligned PAL address or a new mechanism: owner decision.
 - **Content differs in PAL**: 53 units of lot 23 (the cheapest, `custom_memcard/fn_1_1312F0`, differs in four `lis` constants), the 12 language-table units and 59 USA-only language-string units of `main_rel` (`GER`/`FRE`/`SPA`/`ITA`), SDK build-stamp strings, GX (`GXData` +0xB8 from 0x410),
   `CARDStatEx`, `GXPerf`, `sasnd_fx`: regional-fragment or matching work.
@@ -214,6 +213,43 @@ What stays open, measured:
 - **Weakest evidence**: 31 lot 20 units rest on content inside a named-neighbour window only (sdata2 constants 0.0, 1.0, 3.0: the link cannot tell two identical 8-byte slots apart); the PAL `.bss` placements of lots 21 to 23 rest on the relocation chain and named neighbours, since `.bss` has no bytes.
 - **Audit**: the PAL copies repeat USA findings under their own paths (379 new rows at `med` or above, 391 of the 422 path mentions in regional copies; the three outside them are `T-narrow` rows for `lbl_3_bss_21960` passed through `u32` in `CARDUnlock.c` and `archive.c`, USA files this commit does not touch; not investigated); the baseline was refreshed, none of the new rows is triaged. Nothing here is compiled by the port yet.
 - JP is untouched: no JP mark was added or changed (no `orig/GFZJ01`).
+
+### Lot 24 (PAL round 2): the "symbol not defined" and alignment-flagged units, +685 alone (5,556 / 17,401 on 8556d5ac), 10,579 with the other lots
+
+The 107 units that the second pass left as predicted (43 whose static check said `symbol ... is not defined by the compiled object`, 64 flagged `aligned 16/32 compiled, starts at 0x...`)
+were link-tested one class at a time in a work copy of HEAD 8556d5ac (`ninja build/GFZP01/ok` + `dtk shasum -q -c config/GFZP01/build.sha1`; GFZE01 unchanged, 4,750 USA objects byte-identical,
+777 devices). Result: PAL 4,871 -> **5,556 / 17,401 (31.9 %)**; code functions 3,478 -> 3,670 of 7,395 (49.6 %).
+
+- **The "symbol not defined" check over-predicts and is not a reason by itself.** 40 of the 43 link. The dtk analysis of PAL names interior labels that the compiled object does not
+  define; what matters is whether another object references that name. Four classes, each measured by the link:
+  1. *PAL auto name against USA name* (25 units, 239 symbols): the retail PAL objects refer to `lbl_1_data_46170` (dtk's name at the PAL address) and the object defines the USA name
+     (`lbl_1_data_3DCA0`) at the same offset: `rel make` stops with `Failed to find symbol ... in any module`. Fix: `pool_for.GFZP01` with `USANAME: =PALNAME` (poolfix renames the definition; the
+     PAL symbol is the one dtk's analysis puts at start + offset of the object, same section; where dtk sizes the PAL symbol as one object for several USA symbols the address decides).
+  2. *Compiler locals* (jumptables `jumptable_1_data_33EC`, string literals `@149`): referenced only by the unit itself; nothing to do (the link is the gate).
+  3. *USA name equal to a dtk auto name at another PAL address* (`multiply-defined lbl_1_data_1DABC`, `screen_effect/fn_1_727BC.c`): two `rgn_` lines in `config/GFZP01/main_rel/symbols.txt`
+     (the convention of `tools/region_config.py`, REGIONS.md) rename the PAL auto symbols.
+  4. *USA interior labels of the DOL* (`fn_8006E2B0`, `lbl_8006D2AC`, `lbl_8006D8E4`, `mathutil_mtxA_rotate_z_s_c`, `lbl_8006D89C`): `pool_for` binding `fn_8006E250+0x60` etc. (second pass), or, for
+     `main_rel/shadowmap.c` (private literals, so poolfix cannot empty `.rodata`: the build fails), a `lbl_8006D89C = .text:0x8006EE88; // type:label` line in `config/GFZP01/symbols.txt`
+     (USA has the same label).
+  Refused: `data/lbl_1_data_3E538.c` (plf `.data` +4 at the unit, PAL start `0x46AE4`; still +4 with the alignment lowered, see below), `data/lbl_1_bss_8E540.c` (`.bss` +16, and `lbl_1_bss_8E548` falls in an 8-byte hole
+  between two splits because the neighbour `lbl_1_bss_8E548.c` is not a PAL match), `sel_static_disp/fn_1_13FB24.c` (`main_rel.rel` differs; the plf shows +8 at `lbl_1_data_45230.c` `.data`, cause not isolated).
+  40 units: 17 code units (192 functions), 23 data units (390 symbols).
+- **The 64 alignment-flagged units, measured.** Plain (USA source as it is) none links: 34 DOL `.sbss` units: 27 `main.dol` hash (each alone, halving), 7 `undefined` (a symbol in an 8..16-byte hole
+  that dtk makes no auto split for; for `lbl_801A6C60.c` the neighbour `lbl_801A6C58.c` is not an objdiff match for PAL, the other six were not checked one by one); 28 `main_rel` units (26 `.bss`, 2 `.data`) and 2 `title` `.bss`: each alone makes `main_rel.rel` / `title.rel` differ, the plf
+  address of the unit's first symbol moves by 8, 24, 16... bytes (`.bss` padding in front of it; every later symbol follows). Cause: the USA data import writes `__attribute__((aligned(32)))` (the USA
+  address's alignment, e.g. `lbl_801A66E0`) and mwld pads the section to it; the PAL retail start (`0x108`, `0x801A9B88`) is not aligned so, i.e. the retail object had no such alignment.
+- **Fix: PAL data fragments with the alignment lowered.** `src/<dir>/regional/<unit>.c` = the USA file with every `aligned(N)` set to min(N, lowest set bit of the PAL address of that symbol); fragment
+  entry as the lot 19 ones (`matching_for [GFZP01]`, `data: true`, `regional_split` = the USA split with `align:` lowered, `pool` for renames). Nothing else differs from the USA file (checked by
+  diff with the numbers masked). **55 fragments: 27 DOL `.sbss`, 26 `main_rel` `.bss`, 2 `title` `.bss`**, `16 files OK`. Left: the 7 DOL units above (holes), and 2 `main_rel` `.data` units
+  (`lbl_1_data_2CC30`, `lbl_1_data_3E530`) and `lbl_1_data_3E538`: `.data` +4 still with `aligned(4)` (the object's own alignment is 8, cause not isolated).
+- **How to read a refusal in the REL**: link with the candidates and compare, per unit, the plf address of its first symbol with the PAL address (`delta`); a unit where `delta` changes against the
+  previous unit padded the section (a victim after it keeps the new delta without padding itself). `dtk rel make` reports `Failed to find symbol X in any module` for a name the retail objects
+  need and no object defines; the hole case shows as `undefined: 'X'` from mwld for the DOL.
+
+
+Merging lot 24 with the others found two cross-lot collisions, both in the config and not in the code: its `pool_for` entry `lbl_1_data_6D0C: =lbl_1_data_78F4` (unit `lbl_1_data_6CA0.c`) renamed the object to dtk's old auto name, but lots 21 and 22
+now name that PAL address `lbl_1_data_6D0C` and the auto name is the USA name of another unit (`multiply-defined`): dropped; and its fragment `dol/data/regional/lbl_801A6C00.c` (PAL `.sbss` 0x801AA0D0..0x801AA0D8) leaves an 8-byte hole once lot 20 enables `lbl_801A6C10` at 0x801AA0E0, so
+the retail `GXCPInterruptHandler` object refers to an undefined `lbl_801AA0D8`: the fragment (2 symbols) was dropped. After merging lots, link PAL and read the errors.
 
 ### What the sweep taught about dtk and the link
 

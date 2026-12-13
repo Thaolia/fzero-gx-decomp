@@ -10143,3 +10143,5 @@ lbl_1_bss_7F050 = .bss:0x0007FD70; // type:object size:0x10
 lbl_1_bss_7F060 = .bss:0x0007FD80; // type:object size:0x10
 lbl_1_bss_7F070 = .bss:0x0007FD90; // type:object size:0x10
 lbl_1_bss_7F080 = .bss:0x0007FDA0; // type:object size:0x20
+rgn_lbl_1_data_1DAB0 = .data:0x0001DAB0; // type:object size:0xA data:string
+rgn_lbl_1_data_1DABC = .data:0x0001DABC; // type:object size:0xA data:string

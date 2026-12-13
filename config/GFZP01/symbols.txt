@@ -3564,3 +3564,4 @@ lbl_8012B3E0 = .data:0x8012DDE0; // type:object size:0x20 force_active
 lbl_801A6B2C = .sbss:0x801A9FF4; // type:object size:0x4 data:4byte force_active
 lbl_801A6E44 = .sdata2:0x801AA324; // type:object size:0x4 align:4 data:float force_active
 lbl_801A70B8 = .sdata2:0x801AA5F0; // type:object size:0x4 align:4 data:float force_active
+lbl_8006D89C = .text:0x8006EE88; // type:label
