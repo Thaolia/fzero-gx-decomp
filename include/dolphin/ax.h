@@ -79,12 +79,21 @@ typedef struct AXPB {
     AXPBSRC src;
     AXPBADPCMLOOP adpcmLoop;
     AXPBLPF lpf;
+#ifdef VERSION_GFZP01
+    /* PAL: the parameter block is 0xF4 bytes (table stride 0xEC -> 0xF4, AXVPB 0x224 -> 0x22C) */
+    u16 pad[25];
+#else
     u16 pad[21];
+#endif
 } AXPB;
 
 CHECK_OFFSET_FIXED(AXPB, state, 0xE);
 CHECK_OFFSET_FIXED(AXPB, addr, 0x6E);
+#ifdef VERSION_GFZP01
+CHECK_SIZE_FIXED(AXPB, 0xF4);
+#else
 CHECK_SIZE_FIXED(AXPB, 0xEC);
+#endif
 
 typedef void (*AXVoiceCallback)(void *voice);
 
@@ -133,7 +142,11 @@ CHECK_OFFSET_FIXED(AXVPB, index, 0x18);
 CHECK_OFFSET_FIXED(AXVPB, updateData, 0x34);
 CHECK_OFFSET_FIXED(AXVPB, pb, 0x138);
 CHECK_OFFSET_FIXED(AXVPB, pb.state, 0x146);
+#ifdef VERSION_GFZP01
+CHECK_SIZE_FIXED(AXVPB, 0x22C);
+#else
 CHECK_SIZE_FIXED(AXVPB, 0x224);
+#endif
 
 /* The CPU-side links of a voice (next, prev, next1, callback, updateWrite, itdBuffer) are the
  * 32-bit words retail stores; the port's sasnd/AX layer reads this block by offset, so they stay

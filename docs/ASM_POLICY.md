@@ -149,6 +149,9 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
   carry a marker (`_epilog` `EPILOG_*`, `fn_3_ACF4.c` `fn_3_BA74`'s `#pragma opt_common_subs off`, `toolkit_b/fn_3_2BFB4.c` `TB_*`) are cut as GFZP01 fragments with the marker line unchanged, so 777 -> 780.
   The same go covers the ten `interview` units (lot 26) whose prologue carries the marked groups `IV_DATA`, `IV_S16` / `IV_P` / `IV_STR` and `FONT_COLOR_ARG`: copied with their markers into `interview_pal_regional.c`, +4, so 780 -> 784 (the gate runs with `--devices 784`).
   The count of lines grows with every such copy; the copy is not a new device, the same construct steers MWCC for PAL's bytes.
+- PAL round 3 add-ons (owner go, 2026-12-14, "go intégrer les patchs"; lots 32, 36, 37 of r810): `main_rel/game.c` is cut as 18 whole-TU fragments (`game_pal32k_regional.c`, the USA TU with every function outside the run placed in `.fzgxpool`) that copy the 14 marker lines of `game.c`, 784 -> 798, replacing the 21 code-only fragments of option A (+49 functions over A);
+  `sel_static_disp` `fn_1_136174` and `fn_1_13A9B8` (PAL's source reads `if (id != 5) return;`) copy the 4 marker lines of the prologue items they need (`FONT_COLOR_BYTES/WORD`, `FN_1_4CF3C_ARGS`), 798 -> 802; `include/dolphin/ax.h` gets PAL's 0xF4-byte `AXPB` under `VERSION_GFZP01` (no marker). The gate runs with `--devices 802`.
+  The `.fzgxpool` redirect of the whole-TU fragments is build scaffolding of the same kind as the pool primers, not a marker.
 - Removing a device is real remaining work. Replacements still need the full
   compiler, object, relocation, lint and sixteen-target hash gates.
 

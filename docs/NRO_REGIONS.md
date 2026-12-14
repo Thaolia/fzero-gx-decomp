@@ -253,7 +253,7 @@ Merging lot 24 with the others found two cross-lot collisions, both in the confi
 now name that PAL address `lbl_1_data_6D0C` and the auto name is the USA name of another unit (`multiply-defined`): dropped; and its fragment `dol/data/regional/lbl_801A6C00.c` (PAL `.sbss` 0x801AA0D0..0x801AA0D8) leaves an 8-byte hole once lot 20 enables `lbl_801A6C10` at 0x801AA0E0, so
 the retail `GXCPInterruptHandler` object refers to an undefined `lbl_801AA0D8`: the fragment (2 symbols) was dropped. After merging lots, link PAL and read the errors.
 
-### PAL round 3 (r810 lots 32 to 37): 61.0 % -> 63.2 %
+### PAL round 3 (r810 lots 32 to 37): 61.0 % -> 63.2 %, 63.6 % with the add-ons
 
 Six agents on the residuals the round 2 reports measured, work copies of db0e9e87; the six patches were merged by script (`merge.py`: units.json three-way, fragments per entry, `symbols.txt` by diff ops) and gated together without a collision this time
 (PAL and USA `16 files OK`, 4,750 USA objects cmp-equal, 784 devices, `gate.py` --devices 784). Gains add up exactly: 10,612 + 84 + 80 + 75 + 55 + 69 + 29 = 11,004.
@@ -267,15 +267,25 @@ Six agents on the residuals the round 2 reports measured, work copies of db0e9e8
 | 36 | DOL libraries: GX and `lbl_80095EC0` | +69 (28 fragments + 1 unit) | `GXData` is version-keyed in `include/dolphin/gx/GXPriv.h` (PAL has three texture-region arrays and no `nextTexRgn` counters, size 0x5B0): 30 functions need only the header, 15 are a `__rlwimi` spelling (PAL's later SDK), 23 are natural C; `config/GFZP01/config.yml` gets the `extract:` entry for `lbl_80095EC0` (bytes equal at shift 0x1EE0) |
 | 37 | content-differs units (sound, custom_memcard, rep_memcard, spline_e, one title data unit) | +29 | four whole `sound` units (`sound.c` already carries the PAL source, the units were refused for function sizes and missing PAL names: config only), seven code-only fragments, `rep_memcard` (PAL wraps two values in `fn_80008E30`) and `spline_e` `fn_1_FA61C` (`|= 1` where USA has `&= 0xfe`) as natural C |
 
-Not in the tree, waiting for an owner decision (each patch exists and is gated alone): `lot32_devgo.patch` (all 133 identical `game.c` functions, +49 over the landed 84, copies 14 markers: 784 -> 798), `lot36_ax.patch` (`include/dolphin/ax.h`, PAL's AXPB is 0xF4: +7 functions, a header outside the lot's allowance),
-`lot37_trial_sel_markers.patch` (`sel_static_disp` `fn_1_136174` and `fn_1_13A9B8`, PAL's source is `if (id != 5) return;` where USA has `id == 0`; +4 markers) and the device-marked blocks of every lot (`rob.c` 11, `winning` / `title` 7, `custom_memcard` 5, `sound` 4, `game.c` 14, DOL `GXInit` / `avdisp_*` / `msghndlr` / `render_util` / `game_main_disc`).
+Add-ons (owner go, 2026-12-14, "go intégrer les patchs"): three patches that had been held are applied on top, **11,004 -> 11,062 of 17,401 (63.6 %)**, 802 devices (`gate.py --devices 802`), USA bytes unchanged (4,374 MWCC units compared with the baseline, 0 differ), PAL and USA `dtk shasum` 16/16:
+
+| lot | add-on | PAL functions | devices |
+|---|---|---|---|
+| 32 | `lot32_devgo.patch` replaces option A: `game.c` as 18 whole-TU fragments (`game_pal32k_regional.c`: the USA TU, every function outside the fragment's run placed in `.fzgxpool` through `FZGX_IN(i)` windows given by `-DFZGX_LO` / `-DFZGX_HI`, the data defined so retail's one-base addressing and literal-pool order come out); 133 of 158 functions, the 21 code-only fragments and `game_pal32_regional.c` are removed | +49 over A (84 -> 133) | +14 (784 -> 798): the 14 marker lines of `game.c` |
+| 36 | `lot36_ax.patch`: PAL's `AXPB` is 0xF4 bytes (`pad[25]`, `AXVPB` 0x22C) under `VERSION_GFZP01` in `include/dolphin/ax.h`; `AXOut` 3, `AXVPB` 2, `delay` 2 as 4 fragments, `fn_80022EA4` / `fn_80025C70` get their PAL sizes in `config/GFZP01/symbols.txt` | +7 | 0 |
+| 37 | `lot37_trial_sel_markers.patch`: `sel_static_disp` `fn_1_136174` and `fn_1_13A9B8` (PAL reads `if (id != 5) return;` where USA has `id == 0`), 2 fragments, the prologue items they need carry 4 markers | +2 | +4 (798 -> 802) |
+
+The whole-TU fragment (lot 32) is not a `compiler-diff device` marker: the `.fzgxpool` redirect is scaffolding of the same kind as the pool primers (`devicecensus` counts primers, `devicecheck` does not). The 24 `game.c` functions with PAL values (a data layout that is not a constant shift) and `fn_1_2F294` (other size) stay out.
+`portcheck` is not part of this gate (as in the round-3 gate): `regcheck` compares HEAD's text with the working tree, a new fragment file has no HEAD object and is reported as `DIFF`; the bytes of every fragment are proven by the PAL `dtk shasum`, and the GCC / ppc32 probes of the new files are `OK`.
+
+Still waiting for an owner decision: the device-marked blocks of every lot (`rob.c` 11, `winning` / `title` 7, `custom_memcard` 5, `sound` 4, DOL `GXInit` / `avdisp_*` / `msghndlr` / `render_util` / `game_main_disc`), the `GXGetViewportv` and `targimpl` asm hoists, the 17 + 4 asm bodies that lint A3 refuses.
 Decisions that were taken as the owner's existing ones (primers and gap objects stay unmarked, like the `.bss`-order primers of lots 25 and 33): the scaffold data of lots 33, 34, 35 and the `fzgx_gap_*` objects of lot 35 (13 gap objects and 7 primer functions in 5 files); if they are counted, `lot34_extern_only.patch` gives lot 34 without them (+68 instead of +75).
 
 What round 3 measured (so the next one starts here):
 
 - **Literal pool order** is the next lever: about 70 functions (lot 35: 38 plus most of its class (b), 97 functions with PAL values; lot 34: about 30) fail because retail loads floats and strings through one base register (`lfs f0,0(r30)` against `40(r30)`) and the `@N` literals are laid out in first-use order over the whole TU: a rodata pool primer built from PAL's `.rodata` object by object.
 - **Static helpers kept as separate functions** (lot 35, 37 functions): the fragment object has more function symbols than retail (`fn_4_EA0`: 6 against 2): retail inlined and deleted the TU's static helpers; `static` on the prototypes did not fix it, cause not found.
-- **`game.c`**: 49 functions outside option A need the TU-wide layout, which includes the literals of the 14 device-marked functions; 24 more have PAL values (data displacements, PAL's layout inside the TU is not a constant shift); `fn_1_2F294` has another size.
+- **`game.c`**: the 49 functions outside option A needed the TU-wide layout, which includes the literals of the 14 device-marked functions (now built by the whole-TU fragments, see the add-ons); 24 more have PAL values (data displacements, PAL's layout inside the TU is not a constant shift); `fn_1_2F294` has another size.
 - **Language strings** (`main_rel` `.data` 0x2B2B8..0x2BD30, 59 of 65 USA units absent from PAL, the PAL block is 0x3A8 bytes against 0xA9C, six different deltas inside it): a fragment needs explicit PAL `.data` ranges, a mechanism configure.py does not have.
 - **Jump tables** at a non-32-aligned PAL address (`GXGetVtxDesc`, `fn_80039954`) and where PAL has one table for USA's two (`sound/fn_1_A116C`, `A0D7C`) cannot link as fragments.
 - **`GXInit.c` no longer compiles under `-DVERSION_GFZP01`** (the `nextTexRgn` counters are gone from the PAL `GXData`): it is not PAL-enabled, so the gate is unaffected, but a PAL host build and the next sweep build need a PAL variant of `GXInit`.
