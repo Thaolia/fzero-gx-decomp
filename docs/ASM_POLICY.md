@@ -157,6 +157,7 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
   `lot43_devgo` (`sel_pal43k_regional.c` 4 and `sel_b_pal43k_regional.c` 24 marker lines, replacing the marker-free `*_pal43w_regional.c` of lot 43, +38 functions);
   `lot40_vk`: `ACCESSORY_NO_DRAW_ID` in `src/rel/main_rel/accessory.c` is 184 under USA and 185 under `VERSION_GFZP01` (the one version-keyed edit of a USA TU for this lot, no marker, USA objects identical), so `accessory.c` is built whole for PAL (it replaces the code-only `accessory_pal40_regional.c` and the lot-40 `fn_1_1166EC` PAL name; the 4 `face` fragments are the same as before).
   The gate runs with `--devices 841`. Still held and still needing their own go: the other marker-carrying TUs, `GXInit` / `GXMisc`, the asm bodies lint A3 refuses, and any asm hoist.
+- PAL round 5 held patch `lot54_pilotpoint_devgo` (owner go, 2026-12-14, "intègre tout, commit et push", given after the round-5 report that listed it), 841 -> 850: `src/rel/pilotpoint/pilotpoint_pal54k_regional.c` is the USA `pilotpoint.c` as a whole-TU PAL fragment (11 fragments, +22 functions), so it carries the 9 marker lines of that TU. `lot50_align` and `lot55_splitsfix` of the same go copy no marker. The gate runs with `--devices 850`. Still held and still needing their own go: the other marker-carrying TUs, the asm bodies lint A3 refuses, and any asm hoist.
 - Removing a device is real remaining work. Replacements still need the full
   compiler, object, relocation, lint and sixteen-target hash gates.
 

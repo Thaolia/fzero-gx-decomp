@@ -111,7 +111,7 @@ lbl_10_data_6294 = .data:0x000064A4; // type:object
 fn_10_6518 = .text:0x00006538; // type:function size:0xC18
 jumptable_10_data_678C = .data:0x0000699C; // type:object
 jumptable_10_data_67FC = .data:0x00006A0C; // type:object
-lbl_10_data_6B2C = .data:0x00006F0C; // type:object
+lbl_10_data_6B2C = .data:0x00006F0C; // type:object size:0x18
 lbl_10_data_6BD0 = .data:0x00006F88; // type:object
 lbl_10_data_6BDC = .data:0x00006F94; // type:object
 fn_10_7130 = .text:0x00007150; // type:function size:0x1F0
@@ -338,3 +338,6 @@ lbl_10_bss_55CE1 = .bss:0x00055CE1; // type:object
 lbl_10_bss_55CE2 = .bss:0x00055CE2; // type:object
 rgn_lbl_10_data_6BD0 = .data:0x00006BD0; // type:object
 lbl_10_data_6A48 = .data:0x00006E20; // type:object size:0x20 data:string
+
+lbl_10_data_6AF8 = .data:0x00006ED8; // type:object size:0x34
+lbl_10_data_6B44 = .data:0x00006F24; // type:object size:0x4 data:string

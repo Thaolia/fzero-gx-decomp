@@ -1,0 +1,680 @@
+/* PAL (GFZP01) sub-range fragment of dol/gx/GXTexture.c (lot 42): the USA source with the functions of this run only (PAL spellings, if any, from the lot spec). USA does not build this file. */
+#pragma section code_type ".fzgxpool"
+#pragma section code_type ".text"
+#include <dolphin/gx.h>
+#include <dolphin/gx/GXPriv.h>
+#include "types.h"
+#include <types.h>
+#include "sdk_addresses.h"
+#include "dolphin/hw_regs.h"
+#include "dolphin/gx_platform.h"
+
+void *memset(void *dest, int value, u32 size);
+
+typedef enum _GXCITexFmt { GX_TF_C4 = 8, GX_TF_C8, GX_TF_C14X2 } GXCITexFmt;
+
+__declspec(section ".fzgxpool")
+static inline void __GXGetTexTileShift(GXTexFmt format, u32 *widthTiles, u32 *heightTiles) {
+    switch (format) {
+    case GX_TF_I4:
+    case GX_TF_C4:
+    case GX_TF_CMPR:
+    case GX_CTF_R4:
+    case GX_CTF_Z4:
+        *widthTiles = 3;
+        *heightTiles = 3;
+        break;
+    case GX_TF_I8:
+    case GX_TF_IA4:
+    case GX_TF_C8:
+    case GX_TF_Z8:
+    case GX_CTF_RA4:
+    case GX_CTF_R8:
+    case GX_CTF_G8:
+    case GX_CTF_B8:
+    case GX_CTF_RG8:
+    case GX_CTF_Z8M:
+    case GX_CTF_Z8L:
+        *widthTiles = 3;
+        *heightTiles = 2;
+        break;
+    case GX_TF_IA8:
+    case GX_TF_RGB565:
+    case GX_TF_RGB5A3:
+    case GX_TF_RGBA8:
+    case GX_TF_C14X2:
+    case GX_TF_Z16:
+    case GX_TF_Z24X8:
+    case GX_CTF_RA8:
+    case GX_CTF_GB8:
+    case 44:
+    case GX_CTF_Z16L:
+        *widthTiles = 2;
+        *heightTiles = 2;
+        break;
+    default:
+        *heightTiles = 0;
+        *widthTiles = 0;
+        break;
+    }
+}
+
+__declspec(section ".fzgxpool")
+u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, GXBool mipmap, u8 max_lod) {
+    u32 widthTiles, heightTiles, tileSize, bufferSize, numX, numY, i;
+    __GXGetTexTileShift(format, &widthTiles, &heightTiles);
+    if (format == GX_TF_RGBA8 || format == GX_TF_Z24X8) {
+        tileSize = 0x40;
+    } else {
+        tileSize = 0x20;
+    }
+    if (mipmap == ((GXBool)1)) {
+        bufferSize = 0;
+        for (i = 0; i < max_lod; i++) {
+            numX = (((width) + (1 << (widthTiles)) - 1) >> (widthTiles));
+            numY = (((height) + (1 << (heightTiles)) - 1) >> (heightTiles));
+            bufferSize += numX * numY * tileSize;
+            if (width == 1 && height == 1) {
+                break;
+            }
+            width = (width > 1) ? (width >> 1) : 1;
+            height = (height > 1) ? (height >> 1) : 1;
+        }
+    } else {
+        numX = (((width) + (1 << (widthTiles)) - 1) >> (widthTiles));
+        numY = (((height) + (1 << (heightTiles)) - 1) >> (heightTiles));
+        bufferSize = numX * numY * tileSize;
+    }
+    return bufferSize;
+}
+
+__declspec(section ".fzgxpool")
+void __GetImageTileCount(GXTexFmt format, u16 width, u16 height, u32 *a, u32 *b, u32 *c) {
+    u32 widthTiles, heightTiles;
+    __GXGetTexTileShift(format, &widthTiles, &heightTiles);
+    if (width <= 0) {
+        width = 1;
+    }
+    if (height <= 0) {
+        height = 1;
+    }
+    *a = (((width) + (1 << (widthTiles)) - 1) >> (widthTiles));
+    *b = (((height) + (1 << (heightTiles)) - 1) >> (heightTiles));
+    *c = (format == GX_TF_RGBA8 || format == GX_TF_Z24X8) ? 2 : 1;
+}
+
+typedef enum _GXTexWrapMode {
+    GX_CLAMP,
+    GX_REPEAT,
+    GX_MIRROR,
+    GX_MAX_TEXWRAPMODE,
+} GXTexWrapMode;
+
+typedef struct __GXTexObjInt_struct {
+    u32 mode0;
+    u32 mode1;
+    u32 image0;
+    u32 image3;
+    u32 userData;
+    GXTexFmt fmt;
+    u32 tlutName;
+    u16 loadCnt;
+    u8 loadFmt;
+    u8 flags;
+} __GXTexObjInt;
+
+__declspec(section ".fzgxpool")
+void GXInitTexObj(GXTexObj *obj, void *image_ptr, u16 width, u16 height, GXTexFmt format,
+                 GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, u8 mipmap) {
+    u32 imageBase;
+    u32 maxLOD;
+    u16 rowT;
+    u16 colT;
+    u32 rowC;
+    u32 colC;
+    __GXTexObjInt *t = (__GXTexObjInt *)obj;
+    memset(t, 0, 0x20);
+    do {
+        t->mode0 = __rlwimi((u32)(t->mode0), (u32)(wrap_s), 0, 30, 31);
+    } while (0);
+    do {
+        t->mode0 = __rlwimi((u32)(t->mode0), (u32)(wrap_t), 2, 28, 29);
+    } while (0);
+    do {
+        t->mode0 = __rlwimi((u32)(t->mode0), (u32)(1), 4, 27, 27);
+    } while (0);
+    if (mipmap != 0) {
+        u8 lmax;
+        t->flags |= 1;
+        if ((u32)format - 8 <= 2)
+            t->mode0 = __rlwimi(t->mode0, 5, 5, 24, 26);
+        else
+            t->mode0 = __rlwimi(t->mode0, 6, 5, 24, 26);
+        if (width > height) {
+            maxLOD = 31 - __cntlzw(width);
+        } else {
+            maxLOD = 31 - __cntlzw(height);
+        }
+        lmax = 16.0f * maxLOD;
+        do {
+            t->mode1 = __rlwimi((u32)(t->mode1), (u32)(lmax), 8, 16, 23);
+        } while (0);
+    } else {
+        t->mode0 = __rlwimi(t->mode0, 4, 5, 24, 26);
+    }
+    t->fmt = format;
+    do {
+        t->image0 = __rlwimi((u32)(t->image0), (u32)(width - 1), 0, 22, 31);
+    } while (0);
+    do {
+        t->image0 = __rlwimi((u32)(t->image0), (u32)(height - 1), 10, 12, 21);
+    } while (0);
+    do {
+        t->image0 = __rlwimi((u32)(t->image0), (u32)(format & 0xF), 20, 8, 11);
+    } while (0);
+#ifdef __MWERKS__
+    imageBase = (u32)((uptr)image_ptr >> 5) & 0x01FFFFFF;
+#else
+    imageBase = (FZGX_GX_ADDRESS(image_ptr) >> 5) & 0x01FFFFFF;
+#endif
+    do {
+        t->image3 = __rlwimi((u32)(t->image3), (u32)(imageBase), 0, 11, 31);
+    } while (0);
+    switch (format & 0xF) {
+    case 0:
+    case 8:
+        t->loadFmt = 1;
+        rowT = 3;
+        colT = 3;
+        break;
+    case 1:
+    case 2:
+    case 9:
+        t->loadFmt = 2;
+        rowT = 3;
+        colT = 2;
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 10:
+        t->loadFmt = 2;
+        rowT = 2;
+        colT = 2;
+        break;
+    case 6:
+        t->loadFmt = 3;
+        rowT = 2;
+        colT = 2;
+        break;
+    case 14:
+        t->loadFmt = 0;
+        rowT = 3;
+        colT = 3;
+        break;
+    default:
+        t->loadFmt = 2;
+        rowT = 2;
+        colT = 2;
+        break;
+    }
+    rowC = (width + (1 << rowT) - 1) >> rowT;
+    colC = (height + (1 << colT) - 1) >> colT;
+    t->loadCnt = (rowC * colC) & 0x7FFF;
+    t->flags |= 2;
+}
+
+extern u8 lbl_801A6570[6];
+
+__declspec(section ".fzgxpool")
+void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter, f32 minLOD,
+                 f32 maxLOD, f32 lodBias, GXBool doBiasClamp, GXBool doEdgeLOD,
+                 GXAnisotropy maxAniso) {
+    GXTexObj *internal = (GXTexObj *)obj;
+    u8 reg1, reg2;
+    if (lodBias < -4.0f) {
+        lodBias = -4.0f;
+    } else if (lodBias >= 4.0f) {
+        lodBias = 3.99f;
+    }
+    internal->texture_filter = __rlwimi(internal->texture_filter, (u8)(lodBias * 32.0f), 9, 15, 22);
+    internal->texture_filter = __rlwimi(internal->texture_filter, maxFilter == 1 ? 1 : 0, 4, 27, 27);
+    internal->texture_filter = __rlwimi(internal->texture_filter, lbl_801A6570[minFilter], 5, 24, 26);
+    internal->texture_filter = __rlwimi(internal->texture_filter, doEdgeLOD ? 0 : 1, 8, 23, 23);
+    internal->texture_filter = __rlwimi(internal->texture_filter, 0, 17, 14, 14);
+    internal->texture_filter = __rlwimi(internal->texture_filter, 0, 18, 13, 13);
+    internal->texture_filter = __rlwimi(internal->texture_filter, maxAniso, 19, 11, 12);
+    internal->texture_filter = __rlwimi(internal->texture_filter, doBiasClamp, 21, 10, 10);
+    if (minLOD < 0.0f) {
+        minLOD = 0.0f;
+    } else if (minLOD > 10.0f) {
+        minLOD = 10.0f;
+    }
+    reg1 = minLOD * 16.0f;
+    if (maxLOD < 0.0f) {
+        maxLOD = 0.0f;
+    } else if (maxLOD > 10.0f) {
+        maxLOD = 10.0f;
+    }
+    reg2 = maxLOD * 16.0f;
+    internal->texture_lod = __rlwimi(internal->texture_lod, reg1, 0, 24, 31);
+    internal->texture_lod = __rlwimi(internal->texture_lod, reg2, 8, 16, 23);
+}
+
+__declspec(section ".fzgxpool")
+void fn_80036058(struct fn_80036058_Arg0 *arg0, void *arg1) {
+#ifdef __MWERKS__
+    arg0->unk_C = ((arg0->unk_C & ~0x1FFFFF) | (((u32)arg1 >> 5) & 0x1FFFFFF));
+#else
+    arg0->unk_C = ((arg0->unk_C & ~0x1FFFFF) | ((FZGX_GX_ADDRESS(arg1) >> 5) & 0x1FFFFFF));
+#endif
+}
+
+__declspec(section ".fzgxpool")
+void fn_80036070(const Fn80036070Data *data, u32 *out_scaled, u16 *out_width, u16 *out_height,
+                 u32 *out_value, u32 *out_flags_low, u32 *out_flags_high, u8 *out_enabled) {
+    *out_scaled = (data->scaled_value & 0x001FFFFFu) << 5;
+    *out_width = (u16)((data->dimensions & 0x3FFu) + 1);
+    *out_height = (u16)(((data->dimensions >> 10) & 0x3FFu) + 1);
+    *out_value = data->value_14;
+    *out_flags_low = data->flags & 3u;
+    *out_flags_high = (data->flags >> 2) & 3u;
+    *out_enabled = (u8)(!((data->enabled & 1u) - 1u));
+}
+
+__declspec(section ".fzgxpool")
+uptr fn_800360D8(struct fn_800360D8_Arg0 *arg0) {
+    return ((arg0->unk_C & 0x1FFFFF) << 5);
+}
+
+__declspec(section ".fzgxpool")
+u32 GXGetTexObjWidth(struct GXGetTexObjWidth_Arg0 *arg0) {
+    return ((arg0->unk_8 & 0x3FF) + 1);
+}
+
+__declspec(section ".fzgxpool")
+u32 GXGetTexObjHeight(struct GXGetTexObjHeight_Arg0 *arg0) {
+    return (((arg0->unk_8 >> 10) & 0x3FF) + 1);
+}
+
+__declspec(section ".fzgxpool")
+u32 fn_80036104(struct fn_80036104_Arg0 *arg0) {
+    return arg0->unk_14;
+}
+
+extern u8 lbl_801A6578[8];
+extern const f32 lbl_801A70E0;
+extern const f32 lbl_801A70E4;
+
+__declspec(section ".fzgxpool")
+void fn_8003610C(const Fn8003610CData *data, u32 *out_table, u32 *out_bit,
+                 f32 *out_low, f32 *out_high, f32 *out_signed,
+                 u8 *out_flag, u8 *out_inverse, u32 *out_bits) {
+    int sign;
+    *out_table = lbl_801A6578[(data->flags >> 5) & 7u];
+    *out_bit = (data->flags >> 4) & 1u;
+    *out_low = (f32)(data->packed & 0xffu) * lbl_801A70E0;
+    *out_high = (f32)((data->packed >> 8) & 0xffu) * lbl_801A70E0;
+    sign = (data->flags >> 9) & 0xff;
+    *out_signed = (f32)(s8)(s16)sign * lbl_801A70E4;
+    *out_flag = (u8)((data->flags >> 21) & 1u);
+    *out_inverse = (u8)!((data->flags >> 8) & 1u);
+    *out_bits = (data->flags >> 19) & 3u;
+}
+
+void fn_800361F0(GXTexObj *obj, GXTexRegion *region, GXTexMapID map);
+
+extern u8 lbl_801A6538[8];
+
+extern u8 lbl_801A6540[8];
+
+extern u8 lbl_801A6548[8];
+
+extern u8 lbl_801A6550[8];
+
+extern u8 lbl_801A6558[8];
+
+extern u8 lbl_801A6560[8];
+
+extern u8 lbl_801A6568[8];
+
+__declspec(section ".fzgxpool")
+void fn_800361F0(GXTexObj *obj, GXTexRegion *region, GXTexMapID map) {
+    GXTexObj *internalObj = (GXTexObj *)obj;
+    GXTexRegion *internalRegion = (GXTexRegion *)region;
+    (internalObj->texture_filter) =
+        (internalObj->texture_filter &
+         ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
+        ((int)(lbl_801A6538[map]) << (31 - (0) - ((7 - 0 + 1)) + 1));
+    (internalObj->texture_lod) = (internalObj->texture_lod &
+                                  ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
+                                 ((int)(lbl_801A6540[map]) << (31 - (0) - ((7 - 0 + 1)) + 1));
+    (internalObj->texture_size) =
+        (internalObj->texture_size &
+         ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
+        ((int)(lbl_801A6548[map]) << (31 - (0) - ((7 - 0 + 1)) + 1));
+    (internalRegion->tmem_even) =
+        (internalRegion->tmem_even & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
+        ((int)(lbl_801A6550[map]) << (31 - (0) - ((7 - 0 + 1)) + 1));
+    (internalRegion->tmem_odd) =
+        (internalRegion->tmem_odd & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
+        ((int)(lbl_801A6558[map]) << (31 - (0) - ((7 - 0 + 1)) + 1));
+    (internalObj->texture_address) =
+        (internalObj->texture_address &
+         ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
+        ((int)(lbl_801A6560[map]) << (31 - (0) - ((7 - 0 + 1)) + 1));
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((internalObj->texture_filter));
+    ;
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((internalObj->texture_lod));
+    ;
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((internalObj->texture_size));
+    ;
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((internalRegion->tmem_even));
+    ;
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((internalRegion->tmem_odd));
+    ;
+    GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+    GX_WRITE_S32((internalObj->texture_address));
+    ;
+    if ((internalObj->texture_flags & 2) == 0) {
+        GXTlutObj *tlut = (GXTlutObj *)gx->tlutRegionCallback(internalObj->tlut_name);
+        (tlut->address) =
+            (tlut->address & ~(((1 << ((7 - 0 + 1))) - 1) << (31 - (0) - ((7 - 0 + 1)) + 1))) |
+            ((int)(lbl_801A6568[map]) << (31 - (0) - ((7 - 0 + 1)) + 1));
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((tlut->address));
+        ;
+    }
+    gx->tImage0[map] = internalObj->texture_size;
+    gx->tMode0[map] = internalObj->texture_filter;
+    gx->dirtyState |= GX_DIRTY_SU_TEX;
+    gx->bpSentNot = ((GXBool)0);
+}
+
+__declspec(section ".fzgxpool")
+void GXLoadTexObj(GXTexObj *obj, GXTexMapID id) {
+    GXTexRegion *region = gx->texRegionCallback(obj, id);
+
+    fn_800361F0(obj, region, id);
+}
+
+void GXInitTexCacheRegion(GXTexRegion *region, u8 enable, u32 tmem_even, s32 size_even,
+                          u32 tmem_odd, s32 size_odd) {
+    s32 even;
+    s32 odd;
+
+    switch (size_even) {
+    case 0:
+        even = 3;
+        break;
+    case 1:
+        even = 4;
+        break;
+    case 2:
+        even = 5;
+        break;
+    default:
+        break;
+        even = 5;
+    }
+
+    region->tmem_even = 0;
+    region->tmem_even = __rlwimi(region->tmem_even, tmem_even >> 5, 0, 17, 31);
+    region->tmem_even = __rlwimi(region->tmem_even, even, 15, 14, 16);
+    region->tmem_even = __rlwimi(region->tmem_even, even, 18, 11, 13);
+    region->tmem_even = __rlwimi(region->tmem_even, 0, 21, 10, 10);
+
+    switch (size_odd) {
+    case 0:
+        even = 3;
+        break;
+    case 1:
+        even = 4;
+        break;
+    case 2:
+        even = 5;
+        break;
+    case 3:
+        even = 0;
+        break;
+    default:
+        break;
+        even = 0;
+    }
+
+    region->tmem_odd = 0;
+    region->tmem_odd = __rlwimi(region->tmem_odd, tmem_odd >> 5, 0, 17, 31);
+    region->tmem_odd = __rlwimi(region->tmem_odd, even, 15, 14, 16);
+    region->tmem_odd = __rlwimi(region->tmem_odd, even, 18, 11, 13);
+
+    region->enable = enable;
+    region->is_32bit = 1;
+}
+
+void GXInitTlutRegion(GXTlutRegion *arg0, u32 arg1, u32 arg2) {
+    arg0->unk0 = 0;
+    arg0->unk0 = __rlwimi(arg0->unk0, (u32)(arg1 - 0x80000) >> 9, 0, 22, 31);
+    arg0->unk0 = __rlwimi(arg0->unk0, arg2, 10, 11, 21);
+    arg0->unk0 = __rlwimi(arg0->unk0, 0x65, 24, 0, 7);
+}
+
+void __GXFlushTextureState(void);
+
+__declspec(section ".fzgxpool")
+void GXInvalidateTexAll(void) {
+    u32 v0;
+    __GXFlushTextureState();
+    GX_FIFO_PLAIN_U8(97);
+    v0 = (0x66000000 + 4096);
+    GX_FIFO_PLAIN_U32(v0);
+    GX_FIFO_PLAIN_U8(97);
+    GX_FIFO_PLAIN_U32((0x66000000 + 4352));
+    __GXFlushTextureState();
+}
+
+__declspec(section ".fzgxpool")
+GXTexRegionCallback GXSetTexRegionCallback(GXTexRegionCallback callback) {
+    GXTexRegionCallback old = gx->texRegionCallback;
+
+    gx->texRegionCallback = callback;
+    return old;
+}
+
+__declspec(section ".fzgxpool")
+GXTlutRegionCallback GXSetTlutRegionCallback(GXTlutRegionCallback callback) {
+    GXTlutRegionCallback old = gx->tlutRegionCallback;
+
+    gx->tlutRegionCallback = callback;
+    return old;
+}
+
+#define SET_REG_FIELD(reg, size, shift, val) \
+    ((reg) = ((reg) & ~(((1 << (size)) - 1) << (shift))) | ((val) << (shift)))
+#define GET_REG_FIELD(reg, size, shift) (((reg) >> (shift)) & ((1 << (size)) - 1))
+
+__declspec(section ".fzgxpool")
+void fn_800365B4(u32 tex_map, u32 tex_coord) {
+    u32 width;
+    u32 height;
+    u8 s_bias;
+    u8 t_bias;
+    width = GET_REG_FIELD(gx->tImage0[tex_map], 10, 0);
+    height = (gx->tImage0[tex_map] & 0xffc00) >> 10;
+    SET_REG_FIELD(gx->suTs0[tex_coord], 16, 0, width);
+    SET_REG_FIELD(gx->suTs1[tex_coord], 16, 0, height);
+    s_bias = GET_REG_FIELD(gx->tMode0[tex_map], 2, 0) == 1;
+    t_bias = GET_REG_FIELD(gx->tMode0[tex_map], 2, 2) == 1;
+    SET_REG_FIELD(gx->suTs0[tex_coord], 1, 16, s_bias);
+    SET_REG_FIELD(gx->suTs1[tex_coord], 1, 16, t_bias);
+    GX_WRITE_RAS_REG(gx->suTs0[tex_coord]);
+    GX_WRITE_RAS_REG(gx->suTs1[tex_coord]);
+    gx->bpSentNot = 0;
+}
+
+__declspec(section ".fzgxpool")
+void __GXSetSUTexRegs(void) {
+    u32 i;
+    u32 b;
+    u32 a;
+    u32 c;
+    u32 d;
+    u32 stackFiller;
+    if (gx->tcsManEnab != 0xff) {
+        a = ((gx->genMode) >> (31 - (18) - ((21 - 18 + 1)) + 1) & ((1 << ((21 - 18 + 1))) - 1)) + 1;
+        b = ((gx->genMode) >> (31 - (13) - ((15 - 13 + 1)) + 1) & ((1 << ((15 - 13 + 1))) - 1));
+        for (i = 0; i < b; i++) {
+            switch (i) {
+            case 0:
+                c = ((gx->iref) >> (31 - (29) - ((31 - 29 + 1)) + 1) &
+                     ((1 << ((31 - 29 + 1))) - 1));
+                d = ((gx->iref) >> (31 - (26) - ((28 - 26 + 1)) + 1) &
+                     ((1 << ((28 - 26 + 1))) - 1));
+                break;
+            case 1:
+                c = ((gx->iref) >> (31 - (23) - ((25 - 23 + 1)) + 1) &
+                     ((1 << ((25 - 23 + 1))) - 1));
+                d = ((gx->iref) >> (31 - (20) - ((22 - 20 + 1)) + 1) &
+                     ((1 << ((22 - 20 + 1))) - 1));
+                break;
+            case 2:
+                c = ((gx->iref) >> (31 - (17) - ((19 - 17 + 1)) + 1) &
+                     ((1 << ((19 - 17 + 1))) - 1));
+                d = ((gx->iref) >> (31 - (14) - ((16 - 14 + 1)) + 1) &
+                     ((1 << ((16 - 14 + 1))) - 1));
+                break;
+            case 3:
+                c = ((gx->iref) >> (31 - (11) - ((13 - 11 + 1)) + 1) &
+                     ((1 << ((13 - 11 + 1))) - 1));
+                d = ((gx->iref) >> (31 - (8) - ((10 - 8 + 1)) + 1) & ((1 << ((10 - 8 + 1))) - 1));
+                break;
+            }
+            if (!(gx->tcsManEnab & (1 << d))) {
+                fn_800365B4(c, d);
+            }
+        }
+        for (i = 0; i < a; i++) {
+            u32 *g = &gx->tref[i / 2];
+            c = gx->texmapId[i] & ~0x100;
+            if (i & 1) {
+                d = ((*g) >> (31 - (14) - ((16 - 14 + 1)) + 1) & ((1 << ((16 - 14 + 1))) - 1));
+            } else {
+                d = ((*g) >> (31 - (26) - ((28 - 26 + 1)) + 1) & ((1 << ((28 - 26 + 1))) - 1));
+            }
+            if (c != 0xff && !(gx->tcsManEnab & (1 << d)) && gx->tevTcEnab & (1 << i)) {
+                fn_800365B4(c, d);
+            }
+        }
+    }
+}
+
+__declspec(section ".fzgxpool")
+void __GXSetTmemConfig(u32 config) {
+    switch (config) {
+    case 1:
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x8c0d8000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x900dc000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x8d0d8800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x910dc800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x8e0d9000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x920dd000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x8f0d9800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x930dd800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xac0da000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xb00de000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xad0da800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xb10de800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xae0db000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xb20df000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xaf0db800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xb30df800));
+        ;
+        break;
+    case 0:
+    default:
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x8c0d8000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x900dc000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x8d0d8400));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x910dc400));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x8e0d8800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x920dc800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x8f0d8c00));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0x930dcc00));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xac0d9000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xb00dd000));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xad0d9400));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xb10dd400));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xae0d9800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xb20dd800));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xaf0d9c00));
+        ;
+        GX_WRITE_S8(GX_FIFO_CMD_LOAD_BP_REG);
+        GX_WRITE_S32((0xb30ddc00));
+        ;
+        break;
+    }
+}

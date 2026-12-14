@@ -19,7 +19,7 @@ drift from what the decomp links; it exits 1 if a selected file is missing under
 | Version | files | units | functions built from C | share | disc here |
 |---|---|---|---|---|---|
 | GFZE01 (USA) | 3,881 | 4,389 | 17,401 | 100 % | yes |
-| GFZP01 (PAL) | 3,155 | 3,888 | 12,517 | 71.9 % | yes |
+| GFZP01 (PAL) | 3,523 | 4,287 | 16,248 | 93.4 % | yes |
 | GFZJ01 (JP) | 405 (33 regional fragments) | 665 | 3,368 | 19.4 % | no |
 
 By module after round 2 (PAL; JP is as in the sweep: `main` 38.0 %, `main_rel` 8.4 %, `customize` 8.4 %, `option` 1.3 %, `interview` 2.1 %, `title` 2.2 %, `profile` 0.5 %, the rest 0 % but `movie_module` and `car_colchg` 100 %):
@@ -335,6 +335,44 @@ Unmarked as before: primers, gap objects, data scaffolds and `fillers43` (11 + 1
 
 Open for the next round: the layout solver (about 90 functions), the 37 ghost functions of lot 35, `burner` / `background_b` / `bg_san_c` / `bg_san_d` / `bg_tow` / `game_b` as whole units after retargeting the pool maps of `sound`, `phys`, `load_pal33`, `ranking_b_pal35` (about +20), `game_main_disc` (PAL `.data` 0xBD0 against 0x200), `face` as a whole unit (the `"fze."` string and two relocations), jump tables at non-32-aligned PAL addresses, PAL-different code (about 95 DOL, 36 customize-side functions with another PAL length).
 The pool maps of lots 39 to 47 bind dtk auto names (`pool_name_dependencies` in each `delta.json`: lot 44 `fn_1_A1FE8` and `lbl_1_bss_7D5EE`, lot 42 `__GXData` and four more, lot 47 80 names, lot 46 14, lot 43 `lbl_10_data_F00`); `fn_17_72BC` and the `fn_17_2D24` pool edit of lot 46 travel together.
+
+### PAL round 5 (r810 lots 48 to 57): 71.9 % -> 90.9 %
+
+Ten agents on disjoint slices of the 4,884 symbols PAL still did not build (4,045 of them in data units, the manifest counts data objects like functions; 839 in code), work copies of 9d0c8d95, merged by script (`merge5.py`, `fixups5.py`) into one copy and gated there, then applied to the tree:
+PAL and USA `16 files OK`, 4,750 USA objects cmp-equal, 841 devices (no marker copied, no go needed), lint 0, full `ninja` (objdiff report included), `gate.py --devices 841 --no-portcheck`.
+**12,517 -> 15,809 of 17,401.** Gains: 607 + 554 + 151 + 550 + 498 + 379 + 159 + 297 + 62 + 35 = 3,292, equal to the merged copy's manifest.
+
+| lot | slice | gain | how |
+|---|---|---|---|
+| 48 | `main_rel` `.data` 0x20000-0x2FFFF | +607 | one run fragment of 522 symbols that starts at the first symbol with an 8-aligned PAL address (the units start 4 mod 8), each `aligned(N)` lowered to the lowest set bit of the PAL address; 85 symbols as whole units with 72 + 92 PAL names, 11 `rgn_` lines |
+| 49 | `main_rel` `.data` 0x30000-0x3FFFF | +554 | the same run mechanism (524 symbols in one fragment: USA 0x300BC..0x33EF0 sits at one delta 0x64C), 5 small fragments for the language strings, 4 whole units, 4 PAL-valued pointer tables |
+| 50 | `main_rel` `.data` 0x0-0x1FFFF, 0x40000+ | +151 | 14 whole units + 21 fragments; the alignment fragments of this lot (+412) are held, see below |
+| 51 | `main_rel` `.rodata`, `.bss`, code `_prolog` to `game` | +550 | 23 data units whole, 4 code units whole (`burner`, `bg_san_c`, `bg_san_d`, `background_b`), 16 data fragments (`rodata_83C0` in 8 pieces), 2 `bitmap` fragments, 361 PAL names |
+| 52 | `customize` | +498 | 76 data fragments with pad objects (260 bytes of PAL retail bytes, linked) that take a run from 4 mod 8 to the 8-aligned start, 3 whole `.bss` units |
+| 53 | `title`, `winning`, `movie`, `replay` | +379 | 8 sub-interval data fragments for `lbl_8_rodata_0` / `lbl_8_data_8420` at five/three PAL deltas, 5 whole units, 2 `replay` code fragments |
+| 54 | `profile`, `interview`, `sel`, `pilotpoint`, `option`, `story` | +159 | "window" fragments for `.rodata` / `.bss` (a PAL-named anchor gives the delta, PAL-only words inside), whole units; `.data` windows do not work (a fragment that ends at 4 mod 8 pushes the next object by 4) |
+| 55 | DOL data units | +297 | 69 whole units + 41 data fragments; 172 PAL `symbols.txt` lines got the USA `size:` / attributes (PAL names objects without a size, dtk then makes 1-byte plus gap symbols) |
+| 56 | `main_rel` code `ghost` to `sprite` | +62 | marker-free whole-TU fragments (lot 43 mechanism), memcard assert lines as natural C in the PAL copy, K&R fix |
+| 57 | DOL code | +35 | 23 sub-range fragments (the GX SDK writes register fields with `__rlwimi`, USA has them macro-expanded) |
+
+**The alignment question of round 2 is answered without a device.** PAL data objects start at 4 mod 8 while MWCC aligns `.data` / `.rodata` / `.bss` sections to 8 whatever `aligned(N)` says, so a unit cut at such an address is pushed by 4 bytes. What works, measured by lots 48, 49, 52, 55: a regional fragment whose first object sits at an 8-aligned PAL address (the cut moves to the first symbol that has one, or a 4-byte lead pad / `fzgx_gap_<ADDR>` object is put in front), with every `aligned(N)` of the USA definitions lowered to the lowest set bit of the object's PAL address. One 524-symbol run linked byte-exact at the first try. A fragment may end at 4 mod 8 or inside the padding after its last object; for `.rodata` / `.bss` windows work too (lot 54), for `.data` the next object moves by 4.
+
+What the merge needed (four cross-lot fixes; each lot was gated alone, the merged copy found these):
+
+- lots 55 and 57 both inserted lines after `lbl_8012B368` in `config/GFZP01/symbols.txt`: `merge5.py` unions two pure insertions at the same place, ordered by address.
+- lot 55 names PAL `0x801AA0D8` with the USA name `lbl_801A6C08`, which removes the dtk auto name `lbl_801AA0D8` that lot 57's `GXFifo_pal57_r1` bound by `pool`: link error `undefined: lbl_801AA0D8`; the entry is dropped (the USA name is the PAL name now). The same for six `fn_1_DB298`-style targets of lot 48's `2A9B8` `pool_for`, which lot 51 names with USA names at the same PAL addresses (`fn_1_DAD68` ...): the six entries are dropped.
+- lot 51 renames PAL `0x46178` / `0x46188` to `rgn_lbl_1_data_46178` / `46188` (the USA names go to 0x503E0 / 0x503F0), while lot 49's pointer-table unit `lbl_1_data_3DCC8` bound the auto names: `main_rel.rel` differed by two relocations (target 0x503E0 for 0x46178). The two `pool_for` entries now point at `rgn_lbl_1_data_46178` / `46188`.
+- a check of every `pool` / `pool_for` target against the merged `symbols.txt` (`poolcheck.py`, scratch) is cheap and finds the first two classes before the link does; the third needs the byte compare of the REL.
+
+Held patches applied (owner go, 2026-12-14, "intègre tout, commit et push", given after the round-5 report that listed them): **15,809 -> 16,248 of 17,401 (93.4 %)**, 841 -> 850 devices; merged into the round-5 copy and gated there (PAL and USA `16 files OK`, 4,750 USA objects cmp-equal, full `ninja` exit 0, lint 0, `devicecheck.py --expect 850` OK), then `gate.py --devices 850 --no-portcheck` on the tree:
+- `lot50_align` +412 (30 fragments of `src/rel/main_rel/data/regional/*_pal50.c`, each starting with a 4 or 12 byte `fzgx_gap_<ADDR>` PAL filler; the straddled PAL symbols gain `size:`): the lot-50 base patch is part of round 5, so the patch was merged as the difference between `HEAD + lot50.patch` and `HEAD + lot50.patch + lot50_align.patch`. Its USA names for PAL `0x4A20C` / `0x4A284` (`lbl_1_data_41374`, `lbl_1_data_4139C`, with `size:0x8`) replace the size-less lines lot 51 had added for the same names and addresses (one definition per name and address; the `rgn_` lines of lot 50 at `4A1FC`, `4A20C`, `4A284` are removed by the patch).
+- `lot55_splitsfix` +5 (one blank line in `config/GFZE01/splits.txt`, the PAL name `lbl_8015CEB0` at `.bss` `0x8015F8B0`, `matching_for` += `GFZP01` for the `bb2Buf` and `lbl_801A7918` data units).
+- `lot54_pilotpoint_devgo` +22 (`src/rel/pilotpoint/pilotpoint_pal54k_regional.c`, 11 fragments; the 9 marker lines of `pilotpoint.c` are copied, recorded in `docs/ASM_POLICY.md`).
+- the 83 pad objects of lot 52 (PAL retail bytes inside USA-derived C, linked) stay.
+Still held, each needing its own patch and decision: the marker-carrying material the lots list (`customize` `lbl_3_data_32F0` 1 marker; `memcard` and friends 53 marker lines for 74 selectable functions; `font` 8, `camera_c` 2, `face` 2, `custom_memcard` 6, `cloth` 2, `background` 7, `camera_b` 1 markers behind 35 functions; `winning` 8, `title` 14, `movie` 2, `replay` 5; `game_main_disc` 15; 49 DOL marker symbols and 49 asm symbols: `targimpl`, `reverb`, `chorus`, `trk`, `Reset`, ...; 7 `psq` asm hoists; `AXPB` / `SndState` header keys 9 symbols). None of these patches is built yet.
+
+Still open after the round-5 held patches (1,153 symbols): PAL code that differs or has no PAL counterpart (counted per lot: 32 + 18 in lot 57, 42 + 20 in lot 56, 17 in lot 51, 35 in lot 53; `PADInit` is 134 words against 84), layout-solver functions (68 `values` in lot 56: `ghost` +0xDC on the `.data` base `lbl_1_data_3E358`, `sel_static_disp_c` +16, `sprite`, `memcard` pool +40; 40 in lot 51; the `customize` code 45), PAL language strings that USA lacks (126 symbols of lot 48, 57 of lot 50), pointer tables PAL lays out differently, data objects PAL sizes differently (`split_resize_for` only reads function lines), `.data` runs that end at 4 mod 8 (profile `.data` 34), jump tables at non-32-aligned PAL addresses.
+Cross-lot traps for the next merge: `mwcc_pool` silently skips the pool of a fragment whose ninja build line wraps (keep fragment paths short); `units.json` is not `json.dumps` formatted, edit it as text.
 
 ### What the sweep taught about dtk and the link
 

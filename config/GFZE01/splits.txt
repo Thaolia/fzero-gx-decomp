@@ -3034,6 +3034,7 @@ dol/data/lbl_801A6648.c:
 
 dol/data/DummyCommandBlock.c:
 	.bss        start:0x8015CE80 end:0x8015CF38 align:8
+
 dol/data/lbl_801A7918.c:
 	.sbss2      start:0x801A7918 end:0x801A7920 align:8
 
