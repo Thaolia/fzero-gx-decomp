@@ -237,6 +237,10 @@ KEY_RULES = [
     # a C definition that is not retail-sized (the host maps a neighbour into its tail): both sizes and the reached extent move with the layout
     ("lp64", r"^X-retail$", r"C definition " + _HEX + "/" + _HEX + r" bytes \(PowerPC/AArch64, [^)]*\)", "C definition (sizes)"),
     ("lp64", r"^X-retail$", r"\breaches " + _HEX + "/" + _HEX, "reaches"),
+    # the same for X-lp64 (a PAL copy defines the object: its path, the reached extent and the number of accesses are witnesses)
+    ("lp64", r"^X-lp64$", r"C definition " + _HEX + "/" + _HEX + r" bytes \([^)]*\)", "C definition (sizes)"),
+    ("lp64", r"^X-lp64$", r"\breaches " + _HEX + "/" + _HEX, "reaches"),
+    ("lp64", r"^X-lp64$", r";\s*\d+ accesses?\b.*$", ""),
     # overlay: both definitions are the finding (paths kept); sizes and counts are not
     ("overlay", r"^O-decl$", r"\s*\(LP64 " + _HEX + r"\)", ""),
     ("overlay", r"^O-overlap$", r", \d+ member pair\(s\) overlap", ", member pair(s) overlap"),

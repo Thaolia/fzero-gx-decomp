@@ -260,10 +260,19 @@ typedef struct _GXData {
     u32 cpTex;
     GXBool cpTexZ;
     u32 genMode;
+#ifdef VERSION_GFZP01
+    /* PAL's GX is the later SDK revision: three texture-region sets and no region counters
+     * (GXInit initialises TexRegions0/1/2 at 0x208/0x288/0x308 in one loop, the default region
+     * callback indexes them by map id, TlutRegions follows at 0x388), 0xB8 bytes more than USA. */
+    GXTexRegion TexRegions0[GX_MAX_TEXMAP];
+    GXTexRegion TexRegions1[GX_MAX_TEXMAP];
+    GXTexRegion TexRegions2[GX_MAX_TEXMAP];
+#else
     GXTexRegion TexRegions0[GX_MAX_TEXMAP];
     GXTexRegion TexRegions1[4];
     u32 nextTexRgn;
     u32 nextTexRgnCI;
+#endif
     GXTlutRegion TlutRegions[GX_MAX_TLUT_ALL];
     GXTexRegionCallback texRegionCallback;
     GXTlutRegionCallback tlutRegionCallback;
@@ -294,7 +303,11 @@ typedef struct _GXData {
     u8 dirtyVAT;
     u32 dirtyState;
 } GXData;
+#ifdef VERSION_GFZP01
+CHECK_SIZE(GXData, 0x5B0);
+#else
 CHECK_SIZE(GXData, 0x4F8);
+#endif
 
 #ifndef DOLPHIN_GX_H
 typedef union {

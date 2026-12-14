@@ -11154,7 +11154,7 @@
       "lbl_80095EC0"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "data": true,
     "mw_version": null,
     "extra_cflags": []
@@ -67554,7 +67554,22 @@
       "fn_1_A04AC"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "pool_for": {
+      "GFZP01": {
+        "...bss.0": "lbl_1_bss_6EA98",
+        "fn_80067DE4": "fn_800692D8",
+        "fn_80025EE0": "fn_80027B68",
+        "lbl_1_bss_6F1E1": "lbl_1_bss_6FF01"
+      }
+    },
+    "split_resize_for": {
+      "GFZP01": {
+        ".text": [
+          "fn_1_A02F0"
+        ]
+      }
+    },
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": "GC/1.3.2",
     "tu": "rel/main_rel/sound.c",
     "pool": {
@@ -67569,7 +67584,21 @@
       "fn_1_A04C4"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "pool_for": {
+      "GFZP01": {
+        "fn_80022014": "fn_80022BF4",
+        "fn_1_9FF50": "fn_1_A0900",
+        "fn_800658A8": "fn_80065890"
+      }
+    },
+    "split_resize_for": {
+      "GFZP01": {
+        ".text": [
+          "fn_1_A04C4"
+        ]
+      }
+    },
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "tu": "rel/main_rel/sound.c"
@@ -67581,7 +67610,14 @@
       "fn_1_A0680"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "split_resize_for": {
+      "GFZP01": {
+        ".text": [
+          "fn_1_A0680"
+        ]
+      }
+    },
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "tu": "rel/main_rel/sound.c",
@@ -67656,7 +67692,15 @@
       "fn_1_A0C68"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "split_resize_for": {
+      "GFZP01": {
+        ".text": [
+          "fn_1_A0AA4",
+          "fn_1_A0C68"
+        ]
+      }
+    },
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": "GC/1.3.2",
     "tu": "rel/main_rel/sound.c",
     "pool": {
@@ -73227,7 +73271,7 @@
       "lbl_8_data_7FB8"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "data": true,
     "mw_version": null,
     "extra_cflags": []
@@ -73321,12 +73365,7 @@
     "matching_for": ["GFZE01", "GFZP01"],
     "data": true,
     "mw_version": null,
-    "extra_cflags": [],
-    "pool_for": {
-      "GFZP01": {
-        "lbl_8_data_7FB8": "lbl_8_data_11668"
-      }
-    }
+    "extra_cflags": []
   },
   {
     "module": "title",
