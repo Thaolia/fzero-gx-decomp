@@ -241,6 +241,10 @@ KEY_RULES = [
     ("lp64", r"^X-lp64$", r"C definition " + _HEX + "/" + _HEX + r" bytes \([^)]*\)", "C definition (sizes)"),
     ("lp64", r"^X-lp64$", r"\breaches " + _HEX + "/" + _HEX, "reaches"),
     ("lp64", r"^X-lp64$", r";\s*\d+ accesses?\b.*$", ""),
+    # the same for X-def (the copy of a retail-sized object in a PAL fragment: path, sizes, reached extent and number of accesses move with the copy)
+    ("lp64", r"^X-def$", r"C definition " + _HEX + "/" + _HEX + r" bytes \([^)]*\)", "C definition (sizes)"),
+    ("lp64", r"^X-def$", r"\breaches " + _HEX + "/" + _HEX, "reaches"),
+    ("lp64", r"^X-def$", r";\s*\d+ accesses?\b.*$", ""),
     # overlay: both definitions are the finding (paths kept); sizes and counts are not
     ("overlay", r"^O-decl$", r"\s*\(LP64 " + _HEX + r"\)", ""),
     ("overlay", r"^O-overlap$", r", \d+ member pair\(s\) overlap", ", member pair(s) overlap"),

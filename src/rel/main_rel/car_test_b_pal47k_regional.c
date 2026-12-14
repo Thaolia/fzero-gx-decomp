@@ -1,0 +1,342 @@
+#include "types.h"
+#include "game/pad.h"
+#include "fzgx_interior.h"
+
+/* car_test.c: the machine test scene (main.rel, one translation unit) */
+
+#ifdef __MWERKS__
+typedef struct Vec3 {
+    f32 x, y, z;
+} Vec3;
+
+/* one model of a machine */
+typedef struct CarModel {
+    u8 pad_0[8];
+    Vec3 center;
+    f32 radius;
+    u16 ntex;
+} CarModel;
+
+typedef struct CarModelEntry {
+    u32 unk_0;
+    u32 name;
+} CarModelEntry;
+
+typedef struct CarModelInfo {
+    s32 count;
+    u32 model;
+    CarModelEntry *entries;
+} CarModelInfo;
+
+/* one level of detail of a machine */
+typedef struct CarLod {
+    CarModel **models;
+    CarModelInfo *info;
+    u32 unk_8;
+} CarLod;
+
+typedef struct CarTex {
+    u32 flags;
+    u32 unk_4;
+    u16 width;
+    u16 height;
+    u16 max_lod;
+    u16 pad_e;
+} CarTex;
+
+typedef struct CarTexList {
+    u32 count;
+    CarTex *items;
+} CarTexList;
+
+/* the body state of a machine (0x620 bytes) */
+typedef struct CarBody {
+    u8 pad_0[4];
+    s16 index;
+    u16 unk_6;
+    u8 pad_8[0x74];
+    Vec3 pos;
+    u8 pad_88[0xC4];
+    f32 mtx[3][4];
+    u8 pad_17C[8];
+    f32 unk_184;
+    u8 pad_188[0x498];
+} CarBody;
+
+/* one machine (0x440 bytes) */
+typedef struct Car {
+    u8 pad_0[2];
+    s8 limit;
+    u8 pad_3[0x325];
+    s8 kind;
+    u8 pad_329[3];
+    CarBody *body;
+    u8 *parts;
+    CarLod lods[6];
+    CarTexList *tex[4];
+    u8 lod_mask;
+    u8 pad_38D[0x2B];
+    s16 cv;
+    s16 lod;
+    u8 pad_3BC[0x84];
+} Car;
+#else
+/* the shared machine records: Car and CarBody are wider where pointers widen */
+#include "game/main_rel/car_types.h"
+#endif
+
+
+/* one pad's button words */
+typedef struct PadInput {
+    u16 unk_0;
+    u16 unk_2;
+    u8 pad_4[4];
+    u16 unk_8;
+    u16 unk_A;
+    u8 pad_C[4];
+    u16 unk_10;
+    u16 unk_12;
+} PadInput;
+
+extern PadInput lbl_1_bss_9F8[4];
+extern char *lbl_1_data_1F318[];
+
+
+struct AvDispColor {
+    u8 r, g, b, a;
+};
+extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
+extern void fn_80072014(struct AvDispColor color);
+extern void fn_800720B0(s32);
+extern void fn_1_5634C(u32);
+
+/* degrees to the 0x10000-per-turn angle unit; folds to an int constant (315 gives 0xE000) */
+#define DEG_TO_S16(deg) ((s16)(182.04445f * (deg)))
+
+typedef struct BgState {
+    u8 pad_0[0x8];
+    struct {
+        u8 pad_0[0x20];
+        void *unk_20;
+    } *unk_8;
+} BgState;
+
+extern BgState *lbl_1_bss_38454;
+
+/* PAL (GFZP01) regional fragments of rel/main_rel/car_test_b.c: the whole USA translation unit, compiled as USA compiles it (the data it defines fixes the section-base
+   addressing), with every function outside the fragment's window (FZGX_LO..FZGX_HI, block indices) placed in .fzgxpool, which the link ignores.
+   The device-marked blocks are copied with their markers. USA does not build this file. */
+#ifndef FZGX_LO
+#define FZGX_LO 1
+#define FZGX_HI 0
+#endif
+#define FZGX_IN(i) ((i) >= FZGX_LO && (i) <= FZGX_HI)
+#pragma section code_type ".fzgxpool"
+#pragma section code_type ".text"
+#include "types.h"
+#define lbl_1_bss_9F8 _h_9F8
+#define lbl_1_bss_38454 _h_38454
+#define lbl_1_data_1F318 _h_1F318
+#include "rel/main_rel/globals.h"
+#undef lbl_1_bss_9F8
+#undef lbl_1_bss_38454
+#undef lbl_1_data_1F318
+#define lbl_1_bss_6D7E8 _h_6D7E8
+#include "rel/main_rel/car_test.h"
+#undef lbl_1_bss_6D7E8
+extern void fn_1_5634C(u32 arg0);
+extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
+extern void fn_80072014(struct AvDispColor color);
+extern void fn_800720B0(s32 arg0);
+extern void fn_1_5634C(u32 arg0);
+extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
+extern void fn_80072014(struct AvDispColor color);
+extern void fn_800720B0(s32 arg0);
+extern const f32 lbl_1_rodata_3500;
+extern const f32 lbl_1_rodata_3504;
+#include "rel/main_rel/screen_fade.h"
+typedef struct lbl_1_bss_6D620_t {
+    u8 unk_0;
+    u8 pad_1[0x3];
+    f32 unk_4;
+    f32 unk_8;
+    u8 unk_C;
+    u8 unk_D;
+    u8 unk_E;
+    u8 unk_F;
+    u32 unk_10;
+    u8 pad_14[0x124];
+} lbl_1_bss_6D620_t;
+typedef struct lbl_1_bss_6D7F4_t {
+    u8 unk_0;
+    u8 pad_1[0x3];
+    f32 unk_4;
+    f32 unk_8;
+    u8 unk_C;
+    u8 unk_D;
+    u8 unk_E;
+    s8 unk_F;
+    u8 pad_10[0x1c];
+} lbl_1_bss_6D7F4_t; /* file-scope objects of the retail TU, in retail order: MWCC addresses them off one section base */
+#ifdef __MWERKS__
+lbl_1_bss_6D620_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620;
+#else
+#define fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620 (*(lbl_1_bss_6D620_t *)&screen_fade.cur[0])
+#endif
+#ifdef __MWERKS__
+lbl_1_bss_6D7F4_t fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4;
+#else
+FZGX_OWNER(lbl_1_bss_6D7F4);
+#define fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4 (*(lbl_1_bss_6D7F4_t *)(lbl_1_bss_6D7F4__fzgx_owner + 0x0))
+#endif
+#pragma opt_propagation off
+#if !FZGX_IN(0)
+__declspec(section ".fzgxpool")
+#endif
+void fn_1_7E8F4(void) {
+    f32 fzgx_live;
+    s32 sel = 0;
+    lbl_1_bss_6D7F0 = sel;
+    if (lbl_1_bss_3BE0 != 0) {
+        if ((s8)fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_F != 0 || (s32)fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_10 < 0x20) {
+            sel = 1;
+        }
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_F = sel != 0;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_0 = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_0;
+        fzgx_live = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_4;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_4 = fzgx_live;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_8 = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_8;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_C = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_C;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_D = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_D;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_E = fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D620.unk_E;
+    } else {
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_F = sel;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_0 = 5;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_4 = lbl_1_rodata_3500;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_8 = lbl_1_rodata_3504;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_C = sel;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_D = sel;
+        fn_1_7E8F4__fzgx_obj_lbl_1_bss_6D7F4.unk_E = sel;
+    }
+}
+#pragma opt_propagation reset
+#include "types.h"
+#define lbl_1_bss_9F8 _h_9F8
+#define lbl_1_bss_38454 _h_38454
+#define lbl_1_data_1F318 _h_1F318
+#include "rel/main_rel/globals.h"
+#undef lbl_1_bss_9F8
+#undef lbl_1_bss_38454
+#undef lbl_1_data_1F318
+#define lbl_1_bss_6D7E8 _h_6D7E8
+#include "rel/main_rel/car_test.h"
+#undef lbl_1_bss_6D7E8
+extern u32 fn_1_5910(void);
+extern void fn_1_5634C(u32 arg0);
+extern void fn_1_5635C(s32 arg0, f32 arg1, f32 arg2);
+extern void fn_1_56374(u8 arg0, u8 arg1, u8 arg2);
+extern void fn_1_7EB0C(void);
+typedef struct {
+    s8 unk_0;
+    f32 unk_4;
+    f32 unk_8;
+    u8 unk_C;
+    u8 unk_D;
+    u8 unk_E;
+    s8 unk_F;
+} Cur7E9C4;
+#if !FZGX_IN(1)
+__declspec(section ".fzgxpool")
+#endif
+void fn_1_7E9C4(void) {
+    s32 sel;
+    if (lbl_1_bss_3BE0 != 0 && (s8)lbl_1_bss_6D7F0 == 0) {
+        u32 off;
+
+        off = fn_1_5910() * SCREEN_FADE_STRIDE;
+        sel = 0;
+        if (*((s8 *)SCREEN_FADE_CUR_BYTES + off + 0xF) != 0 ||
+            *(s32 *)((s8 *)SCREEN_FADE_CUR_BYTES + off + 0x10) < 0x20) {
+            sel = 1;
+        }
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_F = sel != 0;
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_0 = SCREEN_FADE_CUR_BYTES[off];
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_4 = *(f32 *)(SCREEN_FADE_CUR_BYTES + off + 0x4);
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_8 = *(f32 *)((((off) + (0x8)) + SCREEN_FADE_CUR_BYTES));
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_C = *(SCREEN_FADE_CUR_BYTES + off + 0xC);
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_D = *(SCREEN_FADE_CUR_BYTES + off + 0xD);
+        ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_E = *(SCREEN_FADE_CUR_BYTES + off + 0xE);
+    }
+
+    fn_1_5634C(((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_F);
+    if (((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_F != 0) {
+        fn_1_5635C(((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_0,
+                   ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_4,
+                   ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_8);
+        fn_1_56374(((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_C,
+                   ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_D,
+                   ((Cur7E9C4 *)&lbl_1_bss_6D7F4)->unk_E);
+    }
+    fn_1_7EB0C();
+}
+#if !FZGX_IN(2)
+__declspec(section ".fzgxpool")
+#endif
+void fn_1_7EAE8(void) {
+    fn_1_5634C(0);
+}
+#include "types.h"
+#define lbl_1_bss_9F8 _h_9F8
+#define lbl_1_bss_38454 _h_38454
+#define lbl_1_data_1F318 _h_1F318
+#include "rel/main_rel/globals.h"
+#undef lbl_1_bss_9F8
+#undef lbl_1_bss_38454
+#undef lbl_1_data_1F318
+#define lbl_1_bss_6D7E8 _h_6D7E8
+#include "rel/main_rel/car_test.h"
+#undef lbl_1_bss_6D7E8
+extern void fn_1_5634C(u32 arg0);
+extern void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2);
+extern void fn_80072014(struct AvDispColor color);
+extern void fn_800720B0(s32 arg0);
+typedef struct {
+    s8 unk_0;
+} SignedByteView;
+typedef struct {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2;
+    u8 unk_3;
+} LocalBytes;
+#if !FZGX_IN(3)
+__declspec(section ".fzgxpool")
+#endif
+void fn_1_7EB0C(void) {
+    LocalBytes local0;
+
+    local0.unk_0 = lbl_1_bss_6D7F4.unk_C;
+    local0.unk_1 = lbl_1_bss_6D7F4.unk_D;
+    local0.unk_2 = lbl_1_bss_6D7F4.unk_E;
+    if ((s8)lbl_1_bss_6D7F4.unk_F != 0) {
+        fn_80071ED4(lbl_1_bss_6D7F4.unk_4,
+                    lbl_1_bss_6D7F4.unk_8,
+                    ((SignedByteView *)&lbl_1_bss_6D7F4)->unk_0 + 0);
+        fn_80072014(*(struct AvDispColor *)&local0);
+        fn_800720B0(1);
+    } else {
+        fn_800720B0(0);
+    }
+}
+
+/* fzgx:begin fn_1_7E8F4 */
+/* fzgx:end fn_1_7E8F4 */
+
+/* fzgx:begin fn_1_7E9C4 */
+/* fzgx:end fn_1_7E9C4 */
+
+/* fzgx:begin fn_1_7EAE8 */
+/* fzgx:end fn_1_7EAE8 */
+
+/* fzgx:begin fn_1_7EB0C */
+/* fzgx:end fn_1_7EB0C */

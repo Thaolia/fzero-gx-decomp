@@ -96,6 +96,7 @@ fn_8_81AC = .text:0x000085BC; // type:function size:0x294
 fn_8_8440 = .text:0x00008850; // type:function size:0x2BC
 fn_8_86FC = .text:0x00008B0C; // type:function size:0x2BC
 fn_8_89B8 = .text:0x00008DC8; // type:function size:0x28C
+fn_8_8C44 = .text:0x00009054; // type:function size:0x4
 fn_8_8C48 = .text:0x00009058; // type:function size:0x38
 fn_8_8C80 = .text:0x00009090; // type:function size:0x180
 fn_8_8E00 = .text:0x00009210; // type:function size:0xA8C

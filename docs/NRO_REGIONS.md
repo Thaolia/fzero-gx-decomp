@@ -19,7 +19,7 @@ drift from what the decomp links; it exits 1 if a selected file is missing under
 | Version | files | units | functions built from C | share | disc here |
 |---|---|---|---|---|---|
 | GFZE01 (USA) | 3,881 | 4,389 | 17,401 | 100 % | yes |
-| GFZP01 (PAL) | 3,057 | 3,682 | 11,004 | 63.2 % | yes |
+| GFZP01 (PAL) | 3,155 | 3,888 | 12,517 | 71.9 % | yes |
 | GFZJ01 (JP) | 405 (33 regional fragments) | 665 | 3,368 | 19.4 % | no |
 
 By module after round 2 (PAL; JP is as in the sweep: `main` 38.0 %, `main_rel` 8.4 %, `customize` 8.4 %, `option` 1.3 %, `interview` 2.1 %, `title` 2.2 %, `profile` 0.5 %, the rest 0 % but `movie_module` and `car_colchg` 100 %):
@@ -291,6 +291,50 @@ What round 3 measured (so the next one starts here):
 - **`GXInit.c` no longer compiles under `-DVERSION_GFZP01`** (the `nextTexRgn` counters are gone from the PAL `GXData`): it is not PAL-enabled, so the gate is unaffected, but a PAL host build and the next sweep build need a PAL variant of `GXInit`.
 - **Audit rows of round 3** (167 new at `med` or above, 16 fixed, baseline refreshed, open and not triaged): the PAL copies again, among them the ones to clean before a PAL host build: `D-size` x5 on `sel_b.c` (the USA headers declare `lbl_10_bss_517EC` 416 bytes, the PAL scaffold of `sel_pal35_regional.c` defines 400; the same class as `lbl_8_data_A1E8`), `G-gcc` x18 in `sel_pal35_regional.c` and x6 in `load_pal33_regional.c` (the scaffold does not compile under GCC: `lbl_1_bss_3DFF8` undeclared), `U-idx` x4 in `GXTev_pal36_r1.c`, `R-buffer` x3. One unstable key (`X-lp64` on an object a PAL copy defines: its path, the reached extent and the access count were witnesses) is closed by three `KEY_RULES` lines in `tools/portable/auditall.py`; the baseline had no `X-lp64` key, so nothing was migrated.
 - The pool maps of lots 32 to 37 bind PAL names that dtk generates (no `symbols.txt` line): lot 32 10 names, lot 33 2, lot 34 19, lot 35 13, lot 37 11 (`delta.json` of each lot, `pool_depends_on_pal_names`); a later lot that names those addresses with the USA name has to follow with the pool entries.
+
+### PAL round 4 (r810 lots 38 to 47): 63.6 % -> 71.9 %
+
+Ten agents on the TUs that PAL did not build (census per TU first), work copies of 9e2559a4, merged by script (`merge.py`, then one cross-lot fixup) and gated together:
+PAL and USA `16 files OK`, 4,750 USA objects cmp-equal, 802 devices (no marker copied, no go needed), lint 0, `gate.py --devices 802 --no-portcheck` (the held patches below were applied afterwards, see "Held patches applied").
+**11,062 -> 12,355 of 17,401.** Gains: 246 + 253 + 58 + 76 + 113 + 47 + 100 + 64 + 78 + 259 = 1,294, minus 1 (lots 45 and 46 both cut `customize` `fn_3_1A0F4`: dtk refuses the overlapping split, the lot 46 entry was dropped) = 1,293.
+
+| lot | TUs | gain | how |
+|---|---|---|---|
+| 38 | `main_rel/car.c` (246) | +246 | one line: `matching_for` += GFZP01 on the collapsed unit |
+| 39 | `effect.c`, `bg_san.c`, `mdlload.c` | +253 | whole units + 54 PAL names for 4-byte `blr` stubs + the 8-byte `lbl_1_bss_7AD58` unit (below dtk's split alignment) |
+| 40 | `accessory.c`, `face.c` | +58 | 33 code-only scaffold fragments (accessory 39, face 19) |
+| 41 | DOL `av` / `adx` | +76 | whole units `adx_rnaa`, `adx_tlk`, `adx_tsvr`, `avdisp_mtx` |
+| 42 | DOL residuals | +113 | 5 whole units (OS, mix, AXAux, ...) + 22 fragments (VI, OSRtc, `sasnd_*`, `OSResetSW` natural C: PAL masks `GameChoice & 0x1F`); out-of-run functions stay defined in `.fzgxpool` |
+| 43 | `sel.c`, `sel_b.c` | +47 | 26 whole-TU fragments, marker-free variant (marked blocks become prototypes, `fillers43.py` restores the literals and strings they leave) |
+| 44 | `ranking`, `ranking_d`, `ghost`, `memcard` | +100 | 2 whole units (+ a `pool_for` and 23 stub names), 15 fragments |
+| 45 | `enemy_ctrl_b`, `story_mode`, `screen_effect_b`, `toolkit`, `sound` | +64 | 1 whole unit (+47), 10 code-only fragments; the literal-pool primer closes 1 function |
+| 46 | `customize`, `title`, `winning`, `interview`, `profile`, `option` | +78 (+77 merged) | 3 whole units, 35 fragments (K&R definition fix, 14 stub names, 15 functions that differ by an immediate, natural C in the PAL copy) |
+| 47 | `pilotpoint`, `replay`, `movie`, `bg_*`, `light`, `spline`, ... | +259 | 13 whole units, 45 fragments (52 functions as whole-TU fragments of marker-free TUs), 28 PAL names |
+
+What the round measured:
+
+- **Most of the "PAL differs" backlog was a build-side false negative**: lot 16's sweep marked units `nomatch, cause: data` because retail PAL carries dtk auto names where USA has its own; the functions were 100 % and the link was clean. A `matching_for` line (plus PAL names for unnamed 4-byte stubs, `rgn_` lines where a USA name equals the auto name of another PAL object) enables the whole unit. `toolkit_b/fn_3_23A1C` is the counter-example: it links but `customize.rel` differs by 193 bytes, because the function really has PAL values.
+- **A unit without a `matching_for` key is built for every version** (`configure.py`). The coordinator's per-TU census counted explicit marks only, so `phys.c`, `archive.c`, `camera.c`, `mathutil.c`, `lg.c` and others showed as missing and were not. Count PAL coverage from the manifest, not from `matching_for`.
+- **Lot 35's "ghost" functions** (static helpers MWCC inlines everywhere keep an out-of-line copy that retail's link strips) were the cause of its 37 rejected functions: lot 45 has `chk3.py` plus a ghost cut in `relmap_f.py` (in `$S/lot45/tools`), and a K&R `#ifdef __MWERKS__` copy fix; the 37 functions are not retried yet.
+- **Literal-pool primer** (the round-3 lever) closes 1 function: the remaining pool-order failures are negative displacement deltas (retail puts literals and strings between named objects), which needs a per-section layout solver; about 66 functions in the lot 46 modules (48 data displacements, 18 literal pool) and 25 in lot 45.
+
+What the merge needed (three cross-lot fixes; the lots were gated alone with `ninja build/GFZP01/ok`, the gate runs the full `ninja` that also generates `build/GFZP01/report.json`):
+
+- lots 45 and 46 both cut `customize` `fn_3_1A0F4` (`toolkit_pal45` and `toolkit_pal46` fragments, same range): dtk refuses the overlap (`Split 0:0x0001A1E0..0x0001A2A4 overlaps with previous split`); the lot 46 entry is dropped (`fixups4.py`).
+- `objdiff-cli report` failed with `Symbol gap_03_00005D4A_rodata size out of section bounds (2136 > 2132)`: enabling `enemy_ctrl_b` (lot 45) moves the end of `enemy_ctrl.c`'s PAL `.rodata` split to 0x5D4C, dtk reads the 4-byte `lbl_1_rodata_59B8` at 0x5D48 as the 2-byte string "E" and fills the rest with a 6-byte gap symbol that crosses the split end. `data:4byte` on that line of `config/GFZP01/main_rel/symbols.txt` stops the string reading (bytes unchanged, PAL `dtk shasum` 16/16). A lot that enables a unit next to a `.rodata` object dtk reads as a string needs a full `ninja` (report included), not only `build/GFZP01/ok`.
+- `auditall`: eight `X-def` keys held the path of a PAL copy and an access count (unstable); `KEY_RULES` gets the three `X-def` lines next to the `X-lp64` ones, baseline migrated and refreshed.
+
+Held patches applied (owner go, 2026-12-14, "intègre tout, commit et push dès que la gate passe", given after the report that listed them): **12,355 -> 12,517 of 17,401 (71.9 %)**, 802 -> 841 devices, `gate.py --devices 841 --no-portcheck` PASS (4,374 MWCC units common 4,374 differing 0, PAL and USA `dtk shasum` 16/16, linkcheck 3,784 linked, lint 0, devicecheck OK).
+- `lot41_devgo` (`avdisp_mat` 33, `avdisp_state` 1, `avdisp_tail` 10: +44, 7 marker lines copied), `lot42_devgo` (`render_util` 12 + `msghndlr` 6: +18, 4 markers),
+  `lot43_devgo` (every clean `sel` / `sel_b` function: +38 over lot 43, 28 markers; it replaces the marker-free `sel_pal43w_regional.c` / `sel_b_pal43w_regional.c` and their 26 fragment entries by 33 entries of `sel_pal43k_regional.c` / `sel_b_pal43k_regional.c`),
+  `lot40_vk` (`accessory.c` built whole for PAL: +62 over lot 40, `ACCESSORY_NO_DRAW_ID` is 184 under USA and 185 under `VERSION_GFZP01`, USA objects identical; it replaces the code-only `accessory_pal40_regional.c` and the `fn_1_1166EC` PAL name, the 4 `face` fragments are kept).
+  Integration: non-JSON parts with `git apply --index --exclude=config/GFZE01/regional_fragments.json`, fragment entries merged by script (`integrate5.py`: 822 -> 806 entries, 59 replaced entries dropped, 43 added). Policy record in `docs/ASM_POLICY.md`.
+
+Still held, each needing its own owner decision: the marker-carrying TUs the lots list (`memcard` 27 markers / 6 clean functions behind 4; `winning` 8, `title` 6 + 8, `option/_prolog_b` 10, `option/name_entry` 13, `interview` 7, `profile` 5, `pilotpoint` 9, `replay` 5, `burner` 5, `sprite` 4, ...; `GXInit` 2 and `GXMisc` 2 functions; the asm bodies lint A3 refuses: `targimpl` 11, `chorus` 2, `reverb` 3, `dolphin_trk` 2, `Reset`, `DecrementerExceptionHandler`, 9 asm units).
+Unmarked as before: primers, gap objects, data scaffolds and `fillers43` (11 + 116 filler objects).
+
+Open for the next round: the layout solver (about 90 functions), the 37 ghost functions of lot 35, `burner` / `background_b` / `bg_san_c` / `bg_san_d` / `bg_tow` / `game_b` as whole units after retargeting the pool maps of `sound`, `phys`, `load_pal33`, `ranking_b_pal35` (about +20), `game_main_disc` (PAL `.data` 0xBD0 against 0x200), `face` as a whole unit (the `"fze."` string and two relocations), jump tables at non-32-aligned PAL addresses, PAL-different code (about 95 DOL, 36 customize-side functions with another PAL length).
+The pool maps of lots 39 to 47 bind dtk auto names (`pool_name_dependencies` in each `delta.json`: lot 44 `fn_1_A1FE8` and `lbl_1_bss_7D5EE`, lot 42 `__GXData` and four more, lot 47 80 names, lot 46 14, lot 43 `lbl_10_data_F00`); `fn_17_72BC` and the `fn_17_2D24` pool edit of lot 46 travel together.
 
 ### What the sweep taught about dtk and the link
 

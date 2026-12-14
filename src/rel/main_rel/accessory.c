@@ -2764,6 +2764,12 @@ extern void fn_80072558(void);
 extern void *fn_80077B14(void *);
 extern void *fn_80077B64(void *);
 #include "fzgx_endian.h"
+/* the retail value of this id differs per disc: USA 184, PAL 185 (the PAL retail code of fn_1_115BE8 and fn_1_11677C reads cmpwi r0, 185) */
+#ifdef VERSION_GFZP01
+#define ACCESSORY_NO_DRAW_ID 185
+#else
+#define ACCESSORY_NO_DRAW_ID 184
+#endif
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: under MWCC the plain call (a helper would renumber @N) */
 #define fn_8006E250_model(src, dst) fn_8006E250((src), (dst))
@@ -9047,7 +9053,7 @@ void fn_1_115BE8(Work_115B58 *arg0) {
  f32 dz;
  f32 dy;
  f32 len;
- if ((lbl_1_bss_962) != 184 && arg0 && arg0->obj) {
+ if ((lbl_1_bss_962) != ACCESSORY_NO_DRAW_ID && arg0 && arg0->obj) {
   fn_80077B14(arg0->obj);
   for (i = 0, n = arg0->nodes; i < arg0->count; i++, n++) {
    if (!(n->flags & 1)) {
@@ -9245,7 +9251,7 @@ void fn_1_11677C(void *arg0) {
     uptr v0;
     struct { u32 a[12]; } loc_CC;
     struct { u32 a[12]; } loc_9C;
-    if (lbl_1_bss_962 != 184 && arg0 != 0) {
+    if (lbl_1_bss_962 != ACCESSORY_NO_DRAW_ID && arg0 != 0) {
     v0 = (uptr)((AccessoryRaw *)arg0)->model;
     if (v0 != 0) {
     ((sptr)fn_80077B14((void *)((struct Sig_fn_80077B14_fn_80077B14_Arg0_11677C *)v0)));

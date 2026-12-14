@@ -76,6 +76,7 @@ fn_17_7020 = .text:0x00007080; // type:function size:0x78
 fn_17_7098 = .text:0x000070F8; // type:function size:0x128
 fn_17_71C0 = .text:0x00007220; // type:function size:0x1C
 fn_17_71DC = .text:0x0000723C; // type:function size:0xE0
+fn_17_72BC = .text:0x0000731C; // type:function size:0x4
 fn_17_74C0 = .text:0x00007678; // type:function size:0x4C
 fn_17_750C = .text:0x000076C4; // type:function size:0x21C
 fn_17_7728 = .text:0x000078E0; // type:function

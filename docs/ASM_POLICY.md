@@ -152,6 +152,11 @@ representation union or evidenced SDK pragma is not a device merely by spelling.
 - PAL round 3 add-ons (owner go, 2026-12-14, "go intégrer les patchs"; lots 32, 36, 37 of r810): `main_rel/game.c` is cut as 18 whole-TU fragments (`game_pal32k_regional.c`, the USA TU with every function outside the run placed in `.fzgxpool`) that copy the 14 marker lines of `game.c`, 784 -> 798, replacing the 21 code-only fragments of option A (+49 functions over A);
   `sel_static_disp` `fn_1_136174` and `fn_1_13A9B8` (PAL's source reads `if (id != 5) return;`) copy the 4 marker lines of the prologue items they need (`FONT_COLOR_BYTES/WORD`, `FN_1_4CF3C_ARGS`), 798 -> 802; `include/dolphin/ax.h` gets PAL's 0xF4-byte `AXPB` under `VERSION_GFZP01` (no marker). The gate runs with `--devices 802`.
   The `.fzgxpool` redirect of the whole-TU fragments is build scaffolding of the same kind as the pool primers, not a marker.
+- PAL round 4 held patches (owner go, 2026-12-14, "intègre tout, commit et push dès que la gate passe", given after the round-4 report that listed them; lots 40-43 of r810), 802 -> 841:
+  `lot41_devgo` (`avdisp_mat` / `avdisp_state` / `avdisp_tail` fragments copy 7 marker lines, +44 functions), `lot42_devgo` (`render_util`, `msghndlr` whole-run fragments copy 4 marker lines, +18),
+  `lot43_devgo` (`sel_pal43k_regional.c` 4 and `sel_b_pal43k_regional.c` 24 marker lines, replacing the marker-free `*_pal43w_regional.c` of lot 43, +38 functions);
+  `lot40_vk`: `ACCESSORY_NO_DRAW_ID` in `src/rel/main_rel/accessory.c` is 184 under USA and 185 under `VERSION_GFZP01` (the one version-keyed edit of a USA TU for this lot, no marker, USA objects identical), so `accessory.c` is built whole for PAL (it replaces the code-only `accessory_pal40_regional.c` and the lot-40 `fn_1_1166EC` PAL name; the 4 `face` fragments are the same as before).
+  The gate runs with `--devices 841`. Still held and still needing their own go: the other marker-carrying TUs, `GXInit` / `GXMisc`, the asm bodies lint A3 refuses, and any asm hoist.
 - Removing a device is real remaining work. Replacements still need the full
   compiler, object, relocation, lint and sixteen-target hash gates.
 
