@@ -626,7 +626,7 @@ extern s16 lbl_14_bss_160;
 extern s16 lbl_14_bss_162;
 extern s16 lbl_14_bss_164;
 extern s16 lbl_14_bss_166;
-fn_14_2590_Record lbl_14_bss_180 __attribute__((aligned(32)));
+extern fn_14_2590_Record lbl_14_bss_180 __attribute__((aligned(32)));
 extern StaticDispSet *lbl_14_bss_8340;
 extern StaticDispSet *lbl_14_bss_8344;
 extern void *lbl_14_bss_8348;
@@ -727,6 +727,7 @@ s16 lbl_14_bss_160;
 s16 lbl_14_bss_162;
 s16 lbl_14_bss_164;
 s16 lbl_14_bss_166;
+fn_14_2590_Record lbl_14_bss_180 __attribute__((aligned(32)));
 StaticDispSet *lbl_14_bss_8340;
 StaticDispSet *lbl_14_bss_8344;
 void *lbl_14_bss_8348;
@@ -749,6 +750,7 @@ __declspec(section ".fzgxpool") static void fzgx_bss_layout_1(void) {
     s = *(u8 *)&lbl_14_bss_162;
     s = *(u8 *)&lbl_14_bss_164;
     s = *(u8 *)&lbl_14_bss_166;
+    s = *(u8 *)&lbl_14_bss_180;
     s = *(u8 *)&lbl_14_bss_8340;
     s = *(u8 *)&lbl_14_bss_8344;
     s = *(u8 *)&lbl_14_bss_8348;
@@ -829,7 +831,7 @@ void _prolog(void) {
     fn_1_479F0(1);
     fn_1_159440(2, 0);
 
-    lbl_1_bss_96A = 0xAC;
+    lbl_1_bss_96A = 0xAD;
     fn_8006CE1C(0.0f);
 
     fn_1_A8F78();
@@ -1083,7 +1085,7 @@ void fn_14_380(void) {
         lbl_14_bss_34--;
     }
     if (lbl_14_bss_0 < 0) {
-        lbl_1_bss_96A = 173;
+        lbl_1_bss_96A = 174;
     }
 }
 #undef FZGX_SC
@@ -1678,19 +1680,19 @@ void fn_14_1090(void) {
     }
     if (lbl_14_bss_4 != 0 || lbl_14_bss_0 <= 0) {
         if (lbl_14_bss_4C != 0) {
-            lbl_1_bss_96A = 0xAE;
+            lbl_1_bss_96A = 0xAF;
         } else {
             fn_14_1090_Result result;
             result.unk_4 = 0;
             result.unk_0 = 0;
             if (lbl_1_bss_7180C != 0 && fn_1_B7F58(&result) != 0) {
-                lbl_1_bss_96A = 0xB0;
+                lbl_1_bss_96A = 0xB1;
                 lbl_1_bss_6EAB4 |= 0x28;
             } else if (fn_14_DF70() == 0) {
-                lbl_1_bss_96A = 0xB2;
+                lbl_1_bss_96A = 0xB3;
                 lbl_1_bss_6EAB4 |= 0x28;
             } else {
-                lbl_1_bss_96A = 0xAF;
+                lbl_1_bss_96A = 0xB0;
                 lbl_1_bss_6EAB4 |= 0x20;
             }
         }
@@ -4144,9 +4146,9 @@ void fn_14_8A54(void) {
                 fn_1_4AE0C(MSG(11));
             }
         } else if (fn_14_DF70() == 0) {
-            lbl_1_bss_96A = 0xB2;
+            lbl_1_bss_96A = 0xB3;
         } else {
-            lbl_1_bss_96A = 0xAF;
+            lbl_1_bss_96A = 0xB0;
         }
         if (pp_timer > 0) {
             pp_timer--;
@@ -4173,7 +4175,7 @@ void fn_14_8A54(void) {
             draw_box(n);
             FN_14_8A54_DRAW_MODEL(&eye, 0.23f * pp_fade);
         } else {
-            lbl_1_bss_96A = 0xB1;
+            lbl_1_bss_96A = 0xB2;
         }
     }
     if (pp_closed != 0) {
@@ -5133,7 +5135,7 @@ void fn_14_BCF8(void) {
     }
     fn_1_4F734(&pkt);
     if (lbl_14_bss_0 < 0) {
-        lbl_1_bss_96A = 179;
+        lbl_1_bss_96A = 180;
     }
 }
 #undef FZGX_SC
@@ -5726,7 +5728,7 @@ FZGX_SC
 void fn_14_DC90(f32 alpha) {
     FontDrawPacket pkt;
 
-    if (lbl_1_bss_962 != 0xAF) {
+    if (lbl_1_bss_962 != 0xB0) {
         fn_1_4D0A0();
     } else {
         pkt = lbl_1_rodata_26F8;
@@ -5780,7 +5782,7 @@ void fn_14_DC90(f32 alpha) {
         fn_1_4AE0C(lbl_14_data_3370[lbl_801A66B4]);
         fn_1_4AE0C(lbl_14_data_33F0[lbl_801A66B4]);
     }
-    if ((lbl_14_bss_9460.unk_0 != 0 || fn_1_B7E98(1) != 0) && lbl_1_bss_962 != 0xAF) {
+    if ((lbl_14_bss_9460.unk_0 != 0 || fn_1_B7E98(1) != 0) && lbl_1_bss_962 != 0xB0) {
         fn_14_1090_Color out;
         fn_14_1090_Color c = {0xFF, 0xFF, 0xFF, 0x00};
 

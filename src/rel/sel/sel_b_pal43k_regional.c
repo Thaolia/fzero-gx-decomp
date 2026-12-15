@@ -1287,6 +1287,9 @@ char *lbl_10_data_21F8[6][6] = {
     {"LIGHTNING", "", "", "", "", "LIGHTNING"},
     {"GREEN PLANT", "", "", "", "", "GREEN PLANT"},
 };
+#ifdef FZGX_PAL_PADS
+u8 fzgx_gap_pal_o_lbl_10_data_2CDC[528] = {1};
+#endif
 char *lbl_10_data_2CDC[37][6] = {
     {"Mode Select", "Mode Select GER", "Mode Select FRA", "Mode Select SPA", "Mode Select ITA", "\x83\x82\x81[\x83h\x83Z\x83\x8C\x83N\x83g"},
     {"VS Battle", "VS Battle GER", "VS Battle FRA", "VS Battle SPA", "VS Battle ITA", "VS\x83o\x83g\x83\x8B"},

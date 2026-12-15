@@ -2318,3 +2318,44 @@ __declspec(section ".rodata") const Data_lbl_1_rodata_B794 lbl_1_rodata_B794 __a
     (u8 *)&lbl_1_data_462D8
 };
 #pragma explicit_zero_data reset
+
+/* PAL (r810 round 6 lot 61): the pointer object lbl_1_rodata_B884 (PAL .rodata 0xBC34..0xBC80), PAL retail bytes written as C */
+extern char lbl_1_data_46300[];
+extern char lbl_1_data_50570[];
+extern char lbl_1_data_5057C[];
+extern char lbl_1_data_50588[];
+extern char lbl_1_data_50590[];
+extern char lbl_1_data_46308[];
+extern char lbl_1_data_46310[];
+extern char lbl_1_data_505A8[];
+extern char lbl_1_data_505B0[];
+extern char lbl_1_data_505B8[];
+extern char lbl_1_data_46318[];
+extern char lbl_1_data_46328[];
+extern char lbl_1_data_505DC[];
+extern char lbl_1_data_505E4[];
+extern const Data_lbl_1_rodata_B884 lbl_1_rodata_B884;
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const Data_lbl_1_rodata_B884 lbl_1_rodata_B884 __attribute__((aligned(4))) = {
+    (u8 *)&lbl_1_data_46300,
+    (u8 *)&lbl_1_data_50570,
+    (u8 *)&lbl_1_data_5057C,
+    (u8 *)&lbl_1_data_50588,
+    (u8 *)&lbl_1_data_50590,
+    (u8 *)&lbl_1_data_46308,
+    (u8 *)&lbl_1_data_46310,
+    (u8 *)&lbl_1_data_505A8,
+    (u8 *)&lbl_1_data_505A8,
+    (u8 *)&lbl_1_data_505B0,
+    (u8 *)&lbl_1_data_505B8,
+    (u8 *)&lbl_1_data_46318,
+    (u8 *)&lbl_1_data_46328,
+    (u8 *)&lbl_1_data_505DC,
+    (u8 *)&lbl_1_data_46328,
+    (u8 *)&lbl_1_data_505DC,
+    (u8 *)&lbl_1_data_505DC,
+    (u8 *)&lbl_1_data_505E4,
+    0x00000000U
+};
+#pragma explicit_zero_data reset
+

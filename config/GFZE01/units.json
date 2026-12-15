@@ -18677,7 +18677,7 @@
       "fn_8003AB08"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -18689,7 +18689,7 @@
       "fn_8003B010"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -18701,7 +18701,7 @@
       "fn_8003BCE4"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -18713,7 +18713,7 @@
       "fn_8003BD78"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -18737,7 +18737,7 @@
       "fn_8003D4C0"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -18919,7 +18919,7 @@
       "fn_80078538"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -18931,7 +18931,7 @@
       "fn_80078884"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -18943,7 +18943,7 @@
       "fn_80078944"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -19267,7 +19267,7 @@
       "fn_8008AFF0"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -19355,7 +19355,7 @@
       "gTRKInterruptVectorTable"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "asm": true
@@ -22923,7 +22923,7 @@
       "fn_1_102C08"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "mw_version": null,
     "extra_cflags": [],
     "collapsed": true
@@ -24887,8 +24887,7 @@
     "tu": "rel/main_rel/background.c",
     "pool_for": {
       "GFZP01": {
-        "fn_8006E294": "fn_8006E250+0x44",
-        "lbl_1_data_2CC2C": "lbl_1_data_2CF58"
+        "fn_8006E294": "fn_8006E250+0x44"
       }
     }
   },
@@ -48774,7 +48773,7 @@
       "lbl_1_data_42B48"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01"],
+    "matching_for": ["GFZE01", "GFZP01"],
     "data": true,
     "mw_version": null,
     "extra_cflags": []
@@ -48821,10 +48820,8 @@
         "fn_1_14C964": "fn_1_14D38C",
         "fn_1_14C7F4": "fn_1_14D21C",
         "fn_1_14C35C": "fn_1_14CDE8",
-        "fn_1_14BC3C": "fn_1_14C6C8",
         "fn_1_14B93C": "fn_1_14C3C8",
         "fn_1_14B8FC": "fn_1_14C388",
-        "lbl_1_data_42B48": "rgn_lbl_1_data_4C9A0",
         "fn_1_14B8F8": "fn_1_14C384",
         "fn_1_14B4FC": "fn_1_14BF88",
         "fn_1_14B1FC": "fn_1_14BC88",
@@ -71736,7 +71733,7 @@
       "lbl_16_data_82DC0"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01", "GFZP01"],
+    "matching_for": ["GFZE01"],
     "data": true,
     "mw_version": null,
     "extra_cflags": []
@@ -71838,7 +71835,7 @@
       "lbl_16_data_82E90"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01", "GFZP01"],
+    "matching_for": ["GFZE01"],
     "data": true,
     "mw_version": null,
     "extra_cflags": []
@@ -71850,7 +71847,7 @@
       "lbl_16_data_82E98"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01", "GFZP01"],
+    "matching_for": ["GFZE01"],
     "data": true,
     "mw_version": null,
     "extra_cflags": []
@@ -71902,7 +71899,7 @@
       "lbl_16_data_82EE8"
     ],
     "status": "matching",
-    "matching_for": ["GFZE01", "GFZP01"],
+    "matching_for": ["GFZE01"],
     "data": true,
     "mw_version": null,
     "extra_cflags": []

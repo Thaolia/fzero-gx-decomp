@@ -19,7 +19,7 @@ drift from what the decomp links; it exits 1 if a selected file is missing under
 | Version | files | units | functions built from C | share | disc here |
 |---|---|---|---|---|---|
 | GFZE01 (USA) | 3,881 | 4,389 | 17,401 | 100 % | yes |
-| GFZP01 (PAL) | 3,523 | 4,287 | 16,248 | 93.4 % | yes |
+| GFZP01 (PAL) | 3,587 | 4,384 | 16,502 | 94.8 % | yes |
 | GFZJ01 (JP) | 405 (33 regional fragments) | 665 | 3,368 | 19.4 % | no |
 
 By module after round 2 (PAL; JP is as in the sweep: `main` 38.0 %, `main_rel` 8.4 %, `customize` 8.4 %, `option` 1.3 %, `interview` 2.1 %, `title` 2.2 %, `profile` 0.5 %, the rest 0 % but `movie_module` and `car_colchg` 100 %):
@@ -373,6 +373,32 @@ Still held, each needing its own patch and decision: the marker-carrying materia
 
 Still open after the round-5 held patches (1,153 symbols): PAL code that differs or has no PAL counterpart (counted per lot: 32 + 18 in lot 57, 42 + 20 in lot 56, 17 in lot 51, 35 in lot 53; `PADInit` is 134 words against 84), layout-solver functions (68 `values` in lot 56: `ghost` +0xDC on the `.data` base `lbl_1_data_3E358`, `sel_static_disp_c` +16, `sprite`, `memcard` pool +40; 40 in lot 51; the `customize` code 45), PAL language strings that USA lacks (126 symbols of lot 48, 57 of lot 50), pointer tables PAL lays out differently, data objects PAL sizes differently (`split_resize_for` only reads function lines), `.data` runs that end at 4 mod 8 (profile `.data` 34), jump tables at non-32-aligned PAL addresses.
 Cross-lot traps for the next merge: `mwcc_pool` silently skips the pool of a fragment whose ninja build line wraps (keep fragment paths short); `units.json` is not `json.dumps` formatted, edit it as text.
+
+### PAL round 6 (r810 lots 58 to 67): 93.4 % -> 94.8 %
+
+Ten agents on disjoint slices of the 1,153 symbols PAL still did not build (682 of them code), work copies of e3bb739d; each lot delivered one patch per class (`lotNN.patch` needs no owner go; marker, asm and version-key patches are separate files). The ten `lotNN.patch` files were merged by script (`merge6.py`, the round-5 script aimed at a new copy: per-entry merge of `regional_fragments.json` on (source, symbols), textual 3-way of `units.json`, diff ops for the `symbols.txt` files) into one copy with 0 conflicts and gated there, then applied to the tree (owner go, 2026-12-15, "oui fusionne et gate les patchs sans go", then "intègre, commit et push").
+PAL and USA `16 files OK`, 4,750 USA objects cmp-equal, full `ninja` exit 0, lint 0, 850 devices (no marker line added by this set), `gate.py --devices 850 --no-portcheck` GATE PASS in the merged copy and on the tree.
+**16,248 -> 16,502 of 17,401** (3,587 files, 4,384 units). Gains: 12 + 17 + 5 + 55 + 59 + 15 + 20 + 11 + 9 + 51 = 254, equal to the merged copy's manifest.
+
+| lot | slice | gain | how |
+|---|---|---|---|
+| 58 | `main_rel` memcard / print / rep_memcard / custom_memcard / load | +12 | marker-free whole-TU fragments; `load` `fn_1_45964` sits between the unmarked `opt_propagation off` / `reset` pragmas |
+| 59 | `main_rel` rob / sprite / sel_static_disp / sound | +17 | whole-TU fragments and sub-range fragments, no marker copied |
+| 60 | `main_rel` `cloth` | +5 | the whole unit now builds for PAL (`matching_for`), so `cloth_pal47_regional.c` is removed |
+| 61 | `main_rel` data units | +55 | data fragments; appended blocks in lot 51's `rod83C0_pal51_f5b.c` and `rod9828_pal51_g1.c`; lot 50's `42B70` `pool_for` entry `lbl_1_data_42B48` removed |
+| 62 | `customize` | +59 | data fragments (`lbl_3_data_32F0` closed with `size:0x2 data:byte`, no marker), `_prolog` fragment |
+| 63 | `option`, `sel`, `story` | +15 | 8 stub-mode whole-TU fragments and 7 `fzgx_gap_pal_*` pad fragments (PAL retail bytes inside USA-derived C, guarded by `FZGX_PAL_PADS`), 3 lines in `sel_b_pal43k_regional.c` |
+| 64 | `title`, `winning`, `movie`, `replay` | +20 | `title` `.rodata` window [0xA0, 0xC0) replaces lot 53's `lbl_8_rodata_0_pal53_A4.c` (removed); marker-free whole-TU fragments for `winning` 8, `movie` 5, `replay` 2 on `.fzgxpool` filler / primer objects (unmarked scaffolding as in lot 43) |
+| 65 | DOL GX / CARD / OS / VI / Pad | +11 | nine existing `asm: true` units enabled for PAL, `fn_8008596C` and `fn_80086008` as natural C |
+| 66 | DOL asm and sound libraries | +9 | marker-free, no asm unit added; PAL names for dtk auto names (`fn_80023108`, `fn_8005FA3C`, `jumptable_8012BE20`, `fn_80065F20` no longer exist) |
+| 67 | `profile`, `pilotpoint` | +51 | `pilotpoint` +18 (`tools/wholetu43.py` now handles a `__attribute__((aligned(32)))` `.bss` definition), `profile` code +3, `.data` window `data_pal67_B18.c` +30 (absorbs four built units); three functions sit under the unmarked `opt_propagation` pragmas |
+
+What the merge showed: 7 PAL addresses carry two names (a lot gives the USA name to an address HEAD already names `rgn_...` or auto: `lbl_3_rodata_7A0` / `rgn_lbl_3_rodata_7C0` at 0x7C0, `lbl_1_data_2CB8C`, `2CC68`, `49B38`, `49B58`); each is in a lot patch that gated alone and the link is byte-exact with them.
+`auditall.py --check` on the merged copy: NEW. The baseline went from 12,018 to 13,194 keys (1,195 new, 19 gone, diffed from the committed `audit_baseline.json`): 705 high, 233 med, 152 low, 105 info; 1,176 of the new keys are in the new `*_pal*_regional.c` / data fragment files that only PAL compiles (633 known, 280 harmless, 105 info, 158 untriaged) and 19 in shared or USA files (the `customize` data headers and `lbl_3_rodata_*` views, `arq.h`, `load_state.h`, `background.c`, `profile.c`, `load.c`, the `lbl_1_data_2CB8C` overlay: 14 untriaged, 5 harmless). The 19 gone are mostly the GCC errors of `pilotpoint` that lot 67 removed. One key was unstable (`P-decl` of `fn_800081C8`, which named the defining file): `KEY_RULES` has a rule for it. `--migrate-baseline` renamed 0 keys, `--write-baseline` wrote the keys above, and `--check` then answered OK (13,194 keys, 0 new, 0 failed, 0 unstable). Untriaged rows in the baseline: 4,449 before this commit, 4,615 after (172 of the new keys; the 19 shared-file rows are not triaged by this commit and stay a follow-up).
+
+Still open after round 6 (899 symbols, 17,401 - 16,502): the same classes as after round 5 (PAL code that differs, layout-solver functions, language strings USA lacks, pointer tables, data objects PAL sizes differently), minus what the marker, asm and version-key patches below would close.
+
+Still held, each needing its own owner decision (not applied): the marker-carrying patches (about 96 functions for 129 marker lines in lots 58 to 67, ratios very uneven: `lot59_markers_rob` +10 for 7 lines, `lot58_markers_memcard` +9 for 7, `lot65_markers_game_main_disc` +12 for 1, `lot63_markers_option_name_entry` +1 for 13), the asm patches (lot 65: `gxproj` +4 with a `psq` hoist, `cbodies` +3, `gxutil` +2; lot 66: seven patches +27, `reverb_hi` / `reverb_std` bundle 7 natural-C functions), the version-key patches of lot 60 (`ghost` / `background` +20, `face` +6; `lot60_markers_face` is the exclusive alternative of `lot60_vk_face`), one new device (`u8 padding[16]` of `lot65_markers_vi`), and lot 61's proposed `pal_split` key in `configure.py` (46 symbols). `fzgx_pal_curve_idx` in `sasnd_voice.c` has a wrong PAL branch (not fixed, a version-key edit).
 
 ### What the sweep taught about dtk and the link
 

@@ -1,0 +1,95 @@
+/* PAL (GFZP01) sub-range fragment of dol/fn_8008596C.c (lot 42): the USA source with the functions of this run only (PAL spellings, if any, from the lot spec). USA does not build this file. */
+#include "types.h"
+#include "fzgx_f64_words.h"
+#include "fzgx_ppcfp_fma64.h"
+#include <types.h>
+
+
+/* --- dol/fn_8008580C.c --- */
+/* --- dol/fn_8008580C.c --- */
+/* --- dol/fn_8008580C.c --- */
+// fn_8008580C: returns a constant.
+
+/* --- dol/fn_80085814.c --- */
+
+
+/* --- dol/wchar_io.c --- */
+
+#include "msl/file.h"
+
+/* --- dol/fn_8008596C.c --- */
+/* MSL __float_nan / __float_huge */
+extern u32 lbl_801A6648[];
+extern u32 lbl_801A664C[];
+
+#define NAN (*(float *)lbl_801A6648)
+#define INFINITY (*(float *)lbl_801A664C)
+
+static const double one = 1.00000000000000000000e+00;
+static const double pi = 3.14159265358979311600e+00;
+static const double pio2_hi = 1.57079632679489655800e+00;
+static const double pio2_lo = 6.12323399573676603587e-17;
+static const double pS0 = 1.66666666666666657415e-01;
+static const double pS1 = -3.25565818622400915405e-01;
+static const double pS2 = 2.01212532134862925881e-01;
+static const double pS3 = -4.00555345006794114027e-02;
+static const double pS4 = 7.91534994289814532176e-04;
+static const double pS5 = 3.47933107596021167570e-05;
+static const double qS1 = -2.40339491173441421878e+00;
+static const double qS2 = 2.02094576023350569471e+00;
+static const double qS3 = -6.88283971605453293030e-01;
+static const double qS4 = 7.70381505559019352791e-02;
+
+extern double sqrt(double x);
+
+double fn_8008596C(double x) {
+    double z;
+    double p;
+    double q;
+    double r;
+    double w;
+    double s;
+    double c;
+    double df;
+    int hx;
+    int ix;
+    hx = FZGX_F64_HI(x);
+    ix = hx & 0x7fffffff;
+    if (ix >= 0x3ff00000) {
+        if (((ix - 0x3ff00000) | FZGX_F64_LO(x)) == 0) {
+            if (hx > 0)
+                return 0.0;
+            else
+                return pi + 2.0 * pio2_lo;
+        }
+        return NAN;
+    }
+    if (ix < 0x3fe00000) {
+        if (ix <= 0x3c600000)
+            return pio2_hi + pio2_lo;
+        z = x * x;
+        p = z * FZGX_DADD_MUL(pS0, z, FZGX_DADD_MUL(pS1, z, FZGX_DADD_MUL(pS2, z, FZGX_DADD_MUL(pS3, z, FZGX_DADD_MUL(pS4, z, pS5)))));
+        q = FZGX_DADD_MUL(one, z, FZGX_DADD_MUL(qS1, z, FZGX_DADD_MUL(qS2, z, FZGX_DADD_MUL(qS3, z, qS4))));
+        r = p / q;
+        return pio2_hi - (x - FZGX_DNMSUB(x, r, pio2_lo));
+    } else if (hx < 0) {
+        z = (one + x) * 0.5;
+        p = z * FZGX_DADD_MUL(pS0, z, FZGX_DADD_MUL(pS1, z, FZGX_DADD_MUL(pS2, z, FZGX_DADD_MUL(pS3, z, FZGX_DADD_MUL(pS4, z, pS5)))));
+        q = FZGX_DADD_MUL(one, z, FZGX_DADD_MUL(qS1, z, FZGX_DADD_MUL(qS2, z, FZGX_DADD_MUL(qS3, z, qS4))));
+        s = sqrt(z);
+        r = p / q;
+        w = FZGX_DMUL_SUB(r, s, pio2_lo);
+        return FZGX_DNMSUB(2.0, (s + w), pi);
+    } else {
+        z = (one - x) * 0.5;
+        s = sqrt(z);
+        df = s;
+        FZGX_F64_LO(df) = 0;
+        c = FZGX_DNMSUB(df, df, z) / (s + df);
+        p = z * FZGX_DADD_MUL(pS0, z, FZGX_DADD_MUL(pS1, z, FZGX_DADD_MUL(pS2, z, FZGX_DADD_MUL(pS3, z, FZGX_DADD_MUL(pS4, z, pS5)))));
+        q = FZGX_DADD_MUL(one, z, FZGX_DADD_MUL(qS1, z, FZGX_DADD_MUL(qS2, z, FZGX_DADD_MUL(qS3, z, qS4))));
+        r = p / q;
+        w = FZGX_DMUL_ADD(r, s, c);
+        return 2.0 * (df + w);
+    }
+}

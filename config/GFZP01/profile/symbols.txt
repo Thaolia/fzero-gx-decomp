@@ -50,10 +50,8 @@ lbl_16_data_82B28 = .data:0x000868A8; // type:object size:0xC data:string
 lbl_16_data_82BF8 = .data:0x00086978; // type:object size:0x24
 lbl_16_data_82C1C = .data:0x0008699C; // type:object size:0x120
 lbl_16_data_82D3C = .data:0x00086ABC; // type:object size:0x5C
-lbl_16_data_82DC0 = .data:0x00086B60; // type:object size:0xF data:string
-lbl_16_data_82E90 = .data:0x00086E18; // type:object size:0x8
-lbl_16_data_82E98 = .data:0x00086E20; // type:object size:0x8 data:string
-lbl_16_data_82EE8 = .data:0x00086F08; // type:object size:0xF data:string
+lbl_16_data_874AC = .data:0x000874AC; // type:object size:0x4
+lbl_16_data_874B0 = .data:0x000874B0; // type:object size:0x18
 
 lbl_16_rodata_48 = .rodata:0x00000048; // type:object size:0x10 align:4 data:float
 lbl_16_rodata_58 = .rodata:0x00000058; // type:object size:0x4 align:4 data:4byte

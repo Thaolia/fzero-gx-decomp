@@ -22,4 +22,5 @@ fn_13_BCC = .text:0x00000BCC; // type:function size:0x110
 fn_13_CDC = .text:0x00000CDC; // type:function size:0x1B0
 fn_13_E8C = .text:0x00000E8C; // type:function size:0x64
 fn_13_EF0 = .text:0x00000EF0; // type:function size:0x10
+fn_13_F00 = .text:0x00000F00; // type:function size:0xA8
 fn_13_FA8 = .text:0x00000FA8; // type:function size:0x4
