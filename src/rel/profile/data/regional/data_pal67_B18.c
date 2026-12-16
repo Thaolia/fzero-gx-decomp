@@ -92,8 +92,8 @@ extern u32 lbl_16_data_82F18[4];
 extern u32 lbl_16_data_82F28[102];
 extern u32 lbl_16_data_830C0[176];
 extern u32 lbl_16_data_83380[44];
-extern u32 lbl_16_data_83430[6];
-extern u32 rgn_lbl_16_data_874AC[1];
+extern char lbl_16_data_83430[24];
+extern char rgn_lbl_16_data_874AC[4];
 
 #pragma explicit_zero_data on
 __declspec(section ".data") u32 lbl_16_data_82D98[6] __attribute__((aligned(8))) = {
@@ -688,13 +688,13 @@ __declspec(section ".data") u32 lbl_16_data_83380[44] __attribute__((aligned(4))
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
-__declspec(section ".data") u32 lbl_16_data_83430[6] __attribute__((aligned(4))) = {
-    0x25303264U, 0x00000000U, 0x31303030U, 0x6B670000U, 0x25730A0AU, 0x00000000U
+__declspec(section ".data") char lbl_16_data_83430[24] __attribute__((aligned(4))) = {
+    0x25, 0x30, 0x32, 0x64, 0x00, 0x00, 0x00, 0x00, 0x31, 0x30, 0x30, 0x30, 0x6B, 0x67, 0x00, 0x00, 0x25, 0x73, 0x0A, 0x0A, 0x00, 0x00, 0x00, 0x00
 };
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
-__declspec(section ".data") u32 rgn_lbl_16_data_874AC[1] __attribute__((aligned(4))) = {
-    0x25730A00U
+__declspec(section ".data") char rgn_lbl_16_data_874AC[4] __attribute__((aligned(4))) = {
+    0x25, 0x73, 0x0A, 0x00
 };
 #pragma explicit_zero_data reset

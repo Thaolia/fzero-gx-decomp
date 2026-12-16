@@ -839,8 +839,13 @@ typedef struct {
     u8 unk_14;
 } fn_1_14A028_Obj518;
 void fn_1_14A028(void);
+/* PAL record lbl_1_bss_8F238: 0x10 bytes more than the USA layout the host header declares (fn_1_14A17C stores at 0x28..0x3C where USA stores at 0x18..0x2C), so the pad exists for MWCC only */
 typedef struct {
+#ifdef __MWERKS__
     u8 pad_0[0x28];
+#else
+    u8 pad_0[0x18];
+#endif
     f32 unk_18;
     f32 unk_1c;
     u32 unk_20;
@@ -1405,7 +1410,11 @@ void fn_1_14B93C_fzgx_bss_layout(void);
 void fn_1_14B93C(void);
 void fn_1_14BC3C(void);
 typedef struct {
+#ifdef __MWERKS__
     u8 pad_0[0x20];
+#else
+    u8 pad_0[0x10];
+#endif
     u32 unk_10;
     u8 pad_14[4];
     f32 unk_18;
@@ -1606,7 +1615,9 @@ inline char *fn_1_14C35C_wide(u8 c);
 void fn_1_14C35C(void);
 typedef struct {
 	u32 unk_0;
+#ifdef __MWERKS__
 	u8 pad_4x[0x10];
+#endif
 	u8 unk_4;
 	u8 unk_5;
 	u8 pad_6[0x12];
@@ -1640,7 +1651,9 @@ void fn_1_14CA44(void);
 void fn_1_14CA48(void);
 typedef struct {
     u32 unk_0;
+#ifdef __MWERKS__
     u8 pad_4x[0x10];
+#endif
     u8 unk_4;
 } fn_1_14CA4C_State;
 void fn_1_14CA4C(void);
