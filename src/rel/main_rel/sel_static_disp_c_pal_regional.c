@@ -996,7 +996,9 @@ void fn_1_14F46C(DisplayState *state, void *unused) {
 /* fzgx:begin fn_1_14A028 */
 typedef struct {
     u32 unk_0;
-    u8 pal_gap_4[0x10];
+#ifdef __MWERKS__
+    u8 pal_gap_4[0x10]; /* PAL's record has 0x10 more bytes than the USA layout the host header declares */
+#endif
     u8 unk_4;
     u8 unk_5;
     u8 pad_6[6];
@@ -1833,7 +1835,11 @@ void fn_1_14B8FC(void) {
 /* fzgx:begin fn_1_14BD94 */
 typedef struct {
     u32 unk_0;
+#ifdef __MWERKS__
     u8 pad_4[0xC + 0x10];
+#else
+    u8 pad_4[0xC];
+#endif
     u32 unk_10;
     u8 pad_14[4];
     f32 unk_18;
@@ -1875,7 +1881,11 @@ void fn_1_14BD94(const u8 *arg0) {
 /* fzgx:begin fn_1_14BFD8 */
 typedef struct {
     u32 unk_0;
+#ifdef __MWERKS__
     u8 pad_4[0xC + 0x10];
+#else
+    u8 pad_4[0xC];
+#endif
     u32 unk_10;
     u8 pad_14[4];
     f32 unk_18;
