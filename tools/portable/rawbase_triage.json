@@ -26,6 +26,11 @@
   "why": "r710: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"
  },
  {
+  "file": "src/rel/main_rel/background_pal_regional.c",
+  "fn": "fn_1_9BBE4",
+  "why": "PAL copy of the USA block (same instructions as retail PAL fn_1_9BBE4 apart from 17 data-pool displacements): same row, same proof as background.c: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"
+ },
+ {
   "file": "src/rel/main_rel/bg_common.c",
   "fn": "fn_1_103B00",
   "why": "r710: the object is a GMA model file loaded by fn_1_D358C (game_b.c) and read through FZGX_MMU_ADDR handles: disc layout words at their retail offsets, no host record"

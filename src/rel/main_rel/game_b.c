@@ -422,12 +422,23 @@ char *fn_1_41418(StringTable *table, u32 index) {
     u32 count = table->count & 0x7fffffff;
     char *str = table->strings;
 #else
-    u32 count = FZGX_BE32_LOAD(&table->count) & 0x7fffffff;
-    char *str = (char *)table + table->strings;
+    u32 count;
+    char *str;
+
+    if (table == NULL) {  /* fn_1_961F0 clears a part's resource when its car is torn down; the callers read the name unchecked */
+        return (char *)"";
+    }
+    count = FZGX_BE32_LOAD(&table->count) & 0x7fffffff;
+    str = (char *)table + table->strings;
 #endif
 
     if (index >= count) {
+#ifdef __MWERKS__
         return 0;
+#else
+        /* every caller hands the result to str*() or "%s" unchecked; retail reads low memory there, the host must not read NULL */
+        return (char *)"";
+#endif
     }
 
     while (index != 0) {

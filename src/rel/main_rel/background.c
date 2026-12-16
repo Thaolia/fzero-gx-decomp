@@ -7,6 +7,7 @@
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/loadfile.h"
 #include "rel/main_rel/burner.h"
+#include "rel/main_rel/burner_devices.h"
 #include "fpscr.h"
 #include "psvec.h"
 #include "rel/main_rel/car_test.h"
@@ -1192,15 +1193,6 @@ extern s32 fn_1_6F84(void);
 extern u32 fn_1_20A5C(void *, void *);
 extern void *fn_1_79E54(void *, u32 *outId, f32 *outF, s32 advance, f32 scale);
 extern void *fn_1_7A240(void *, u32 *outId, f32 *outF, void *arg3, f32 scale);
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code: retail fn_1_9BBE4 loads *(u32 *)arg0 into r3 for its call,
- * but the definition takes no parameter; the other callers pass nothing */
-extern s32 fn_1_9D230();
-#define FN_1_9D230_ARG(arg) fn_1_9D230(arg)
-#else
-extern s32 fn_1_9D230(void);
-#define FN_1_9D230_ARG(arg) fn_1_9D230()
-#endif
 extern void fn_800720B0(s32 arg0);
 extern void lbl_8006D1BC(s16, f32 *, f32 *);
 extern u32 lbl_8006D9E8(f32, f32, f32);
@@ -5200,18 +5192,6 @@ static void fzgx_data_layout_lbl_1_rodata_41F0(void) {
 
 #define K_ONE (*(f32 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_4244.v)
 #define K_ZERO (*(f32 *)fzgx_pool_init_fzgx_pool_rodata_lbl_1_rodata_41FC.v)
-#ifdef __MWERKS__
-/* WARNING: compiler-diff device, not original code */
-#define BURNER_POOL_F64(p) (*(f64 *)(((u8 *)(p))))
-#else
-/* the f64 literal is stored as a big-endian u32 word pair: a native f64 read would swap the halves */
-static inline f64 fzgx_burner_pool_f64(const u32 *w) {
-    union { u64 u; f64 d; } c;
-    c.u = ((u64)w[0] << 32) | w[1];
-    return c.d;
-}
-#define BURNER_POOL_F64(p) fzgx_burner_pool_f64((const u32 *)(p))
-#endif
 #define STATE (*state)
 #define BURNER_MAX(a, b) ((a) > (b) ? (a) : (b))
 

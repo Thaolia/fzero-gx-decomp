@@ -3954,7 +3954,11 @@ RobPart lbl_1_data_27CF0[8] = {
 };
 __declspec(section ".fzgxpool")
 static inline char *rob_name(Fn8E7D0Part *anim) {
+#ifdef __MWERKS__
     return anim == 0 ? 0 : ((char *)fn_1_41418((void *)anim->unk_C, anim->unk_0));
+#else
+    return anim == 0 ? (char *)"" : ((char *)fn_1_41418((void *)anim->unk_C, anim->unk_0));
+#endif
 }
 __declspec(section ".fzgxpool")
 static inline s32 rob_rand(void) {
@@ -4003,6 +4007,11 @@ void fn_1_977BC(Fn8E7D0Car *rob, MotaSkel *arg1) {
     MotaBone *joint;
     f32 scale;
     RobPart *parts;
+#ifndef __MWERKS__
+    if (arg1 == NULL) {  /* the caller's `model` stays NULL when no arm of its name search matched; retail reads low memory */
+        return;
+    }
+#endif
     scale = 1.0f;
     joint = &arg1->entries[2];
     model_set = rob->unk_E4[rob->unk_8C];
@@ -4056,6 +4065,11 @@ void fn_1_977BC(Fn8E7D0Car *rob, MotaSkel *arg1) {
 {
     RobModel *model;
         model = ((RobModel *)fn_80071268(model_set, (void *)lbl_1_data_27CF0[order[draw_i]].name));
+#ifndef __MWERKS__
+        if (model == NULL) {  /* the car's GMA pack lacks the named model; retail dereferences it */
+            continue;
+        }
+#endif
         fn_1_977BC_loop4(model);
         rob_transform(rob, joint);
         {

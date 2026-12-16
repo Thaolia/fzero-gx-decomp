@@ -70,6 +70,11 @@
     "why": "r260: line 5421 reads entry 32's first word of lbl_1_bss_38460[2]'s table (host handle after relocation); *(u32 *)v27 / *(u32 *)v13 are the flags of the host effect manager / burner object (EffectManager, fn_1_9AF80_Obj built at run time)"
   },
   {
+    "file": "src/rel/main_rel/background_pal_regional.c",
+    "fn": "fn_1_9BBE4",
+    "why": "PAL copy of the USA block, same row and proof as background.c (r260): the read of entry 32's first word of lbl_1_bss_38460[2]'s table is a host handle after relocation; *(u32 *)v27 / *(u32 *)v13 are the flags of the host effect manager / burner object (EffectManager, fn_1_9AF80_Obj built at run time)"
+  },
+  {
     "file": "src/rel/main_rel/background.c",
     "fn": "fn_1_9CE1C",
     "why": "r260: table is lbl_1_bss_384B4, a host table from fn_80071100 (count host, entries[].name relocated handle, read through FZGX_MMU_ADDR)"

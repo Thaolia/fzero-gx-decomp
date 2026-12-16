@@ -3,14 +3,13 @@
 #include "types.h"
 #include "rel/main_rel/data/lbl_1_data_2C824.h"
 #include "rel/main_rel/data/lbl_1_data_2CB8C.h"
+#include "rel/main_rel/data/lbl_1_data_2CBDC.h"
 #include "rel/main_rel/data/lbl_1_data_2CC30.h"
 
 typedef struct { u32 v0; u8 *p1; u32 v2[4]; u8 *p3; u32 v4; } PalData_lbl_1_data_2C870;
 typedef struct { u32 v0; u8 *p1; u32 v2[4]; u8 *p3; u32 v4; } PalData_lbl_1_data_2C890;
 typedef struct { u32 v0; u8 *p1; u32 v2[4]; u8 *p3; u32 v4; } PalData_rgn_lbl_1_data_2CBDC;
 typedef struct { u32 v0; u8 *p1; u32 v2[3]; u8 *p3; u32 v4[4]; u8 *p5; u32 v6[153]; } PalData_lbl_1_data_2C8D0;
-/* the second burner record is the same four elements and group as lbl_1_data_2CB8C (USA calls it lbl_1_data_2CBDC) */
-typedef Data_lbl_1_data_2CB8C PalData_lbl_1_data_2CF08;
 typedef struct { u32 v0[3]; u8 *p1; u32 v2; u8 *p3; u32 v4[2]; } PalData_lbl_1_data_2CC70;
 typedef struct { u32 v0[3]; u8 *p1; u32 v2; u8 *p3; u32 v4[2]; } PalData_lbl_1_data_2CC9C;
 
@@ -86,7 +85,7 @@ extern PalData_lbl_1_data_2C890 lbl_1_data_2C890;
 extern PalData_rgn_lbl_1_data_2CBDC rgn_lbl_1_data_2CBDC;
 extern PalData_lbl_1_data_2C8D0 lbl_1_data_2C8D0;
 extern char lbl_1_data_2CB60[44];
-extern PalData_lbl_1_data_2CF08 lbl_1_data_2CF08;
+extern Data_lbl_1_data_2CBDC lbl_1_data_2CF08;  /* PAL's second burner: the USA lbl_1_data_2CBDC record under PAL's name */
 extern u8 lbl_1_data_2CC2C[4];
 extern char lbl_1_data_2CC68[8];
 extern PalData_lbl_1_data_2CC70 lbl_1_data_2CC70;
@@ -453,7 +452,7 @@ __declspec(section ".data") Data_lbl_1_data_2CB8C lbl_1_data_2CB8C __attribute__
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
-__declspec(section ".data") PalData_lbl_1_data_2CF08 lbl_1_data_2CF08 __attribute__((aligned(8))) = {
+__declspec(section ".data") Data_lbl_1_data_2CBDC lbl_1_data_2CF08 __attribute__((aligned(8))) = {
     {
         {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x43160000U},
         {0x00000000U, (u8 *)&lbl_1_data_2C86C, 0, 0x437A0000U},

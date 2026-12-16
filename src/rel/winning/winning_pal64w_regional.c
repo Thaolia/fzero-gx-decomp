@@ -1483,7 +1483,11 @@ void fn_15_2AE4(void) {
 
         if (c >= 41) {
             // Wide codes collapse to one representative byte.
+#ifdef __MWERKS__
             c = ((WinMachine *)racers[i].unk_0)->unk_81A0;
+#else
+            c = racers[i].unk_0 != NULL ? ((WinMachine *)racers[i].unk_0)->unk_81A0 : 0;  /* an entrant with a wide code has no record when game.c left it NULL */
+#endif
         }
         if (c == 34) {
             lbl_15_bss_4++;
@@ -1493,7 +1497,11 @@ void fn_15_2AE4(void) {
         s16 c = racers[i].unk_4;
 
         if (c >= 41) {
+#ifdef __MWERKS__
             c = ((WinMachine *)racers[i].unk_0)->unk_81A0;
+#else
+            c = racers[i].unk_0 != NULL ? ((WinMachine *)racers[i].unk_0)->unk_81A0 : 0;  /* an entrant with a wide code has no record when game.c left it NULL */
+#endif
         }
         switch (fn_1_12CB04(c)) {
         case 2:
@@ -1615,7 +1623,11 @@ void fn_15_2E8C(void) {
     for (j = 0; j < lbl_15_bss_14C; j++) {
         c = racers[j + lbl_15_bss_38].unk_5;
         if (c >= 41) {
+#ifdef __MWERKS__
             c = ((WinMachine *)racers[j + lbl_15_bss_38].unk_0)->unk_81A0;
+#else
+            c = racers[j + lbl_15_bss_38].unk_0 != NULL ? ((WinMachine *)racers[j + lbl_15_bss_38].unk_0)->unk_81A0 : 0;  /* an entrant with a wide code has no record when game.c left it NULL */
+#endif
         }
         switch (fn_1_12CB04(c)) {
         case 2:
@@ -1650,7 +1662,11 @@ void fn_15_30E8(void) {
     for (i = 0; i < lbl_15_bss_14C; i++) {
         id = racers[i + lbl_15_bss_38].unk_5;
         if (id >= 41) {
+#ifdef __MWERKS__
             id = ((WinMachine *)racers[i + lbl_15_bss_38].unk_0)->unk_81A0;
+#else
+            id = racers[i + lbl_15_bss_38].unk_0 != NULL ? ((WinMachine *)racers[i + lbl_15_bss_38].unk_0)->unk_81A0 : 0;  /* an entrant with a wide code has no record when game.c left it NULL */
+#endif
         }
         fn_15_3368(id);
     }

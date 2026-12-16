@@ -461,6 +461,11 @@ void fn_1_155120(void) {
     u32 ch;
     s8 next;
 
+#ifndef __MWERKS__
+    if (p == NULL) {  /* fn_1_154E4C clears the text until fn_1_154ED0 sets it; retail reads low memory here */
+        return;
+    }
+#endif
     ch = (u8)(p->unk_0);
     if (ch == 0) {
         return;
