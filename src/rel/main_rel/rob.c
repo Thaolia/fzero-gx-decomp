@@ -3533,6 +3533,9 @@ void fn_1_92554(Fn8E7D0Car *car, s32 arg1) {
     }
     out = fn_80077A18();
     nodes = car->unk_E4[car->unk_8C];
+#ifndef __MWERKS__
+    model = car->unk_148[0].unk_8;  /* retail reads it uninitialised when no skeleton arm matched in the first part */
+#endif
     for (i = 0; i < car->unk_D0[car->unk_8C]; i++) {
         part = &car->unk_BC[car->unk_8C][i];
         slot_part = 1;
@@ -3651,7 +3654,12 @@ void fn_1_92554(Fn8E7D0Car *car, s32 arg1) {
                            part->unk_8[k] <= 48) {
                     p = (u8 *)b->entries + part->unk_8[k] * sizeof(MotaBone) - 27 * sizeof(MotaBone);
                 } else {
+#ifdef __MWERKS__
                     p = (u8 *)model->entries + part->unk_8[k] * sizeof(MotaBone);
+#else
+                    /* model is NULL when the hand / face skeleton was not loaded (fn_1_977BC skips it): use the body skeleton, which always is */
+                    p = (u8 *)(model != NULL ? model : car->unk_148[0].unk_8)->entries + part->unk_8[k] * sizeof(MotaBone);
+#endif
                 }
                 *o = p + ROB_OFFSET(MotaBone, mtx);
             }

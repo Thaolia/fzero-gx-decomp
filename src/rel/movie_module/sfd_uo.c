@@ -218,6 +218,9 @@ int fn_12_2FA90(MovieModule_u1 *module, int index, void *arg1, void *arg2) {
         entries = module->entries;
 #else
         entries = (SfdUserChannel *)SFD_TRANSPORT_CONTEXT(module, 8);
+        if (entries == NULL) {  /* host only: context 8 is set by fn_12_2F970; NULL means the SFD handle was destroyed; refuse like an invalid handle */
+            return fn_12_24A88(0, 0xff000191);
+        }
 #endif
         if (count == 8) {
             return fn_12_24A88(module, 0xff000602);

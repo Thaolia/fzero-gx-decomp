@@ -664,6 +664,12 @@ extern s8 fn_1_86624(void);
 extern u8 fn_1_86810(s32);
 extern GameCar *fn_1_868C0(s8 index);
 extern GameCar *fn_1_86900(s8);
+#ifndef __MWERKS__
+/* a lookup of the car table answers NULL outside a race: retail reads low memory, the host takes a zeroed car */
+#include "fzgx_nonnull.h"
+#define fn_1_86254(i) ((Racer *)fzgx_nonnull(fn_1_86254(i)))
+#define fn_1_868C0(i) ((GameCar *)fzgx_nonnull(fn_1_868C0(i)))
+#endif
 extern void fn_1_87074(void);
 extern u32 fn_1_8C884(s32);
 extern u32 fn_1_8D5F0(s16);

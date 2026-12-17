@@ -18,6 +18,12 @@ file prologue and of the block itself, followed transitively) are collected, and
           (BE loads/stores, MMU_ADDR/HANDLE, OWNER, RUN), GCMF_*, LAYOUT_OFFSETOF/SIZEOF, CHECK_*,
           uptr/sptr, a header type (Car, DriverModel, FontInfo...) or a `#if FZGX_RETAIL_LAYOUT` /
           `#ifdef __MWERKS__` conditional in the function text.
+          Kind `helper-missing` (r830, item = the helper): the USA block defines a function besides its own that carries a host adaptation
+          (a marker, a header type, or a definition under a `__MWERKS__` / `FZGX_RETAIL_LAYOUT` guard) and the regional file defines or declares
+          it nowhere (block, prologue, any arm of a conditional). The marker rows that helper alone would cause (`marker-missing` of RobLip,
+          `marker-fewer` of FZGX_BE32_LOAD, rob_pal56w fn_1_97F80 before 097eb808) are not repeated; `host-conditional` still reports the guard.
+          The helpers of the regional PROLOGUE that the function calls (transitively, host view) count as part of the function on both sides
+          (r830): a PAL block that is empty because its body sits in the prologue no longer misses the helper written next to it.
   MEDIUM  the same identifier is declared with a different type text on the two sides (extern or
           #define retypes such as `u32 x[2]` vs `uptr x[2]`, record fields, typedef bodies).
   LOW     (--min low) the regional copy carries a marker the USA twin lacks.
@@ -262,6 +268,10 @@ def decl_names(unit):
         if ids:
             names.append(ids[-1])
         return names
+    fp = re.match(r"[^()]*\(\s*\*\s*(\w+)\s*(?:\[[^\]]*\]\s*)*\)\s*\(", head)
+    if fp:
+        names.append(fp.group(1))
+        return names
     m = re.search(r"(\w+)\s*\(", head)
     if m and not re.search(r"\(\s*\*", head[m.start():m.end() + 3]):
         names.append(m.group(1))
@@ -330,6 +340,7 @@ class TuFile:
             (buf if cur else pro).append(ln)
         self.pro = "\n".join(pro)
         self._index, self._blocks, self._hunits, self._pdefs, self._pguard, self._ctx = None, {}, None, None, None, None
+        self._hdefs = None
 
     def host_units(self):
         if self._hunits is None:
@@ -341,6 +352,20 @@ class TuFile:
         if self._index is None:
             self._index = index_units(self.host_units())
         return self._index
+
+    def host_defs(self):
+        """{name: [text]} of the function definitions the prologue has in the host view (the helpers a block calls that no block owns)."""
+        if self._hdefs is None:
+            self._hdefs = {}
+            for u in self.host_units():
+                if is_function_def(u):
+                    self._hdefs.setdefault(unit_name(u), []).append(u)
+        return self._hdefs
+
+    def all_def_names(self):
+        """The names the prologue defines as functions in ANY arm of its conditionals (a host-only helper counts as present)."""
+        self.pro_defs("")
+        return set(self._pdefs)
 
     def pro_defs(self, name):
         """The text of the function definition(s) `name` in the prologue: as written (guards kept) when there is one,
@@ -501,14 +526,36 @@ def visible_defines(headers, tf, name, root):
 
 # ---------------------------------------------------------------- closure and markers
 
-def closure(tf, blk, limit=8, extra=None):
+def prologue_helpers(tf, blk, body):
+    """The host-view definitions of the file prologue that `body` calls, transitively: the helpers no block owns (a `static` host
+    adapter defined above the function). A block that is empty because the function lives in the prologue carries only that
+    function; its helpers (rob_pal56w: `rob_track_to_host`) sit next to it, and the USA twin writes them inside its block."""
+    if blk.name in tf.noprologue:
+        return []
+    defs, seen, out = tf.host_defs(), {blk.name}, []
+    work = [w for u in body for w in IDENT_RE.findall(u)]
+    while work:
+        w = work.pop()
+        if w in seen or w in tf.raw or w not in defs:
+            continue
+        seen.add(w)
+        for u in defs[w]:
+            out.append(u)
+            work.extend(IDENT_RE.findall(u))
+    return out
+
+
+def closure(tf, blk, limit=8, extra=None, helpers=False):
     """Declarations reached from the function body: ({name: [text]}, [(origin, text)]).
 
     origin is "body", "block:NAME" (declared inside the fzgx block), "file:NAME" (file prologue) or
     "header:NAME" (the headers the unit includes, only when `extra` is given: a regional copy that takes a
     type, macro or object from a shared header has the same marker the USA twin writes out itself)."""
-    seen, items, work = {}, [("body", u) for u in blk.body], []
-    for u in blk.body:
+    body = list(blk.body)
+    if helpers:
+        body += prologue_helpers(tf, blk, body)
+    seen, items, work = {}, [("body", u) for u in body], []
+    for u in body:
         work.extend(IDENT_RE.findall(u))
     depth = 0
     while work and depth < limit:
@@ -828,12 +875,62 @@ def view_is_decl(alias, name, decls):
     return False
 
 
+def helper_candidates(usa_b, reg_tf, reg_b, htypes):
+    """{name: (text, {marker: count}, guarded)} of the functions the USA block defines besides its own that bear a host adaptation (a marker, a
+    header type, or a definition under a `__MWERKS__` / `FZGX_RETAIL_LAYOUT` guard) and that the regional copy neither defines (block, prologue,
+    any arm of a conditional) nor declares. A regional block that is empty and has no definition anywhere is not compared (nothing to miss)."""
+    if usa_b.in_prologue or (not reg_b.in_prologue and not reg_b.body):
+        return {}
+    guarded = cond_names(usa_b.raw)
+    present = {unit_name(u) for u in reg_b.body} | reg_tf.all_def_names() | set(reg_b.decls) | set(reg_tf.index) | set(reg_tf.host_defs())
+    out = {}
+    for u in usa_b.body:
+        nm = unit_name(u)
+        if nm == usa_b.name or not nm or nm in present:
+            continue
+        mk = {k: v[0] for k, v in markers([("body", u)], htypes).items()}
+        # a host adaptation: a FZGX_/GCMF_/CHECK_ helper or uptr/sptr (not a header type, not the per-function copies of the MWCC layout
+        # scaffolding, whose names differ in every file), or a guard
+        host = {k for k in mk if any(q.fullmatch(k) for q in MARKER_PATTERNS) and "__fzgx_" not in k}
+        if host or nm in guarded:
+            out[nm] = (u, {k: c for k, c in mk.items() if k in host or k in htypes}, nm in guarded)
+    return out
+
+
+def has_definition(text, name):
+    """True when `text` holds a function definition of `name` (also one written after an `FZGX_SC` line), K&R included."""
+    s = strip_comments(text)
+    for m in re.finditer(r"\b%s\s*\(" % re.escape(name), s):
+        d, i = 1, m.end()
+        while i < len(s) and d:
+            d += (s[i] == "(") - (s[i] == ")")
+            i += 1
+        j = i
+        while j < len(s) and s[j] in " \t\r\n":
+            j += 1
+        if j < len(s) and s[j] == "{":
+            return True
+        if j < len(s) and s[j] not in ";,=)":      # K&R parameter declarations up to the `{`
+            k = s.find("{", j)
+            e = s.find("}", j)
+            sc = s.find(";", j)
+            if k >= 0 and (e < 0 or k < e) and 0 <= sc < k and not re.search(r"[=(]", s[j:sc]):
+                return True
+    return False
+
+
 def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None, rextra=None):
     rows = []
+    if not reg_b.in_prologue and not reg_b.body and not has_definition(reg_tf.pro, reg_b.name):
+        return rows    # no definition anywhere in the regional file, not even one `FZGX_SC`-prefixed (r830): nothing to compare
     udecl, uitems = closure(usa_tf, usa_b)
     rdecl, ritems = closure(reg_tf, reg_b)
+    # The regional side as the marker DEFICITS see it (r830): the helpers its prologue defines for the function (a `static` host adapter
+    # above it) count as part of it, as the USA block writes its own helpers inside the block. Everything else (marker-extra, the type rows,
+    # the alias rows) keeps reading the function and its declarations only: no key of an older run changes but the deficits that vanish.
+    _, ritems_h = closure(reg_tf, reg_b, helpers=True)
     # markers the regional copy reaches through the headers it includes (types, macros, objects)
-    _, ritems_x = closure(reg_tf, reg_b, extra=rextra) if rextra else (None, ritems)
+    _, ritems_x = closure(reg_tf, reg_b, extra=rextra, helpers=True) if rextra else (None, ritems_h)
     if hdr is not None:
         udef = visible_defines(hdr, usa_tf, usa_b.name, root)
         rdef = visible_defines(hdr, reg_tf, reg_b.name, root)
@@ -851,9 +948,22 @@ def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None, rextra=No
                              {"usa": [f"header macro: #define {w} {alias}"],
                               "regional": [f"declares: {d}" for d in rdecl.get(w, [])] or ["(nothing: the name is not declared)"]}))
     um, rm = markers(uitems, htypes), markers(ritems, htypes)
+    rmh = markers(ritems_h, htypes)
     rmx = markers(ritems_x, htypes)
     ub = markers([i for i in uitems if i[0] == "body"], htypes)
-    rb = markers([i for i in ritems if i[0] == "body"], htypes)
+    rb = markers([i for i in ritems_h if i[0] == "body"], htypes)
+    # helper-missing: a helper of the USA block that the regional file lacks and that carries a deficit (or a host guard). The marker rows that
+    # such helpers alone cause are left out below: the helper's row names them.
+    sub = {}
+    for nm, (text, mk, guarded) in sorted(helper_candidates(usa_b, reg_tf, reg_b, htypes).items()):
+        if guarded or any(um.get(k, [0])[0] > rmh.get(k, [0])[0] for k in mk if k not in htypes):
+            rows.append(("HIGH", "helper-missing", nm,
+                         f"USA block defines the host helper `{nm}` ({'guarded, ' if guarded else ''}markers "
+                         f"{', '.join(sorted(mk)[:6]) or '(none)'}); the regional file defines it nowhere",
+                         {"usa": [f"block helper: {text}"],
+                          "regional": [f"(`{nm}` is neither defined nor declared in the regional block or prologue)"]}))
+            for k, c in mk.items():
+                sub[k] = sub.get(k, 0) + c
 
     def header_covers(k, n):
         """The deficit sits in declarations (not in the function body) and the headers the regional unit
@@ -875,16 +985,17 @@ def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None, rextra=No
 
     for k in sorted(um):
         n, org = um[k]
-        if k not in rm:
-            if not header_covers(k, n):
+        have = rmh[k][0] if k in rmh else 0
+        if k not in rmh:
+            if not header_covers(k, n) and n - sub.get(k, 0) > 0:
                 ue, re_ = marker_evidence(k, uitems, rdecl)
                 rows.append(("HIGH", "marker-missing", k, f"x{n} in USA (via {via(org)}), absent in regional",
                              {"usa": ue, "regional": re_ + [f"regional markers incl. headers: {sorted(rmx)[:12]}"]}))
-        elif n > rm[k][0] and (k.startswith(("FZGX_", "GCMF_", "LAYOUT_", "CHECK_")) or k in ("uptr", "sptr")):
-            if not header_covers(k, n):
+        elif n > have and (k.startswith(("FZGX_", "GCMF_", "LAYOUT_", "CHECK_")) or k in ("uptr", "sptr")):
+            if not header_covers(k, n) and n - sub.get(k, 0) > have:
                 ue, re_ = marker_evidence(k, uitems, rdecl)
-                rows.append(("HIGH", "marker-fewer", k, f"USA {n}x (via {via(org)}), regional {rm[k][0]}x",
-                             {"usa": ue, "regional": [x for _, x in ritems if re.search(r"\b%s\b" % re.escape(k), x)]}))
+                rows.append(("HIGH", "marker-fewer", k, f"USA {n}x (via {via(org)}), regional {have}x",
+                             {"usa": ue, "regional": [x for _, x in ritems_h if re.search(r"\b%s\b" % re.escape(k), x)]}))
     rpro = reg_tf.pro_context(reg_b.name) if reg_b.in_prologue else reg_tf.pro
     lost = cond_names(usa_b.raw) - cond_names(reg_b.raw) - cond_names(rpro)
     if not reg_b.in_prologue and not reg_b.body:

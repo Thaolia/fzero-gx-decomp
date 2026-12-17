@@ -341,8 +341,10 @@ void fn_1_D31AC(void);
 void fn_1_D31E0(void);
 /* .bss objects in retail address order */
 #pragma section RX ".fzgxpool"
+#ifdef __MWERKS__ /* host: both are macros over lbl_1_bss_7ACD8 (above) */
 u32 lbl_1_bss_7ACDC;
 u32 lbl_1_bss_7ACE0;
+#endif
 __declspec(section ".fzgxpool") static void fzgx_bss_layout_0(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&lbl_1_bss_7ACDC;
@@ -369,6 +371,12 @@ void fn_1_D1C94(void) {
     p = &lbl_1_bss_7ACD8;
     if ((s32)lbl_1_data_3D924 != -1) {
         fn_1_D2F50();
+#ifndef __MWERKS__
+        if (p->entries == NULL || p->list4 == NULL || p->list8 == NULL) {  /* host only: fn_1_D1F88 freed the tables */
+            fn_1_D2F84();
+            return;
+        }
+#endif
         if (p->unk10 != 0) {
             u8 c = p->countC;
             p->countD = c;
@@ -489,6 +497,12 @@ void fn_1_D1F88(void) {
     state = &lbl_1_bss_7ACD8;
     if ((s32)lbl_1_data_3D924 != -1) {
         fn_1_D2F50();
+#ifndef __MWERKS__
+        if (state->entries == NULL || state->list4 == NULL || state->list8 == NULL) {  /* host only: already freed (or never made) */
+            fn_1_D2F84();
+            return;
+        }
+#endif
         i = 0;
         obj = state->entries;
         for (; i < 6; i++, obj++) {
@@ -671,6 +685,11 @@ u8 fn_1_D2D48(void) {
 Obj_1_bss_7ACD8_Target *fn_1_D2D58(s32 index) {
     s32 i;
 
+#ifndef __MWERKS__
+    if (lbl_1_bss_7ACD8.entries == NULL) {  /* host only: fn_1_D1F88 freed the table */
+        return 0;
+    }
+#endif
     for (i = 0; i < lbl_1_bss_7ACE5; i++) {
         if ((u32)index == lbl_1_bss_7ACD8.entries[i].unk_10) {
             if (fn_1_3F0C8() == 0x29 &&
@@ -775,6 +794,11 @@ void fn_1_D3020(void* unused, Output* output) {
     if (lbl_801A6CFC < 0x82000000) {
         object = fn_1_48E8(size, 0x20);
         output->data = object;
+#ifndef __MWERKS__
+        if (object == NULL) {  /* host only: the arena had no room (fn_1_48E8 returned 0) */
+            return;
+        }
+#endif
     } else {
         OSReport("Caution : Debug Window can't use. (Arena problem)\n");
         return;

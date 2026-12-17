@@ -841,11 +841,13 @@ u8 lbl_1_bss_6D600;
 u8 lbl_1_bss_6D601;
 u16 lbl_1_bss_6D602;
 u32 lbl_1_bss_6D604[7];
+#ifdef __MWERKS__ /* host: screen_fade (above) is the storage of these five */
 ScreenFx lbl_1_bss_6D620[4];
 ScreenFx lbl_1_bss_6D680[4];
 ScreenFx lbl_1_bss_6D6E0[4];
 ScreenFx lbl_1_bss_6D740;
 ScreenFx lbl_1_bss_6D758;
+#endif
 uptr lbl_1_bss_6D770;
 uptr lbl_1_bss_6D774;
 void *lbl_1_bss_6D778;

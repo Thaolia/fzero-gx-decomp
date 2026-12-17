@@ -60,12 +60,12 @@ extern u32 lbl_1_bss_3DFF8;
 /* One object per structure of load_state.h, under the retail names the other files declare (the asm labels); the retail
  * names this file uses are its members. The two flags the loader polls are signed, as the code tests them. */
 LoadRun load_run __asm__("lbl_1_bss_384C0");
-extern u32 lbl_1_bss_384C4;
-extern volatile s32 lbl_1_bss_384C8; /* fzgx-allow: S2 set by the DVD callbacks, polled by fn_1_451E4 */
-extern volatile s32 lbl_1_bss_384CC; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_451D4 */
+u32 lbl_1_bss_384C4;
+volatile s32 lbl_1_bss_384C8; /* fzgx-allow: S2 set by the DVD callbacks, polled by fn_1_451E4 */
+volatile s32 lbl_1_bss_384CC; /* fzgx-allow: S2 cleared by the ARQ callback fn_1_451D4 */
 LoadArqState load_arq __asm__("lbl_1_bss_384D0");
 LoadTable load_table __asm__("lbl_1_bss_384D8");
-extern u32 lbl_1_bss_3DCD8;
+u32 lbl_1_bss_3DCD8;
 LoadArena load_arena __asm__("lbl_1_bss_3DCDC");
 LoadArqSlots load_slots __asm__("lbl_1_bss_3DCE4");
 LoadStream load_stream __asm__("lbl_1_bss_3DD28");
@@ -184,6 +184,7 @@ extern void fn_8003462C(u32 type, u32 vtxfmt, u16 nverts);
 #define FZGX_HI 0
 #endif
 #define FZGX_IN(i) ((i) >= FZGX_LO && (i) <= FZGX_HI)
+#ifdef __MWERKS__ /* host: load_state.h objects above are the storage; the retail objects collide with their member macros */
 #pragma section code_type ".fzgxpool"
 #pragma section code_type ".text"
 /* .bss objects in retail address order */
@@ -231,6 +232,7 @@ __declspec(section ".fzgxpool") static void fzgx_bss_layout_0(void) {
     s = *(u8 *)&lbl_1_bss_3DFF8;
     s = *(u8 *)&lbl_1_bss_3DFFC;
 }
+#endif
 #undef FZGX_SC
 #if !FZGX_IN(0)
 #define FZGX_SC __declspec(section ".fzgxpool")

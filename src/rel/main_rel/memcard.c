@@ -12901,7 +12901,12 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
 
     strncpy((void *)((char *)(buf + 0x24)), (void *)date, 0x20);
     sprintf(lbl_1_bss_7AB94, (const char *)"%s", name);
+#ifdef __MWERKS__
     lbl_1_bss_7ABB4 = second->type;
+#else
+    /* a request without a destination slot (third/fourth == -1) reads low memory on the console: type 0 here */
+    lbl_1_bss_7ABB4 = second != NULL ? second->type : 0;
+#endif
     lbl_1_bss_7ABB8 = (size2 + 0x405F) & ~0x1FFF;
     fn_80008BA8(buf + 0x2060, req->unk_8, req->unk_C);
 #ifndef __MWERKS__
@@ -12988,6 +12993,11 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
     MemcardRequest info;
     CalTime ct;
 
+#ifndef __MWERKS__
+    if (second == NULL) {
+        return; /* the console reads and copies low memory here */
+    }
+#endif
     size = second->size >= 0x6000 ? second->size : 0x6000;
     buf = ((void *)fn_1_4630((int)lbl_801A6410, size, (void *)((const char *)"memcard.c"), 0x320C));
     lbl_1_bss_7A380[0] = buf;
@@ -13067,6 +13077,11 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
 void fn_1_C132C(Fn1C132CObject *object, u8 *data, void *unused2) {
     MemcardRequest local;
 
+#ifndef __MWERKS__
+    if (data == NULL) {
+        return; /* the console reads low memory */
+    }
+#endif
     fn_80008BEC(&local, 0, sizeof(local));
     local.unk_0 = data[1];
     local.unk_14 = (char *)(data + 2);
@@ -13240,6 +13255,11 @@ static inline u32 fn_1_hexnum2(u8 *s, u32 len) {
 void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 	u32 val;
 
+#ifndef __MWERKS__
+	if (file == NULL) {
+		return; /* the console writes through low memory */
+	}
+#endif
 	file->type = lbl_1_bss_7ABB4;
 	file->size = lbl_1_bss_7ABB8;
 	file->time = lbl_1_bss_7AB90;
@@ -13261,6 +13281,11 @@ void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 		file->info = 0;
 	}
 	file->info = (void *)fn_1_4630((int)lbl_801A6410, val, "memcard.c", 0x32E8);
+#ifndef __MWERKS__
+	if (prev == NULL) {
+		return; /* no previous file: the console reads prev->info from low memory */
+	}
+#endif
 	if (prev->info != 0) {
 		fn_80008BA8((void *)((uptr)(file->info)), (void *)((uptr)prev->info), val);
 	}
@@ -13276,6 +13301,11 @@ void fn_1_C1ACC(uptr arg0, McFile *arg1, void *unused2) {
     int idx;
     int which;
 
+#ifndef __MWERKS__
+    if (arg1 == NULL) {
+        return; /* the console reads low memory */
+    }
+#endif
     if (arg1->info != 0) {
         fn_1_46B4((int)lbl_801A6410, arg1->info, (void *)"memcard.c", 0x32F8);
         arg1->info = 0;

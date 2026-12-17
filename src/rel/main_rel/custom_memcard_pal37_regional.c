@@ -427,6 +427,9 @@ extern void *fn_1_7F428(u32 arg0);
 extern void fn_1_FCFA4(Sig_fn_1_FCFA4_CasObj *);
 extern void fn_1_FD27C(Sig_fn_1_FCFA4_CasObj *, Sig_fn_1_FCFA4_CasEntry *);
 extern void fn_1_FDD7C(Sig_fn_1_FCFA4_CasObj *, Sig_fn_1_FCFA4_CasEntry *);
+#ifndef __MWERKS__
+static /* the definition below is static: GCC and clang refuse the non-static forward declaration */
+#endif
 inline void fn_1_131C08_update(u32 index, s32 active);
 s32 fn_1_131C08(fn_1_131C08_Arg0_t *arg0);
 void fn_1_132488(void *arg0);
@@ -887,6 +890,11 @@ s32 fn_1_131C08(fn_1_131C08_Arg0_t *arg0)
     } else if (lbl_1_bss_962 != 0x14 && lbl_1_bss_96A != 0x14) {
         index = v7 - 0x29;
         entry = fn_1_12F118();
+#ifndef __MWERKS__
+        if (entry == NULL) {
+            return 0; /* no garage records loaded: retail reads the arena at index * 0x81C0 */
+        }
+#endif
         if (entry == fn_1_36AD0()) {
             if ((p_lbl_1_bss_8B3A0->unk_94 & 0x40000000)) {
                 if ((u8)fn_1_D6698()) index = v0;

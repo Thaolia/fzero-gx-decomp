@@ -499,6 +499,11 @@ void fn_1_68284(uptr arg0) {
     data = FZGX_MMU_ADDR(U32_AT(arg0,0x38));
     active = 0;
     state = fn_1_868C0(id);
+#ifndef __MWERKS__
+    if (state == NULL) {
+        return;
+    }
+#endif
     level = ((Car *)state)->lod;
     fn_1_862D4(id, &loc_5C);
     count = fn_1_58C4();
@@ -704,6 +709,26 @@ void fn_1_68B6C(s8 a, s8 b) {
     pb = fn_1_86254(ib);
     carA = fn_1_868C0(a);
     carB = fn_1_868C0(b);
+#ifndef __MWERKS__
+    if (pa == NULL) {
+        return;
+    }
+#endif
+#ifndef __MWERKS__
+    if (pb == NULL) {
+        return;
+    }
+#endif
+#ifndef __MWERKS__
+    if (carA == NULL) {
+        return;
+    }
+#endif
+#ifndef __MWERKS__
+    if (carB == NULL) {
+        return;
+    }
+#endif
     {
         s32 state = carA->lod;
         if (carA->unk_390 & 0x1000000) return;
@@ -946,6 +971,11 @@ void fn_1_694A4(s32 id, Vec3 *pos, Vec3 *up, f32 scale) {
     f32 spread;
 
     fn_1_A5594(0xA9092F00, pos);
+#ifndef __MWERKS__
+    if (fn_1_86254(id) == NULL) {
+        return;
+    }
+#endif
     memset(&effect, 0, sizeof(effect));
     fn_1_8636C(id, mtx);
     fn_1_862D4(id, &carPos);
@@ -1188,6 +1218,14 @@ void fn_1_69BCC(Effect69BCC *effect) {
     if (source == NULL) {
         return;
     }
+#ifndef __MWERKS__
+    if (fn_1_868C0(effect->id) == NULL) {
+        return;
+    }
+    if (fn_1_86254(effect->id) == NULL) {
+        return;
+    }
+#endif
     if (((Car69BCC *)fn_1_868C0(effect->id))->unk_390 & 0x1000000) {
         return;
     }
@@ -4572,6 +4610,11 @@ void fn_1_6F404(void *arg0, void *arg1) {
     tbl = &lbl_1_rodata_2D70;
     temp_r30 = (void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)(arg0) + 56));
     temp_r27 = (fn_1_868C0(((*(s16 *)((u8 *)(arg0) + 24)))));
+#ifndef __MWERKS__
+    if (temp_r27 == NULL) {
+        return;
+    }
+#endif
     if ((*(s16 *)((u8 *)(arg0) + 92)) == 0xA) {
         fn_1_71024( (Fn1_71024Car *)(arg0), (Vec3 *)(arg1), (0x37U), tbl->unk_31C);
         fn_1_7099C( (EffectParticle *)(arg0), (Vec3 *)(arg1), (0U), tbl->unk_18, tbl->unk_320);

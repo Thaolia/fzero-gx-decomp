@@ -734,8 +734,13 @@ void *lbl_14_bss_8348;
 void *lbl_14_bss_834C;
 fn_14_2C80_Rec *lbl_14_bss_8350;
 fn_14_2C80_Elem lbl_14_bss_8354[3];
+#if FZGX_RETAIL_LAYOUT
 u8 lbl_14_bss_91F4[0x64];
 u8 lbl_14_bss_9258[0x64];
+#else
+CarPanel lbl_14_bss_91F4[1];
+CarPanel lbl_14_bss_9258[1];
+#endif
 s32 lbl_14_bss_92BC;
 s32 lbl_14_bss_92C0;
 PPCamera lbl_14_bss_92C4;

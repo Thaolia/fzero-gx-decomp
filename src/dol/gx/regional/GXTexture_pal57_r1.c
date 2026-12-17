@@ -339,6 +339,12 @@ extern u8 lbl_801A6568[8];
 
 __declspec(section ".fzgxpool")
 void fn_800361F0(GXTexObj *obj, GXTexRegion *region, GXTexMapID map) {
+#ifndef __MWERKS__
+    /* host: map indexes the 8-entry tables below and gx->tImage0/tMode0; GX asserts it is a real texmap (a negative map reaches here as a huge u32, retail read just before the table) */
+    if ((u32)map >= GX_MAX_TEXMAP) {
+        return;
+    }
+#endif
     GXTexObj *internalObj = (GXTexObj *)obj;
     GXTexRegion *internalRegion = (GXTexRegion *)region;
     (internalObj->texture_filter) =

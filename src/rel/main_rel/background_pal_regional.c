@@ -1717,8 +1717,10 @@ typedef struct {
 #define FN9A7BC_B_PAD 0xc
 #define FN9A7BC_B_PAD2 0xc
 #else
-#define FN9A7BC_B_PAD __builtin_offsetof(fn_1_9A5CC_Data2C8D0, unk_C)
-#define FN9A7BC_B_PAD2 (__builtin_offsetof(fn_1_9A5CC_Data2C8D0, unk_1C) - __builtin_offsetof(fn_1_9A5CC_Data2C8D0, unk_C) - sizeof(f32))
+/* fn_1_9A5CC_Data2C8D0 is defined inside the fn_1_9A5CC block, which this fragment unit does not carry: its host offsets, written out
+   (unk_C at 0x14, unk_1C 0x14 bytes after the end of unk_C; LP64, `offsetof` of the struct above) */
+#define FN9A7BC_B_PAD 0x14
+#define FN9A7BC_B_PAD2 0x14
 #endif
 #ifndef __MWERKS__
 /* only the word view `.w` of the retail pool unions is read */
@@ -2531,6 +2533,12 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     s32 loc_54;
     uptr *light;
 
+#ifndef __MWERKS__
+    /* the only COLI_HDR uses are under `arg3 == 0` (the bg_tow draws pass a matrix and never reach them) */
+    if (arg3 == 0 && COLI_HDR == NULL) {
+        return;
+    }
+#endif
     previous = 0;
     texture_active = 0;
     v14 = 0;
@@ -2882,6 +2890,13 @@ void fn_1_9D420(ColiSub54 *obj, s32 count) {
         if ((obj->flags & 0x1000) && obj->unk_38 != NULL) {
             for (j = 0; j < 5; j++) {
                 name = fn_1_9D420__lbl_1_data_2C824__fzgx_offset_C[j].unk_0;
+#ifndef __MWERKS__
+                /* a record whose model entry or frame names the host builder could not read (stcoli.c coli_build_model_entry /
+                 * coli_build_frames return NULL for an offset outside the file) */
+                if (obj->unk_8 == NULL || obj->unk_8->frames == NULL || obj->unk_8->frames->name == NULL) {
+                    break;
+                }
+#endif
                 model = obj->unk_8->frames->name;
                 nlen = (u32)strlen(name);
                 mlen = (u32)strlen(model);

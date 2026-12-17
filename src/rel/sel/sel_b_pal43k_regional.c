@@ -1818,7 +1818,11 @@ void fn_10_E034(Panel *arg) {
     switch (page) {
     case 0: {
         SelRGBA c = {0x00, 0xFF, 0x00, 0x00};
+#ifdef __MWERKS__
         fn_1_535A0(&c, 0.0f, 59.0f, 1.0f, 82.0f, 77.0f, 1.0f);
+#else
+        fn_1_535A0(c, 0.0f, 59.0f, 1.0f, 82.0f, 77.0f, 1.0f);
+#endif
         for (i = 0; i < 4; i++) {
             SelRGBA white = {0xFF, 0xFF, 0xFF, 0x00};
             fn_1_49514(FONT_COLOR_BYTES(white));
@@ -1836,14 +1840,22 @@ void fn_10_E034(Panel *arg) {
     }
     case 1: {
         SelRGBA c = {0x00, 0xFF, 0x00, 0x00};
+#ifdef __MWERKS__
         fn_1_535A0(&c, 0.0f, 59.0f, 1.0f, 98.0f, 25.0f, 1.0f);
+#else
+        fn_1_535A0(c, 0.0f, 59.0f, 1.0f, 98.0f, 25.0f, 1.0f);
+#endif
         sprintf(buf, lbl_10_data_2CDC[15][lbl_801A66B4], arg->unk_4);
         fn_1_4AE0C("%s\n", buf);
         break;
     }
     case 2: {
         SelRGBA c = {0x00, 0xFF, 0x00, 0x00};
+#ifdef __MWERKS__
         fn_1_535A0(&c, 0.0f, 59.0f, 1.0f, 115.0f, 25.0f, 1.0f);
+#else
+        fn_1_535A0(c, 0.0f, 59.0f, 1.0f, 115.0f, 25.0f, 1.0f);
+#endif
         sprintf(buf, lbl_10_data_2CDC[16][lbl_801A66B4], arg->unk_6);
         fn_1_4AE0C("%s\n", buf);
         break;
@@ -3725,6 +3737,11 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                             s16 k;
                             for (k = 0; k < 9; k++) {
                                 other = fn_1_12F118();
+#ifndef __MWERKS__
+                                if (other == NULL) {
+                                    break;
+                                }
+#endif
                                 if (memcmp( (void *)((uptr)(fn_1_36AD0() + idx * 0x81C0)), (void *)((uptr)(other + k * 0x81C0)), 0x81C0) == 0) {
                                     fn_1_14E2DC(lbl_10_bss_493A0 + k * (s32)sizeof(StaticDispSet),
                                                 lbl_10_data_456, scale);
@@ -3834,6 +3851,11 @@ void fn_10_13B24(s16 arg0, u8 arg1, s32 arg2) {
     if (id >= 0x36) {
         for (i = 0; i < 9; i++) {
             u8 *saved = (u8 *)fn_1_12F118();
+#ifndef __MWERKS__
+            if (saved == NULL) {
+                break;
+            }
+#endif
             if (memcmp((void *)((uptr)(fn_1_36AD0() + id * 0x81C0) - 0x1B5E80), saved + i * 0x81C0, 0x81C0) == 0) {
                 id = i + 0x29;
                 break;
@@ -5655,7 +5677,11 @@ void fn_10_19290(void) {
     } local;
     local.b[3] = 0xff;
     local.a = *(u32 *)&local.b[0];
+#ifdef __MWERKS__
     fn_800736C0(3, &local);
+#else
+    fn_800736C0(3, *(SelRGBA *)&local);
+#endif
     fn_80073620(0, 0x1f);
     fn_80072CC4(0, 4, 7, 6, 7);
     fn_80072E20(0, 0xe, 0, 0, 0, 0);
@@ -8453,6 +8479,11 @@ void fn_10_21C44(s32 value) {
     packet = *(FontDrawPacket *)&lbl_1_rodata_26F8;
     if ((u16)(value - 0x2d) <= 2 || (s16)value == 0x30) {
         table = (BigRecord *)fn_1_12F118();
+#ifndef __MWERKS__
+        if (table == NULL) {
+            packet.image = 0x900;
+        } else
+#endif
         if (table[(s16)value - 0x29].field0 & 0x40000000) {
             packet.image = 0x900;
         } else {

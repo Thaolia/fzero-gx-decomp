@@ -275,6 +275,11 @@ void fn_1_150654(void) {
 
     counters = base;
 
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course collision data (stcoli.c coli_host_free cleared it) */
+        return;
+    }
+#endif
     entries = (fn_1_150654_Entry24 *)lbl_1_bss_3BE0->unk_A8;
     i = 0;
     while (i < (s32)lbl_1_bss_3BE0->unk_A4) {

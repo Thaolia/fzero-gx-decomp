@@ -3764,6 +3764,11 @@ void fn_1_14D728(Source *source, StaticDispRecord *displays) {
     struct { s16 * value; } index_ptr;
     s16 group;
 
+#ifndef __MWERKS__
+    if (source == NULL || displays == NULL) {  /* host only: a NULL source or record set */
+        return;
+    }
+#endif
     table = *(InitTable *)&lbl_1_rodata_9B04;
     base = source;
     index_ptr.value = source->indices;
@@ -3901,6 +3906,11 @@ typedef struct {
 } StaticDispPacket;
 
 void fn_1_14DB48(u32 *state, void *arg1, u32 arg2) {
+#ifndef __MWERKS__
+    if (state == NULL) {  /* host only: no machine record (fn_1_12F118 gives NULL after fn_1_12F10C(0)) */
+        return;
+    }
+#endif
     u32 flags = *state;
 
     if ((flags & (1u << 31)) == 0 || (flags & (1u << 30)) == 0) {
@@ -3961,6 +3971,11 @@ void fn_1_14DC68(StaticDispRecord *arg0, s16 arg1) {
         lbl_1_bss_6D82C = 0;
     }
 
+#ifndef __MWERKS__
+    if (arg0 == NULL) {  /* host only: a NULL part set */
+        return;
+    }
+#endif
     p = arg0;
 
     fn_1_12AB38(&"vehicle_parts/");
@@ -3999,6 +4014,11 @@ static inline u8 *fn_1_14DD68_find(u8 *base) {
     i = 0;
     p = base;
 
+#ifndef __MWERKS__
+    if (p == NULL) {  /* host only: a NULL part set */
+        return 0;
+    }
+#endif
     for (; (u32)i < 3; i++) {
         if (((s16)fn_1_14F344( (s16)((s16)(*(s16 *)p)))) == 0) {
             result = base + i * sizeof(StaticDispRecord) + STATIC_DISP_POINT_A;
@@ -4024,6 +4044,11 @@ static inline u8 *fn_1_14DDF4_find(u8 *base) {
     i = 0;
     p = base;
 
+#ifndef __MWERKS__
+    if (p == NULL) {  /* host only: a NULL part set */
+        return 0;
+    }
+#endif
     for (; (u32)i < 3; i++) {
         if (((s16)fn_1_14F344( (s16)((s16)(*(s16 *)p)))) == 0) {
             result = base + i * sizeof(StaticDispRecord) + STATIC_DISP_POINT_B;
@@ -4105,6 +4130,11 @@ StaticDispRecord *obj;
 s16 i;
 int same;
 void *value;
+#ifndef __MWERKS__
+if (arg0 == 0) {  /* host only: a NULL part set */
+return;
+}
+#endif
 same = lbl_1_rodata_9C30 == arg5;
 if (!same) {
 fn_1_55FF0(arg5);
@@ -4173,6 +4203,11 @@ f64 arg4;
     int same;
     void *value;
 
+#ifndef __MWERKS__
+    if (arg0 == NULL) {  /* host only: a NULL part set */
+        return;
+    }
+#endif
     same = lbl_1_rodata_9C30 == arg4;
     if (arg1 != 0) {
         if (!same) {
@@ -4246,6 +4281,11 @@ f64 arg4;
     int same;
     void *value;
 
+#ifndef __MWERKS__
+    if (arg0 == NULL) {  /* host only: a NULL part set */
+        return;
+    }
+#endif
     same = (lbl_1_rodata_9C30 == arg4);
     if (arg1 != 0) {
         if (same == 0) {
@@ -4362,6 +4402,11 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
     int same;
     s16 i;
 
+#ifndef __MWERKS__
+    if (parts == NULL) {  /* host only: a NULL part set (Car::unk_3A0 is NULL unless the 0x04000000 flag is set) */
+        return;
+    }
+#endif
     fn_1_14E2DC_body(parts, &cockpit_point, &booster_point, index, alpha);
     slot = (StaticDispRecord *)((u8 *)parts + index * sizeof(void *));
     lbl_8006DAEC();

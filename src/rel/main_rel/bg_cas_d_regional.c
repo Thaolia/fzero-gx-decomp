@@ -176,6 +176,11 @@ int fn_1_101454(int arg0, u32 *arg1) {
     entry = lbl_1_data_2A7E0.unk_3C;
     switch (arg0) {
     case 0:
+#ifndef __MWERKS__
+        if (lbl_1_bss_3BE0 == NULL) {
+            goto done; /* host only: no stage collision header is loaded; same exit as the default case */
+        }
+#endif
         cursor = (u8 *)COLI_HDR->sub54;
         entry->unk_0 = 0;
         while (cursor != (u8 *)arg1) {

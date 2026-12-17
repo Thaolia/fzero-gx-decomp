@@ -161,6 +161,12 @@ extern void fn_1_3EA90(u8, u8 *, u8 *, u32 *);
 extern void fn_1_86194(f32);
 extern int fn_1_24F10(void *,f32);
 extern void *fn_1_868C0(s8);
+#ifndef __MWERKS__
+/* a lookup of the car table answers NULL outside a race: retail reads low memory, the host takes a zeroed object */
+#include "fzgx_nonnull.h"
+#define fn_1_86254(i) ((StoryVehicle *)fzgx_nonnull(fn_1_86254(i)))
+#define fn_1_868C0(i) fzgx_nonnull(fn_1_868C0(i))
+#endif
 extern void fn_1_8E448(void *,u32);
 extern u32 fn_1_864E8(s32);
 extern void fn_1_85F90(void *,f32,f32,f32,f32,int);

@@ -1933,6 +1933,11 @@ void fn_1_135D7C(s16 x, s16 y, u32 format, s16 index, f32 scale_x, f32 scale_y,
 
     if (index >= 0x29) {
         base = (u8 *)fn_1_12F118();
+#ifndef __MWERKS__
+        if (base == NULL) {  /* host only: no record base is registered (fn_1_12F10C(0)) */
+            return;
+        }
+#endif
         if (base == fn_1_36AD0()) {
             entry = (SelMachineEntry*)base + slot;
         } else {
@@ -2023,6 +2028,11 @@ void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknow
     }
     if (glyph >= 0x29) {
         base = (Fn1_136174_Entry *)fn_1_12F118();
+#ifndef __MWERKS__
+        if (base == NULL) {  /* host only: no record base is registered (fn_1_12F10C(0)) */
+            return;
+        }
+#endif
         if (base == (Fn1_136174_Entry *)fn_1_36AD0()) {
             entry = &base[slot];
         } else {
@@ -2073,6 +2083,11 @@ void fn_1_1363F0(s16 arg0, s32 arg1, s32 arg2) {
     index = lbl_1_bss_8B3A0.unk_C[(s16)lbl_1_bss_8B3A0.unk_9E].unk_2;
     if (index >= 41) {
         base = (u8 *)fn_1_12F118();
+#ifndef __MWERKS__
+        if (base == NULL) {  /* host only: no record base is registered (fn_1_12F10C(0)) */
+            return;
+        }
+#endif
         if (base == fn_1_36AD0()) {
             s32 stride = 0x81C0;
             s32 slot = arg0;
@@ -2321,6 +2336,12 @@ void fn_1_137288(s16 index, u8* value0, u8* value1, u8* value2, s16 selector) {
 
     if (index >= 0x29) {
         entry = (void*)fn_1_12F118();
+#ifndef __MWERKS__
+        if (entry == NULL) {  /* host only: no record base is registered (fn_1_12F10C(0)); the out-of-range answer (2, 2, 2) */
+            fn_1_137364(index, value0, value1, value2, selector);
+            return;
+        }
+#endif
         if (entry == fn_1_36AD0()) {
             entry = (char*)entry + selector * 0x81c0;
         } else {
@@ -2368,6 +2389,14 @@ void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4) {
     } info;
 
     tmp = (u8*)fn_1_12F118();
+#ifndef __MWERKS__
+    if (tmp == NULL) {  /* host only: no record base is registered (fn_1_12F10C(0)); the game's own fallback levels (see fn_1_137364) */
+        *arg1 = 2;
+        *arg2 = 2;
+        *arg3 = 2;
+        return;
+    }
+#endif
     base.value = tmp;
     if (base.value == fn_1_36AD0()) {
         tmp = ((arg4 * 0x81c0) + base.value);
@@ -5024,6 +5053,11 @@ void fn_1_13EE60(s16 arg0, s16 arg1, void *arg2) {
 
     if (arg0 >= 0x29) {
         base = (void *)fn_1_12F118();
+#ifndef __MWERKS__
+        if (base == NULL) {  /* host only: no record base is registered (fn_1_12F10C(0)) */
+            return;
+        }
+#endif
         if (base == fn_1_36AD0()) {
             entry = &((fn_1_13EE60_BurnerEntry *)base)[arg1];
         } else {

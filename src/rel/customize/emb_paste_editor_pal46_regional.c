@@ -1355,6 +1355,16 @@ void fn_3_12B14(void) {
     }
 
     pool = &fn_3_12910__fzgx_obj_lbl_3_bss_87000;
+#ifndef __MWERKS__
+    if (pool->items == NULL || pool->flags == NULL) {
+        /* fn_3_11FF0 allocates the pool only for a non-empty template file, and this teardown clears it: nothing to free */
+        fn_3_12910__fzgx_obj_lbl_3_bss_7EDCC = NULL;
+        fn_3_12910__lbl_3_bss_7EDC0__fzgx_offset_8 = 0;
+        fn_3_12910__lbl_3_bss_7EDCC__fzgx_offset_4 = 0;
+        fn_1_FDFF4();
+        return;
+    }
+#endif
     for (k = 0; k < 0xEE; k++) {
         POOL_ITEM_SETUP
         if (POOL_ITEM != NULL && pool->flags[k] != 0) {

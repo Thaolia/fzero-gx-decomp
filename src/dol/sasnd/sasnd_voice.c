@@ -1036,6 +1036,12 @@ void fn_8005DCEC(u16 *arg0, u8 arg1) {
     if (FZGX_BE16_LOAD(&note->sample) == 0) {
         return;
     }
+#ifndef __MWERKS__
+    /* host only: a bank wave of a channel that has no bank loaded; leave before a voice is claimed (retail reads low memory) */
+    if (FZGX_BE16_LOAD(&note->sample) >= 0x100 && lbl_801A6C80->chan[lbl_801A6C80->curChan].bank == NULL) {
+        return;
+    }
+#endif
     if (lbl_801A6C80->slot[arg1].unk_1 & 1) {
         if (note->unk_1D == 10) {
             prio = 11;

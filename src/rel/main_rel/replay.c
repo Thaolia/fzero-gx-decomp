@@ -1466,6 +1466,23 @@ void fn_1_F4810(struct fn_1_F4810_Arg0 *arg0, struct fn_1_F4810_Arg1 *arg1, u8 *
     s32 index;
     u32 j;
     u8 present;
+#ifndef __MWERKS__
+    /* a type-5 record's info is 0 after ghost.c fn_1_EB4BC moved it into its own table (memcard.c reads it from the record):
+     * retail reads low memory and takes garbage, the host faults; an empty replay (no cars, no entries) is the neutral reading */
+    if (arg0 == NULL) {
+        arg1->unk_0 = 0;
+        arg3->unk_0 = 0;
+        arg4->unk_0 = 0;
+        arg5->unk_0 = 0;
+        arg6->unk_0 = 0;
+        *arg2 = 0;
+        *arg7 = 0;
+        arg8[0] = 0;
+        arg8[1] = 0;
+        arg8[2] = 0;
+        return;
+    }
+#endif
     version = read_version_bits(arg0, &pos, 7);
     arg1->unk_0 = read_bits(arg0, &pos, 6);
     read_bits(arg0, &pos, 32);

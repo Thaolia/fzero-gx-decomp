@@ -120,7 +120,12 @@ __declspec(section ".rodata") const u32 lbl_3_rodata_248[6] __attribute__((align
 
 
 #pragma explicit_zero_data on
+#ifndef __MWERKS__
+/* host: these are the retail bytes of 100.0f (big-endian) and the shared PAL code declares the object f32 */
+__declspec(section ".rodata") const f32 lbl_3_rodata_260 __attribute__((aligned(4))) = 100.0f;
+#else
 __declspec(section ".rodata") const u8 lbl_3_rodata_260[4] __attribute__((aligned(1))) = {
     0x42U, 0xC8U, 0x00U, 0x00U
 };
+#endif
 #pragma explicit_zero_data reset

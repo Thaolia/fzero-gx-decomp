@@ -44,10 +44,14 @@ carries around from a later definition above an earlier use of a different block
 copy of the path under another spelling, `p` compared with another pointer, an `assert` macro that expands to nothing on the host.
 
   python3 tools/portable/nullres_audit.py [FILE.c ...] [--only SUBSTR] [--jobs N] [--rev REV] [--all] [--check] [--json OUT] [--set]
-        [--triage F | --no-triage] [--no-scan-cache] [--regional] [--raw OUT | --from-raw IN]
+        [--triage F | --no-triage] [--no-scan-cache] [--regional] [--raw OUT | --from-raw IN] [--group [--baseline FILE]]
   --only      the rows of the files that match; the scan is the whole tree (a NULL reaches a sink through callers and callees of other files)
   --all       also the guarded, triaged and info rows
   --set       print the set of pointer-returning functions that can return NULL (`R:` nodes with a value), one line each, and its size
+  --group     report instead of rows: the high/med/low rows grouped by NULL source (`file:fn`, the unit of a nullres_triage.json `src`) and by
+              dereferencing function, with counts, what the rows share (origin, rank, host-only arm, derived, member hop, library sink) and a
+              triage stub for a source of 5 rows or more. Read-only: keys and ranks are unchanged. `--baseline state/portable/audit_baseline.json`
+              keeps only the rows whose auditall key is `untriaged` / `unproven` there (or absent): the rows still to read
   --check     exit status 1 when an untriaged high/med row is shown (default 0: the rows are a report)
   --raw/--from-raw  write / read the facts of the scan (a pickle): a change of the ranking or of the triage needs no new parse
 """
@@ -143,6 +147,13 @@ def uop(c):
     if data is None:
         data = _src[f.name] = Path(f.name).read_bytes()
     ch = data[loc.offset:loc.offset + 1]
+    if ch.isalpha() or ch == b"_":
+        # the operator comes from a macro (`#define CAR_AT(T, p, m) (*(T *)((u8 *)(p) + (uptr)&((Car *)0)->m))`): the extent starts at the macro name.
+        # An address-of is the one prefix operator that turns a non-pointer operand into a pointer: without it `&((T *)0)->m` (offsetof) was a read of NULL
+        kk = kids_expr(c)
+        if kk and is_ptr(c.type) and not is_ptr(kk[0].type):
+            return "&"
+        return ""
     return {b"*": "*", b"&": "&", b"!": "!"}.get(ch, "")
 
 
@@ -844,6 +855,104 @@ def load_triage(path):
 
 
 PRIO = {"alloc": 0, "null": 1, "ext": 2, "tested": 3}
+SRC_RE = re.compile(r"^(?P<what>.*?) at (?P<sf>\S+?):(?P<sfn>[^:\s]+):(?P<line>\d+)(?P<rest>.*)$")
+GROUP_MIN = 5       # --group: a source that feeds at least this many rows gets a nullres_triage.json entry stub
+
+
+def _auditall():
+    """auditall as a module, loaded by name when --group --baseline asks for it: an import statement would make the whole audit table part of
+    this audit's cache fingerprint (a report mode must not re-run the audit when auditall changes)."""
+    import importlib
+    return importlib.import_module("auditall")
+
+
+def baseline_keys(path):
+    """{auditall key: verdict} of the nullres rows of `path` (state/portable/audit_baseline.json), in the canonical form of the current KEY_RULES.
+    The keys come from auditall's own adapter and key function (the origin of the NULL is dropped, a layout number of the path becomes N), never
+    from a copy of its formula."""
+    auditall = _auditall()
+    keys = json.loads(Path(path).read_text())["keys"]
+    canon = auditall.canon_baseline(keys, {})[0]
+    return {k: v.get("verdict") for k, v in canon.items() if k.startswith("nullres|")}
+
+
+def row_key(r):
+    auditall = _auditall()
+    return auditall.key_of("nullres", auditall.ad_nullres([r])[0])
+
+
+def group_report(rows, baseline=None):
+    """--group: the rows nobody cleared (high, med, low), grouped by NULL source (the unit of a nullres_triage.json `src` entry: `file:fn:`)
+    and by dereferencing function, with the counts and what the rows of a group share, so that one proof can clear a group. Read-only: no
+    key and no rank changes."""
+    todo = [r for r in rows if r["rank"] in ("high", "med", "low")]
+    scope = "not cleared by nullres_triage.json"
+    if baseline:
+        known = baseline_keys(baseline)
+        keyed = [(r, row_key(r)) for r in rows]
+        todo = [r for r, k in keyed if r["rank"] in ("high", "med", "low") and (known.get(k) in ("untriaged", "unproven") or k not in known)]
+        in_run = {k for _, k in keyed}
+        untri = {k for k, v in known.items() if v in ("untriaged", "unproven")}
+        scope = "untriaged/unproven in %s or new (baseline: %d such keys, %d still a row of this run, %d absent from it: fixed since, or a run " \
+                "without --regional; %d row(s) not in the baseline)" % (baseline, len(untri), len(untri & in_run), len(untri - in_run),
+                                                                          sum(1 for r, k in keyed if k not in known and r["rank"] in ("high", "med", "low")))
+    by_src, by_fn = defaultdict(list), defaultdict(list)
+    for r in todo:
+        m = SRC_RE.match(r["src"])
+        sk = "%s:%s" % (m.group("sf"), m.group("sfn")) if m else r["src"]
+        by_src[sk].append((r, m))
+        by_fn[(r["file"], r["fn"])].append((r, m))
+
+    def counts(items, f, n=4):
+        c = defaultdict(int)
+        for it in items:
+            c[f(it)] += 1
+        return ", ".join("%s x%d" % (k, v) for k, v in sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[:n])
+
+    def sink(r):
+        return r["what"].split(" -> ", 1)[-1]
+
+    def hint(items):
+        """what every row of the group shares: origin kind, ranks, how the NULL travels, how it is used"""
+        rs = [r for r, _ in items]
+        out = []
+        kinds = {r["vkind"] for r in rs}
+        out.append("origin " + "/".join(sorted(kinds)))
+        out.append("rank " + "/".join(sorted({r["rank"] for r in rs})))
+        for label, pred in (("host-only arm", lambda r, m: m and "(host-only arm)" in m.group("rest")),
+                            ("derived NULL+offset", lambda r, m: m and "derived" in m.group("rest")),
+                            ("through member/global/array", lambda r, m: r["hop"]),
+                            ("through a link of records", lambda r, m: m and "link of members" in m.group("rest")),
+                            ("library call sink", lambda r, m: r["cls"] == "N-call")):
+            n = sum(1 for r, m in items if pred(r, m))
+            if n:
+                out.append(label + (" (all)" if n == len(items) else " (%d of %d)" % (n, len(items))))
+        lines = {m.group("line") for _, m in items if m}
+        if len(lines) > 1:
+            out.append("%d source lines" % len(lines))
+        return "; ".join(out)
+
+    print("== NULL sources of the %d high/med/low row(s) %s, by number of rows ==" % (len(todo), scope))
+    for sk, items in sorted(by_src.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        fns = {(r["file"], r["fn"]) for r, _ in items}
+        files = {r["file"] for r, _ in items}
+        m = next((m for _, m in items if m), None)
+        print("%4d  %s  [%s]  %d deref function(s) in %d file(s)" % (len(items), sk, m.group("what") if m else "?", len(fns), len(files)))
+        print("        %s" % hint(items))
+        print("        sinks: %s" % counts(items, lambda it: sink(it[0])))
+        print("        derefs: %s" % counts(items, lambda it: "%s:%s" % (it[0]["file"].rsplit("/", 1)[-1], it[0]["fn"])))
+        if len(items) >= GROUP_MIN:
+            print('        triage stub: {"src": "%s:", "why": "<one proof for the %d rows>"}' % (sk, len(items)))
+    print()
+    print("== dereferencing functions (%d), by number of rows ==" % len(by_fn))
+    for (f, fn), items in sorted(by_fn.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        if len(items) < 2:
+            continue
+        print("%4d  %s %s  from %d source(s): %s" % (len(items), f, fn, len({sk for sk, v in by_src.items() for it in v if it[0]["fn"] == fn and it[0]["file"] == f}),
+                                                    counts(items, lambda it: ("%s:%s" % (it[1].group("sf").rsplit("/", 1)[-1], it[1].group("sfn"))) if it[1] else "?", 3)))
+        print("        %s" % hint(items))
+    one = sum(1 for items in by_fn.values() if len(items) < 2)
+    print("(%d function(s) with a single row not listed)" % one)
 
 
 def main():
@@ -1045,6 +1154,9 @@ def main():
     if only:
         rows = [r for r in rows if _only.keep(only, r["file"], r["fn"])]
     show = [r for r in rows if r["rank"] in ("high", "med") or "--all" in argv]
+    if "--group" in argv:
+        group_report(rows, opt("--baseline"))
+        show = []
     for r in show:
         print("[%s] %s %s:%d %s: `%s` (%s) <- %s%s%s" % (
             r["rank"].upper(), r["cls"], r["file"], r["line"], r["fn"], r["base"], r["what"], r["src"],

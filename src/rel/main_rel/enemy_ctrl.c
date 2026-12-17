@@ -1640,6 +1640,16 @@ void fn_1_C4ABC(Machine *car) {
     if (ai == NULL) {
         return;
     }
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {
+        return;
+    }
+#endif
+#ifndef __MWERKS__
+    if (lbl_1_bss_7AC58 == NULL) {
+        return;
+    }
+#endif
 
     /* waiting on the grid */
     if ((*(u32 *)ai >> 29) & 1 && (car->flags & 0x8000)) {

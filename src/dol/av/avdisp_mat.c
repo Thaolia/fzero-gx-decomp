@@ -1372,6 +1372,11 @@ void fn_80077E0C(struct fn_80077E0C_Arg0 *arg0) {
     uptr v3;
     uptr v0;
     uptr v4;
+#ifndef __MWERKS__
+    if (arg0 == NULL) {
+        return; /* a model that the name lookup (fn_1_1384C_find) did not find */
+    }
+#endif
     v0 = ((uptr)arg0 + 64);
     v1 = FZGX_BE32_LOAD(&arg0->unk_20);
     v2 = ((struct fn_80077E0C_lbl_801A6D38_T *)lbl_801A6D38)->unk_18;

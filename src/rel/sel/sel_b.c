@@ -3860,6 +3860,11 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                             s16 k;
                             for (k = 0; k < 9; k++) {
                                 other = fn_1_12F118();
+#ifndef __MWERKS__
+                                if (other == NULL) {
+                                    break;
+                                }
+#endif
                                 if (memcmp( (void *)((uptr)(fn_1_36AD0() + idx * 0x81C0)), (void *)((uptr)(other + k * 0x81C0)), 0x81C0) == 0) {
                                     fn_1_14E2DC(lbl_10_bss_493A0 + k * (s32)sizeof(StaticDispSet),
                                                 lbl_10_data_456, scale);
@@ -3961,6 +3966,11 @@ void fn_10_13B24(s16 arg0, u8 arg1, s32 arg2) {
     if (id >= 0x36) {
         for (i = 0; i < 9; i++) {
             u8 *saved = (u8 *)fn_1_12F118();
+#ifndef __MWERKS__
+            if (saved == NULL) {
+                break;
+            }
+#endif
             if (memcmp((void *)((uptr)(fn_1_36AD0() + id * 0x81C0) - 0x1B5E80), saved + i * 0x81C0, 0x81C0) == 0) {
                 id = i + 0x29;
                 break;
@@ -8448,6 +8458,11 @@ void fn_10_21C44(s32 value) {
     packet = *(FontDrawPacket *)&lbl_1_rodata_26F8;
     if ((u16)(value - 0x2d) <= 2 || (s16)value == 0x30) {
         table = (BigRecord *)fn_1_12F118();
+#ifndef __MWERKS__
+        if (table == NULL) {
+            packet.image = 0x900;
+        } else
+#endif
         if (table[(s16)value - 0x29].field0 & 0x40000000) {
             packet.image = 0x900;
         } else {

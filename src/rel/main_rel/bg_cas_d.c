@@ -239,6 +239,11 @@ void fn_1_FE7D8(u8 *arg0, s32 arg1) {
     FE7D8_Spawn *e;
     FE7D8_Vec d;
 
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {
+        return;
+    }
+#endif
     e = (FE7D8_Spawn *)COLI_HDR->unk_A8;
     e += (u16)fn_1_584AC() % (s32)COLI_HDR->unk_A4;
     p->active = arg1;
@@ -283,6 +288,11 @@ void fn_1_FEC7C(BgCasDWork *object) {
     s32 index;
     BgCasDEntry *entry;
 
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {
+        return;
+    }
+#endif
     entry = object->entries;
     memset(entry, 0, sizeof(object->entries));
     index = 0;
@@ -1430,6 +1440,11 @@ int fn_1_101454(int arg0, u32 *arg1) {
     entry = lbl_1_data_2A7E0.unk_3C;
     switch (arg0) {
     case 0:
+#ifndef __MWERKS__
+        if (lbl_1_bss_3BE0 == NULL) {
+            goto done; /* host only: no stage collision header is loaded; same exit as the default case */
+        }
+#endif
         cursor = (u8 *)COLI_HDR->sub54;
         entry->unk_0 = 0;
         while (cursor != (u8 *)arg1) {

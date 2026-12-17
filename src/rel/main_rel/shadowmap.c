@@ -156,6 +156,11 @@ void fn_1_56858(ShadowMap *maps, u32 count) {
     u32 i;
     ShadowMap *map;
 
+#ifndef __MWERKS__
+    if (maps == NULL) {  /* host only: no shadow table was ever made (lbl_1_bss_6D844 is NULL) */
+        return;
+    }
+#endif
     for (i = 0, map = maps; i < count; i++, map++) {
         fn_1_46B4(lbl_801A6410, map->texObj, "shadowmap.c", 0x87);
         fn_1_46B4(lbl_801A6410, map->texBuf, "shadowmap.c", 0x88);
@@ -166,6 +171,11 @@ void fn_1_56858(ShadowMap *maps, u32 count) {
 
 /* fzgx:begin fn_1_568EC */
 void fn_1_568EC(ShadowMap *map, ShadowTarget *target, ShadowModel *model) {
+#ifndef __MWERKS__
+    if (map == NULL) {  /* host only: see fn_1_56858 */
+        return;
+    }
+#endif
     map->target = target;
     map->model = model;
 }
@@ -202,6 +212,11 @@ void fn_1_568F8(ShadowMap *map) {
     u32 width;
     u32 height;
 
+#ifndef __MWERKS__
+    if (map->model == NULL || map->target == NULL) {  /* host only: fn_1_56858 cleared the map (fn_1_568EC sets both); leave the GX state alone */
+        return;
+    }
+#endif
     target = map->target;
     flag = (map->flags >> 1) & 1;
 
@@ -494,6 +509,11 @@ void fn_1_5745C(ShadowMap *src, ShadowColor *color) {
     f32 size;
     f32 n;
 
+#ifndef __MWERKS__
+    if (src == NULL) {  /* host only: see fn_1_56858 */
+        return;
+    }
+#endif
     if (!((src->flags >> 2) & 1)) {
         return;
     }

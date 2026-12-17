@@ -1774,6 +1774,12 @@ static union { struct { u32 w_0[1]; void *p_4[20]; u32 w_54[2]; } r; u32 w[23]; 
 
 void fn_1_9A508(void) {
     s32 index = fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_720.v.index;
+#ifndef __MWERKS__
+    /* lbl_1_bss_3BE0 is NULL between the stage teardown (stcoli.c fn_1_14CB4) and the next load; retail reads low memory here */
+    if (COLI_HDR == NULL) {
+        return;
+    }
+#endif
     fn_1_9AD20();
     fn_1_9D0EC((NameEntry *)COLI_HDR->sub54, COLI_HDR->sub54Count,
                (NameRule *)fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_FBC.v[index],
@@ -4176,12 +4182,22 @@ void fn_1_9AABC(int mode) {
 
 /* fzgx:begin fn_1_9AD20 */
 void fn_1_9AD20(void) {
+#ifndef __MWERKS__
+    if (COLI_HDR == NULL) {
+        return;
+    }
+#endif
     fn_1_9AF80( (fn_1_9AF80_Obj *)(uptr)(COLI_HDR->sub54), COLI_HDR->sub54Count, 1);
 }
 /* fzgx:end fn_1_9AD20 */
 
 /* fzgx:begin fn_1_9AD54 */
 void fn_1_9AD54(void) {
+#ifndef __MWERKS__
+    if (COLI_HDR == NULL) {
+        return;
+    }
+#endif
     fn_1_9AF80( (fn_1_9AF80_Obj *)(uptr)(COLI_HDR->sub54), COLI_HDR->sub54Count, 0);
 }
 /* fzgx:end fn_1_9AD54 */
@@ -4196,6 +4212,11 @@ void fn_1_9AD88(void) {
     fn_80007AB4(&value);
 #else
     fn_80007AB4(*(GXColor *)&lbl_1_rodata_4210);
+#endif
+#ifndef __MWERKS__
+    if (COLI_HDR == NULL) {
+        return;
+    }
 #endif
     fn_1_9CC6C((void *)COLI_HDR->sub54, COLI_HDR->sub54Count);
 }
@@ -5237,6 +5258,12 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     s32 loc_54;
     uptr *light;
 
+#ifndef __MWERKS__
+    /* the only COLI_HDR uses are under `arg3 == 0` (the bg_tow draws pass a matrix and never reach them) */
+    if (arg3 == 0 && COLI_HDR == NULL) {
+        return;
+    }
+#endif
     previous = 0;
     texture_active = 0;
     v14 = 0;
@@ -5934,6 +5961,13 @@ void fn_1_9D0EC(NameEntry *arg0, s32 arg1, NameRule *arg2, s32 (*arg3)(s32, Name
 
     result = 1;
     while (count > 0) {
+#ifndef __MWERKS__
+        if (arg0->link == NULL || arg0->link->holder == NULL) {
+            count--;
+            arg0++;
+            continue;
+        }
+#endif
         name = (arg0->link)->holder->name;
         len = (s32)strlen(name);
         r = rules;
@@ -6133,6 +6167,13 @@ void fn_1_9D420(ColiSub54 *obj, s32 count) {
         if ((obj->flags & 0x1000) && obj->unk_38 != NULL) {
             for (j = 0; j < 5; j++) {
                 name = fn_1_9D420__lbl_1_data_2C824__fzgx_offset_C[j].unk_0;
+#ifndef __MWERKS__
+                /* a record whose model entry or frame names the host builder could not read (stcoli.c coli_build_model_entry /
+                 * coli_build_frames return NULL for an offset outside the file) */
+                if (obj->unk_8 == NULL || obj->unk_8->frames == NULL || obj->unk_8->frames->name == NULL) {
+                    break;
+                }
+#endif
                 model = obj->unk_8->frames->name;
                 nlen = (u32)strlen(name);
                 mlen = (u32)strlen(model);

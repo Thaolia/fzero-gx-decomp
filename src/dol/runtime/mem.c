@@ -82,6 +82,13 @@ s32 memcmp(uptr arg0, uptr arg1, u32 arg2) {
     u8 *v1;
     u32 v2;
 
+#ifndef __MWERKS__
+    /* host only: retail reads low memory through a NULL operand (a record base that is not registered, fn_1_12F10C(0)); here a NULL
+     * operand compares unequal to a live one */
+    if ((arg0 == 0 || arg1 == 0) && arg2 != 0) {
+        return arg0 == arg1 ? 0 : (arg0 == 0 ? -1 : 1);
+    }
+#endif
     v0 = (u8 *)arg0 - 1;
     v1 = (u8 *)arg1 - 1;
     v2 = arg2 + 1;

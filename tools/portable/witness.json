@@ -1730,16 +1730,47 @@
    "note": "sound.c before 3dd44ca4 (M-150): `data = (SoundData *)fn_1_86854(...)->unk_3A0; data->unk_6C0` reads Car.unk_3A0 through SoundObject.unk_3A0, a private prefix view (`u8 unk_0[0x3A0]; void *unk_3A0`); the NULL is the 0 that customize/_prolog.c stores into the same retail slot through another view (fn_3_4C58_Entry) and that burner.c / driver.c / bg_cas_c.c test, so the row crosses a link of `unk_XXXX` members (rank med: the name is also tested). HEAD tests `data != NULL` first: the path is guarded and the key is absent. The row `fn_1_86854(fn_1_86690(arg0))` (a lookup miss, high) is on HEAD too and is not a witness key. The fix commit is real (3dd44ca4: `git log --grep M-150`), so `fix` is not the placeholder FIX_COMMIT."
   },
   {
-   "id": "twin-r820-prologue-pin",
+   "id": "twin-r830-helper",
    "tool": "twin",
-   "kind": "pin",
    "class": 24,
    "request": "r820",
+   "fix": "097eb8081f6559aabd589cbde699d60507840e57",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "rob_pal56w"
+   ],
    "keys": [
-    "^twin\\|T-marker-fewer\\|src/rel/main_rel/rob_pal56w_regional\\.c\\|fn_1_95238\\|uptr$"
+    "^twin\\|T-helper-missing\\|src/rel/main_rel/rob_pal56w_regional\\.c\\|fn_1_97F80\\|rob_track_to_host$"
    ],
    "min_sev": "high",
-   "note": "r820: a regional block that is empty because its body lives in the fragment's prologue is compared with that definition (twin_audit TuFile.block falls back to it); before r820 the row was not produced. It is a pin on HEAD, not a pre-fix witness (no fixed text)."
+   "expect_head_silent": true,
+   "note": "097eb808~1 (r820): the USA block of fn_1_97F80 defines the host helper `rob_track_to_host` (FZGX_BE32_LOAD, RobLip) under `#ifndef __MWERKS__` and the PAL copy of the file defined it nowhere; the audit gave host-conditional plus two derived marker rows (marker-fewer FZGX_BE32_LOAD, marker-missing RobLip) for it. r830: the dedicated kind `helper-missing` (item = the helper) replaces the derived marker rows and the prologue helpers of the regional side are followed, so HEAD (helper in the prologue) is silent on all three. `--only rob_pal56w` keeps the entry to one file; the whole-tree run reports the same row."
+  },
+  {
+   "id": "tblextent-M157",
+   "tool": "tblextent",
+   "class": 57,
+   "request": "M-157",
+   "fix": "0d2b2535217b70d7e80acecf23f7834c2311f94d",
+   "mode": "overlay",
+   "files": [
+    "src/rel/movie_module/sfd_hds_b.c",
+    "src/rel/movie_module/sfh_main.c",
+    "src/rel/movie_module/data/lbl_12_bss_7A50.c"
+   ],
+   "args": [
+    "--scope",
+    "sfd_hds_b.c,sfh_main.c,lbl_12_bss_7A50.c"
+   ],
+   "keys": [
+    "^tblextent\\|R-table\\|src/rel/movie_module/sfd_hds_b\\.c\\|fn_12_24924\\|`lbl_12_bss_7A50` walked by `fn_12_331A8` as `SFHHandle`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "M-157 (class 57, r830): fn_12_24924 calls `fn_12_331A8(0x20, lbl_12_bss_7A50)` with the prototype `(s32, u8 *)` of its own file; the definition (sfh_main.c) clears `capacity` SFHHandle records through the static inline `sfh_ClearHn`: 32 x 24 = 0x300 bytes on the host, 32 x 16 = 0x200 on retail, over the 0x208-byte object. The pre-fix text is the three files of the commit before the fix (0d2b2535~1); `--scope` parses only them (the walker, its caller and the object are in these files), so the entry costs seconds; the whole-tree run reports the same row. On HEAD the object is sized COUNT * sizeof(SFHHandle) + 8 and the audit is silent."
   }
  ],
  "no_witness": {

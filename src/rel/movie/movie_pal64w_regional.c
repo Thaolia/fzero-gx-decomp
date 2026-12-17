@@ -710,6 +710,9 @@ void fn_5_7A0(void) {
         if (sPauseReq != 0) {
             sPauseReq = 0;
             player = sPlayer;
+#ifndef __MWERKS__
+            if (player != 0)  /* host only: no player after a failed create */
+#endif
             player->vtbl->setPause(player, 0);
         }
     } else if (sMode == -1) {
@@ -1175,6 +1178,18 @@ void fn_5_20FC(void) {
 
     maxDuration = 0;
 
+#ifndef __MWERKS__
+    /* host only: the player was not created (lbl_1_bss_188 returned 0, e.g. the SFD handle could not be made). Nothing can be
+     * played: end the movie the way the "end" command (type 12) does, once; fn_5_7A0 then runs the usual cleanup. */
+    if (sPlayer == 0) {
+        if (sMode == 0) {
+            sMode = -1;
+            lbl_1_bss_970.unk_0 = 1;
+        }
+        return;
+    }
+#endif
+
     if (sAdvance != 0) {
         sCmdIndex++;
         if (sCmdIndex >= 30) {
@@ -1505,6 +1520,9 @@ __declspec(section ".fzgxpool") static void fzgx_fill_B_fn_5_2E00_4(void) {
 #endif
 FZGX_SC
 void fn_5_3BF8(void) {
+#ifndef __MWERKS__
+    if (sPlayer != 0)  /* host only: no player after a failed create */
+#endif
     sPlayer->vtbl->close(sPlayer);
     sMode = 0;
     sPauseReq = 0;
@@ -1523,11 +1541,17 @@ void fn_5_3C44(void) {
 
     if (sMode == 1) {
         player = sPlayer;
+#ifndef __MWERKS__
+        if (player != 0)  /* host only: no player after a failed create */
+#endif
         player->vtbl->close(player);
         sMode = 0;
         sPauseReq = 0;
     }
     player = sPlayer;
+#ifndef __MWERKS__
+    if (player != 0)  /* host only: no player after a failed create */
+#endif
     player->vtbl->stop(player);
     lbl_1_bss_190();
     sPlayer = 0;

@@ -615,6 +615,11 @@ typedef struct {
 void fn_1_C132C(Fn1C132CObject *object, u8 *data, void *unused2) {
     MemcardRequest local;
 
+#ifndef __MWERKS__
+    if (data == NULL) {
+        return; /* the console reads low memory */
+    }
+#endif
     fn_80008BEC(&local, 0, sizeof(local));
     local.unk_0 = data[1];
     local.unk_14 = (char *)(data + 2);

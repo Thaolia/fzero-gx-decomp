@@ -286,6 +286,11 @@ extern void fn_1_14E9E4(int arg0, void *arg1);
 extern u32 lbl_1_rodata_451C[5];
 extern u32 lbl_1_rodata_4478[41];
 extern void *fn_1_86254(int index);
+#ifndef __MWERKS__
+/* the car table answers NULL outside a race: retail reads low memory, the host takes a zeroed car */
+#include "fzgx_nonnull.h"
+#define fn_1_86254(i) fzgx_nonnull(fn_1_86254(i))
+#endif
 extern void fn_1_A4DF4(void);
 extern s32 fn_800672E4(u32 arg0, s32 arg1);
 extern const f32 lbl_1_rodata_446C;
@@ -3820,7 +3825,9 @@ void fn_1_A2E5C(s32 arg0, s32 arg1) {
                     fn_1_A2E5C_SoundData *data;
                     u32 snd;
                     s16 half;
-                    data = (fn_1_A2E5C_SoundData *)fn_1_86854(fn_1_86690(arg0))->unk_3A0;
+                    SoundObject *machine = fn_1_86854(fn_1_86690(arg0));
+
+                    data = machine != NULL ? (fn_1_A2E5C_SoundData *)machine->unk_3A0 : NULL;
                     if (data != NULL) {
                         fn_1_14E9E4(data->unk_6C0, local);
                         half = (local[4] >> 1);

@@ -1016,6 +1016,11 @@ void fn_1_136174(s16 x, s16 y, s32 type, s16 glyph, s16 id, s16 slot, s32 unknow
     }
     if (glyph >= 0x29) {
         base = (Fn1_136174_Entry *)fn_1_12F118();
+#ifndef __MWERKS__
+        if (base == NULL) {  /* host only: no record base is registered (fn_1_12F10C(0)) */
+            return;
+        }
+#endif
         if (base == (Fn1_136174_Entry *)fn_1_36AD0()) {
             entry = &base[slot];
         } else {

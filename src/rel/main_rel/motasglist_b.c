@@ -299,6 +299,11 @@ void fn_1_426AC(MotaSkel *object, void *value) {
     u32 offset;
     s32 i;
 
+#ifndef __MWERKS__
+    if (object == NULL) {
+        return;
+    }
+#endif
     object->mirror = value;
     i = 0;
     offset = 0;
@@ -520,6 +525,9 @@ for (fzgx_loop_v22_4540 = 3; fzgx_loop_v22_4540 != 0; fzgx_loop_v22_4540--) {
     u16 v27;
     MotaBone *v32;
     MotaBone *v33;
+    if (skel == NULL || skel->motion == NULL) {
+        return;
+    }
     /* the table at +8 holds offsets from the start of the motion file (fn_1_41328 keeps them as such) */
     v5 = (u8 *)skel->motion + *(u32 *)((u8 *)skel->motion + 8 + ((arg2 & 0xFFFF) << 2));
     skel->frame = lbl_1_rodata_F54;
@@ -659,6 +667,11 @@ void fn_1_42AD0(MotaSkel *skel, void *data, u32 arg2, u16 blend, u32 flags) {
     s32 keep;
     u16 mode;
 
+#ifndef __MWERKS__
+    if (skel == NULL) {
+        return;
+    }
+#endif
     if (blend == 0 || (skel->flags & 0x100)) {
         fn_1_4270C(skel, (struct fn_1_4270C_Arg1 *)data, arg2);
         return;
@@ -750,6 +763,11 @@ void fn_1_42E74(MotaSkel *object) {
     s32 i;
     MotaBone *entry;
 
+#ifndef __MWERKS__
+    if (object == NULL) {
+        return;
+    }
+#endif
     lbl_8006DAEC();
     if (object->flags & 1) {
         for (i = 0; i < object->count; i++) {
@@ -800,6 +818,11 @@ void fn_1_43058(MotaSkel *object, u16 arg2, u16 arg3, f32 value) {
     u32 offset;
     s32 i;
 
+#ifndef __MWERKS__
+    if (object == NULL) {
+        return;
+    }
+#endif
     lbl_8006DAEC();
     i = 0;
     offset = 0;
@@ -821,6 +844,11 @@ void fn_1_43120(MotaSkel *object, u32 index, f32 *vector) {
     MotaBone *entry;
     f32 delta[3];
 
+#ifndef __MWERKS__
+    if (object == NULL) {
+        return;
+    }
+#endif
     entry = (MotaBone *)((u8 *)object->entries + (index & 0xffff) * sizeof(MotaBone));
     lbl_8006DAEC();
     delta[0] = vector[0] - entry->mtx[0][2];

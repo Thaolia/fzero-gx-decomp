@@ -418,11 +418,13 @@ u8 lbl_1_bss_6D600;
 u8 lbl_1_bss_6D601;
 u16 lbl_1_bss_6D602;
 u32 lbl_1_bss_6D604[7];
+#ifdef __MWERKS__ /* host: screen_fade (above) is the storage of these five */
 ScreenFx lbl_1_bss_6D620[4];
 ScreenFx lbl_1_bss_6D680[4];
 ScreenFx lbl_1_bss_6D6E0[4];
 ScreenFx lbl_1_bss_6D740;
 ScreenFx lbl_1_bss_6D758;
+#endif
 uptr lbl_1_bss_6D770;
 uptr lbl_1_bss_6D774;
 void *lbl_1_bss_6D778;
@@ -1165,6 +1167,11 @@ sptr fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
     s32 index;
     s32 i;
 
+#ifndef __MWERKS__
+    if (manager == NULL) {
+        return 0; /* a model entry with offset 0: NULL on the host, the file header on retail */
+    }
+#endif
     node = (EffectNode *)manager->nodes;
     data = (EffectData *)node->resource;
     if (((0) == data)) {

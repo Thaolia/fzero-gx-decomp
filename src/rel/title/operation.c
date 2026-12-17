@@ -4052,6 +4052,11 @@ extern s16 lbl_1_bss_96A;
 extern void fn_8_5C54(s32);
 extern void fn_1_3FBF4(u32);
 extern TitleMachine *fn_1_86254(u32);
+#ifndef __MWERKS__
+/* the car table answers NULL outside a race: retail reads low memory, the host takes a zeroed machine */
+#include "fzgx_nonnull.h"
+#define fn_1_86254(i) ((TitleMachine *)fzgx_nonnull(fn_1_86254(i)))
+#endif
 extern uptr fn_1_2C688(void *machine);
 extern void fn_1_985EC(void *);
 extern void fn_1_F2E50(u32);

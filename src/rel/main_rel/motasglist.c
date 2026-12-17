@@ -179,9 +179,9 @@ Out *fn_1_41518(In *p) {
     Out *out = (Out *)MOTA_HOST_ALLOC(MOTALIST_ALLOC_SIZE, 0x63);
     In *arg0 = p;
     size_t block = fzgx_noted_block_size(arg0);
-    /* a block too small for the 0x28-byte header is read as an all-zero one */
+    /* a block too small for the 0x28-byte header (or a motion file that did not load: p == NULL) is read as an all-zero one */
     static const In no_header;
-    const In *h = (block != 0 && block < sizeof(In)) ? &no_header : arg0;
+    const In *h = (p == NULL || (block != 0 && block < sizeof(In))) ? &no_header : arg0;
     u32 nentries = FZGX_BE16_LOAD(&h->unk_04);
     u32 ntracks = h->unk_06;
     u32 nsignals = h->unk_21;
@@ -731,6 +731,11 @@ MotaKey *fn_1_42044(MotaList *data, s32 track) {
 
     flags = data->unk_02;
     node = fn_1_42044_node(entry, flags);
+#ifndef __MWERKS__
+    if (node->unk_28 == NULL) {
+        return NULL;
+    }
+#endif
 
     t = &node->unk_28[track];
     frame = data->unk_08->anim.position;
@@ -834,6 +839,11 @@ MotaKey *fn_1_42254(MotaList *data, s32 track) {
 
     flags = data->unk_02;
     node = fn_1_42254_node(entry, flags);
+#ifndef __MWERKS__
+    if (node->unk_28 == NULL) {
+        return NULL;
+    }
+#endif
 
     t = &node->unk_28[track];
     frame = data->unk_08->anim.position;

@@ -581,6 +581,11 @@ void fn_1_DA6C(DA6CArg *arg0) {
     if (fn_1_F4594() >= fn_1_F45A4() - 0x1e) {
         return;
     }
+#ifndef __MWERKS__
+    if (fn_1_86254(0) == NULL) {
+        return;
+    }
+#endif
 
     var_r30 = 1;
     if ((lbl_1_bss_9F8[0].unk_A >> 6) & 1) {

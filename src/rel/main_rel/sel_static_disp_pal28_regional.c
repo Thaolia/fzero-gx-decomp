@@ -1383,6 +1383,14 @@ void fn_1_1373B0(s16 arg0, u8* arg1, u8* arg2, u8* arg3, s16 arg4) {
     } info;
 
     tmp = (u8*)fn_1_12F118();
+#ifndef __MWERKS__
+    if (tmp == NULL) {  /* host only: no record base is registered (fn_1_12F10C(0)); the game's own fallback levels (fn_1_137364) */
+        *arg1 = 2;
+        *arg2 = 2;
+        *arg3 = 2;
+        return;
+    }
+#endif
     base.value = tmp;
     if (base.value == fn_1_36AD0()) {
         tmp = ((arg4 * 0x81c0) + base.value);

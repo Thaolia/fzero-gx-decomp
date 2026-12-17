@@ -13,7 +13,7 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase shadowpad ownerwide slotwalk idxext namedoff aliasarm uidx (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase shadowpad ownerwide slotwalk idxext namedoff aliasarm uidx sentinel f64view nullres tblextent (the `*_audit.py`
 scripts, each started with `--json`), gccsweep (`gccsweep.py`: the port's GCC warnings of every source, ranked; high/med rows and the rows
 triaged in `gccsweep_triage.json`, r760), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
@@ -1182,6 +1182,24 @@ KEY_RULES.append(("nullres", r"^N-", r"\s*<-.*$", ""))
 _KEY_RULES.append(({"nullres"}, re.compile(r"^N-"), re.compile(r"(?<![\w.\[])\d{4,}(?![\w.\]])"), "N"))
 KEY_RULES.append(("nullres", r"^N-", r"(?<![\w.\[])\d{4,}(?![\w.\]])", "N"))
 
+
+# tblextent (class 57, M-157, r830): wired here, after TOOLS / DEPS / REGIONAL / ORDER / KEY_RULES exist, so that the whole audit is one hunk.
+def ad_tblextent(d):
+    """tblextent_audit.py (class 57; wired r830): a loop that clears or fills `N` records that hold a pointer (a walker: an integer parameter and a
+    pointer-to-record parameter, directly or through the walkers it calls) reached from a call with a literal count and a global object, where the
+    host record is wider than retail's (a pointer member) and the object is sized for the retail records: `count * sizeof(record)` on the host runs
+    past it (M-157: 32 SFHHandle of 24 bytes in the 0x208 bytes of 16-byte records). key = R-table|file|caller|`object` walked by `callee` as
+    `record` (the counts and sizes are a witness: KEY_RULES). high = retail's bytes fit the object and the host's do not; low = retail overruns it too
+    (an under-sized dtk symbol)."""
+    sev = {"high": "high", "low": "low"}
+    return [F(r["cls"], r["file"], r["fn"], r["msg"] + " <- " + r["detail"], sev[r["rank"]], r.get("line")) for r in d if r["rank"] in sev]
+
+
+TOOLS["tblextent"] = ("tblextent_audit.py", [], ad_tblextent, None)
+REGIONAL.add("tblextent")
+ORDER.insert(ORDER.index("nullres") + 1, "tblextent")
+_KEY_RULES.append(({"tblextent"}, re.compile(r"^R-"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("tblextent", r"^R-", r"\s*<-.*$", ""))
 
 # stream S-proved rows name the regional fragment the buffer comes from (`src/rel/title/operation_regional.c`): a generated-path witness, not part of the finding (r810)
 _KEY_RULES.append(({"stream"}, re.compile(r"^S-"), re.compile(r"\s+src/rel/\S+_regional\.c"), ""))

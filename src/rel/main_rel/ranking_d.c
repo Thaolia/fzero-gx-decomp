@@ -600,7 +600,17 @@ void fn_1_15B544(void) {
     ColiSub54 *entry;
 
     i = 0;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {
+        return;
+    }
+#endif
     entry = COLI_HDR->sub54;
+#ifndef __MWERKS__
+    if (entry == NULL) {
+        return;
+    }
+#endif
     while (i < (s32)COLI_HDR->sub54Count) {
         entry->flags |= 0x80000000u;
         i++;

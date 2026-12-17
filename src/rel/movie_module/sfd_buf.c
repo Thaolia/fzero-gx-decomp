@@ -205,6 +205,12 @@ int fn_12_21E94(SfdMovie *module, int index) {
     delta = SFD_BUFFER_AT(entry).work.ring.read_total;
     if (value == 0 && delta != 0) {
         SJ *stream = SFD_BUFFER_SJ_OF(entry, module, index);
+#ifndef __MWERKS__
+        if (stream == NULL) {  /* host only: the joint was destroyed (fn_12_22888); nothing is left to count */
+            fn_12_24950(movie);
+            return 0;
+        }
+#endif
         value = delta + stream->interface->get_num_data(stream, 1);
     }
     if (value < 0) {
@@ -281,6 +287,15 @@ void fn_12_21FA4(SfdMovie *module, int index, unsigned char **value1, unsigned c
 /* --- rel/movie_module/fn_12_22008.c --- */
 static inline void sfbuf_RingGetChunks(SJ *sj, int channel, SJCK *first, SJCK *second) {
     int size;
+#ifndef __MWERKS__
+    if (sj == NULL) {  /* host only: no stream joint (destroyed, or never made): no data */
+        first->data = 0;
+        first->len = 0;
+        second->data = 0;
+        second->len = 0;
+        return;
+    }
+#endif
     size = sj->interface->get_num_data(sj, channel);
     sj->interface->get_chunk(sj, channel, 0x7FFFFFFF, first);
     if (first->len < size) {
@@ -490,6 +505,11 @@ void fn_12_22668(u8 *module, int index, int subindex, SfdUserChannel *dst) {
 /* fzgx:begin fn_12_2269C */
 /* --- rel/movie_module/fn_12_2269C.c --- */
 void fn_12_2269C(u8 *module, int index, int subindex, SfdUserChannel *src) {
+#ifndef __MWERKS__
+    if (src == NULL) {  /* host only: fn_12_2FA90 had no user-channel table */
+        return;
+    }
+#endif
     SFD_BUFFER_CHANNEL(module, index, subindex) = *src;
 }
 /* fzgx:end fn_12_2269C */

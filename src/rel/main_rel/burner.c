@@ -304,6 +304,11 @@ void fn_1_98840(BurnerObj *obj) {
     BurnerObj *next = obj->next;
     BurnerObj *prev = obj->prev;
 
+#ifndef __MWERKS__
+    if (prev == NULL) {  /* host only: fn_1_986A4 gives prev NULL until fn_1_98804 links the object */
+        return;
+    }
+#endif
     prev->next = next;
     if (next != NULL) {
         next->prev = prev;

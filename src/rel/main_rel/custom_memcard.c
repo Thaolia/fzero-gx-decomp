@@ -562,6 +562,11 @@ void fn_1_131620(void) {
         } else {
             entry = fn_1_1312F0__lbl_1_bss_8CA6C__fzgx_offset_114;
             for (i.value = 0; i.value < 128; i.value++, entry++) {
+#ifndef __MWERKS__
+                if (fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_10 == NULL) {
+                    break; /* nothing sets this table pointer (retail stores through address 0 + 4 * i) */
+                }
+#endif
                 if (entry->size != 0) {
                     fn_1_1312F0__lbl_1_bss_8CA44__fzgx_offset_10[i.value] = entry->info;
                 } else {
@@ -1099,6 +1104,11 @@ s32 fn_1_131C08(fn_1_131C08_Arg0_t *arg0)
     } else if (lbl_1_bss_962 != 0x14 && lbl_1_bss_96A != 0x14) {
         index = v7 - 0x29;
         entry = fn_1_12F118();
+#ifndef __MWERKS__
+        if (entry == NULL) {
+            return 0; /* no garage records loaded: retail reads the arena at index * 0x81C0 */
+        }
+#endif
         if (entry == fn_1_36AD0()) {
             if ((p_lbl_1_bss_8B3A0->unk_94 & 0x40000000)) {
                 if ((u8)fn_1_D6698()) index = v0;

@@ -125,6 +125,11 @@ extern u32 fn_1_5910(void);
 extern s32 fn_1_6B48(u32 index);
 extern s32 fn_1_6EC0(u8);
 extern void *fn_1_86254(s32);
+#ifndef __MWERKS__
+/* a lookup of the car table answers NULL outside a race: retail reads low memory, the host takes a zeroed object */
+#include "fzgx_nonnull.h"
+#define fn_1_86254(i) fzgx_nonnull(fn_1_86254(i))
+#endif
 extern Car_12907C *fn_1_8627C(s32);
 extern void fn_1_862A8(s32, struct Vec3 *);
 extern void fn_1_862D4(s32, Vec3 *);

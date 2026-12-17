@@ -1905,6 +1905,11 @@ void fn_1_7ECB8(Car *car, u32 part, u32 flags, f32 arg3) {
             fn_1_7ECB8_light(fn_1_7ECB8_fade(z, 0.12999999932944775, 0.029999999329447746f));
             fn_80072558();
         } else {
+#ifndef __MWERKS__
+            if (car->lods[car->lod].info == NULL) {  /* host only: that LOD was not loaded */
+                return;
+            }
+#endif
             model = (void *)FZGX_MMU_ADDR(car->lods[car->lod].info->entries[(s16)part].unk_0);
         }
         fn_80072558();
@@ -2670,6 +2675,11 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2) {
     s8 count;
     s8 m;
 
+#ifndef __MWERKS__
+    if (car == NULL) {  /* host only: a caller that has no car table (lbl_1_bss_6D83C is NULL outside a race) */
+        return;
+    }
+#endif
     common = 0;
     if (entry->unk_C & 0x100000) {
         common = 1;
@@ -2759,6 +2769,12 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2) {
             car->unk_400[i] = 0;
             model = fn_1_12ADA0(buf, texture);
         }
+#ifndef __MWERKS__
+        if (model == NULL) {  /* host only: the model file could not be loaded (or the heap was full); do not advertise the LOD */
+            car->lod_mask &= ~(1 << i);
+            continue;
+        }
+#endif
         lbl_1_bss_6D830 += fn_80077BD4((void *)model);
         car->unk_3B0 = fn_80077BD4((void *)model);
         car->unk_3B4 = fn_1_80294_share(&car->unk_3B0);
@@ -3744,6 +3760,11 @@ void fn_1_82C70(void *manager, u8 index, Car *car, Fn1_82C70_Work *work_base, u8
             return;
         }
     } else {
+#ifndef __MWERKS__
+        if (car->body == NULL) {  /* host only: a car without a body (freed, or never built) has no port */
+            return;
+        }
+#endif
         port = car->body->unk_474;
     }
     if (lbl_1_bss_960 == 2) {
@@ -3775,6 +3796,11 @@ void fn_1_82C70(void *manager, u8 index, Car *car, Fn1_82C70_Work *work_base, u8
             }
         }
     }
+#ifndef __MWERKS__
+    if (record == NULL) {  /* host only: the garage record is missing (the only caller runs for modes 2, 14 and 12 only) */
+        return;
+    }
+#endif
     if (record->unk_7 == 0) {
         return;
     }
@@ -4222,6 +4248,11 @@ s8 fn_1_83D28(Car *car, f32 scale)
         return -1;
     }
     diameter = 2.0f * GCMF_RADIUS_OF(object, radius) * scale;
+#ifndef __MWERKS__
+    if (car->body == NULL) {  /* host only: no body to take the matrix from */
+        return -1;
+    }
+#endif
     lbl_8006DFE8(car->body->mtx);
     if (fn_1_54E34(GCMF_CENTER_OF(object, center), GCMF_RADIUS_OF(object, radius)) == 0) {
         return 5;
@@ -4289,6 +4320,13 @@ f32 fn_1_84038(Car *obj, s16 index, u8 use_table, f32 value) {
     CarModel *model;
     Fn184038Result result;
 
+#ifndef __MWERKS__
+    /* host only: no car (fn_1_868C0 gives NULL without a car table), no body to take the matrix from, or a table request
+     * for a car that has no part record (unk_3A0 is set only with the 0x04000000 flag) */
+    if (obj == NULL || obj->body == NULL || (use_table != 0 && obj->unk_3A0 == NULL)) {
+        return (-1.0f);
+    }
+#endif
     if (use_table != 0) {
         model = (CarModel *)FZGX_MMU_ADDR(obj->unk_3A0->unk_344[index]->unk_4);
     } else {
@@ -4519,6 +4557,11 @@ s8 fn_1_84644(CarBody *obj) {
     u32 index;
     f32 result;
 
+#ifndef __MWERKS__
+    if (obj == NULL) {  /* host only: a car without a body */
+        return 0;
+    }
+#endif
     index = (u8)(fn_1_5910());
     fn_1_681C( (u8)(index), (void *)((u32 *)(Vec3 *)(&v0)));
     fn_1_6914( (u8)(index), (u32 *)(Vec3 *)(&v1));
@@ -4749,6 +4792,11 @@ void fn_1_84860(Car *car) {
 
     flags = car->unk_390;
     body = car->body;
+#ifndef __MWERKS__
+    if (body == NULL) {  /* host only: a car without a body has nothing to draw */
+        return;
+    }
+#endif
     if (flags & 0x1000000) {
         return;
     }
@@ -4934,6 +4982,11 @@ for (j = i + 1; j < CAR_850C4_COUNT; j++) {
 if (fn_1_239C4(&CAR_850C4_CARS[i], &CAR_850C4_CARS[j]) != 0) {
 a = fn_1_868C0(CAR_850C4_CARS[i].index);
 b = fn_1_868C0(CAR_850C4_CARS[j].index);
+#ifndef __MWERKS__
+if (a == NULL || b == NULL) {  /* host only: fn_1_868C0 gives NULL without a car table or for a seat past the count */
+continue;
+}
+#endif
 if (a->unk_390 & 0x200000) {
 fn_1_25004((void *)&CAR_850C4_CARS[i]);
 }
@@ -5290,6 +5343,11 @@ void fn_1_85F90(void *obj, f32 a, f32 b, f32 c, f32 d, int mode) {
     ColiProbe *p;
     CarProgress *child;
 
+#ifndef __MWERKS__
+    if (obj == NULL) {  /* host only: fn_1_86254 gives NULL without a racer table */
+        return;
+    }
+#endif
     child = ((CarBody *)obj)->unk_49C;
     if (((0) == lbl_1_bss_3BE0) || ((0) == child)) {
         lbl_8006D7F4(0.0f, 1.0f, -0.1f);
@@ -5578,12 +5636,22 @@ s32 fn_1_866B4(u32 arg0) {
     s16 i;
 
     for (i = 0; i < lbl_1_bss_6D84A; i++) {
+#ifndef __MWERKS__
+        if (lbl_1_bss_6D83C[i].body == NULL) {  /* host only: a car without a body has no port or index */
+            continue;
+        }
+#endif
         if ((s8)arg0 == lbl_1_bss_6D83C[i].body->unk_474) {
             Car *cars = lbl_1_bss_6D83C;
             return (s8)cars[i].body->index;
         }
     }
     for (i = 0; i < lbl_1_bss_6D84A; i++) {
+#ifndef __MWERKS__
+        if (lbl_1_bss_6D83C[i].body == NULL) {  /* host only: see above */
+            continue;
+        }
+#endif
         if (lbl_1_bss_6D868[(s8)arg0] == lbl_1_bss_6D83C[i].body->index) {
             Car *cars = lbl_1_bss_6D83C;
             return (s8)cars[i].body->index;
@@ -5697,6 +5765,11 @@ void *fn_1_86900(s32 arg0) {
     {
         s16 j;
         for (j = 0; j < count; j++) {
+#ifndef __MWERKS__
+            if (((Car *)(base + j * CAR_STRIDE))->body == NULL) {  /* host only: a car without a body has no port or index */
+                continue;
+            }
+#endif
             if ((s8)arg0 == ((Car *)(base + j * CAR_STRIDE))->body->unk_474) {
                 return base + j * CAR_STRIDE;
             }
@@ -5708,6 +5781,11 @@ void *fn_1_86900(s32 arg0) {
         s16 k;
         id = ((s8)arg0);
         for (k = 0; k < count; k++) {
+#ifndef __MWERKS__
+            if (((Car *)(base + k * CAR_STRIDE))->body == NULL) {  /* host only: see above */
+                continue;
+            }
+#endif
             if (lbl_1_bss_6D868[id] == ((Car *)(base + k * CAR_STRIDE))->body->index) {
                 return base + k * CAR_STRIDE;
             }
@@ -5774,6 +5852,11 @@ f32 fn_1_86A2C(CarBody *car) {
     f32 target[3];
     f32 ofs[3];
 
+#ifndef __MWERKS__
+    if (car == NULL) {  /* host only: a car without a body (fn_1_843BC answers 1.0f for it) */
+        return 1.0f;
+    }
+#endif
     result = 1.0f;
     camera = car->unk_475;
     if ((s32)fn_1_6EC0(camera) != 0) {
@@ -6019,6 +6102,11 @@ void fn_1_87448(Car *self, Fn1_87448_Arg1 *arg1, s8 arg2, int flag, f32 f) {
 
     lim = 0;
     tab = self->lods[arg2].info;
+#ifndef __MWERKS__
+    if (tab == NULL) {  /* host only: that LOD was not loaded */
+        return;
+    }
+#endif
     if (f <= 0.0f) {
         return;
     }
@@ -7347,6 +7435,11 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
     f32 out1c;
     s32 branch;
 
+#ifndef __MWERKS__
+    if (car == NULL) {  /* host only: see fn_1_85F90 */
+        return;
+    }
+#endif
     p = car->unk_49C;
     if (lbl_1_bss_3BE0 == NULL || p == NULL || p->unk_140 < 0) {
         lbl_8006D7F4(0.0f, 1.0f, -0.1f);
@@ -8587,12 +8680,22 @@ void fn_1_8B9B8(Race8B9B8 *race) {
             u32 j;
             u32 pair;
 
+#ifndef __MWERKS__
+            if (fn_1_8B9B8_progress(0) == NULL) {  /* host only: no racer table, or no progress record for the first seat */
+                return;
+            }
+#endif
             lap = fn_1_8B9B8_progress(0)->unk_FC;
             wrap = 0.5 * lap;
             for (i = 0; i < lbl_1_bss_6D84A; i++) {
                 CarProgress *a = fn_1_8B9B8_progress(i);
                 f32 dist0;
                 f32 lat0;
+#ifndef __MWERKS__
+                if (a == NULL) {  /* host only: a seat without a progress record */
+                    continue;
+                }
+#endif
                 dist0 = a->unk_100;
                 lat0 = a->unk_108;
                 pair = i * 29U - (i * (i + 1U)) / 2 - 1;
@@ -8600,7 +8703,13 @@ void fn_1_8B9B8(Race8B9B8 *race) {
                 pair += j;
                 for (; j < lbl_1_bss_6D84A; j++, pair++) {
                     CarProgress *b = fn_1_8B9B8_progress(j);
-                    f32 d = b->unk_100 - dist0;
+                    f32 d;
+#ifndef __MWERKS__
+                    if (b == NULL) {  /* host only: see above */
+                        continue;
+                    }
+#endif
+                    d = b->unk_100 - dist0;
                     if (d > wrap) {
                         d -= lap;
                     } else if (d < -wrap) {
@@ -9818,6 +9927,11 @@ void fn_1_8DBB0(void) {
     for (i = 0; i < setup.unk_9; i++) {
         for (lod = 0; lod < 5; lod++) {
             car = get_car(i);
+#ifndef __MWERKS__
+            if (car->body == NULL) {  /* host only: a car without a body has no matrix */
+                break;
+            }
+#endif
             lbl_8006DCA4();
             lbl_8006DD7C();
             lbl_8006E0B4(0.0f, 0.0f, -10.0f);
@@ -9991,6 +10105,11 @@ void fn_1_8E244(void *arg0) {
     Vec3 v = {0.0f, 1.5f, 1.0f};
     f32 s;
 
+#ifndef __MWERKS__
+    if (lbl_1_bss_6E958.list == NULL) {  /* host only: the model file did not load */
+        return;
+    }
+#endif
     if (lbl_1_bss_6E958.texture != 0) {
         lbl_8006DFE8(arg0);
         s = 0.5215686559677124f;
@@ -10041,6 +10160,11 @@ void fn_1_8E3A4(fn_1_8E3A4_Object *obj) {
 
 /* fzgx:begin fn_1_8E448 */
 void fn_1_8E448(Car *obj, u32 value) {
+#ifndef __MWERKS__
+    if (obj == NULL) {  /* host only: fn_1_868C0 gives NULL without a car table */
+        return;
+    }
+#endif
     obj->unk_3BC = value;
 }
 #undef CLAMP

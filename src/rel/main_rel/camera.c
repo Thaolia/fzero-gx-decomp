@@ -602,6 +602,12 @@ s16 camera_get_output(void) {
     Obj_1_bss_F68_Target *state = lbl_1_bss_F68;
     u32 result;
 
+#ifndef __MWERKS__
+    /* host only: retail reads unk_48 of low memory when no camera exists (the `state == 0` test below comes after the read) */
+    if (state == 0) {
+        return -1;
+    }
+#endif
     // Return the camera output only when the state is active and ready.
     if ((s8)state->unk_48 == 6) {
         if (state == 0) {
@@ -697,7 +703,18 @@ static inline void change_camera(u32 flags, GameCameraEntry *entries) {
     }
     fzgx_value = &game_camera_entries->unk_2;
     *fzgx_value = (s16)new_index;
+#ifndef __MWERKS__
+    /* host only: fn_1_86254 returns NULL while the racer table does not exist */
+    if (fn_1_86254(old_index) == 0) {
+        return;
+    }
+#endif
     fn_1_86254(old_index)->active = -1;
+#ifndef __MWERKS__
+    if (fn_1_86254((s16)new_index) == 0) {
+        return;
+    }
+#endif
     fn_1_86254((s16)new_index)->active = 0;
 }
 #pragma opt_propagation off
@@ -1079,6 +1096,12 @@ void fn_1_727C(void) {
 
     globals = (Fn1_727C_Globals *)&lbl_1_bss_F68;
     index = fn_1_86624();
+#ifndef __MWERKS__
+    /* host only: retail reads unk_4A of low memory when no camera exists (the test below comes after the read) */
+    if (FZGX_RUN(globals->state, lbl_1_bss_F68) == 0) {
+        return;
+    }
+#endif
     camera_index = FZGX_RUN(globals->state, lbl_1_bss_F68)->unk_4A;
     if (!(FZGX_RUN(globals->state, lbl_1_bss_F68) != 0 && index != 0 && (lbl_1_bss_6EAB4.unk_0 & 0x20) == 0
         && fn_1_3F864() != 0 && fn_1_4C10() == 0 && lbl_1_bss_6F244[0] != 0
@@ -1264,6 +1287,12 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
         prev[kk] = fn_1_739C_SLOTS[kk].unk_1;
     }
     numCams = fn_1_739C_camera_get_count();
+#ifndef __MWERKS__
+    /* host only: no camera state (the accessors above answer -1 / 0 for it), or no racer table for fn_1_86254 below */
+    if (fn_1_739C__fzgx_obj_lbl_1_bss_F68 == 0 || fn_1_86254(0) == 0) {
+        return;
+    }
+#endif
     me = fn_1_739C__fzgx_obj_lbl_1_bss_F68->unk_4A;
     if (max > count) {
         max = count;
@@ -1439,6 +1468,11 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                 }
             }
 
+#ifndef __MWERKS__
+            if (fn_1_86254(id) == 0) {  /* host only: no racer table */
+                return;
+            }
+#endif
             target = (SoundTarget *)fn_1_86254(id)->links.unk_49C;
             if (target != 0) {
                 fn_1_A4BC8(id, me, target);
@@ -1591,6 +1625,11 @@ void fn_1_8298(s8 mode) {
     found = 0;
     count = fn_1_86624();
 
+#ifndef __MWERKS__
+    if (lbl_1_bss_F68 == NULL) {  /* host only: fn_1_5370 returns before this when there is no camera state */
+        return;
+    }
+#endif
     for (i = 0; i < 4; i++) {
         game_camera_entries[i].unk_2 = -1;
     }
@@ -1715,6 +1754,10 @@ void fn_1_847C(s8 mode) {
     s8 *count = (s8 *)(lbl_1_bss_F78__fzgx_owner + 0x4);
     fn_1_847C_Table *table = (fn_1_847C_Table *)live_camera;
     s32 i;
+
+    if (lbl_1_bss_F68 == NULL) {  /* host only: fn_1_5370 returns before this when there is no camera state */
+        return;
+    }
 
     *count = fn_1_86624();
     table->unk_6 = -1;

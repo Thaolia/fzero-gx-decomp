@@ -1903,6 +1903,12 @@ s32 fn_80068BFC(u32 arg0,u32 arg1,u32 arg2,uptr arg3,u32 arg4) {
     arg4 = OSDisableInterrupts();
     buffer = (u32 *)fn_80008E34(lbl_801A6410,0x100);
     OSRestoreInterrupts(arg4);
+#ifndef __MWERKS__
+    if (buffer == NULL) {
+        extern void OSPanic(const char *file, int line, const char *msg, ...);
+        OSPanic("sasnd_core.c", __LINE__, "sound init: no heap for the 0x100-byte ARAM staging buffer");
+    }
+#endif
     for (i = 0; i < 64; i++) buffer[i] = 0;
     lbl_801A6C7C = 1;
     ARQPostRequest(&lbl_80193B28,0,0,1,(uptr)buffer,lbl_801A6C80->unk_1A4,0x100,fn_80065AD0);

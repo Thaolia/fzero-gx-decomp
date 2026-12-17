@@ -1369,6 +1369,11 @@ extern void fn_1_694A4(s32, Vec3 *, Vec3 *, f32);
 extern s16 fn_1_7B054(void);
 extern uptr fn_1_8627C(s32 index);
 extern void *fn_1_868C0(s8 index);
+#ifndef __MWERKS__
+/* the car table answers NULL for an index past its count: retail reads low memory, the host takes a zeroed car */
+#include "fzgx_nonnull.h"
+#define fn_1_868C0(i) fzgx_nonnull(fn_1_868C0(i))
+#endif
 extern void fn_1_8A168(void *);
 extern void fn_1_8A190(void *, s32);
 extern u32 fn_1_8C66C(u32 index);

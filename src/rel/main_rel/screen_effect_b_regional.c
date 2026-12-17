@@ -422,6 +422,11 @@ sptr fn_1_79C88(EffectManager *manager, u32 *out, s32 reverse, f32 value) {
     s32 index;
     s32 i;
 
+#ifndef __MWERKS__
+    if (manager == NULL) {
+        return 0; /* a model entry with offset 0: NULL on the host, the file header on retail */
+    }
+#endif
     node = (EffectNode *)manager->nodes;
     data = (EffectData *)node->resource;
     if (((0) == data)) {

@@ -154,7 +154,9 @@ void fn_1_A2E5C(s32 arg0, s32 arg1) {
                     SoundData *data;
                     u32 snd;
                     s16 half;
-                    data = (SoundData *)fn_1_86854(fn_1_86690(arg0))->unk_3A0;
+                    SoundObject *machine = fn_1_86854(fn_1_86690(arg0));
+
+                    data = machine != NULL ? (SoundData *)machine->unk_3A0 : NULL;
                     if (data != NULL) {
                         fn_1_14E9E4(data->unk_6C0, local);
                         half = (local[4] >> 1);

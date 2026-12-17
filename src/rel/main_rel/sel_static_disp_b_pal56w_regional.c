@@ -350,7 +350,6 @@ extern u32 lbl_1_bss_8E434;
 extern u32 lbl_1_bss_8E438;
 extern u32 lbl_1_bss_8E43C;
 extern u32 lbl_1_bss_8E440; /* Unknown retail object: .bss 8E444..8E517, no retail function reads it (end of the TU's .bss) */
-extern u8 lbl_1_bss_8E444[0xD4];
 
 /* PAL (GFZP01) regional fragments of rel/main_rel/sel_static_disp_b.c: the whole USA translation unit, compiled as USA compiles it (the data it defines fixes the section-base
    addressing and the literal pool order), with every function outside the fragment's window (FZGX_LO..FZGX_HI, block indices) placed in .fzgxpool,

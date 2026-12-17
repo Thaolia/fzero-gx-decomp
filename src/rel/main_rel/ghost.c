@@ -4409,6 +4409,11 @@ void fn_1_ECF88(void) {
     } else {
         p_lbl_1_bss_7B180->unk_38BC = lbl_1_rodata_6BD0 - v1 / lbl_1_rodata_6C94;
         v3 = fn_1_86254(0);
+#ifndef __MWERKS__
+        if (v3 == NULL) {
+            return;
+        }
+#endif
         {
             /* These flag reads are separate snapshots in the retail code. */
             u32 mask = -((*(volatile u32 *)v3 >> 2) & 1);

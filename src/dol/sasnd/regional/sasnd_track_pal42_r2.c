@@ -406,6 +406,13 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
     s32 k;
     u16 *d;
 
+#ifndef __MWERKS__
+    /* the track's bank was unloaded (fn_80065D70 clears the channel's bank, running tracks keep their channel index; see
+     * fn_80065390): retail reads low memory through the NULL bank (GetBankWave, fn_80060950), the host faults */
+    if (lbl_80192D68[track].bank >= 16 || lbl_801A6C80->chan[lbl_80192D68[track].bank].bank == NULL) {
+        return;
+    }
+#endif
     if (FZGX_BE16_LOAD(&region->sample) >= 0x100) {
         wave = GetBankWave(track, FZGX_BE16_LOAD(&region->sample));
 #ifndef __MWERKS__

@@ -1000,8 +1000,11 @@ void fn_1_C37A0(void); /* TU M data objects (mkdefs.py) */
  * external, under MWCC they stay file-local (same text, same objects). */
 #ifdef __MWERKS__
 #define MEMCARD_SHARED static
+#define MEMCARD_FWD extern
 #else
 #define MEMCARD_SHARED
+/* file-local objects the first uses name before their definition below: GCC rejects `static` after `extern` */
+#define MEMCARD_FWD static
 #endif
 MEMCARD_SHARED const MemcardKind lbl_1_rodata_4AE0[6] = {
     { "f_zero_debug", 0, "sys_e.bin", 0, 0, 0x03, 0x50, 4, -1, -1 },
@@ -1011,19 +1014,19 @@ MEMCARD_SHARED const MemcardKind lbl_1_rodata_4AE0[6] = {
     { "fze", 4, "emb_e.bin", 0, 0, 0x01, 0x52, 0, -1, -1 },
     { "fzr", 5, "rep_e.bin", 0, 0, 0x04, 0x51, 0, -1, -1 },
 }; /* card buffer swap flag: tested and cleared throughout the TU, never set here */
-extern u8 lbl_1_bss_716C0; /* Unknown retail object: 4 unread bytes */
-extern u32 lbl_1_bss_716C4;
+MEMCARD_FWD u8 lbl_1_bss_716C0; /* Unknown retail object: 4 unread bytes */
+MEMCARD_FWD u32 lbl_1_bss_716C4;
 MEMCARD_SHARED fn_1_AAB98_Entry lbl_1_bss_716C8[2];
-extern u32 lbl_1_bss_71808;
+MEMCARD_FWD u32 lbl_1_bss_71808;
 extern s32 lbl_1_bss_7180C;
-extern fn_1_AAB98_Entry lbl_1_bss_71810;
-extern u8 lbl_1_bss_718B0;
+MEMCARD_FWD fn_1_AAB98_Entry lbl_1_bss_71810;
+MEMCARD_FWD u8 lbl_1_bss_718B0;
 MEMCARD_SHARED u8 lbl_1_bss_718B1;
-extern u16 lbl_1_bss_718B2;
-extern s32 lbl_1_bss_718B4;
-extern u8 lbl_1_bss_718B8;
-extern u8 lbl_1_bss_718B9;
-extern s32 lbl_1_bss_718BC;
+MEMCARD_FWD u16 lbl_1_bss_718B2;
+MEMCARD_FWD s32 lbl_1_bss_718B4;
+MEMCARD_FWD u8 lbl_1_bss_718B8;
+MEMCARD_FWD u8 lbl_1_bss_718B9;
+MEMCARD_FWD s32 lbl_1_bss_718BC;
 extern u8 lbl_1_bss_718C0[sizeof(Obj_1_bss_718C0)]; /* 0x20 on retail; the view holds a host pointer */
 #ifdef __MWERKS__
 extern u8 lbl_1_bss_718E0[23008];
@@ -1035,33 +1038,33 @@ extern u8 lbl_1_bss_718E0[23008 + 8]; /* the card holds the first SAVE_OPTION_SI
 typedef char fzgx_chk_718E0_size[(sizeof(lbl_1_bss_718E0) == SAVE_OPTION_SIZE + 8) ? 1 : -1];
 #define lbl_1_bss_772C0 ((s32 *)((u8 *)&lbl_1_bss_718E0 + 23008))
 #endif
-extern char lbl_1_bss_772C8[0x40];
-extern u8 lbl_1_bss_77308;
-extern u8 lbl_1_bss_77309;
-extern s8 lbl_1_bss_7730A;
+MEMCARD_FWD char lbl_1_bss_772C8[0x40];
+MEMCARD_FWD u8 lbl_1_bss_77308;
+MEMCARD_FWD u8 lbl_1_bss_77309;
+MEMCARD_FWD s8 lbl_1_bss_7730A;
 extern uptr lbl_1_bss_7730C;
 extern s32 lbl_1_bss_77310;
-extern u32 lbl_1_bss_77314;
-extern s32 lbl_1_bss_77318;
-extern s32 lbl_1_bss_7731C;
-extern s32 lbl_1_bss_77320;
-extern s32 lbl_1_bss_77324;
-extern u8 lbl_1_bss_77328[12];
-extern s32 lbl_1_bss_77334;
-extern u8 lbl_1_bss_77338;
-extern u8 lbl_1_bss_77339;
-extern u32 lbl_1_bss_7733C[2];
-extern s32 lbl_1_bss_77344[2][6]; /* 32-byte aligned (retail leaves 12 bytes after lbl_1_bss_77344): CARD transfers need 32-byte aligned buffers */
+MEMCARD_FWD u32 lbl_1_bss_77314;
+MEMCARD_FWD s32 lbl_1_bss_77318;
+MEMCARD_FWD s32 lbl_1_bss_7731C;
+MEMCARD_FWD s32 lbl_1_bss_77320;
+MEMCARD_FWD s32 lbl_1_bss_77324;
+MEMCARD_FWD u8 lbl_1_bss_77328[12];
+MEMCARD_FWD s32 lbl_1_bss_77334;
+MEMCARD_FWD u8 lbl_1_bss_77338;
+MEMCARD_FWD u8 lbl_1_bss_77339;
+MEMCARD_FWD u32 lbl_1_bss_7733C[2];
+MEMCARD_FWD s32 lbl_1_bss_77344[2][6]; /* 32-byte aligned (retail leaves 12 bytes after lbl_1_bss_77344): CARD transfers need 32-byte aligned buffers */
 extern McFile lbl_1_bss_77380[2][128];
-extern void * lbl_1_bss_7A380[2];
-extern u64 lbl_1_bss_7A388[2];
-extern u8 lbl_1_bss_7A398;
+MEMCARD_FWD void * lbl_1_bss_7A380[2];
+MEMCARD_FWD u64 lbl_1_bss_7A388[2];
+MEMCARD_FWD u8 lbl_1_bss_7A398;
 MEMCARD_SHARED u8 lbl_1_bss_7A39C[2032];
-extern u8 lbl_1_bss_7AB8C;
-extern u32 lbl_1_bss_7AB90;
-extern char lbl_1_bss_7AB94[0x20];
-extern u32 lbl_1_bss_7ABB4;
-extern u32 lbl_1_bss_7ABB8; /* accepted shortcut: only byte 0 is read or written; the next object starts 8 bytes on (Unknown retail object) */
+MEMCARD_FWD u8 lbl_1_bss_7AB8C;
+MEMCARD_FWD u32 lbl_1_bss_7AB90;
+MEMCARD_FWD char lbl_1_bss_7AB94[0x20];
+MEMCARD_FWD u32 lbl_1_bss_7ABB4;
+MEMCARD_FWD u32 lbl_1_bss_7ABB8; /* accepted shortcut: only byte 0 is read or written; the next object starts 8 bytes on (Unknown retail object) */
 MEMCARD_SHARED u8 lbl_1_bss_7ABBC[8];
 MEMCARD_SHARED u8 lbl_1_bss_7ABC4;
 MEMCARD_SHARED u32 lbl_1_bss_7ABC8; /* accepted shortcut: only byte 0 is read or written; the rest of the extent to the TU end is unread (Unknown retail object) */
@@ -1900,7 +1903,9 @@ __declspec(section ".fzgxpool") static void fzgx_bss_layout_0(void) {
     s = *(u8 *)&lbl_1_bss_718BC;
     s = *(u8 *)&lbl_1_bss_718C0;
     s = *(u8 *)&lbl_1_bss_718E0;
+#ifdef __MWERKS__
     s = *(u8 *)&lbl_1_bss_772C0;
+#endif
     s = *(u8 *)&lbl_1_bss_772C8;
     s = *(u8 *)&lbl_1_bss_77308;
     s = *(u8 *)&lbl_1_bss_77309;
@@ -7215,6 +7220,9 @@ void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
 #else
 #define FZGX_SC
 #endif
+#ifndef __MWERKS__
+#undef lbl_1_bss_960 /* a header defines it with another body for the fragment units */
+#endif
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
 #define lbl_1_bss_9F8 (*(Obj_1_bss_9F8_fn_1_ABB4C *)&lbl_1_bss_9F8)
 #define gMeta (*(u8 (*)[2][127][8])&lbl_1_bss_7A39C)
@@ -8186,7 +8194,12 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
 
     strncpy((void *)((char *)(buf + 0x24)), (void *)date, 0x20);
     sprintf(lbl_1_bss_7AB94, (const char *)"%s", name);
+#ifdef __MWERKS__
     lbl_1_bss_7ABB4 = second->type;
+#else
+    /* a request without a destination slot (third/fourth == -1) reads low memory on the console: type 0 here */
+    lbl_1_bss_7ABB4 = second != NULL ? second->type : 0;
+#endif
     lbl_1_bss_7ABB8 = (size2 + 0x405F) & ~0x1FFF;
     fn_80008BA8(buf + 0x2060, req->unk_8, req->unk_C);
 #ifndef __MWERKS__
@@ -8275,6 +8288,11 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
     MemcardRequest info;
     CalTime ct;
 
+#ifndef __MWERKS__
+    if (second == NULL) {
+        return; /* the console reads and copies low memory here */
+    }
+#endif
     size = second->size >= 0x6000 ? second->size : 0x6000;
     buf = ((void *)fn_1_4630((int)lbl_801A6410, size, (void *)((const char *)"memcard.c"), 0x320C));
     lbl_1_bss_7A380[0] = buf;
@@ -8358,6 +8376,11 @@ FZGX_SC
 void fn_1_C132C(Fn1C132CObject *object, u8 *data, void *unused2) {
     MemcardRequest local;
 
+#ifndef __MWERKS__
+    if (data == NULL) {
+        return; /* the console reads low memory */
+    }
+#endif
     fn_80008BEC(&local, 0, sizeof(local));
     local.unk_0 = data[1];
     local.unk_14 = (char *)(data + 2);
@@ -8436,6 +8459,11 @@ FZGX_SC
 void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 	u32 val;
 
+#ifndef __MWERKS__
+	if (file == NULL) {
+		return; /* the console writes through low memory */
+	}
+#endif
 	file->type = lbl_1_bss_7ABB4;
 	file->size = lbl_1_bss_7ABB8;
 	file->time = lbl_1_bss_7AB90;
@@ -8457,6 +8485,11 @@ void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 		file->info = 0;
 	}
 	file->info = (void *)fn_1_4630((int)lbl_801A6410, val, "memcard.c", 0x3386);
+#ifndef __MWERKS__
+	if (prev == NULL) {
+		return; /* no previous file: the console reads prev->info from low memory */
+	}
+#endif
 	if (prev->info != 0) {
 		fn_80008BA8((void *)((uptr)(file->info)), (void *)((uptr)prev->info), val);
 	}
@@ -8474,6 +8507,11 @@ void fn_1_C1ACC(uptr arg0, McFile *arg1, void *unused2) {
     int idx;
     int which;
 
+#ifndef __MWERKS__
+    if (arg1 == NULL) {
+        return; /* the console reads low memory */
+    }
+#endif
     if (arg1->info != 0) {
         fn_1_46B4((int)lbl_801A6410, arg1->info, (void *)"memcard.c", 0x3396);
         arg1->info = 0;

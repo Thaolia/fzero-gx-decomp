@@ -132,6 +132,12 @@ s32 fn_1_D123C(u8 arg0) {
     sid = (s8)arg0;
     v1 = fn_1_12C7B8(fn_1_86690(sid));
     ptr = fn_1_868C0(sid);
+#ifndef __MWERKS__
+    if (ptr == NULL) {  /* host only: no car table, or a seat past the count; restore the directory like the failure returns below */
+        fn_80006E10((const char *)FZGX_DATA_STR(base, 0x3B8, lbl_1_data_3D928, 0x100));
+        return 0;
+    }
+#endif
     v4 = ((uptr *)lbl_1_data_20D1C)[(s16)fn_1_12C930(v1)];
     f = ((Car *)ptr)->cv;
     v5 = f;
@@ -432,6 +438,12 @@ void fn_1_D1C94(void) {
     p = &lbl_1_bss_7ACD8;
     if ((s32)lbl_1_data_3D924 != -1) {
         fn_1_D2F50();
+#ifndef __MWERKS__
+        if (p->entries == NULL || p->list4 == NULL || p->list8 == NULL) {  /* host only: fn_1_D1F88 freed the tables */
+            fn_1_D2F84();
+            return;
+        }
+#endif
         if (p->unk10 != 0) {
             u8 c = p->countC;
             p->countD = c;
@@ -552,6 +564,12 @@ void fn_1_D1F88(void) {
     state = &lbl_1_bss_7ACD8;
     if ((s32)lbl_1_data_3D924 != -1) {
         fn_1_D2F50();
+#ifndef __MWERKS__
+        if (state->entries == NULL || state->list4 == NULL || state->list8 == NULL) {  /* host only: already freed (or never made) */
+            fn_1_D2F84();
+            return;
+        }
+#endif
         i = 0;
         obj = state->entries;
         for (; i < 6; i++, obj++) {
@@ -990,6 +1008,9 @@ void fn_1_D27B8(void) {
     f32 rx;
     f32 ry;
     u32 seed;
+#ifndef __MWERKS__
+    static FaceRacer fzgx_no_racer;
+#endif
 
     if (fn_1_58C4() <= 1 && (s32)lbl_1_data_3D924 != -1) {
         fn_1_D2F50();
@@ -1055,6 +1076,11 @@ void fn_1_D27B8(void) {
                         mathutil_mtxA_translate_z(-0.02f);
                         if (fn_1_3F0C8() == 41) {
                             racer = fn_1_86254(id);
+#ifndef __MWERKS__
+                            if (racer == NULL) {  /* host only: no racer table; retail reads zeroes from low memory */
+                                racer = &fzgx_no_racer;
+                            }
+#endif
                             if (racer->unk190 != 0) {
                                 if (racer->unk196 != 0) {
                                     mathutil_mtxA_rotate_z(-racer->unk190);
@@ -1113,6 +1139,11 @@ u8 fn_1_D2D48(void) {
 Obj_1_bss_7ACD8_Target *fn_1_D2D58(s32 index) {
     s32 i;
 
+#ifndef __MWERKS__
+    if (lbl_1_bss_7ACD8.entries == NULL) {  /* host only: fn_1_D1F88 freed the table */
+        return 0;
+    }
+#endif
     for (i = 0; i < lbl_1_bss_7ACE5; i++) {
         if ((u32)index == lbl_1_bss_7ACD8.entries[i].unk_10) {
             if (fn_1_3F0C8() == 0x29 &&
@@ -1238,6 +1269,11 @@ void fn_1_D3020(void* unused, Output* output) {
     if (lbl_801A6CFC < 0x82000000) {
         object = fn_1_48E8(size, 0x20);
         output->data = object;
+#ifndef __MWERKS__
+        if (object == NULL) {  /* host only: the arena had no room (fn_1_48E8 returned 0) */
+            return;
+        }
+#endif
     } else {
         OSReport("Caution : Debug Window can't use. (Arena problem)\n");
         return;

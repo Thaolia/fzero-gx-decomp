@@ -103,7 +103,12 @@ void fn_1_106EB0(fn_1_106EB0_Obj *obj) {
     LineEntry *line;
     f32 width;
 
-
+#ifndef __MWERKS__
+    /* the caller (winning.c) passes fn_1_86254(0), which answers NULL while the car table is not loaded: retail reads low memory */
+    if (obj == NULL) {
+        return;
+    }
+#endif
     if (!lbl_1_bss_86EC4) {
         fn_1_106EB0_init(obj);
     }

@@ -362,6 +362,11 @@ void fn_1_14D728(Source *source, StaticDispRecord *displays) {
     struct { s16 * value; } index_ptr;
     s16 group;
 
+#ifndef __MWERKS__
+    if (source == NULL || displays == NULL) {  /* host only: a NULL source or record set */
+        return;
+    }
+#endif
     table = *(InitTable *)&lbl_1_rodata_9B04;
     base = source;
     index_ptr.value = source->indices;
@@ -699,6 +704,11 @@ void fn_1_14E2DC(void *parts, s16 index, f32 alpha) {
     int same;
     s16 i;
 
+#ifndef __MWERKS__
+    if (parts == NULL) {  /* host only: a NULL part set (Car::unk_3A0 is NULL unless the 0x04000000 flag is set) */
+        return;
+    }
+#endif
     fn_1_14E2DC_body(parts, &cockpit_point, &booster_point, index, alpha);
     slot = (StaticDispRecord *)((u8 *)parts + index * sizeof(void *));
     lbl_8006DAEC();

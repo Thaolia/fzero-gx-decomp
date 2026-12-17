@@ -492,6 +492,10 @@ fn_1_1554D0__lbl_1_bss_8F3E4__fzgx_offset_4[0x10] = 0;
 fn_1_3EF14(&rec);
 if (rec.unk_0 & 0x1000) {
 a = (Entry_155FB4 *)fn_1_1554D0__fzgx_obj_lbl_1_bss_8EF20;
+#ifndef __MWERKS__
+/* the ranking object is NULL until fn_1_1554D0 builds it: retail scans low memory, the host skips this scan */
+if (a != NULL)
+#endif
 for (i = 9; i >= 0; i--) {
 /* record fields other than the loop-invariant id are re-read on every pass: retail reloads them inside the loop */
 #define VRF(f) (((Rec_155FB4 *)&rec)->unk_1444.f)
