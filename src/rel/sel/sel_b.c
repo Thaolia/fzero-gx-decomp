@@ -3840,6 +3840,11 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                     idx = id - 54;
                     obj = fn_1_36AD0() + idx * 0x81C0;
                 }
+#ifndef __MWERKS__
+                if (obj == NULL) {
+                    continue;
+                }
+#endif
                 if (!(*(u32 *)obj & 0x80000000)) {
                     continue;
                 }

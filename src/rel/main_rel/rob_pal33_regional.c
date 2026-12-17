@@ -2058,7 +2058,11 @@ static inline char *lookup(PartEntry *tbl, u32 n, u32 kind, u32 idx) {
             return tbl[j].node;
         }
     }
+#ifdef __MWERKS__
     return 0;
+#else
+    return "";  /* no name for this (kind, index): the callers strcpy() the result; retail copies low memory there */
+#endif
 }
 #define APPLY(S, ID, F) \
     do { \
@@ -2249,7 +2253,11 @@ RobPart lbl_1_data_27CF0[8] = {
     {{0.009785f, 0.046005f, -0.0165f}, "FIRE2"},
 };
 static inline char *rob_name(Fn8E7D0Part *anim) {
+#ifdef __MWERKS__
     return anim == 0 ? 0 : ((char *)fn_1_41418((void *)anim->unk_C, anim->unk_0));
+#else
+    return anim == 0 ? (char *)"" : ((char *)fn_1_41418((void *)anim->unk_C, anim->unk_0));
+#endif
 }
 static inline s32 rob_rand(void) {
     lbl_801A63C0 = lbl_801A63C0 * 0x676A4B6B + 0x33CB;

@@ -52,9 +52,15 @@
   "why": "r310: the %s argument is typed sptr/uptr (pointer-wide on the host) and carries a real host pointer (a lookup function's result or an address expression): the conversion reads the string; the audit asks for no type only, nothing is cut"
  },
  {
-  "file": "src/rel/sel/sel_b.c",
+  "file": "src/rel/sel/sel_b*.c",
   "fn": "fn_10_22998",
   "check": "TYPE",
   "why": "r310: the %s argument is typed sptr/uptr (pointer-wide on the host) and carries a real host pointer (a lookup function's result or an address expression): the conversion reads the string; the audit asks for no type only, nothing is cut"
+ },
+ {
+  "file": "src/rel/main_rel/rob_pal*_regional.c",
+  "fn": "fn_1_8FE74",
+  "check": "TYPE",
+  "why": "r820 (PAL fragments of rob.c fn_1_8FE74, same call `%s \\n` of fn_1_41418, declared extern sptr in the fragment): the %s argument is typed sptr/uptr (pointer-wide on the host) and carries a real host pointer (a lookup function's result or an address expression): the conversion reads the string; the audit asks for no type only, nothing is cut"
  }
 ]

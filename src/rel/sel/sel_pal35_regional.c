@@ -1857,14 +1857,26 @@ u16 lbl_10_bss_51752;
 u8 lbl_10_bss_51754;
 s32 lbl_10_bss_51758[4];
 Pair lbl_10_bss_51768[4];
+#if FZGX_RETAIL_LAYOUT
 u8 lbl_10_bss_51788[0x64];
 u8 lbl_10_bss_517EC[0x190];
 u8 lbl_10_bss_5197C[0x190];
+#else
+/* Panel records are 0x68 bytes where pointers are 8 bytes wide (fn_1_8D3F8 reads the buffer pointer). */
+CarPanel lbl_10_bss_51788[1];
+CarPanel lbl_10_bss_517EC[4];
+CarPanel lbl_10_bss_5197C[4];
+#endif
 s32 lbl_10_bss_51B0C;
 s32 lbl_10_bss_51B10;
 fn_10_5230_Desc lbl_10_bss_51B14;
+#if FZGX_RETAIL_LAYOUT
 u8 lbl_10_bss_51B7C[0x1380];
 u8 lbl_10_bss_52EFC[0x2700];
+#else
+u8 lbl_10_bss_51B7C[4 * FZGX_ROB_SIZE] __attribute__((aligned(8)));
+u8 lbl_10_bss_52EFC[8 * FZGX_ROB_SIZE] __attribute__((aligned(8)));
+#endif
 s32 lbl_10_bss_555FC;
 u8 lbl_10_bss_55600;
 u8 lbl_10_bss_55601;

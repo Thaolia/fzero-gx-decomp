@@ -15,6 +15,8 @@ Every script has a docstring with its options (`python3 tools/portable/<tool>.py
 | `triagecheck.py` | static check of every `*_triage.json`: an entry whose file or function is gone, a regex alternative that names no identifier; for `tumatch_triage.json` also a TU that left tumatch's census (`tumatch.py --check-triage`, r720) |
 | `bgrun.sh` | a chain of commands that outlives its caller, with a log, a pid, a witness `NAME.exit` and `--wait` / `--status` (r730): the rule for background work below |
 | `twin_audit.py --check-triage` | the twin triage file against the rows of the run (dead entry, dead alternative, broad entry) |
+| `twincarry.py` | r820: derives the override file of the PAL/JP rows from their USA twins' verdicts (same function body, same seed, own proof; never `untriaged`/`unproven`, never an ambiguous pairing, never a block no matching fragment lists): dry run, `--write FILE`, then `auditall.py --write-baseline --override-file FILE`; `--verdicts F` takes a round's verdict files as the USA side |
+| `_twin.py` | r820: text-only helper shared by `uidx_audit.py` and `idxext_audit.py`: `twin_inherit` closes a PAL/JP fragment row with the reason of its closed USA twin (same function, same table and node, same producer, identical function text; callers are not compared and the reason says so) |
 | `cbslot_audit.py` | a callback that writes a slot narrower than the one its reader reads (M-131, class 43): `S-direct`, `S-indirect`, `S-wide`, `W-narrow`; `cbslot_scan.py` is its libclang pass, `cbslot_triage.json` its verdicts (`[{file, fn?, check?, callee?, why}]`) |
 | `sibview_audit.py` | two sibling views of one object that are disjoint on retail and overlap on the host (M-144, class 44): `S-clobber`, ranks proved/likely/weak/triaged; `sibview_scan.py` is its libclang pass (the viewshift extractor plus the function-interface links), `sibview_triage.json` its verdicts (`[{file, a?, b?, member?, why}]`). In `auditall` since r710 (proved/likely rows only; about 8 min cold, the scan is cached) |
 | `rawaddr_audit.py` | a GameCube address folded from a constant expression (`(u32)0x8070 << 16`) and used as a pointer (M-146, class 46): `P-cast/P-arg/P-init/P-ret` HIGH, `I-store/I-arg/I-ret` MED/INFO, libclang's evaluator, so only scalar expressions. In `auditall` since r710 (HIGH and MED rows; the 11 HIGH rows of r700 are `src/dol` objects the port drops, see `SEEDS`); `fzgx lint` A5 is its text twin for the plain `(T *)(<constant expression>)` spelling |
@@ -46,6 +48,8 @@ Every script has a docstring with its options (`python3 tools/portable/<tool>.py
    `--write-baseline` re-seeds and drops fixed keys, so it stays for the integrator.
 4. The audits that keep their own triage file (`*_triage.json`, selected by `--triage FILE`) also need `triagecheck.py` to stay at 0
    dead entries after a TU is cut or hoisted: an entry names a file and a function, and the function moved.
+
+A run that spans an edit of src/ include/ config/ ends `auditall: MOVED` (exit 2) and refuses `--write-baseline` / `--triage-untriaged` (r820): run the audits on a quiet tree. Several agents triage in parallel by writing `{key: [verdict, proof]}` files and never the baseline; the integrator runs one `auditall --check --json`, merges the files (and `twincarry.py`'s) and writes the baseline once with `--override-file`.
 
 ## Background chains (r730)
 

@@ -32,11 +32,35 @@
     "why": "read only inside `if (error_info.callback != 0)`: the object is only dereferenced when the setter fn_12_249BC stored its callback (companion test the audit does not follow)"
   },
   {
-    "file": "src/rel/pilotpoint/pilotpoint.c",
+    "file": "src/rel/pilotpoint/pilotpoint*.c",
     "fn": "fn_14_8A54",
     "cls": "S-cur",
     "detail": "lbl_14_bss_18",
     "rank": "MED",
     "why": "fn_14_8A54 is the main of the `machine_get` PPScene {init fn_14_8600, main fn_14_8A54, exit fn_14_A1F4} (lbl_14_data_308) whose init sets it: it runs after the init on retail and host; the stale value on module re-entry is the S-first row of fn_14_8600"
+  },
+  {
+    "file": "src/rel/pilotpoint/pilotpoint*.c",
+    "fn": "fn_14_80B4",
+    "cls": "S-uaf",
+    "detail": "lbl_14_bss_8340",
+    "rank": "MED",
+    "why": "r820 (the r560 `known` verdict of the USA row, carried to the PAL copies, same body): fn_14_80B4 frees lbl_14_bss_8340/8350 (fn_1_46B4 -> fn_80009AA8) and then calls fn_14_2AFC, which reads the first records of lbl_14_bss_8340; retail does the same (pilotpoint.s: fn_14_80B4 ends with the five fn_1_46B4 calls then `bl fn_14_2AFC`, fn_14_2AFC loads lbl_14_bss_8340 and indexes it). The free of the game's own heap (src/dol/os/heap.c fn_80009AA8: DLExtract/DLInsert, the Cell header sits before the payload) does not write the payload and nothing allocates in between, so the host reads the same bytes"
+  },
+  {
+    "file": "src/rel/pilotpoint/pilotpoint*.c",
+    "fn": "fn_14_80B4",
+    "cls": "S-uaf",
+    "detail": "lbl_14_bss_8350",
+    "rank": "MED",
+    "why": "r820: same as lbl_14_bss_8340 (freed by fn_14_80B4 just before the call of fn_14_2AFC, which retail also does; the heap free leaves the payload)"
+  },
+  {
+    "file": "src/dol/av/avfile.c",
+    "fn": "fn_8000700C",
+    "cls": "S-first",
+    "detail": "lbl_801A6700",
+    "rank": "MED",
+    "why": "r820: the read lbl_801A6700[i] (avfile.c:215) sits in the `else` of `if (lbl_801A66F8 == 0)` and in a loop bounded by lbl_801A66FC; both are .sdata words of src/dol/data/lbl_801A66F8.c that nothing in the tree writes (always 0, the same on retail), so the else branch is never taken and the loop would run zero times"
   }
 ]

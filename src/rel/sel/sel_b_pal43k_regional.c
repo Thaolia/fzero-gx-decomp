@@ -3693,6 +3693,10 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                 if (id < 41) {
                     continue;
                 }
+#ifndef __MWERKS__
+                obj = NULL; /* ids 50..53 never occur; retail leaves register values */
+                idx = 0;
+#endif
                 if (id <= 49) {
                     idx = id - 41;
                     obj = (u8 *)fn_1_12F118() + idx * 0x81C0;
@@ -3701,6 +3705,11 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
                     idx = id - 54;
                     obj = fn_1_36AD0() + idx * 0x81C0;
                 }
+#ifndef __MWERKS__
+                if (obj == NULL) {
+                    continue;
+                }
+#endif
                 if (!(*(u32 *)obj & 0x80000000)) {
                     continue;
                 }
@@ -4891,9 +4900,14 @@ void fn_10_1615C(struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *arg0, s32 arg1) {
 
     {
         u16 widths[7] = {0x2C, 0x14, 0x14, 0x14, 0x14, 0x14, 0x2C};
+#ifdef __MWERKS__
         /* retail's last iteration reads steps[6] past the array (the value is dead); a 7th element would move the
          * frame under MWCC, so the original text stays there */
         u16 steps[6] = {0x60, 0x52, 0x52, 0x52, 0x52, 0x60};
+#else
+        /* GCC takes the out-of-range read as proof that the loop stops after six iterations and drops the right end cap */
+        u16 steps[7] = {0x60, 0x52, 0x52, 0x52, 0x52, 0x60, 0};
+#endif
 
         x = 0;
         off = 0;

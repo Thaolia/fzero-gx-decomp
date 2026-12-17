@@ -2801,7 +2801,11 @@ static inline char *lookup(PartEntry *tbl, u32 n, u32 kind, u32 idx) {
             return tbl[j].node;
         }
     }
+#ifdef __MWERKS__
     return 0;
+#else
+    return "";  /* no name for this (kind, index): the callers strcpy() the result; retail copies low memory there */
+#endif
 }
 #define APPLY(S, ID, F) \
     do { \
@@ -4103,6 +4107,23 @@ s16 fn_1_97F1C(Fn8E7D0Car *object, s16 index) {
     return object->unk_488.handle;
 }
 #undef FZGX_SC
+#ifndef __MWERKS__
+extern u32 fzgx_noted_block_size(const void *base);
+/* The .ltt entries are big-endian words (kind in the top 3 bits, volume below); the loader hands out a
+   fresh buffer on every load, so they are converted once, in place, to this host's bitfield layout. */
+static void rob_track_to_host(RobLip *lip) {
+    s32 i;
+
+    for (i = 0; i < lip->trackCount; i++) {
+        u32 word = FZGX_BE32_LOAD(&lip->track[i]);
+        RobTrack entry;
+
+        entry.kind = word >> 29;
+        entry.volume = word & 0x1FFFFFFF;
+        lip->track[i] = entry;
+    }
+}
+#endif
 #if !FZGX_IN(55)
 #define FZGX_SC __declspec(section ".fzgxpool")
 #else
@@ -4142,6 +4163,17 @@ u8 fn_1_97F80(Fn8E7D0Car *rob, const char *name) {
     rob->unk_488.resource = resource;
     rob->unk_488.trackCount = FZGX_BE32_LOAD(resource);
     rob->unk_488.track = (RobTrack *)((u8 *)resource + 4);
+#ifndef __MWERKS__
+    {
+        /* the entry count is the file's own word: keep it inside the block the loader filled */
+        u32 block = fzgx_noted_block_size(resource);
+
+        if (block != 0 && (u32)rob->unk_488.trackCount > (block < 4 ? 0 : (block - 4) / sizeof(RobTrack))) {
+            rob->unk_488.trackCount = block < 4 ? 0 : (block - 4) / sizeof(RobTrack);
+        }
+    }
+    rob_track_to_host(&rob->unk_488);
+#endif
     rob->unk_488.name = fn_1_4630(lbl_801A6410,
                             (u32)((length + 0x20) & ~0x1f),
                             (void *)((const char *)("rob.c")), 0xfa9);

@@ -26,7 +26,8 @@ Ranks: proved = the literal is assigned in the sink's own function and the funct
 sentinel = every offending value is a conventional none marker (0x7F, 0x80, 0xFF, 0x7FFF, 0x8000, 0xFFFF), listed with --all;
 a trailing array member (`T entries[1];` last in its record) is the flexible-array idiom and no sink;
 guarded = the sink's function compares the index node (`if (id > 40)`, a clamp, `!= 5`, `== 0`) somewhere: listed with --all, not an open row;
-triaged = a row of tools/portable/idxext_triage.json ([{file, fn?, table?, why}], `why` mandatory).
+triaged = a row of tools/portable/idxext_triage.json ([{file, fn?, table?, why}], `fn` a name or a list of names, `why` mandatory), or (r820) a row of a
+PAL/JP fragment whose USA twin (or a sibling fragment) was closed so and whose function text is identical with the same source of the literal (`twin_inherit`).
 Flow-insensitive: `x = 50; if (x < 41) T[x]` is guarded, `x = 50; ...; x = 0; T[x]` is not told apart (a person reads the row).
 Not seen: arithmetic on the way (`x + 1`), a value that comes from data (a file, a table initialiser: the M-149 table of car types
 is data too, only the literal 50 is code), a value stored in or read from a member (`p->count = 50` ... `tbl[p->count]`), a callee that writes through a pointer argument, a table reached through a pointer variable (extent unknown), `switch` cases, negative
@@ -95,6 +96,7 @@ if __name__ == "__main__":
 import _clang as C  # noqa: E402
 import _only  # noqa: E402
 from _clang import K, ci  # noqa: E402
+from _twin import twin_inherit  # noqa: E402  (a PAL/JP fragment takes the closed row of its twin, r820)
 
 TK = ci.TypeKind
 sys.setrecursionlimit(20000)
@@ -449,10 +451,11 @@ def main():
         if key in seen:
             continue
         seen.add(key)
-        why = next((e["why"] for e in triage if e["file"] == s["file"] and e.get("fn", s["fn"]) == s["fn"]
+        why = next((e["why"] for e in triage if e["file"] == s["file"] and s["fn"] in ([e["fn"]] if isinstance(e.get("fn"), str) else e.get("fn", [s["fn"]]))
                     and e.get("table", s["table"]) == s["table"]), None)
         rows.append(dict(rank="triaged" if why else rank, file=s["file"], line=s["line"], fn=s["fn"], table=s["table"], node=s["node"],
                          total=s["total"], stride=s["stride"], values=bad[:6], src="%s:%s:%d" % src, why=why, guarded=guarded))
+    twin_inherit(rows, lambda r: r["why"], lambda r: r["node"].split(":", 2)[-1].split(":")[-1])
     rows.sort(key=lambda r: ({"proved": 0, "likely": 1, "guarded": 2, "sentinel": 3, "triaged": 4}[r["rank"]], r["file"], r["line"]))
     if only:
         rows = [r for r in rows if only in r["file"]]

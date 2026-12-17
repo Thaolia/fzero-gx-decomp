@@ -127,5 +127,12 @@
   "cls": "U-overlap",
   "rank": "LOW",
   "why": "r450: `union { T *v[N]; u32 w[N]; ... }` pool objects of the data scaffolding (fzgx_pool_init_*, fzgx_pool_data_*): retail's initialiser words (w) and the host's typed list (v/r) of one table. The initialiser is written once at its declaration through the first member and the readers use v or r by name; `w` is never read or written by name (the audit finds no access of it)"
+ },
+ {
+  "file": "src/dol/trk/regional/targimpl_r1.c",
+  "name": "Default_PPC.GPR",
+  "cls": "U-trunc",
+  "rank": "MED",
+  "why": "r820: the PAL sub-range fragments of src/dol/trk/targimpl.c (same Default_PPC record, same `(char *)(uptr)gTRKCPUState.Default.GPR[4]` reads of the debugger request): same verdict as the USA entry above, GPR[] is the PowerPC register image of the TRK debugger stub and the host has no TRK debugger link"
  }
 ]

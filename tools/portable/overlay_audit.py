@@ -36,6 +36,8 @@ pointer variable's own storage and the block it points at are never compared. Al
 so a constant base followed by a different stride is not seen); two views that alias on purpose with
 a union-like cast; pointer-typed locals copied from a global are not followed. Code under
 `#ifdef __MWERKS__` is not seen.
+A view cast stored into a local that the host build never reads (every reference is the left side of an assignment or sits under a cast to void: the
+view macros IV_BSS / CB4_* / EPILOG_STR_* whose host arm names the separate objects) is not a view (`dead_views`, r820: 8 PAL rows and the USA interview rows).
 
 Usage (run from the decomp root, system python3 with python3-clang):
   python3 tools/portable/overlay_audit.py [FILE.c ...] [--only SUBSTR] [--jobs N] [--json OUT]
@@ -133,6 +135,7 @@ class Extractor:
         self.defs = {}       # sym -> size of its definition (complete types only)
         self.layouts = {}
         self.used = set()    # globals the file's own code names (an unused extern is no view)
+        self.dead = set()    # hashes of the casts stored into a local the host never reads (dead_views)
 
     def layout(self, t):
         """(tid, name, size, leaves) of a record or array-of-record type, else None."""
@@ -307,12 +310,57 @@ class Extractor:
         # the slot runs to the end of the record: a host-only tail member (FONT_PACKET_HOST_TAIL) extends it
         self.defs[sym] = parent.type.get_size() - field.get_field_offsetof() // 8
 
+    def dead_views(self, fn):
+        """Casts `v = (T *)&g;` / `T *v = (T *)&g;` whose local `v` the host build never reads: every reference is the left side of an
+        assignment or sits under a cast to void (a view macro whose host arm names the objects: interview.c IV_BSS, customize CB4_* and
+        EPILOG_*; the view exists for MWCC only). Their hashes go to self.dead. r820: 8 PAL rows of that shape."""
+        live, store = {}, {}
+
+        def cast_of(e):
+            while e is not None and e.kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+                k = list(e.get_children())
+                e = k[-1] if k else None
+            return e if e is not None and e.kind == K.CSTYLE_CAST_EXPR else None
+
+        def walk(n, parents):
+            if n.kind == K.DECL_REF_EXPR:
+                r = n.referenced
+                if r is not None and r.kind == K.VAR_DECL and r.linkage == ci.LinkageKind.NO_LINKAGE and \
+                        r.storage_class != ci.StorageClass.STATIC and r.type.get_canonical().kind == TK.POINTER:
+                    i = len(parents) - 1
+                    while i >= 0 and parents[i].kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+                        i -= 1
+                    p = parents[i] if i >= 0 else None
+                    pk = list(p.get_children()) if p is not None else []
+                    if p is not None and p.kind == K.BINARY_OPERATOR and p.binary_operator == BO.Assign and len(pk) == 2 and \
+                            strip(pk[0]) is not None and strip(pk[0]).hash == n.hash:
+                        store.setdefault(r.hash, []).append(cast_of(pk[1]))
+                        live.setdefault(r.hash, 0)
+                    elif p is not None and p.kind == K.CSTYLE_CAST_EXPR and p.type.get_canonical().kind == TK.VOID:
+                        live.setdefault(r.hash, 0)
+                    else:
+                        live[r.hash] = live.get(r.hash, 0) + 1
+            elif n.kind == K.VAR_DECL and n.linkage == ci.LinkageKind.NO_LINKAGE and n.type.get_canonical().kind == TK.POINTER:
+                init = [k for k in n.get_children() if k.kind != K.TYPE_REF]
+                if init:
+                    store.setdefault(n.hash, []).append(cast_of(init[-1]))
+                live.setdefault(n.hash, 0)
+            for k in n.get_children():
+                walk(k, parents + [n])
+
+        walk(fn, [])
+        for h, casts in store.items():
+            if live.get(h, 0) == 0:
+                self.dead.update(e.hash for e in casts if e is not None)
+
     def visit(self, c):
+        if c.kind == K.FUNCTION_DECL and c.is_definition():
+            self.dead_views(c)
         if c.kind == K.DECL_REF_EXPR:
             r = c.referenced
             if r is not None and r.kind == K.VAR_DECL:
                 self.used.add(r.spelling)
-        if c.kind == K.CSTYLE_CAST_EXPR:
+        if c.kind == K.CSTYLE_CAST_EXPR and c.hash not in self.dead:
             t = c.type.get_canonical()
             kids = list(c.get_children())
             if t.kind == TK.POINTER and kids and self.layout(t.get_pointee()) is not None:

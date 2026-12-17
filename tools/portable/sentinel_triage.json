@@ -340,5 +340,130 @@
   "fn": "fn_1_D07C4",
   "src": "game.c:fn_1_2C97C:",
   "why": "fn_1_D07C4 has one caller, game.c 4255 (`fn_1_D07C4((u8)arg0->unk_475, ..)`), inside `if (arg0->unk_475 != -1)` (4247); Racer.unk_475 is written only by the setup loops of game.c 1669-1671, 6158-6160, 6359-6361, 6908-6910 (0 / -1), ghost.c 9099 (0) and car.c 3918 (a slot 0..3), none of them reached from fn_1_15E540 / fn_1_15E5E4 / fn_1_D07C4 between the test and the call (same argument as lot 7's bg_win entries) (read)"
+ },
+ {
+  "src": "sasnd_track_pal42_r1.c:fn_8006060C:",
+  "table": "chan",
+  "node": "bank",
+  "why": "SndTrack.bank is 0xFF exactly while the track slot is free (`active == 0`): fn_8006060C (sasnd_track.c 108, and its PAL copies) stores `bank = 0xff; active = 0` and fn_800631EC (init) the same pair; the only other writer is fn_80062360, which sets `bank = found` (0..15, after `found != -1`) together with `active = 1`. The three sinks (GetBankWave and fn_80060950, both reached only from fn_80060C54; fn_80060C54 itself) are called from fn_80062360_apply (inside `if (active)`), set_program (`if (active != 0)`) and refresh, so `chan[bank]` runs with bank 0..15 (read: sasnd_track.c 108-142, 774-835, 850-900, 980-990, the four PAL copies pal42_r1..r3 / pal57_r1 have the same stores and guards). The unload paths that call fn_8006060C (sasnd_core.c 481, 516, 794, 984: bank unload from the game thread) hold OSDisableInterrupts on the host (`fzgx_irq`) against the AX-side command code, so the `bank = 0xff` store is not visible to a running fn_80060C54 (read)"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint.c",
+  "fn": "fn_14_8600",
+  "src": "pilotpoint.c:fn_14_8600:",
+  "why": "PPReward.id is 0xFF only in the terminator element and in the memset(0xFF) fill of lbl_14_bss_92FC (pilotpoint.c 3720-3770); the sink `lbl_14_data_2F88[lbl_14_bss_92FC[(s16)n].id - 0x1F]` reads the id of the element it assigned on the previous line (`.id = OSGetTick() % 10 + 0x1F`), so the index is 0..9 and the table has 10 entries (pilotpoint.c 640); the merged 255 is a different element (read)"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint_pal54k_regional.c",
+  "fn": "fn_14_8600",
+  "src": "pilotpoint.c:fn_14_8600:",
+  "why": "PPReward.id is 0xFF only in the terminator element and in the memset(0xFF) fill of lbl_14_bss_92FC (pilotpoint.c 3720-3770); the sink `lbl_14_data_2F88[lbl_14_bss_92FC[(s16)n].id - 0x1F]` reads the id of the element it assigned on the previous line (`.id = OSGetTick() % 10 + 0x1F`), so the index is 0..9 and the table has 10 entries (pilotpoint.c 640); the merged 255 is a different element (read); the PAL body is the same statements (pilotpoint_pal54k_regional.c 3955-3961, table 590)"
+ },
+ {
+  "file": "src/rel/main_rel/game_pal32k_regional.c",
+  "fn": "fn_1_32200_countdown",
+  "src": "game.c:fn_1_2C97C:",
+  "why": "fn_1_32200_countdown is called only inside `if (racer->unk_475 != -1)` of fn_1_32200 (game.c 4112-4140) (read) | PAL twin game_pal32k_regional.c: the same guard (`if (racer->unk_475 != -1)` at 4093, the four calls at 4108-4117 inside it), the same Racer.unk_475 writers (read)"
+ },
+ {
+  "file": "src/rel/main_rel/game_pal32k_regional.c",
+  "fn": "game_save_heap_free",
+  "src": "heap.c:fn_80008EC8:",
+  "why": "fn_1_36330 passes lbl_801A6410 (via lbl_1_bss_26C30) to the inlined game_save_heap_free: the -1 is __OSCurrHeap before the first OSSetCurrentHeap: OSInitAlloc stores CurrHeap = -1 (heap.c 95) and the allocation front end sets it on the first allocation (GCN_Mem_Alloc.c 20-35, 45-55: `if (lbl_801A6410 == -1) { ...fn_80008E84(fn_80008F60(..)) }`), before the game or any module allocates; the heap argument of the main_rel allocators (fn_1_45D0 / fn_1_46B4 / fn_1_4630) and of game.c's fn_1_36330 is lbl_801A6410 read after that boot (read: heap.c 68-95, GCN_Mem_Alloc.c, _prolog_b.c 2620-2710) | PAL twin game_pal32k_regional.c: the same call chain (fn_1_36330: lbl_1_bss_26C30 = fn_1_451C() or lbl_801A6410 at 5465-5468, `heap = lbl_1_bss_26C30; game_save_heap_free(heap)` at 5470-5537) (read)"
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_B9C38",
+  "src": "memcard.c:fn_1_B4AC0:",
+  "why": "false positive of a reused scratch variable: the -5 is stored in `v26` (a `-5` into `unk_4` of the object, fn_1_B4AC0:8578) but the argument of `fn_1_B9C38(v26)` is `v26 = v21.value` assigned on the line before; `v21.value` is the card loop counter 0..1 (`v21.value = 0; do {...; v21.value++;} while (v21.value < 2)`), and the two other callers pass 0 and 1 (read: memcard.c fn_1_B4AC0, fn_1_B9BE0, fn_1_B9C0C) | PAL twin memcard_pal56w_regional.c: the PAL fragment's own callers pass the constants 0 and 1 (memcard_pal56w_regional.c 7008, 7009, 7019); fn_1_B4AC0, the caller with the `v26 = v21.value` argument, is not in the PAL fragment: the PAL build links the USA body (read)"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_38CF4",
+  "src": "game.c:fn_1_3867C:",
+  "why": "the -1 is the `kind = -1` fill of the 41 empty entries of lbl_1_bss_2A7E0 (game.c 6278-6281); the sink `lbl_1_bss_2A7E0[drv->kind]` of fn_1_38CF4 (game.c 6452-6455) reads the kind of `drv = fn_1_86900(i)`, a car of the live list (lbl_1_bss_6D83C, found by driver index, car.c 5692-5703), which fn_1_80294 puts there with `car->kind = id` and its lods together (car.c 2770; it returns for id == -1 or >= 0x29 before), after the `drv != NULL` test and with the part cars (0x04000000) excluded, so kind is 0..40 (read, same argument as the car.c fn_1_818BC_move entry)"
+ },
+ {
+  "file": "src/rel/main_rel/game_pal32k_regional.c",
+  "fn": "fn_1_38CF4",
+  "src": "game.c:fn_1_3867C:",
+  "why": "the -1 is the `kind = -1` fill of the 41 empty entries of lbl_1_bss_2A7E0 (game.c 6278-6281); the sink `lbl_1_bss_2A7E0[drv->kind]` of fn_1_38CF4 (game.c 6452-6455) reads the kind of `drv = fn_1_86900(i)`, a car of the live list (lbl_1_bss_6D83C, found by driver index, car.c 5692-5703), which fn_1_80294 puts there with `car->kind = id` and its lods together (car.c 2770; it returns for id == -1 or >= 0x29 before), after the `drv != NULL` test and with the part cars (0x04000000) excluded, so kind is 0..40 (read, same argument as the car.c fn_1_818BC_move entry); same loop in game_pal32k_regional.c 6405-6409"
+ },
+ {
+  "file": "src/rel/sel/sel_pal28_regional.c",
+  "fn": "fn_10_C210",
+  "src": "sel.c:fn_10_12D8:",
+  "why": "lbl_10_bss_14 is the sel module's own 'no mode pending' variable (-1 at 2503, 2795, 2860, 3478); fn_10_C210 has three callers (sel.c 2927, 3188, 3262), each right after `lbl_10_bss_14 = 14;` (2918, 3180, 3251) with only fn_10_C258 (a sel.c getter that writes nothing, 7554), fn_1_12F17C, fn_1_4A00 (registers a task) and fn_1_A2D84 in between: none of them can store to a sel module symbol, so the argument is 14 (read) | PAL twin sel_pal28_regional.c: the PAL28 fragment holds the body only (3214-3220, the USA text); its callers are the sel.c ones above"
+ },
+ {
+  "file": "src/rel/sel/sel_pal43k_regional.c",
+  "fn": "fn_10_C210",
+  "src": "sel.c:fn_10_12D8:",
+  "why": "lbl_10_bss_14 is the sel module's own 'no mode pending' variable (-1 at 2503, 2795, 2860, 3478); fn_10_C210 has three callers (sel.c 2927, 3188, 3262), each right after `lbl_10_bss_14 = 14;` (2918, 3180, 3251) with only fn_10_C258 (a sel.c getter that writes nothing, 7554), fn_1_12F17C, fn_1_4A00 (registers a task) and fn_1_A2D84 in between: none of them can store to a sel module symbol, so the argument is 14 (read) | PAL twin sel_pal43k_regional.c: the PAL43k body is the USA text and its three callers (2735, 2996, 3070) each follow `lbl_10_bss_14 = 14` (2726, 2988, 3059) with only fn_10_C258 (a getter), fn_1_12F17C, fn_1_4A00, fn_1_A2D84 and `sel->unk_94 &=` stores in between"
+ },
+ {
+  "file": "src/dol/av/regional/avdisp_state_r1.c",
+  "fn": "fn_80073A58",
+  "class": "S-off",
+  "why": "`(index - 5) * 0x1c` is a term of `(u8 *)lbl_801A6D38 + (index - 5) * 0x1c + 0x894` (index 4..7 gives -1..2 of the three-entry groups): the sum is the offset 0x878 or more inside lbl_801A6D38, not an address before it; the audit sees the inner pointer addition alone (read: avdisp_state.c 763-769 and 985-989) | PAL twin: avdisp_state_r1.c 733-742: the same three `(index - 1)` / `(index - 5)` / `(index - 9)` * 0x1c + 0x894 arms"
+ },
+ {
+  "file": "src/dol/av/regional/avdisp_state_pal41_r1.c",
+  "fn": "fn_80073E8C",
+  "class": "S-off",
+  "why": "`(index - 5) * 0x1c` is a term of `(u8 *)lbl_801A6D38 + (index - 5) * 0x1c + 0x894` (index 4..7 gives -1..2 of the three-entry groups): the sum is the offset 0x878 or more inside lbl_801A6D38, not an address before it; the audit sees the inner pointer addition alone (read: avdisp_state.c 763-769 and 985-989) | PAL twin: avdisp_state_pal41_r1.c 470-478: the same arms on `arg7`"
+ },
+ {
+  "file": "src/rel/customize/toolkit_b_pal_regional.c",
+  "fn": "fn_3_1EC2C",
+  "src": "sel_static_disp_c.c:fn_1_14F118:",
+  "why": "`entry` is the catalogue record fn_1_14E9E4 copied (lbl_1_rodata_9CDC); computed: record i has unk_0 == i and unk_2 == the category of entry i (the column of lbl_1_rodata_B8D8 / BD88 / C6E8, 75 of 75), so fn_1_14F118(entry->unk_0, kind) finds the entry at index i - 25 * kind (0..24) and never returns -1; the id comes from the customize part lists built from the catalogue (read) | PAL twin toolkit_b_pal_regional.c: `entry` is the same Entry7E6F0 record (1073) and the three calls at 1108-1116 are the USA text"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint_pal54k_regional.c",
+  "fn": "fn_14_2590",
+  "src": "sel_static_disp_c.c:fn_1_14F19C:",
+  "why": "`1 << fn_1_14F19C(unk_0, k, mask)`: unk_0 is fn_1_14D5CC(k, mask, ...)'s result, an entry whose flags satisfy `mask & flags != 0` (the same mask), which is exactly what fn_1_14F19C counts, so it returns that entry's ordinal among the enabled entries (0..11 for the mask 0x80000000, 12 are enabled per category; 24 at most for any mask: the shift is below 32) and never its -1 (read, computed on lbl_1_rodata_99D8) | PAL twin pilotpoint_pal54k_regional.c 1760-1774: the same do-while that draws `unk_0` from fn_1_14D5CC(k, mask, ...) and uses `1 << fn_1_14F19C(unk_0, k, mask)` with the same mask"
+ },
+ {
+  "file": "src/rel/main_rel/bg_aur_b.c",
+  "fn": "fn_1_151BE8",
+  "src": "sel_static_disp_c.c:fn_1_14F090:",
+  "why": "fn_1_14F090's miss value reaches `colors[row][col]` (75 rows) only through Part.field_0, which customize/_prolog.c stores at 212, 223, 238, 248, 263 and 273 as `fn_1_14F090(i, indices[i])` with i = 0..2 and the clamped cursor indices[i] (< fn_1_14F01C(i) = 25): the same domain argument as the fn_1_14F090 entries above (no id that reaches the function is -1: category 0..2, occurrence < 25), so field_0 is a catalogue id 0..74; the other callers of fn_1_151BE8 (sel.c 3544 / 5240 / 5275, archive.c 1230, _prolog.c 7898 / 8142, sel_pal28_regional.c 1883) pass ids of saved machine parts or the same field and are not what this row's path names (read)"
+ },
+ {
+  "file": "src/rel/interview/interview_pal_regional.c",
+  "fn": "fn_17_6D60",
+  "why": "fn_1_12C710 returns -1 for a custom machine; `times[type * 2]` is a halfword read two bytes before `IV_DATA(data, 0x2c88)`, whose host arm names lbl_17_data_62A48 at offset 0x240 (interview.c 2433-2443): the read lands on bytes 574-575 of the same 660-byte object, the bytes retail reads, no fault; the value is an ADX delay (read) | PAL twin interview_pal_regional.c 44692-44712: the same body; its `IV_DATA(data, 0x505c)` is the USA 0x2c88 + 0x23D4, which the host IV_DATA now maps back (the table named the USA objects only, so the PAL offsets ran past lbl_17_data_6445C), so `times` is lbl_17_data_62A48 + 0x240 here too"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_2CBAC",
+  "src": "game.c:fn_1_3ED8C:",
+  "why": "the marker is `setup->unk_A6 = 0xFF` of fn_1_3ED8C (game.c 7903), stored only when lbl_1_data_5B7C != 1, and the same function stores `setup->unk_5 = lbl_1_data_5B7C`: fn_1_2CBAC starts with fn_1_2CBAC_active() (`unk_5 != 1` returns, game.c 1689), so `diff = unk_A6 - 1` and `lbl_1_rodata_DBE4[cup][diff][i]` never see 0xFF (254); with unk_5 == 1 unk_A6 is the course (>= 1, proof in idxunder_triage.json fn_1_2CBAC: sel unk_8C >= 1) (read: game.c 1689-1873, 7888-7928)"
+ },
+ {
+  "file": "src/rel/main_rel/game_pal32k_regional.c",
+  "fn": "fn_1_2CBAC",
+  "src": "game.c:fn_1_3ED8C:",
+  "why": "the marker is `setup->unk_A6 = 0xFF` of fn_1_3ED8C (game.c 7903), stored only when lbl_1_data_5B7C != 1, and the same function stores `setup->unk_5 = lbl_1_data_5B7C`: fn_1_2CBAC starts with fn_1_2CBAC_active() (`unk_5 != 1` returns, game.c 1689), so `diff = unk_A6 - 1` and `lbl_1_rodata_DBE4[cup][diff][i]` never see 0xFF (254); with unk_5 == 1 unk_A6 is the course (>= 1, proof in idxunder_triage.json fn_1_2CBAC: sel unk_8C >= 1) (read: game.c 1689-1873, 7888-7928)"
+ },
+ {
+  "file": "src/rel/main_rel/spline_d_b.c",
+  "fn": "fn_1_FA154",
+  "src": "game.c:fn_1_3ED8C:",
+  "why": "fn_1_FA154's `bit` is `bit_index & 0xff`, fed by fn_1_2CBAC_clear(cup, diff) from fn_1_2CBAC, whose `diff = unk_A6 - 1` is never 254 (0xFF - 1: unk_A6 = 0xFF only when lbl_1_data_5B7C != 1 and fn_1_2CBAC_active() returns first, game.c 1689, 7903) and is -1 only for a course 0 that the idxunder_triage.json entry of fn_1_2CBAC excludes; and the row is harmless by itself: the count is 8..255 only for diff = -1 / 254 and the result is OR-ed into a u8 (`*(u8 *)(3 + addr) |= 1 << bit`), so a shift count of 8 or more adds no bit on PowerPC (slw: 0) nor on AArch64 (count mod 32, bits 8..31 cut by the u8 store) (read: spline_d_b.c 1458-1470, game.c 1700-1710)"
+ },
+ {
+  "file": "src/rel/main_rel/spline_d_b_regional.c",
+  "fn": "fn_1_FA154",
+  "src": "game.c:fn_1_3ED8C:",
+  "why": "fn_1_FA154's `bit` is `bit_index & 0xff`, fed by fn_1_2CBAC_clear(cup, diff) from fn_1_2CBAC, whose `diff = unk_A6 - 1` is never 254 (0xFF - 1: unk_A6 = 0xFF only when lbl_1_data_5B7C != 1 and fn_1_2CBAC_active() returns first, game.c 1689, 7903) and is -1 only for a course 0 that the idxunder_triage.json entry of fn_1_2CBAC excludes; and the row is harmless by itself: the count is 8..255 only for diff = -1 / 254 and the result is OR-ed into a u8 (`*(u8 *)(3 + addr) |= 1 << bit`), so a shift count of 8 or more adds no bit on PowerPC (slw: 0) nor on AArch64 (count mod 32, bits 8..31 cut by the u8 store) (read: spline_d_b.c 1458-1470, game.c 1700-1710)"
+ },
+ {
+  "file": "src/rel/main_rel/spline_d_b_pal47k_regional.c",
+  "fn": "fn_1_FA154",
+  "src": "game.c:fn_1_3ED8C:",
+  "why": "fn_1_FA154's `bit` is `bit_index & 0xff`, fed by fn_1_2CBAC_clear(cup, diff) from fn_1_2CBAC, whose `diff = unk_A6 - 1` is never 254 (0xFF - 1: unk_A6 = 0xFF only when lbl_1_data_5B7C != 1 and fn_1_2CBAC_active() returns first, game.c 1689, 7903) and is -1 only for a course 0 that the idxunder_triage.json entry of fn_1_2CBAC excludes; and the row is harmless by itself: the count is 8..255 only for diff = -1 / 254 and the result is OR-ed into a u8 (`*(u8 *)(3 + addr) |= 1 << bit`), so a shift count of 8 or more adds no bit on PowerPC (slw: 0) nor on AArch64 (count mod 32, bits 8..31 cut by the u8 store) (read: spline_d_b.c 1458-1470, game.c 1700-1710)"
  }
 ]

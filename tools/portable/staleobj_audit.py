@@ -74,8 +74,9 @@ keys (`G.unk_4` against `G+4`: the member and the byte-offset spellings are not 
 are); the initial value of a REL `.data` object (the data units are not parsed, so an initialised module global that is modified is
 S-first like a bss one; S-cur reads a text scan of the data units only to skip globals defined with a non-zero initialiser); a counter or
 flag reloaded to a value other than its declared start (`pp_frame = 10`, `pp_timer = 119`, `pp_title_fade = 1.0f` of pilotpoint: any plain
-reload counts as a reset, so they rank LOW although they start stale too); whether the port restores a module's sections on re-entry by other means than `OSLink` (none found in the
-port's os_module.c/game_run.c at the time of writing: if one appears the S-first rows are moot and the platform fix replaces them).
+reload counts as a reset, so they rank LOW although they start stale too); whether the port restores a module's sections on re-entry by other means than `OSLink`. r820: it does (os_module.c `reset_module_data`:
+bss zeroed, .data restored from the copy of the first link, for the modules game_run.c lists as RELINKED): PORT_RELINKED below triages the HIGH/MED
+S-first rows of those modules (`--no-port-reset` or `--no-triage` lists them again); the S-cur / S-uaf rows are untouched.
 Cost: a cold parse of the 470 units is 8-11 minutes with 6 jobs on a loaded 8-core machine (the scan cache keeps one entry per file for
 a given command line and script text); a warm run, or `--from-raw`, is a few seconds. `--parse-only SUBSTR` parses only the files whose
 path holds SUBSTR (witnesses: `--rev 6c850dd13~1 --parse-only rel/main_rel/bg_cas --only bg_cas_c.c --no-triage`: 3 s).
@@ -135,6 +136,14 @@ import heapbudget_audit as HB  # noqa: E402
 
 TK = ci.TypeKind
 ROOT = C.ROOT
+# r820: the modules the port's OSLink gives their start state back at every entry (launcher/game_run.c `RELINKED(...)`, platform/os/os_module.c
+# `reset_module_data`: the bss range is zeroed and the `.data` range restored from the copy taken at the first link; tools/game_archive.py puts every
+# `.data*`, `.bss*` and COMMON input of the objects `rel__<module>__*.o` inside the two ranges). main_rel and the boot stub `sample` (18) are linked once in
+# retail too. S-first (rule 1 of the docstring) is therefore met by the platform for these modules; `--no-port-reset` lists the rows again.
+PORT_RELINKED = {"customize", "option", "movie", "story", "title", "car_colchg", "sel", "movie_module", "replay", "pilotpoint", "winning",
+                 "profile", "interview"}
+PORT_RESET_WHY = ("the port's OSLink restores the module's .data and zeroes its .bss at every link (os_module.c reset_module_data, ranges "
+                  "of game_archive.py / game_run.c RELINKED), as the REL relink does on retail; not run on the console")
 RANKS = ("HIGH", "MED", "triaged", "LOW")
 RANKORDER = {r: i for i, r in enumerate(RANKS)}
 SEV = {"HIGH": "high", "MED": "med", "triaged": "info", "LOW": "low"}
@@ -1249,6 +1258,11 @@ def main():
         rows = [r for r in rows if only in r["file"] or only in r["fn"] or only in r["detail"]]
     triage = [] if "--no-triage" in sys.argv else load_triage(opt("--triage", HERE / "staleobj_triage.json"))
     for r in rows:
+        m = re.match(r"src/rel/([^/]+)/", r["file"])
+        if r["cls"] == "S-first" and r["rank"] in ("HIGH", "MED") and m and m.group(1) in PORT_RELINKED \
+                and "--no-triage" not in sys.argv and "--no-port-reset" not in sys.argv:
+            r["msg"] += " | triaged: " + PORT_RESET_WHY
+            r["rank"] = "triaged"
         for t in triage:
             if r["rank"] in ("HIGH", "MED") and fnmatch.fnmatch(r["file"], t["file"]) \
                     and r["fn"] in (lambda f: f if isinstance(f, list) else [f])(t.get("fn", r["fn"])) \

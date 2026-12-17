@@ -1831,7 +1831,11 @@ void fn_4_4834(void) {
 #else
 #define FZGX_SC
 #endif
+#ifdef __MWERKS__
 #define OPTION_BSS(view, object) (view)
+#else
+#define OPTION_BSS(view, object) (object)
+#endif
 FZGX_SC
 void fn_4_4B10(void) {
     struct fn_4_4B10_state *state;

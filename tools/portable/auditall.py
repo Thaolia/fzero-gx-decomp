@@ -63,6 +63,9 @@ NEW row and kept in `--json`. A new audit, or a new message form, adds its rule 
 --check (default) exits 1 when a finding of severity med or higher is not in the baseline and prints only
   those new rows (a new row of a lower severity is counted, not printed); it also lists baseline keys that no
   longer appear ("fixed": drop them with --write-baseline).
+A run that spans an edit of src/ include/ config/ (its content stamp before the audits differs from the one after) describes no tree: it prints
+`TREE CHANGED DURING THE RUN`, ends `auditall: MOVED` with exit status 2 and refuses --write-baseline and --triage-untriaged (r820; twice in r810 a
+baseline was written from rows of a tree that moved under the run). `--json` holds `tree_moved`.
 --write-baseline stores the current keys (sorted, with `sev`, `verdict`, `reason`) in
   state/portable/audit_baseline.json. A key already in the file keeps its verdict/reason; a new key gets the
   seeded triage of docs/PORTABLE_TYPES.md (SEEDS below: tool/class/file patterns -> verdict + reason, each
@@ -1287,7 +1290,7 @@ SEEDS = [
     ("padptr", ".", ".", None, "known", "r215: padptr_audit lead whose real record could not be resolved (a pointer "
      "member behind a pad view, sampled: fn_12_24A88_MovieObject carries its host offsets, sfd_lib.c); not read "
      "site by site"),
-    ("twin", r"^T-(marker-missing|marker-fewer|alias-missing|host-conditional)$", ".", None, "known",
+    ("twin", r"^T-(marker-missing|marker-fewer|alias-missing)$", ".", None, "known",   # r820: host-conditional left the seed: a host arm the PAL twin lacks is a defect to read
      "r215: twin_audit marker rows: the USA twin names a host adaptation or header type the PAL/JP copy spells "
      "differently (header macros of the `#define X globals_h_X` form and alias macros are not followed) or "
      "lacks; the left files are the dedicated PAL/JP round of the r185/twin row"),
@@ -2194,6 +2197,7 @@ def main(argv):
         resource.setrlimit(resource.RLIMIT_CORE, (0, resource.getrlimit(resource.RLIMIT_CORE)[1]))    # the SIGABRT of a timeout leaves no core file
     except (OSError, ValueError):
         pass
+    tree0 = stamp(("src", "include", "config")) if not files and "--from-dir" not in argv else None
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=par) as ex:
         def jobs_of(n):
@@ -2203,6 +2207,12 @@ def main(argv):
         results = list(ex.map(lambda n: run_tool(n, jobs_of(n), files, cache_dir, use_cache, fp.get(n), opt("--from-dir"), afp,
                                                  slots, limits[n], override is None), names))
     wall = time.time() - t0
+    # r820: an audit run that spans an edit of src/ include/ config/ describes no tree (twice in r810 a baseline was written from rows of a
+    # tree that had moved under the run): the rows are shown, nothing is written and the status is 2
+    tree_moved = tree0 is not None and stamp(("src", "include", "config")) != tree0
+    if tree_moved:
+        print("auditall: TREE CHANGED DURING THE RUN (src/ include/ config/ moved while the audits ran): the rows may describe no tree; "
+              "run again on a quiet tree. Nothing is written (--write-baseline, --triage-untriaged refused).", file=sys.stderr)
     if not files and "--from-dir" not in argv:
         save_timings(cache_dir, timings, results)
     results.sort(key=lambda r: ORDER.index(r["tool"]))
@@ -2238,6 +2248,8 @@ def main(argv):
 
     # a seed/override written with an older spelling of a key still applies (same canonical form as the baseline)
     extra = {canon_key(k): v for k, v in json.loads(Path(opt("--seed-file")).read_text()).items()} if opt("--seed-file") else {}
+    if tree_moved and ("--triage-untriaged" in argv or "--write-baseline" in argv):
+        return 2
     if "--triage-untriaged" in argv:
         return triage_untriaged(argv, opt, results, current, baseline, extra, failed, files, since, only)
 
@@ -2307,15 +2319,15 @@ def main(argv):
         print(f"({newlow} new finding(s) below severity med not shown)")
     if "--json" in argv:
         Path(opt("--json")).write_text(json.dumps({
-            "wall": wall, "failed": [r["tool"] for r in failed], "timeout": timed_out, "new": [k for k, _ in new], "fixed": fixed,
+            "wall": wall, "failed": [r["tool"] for r in failed], "timeout": timed_out, "tree_moved": tree_moved, "new": [k for k, _ in new], "fixed": fixed,
             "skipped": skipped, "untriaged": untri,
             "tools": {r["tool"]: {"ok": r["ok"], "secs": round(r["secs"], 1), "cached": r["cached"],
                                   "rows": len(r["findings"]), "scan": r.get("scan")} for r in results},
             "findings": current}, indent=1))
     bad = (unstable or wiring) and not files        # --files: the rows of a few files, the guard only prints
-    print(f"auditall: {'TIMEOUT' if timed_out else 'FAIL' if failed else ('NEW' if new else ('UNSTABLE' if unstable and bad else 'WIRING' if bad else 'OK'))}  ({wall:.0f}s, {len(names)} audit(s), "
+    print(f"auditall: {'TIMEOUT' if timed_out else 'FAIL' if failed else 'MOVED' if tree_moved else ('NEW' if new else ('UNSTABLE' if unstable and bad else 'WIRING' if bad else 'OK'))}  ({wall:.0f}s, {len(names)} audit(s), "
           f"{len(current)} keys, {len(new)} new, {len(fixed)} fixed, {len(failed)} failed, {len(unstable)} unstable)")
-    return EXIT_TIMEOUT if timed_out else 2 if failed else (1 if new or bad else 0)
+    return EXIT_TIMEOUT if timed_out else 2 if failed or tree_moved else (1 if new or bad else 0)
 
 
 if __name__ == "__main__":

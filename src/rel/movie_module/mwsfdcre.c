@@ -672,6 +672,13 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     player->sfx = sfx;
     fn_12_356E8(player, player->create.composition_mode);
     player->additional_info_sj = fn_12_354BC(player);
+#ifndef __MWERKS__
+    /* fn_12_354BC destroys the player (record zeroed, sfd NULL) when it cannot create the SJ; retail goes on
+     * and returns that zeroed record as an active player. */
+    if (player->sfd == 0) {
+        return 0;
+    }
+#endif
     if (fn_12_35418(player) != 0) {
         MWSFSVM_Error("E201212 mwPlyCreate: can't set AddInfSJ");
         fn_12_364CC_mwSfdDestroy((MWPLY)player);

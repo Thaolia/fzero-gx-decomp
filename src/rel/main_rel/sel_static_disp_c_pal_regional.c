@@ -1086,7 +1086,11 @@ static const u32 fn_1_14A9D0_fzgx_pool_table3[1] = {0x00000000}; /* fzgx-allow: 
 __declspec(section ".fzgxpool") static void fn_1_14A9D0_fzgx_pool_keep3(void) { const u32 *volatile cp; cp = fn_1_14A9D0_fzgx_pool_table3; } /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 struct fn_1_14A9D0_lbl_1_bss_8E518 {
-u8 pad_0[0x14];
+#ifdef __MWERKS__
+u8 pad_0[0x4 + 0x10]; /* PAL's record has 0x10 more bytes than the USA layout the host header declares */
+#else
+u8 pad_0[0x4];
+#endif
 u8 unk_4;
 u8 pad_5[0xB];
 u32 unk_10;
@@ -1389,7 +1393,9 @@ u32 fn_1_14AE94__lbl_1_bss_8E570__fzgx_offset_20;
 static void fn_1_14AED4_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fn_1_14AE94__fzgx_obj_lbl_1_bss_8E518;
-    s = fn_1_14AE94__pal_gap_8E51C[0];
+#ifdef __MWERKS__
+    s = fn_1_14AE94__pal_gap_8E51C[0];  /* the PAL gap object exists for MWCC only */
+#endif
     s = fn_1_14AE94__lbl_1_bss_8E518__fzgx_offset_4;
     s = fn_1_14AE94__fzgx_obj_lbl_1_bss_8E51D;
     s = *(u8 *)&fn_1_14AE94__fzgx_pool_lbl_1_bss_8E518_gap_8E51E;
@@ -1697,7 +1703,9 @@ u32 fn_1_14B4FC__lbl_1_bss_8E570__fzgx_offset_20;
 static void fn_1_14B62C_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fn_1_14B4FC__fzgx_obj_lbl_1_bss_8E518;
-    s = fn_1_14B4FC__pal_gap_8E51C[0];
+#ifdef __MWERKS__
+    s = fn_1_14B4FC__pal_gap_8E51C[0];  /* the PAL gap object exists for MWCC only */
+#endif
     s = fn_1_14B4FC__lbl_1_bss_8E518__fzgx_offset_4;
     s = fn_1_14B4FC__fzgx_obj_lbl_1_bss_8E51D;
     s = *(u8 *)&fn_1_14B4FC__fzgx_pool_lbl_1_bss_8E518_gap_8E51E;

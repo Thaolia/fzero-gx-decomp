@@ -64,6 +64,13 @@ class BaseAudit(ro.RawAudit):
         return []
 
 
+def usa_twin(path):
+    """r820: a PAL/JP copy (`x_palNN_regional.c`, `x_regional.c`) holds the same function, the same base text and the same object
+    as the USA file `x.c`; the proofs of the triage are about the OBJECT behind the base (no pointer before the offset, a file
+    image, a pointer-free record), which the two copies share, so an entry of the USA file closes the same (fn, base) here."""
+    return re.sub(r"(?:_pal\w*)?_regional\.c$", ".c", path)
+
+
 def load_triage(path):
     if not path.exists():
         return []
@@ -91,7 +98,8 @@ def main(argv):
         groups[(r["file"], r["func"], r["base"])][(r["K"], r["width"])] = r
     rows, closed = [], 0
     for (path, fn, base), accs in sorted(groups.items()):
-        why = next((e["why"] for e in triage if e["file"] == path and e.get("fn", fn) == fn
+        twin = usa_twin(path)
+        why = next((e["why"] for e in triage if e["file"] in (path, twin) and e.get("fn", fn) == fn
                     and e.get("base", base) == base), None)
         if why:
             closed += 1

@@ -635,5 +635,30 @@
   "table": "?",
   "node": "value",
   "why": "r780: false positive of the shared anonymous-struct member node: this sink is `SortEntries(lbl_1_bss_77380[card.value], lbl_1_bss_7A39C[card.value])` in `for (; (s32)card.value < 2; card.value++)` after `card.value = 0`, so the index is 0 or 1; the -1 comes from the other use of the same member in the -123 branch (row above)"
+ },
+ {
+  "file": "src/dol/gx/regional/GXTev_pal*_r*.c",
+  "fn": [
+   "GXSetTevOrder",
+   "GXSetTevSwapMode"
+  ],
+  "why": "r820: PAL fragment of dol/gx/GXTev.c. The index statements (`teva[stage]`, `tevKsel[table]`, `texmapId[stage]`, `lbl_8012B3B8[color]`, the GX_COLOR_NULL test before the table read) and their callers (avdisp_state.c fn_800734A8 / fn_800729B0 / fn_80072AB0, the avdisp material record's stage counter) are those of the USA twin, which is closed with the reason below; the two copies differ only in the bit-field inserts, spelled `__rlwimi(*reg, v, sh, mb, me)` here and as a mask/shift expression there (a value-equal register update, no index in it). USA twin's reason: signed C type only: no negative literal reaches the index and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); GX tev stage id (0..15), swap table id (0..3), colour channel id (GX_COLOR_NULL is tested before the table read). Not proved by a value-range analysis"
+ },
+ {
+  "file": "src/dol/gx/regional/GXTev_pal*_r*.c",
+  "fn": "GXSetTevSwapModeTable",
+  "why": "r820: PAL fragment of dol/gx/GXTev.c. `table` comes from fn_800729B0's first argument (avdisp_state.c:230) and from nothing else in the tree except GXInit.c's GX_TEV_SWAP0 / GX_TEV_SWAP1: every call of fn_800729B0 in src/ (avdisp_mtx.c:659-662, avdisp_mat.c:773-781, screen_effect.c, sprite.c, title/_prolog.c, movie.c, and the regional copies; grep for a call whose first argument is not a literal finds none) passes the literal 0, 1, 2 or 3, so `tevKsel[table]` is never reached by a negative or large value. The function differs from the USA twin only in the `__rlwimi` spelling of two bit inserts"
+ },
+ {
+  "file": "src/dol/dvd/regional/dvdfs.c",
+  "fn": "DVDConvertPathToEntrynum",
+  "table": "pathPtr",
+  "node": "length",
+  "why": "r820: PAL copy of dol/dvd/dvdfs.c: the function differs from the USA twin only in the line number of its OSPanic (379 / 383). USA twin: r770: `ptr - pathPtr`: pointer difference of a forward scan, never negative"
+ },
+ {
+  "file": "src/rel/customize/_prolog_pal_regional.c",
+  "fn": "fn_3_990C",
+  "why": "r820: PAL copy of customize/_prolog.c: the function differs from the USA twin only in the two line-number arguments of its fn_1_45D0 calls (0x108F/0x1090 against 0x10B4/0x10B5). USA twin: r770: `(u32)idx` of the selected player slot: the same `idx` indexes the same table signed on the lines above it"
  }
 ]

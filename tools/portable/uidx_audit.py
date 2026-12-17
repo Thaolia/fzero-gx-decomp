@@ -30,7 +30,9 @@ Ranks (the unit is one index node of one function):
   high      a negative evidence (lit or sig, `ev` in --json) reaches a `direct` sink node through parameters, locals and returns only
   med       the same through a member or a global (a name-based carrier shared by every instance), or into an `arith` sink
   guarded   the sink's function compares the node (or a local it was copied from): listed with --all
-  triaged   a row of tools/portable/uidx_triage.json ([{file, fn?, table?, node?, why}], `why` mandatory)
+  triaged   a row of tools/portable/uidx_triage.json ([{file, fn?, table?, node?, why}], `why` mandatory; `file` may be a glob for the copies of one
+            PAL/JP fragment, `fn` a list of names), or (r820, `twin_inherit`) a row of a PAL/JP fragment whose USA twin or sibling fragment is closed so, with
+            the same producer of the value and the same function text
   unknown   a `direct` u32 sink whose node no negative value reaches in the tree (callers by function pointer, nobody): the last number of the
             summary line, not a row (3350 on HEAD)
 Keys: `U-idx|file|function|`table[node]` stride S`.
@@ -50,8 +52,10 @@ states that reach it and a sink whose function tests the node is `guarded`, whic
 have no value evidence, only the signed type: the tool also reports whether the signed source is tested against 0 / -1 anywhere (`sentinel`).
 """
 import ctypes
+import fnmatch
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -103,6 +107,7 @@ if __name__ == "__main__":
 import _clang as C  # noqa: E402
 import _only  # noqa: E402
 from _clang import K, ci  # noqa: E402
+from _twin import twin_inherit  # noqa: E402  (a PAL/JP fragment takes the closed row of its twin, r820)
 
 TK = ci.TypeKind
 sys.setrecursionlimit(20000)
@@ -883,7 +888,8 @@ def main():
             if rk[rank] < rk[row["was"]] and row["rank"] != "triaged":
                 row["rank"] = row["was"] = rank
             continue
-        why = next((t["why"] for t in triage if t["file"] == s["file"] and t.get("fn", s["fn"]) == s["fn"]
+        why = next((t["why"] for t in triage if fnmatch.fnmatch(s["file"], t["file"])
+                    and s["fn"] in ([t["fn"]] if isinstance(t.get("fn"), str) else t.get("fn", [s["fn"]]))
                     and t.get("table", s["table"]) == s["table"] and t.get("node", short) == short), None)
         row = dict(rank="triaged" if why else rank, file=s["file"], line=s["line"], fn=s["fn"], table=s["table"], node=short, cls=s["cls"],
                    form=s["form"], stride=s["stride"], ev="sig" if e0[0] in ("sig", "sigc") else "lit",
@@ -892,6 +898,7 @@ def main():
         seen_rows[key] = row
         rows.append(row)
     order = {"high": 0, "med": 1, "guarded": 2, "triaged": 3}
+    twin_inherit(rows, lambda r: r["why"])
     rows.sort(key=lambda r: (order[r["rank"]], r["file"], r["line"], r["fn"]))
     if only:
         rows = [r for r in rows if only in r["file"]]

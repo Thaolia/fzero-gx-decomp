@@ -5843,6 +5843,11 @@ s16 fn_1_E5430(s16 index) {
 /* fzgx:end fn_1_E5430 */
 
 /* fzgx:begin fn_1_E54A8 */
+#ifndef __MWERKS__
+/* A group type outside 0..5 (story event scripts name the group): retail dereferences NULL there and reads or writes low memory */
+static PhysElem fzgx_phys_scratch;
+#endif
+
 void * fn_1_E54A8(s16 type, s16 index) {
     Obj_1_bss_7AE88 *base = &lbl_1_bss_7AE88;
 
@@ -5860,7 +5865,11 @@ void * fn_1_E54A8(s16 type, s16 index) {
     case 5:
         return (void *)(base->unk_28 + index * sizeof(PhysElem));
     default:
+#ifdef __MWERKS__
         return (void *)0;
+#else
+        return &fzgx_phys_scratch;
+#endif
     }
 }
 /* fzgx:end fn_1_E54A8 */

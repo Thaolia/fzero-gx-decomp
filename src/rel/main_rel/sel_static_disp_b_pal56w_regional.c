@@ -1126,7 +1126,9 @@ void fn_1_144EE8(void) {
 #define FZGX_SC
 #endif
 #define lbl_1_bss_8EF68 ((Entry *)&lbl_1_bss_8EF68)
+#ifdef __MWERKS__
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
+#endif
 #define lbl_1_rodata_26F8 (*(const FontDrawPacket *)&lbl_1_rodata_26F8)
 __declspec(section ".fzgxpool")
 static inline BOOL in_4_5(s32 mode) {
@@ -1354,7 +1356,9 @@ void fn_1_144F40(s32 mode, u8 *arg1) {
     fn_1_52088();
 }
 #undef lbl_1_bss_8EF68
+#ifdef __MWERKS__
 #undef lbl_1_bss_960
+#endif
 #undef lbl_1_rodata_26F8
 #undef MIN
 #undef CLAMP

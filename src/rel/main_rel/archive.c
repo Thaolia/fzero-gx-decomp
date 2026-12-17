@@ -587,6 +587,13 @@ fzgx_elem_lbl_1_bss_897AC fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[0x40];
 #define fn_1_12A734__fzgx_obj_lbl_1_bss_897AC (*(fzgx_elem_lbl_1_bss_897AC (*)[64])(lbl_1_bss_897AC__fzgx_owner + 0x0))
 #endif
 void fn_1_12A734(s32 idx) {
+#ifndef __MWERKS__
+/* host only: an id outside the 64-entry table is the panic case below; retail reads the entry before / after the table */
+if ((u32)idx >= 0x40) {
+OSPanic((((char *)&lbl_1_data_40608)), 0x149, (((char *)&lbl_1_data_40720)));
+return;
+}
+#endif
 if (fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[idx].state == 1) {
 fn_1_46B4(*(u32 *)&lbl_801A6410, (void *)fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[idx].handle, (((char *)&lbl_1_data_40608)), 0x145);
 fn_1_12A734__fzgx_obj_lbl_1_bss_897AC[idx].state = 0;

@@ -1862,7 +1862,9 @@ u8 lbl_1_bss_6EAB0;
 u8 lbl_1_bss_6F1E0;
 u8 lbl_1_bss_6F1E1;
 u8 lbl_1_bss_6F239;
+#ifdef __MWERKS__
 u32 lbl_1_bss_6F23C;
+#endif
 s8 lbl_1_bss_6F2C4;
 u32 lbl_1_bss_6F2C8[4];
 __declspec(section ".fzgxpool") static void fzgx_bss_layout_0(void) {

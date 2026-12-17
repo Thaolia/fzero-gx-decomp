@@ -38,6 +38,9 @@ is walked through only at its first step and its rows are `generic`; `@fn_1_8685
             retail-only arm), aliased (the retail arm defines the view and the other arm names the type again: the M-150 fix
             `typedef Car SoundObject;`), triaged
 severity  high = proved, med = likely / name / shift, low = generic / sameview / open, info = the rest.
+PAL/JP fragments (r820, twin_triage): a row of a `*_regional.c` / `dir/regional/x_rN.c` whose USA twin file has a row for the same view and member
+with the same prefix and declaration, triaged `safe`, and the same retail/host offsets where both rows have them, is triaged with the
+twin's `why`.
 Rows are triaged in tools/portable/shadowpad_triage.json ([{file, view, member, verdict, why}], `why` mandatory, `file` may be a glob; verdict
 `safe` closes the row (info, `triaged`), `real` and `unknown` annotate it and keep it open: a real row leaves the report when the view is aliased
 to the real type, the entry stays as the record of the proof). Keys are stable: `P-shadow|file|View.member` (view = the typedef or tag name,
@@ -604,6 +607,37 @@ def triage_of(row, triage):
     return None
 
 
+REGIONAL_RE = re.compile(r"(?:_(?:pal|jp)\w*?)?(?:_r\d+)?_regional\.c$|/regional/(\w+?)(?:_r\d+)?\.c$")
+
+
+def usa_twin(path):
+    """The USA file a PAL/JP fragment is cut from: `x_palNN_regional.c` -> `x.c`, `dir/regional/x_rN.c` -> `dir/x.c`."""
+    m = REGIONAL_RE.search(path)
+    if not m:
+        return None
+    if m.group(1):
+        return path[:m.start()] + "/" + m.group(1) + ".c"
+    return path[:m.start()] + ".c"
+
+
+def twin_triage(rows):
+    """r820: a PAL/JP fragment is cut from the USA text, so a view it copies keeps the verdict of its USA row when that row is
+    triaged `safe` for the same view and member, the declarations agree (byte prefix and member declaration), and the retail/host
+    offsets the audit measured agree wherever both rows have them (a fragment that no record of its parse links to has none). The
+    `why` of the USA entry (object, owner, callers) then holds for the fragment's functions, which are the PAL variants of the USA
+    ones."""
+    safe = {(r["file"], r["view"], r["member"], r.get("prefix"), r.get("decl")): r
+            for r in rows if r["rank"] == "triaged" and r.get("verdict") == "safe"}
+    for r in rows:
+        if r["rank"] == "triaged" or r["sev"] == "info":
+            continue
+        u = usa_twin(r["file"])
+        t = u and safe.get((u, r["view"], r["member"], r.get("prefix"), r.get("decl")))
+        if t and all(r.get(k) in (None, t.get(k)) or t.get(k) is None for k in ("retail", "host")):
+            r["verdict"], r["why"] = "safe", "PAL/JP text of %s, same view and declarations (and retail/host offsets where measured): %s" % (u, t["why"])
+            r["was"], r["rank"], r["sev"] = r["rank"], "triaged", SEV["triaged"]
+
+
 def key_of(r):
     return "P-shadow|%s|%s.%s" % (r["file"], r["view"], r["member"])
 
@@ -649,6 +683,7 @@ def main():
             if t["verdict"] == "safe":
                 r["was"], r["rank"] = r["rank"], "triaged"
         r["sev"] = SEV[r["rank"]]
+    twin_triage(rows)
     only = opt("--only")
     if only:
         rows = [r for r in rows if only in r["file"] or only in r["view"] or only in r["member"]]

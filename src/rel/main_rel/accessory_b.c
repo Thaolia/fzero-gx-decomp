@@ -775,6 +775,9 @@ void fn_1_129D9C(void *arg0, struct Vec3 *arg1, u8 *arg2, void *arg4,
         }
     } else {
         fn_80072558();
+#ifndef __MWERKS__
+        if (arg4 != 0)  /* no name and no model: retail draws object 0 from low memory */
+#endif
         fn_1_55210(arg4);
     }
 }

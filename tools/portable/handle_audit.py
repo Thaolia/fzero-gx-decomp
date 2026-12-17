@@ -279,6 +279,20 @@ def per_file(tu, path):
             visit(c, anc, fn, params)
         anc.pop()
 
+    def aram_dest(call, top):
+        """r820: the `dest` of an ARQPostRequest of type ARQ_TYPE_MRAM_TO_ARAM (0) is an ARAM offset, a 32-bit
+        address of the sound chip's own memory, not a host pointer: a u32 handed there is no handle."""
+        if call.spelling != "ARQPostRequest":
+            return False
+        args = list(call.get_arguments())
+        if len(args) < 6:
+            return False
+        a = args[5]
+        if not (a.extent.start.offset <= top.extent.start.offset and top.extent.end.offset <= a.extent.end.offset):
+            return False
+        t = strip_all(args[2])
+        return t is not None and t.kind == K.INTEGER_LITERAL and "".join(x.spelling for x in t.get_tokens()) == "0"
+
     def handle_widen(n, anc, fn, params):
         sk, key = memkey(n)
         if sk is None:
@@ -308,6 +322,8 @@ def per_file(tu, path):
             if lhs_store(kids[0]) is None:
                 ck = "assign-local"
         elif ctx.kind == K.CALL_EXPR:
+            if aram_dest(ctx, top):
+                return
             ck = "arg"
             detail = "-> %s(...)" % ctx.spelling
         elif ctx.kind == K.RETURN_STMT:

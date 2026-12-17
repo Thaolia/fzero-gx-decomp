@@ -1457,6 +1457,13 @@ void fn_5_2E00(void) {
     FontDrawPacket loc_78;
     FontDrawPacket loc_20;
 
+#ifndef __MWERKS__
+    /* host only: sCmdIndex is -1 until the play task fn_5_20FC first advances it, and fn_1_3F8C links a new task at the
+     * head of its priority list, so this display task may run first; retail reads the command before the table */
+    if (sCmdIndex < 0) {
+        return;
+    }
+#endif
     entry = &sCommands[sCmdIndex];
     if (sBackground != 0) {
         fn_1_134AD4();

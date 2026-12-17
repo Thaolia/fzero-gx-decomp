@@ -1898,6 +1898,9 @@ static inline void fn_1_AAB98_commit(void) {
             e->unk_24->unk_4 = -120;
         }
     }
+#ifndef __MWERKS__
+    if (cur->unk_24 != NULL)  /* the extra entry can be idle when entry 0 triggers the commit; retail writes to low memory */
+#endif
     cur->unk_24->unk_8 &= ~2;
     cur->unk_24 = NULL;
     cur->unk_2 = 0xFF;

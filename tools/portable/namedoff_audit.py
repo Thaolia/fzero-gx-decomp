@@ -45,6 +45,9 @@ does not encode the retail offset, or it is stale: class d, counted only). N == 
   is triaged automatically (the view lands on the real member by construction); a record written or enclosed in
   `#if FZGX_RETAIL_LAYOUT` / `__MWERKS__` is likely, not proved (both layouts are spelled by hand); a plain
   constant or a macro for one (`FD844_SLOT_FIELDS`) stays proved.
+PAL/JP fragments (r820): a row of a `*_regional.c` whose USA twin file (`x_palNN_regional.c` -> `x.c`) has the same record with the
+same class and the same N/R/H, and that row is triaged, is triaged with the twin's `why` (the fragment is cut from the USA text); a
+fragment row with raw-offset evidence of its own is never closed that way.
 Ranks: proved, likely, triaged (tools/portable/namedoff_triage.json: [{file, struct, member?, cls?, why}] or [{key, why}],
 `why` mandatory), coincidence (b without evidence, d). Keys are stable (`file|struct|member|N|R|H`, no line numbers).
 
@@ -828,6 +831,9 @@ def evaluate(recs, alias, ev, checks):
     return out, st, ok_pre
 
 
+REGIONAL_RE = re.compile(r"(?:_(?:pal|jp)\w*?)?_regional\.c$")
+
+
 def load_triage(path):
     p = Path(path)
     if not p.exists():
@@ -850,6 +856,19 @@ def apply_triage(rows, triage):
                 r["rank"] = "triaged"
                 r["why"] = t["why"]
                 break
+    # r820: a PAL/JP fragment is cut from the USA text, so a record it copies verbatim keeps its USA verdict.
+    # The twin must be the USA row of the same record with the same N/R/H in both parses (the layout cannot differ),
+    # and that row must itself be triaged; the fragment's own accesses are the USA functions' PAL variants, so a fragment row
+    # that carries raw-offset `evidence` the audit found itself is never closed this way.
+    usa = {(r["file"], r["struct"], r["member"], r["cls"], r["N"], r["R"], r["H"]): r
+           for r in rows if r["rank"] == "triaged" and not REGIONAL_RE.search(r["file"])}
+    for r in rows:
+        if r["rank"] not in ("proved", "likely") or not REGIONAL_RE.search(r["file"]) or r.get("evidence"):
+            continue        # a raw-offset access that only the fragment has keeps its row open
+        twin = usa.get((REGIONAL_RE.sub(".c", r["file"]), r["struct"], r["member"], r["cls"], r["N"], r["R"], r["H"]))
+        if twin:
+            r["rank"] = "triaged"
+            r["why"] = "PAL/JP text of %s, same record and same N/R/H: %s" % (twin["file"], twin["why"])
 
 
 def fmt(v):

@@ -1846,8 +1846,14 @@ static u8 lbl_1_bss_718B8;
 static u8 lbl_1_bss_718B9;
 static s32 lbl_1_bss_718BC;
 u8 lbl_1_bss_718C0[sizeof(Obj_1_bss_718C0)];
+#ifdef __MWERKS__
 u8 lbl_1_bss_718E0[23008];
 static s32 lbl_1_bss_772C0[2];
+#else
+/* retail lays lbl_1_bss_772C0 right behind lbl_1_bss_718E0 and the 0x59E8-byte option save image
+ * (views of 718E0 below) covers both: one object here, 772C0 its last 8 bytes */
+u8 lbl_1_bss_718E0[23008 + 8] __attribute__((aligned(4)));
+#endif
 static char lbl_1_bss_772C8[0x40];
 static u8 lbl_1_bss_77308;
 static u8 lbl_1_bss_77309;
@@ -2004,6 +2010,9 @@ void fn_1_AA6D8(u8 kind, u8 slot, MemcardRequest *param) {
     if (param->unk_0 == 1) {
         slot = 0;
     }
+#ifndef __MWERKS__
+    entry = &lbl_1_bss_71810; /* retail leaves a register value for a slot outside 0..4 */
+#endif
     switch (slot) {
     case 0:
     case 1:
@@ -2214,6 +2223,9 @@ static inline void fn_1_AAB98_commit(void) {
             e->unk_24->unk_4 = -120;
         }
     }
+#ifndef __MWERKS__
+    if (cur->unk_24 != NULL)  /* the extra entry can be idle when entry 0 triggers the commit; retail writes to low memory */
+#endif
     cur->unk_24->unk_8 &= ~2;
     cur->unk_24 = NULL;
     cur->unk_2 = 0xFF;
@@ -4014,6 +4026,10 @@ void fn_1_AD1E4(MemcardRequest *state, fn_1_AAB98_Entry *object) {
         }
         fn_80008BA8((u8 *)object->unk_24->unk_94 + 0x2060,
                     state->unk_C, object->unk_24->unk_B8);
+#ifndef __MWERKS__
+        /* the card image holds the payload as the console writes it: big-endian */
+        fzgx_save_pack_payload(object->unk_24->unk_0, (u8 *)object->unk_24->unk_94 + 0x2060, object->unk_24->unk_B8);
+#endif
     }
     object->unk_3 = 3;
 }
@@ -4027,7 +4043,9 @@ void fn_1_AD1E4(MemcardRequest *state, fn_1_AAB98_Entry *object) {
 #define lbl_1_bss_718E0 (*(GhostRegs *)&lbl_1_bss_718E0)
 #define lbl_1_bss_772C8 (*(u8 *)&lbl_1_bss_772C8)
 #define lbl_1_bss_7730A (*(u8 *)&lbl_1_bss_7730A)
+#ifdef __MWERKS__
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
+#endif
 #define lbl_1_bss_9F8 (*(CardSlotInfo *)&lbl_1_bss_9F8)
 FZGX_SC
 void fn_1_AD264(CardTask *a)
@@ -4862,7 +4880,9 @@ void fn_1_AD264(CardTask *a)
         lbl_1_bss_718B4 = a->unk_24->unk_04;
     }
 }
+#ifdef __MWERKS__
 #undef lbl_1_bss_960
+#endif
 #undef lbl_1_bss_9F8
 #undef lbl_1_bss_718B4
 #undef lbl_1_bss_718E0
@@ -5829,6 +5849,9 @@ rec = (McFile *)ctx->unk_24->unk_DC + ctx->unk_2D - 1;
                     }
                 } else {
                     fn_80008BA8(rec->info, (void *)((uptr)(dc + 0x2060)), ctx->unk_24->unk_B8);
+#ifndef __MWERKS__
+                    fzgx_save_unpack_payload(rec->type, (u8 *)rec->info, ctx->unk_24->unk_B8);
+#endif
                     if (ctx->unk_24->unk_DC != 0) {
                         fn_1_46B4(lbl_801A6410, (void *)ctx->unk_24->unk_DC, "memcard.c", 0x19d9);
                         ctx->unk_24->unk_DC = 0;
@@ -8103,6 +8126,9 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
     buf = lbl_1_bss_7A380[0];
     OSTicksToCalendarTime(OSGetTime(), (void *)&ct);
 
+#ifndef __MWERKS__
+    size2 = 0; /* retail leaves a register value for another request kind */
+#endif
     switch (req->unk_10) {
     case 2:
         sprintf(date, (const char *)"%02d/%02d/%02d %02d:%02d", ct.year % 100, ct.mon + 1, ct.mday, ct.hour, ct.min);
@@ -8144,7 +8170,12 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
         } else {
             size2 = req->unk_C;
         }
+#ifdef __MWERKS__
         sprintf(name, (const char *)"%s%05X%08X", name, (u32)(((OSGetTime() >> 32) << 12) >> 12), OSGetTick());
+#else
+        /* the format reads and writes name: undefined behaviour with a host sprintf */
+        { char prefix[sizeof(name)]; strcpy(prefix, name); sprintf(name, (const char *)"%s%05X%08X", prefix, (u32)(((OSGetTime() >> 32) << 12) >> 12), OSGetTick()); }
+#endif
         { char **names = ((char **)lbl_1_data_35BDC);
         if (fn_1_45730(names[lbl_801A66B4], &file) != 0) {
             fn_1_458A0(&file, buf + 0x60, 0x2000, 0);
@@ -8158,6 +8189,9 @@ void fn_1_C062C(SaveReq *req, McFile *first, McFile *second) {
     lbl_1_bss_7ABB4 = second->type;
     lbl_1_bss_7ABB8 = (size2 + 0x405F) & ~0x1FFF;
     fn_80008BA8(buf + 0x2060, req->unk_8, req->unk_C);
+#ifndef __MWERKS__
+    fzgx_save_pack_payload(req->unk_10, buf + 0x2060, req->unk_C);
+#endif
     fn_80008BEC((void *)&info, 0, sizeof(info));
     info.unk_0 = req->unk_10;
     info.unk_10 = size2;
@@ -8280,7 +8314,12 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
         strncpy((void *)name, (void *)((char *)second->name), 8);
         name[8] = 0;
         size -= 0x2060;
+#ifdef __MWERKS__
         sprintf(name, (const char *)"%s%05X%08X", name, (u32)(((OSGetTime() >> 32) << 12) >> 12), OSGetTick());
+#else
+        /* the format reads and writes name: undefined behaviour with a host sprintf */
+        { char prefix[sizeof(name)]; strcpy(prefix, name); sprintf(name, (const char *)"%s%05X%08X", prefix, (u32)(((OSGetTime() >> 32) << 12) >> 12), OSGetTick()); }
+#endif
         if (fn_1_45730(((char **)lbl_1_data_35BDC)[lbl_801A66B4], &file) != 0) {
             fn_1_458A0(&file, buf + 0x60, 0x2000, 0);
             fn_1_45850(&file);
@@ -8294,6 +8333,9 @@ void fn_1_C0E00(SaveReq *req, McFile *first, McFile *second) {
     if (second->info != 0) {
         OSReport((const char *)"mem_size: %d\n", size);
         fn_80008BA8(buf + 0x2060, second->info, size);
+#ifndef __MWERKS__
+        fzgx_save_pack_payload(second->type, buf + 0x2060, size);
+#endif
     }
     fn_80008BEC((void *)&info, 0, sizeof(info));
     info.unk_0 = second->type;
@@ -8399,6 +8441,9 @@ void fn_1_C17D0(void *arg0, McFile *file, McFile *prev) {
 	file->time = lbl_1_bss_7AB90;
 	strncpy((char *)file->name, lbl_1_bss_7AB94, 0x20);
 
+#ifndef __MWERKS__
+		val = 0; /* retail leaves a register value for another file type */
+#endif
 	if (file->type == 2) {
 		val = 0x3EA8;
 	} else if (4 == file->type) {
@@ -8433,6 +8478,10 @@ void fn_1_C1ACC(uptr arg0, McFile *arg1, void *unused2) {
         fn_1_46B4((int)lbl_801A6410, arg1->info, (void *)"memcard.c", 0x3396);
         arg1->info = 0;
     }
+#ifndef __MWERKS__
+    idx = 0; /* retail leaves register values when arg1 is in neither list */
+    which = 0;
+#endif
     for (i = 0; i < 127; i++) {
         if (&lbl_1_bss_77380[0][i] == arg1) {
             idx = i;

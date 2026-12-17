@@ -233,5 +233,50 @@
   "file": "src/rel/main_rel/ghost.c",
   "fn": "fn_1_EB8F4",
   "why": "r490: `courseA - 1` (courseA = row of fn_1_12EF80's table, -1..10; -1 when not found): a negative index is rebuilt outside MWCC from lbl_1_data_3E53C (`(s32)courseIndex < 0` branch, M-058 pattern, retail reads the last words of that table); the lowest index is (-1 - 1) * 6 - 1 = -13, inside the 30 words the branch covers. The audit does not read a signed test of an unsigned index as a guard"
+ },
+ {
+  "file": "src/rel/main_rel/game_pal32k_regional.c",
+  "fn": "fn_1_36B10",
+  "why": "r350, writers verified: `lbl_1_bss_3C2A` is written only by fn_1_36330 (= -1, line 5685) and by fn_1_36B10 itself (`= lbl_1_bss_50E8`); every other writer of lbl_1_bss_50E8 stores 0x25..0x2B (0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 39/40, 42, 45) and the 0x24 case is remapped to 0x27/0x28 before the copy, so a stored id is >= 0x25 and `- 0x24` is 1..9 (lbl_1_data_5ABC has 11 entries). Both are .bss s16 (0 at load), but fn_1_36330 (no return/goto in its body) sets 3C2A = -1 and then 50E8 (0x25/0x27/0x28 on both branches of the if at the end) before it returns, and the mode table lbl_1_data_460 runs MD_GAME as {fn_1_36330 init, fn_1_36B10 update, fn_1_37AA8, fn_1_37E98 exit} (fn_1_3F038 also calls fn_1_36330 before fn_1_36B10), so the first update sees 50E8 != -1, takes the `3C2A != -1` exit() guard false (3C2A == -1), and stores the id before the `update()` index; 0 - 0x24 is never formed | PAL twin game_pal32k_regional.c: the same writers (lbl_1_bss_50E8 = 42/45/0x26/0x25/0x27+mode/0x2A/0x28/0x27/0x25/(any != 0)+39/40/0x29/0x2B, game_pal32k_regional.c 1610-6962, none below 0x25 except the 0x24 case remapped at 5881-5885; lbl_1_bss_3C2A = -1 at 5581 and = 50E8 at 5892), the same `!= -1` guard before exit()"
+ },
+ {
+  "file": "src/rel/main_rel/game_pal32k_regional.c",
+  "fn": "fn_1_37E98",
+  "why": "r350: same proof as fn_1_36B10. The body runs only `if (lbl_1_bss_3C12 != 0)`; 3C12 is set to 1 on entry of fn_1_36330 and cleared at the end of fn_1_37E98 itself, and no callee between that store and the `3C2A = -1` (line 5685) switches modes; the other caller, fn_1_924 (`96A = 36; fn_1_37E98()`), goes through the same 3C12 test. The `exit()` index is guarded by `lbl_1_bss_3C2A != -1` and the remaining values are ids >= 0x25 (see fn_1_36B10), so `lbl_1_bss_3C2A - 0x24` is never negative | PAL twin game_pal32k_regional.c: the same writers (lbl_1_bss_50E8 = 42/45/0x26/0x25/0x27+mode/0x2A/0x28/0x27/0x25/(any != 0)+39/40/0x29/0x2B, game_pal32k_regional.c 1610-6962, none below 0x25 except the 0x24 case remapped at 5881-5885; lbl_1_bss_3C2A = -1 at 5581 and = 50E8 at 5892), the same `!= -1` guard before exit()"
+ },
+ {
+  "file": "src/rel/main_rel/game_pal32k_regional.c",
+  "fn": "fn_1_2CBAC",
+  "why": "r350, writers verified: `unk_A6` (Obj3C30 +0xA6) has one writer, fn_1_3ED8C (`setup->unk_A6 = course` when lbl_1_data_5B7C == 1, else 0xFF), called from 10 sites (sel.c x2, title.c x4, title/operation.c, operation_b.c, replay_mode.c, story_mode_b.c) that all precede the game mode (MD_GAME) and set the setup it runs on; with 5B7C == 1 only sel.c fn_10_D2C `case 1` (unk_0 == 1) calls it (the other callers set 0/2/3/5/6 first) with `course = lbl_1_bss_8B3A0.unk_8C & 0xFF`. unk_8C is restored from the memcard save (fn_1_AA590 copies 6 bytes into 8B3A0+0x8C) and can be 0 there, but the course select init fn_10_1F9C (SMD_SEL_COURSE, listed before SMD_SEL_MACHINE) runs `while (!fn_10_A7DC(unk_8C)) unk_8C++` for every non-0x40000000 flow, and fn_10_A7DC accepts 0 only when `lbl_1_bss_8B3A0.unk_94 & 0x200` (cleared by sel `_prolog`; no store of the tree sets it: the `ori 0x200` of fn_1_AA590 are on another record at +0x8, story/title store 0 / 0x2000000, pilotpoint only ORs 0x40000000); the 0x40000000 branch forces 6..8. So unk_8C >= 1 and `unk_A6 - 1 >= 0` for unk_5 == 1. Residual assumption: MD_GAME is never entered without fn_1_3ED8C having run (lbl_1_data_5B7C is initialised to 1, fn_1_3EF8C only stores while lbl_1_bss_3C12 == 0) | PAL twin game_pal32k_regional.c: fn_1_3ED8C of the PAL file stores unk_A6 = course only for lbl_1_data_5B7C == 1 (else 0xFF) and the sel PAL body sel_pal43k_regional.c passes `course = lbl_1_bss_8B3A0.unk_8C & 0xFF` (2178) after the same `while (!fn_10_A7DC(st->unk_8C)) unk_8C++` loop (2565); fn_1_2CBAC_active() gates the function the same way"
+ },
+ {
+  "file": "src/rel/main_rel/sound_pal45_regional.c",
+  "fn": "fn_1_A52B0",
+  "why": "r350, callers verified: the only caller is fn_1_14A284 (sel_static_disp_c.c; the retail asm of GFZE01 and GFZP01 has that single `bl fn_1_A52B0`, no table or pointer holds the function) and it calls `fn_1_A52B0((u8)(value + 1))` only when `ok = (value + 1 > 30) ? 0 : (value + 1 >= 1)` is non-zero (signed compares), so the index is 1..30 and `(u8)index - 1` is 0..29 (the callee also returns for `(u8)index > 0x1E`); index 0 is unreachable and nothing before lbl_1_rodata_47A8 is read | PAL twin sound_pal45_regional.c: the PAL body (2094-2105) is the USA text; the only call in the tree is sel_static_disp_c.c 1010 (`if (ok != 0) fn_1_A52B0((u8)(value + 1))`, ok = value + 1 in 1..30), a USA file the PAL build compiles unchanged (no PAL fragment of it defines the call)"
+ },
+ {
+  "file": "src/rel/pilotpoint/pilotpoint_pal54k_regional.c",
+  "fn": "fn_14_8600",
+  "why": "r340: `id` was assigned `OSGetTick() % 10 + 0x1F` two lines before: `id - 0x1F` is 0..9 | PAL twin pilotpoint_pal54k_regional.c: same statements at 3955-3961 (`.id = OSGetTick() % 10 + 0x1F` then `lbl_14_data_2F88[... .id - 0x1F]` of the same element; the table has 10 entries, 590)"
+ },
+ {
+  "file": "src/rel/main_rel/background_pal_regional.c",
+  "fn": "fn_1_9D420",
+  "why": "r340: `mlen - 5` / `mlen - 4` are reached only when `diff = mlen - nlen` equals 5 / 4, which implies mlen >= 5 / 4 | PAL twin background_pal_regional.c: same lines 2889-2890 (`diff == 5` / `diff == 4` before `model[mlen - 5]` / `model[mlen - 4]`)"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b_pal56w_regional.c",
+  "fn": "fn_1_7AA50",
+  "why": "r340: `c[k].keys[0]` is read just before: the curve has at least one key (retail indexes the same way) | PAL twin screen_effect_b_pal56w_regional.c: same lines 1691-1722 (`c[k].keys[0]` is read in the test just before each `keys[c[k].count - 1]`)"
+ },
+ {
+  "file": "src/dol/dvd/regional/dvdfs.c",
+  "fn": "DVDConvertEntrynumToPath",
+  "why": "r340: same as ARCConvertEntrynumToPath: reached only when `loc == maxlen`, maxlen is the caller's buffer size (SDK contract) | PAL twin dvdfs.c: same function (regional/dvdfs.c 228-232)"
+ },
+ {
+  "file": "src/rel/customize/toolkit_b_pal_regional.c",
+  "fn": "fn_3_255DC",
+  "why": "r340 (USA entry): the slider walks a list that has at least one entry (`lbl_3_bss_7EBB0[index]` is read right after); `next > last` / `next < 0` wrap inside the list | PAL twin toolkit_b_pal_regional.c 5588-5612: the same two do-while loops. lbl_3_bss_7EC02 is the count of unlocked machines that fn_3_7E5C builds (_prolog.c 7920-7931), 0 only when no machine is unlocked, which a save never holds (fn_1_F7A20 -> fn_1_F7B2C unlocks the machines flagged in fn_1_8D5F0 on a reset save) and for which `while (!fn_1_F7BE4(table[index]))` would spin on retail too"
  }
 ]

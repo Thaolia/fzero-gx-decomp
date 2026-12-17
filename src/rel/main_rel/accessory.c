@@ -3298,6 +3298,9 @@ void fn_1_107930(fn_1_107930_Object *arg) {
             v0->unk_4 = arg0->unk_8C;
         }
         {
+#ifndef __MWERKS__
+            if (v0 != NULL)  /* all 0x46 slots in use; retail dispatches through low memory */
+#endif
             lbl_1_data_401A8[v0->unk_8](v0);
         }
     }

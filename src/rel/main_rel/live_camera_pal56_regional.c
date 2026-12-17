@@ -1385,11 +1385,19 @@ u8 fn_1_12850(void) {
 /* fzgx:begin fn_1_12860 */
 u32 fn_1_12860(void *src, void *dst) {
     Obj_1_bss_1800 *state = &lbl_1_bss_1800;
+#ifndef __MWERKS__
+    u32 *out;
+#endif
 
     state->unk_0 = src;
     state->unk_4 = dst;
     state->unk_8 = 0;
+#ifdef __MWERKS__
     return fn_1_1289C((u32 *)state)[0];
+#else
+    out = fn_1_1289C((u32 *)state);
+    return out != NULL ? out[0] : 0;  /* NULL: empty or degenerate LZ header; retail reads low memory */
+#endif
 }
 /* fzgx:end fn_1_12860 */
 

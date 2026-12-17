@@ -247,6 +247,11 @@ void fn_1_98634(f32 value) {
 void fn_1_98640(BurnerObj *src) {
     BurnerObj *obj = fn_1_986A4();
 
+#ifndef __MWERKS__
+    if (obj == NULL) {  /* the 120-object pool is full; retail copies into low memory */
+        return;
+    }
+#endif
     fn_800794F0(obj, src, sizeof(BurnerObj));
     fn_1_98804(obj);
     lbl_1_data_27DE0[obj->type].init(obj);

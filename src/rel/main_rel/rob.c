@@ -3914,7 +3914,11 @@ static inline char *lookup(PartEntry *tbl, u32 n, u32 kind, u32 idx) {
             return tbl[j].node;
         }
     }
+#ifdef __MWERKS__
     return 0;
+#else
+    return "";  /* no name for this (kind, index): the callers strcpy() the result; retail copies low memory there */
+#endif
 }
 
 /* Hooks a slot up to animation entry ID; slot 0 also retargets the car node. */

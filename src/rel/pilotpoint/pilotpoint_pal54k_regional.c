@@ -5146,7 +5146,9 @@ void fn_14_BCF8(void) {
 #endif
 extern size_t strlen(const char *);
 extern char *strncpy(char *, const char *, size_t);
+#ifdef __MWERKS__
 extern s16 lbl_1_bss_968;
+#endif
 FZGX_SC
 void fn_14_C4F4(void) {
 }

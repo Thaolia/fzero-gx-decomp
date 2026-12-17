@@ -1845,6 +1845,9 @@ void fn_1_7ECB8(Car *car, u32 part, u32 flags, f32 arg3) {
             } else if ((s16)part == 2) {
                 model = fn_1_14DDF4(car->unk_3A0);
             }
+#ifndef __MWERKS__
+            if (model != NULL)  /* a part other than 1 or 2, or a record that has no point; retail reads low memory */
+#endif
             lbl_8006E0A4(model);
         }
         fn_1_7ECB8_light(fn_1_7ECB8_fade(HW_F32(0x2C), 0.15000000074505807, 0.05000000074505806f));
@@ -8660,6 +8663,11 @@ f32 fn_1_8C48C(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_50.x;
 }
 /* fzgx:end fn_1_8C48C */
@@ -8676,6 +8684,11 @@ f32 fn_1_8C4BC(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_50.y;
 }
 /* fzgx:end fn_1_8C4BC */
@@ -8692,6 +8705,11 @@ f32 fn_1_8C4EC(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_50.z;
 }
 /* fzgx:end fn_1_8C4EC */
@@ -8710,6 +8728,11 @@ f32 fn_1_8C51C(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_5C.x;
 }
 /* fzgx:end fn_1_8C51C */
@@ -8726,6 +8749,11 @@ f32 fn_1_8C54C(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_5C.y;
 }
 /* fzgx:end fn_1_8C54C */
@@ -8742,6 +8770,11 @@ f32 fn_1_8C57C(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_5C.z;
 }
 /* fzgx:end fn_1_8C57C */
@@ -8760,6 +8793,11 @@ f32 fn_1_8C5AC(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_68;
 }
 /* fzgx:end fn_1_8C5AC */
@@ -8776,6 +8814,11 @@ u32 fn_1_8C5DC(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_118;
 }
 /* fzgx:end fn_1_8C5DC */
@@ -8792,6 +8835,11 @@ u32 fn_1_8C60C(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_88;
 }
 /* fzgx:end fn_1_8C60C */
@@ -8808,6 +8856,11 @@ u32 fn_1_8C63C(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_8C;
 }
 /* fzgx:end fn_1_8C63C */
@@ -8826,6 +8879,11 @@ u32 fn_1_8C66C(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return *addr->unk_49C->unk_90;
 }
 /* fzgx:end fn_1_8C66C */
@@ -8842,6 +8900,11 @@ f32 fn_1_8C6A0(u32 index) {
         car = 0;
     }
 
+#ifndef __MWERKS__
+    if (car == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return *car->unk_49C->unk_94;
 }
 /* fzgx:end fn_1_8C6A0 */
@@ -8859,6 +8922,11 @@ u32 fn_1_8C6D4(u32 index) {
         car = 0;
     }
 
+#ifndef __MWERKS__
+    if (car == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return car->unk_49C->unk_B8[0];
 }
 /* fzgx:end fn_1_8C6D4 */
@@ -8877,6 +8945,11 @@ u32 fn_1_8C704(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_D8[0];
 }
 /* fzgx:end fn_1_8C704 */
@@ -8895,6 +8968,11 @@ f32 fn_1_8C734(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_F8;
 }
 /* fzgx:end fn_1_8C734 */
@@ -8911,6 +8989,11 @@ f32 fn_1_8C764(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_FC;
 }
 /* fzgx:end fn_1_8C764 */
@@ -8927,6 +9010,11 @@ f32 fn_1_8C794(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_100;
 }
 /* fzgx:end fn_1_8C794 */
@@ -8945,6 +9033,11 @@ u8 fn_1_8C7C4(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_115;
 }
 /* fzgx:end fn_1_8C7C4 */
@@ -8961,6 +9054,11 @@ u8 fn_1_8C7F4(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_116;
 }
 /* fzgx:end fn_1_8C7F4 */
@@ -8977,6 +9075,11 @@ u16 fn_1_8C824(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_104;
 }
 /* fzgx:end fn_1_8C824 */
@@ -8993,6 +9096,11 @@ f32 fn_1_8C854(u32 index) {
         addr = 0;
     }
 
+#ifndef __MWERKS__
+    if (addr == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return addr->unk_49C->unk_108;
 }
 /* fzgx:end fn_1_8C854 */
@@ -9008,6 +9116,11 @@ u32 fn_1_8C884(u32 arg0) {
     } else {
         p = 0;
     }
+#ifndef __MWERKS__
+    if (p == 0) {
+        return 0;  /* car table absent: retail reads low memory */
+    }
+#endif
     return (p->unk_118 << 2) + __cntlzw(p->unk_15C);
 }
 /* fzgx:end fn_1_8C884 */

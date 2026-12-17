@@ -95,6 +95,8 @@ USR over every file scanned (definitions, views and reads live in different file
               a typed read of their own members cannot be told from a native read of bytes; W-cast sees the direct casts), a record
               copied by value out of the table (`FxRec v = *r;` then `v.x`), pointers loaded from raw offsets, two calls deep.
               `--no-blob` skips it. Fixture: tools/portable/byteshapes_fixture.c, `byteshapes_check.py`.
+              An object defined in several files (the USA unit and each PAL fragment) is the LONGEST definition, not their concatenation (r820: a 3x table
+              made a read at 0xB8 of the 0xA8-byte customize `lbl_3_data_0` fall "inside" it).
 
 Disc data read natively through pointers into loaded files is also the D check of lp64_audit.py (not repeated).
 Each finding carries `sev`: `high` (initialiser evidence for the object, or a double split read), `medium`
@@ -1779,7 +1781,10 @@ def merge(results):
                 defs[d["key"]] = dict(d)
             else:
                 cur["words"] = (cur["words"] + d["words"])[:64]
-                cur["bvals"] = (cur.get("bvals", []) + d.get("bvals", []))[:BVAL_CAP]
+                # one object defined in several files (the USA unit and each PAL fragment): every definition is complete, so the table
+                # is the longest one, never their concatenation (a 3x table made a read at 0xB8 of an 0xA8-byte one "inside" it, r820)
+                if len(d.get("bvals", [])) > len(cur.get("bvals", [])):
+                    cur["bvals"] = list(d["bvals"])
                 cur["hostadj"] = cur.get("hostadj", False) or d.get("hostadj", False)
                 cur["wrapped"] |= d["wrapped"]
                 cur["data"] |= d["data"]

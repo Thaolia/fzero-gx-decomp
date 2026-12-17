@@ -2437,7 +2437,10 @@ static char iv_data_64194[] = "goma_%d";
     : (a) < 0x6437C ? iv_data_64194 + ((a) - 0x64194) \
     : (a) < 0x64458 ? (char *)lbl_17_data_6437C + ((a) - 0x6437C) \
     : (char *)lbl_17_data_6445C + ((a) - 0x6445C))
-#define IV_DATA(base, off) (((void)(base), IV_DATA_ABS(0x60000 + (off))))
+/* Every PAL offset of this file is the USA one + 0x23D4 (0x6550 here is 0x417c in interview.c) while the table above names the
+   USA objects, so the offset goes back to the USA address; without it every IV_DATA ran past lbl_17_data_6445C (0x8C bytes).
+   The PAL bytes at these offsets were not compared with the USA objects'. */
+#define IV_DATA(base, off) (((void)(base), IV_DATA_ABS(0x60000 + (off) - 0x23D4)))
 #endif
 extern char lbl_17_data_62CDC[8];
 extern char lbl_17_data_62CE4[7];

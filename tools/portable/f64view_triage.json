@@ -3,5 +3,57 @@
   "file": "src/dol/av/avdisp_tail.c",
   "fn": "fn_800794F0",
   "why": "fn_800794F0 is the 16-bytes-per-pass word copy loop of the AV display code (`((u32 *)dst)[i] = ((u32 *)src)[i]`, four words, then the tail): the u32 loads and stores over the u16 pairs of lbl_14_data_2AB4 / lbl_10_bss_1C / lbl_14_bss_110 move the bytes unchanged in either byte order, nothing computes on the number (read 2026-12-12, r810)"
+ },
+ {
+  "file": "src/dol/av/regional/avdisp_tail_pal41_r2.c",
+  "fn": "fn_800794F0",
+  "why": "r820: the PAL twin of the entry above (avdisp_tail_pal41_r2.c has the same 16-byte word copy loop, `((u32 *)dst)[i] = ((u32 *)src)[i]` four times then a byte tail): the u32 loads and stores over the u16 pairs of lbl_14_data_2AB4 / lbl_10_bss_1C / lbl_14_bss_110 move the bytes unchanged in either byte order, nothing computes on the number"
+ },
+ {
+  "fn": "GXInitTexObj",
+  "class": "F-split",
+  "obj": "lbl_8019F158",
+  "why": "r820: lbl_8019F158 is a GXTexObj, an opaque `u32 dummy[8]` (avdisp_mtx.c:7 / movie.c) that no code reads or writes through its words: it is filled by GXInitTexObj / GXInitTexObjLOD and read only by GX calls (GXGetTexObjWidth / GXLoadTexObj in fn_80073778) through the same __GXTexObjInt view struct (loadCnt u16 at +0x1C, loadFmt / flags u8 at +0x1E / +0x1F), so every access of the bytes uses the host's own layout of that struct; the object has no initialiser (zero). Rows of GXTexture.c and its PAL fragments GXTexture_pal57_r1.c / _r2.c"
+ },
+ {
+  "fn": "GXInitTexObj",
+  "class": "F-split",
+  "obj": "sTexUV",
+  "why": "r820: sTexUV is a GXTexObj, an opaque `u32 dummy[8]` (avdisp_mtx.c:7 / movie.c) that no code reads or writes through its words: it is filled by GXInitTexObj / GXInitTexObjLOD and read only by GX calls (GXGetTexObjWidth / GXLoadTexObj in fn_80073778) through the same __GXTexObjInt view struct (loadCnt u16 at +0x1C, loadFmt / flags u8 at +0x1E / +0x1F), so every access of the bytes uses the host's own layout of that struct; the object has no initialiser (zero). Rows of GXTexture.c and its PAL fragments GXTexture_pal57_r1.c / _r2.c"
+ },
+ {
+  "fn": "spline_clear_7F0A0",
+  "obj": "lbl_1_bss_7F0A0",
+  "why": "r820: `*(unsigned long long *)&lbl_1_bss_7F0A0.v00 = 0` (called by fn_1_F7A20) stores zero over v00 + v04: zero is the same bytes in either byte order, and no other code in the tree names lbl_1_bss_7F0A0, so nothing reads the pair as a number"
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_B4AC0",
+  "why": "r820: the four rows come from the flow-insensitive local v26 of fn_1_B4AC0, which holds a card entry (fn_1_AAB98_Entry: lbl_1_bss_716C8[], lbl_1_bss_71810, lbl_1_bss_D58 callers) and is reloaded from `v20->unk_24` (the 0xF0-byte heap object fn_1_AAB98_Obj of fn_1_4630) right before each `((fn_1_AAB98_Obj *)v26)->unk_8` / `->unk_10` access (memcard.c lines 8457, 8458, 8540-8543, 8620-8622): the u32 / s32 members are read at their own offsets of the Obj, not of the entry's two s16 (unk_8, unk_A)"
+ },
+ {
+  "file": "src/rel/main_rel/live_camera.c",
+  "obj": "live_camera_state",
+  "leaf": "unk_18[5]",
+  "class": "F-split",
+  "why": "r820: unk_18[5] is the generic f32 backing of the menu run (live_camera_state.h); the s16 accesses at +0x2C / +0x2E (lbl_1_bss_1160 + 0x14 / +0x16) and +0x608 (+0x5F0, the row count) are s16 members of retail objects, and the only f32 accesses of the run are the Vec at +0..+0xB, +0xC and +0x10 (fn_1_DA34 / fn_1_E688 / fn_1_F3D0 macros), which do not overlap them: no float is ever read from, or an s16 written over, the same bytes"
+ },
+ {
+  "file": "src/rel/main_rel/live_camera.c",
+  "obj": "live_camera_state",
+  "leaf": "unk_18[380]",
+  "class": "F-split",
+  "why": "r820: unk_18[380] is the generic f32 backing of the menu run (live_camera_state.h); the s16 accesses at +0x2C / +0x2E (lbl_1_bss_1160 + 0x14 / +0x16) and +0x608 (+0x5F0, the row count) are s16 members of retail objects, and the only f32 accesses of the run are the Vec at +0..+0xB, +0xC and +0x10 (fn_1_DA34 / fn_1_E688 / fn_1_F3D0 macros), which do not overlap them: no float is ever read from, or an s16 written over, the same bytes"
+ },
+ {
+  "obj": "lbl_17_bss_4",
+  "leaf": "unk_0",
+  "class": "F-split",
+  "why": "r820: byte 0 of lbl_17_bss_4 is the one-byte flag (`fn_17_72BC__lbl_17_bss_3__fzgx_offset_1`, retail bss_3 + 1) that get_entry / fn_17_750C_get_entry / fn_17_7A74_entry store 0 or 1 into and fn_17_7728 tests: every real access is a u8 at +0; the u32 view of unk_0 occurs only in layout-primer reads (`s = ...` in .fzgxpool functions, never called)"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b.c",
+  "fn": "screen_effect_b_bss_order",
+  "why": "r820: a static bss-order primer (`*(u8 *)&lbl_1_bss_6D77C = 0;` ...) that nothing calls (no reference to screen_effect_b_bss_order in the tree); the link strips it (strip_allow.txt)"
  }
 ]

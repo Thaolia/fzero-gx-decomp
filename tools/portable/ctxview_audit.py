@@ -72,7 +72,8 @@ Ranks (the class in the key is V-slot, V-alias or V-name; the rank is only the s
                  reads it through ad_ctxview (key = cls|file|fn|"view vs other (other_file): members")
   --raw / --from-raw  dump / reload the merged scan (records and evidence) to iterate on the judgement
   --triage FILE  rows a person read and cleared: tools/portable/ctxview_triage.json by default, a list of
-                 {file, view, [other], [fn], [line], why}; they become `triaged`
+                 {file, view, [other], [fn], [line], why}; they become `triaged` (r820: an entry of the USA file also closes the
+                 row of its PAL/JP twin, see usa_twin)
 `--help` does not scan anything. The port checkout (.fzgx/portable/port or $FZGX_PORT) provides the compat headers
 the host parse needs, as for libembed_audit.py. The per-file scan lives in ctxview_scan.py and is cached in
 .fzgx/portable/scan_cache (valid while the file, its includes, ctxview_scan.py and _clang.py are unchanged; the
@@ -432,6 +433,16 @@ def scan_files(jobs):
     return allrecs, dict(incs_by_module), ev
 
 
+
+def usa_twin(path):
+    """r820: the USA file a PAL/JP copy (`x_palNN_regional.c`, `x_regional.c`, `regional/x_palNN_rN.c`, `regional/x.c`) is the
+    regional twin of. A triage entry of the USA file (same view, other record and function) closes the row of its twin: the
+    copy holds the same function over the same records, and the entries' reasons are about the records."""
+    if "_regional.c" not in path and "/regional/" not in path:
+        return path
+    return re.sub(r"(?:_pal\w*?)?(?:_r\d+)?(?:_regional)?\.c$", ".c", path.replace("/regional/", "/"))
+
+
 def main():
     port = Path(opt("--port") or os.environ.get("FZGX_PORT") or ROOT / ".fzgx/portable/port")
     rev = opt("--rev")
@@ -472,8 +483,9 @@ def main():
     triage_file = Path(opt("--triage") or Path(__file__).with_name("ctxview_triage.json"))
     triage = json.loads(triage_file.read_text()) if triage_file.exists() and "--no-triage" not in sys.argv else []
     for f in findings:
+        twin = usa_twin(f["file"])
         for t in triage:
-            if (t["file"] == f["file"] and t.get("view", f["view"]) == f["view"]
+            if (t["file"] in (f["file"], twin) and t.get("view", f["view"]) == f["view"]
                     and t.get("other", f["other"]) == f["other"] and t.get("line", f["line"]) == f["line"]
                     and t.get("fn", f["fn"]) == f["fn"]):
                 f["rank"], f["triaged"] = "triaged", t["why"]

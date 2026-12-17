@@ -222,5 +222,26 @@
   "member": "unk_DC",
   "verdict": "safe",
   "why": "r740: the memcard work object is allocated by fn_1_AAB98 as sizeof(fn_1_AAB98_Obj) (memcard.c:2112, memcard_card.h) and fn_1_AAB98_Obj::unk_8C / unk_DC sit at host 0x90 / 0xF0, the offsets of this view (measured by the audit; MemcardCard, CardMgr and B03CC_Work all agree); the `CarProgress` link of the audit is the heap free fn_1_46B4:1 (37 unrelated records)"
+ },
+ {
+  "file": "src/dol/av/regional/game_main_r1.c",
+  "view": "Module",
+  "member": "entry",
+  "verdict": "safe",
+  "why": "r820: the three PAL sub-range fragments of game_main.c (whose USA row is `unread`, view at retail 0x34): only game_main_r2.c:206 names `((Module *)module)->entry`, as the `field` argument of FZGX_MODULE_ENTRY, which rel_module.h expands outside __MWERKS__ to fzgx_platform_module_entry(image, which) WITHOUT evaluating `field`; r1/r3 declare the typedef and never use it. The host never dereferences the 32-bit disc-image slot (the entry comes from the platform layer)"
+ },
+ {
+  "file": "src/dol/av/regional/game_main_r2.c",
+  "view": "Module",
+  "member": "entry",
+  "verdict": "safe",
+  "why": "r820: the three PAL sub-range fragments of game_main.c (whose USA row is `unread`, view at retail 0x34): only game_main_r2.c:206 names `((Module *)module)->entry`, as the `field` argument of FZGX_MODULE_ENTRY, which rel_module.h expands outside __MWERKS__ to fzgx_platform_module_entry(image, which) WITHOUT evaluating `field`; r1/r3 declare the typedef and never use it. The host never dereferences the 32-bit disc-image slot (the entry comes from the platform layer)"
+ },
+ {
+  "file": "src/dol/av/regional/game_main_r3.c",
+  "view": "Module",
+  "member": "entry",
+  "verdict": "safe",
+  "why": "r820: the three PAL sub-range fragments of game_main.c (whose USA row is `unread`, view at retail 0x34): only game_main_r2.c:206 names `((Module *)module)->entry`, as the `field` argument of FZGX_MODULE_ENTRY, which rel_module.h expands outside __MWERKS__ to fzgx_platform_module_entry(image, which) WITHOUT evaluating `field`; r1/r3 declare the typedef and never use it. The host never dereferences the 32-bit disc-image slot (the entry comes from the platform layer)"
  }
 ]

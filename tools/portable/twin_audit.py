@@ -30,6 +30,13 @@ name; K&R definitions are parsed as function definitions.
 
 A function whose logic differs between regions shows up as a false positive: triage by reading both.
 
+A regional block with no function definition (`/* fzgx:begin f */ /* fzgx:end f */`, 1,032 of 1,439 empty blocks of the PAL files at
+r820: the function body sits in the file's prologue, e.g. memcard_pal56w_regional.c) is compared through the prologue's definition of
+the same name; before r820 such a block had no body, so none of the checks above saw it (recall hole: every host adaptation of the USA
+twin missing in those copies was silent). A block with no definition anywhere in its file stays unchecked (also for `host-conditional`: the USA unit builds the function, with its guards).
+The names a USA host guard declares count as present when the regional prologue declares or defines them under a host guard (a guarded helper
+need not be called by the function).
+
 Rank (r240). A row that needs no human reading is ranked and leaves the default output and `--json`
 (it becomes level LOW, which `--min medium` hides; the audited keys of auditall.py stay one per remaining row):
   auto-harmless     both declarations are identical after expanding the object-like macros visible to each
@@ -60,9 +67,11 @@ import re
 import subprocess
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+warnings.filterwarnings("ignore", category=SyntaxWarning)    # eval_cond evaluates #if text such as `0(1)`
 
 BEGIN_RE = re.compile(r"^/\* fzgx:begin (\w+)((?: [a-z]+)*) \*/\s*$")
 END_RE = re.compile(r"^/\* fzgx:end (\w+) \*/\s*$")
@@ -245,7 +254,7 @@ def decl_names(unit):
                 if depth == 0:
                     break
         head = u[:u.index("{")] + " " + u[k + 1:]
-    head = head.split("=")[0]
+    head = re.sub(r"__(?:declspec|attribute__)\s*\(+[^()]*\)+", " ", head.split("=")[0])
     if re.match(r"\s*typedef\b", head):
         t = re.sub(r"\[[^\]]*\]", " ", head).rstrip("; \n")
         t = re.sub(r"\(\s*\*\s*(\w+)\s*\)\s*\(.*", r" \1 ", t, flags=re.S)
@@ -281,7 +290,16 @@ def index_units(units):
     return idx
 
 
+def unit_name(unit):
+    """Name of a function definition unit: the identifier before the first `(` once `__declspec(...)`/`__attribute__((...))` are dropped."""
+    head = re.sub(r"__(?:declspec|attribute__)\s*\(+[^()]*\)+", " ", unit[:unit.index("{")])
+    m = re.search(r"(\w+)\s*\(", head)
+    return m.group(1) if m else ""
+
+
 class Block:
+    in_prologue = False
+
     def __init__(self, name, text):
         self.name = name
         self.raw = text
@@ -311,17 +329,67 @@ class TuFile:
                 continue
             (buf if cur else pro).append(ln)
         self.pro = "\n".join(pro)
-        self._index, self._blocks = None, {}
+        self._index, self._blocks, self._hunits, self._pdefs, self._pguard, self._ctx = None, {}, None, None, None, None
+
+    def host_units(self):
+        if self._hunits is None:
+            self._hunits = top_level(host_view(strip_comments(self.pro)))
+        return self._hunits
 
     @property
     def index(self):
         if self._index is None:
-            self._index = index_units(top_level(host_view(strip_comments(self.pro))))
+            self._index = index_units(self.host_units())
         return self._index
+
+    def pro_defs(self, name):
+        """The text of the function definition(s) `name` in the prologue: as written (guards kept) when there is one,
+        else the host view's (a definition per arm of a conditional would count twice)."""
+        if self._pdefs is None:
+            self._pdefs, self._pguard, self._pheads, stack = {}, {}, [], []
+            for u in top_level(strip_comments(self.pro)):
+                m = re.match(r"#\s*(ifdef|ifndef|if|endif)\b(.*)", u)
+                if m and m.group(1) != "endif":
+                    stack.append(u if re.search(r"__MWERKS__|FZGX_RETAIL_LAYOUT", m.group(2)) else None)
+                elif m and stack:
+                    stack.pop()
+                elif is_function_def(u):
+                    self._pdefs.setdefault(unit_name(u), []).append(u)
+                    open_ = [g for g in stack if g]
+                    # a helper defined under a host guard of the prologue declares its name under that guard
+                    self._pguard.setdefault(unit_name(u), []).append("\n".join(open_ + [u] + ["#endif"] * len(open_)))
+                    if open_:
+                        head = u[:u.index("{")].rstrip() + ";"
+                        self._pheads.append("\n".join(open_ + [head] + ["#endif"] * len(open_)))
+        defs = self._pdefs.get(name, [])
+        if len(defs) > 1:
+            defs = [u for u in self.host_units() if is_function_def(u) and unit_name(u) == name]
+        return defs
+
+    def pro_context(self, name):
+        """The prologue text that may carry the host guards of function `name` defined in the prologue (an empty block): the
+        prologue without any function definition (guarded declarations, macros), plus the non-block helpers `name` calls
+        (transitively). A guard that sits in ANOTHER function of the prologue must not hide a missing one in this function."""
+        if self._ctx is None:
+            self._ctx = "\n".join(u for u in top_level(strip_comments(self.pro)) if not is_function_def(u))
+        self.pro_defs("")
+        seen, work, out = {name}, [name], []
+        while work:
+            for w in IDENT_RE.findall("\n".join(self._pdefs.get(work.pop(), []))):
+                if w not in seen and w not in self.raw and w in self._pdefs:
+                    seen.add(w)
+                    work.append(w)
+                    out.extend(self._pguard[w])
+        # the other helpers the prologue defines under a host guard: their names are declared there (heads only, no bodies)
+        return self._ctx + "\n" + "\n".join(out + self._pheads)
 
     def block(self, name):
         if name not in self._blocks:
-            self._blocks[name] = Block(name, self.raw[name])
+            b = Block(name, self.raw[name])
+            if not b.body and self.pro_defs(name):
+                b = Block(name, "\n".join(self.pro_defs(name)))
+                b.in_prologue = True
+            self._blocks[name] = b
         return self._blocks[name]
 
 
@@ -817,8 +885,11 @@ def compare(usa_tf, usa_b, reg_tf, reg_b, htypes, hdr=None, root=None, rextra=No
                 ue, re_ = marker_evidence(k, uitems, rdecl)
                 rows.append(("HIGH", "marker-fewer", k, f"USA {n}x (via {via(org)}), regional {rm[k][0]}x",
                              {"usa": ue, "regional": [x for _, x in ritems if re.search(r"\b%s\b" % re.escape(k), x)]}))
-    lost = cond_names(usa_b.raw) - cond_names(reg_b.raw) - cond_names(reg_tf.pro)
-    if lost and cond_skeletons(usa_b.raw) <= cond_skeletons(reg_b.raw) | cond_skeletons(reg_tf.pro):
+    rpro = reg_tf.pro_context(reg_b.name) if reg_b.in_prologue else reg_tf.pro
+    lost = cond_names(usa_b.raw) - cond_names(reg_b.raw) - cond_names(rpro)
+    if not reg_b.in_prologue and not reg_b.body:
+        lost = set()    # no definition in the regional file at all: the USA unit's text is the function there (r820)
+    if lost and cond_skeletons(usa_b.raw) <= cond_skeletons(reg_b.raw) | cond_skeletons(rpro):
         lost = set()
     if lost:
         rows.append(("HIGH", "host-conditional", "#if __MWERKS__/FZGX_RETAIL_LAYOUT",

@@ -253,6 +253,8 @@ class Ctx:
         self.rel, self.fn, self.key = rel, fn, key
         self.regions = defaultdict(list)     # path key -> [(start, end)] the path is not NULL in
         self.loops = []                      # (start, end) of the loops
+        self.addr_taken = set()              # local objects whose address is taken: a callee may store through it
+        self.arms = []                       # ((start, end) of the then arm, (start, end) of the else arm) of every if with an else
         self.defs = defaultdict(list)        # local decl id -> [(offset, terms, block (start, end) or None)]
         self.exempt = set()                  # hashes of the member / subscript nodes under an `&`
         self.nguard = 0
@@ -289,6 +291,15 @@ def classify(c, ctx):
             t = canon(t.element_type)
         if r is None or r.kind != K.FIELD_DECL or not nodable(t):
             return None
+        b = kids_expr(c)
+        if len(b) == 1 and not is_ptr(b[0].type):
+            # a member of a local struct / union with no name (`struct { T *value; } v;`, the lifter's one-field carriers): it is a
+            # local in all but spelling, so the definitions that reach the use decide, as for a pointer local
+            bd = peel(b[0])
+            if bd is not None and bd.kind == K.DECL_REF_EXPR and bd.referenced is not None and bd.referenced.kind in (K.VAR_DECL, K.PARM_DECL) \
+                    and (bd.referenced.kind == K.PARM_DECL or local_var(bd.referenced)) and decl_id(bd.referenced) not in ctx.addr_taken \
+                    and any(w in canon(bd.type).spelling for w in ("unnamed", "anonymous")):
+                return ("local", ("S",) + decl_id(bd.referenced) + (c.spelling,), c.spelling)
         return ("node", "M:%s.%s" % (record_name(r, ctx.rel), c.spelling), c.spelling)
     if k == K.ARRAY_SUBSCRIPT_EXPR:
         kk = kids_expr(c)
@@ -414,7 +425,12 @@ def reaching(ctx, decl, pos):
     """The terms of the definitions of a local that reach `pos`: the last one whose block holds `pos`, the ones after it, and the later definitions of
     the loop that holds `pos`."""
     ds = ctx.defs.get(decl, ())
-    before = [d for d in ds if d[0] < pos]
+
+    def sibling(dpos):
+        """The definition lies in one arm of an if/else and the use in the other: one run takes only one of them."""
+        return any((a0 <= dpos < a1 and b0 <= pos < b1) or (b0 <= dpos < b1 and a0 <= pos < a1) for (a0, a1), (b0, b1) in ctx.arms)
+    skipped = [d for d in ds if d[0] < pos and sibling(d[0])]
+    before = [d for d in ds if d[0] < pos and not sibling(d[0])]
     last = None
     for i in range(len(before) - 1, -1, -1):
         blk = before[i][2]
@@ -431,6 +447,8 @@ def reaching(ctx, decl, pos):
         for d in ds:
             if pos <= d[0] < b and not (last is not None and d in use):
                 out.extend(d[1])
+            elif d in skipped and a <= d[0]:
+                out.extend(d[1])          # the other arm of the previous iteration
     return out
 
 
@@ -504,6 +522,20 @@ def ends_flow(s):
     return any(s.kind == K.UNEXPOSED_EXPR and ends_flow(x) for x in s.get_children())
 
 
+def address_taken(c, ctx):
+    """The local objects whose address is taken anywhere in the function (a callee may store through it)."""
+    if c.kind == K.UNARY_OPERATOR and uop(c) == "&":
+        kk = kids_expr(c)
+        q = peel(kk[0]) if kk else None
+        while q is not None and q.kind in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR):
+            b = kids_expr(q)
+            q = peel(b[0]) if b and not is_ptr(b[0].type) else None
+        if q is not None and q.kind == K.DECL_REF_EXPR and q.referenced is not None:
+            ctx.addr_taken.add(decl_id(q.referenced))
+    for x in c.get_children():
+        address_taken(x, ctx)
+
+
 def prepass(c, enclosing_end, ctx, tested):
     """Regions in which a path is not NULL; loops; the nodes a test names."""
     k = c.kind
@@ -515,6 +547,8 @@ def prepass(c, enclosing_end, ctx, tested):
     if k == K.IF_STMT and len(kk) >= 2:
         cond, then = kk[0], kk[1]
         els = kk[2] if len(kk) > 2 else None
+        if els is not None:
+            ctx.arms.append(((then.extent.start.offset, then.extent.end.offset), (els.extent.start.offset, els.extent.end.offset)))
         for want, region in ((True, then), (False, els)):
             if region is None:
                 continue
@@ -565,6 +599,7 @@ def analyse(fd, rel, facts):
     ctx.body = (body.extent.start.offset, body.extent.end.offset)
     calls = set()
     tested = set()
+    address_taken(body, ctx)
     prepass(body, ctx.body[1], ctx, tested)
     for nid, line in tested:
         facts["tested"].append((nid, rel, name, line))
@@ -611,9 +646,12 @@ def analyse(fd, rel, facts):
             elif q.kind == K.ARRAY_SUBSCRIPT_EXPR:
                 ctx.exempt.add(q.hash)
                 b = kids_expr(q)
-                if not b or is_ptr(b[0].type):
+                # the array operand reaches here as a decayed (pointer typed) implicit cast of the member: look at the member itself, so that
+                # `&((T *)0)->arr[i]` (the offsetof idiom) does not count `->arr` as a read
+                pb = peel(b[0]) if b else None
+                if pb is None or is_ptr(pb.type):
                     return
-                q = peel(b[0])
+                q = pb
             elif q.kind == K.UNARY_OPERATOR and uop(q) == "*":
                 ctx.exempt.add(q.hash)
                 return
@@ -915,6 +953,11 @@ def main():
     rk = {"high": 0, "med": 1, "low": 2, "info": 3, "guarded": 4, "triaged": 5}
     rows, seen = [], {}
 
+    def triage_why(s, src):
+        return next((t["why"] for t in triage if t.get("file", s["file"]) == s["file"] and t.get("fn", s["fn"]) == s["fn"]
+                     and t.get("class", s["kind"]) == s["kind"] and t.get("path", s["base"]) == s["base"]
+                     and (not t.get("src") or t["src"] in src)), None)
+
     def judge(kind, info, ch, derived, flags, s):
         """(rank, why or None, text of the origin) of one reason a sink's base may be NULL."""
         sf, sfn, sline, host, extra = info
@@ -975,22 +1018,25 @@ def main():
                         cands.append((kind, v[0], chain(kind, t[1]), t[2], v[2]))
             for kind, info, ch, derived, flags in cands:
                 rank, why, src, hop, what = judge(kind, info, ch, derived, flags, s)
-                if best is None or (rk[rank], PRIO[kind]) < (rk[best[0]], PRIO[best[5]]):
-                    best = (rank, why, src, hop, ch, kind, what)
+                # a triaged origin never hides another one that reaches the same sink: the untriaged candidates compete first
+                tri = why is None and rank != "info" and triage_why(s, src) is not None
+                if best is None or (tri, rk[rank], PRIO[kind]) < (best[7], rk[best[0]], PRIO[best[5]]):
+                    best = (rank, why, src, hop, ch, kind, what, tri)
         if best is None:
             continue
-        rank, why, src, hop, ch, kind, what = best
+        rank, why, src, hop, ch, kind, what, tri = best
         key = (s["file"], s["fn"], s["kind"], s["base"])
         row = seen.get(key)
         ev = dict(src=src, path=ch, hop=hop, vkind=kind)
         if row is not None:
-            if rk[rank] < rk[row["was"]] and row["rank"] != "triaged":
+            if row["rank"] == "triaged":
+                if not tri:
+                    row.update(rank=rank, was=rank, why=why, **ev)      # an origin nobody cleared: the triaged one must not hide it
+            elif not tri and rk[rank] < rk[row["was"]]:
                 row.update(rank=rank, was=rank, **ev)
             continue
         if why is None:
-            why = next((t["why"] for t in triage if t.get("file", s["file"]) == s["file"] and t.get("fn", s["fn"]) == s["fn"]
-                        and t.get("class", s["kind"]) == s["kind"] and t.get("path", s["base"]) == s["base"]
-                        and (not t.get("src") or t["src"] in src)), None)
+            why = triage_why(s, src)
         row = dict(rank=("triaged" if why and rank != "info" else rank), was=rank, cls=s["kind"], file=s["file"], line=s["line"], fn=s["fn"],
                    base=s["base"], what=what + " -> " + s["what"], why=why, **ev)
         seen[key] = row

@@ -50,5 +50,24 @@
   "file": "src/rel/sel/sel_b.c",
   "fn": "fn_10_21C20",
   "why": "r740: view smaller than its object: `*(u8 (*)[816])&lbl_10_data_1E80` is the retail size of `char *lbl_10_data_1E80[34][6]` (34 rows of 24 bytes); the host object has 34 rows of 48 bytes (1632), rows 17..33 stay inside the real object: undefined behaviour only (-Warray-bounds), not a wrong read. Fix (sel_b.c, not this lot): `((uptr (*)[6])lbl_10_data_1E80)[row][column]` on the host"
+ },
+ {
+  "file": "src/dol/SIBios.c",
+  "fn": [
+   "SIGetResponseRaw",
+   "SIGetResponse",
+   "SIGetStatus",
+   "SIGetTypeAsync",
+   "SIGetType"
+  ],
+  "why": "r820: the 32 is the initial value of `lbl_801A64B4` (the SDK's `Chan` of the PAD reset chain: `__cntlzw` of the pending-reset mask, 32 = nothing pending; data unit src/dol/data/lbl_801A64A0.c:105 and the PAL twin). It reaches this `chan` only through Pad.c: `DoReset` (Pad.c:113) stores `__cntlzw(lbl_801A697C__fzgx_offset_4)` and returns when it is 32 BEFORE it calls `SIGetTypeAsync(lbl_801A64B4, ...)` / indexes the PADStatus table; the readers PADTypeAndStatusCallback, PADOriginCallback, PADProbeCallback (PADEnable, UpdateOrigin, SIGetType, SIGetResponse, SIGetStatus under them) are only started by that SIGetTypeAsync / SITransfer chain, one at a time, with the value just set to 0..3 (the masks come from PADInit's 0xF0000000 and `_prolog_b.c` resetBits/recalBits, `0x80000000 >> i` for i < 4). PADSync and PADReset/PADRecalibrate only compare it with 32. The audit is flow-insensitive and does not read a `== 32` early return of another function as the bound of a later call"
+ },
+ {
+  "file": "src/dol/pad/Pad.c",
+  "fn": [
+   "PADTypeAndStatusCallback",
+   "UpdateOrigin"
+  ],
+  "why": "r820: the 32 is the initial value of `lbl_801A64B4` (the SDK's `Chan` of the PAD reset chain: `__cntlzw` of the pending-reset mask, 32 = nothing pending; data unit src/dol/data/lbl_801A64A0.c:105 and the PAL twin). It reaches this index only through the callbacks of this file: `DoReset` (Pad.c:113) stores `__cntlzw(lbl_801A697C__fzgx_offset_4)` and returns when it is 32 BEFORE it calls `SIGetTypeAsync(lbl_801A64B4, ...)` / indexes the PADStatus table; the readers PADTypeAndStatusCallback, PADOriginCallback, PADProbeCallback (PADEnable, UpdateOrigin, SIGetType, SIGetResponse, SIGetStatus under them) are only started by that SIGetTypeAsync / SITransfer chain, one at a time, with the value just set to 0..3 (the masks come from PADInit's 0xF0000000 and `_prolog_b.c` resetBits/recalBits, `0x80000000 >> i` for i < 4). PADSync and PADReset/PADRecalibrate only compare it with 32. The audit is flow-insensitive and does not read a `== 32` early return of another function as the bound of a later call"
  }
 ]

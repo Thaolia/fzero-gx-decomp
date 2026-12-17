@@ -146,5 +146,33 @@
   "cls": "B-raw",
   "fn": "fn_1_156C08",
   "why": "r390: `Sig_fn_8006B55C_Fn8006B55CData` is a signature-only copy of lg.c's controller entry (only its type is named: no field of it is accessed in ranking.c); the pointer comes from lg.c and goes back to lg.c's fn_8006B55C, which reads the flags by name"
+ },
+ {
+  "file": "src/rel/main_rel/rob_pal56w_regional.c",
+  "rec": "RobTrack",
+  "cls": "B-cast",
+  "fn": "fn_1_97F80",
+  "why": "r820: the PAL fragment of rob.c's fn_1_97F80 (same body, same entry): the host-only `rob_track_to_host(&rob->unk_488)` (static helper above the function, added by r820: it was missing from this fragment) converts the .ltt words once, in place, to the host bit-field layout after the same bounded trackCount check as rob.c; the B-cast is the pointer into the loaded file"
+ },
+ {
+  "file": "src/rel/main_rel/rob_pal56w_regional.c",
+  "rec": "RobTrack",
+  "cls": "B-raw",
+  "fn": "rob_track_to_host",
+  "why": "r820: the B-raw row of the host-only rob_track_to_host added to this PAL fragment (same text as rob.c's helper, whose B-raw row is triaged above): it reads each .ltt entry as the big-endian word (FZGX_BE32_LOAD) and stores the decoded kind/volume bit-fields, converting the loaded file once in place"
+ },
+ {
+  "file": "src/rel/main_rel/rob_pal59w_regional.c",
+  "rec": "RobTrack",
+  "cls": "B-cast",
+  "fn": "fn_1_97F80",
+  "why": "r820: the PAL fragment of rob.c's fn_1_97F80 (same body, same entry): the host-only `rob_track_to_host(&rob->unk_488)` (static helper above the function, added by r820 twin lot B: it was missing from this fragment, as it was from pal56w) converts the .ltt words once, in place, to the host bit-field layout after the same bounded trackCount check as rob.c; the B-cast is the pointer into the loaded file"
+ },
+ {
+  "file": "src/rel/main_rel/rob_pal59w_regional.c",
+  "rec": "RobTrack",
+  "cls": "B-raw",
+  "fn": "rob_track_to_host",
+  "why": "r820: the B-raw row of the host-only rob_track_to_host added to this PAL fragment (same text as rob.c's helper, whose B-raw row is triaged above): it reads each .ltt entry as the big-endian word (FZGX_BE32_LOAD) and stores the decoded kind/volume bit-fields, converting the loaded file once in place"
  }
 ]

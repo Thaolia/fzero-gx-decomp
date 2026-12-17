@@ -1,6 +1,572 @@
 [
- {"src": "src/dol/os/OSRtc.c:LockSram:",
-  "why": "SDK idiom: __OSLockSram returns NULL only when the SRAM control block is already locked; the SDK's own callers (OSRtc.c, CARD, DVD error store, OSReset) pair lock and unlock with interrupts disabled in between and dereference without a test, as the Dolphin SDK source does. The decomp keeps the SDK's shape; no second locker exists on the host (single game thread, no re-entry)."},
- {"src": "src/dol/VI.c:getTiming:",
-  "why": "SDK idiom: getTiming returns NULL for a video mode that is not in its table; VIConfigure / __VIInit / the register writers take the mode from the game's own GXRenderModeObj tables (NTSC/PAL/MPAL/EURGB60 modes the table holds) and the Dolphin SDK source dereferences the result unchecked. An unknown mode is not reachable from the decomp's rmode tables."}
+ {
+  "src": "src/dol/os/OSRtc.c:LockSram:",
+  "why": "SDK idiom: __OSLockSram returns NULL only when the SRAM control block is already locked; the SDK's own callers (OSRtc.c, CARD, DVD error store, OSReset) pair lock and unlock with interrupts disabled in between and dereference without a test, as the Dolphin SDK source does. The decomp keeps the SDK's shape; no second locker exists on the host (single game thread, no re-entry)."
+ },
+ {
+  "src": "src/dol/VI.c:getTiming:",
+  "why": "SDK idiom: getTiming returns NULL for a video mode that is not in its table; VIConfigure / __VIInit / the register writers take the mode from the game's own GXRenderModeObj tables (NTSC/PAL/MPAL/EURGB60 modes the table holds) and the Dolphin SDK source dereferences the result unchecked. An unknown mode is not reachable from the decomp's rmode tables."
+ },
+ {
+  "src": "src/dol/av/avdisp_mat.c:fn_80077848:",
+  "why": "fn_80077848 is the material-table reset: it stores 0 into lbl_801A6DA4/DA8/DA0 and is reached only from fn_800777D4 (avdisp init), itself called once from fn_1_55118 (objput.c:136, the _prolog module init, _prolog.c:335). The table is filled by fn_8007785C, called from fn_1_451C (_prolog_b.c:2656; fn_1_451C is the heap-reset step that print.c:382, game.c:5506 and ranking.c:626 run at every stage change before any model is drawn). Every reader of the table (fn_80077A20, fn_80077AD0, fn_80078538, fn_80078C28 and the rob/driver/background users of fn_80077A18) draws a model, so it runs after that. The other ~330 rows are a flow-insensitive chain: lbl_801A6DA4 -> OSSetArenaHi(lbl_801A6DA4) (avdisp_mat.c:1063) -> __OSArenaHi -> OSGetArenaHi() -> lbl_801A6CF0/D00/D30/D38. That OSSetArenaHi sits in the useArena != 0 branch of fn_8007785C, directly after `lbl_801A6DA4 = (void **)top` (a non-NULL arena address), and the only caller passes useArena = 0 (_prolog_b.c:2656), so the arena branch is dead and the NULL never reaches __OSArenaHi. Read, not run."
+ },
+ {
+  "src": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c:fn_80067F68:",
+  "why": "fn_80067F68 (the PAL fragment of the sound-state init, USA twin sasnd_core.c:1820) clears voice[i].hdr/.obj/.note to 0 and state to 0xFF: a record is NULL only while it is free. Every consumer walks the voices through the state byte or an id the voice allocator returned: sasnd_core.c:1455-1466 (state == 0xFF -> continue, then the host-only obj == NULL continue), sasnd_mix.c stop_voice (host obj == NULL return), sasnd_voice.c SND_HOST_VOICE_LIVE (state != 0xFF && obj != NULL) on the 6 release walks, KillVoice, fn_8005D5A4. hdr/note are published before state in the start function (sasnd_voice.c:1073-1090), so an active voice always has them. fn_8005C298/C478/C5C8... read hdr/note of a voice id that fn_8006496C allocated or that a slot (slot->seq != NULL) owns. The AX/MIX callee rows (AXVPB.c, mix.c `arg0`) take voice[i].obj under those guards. Read, not run."
+ },
+ {
+  "src": "src/dol/adx/adx_sjd.c:fn_800421CC:",
+  "why": "fn_800421CC is ADXSJD destroy: it clears the handle's decoder (and memsets the handle) so the handle is dead afterwards. The constructor fn_80042228 returns 0 when ADXB_Create fails (adx_sjd.c:~668 `if (handle->decoder == 0) return 0`), so a live handle always has a decoder; every ADXB/ADXPD/SJ consumer row (adx_bsc/bwav/bsps/baif/bau/dcd, fn_80041xxx accessors) takes the decoder of a live handle held by an ADXT (adx_tlk.c:839 destroys the ADXT when fn_80042228 returns 0). A use after ADXT_Destroy would be API misuse that retail has too (it would read low memory, not a defined path). Read, not run."
+ },
+ {
+  "src": "src/dol/SJ_SearchTag.c:SJ_SearchTag:",
+  "why": "SJCK.data is NULL exactly when len == 0 (SJ_SearchTag clears the result chunk first, fn_800589BC sets data = 0 only when the rest is empty, the SJ ring/memory objects hand out data = 0 with len = 0). The consumers read the bytes only for len > 0: fn_80041EF8 returns on ck.len < 0x10 before fn_800455B8 touches ck.data (adx_sjd.c:~578), the header decoders (adx_dcd/adx_bsps/adx_bwav/adx_baif/adx_bau) run from there with a header of at least 0x10 bytes, the decode loops (adx_bau/adx_bwav/adx_dcd5 `input[]`) are bounded by the chunk length, ADXT_InsertHdrSfa spins unless header.len/destination.len are non-zero before memcpy, ahx_bits.c:147-196 reads `cursor` only for remaining > 0 (set from chunk.len). movie_module rows (mpv_deli/mpv_hdec/mwsfdsfx) are the same SJCK protocol. Read, not run."
+ },
+ {
+  "src": "src/dol/dvd/dvd.c:stateReady:",
+  "why": "SDK idiom (Dolphin dvd.c): `executing` is NULL only while the drive is idle; the state machine (stateBusy, cbForState*, CategorizeError, CheckCancel, cbForUnrecoveredError*, the fatal-error paths) is entered from stateReady after `executing = __DVDPopWaitingQueue()` or from a DVD interrupt callback of a command that stateBusy issued for `executing`. The SDK dereferences it unchecked in all of them; the decomp keeps the SDK's shape and the single game thread cannot clear it in between."
+ },
+ {
+  "src": "src/dol/sasnd/regional/sasnd_track_pal42_r1.c:fn_800631EC:",
+  "why": "fn_800631EC initialises the 16 track records: regions = 0 together with active = 0. regions is assigned in fn_80062360 (sasnd_track.c:~822) in the same step that sets active = 1. Every reader tests that first: set_program (sasnd_track.c:852 `if (active != 0)`), refresh (active && program != 0), fn_8006060C (sasnd_track.c:117 `if (entries[i].active)`), fn_80062360_release/apply (only when program != 0, which is stored only after the regions were set), fn_80060C54 is called only from set_program/apply with a region of that array. Read, not run."
+ },
+ {
+  "src": "src/dol/adx/adx_tlk.c:fn_8004CAC8:",
+  "why": "fn_8004CAC8 is ADXT destroy (clears decoder/stream/sj pointers, then frees the object). The constructor (adx_tlk.c:839) calls it and returns 0 when fn_80042228 (the decoder) fails, so a live ADXT always has decoder, stream and sj set; every ADXSJD/ADXSTM/SJ consumer row (adx_sjd.c accessors `arg0`, adx_stmc.c, adx_sje.c fn_8004A550) is reached from a live ADXT. Use after ADXT_Destroy is API misuse that retail does not perform either."
+ },
+ {
+  "src": "src/dol/runtime/alloc.c:fn_8007AC0C:",
+  "why": "fn_8007AC0C is MSL Block_allocate (returns 0 when the block has no sub-block of `size`). Both callers test the result (fn_8007A9A4:442 `if (result != 0)`, fn_8007AA7C:478), and the unchecked call at fn_8007AA7C:491 is on a block fn_8007AB58 has just created with room for `size` and its result is only returned as an address (no dereference). The `high` row (FixBlock_construct `ths`, from fn_8007A440:364) is guarded by flow the audit does not see: the retry loop `while (n >= 10)` runs at least once (n starts at (4096 - sizeof(FixBlock)) / (csize + WORD) with csize <= 0x44 (lbl_80094EC0 = 4, 0xC, 0x14, 0x24, 0x34, 0x44): at least 4056 / 76 = 53 on the LP64 host (sizeof(FixBlock) 40, WORD 8), 4076 / 72 = 56 on retail, capped at 256, so >= 10 and b is assigned in the first iteration), and when fn_8007A9A4 returns 0 it also sets `avail` = largest block - 8 < the requested size, so n strictly decreases (a block that failed has max_size <= size - 8 since sizes are multiples of 8, hence avail = max_size - 2*WORD <= request - 1, hence the new n <= n - 1; with no block at all avail = 0 and n = 0); therefore b == 0 after the loop implies n < n_used, which takes the `fn_8007AA7C` path with `if (b == 0) return 0` (alloc.c:~372-374). So FixBlock_construct always gets a non-NULL block; the med rows are the same value through FixSubBlock/Block members of the MSL lists. Read, not run."
+ },
+ {
+  "src": "src/dol/ahx/ahx_player.c:fn_800542C8:",
+  "why": "fn_800542C8 is AHX player destroy (clears bitstream/decoder, memsets the player). fn_80054354 returns 0 when fn_800504EC (bitstream) or fn_800517C0 (decoder) fails (ahx_player.c:~250-257), and its only caller fn_80051E64 tests it (ahx_adxt.c:122 `if (player == 0)`), storing the player in decoder->ahx_decoder only on success; fn_80051DC4 destroys it and clears ahx_decoder in the same step. The ahx_decode/ahx_bits/ahx_synthobj rows take player->decoder / player->bitstream of an attached player. Read, not run."
+ },
+ {
+  "src": "src/dol/adx/adx_bsc.c:fn_80045D3C:",
+  "why": "fn_80045D3C is ADXB destroy (clears the expander, memsets the decoder). ADXB_Create (adx_bsc.c:~721) tests `decoder->base.expander == 0` and destroys the decoder when ADXPD_Create fails, so a live decoder always has an expander; the ADXPD rows (adx_xpnd.c `decoder`, adx_dcd5.c state/random_state) are reached through a live ADXB. Read, not run."
+ },
+ {
+  "src": "src/dol/av/game_main_disc.c:fn_800063AC:",
+  "why": "The rows come from the struct-wrapped locals (`locals.font/start/glyph/count/text/group/strings`, a compiler-diff carrier the audit models as members shared by name) that fn_800063AC zero-initialises at its top. Each one is assigned before its first use in the same function: font/temp = OSAllocFromArenaHi (arena allocation, not NULL) before fn_8000CEBC(font, temp) (game_main_disc.c:~360-364), group = lbl_801A66F4 (a table address set a few lines above) before the loop, strings = group->lines, text = *strings, start = text, glyph = lbl_8015B940 before every `glyph->` access. OSFont.c Decode/fn_8000CEBC/fn_8000D1F0 then receive the filled font header and a text pointer taken from those tables. Read, not run."
+ },
+ {
+  "src": "src/dol/os/heap.c:fn_80009468:",
+  "why": "SDK idiom (OSAlloc.c): fn_80009468 resets the 8 heap contexts (heapArray/arenaStart = NULL) and fn_80008EC8 (OSInitAlloc) fills heapArray before any heap call; the SDK's own OSAllocFromHeap/OSFreeToHeap/OSCreateHeap dereference HeapArray unchecked. In this game OSInitAlloc runs at boot (fn_1_44B4/fn_1_451C path, _prolog_b.c) before the first allocation. The ClearArena / _prolog / fn_18_444 rows are the chain heapArray -> OSInitAlloc result -> OSSetArenaLo, which is the arena start (non-NULL console/host arena), not the NULL reset value."
+ },
+ {
+  "src": "src/dol/adx/sj_rbf.c:fn_80058498:",
+  "why": "fn_80058498 creates an SJ ring buffer from a pool of SJRBF_MAX_OBJECTS = 256 entries and returns 0 only when all 256 are in use. Its users (ADXT_InsertHdrSfa: one per call, destroyed at its end; sfd_adxt.c:534, mwsfdsfx.c:308, sfd_buf.c:628, mwsfdcre.c: one per movie player/stream) keep a handful alive; SJ objects are released with destroy (used = 0). Pool exhaustion is not reachable."
+ },
+ {
+  "src": "src/dol/dvd/dvdfs.c:__DVDFSInit:",
+  "why": "SDK idiom (Dolphin dvdfs.c): FstStart is NULL only before __DVDFSInit / when the disc header has no FST; every DVDOpen/DVDConvertPathToEntrynum/DVDChangeDir/entryToPath of the SDK dereferences FstStart unchecked and the game boots from a disc image that has one. The `if (FstStart)` test is the SDK's own test inside __DVDFSInit."
+ },
+ {
+  "src": "src/dol/os/OSThread.c:SelectThread:",
+  "why": "SDK idiom (OSThread.c): __OSCurrentThread is NULL only while SelectThread runs the idle loop (RunQueueBits == 0, OSThread.c:~373, interrupts only). OSSleepThread/OSExitThread/OSSuspendThread/OSResumeThread/OSSetThreadPriority/OSClearStack/OSWakeupThread are called from thread context, where it is non-NULL, and the SDK dereferences it unchecked (OSGetCurrentThread() results are used the same way). The OSContext/__OSUnlockAllMutex rows are the same global."
+ },
+ {
+  "src": "src/dol/os/OSThread.c:UnsetRun:",
+  "why": "`thread->queue = 0` is stored after the thread was unlinked (UnsetRun) or when it is selected to run; the rows read `queue->tail` of a thread that SetRun/SetEffectivePriority/OSSleepThread has just put on a run queue (thread->queue assigned on the line before, e.g. OSThread.c:97), or whose state is READY/WAITING (queue non-NULL by the SDK invariant, which the SDK source also relies on). Read, not run."
+ },
+ {
+  "src": "src/dol/os/OSThread.c:InitThreadQueueInline:",
+  "why": "InitThreadQueueInline sets an empty queue (head = tail = 0). The rows read head/next of a list under the SDK's loop conditions (`for (thread = queue.head; thread; thread = thread->linkActive.next)` OSError.c:102, `for (next = queue->head; next && ...; next = next->link.next)` SetEffectivePriority/OSSleepThread/OSResumeThread, where the for-increment is covered by the condition the audit does not read) or the run-queue head under the RunQueueBits invariant (SelectThread: bit set iff the queue is non-empty, OSThread.c:~384-391). OSSetCurrentContext's `context` row is __OSSwitchThread(nextThread) with that same head; other callers pass a real context."
+ },
+ {
+  "src": "src/dol/os/OSThread.c:SetEffectivePriority:",
+  "why": "SetEffectivePriority returns NULL (end of the mutex-owner chain); its only caller is UpdatePriority (OSThread.c:113-125), `do { ... thread = SetEffectivePriority(thread, priority); } while (thread);`, so the NULL ends the loop; the three rows are the callee reading its own `thread` parameter, which the loop condition has tested."
+ },
+ {
+  "src": "src/dol/os/OSThread.c:OSInitMutexQueue:",
+  "why": "OSInitMutexQueue sets an empty mutex queue; the rows read `mutex->link` in __OSGetEffectivePriority(_inline) inside `for (mutex = thread->queueMutex.head; mutex; mutex = mutex->link.next)`, where the loop condition covers the increment (SDK source)."
+ },
+ {
+  "src": "src/dol/gx/GXFifo.c:__GXFifoInit:",
+  "why": "SDK idiom: lbl_801A6BF0/BF4 (CPUFifo/GPFifo) are NULL only between __GXFifoInit and GXInit's own GXSetCPUFifo/GXSetGPFifo (GXInit.c:201-203, still inside GXInit). Every fifo user of the game (GXGetCPUFifo -> GXGetFifoPtrs/GXSetCPUFifo/__GXSaveCPUFifoAux) runs after GXInit; GXGetFifoPtrs compares the pointer with the current fifo, it does not dereference a NULL current fifo."
+ },
+ {
+  "src": "src/dol/av/avload.c:fn_80071484:",
+  "why": "fn_80071484 returns NULL when the named file is not found on the disc (`lbl_801A6D20(arg0, ...) == 0`, avload.c:~344); the allocation failure path is fn_8007174C (sprintf + OSPanic, which ends in PPCHalt on the host as on retail, OSError.c:72-86). The names come from the game's own tables (car model names, driver resource tables) and refer to files of the retail disc image the port reads; retail dereferences the result unchecked too (car.c:3045, driver.c:316/369). A missing asset is a modified-disc case, not a state of the game. Read, not run."
+ },
+ {
+  "src": "src/dol/av/avload.c:fn_80070F44:",
+  "why": "Same loader shape as fn_80071484: NULL only when the named file is missing from the disc; the allocation failure goes to fn_8007174C (OSPanic). Callers (fn_1_D3B6C / fn_1_D358C / fn_1_D35D4 through lbl_1_bss_38454 / 6D85C / 6D774) load the game's fixed model/stage files by name; retail dereferences the result unchecked."
+ },
+ {
+  "src": "src/dol/av/avload.c:fn_80071268:",
+  "why": "fn_80071268 looks a section up by name in a model file's table and returns 0 on a miss. driver.c:823 and face.c:1050 test the result (`rec != 0`, `model != NULL`); interview.c:131048 passes entry->name from the interview's own entry tables to the model files of the same level, so the pair exists by construction on the retail disc (retail dereferences unchecked). fn_80077A20's `arg0` rows are those callers (driver.c:846 under `rec != 0`, rob.c/interview.c with nodes/models of the same files). A miss needs altered assets."
+ },
+ {
+  "src": "src/dol/runtime/alloc.c:deallocate_from_fixed_pools:",
+  "why": "MSL fixed-pool lists: start->head/tail and block->prev/next are non-NULL for every block in the circular list; NULL is stored only when the last block is removed (alloc.c:309-315, after --block->allocated == 0 and head == tail == block) and that block is then released. deallocate runs for a pointer taken from a block of that list, so the head/tail rows (285-289) read a populated list, and fn_8007A440:391-395 reads fs->head just after FixBlock_construct set it (alloc.c:~388 `fs->head = b`)."
+ },
+ {
+  "src": "src/dol/ahx/ahx_decode.c:fn_80051594:",
+  "why": "fn_80051594 re-initialises an AHX decoder: `synth = decoder->unk_350` is read first, `if (v != 0)` the old synth is released (fn_80053A38 frees its slot of 16, ahx_synthobj.c) and re-created on the same memory with fn_80053A84(synth, ...), which returns 0 only when all 16 slots are taken; one was just freed, so it returns non-NULL. The unk_350 = 0 store is overwritten on the next line; the readers (fn_80053DB4 from ahx_decode.c:286/292, the transform loop) run on the created decoder (ahx_decode.c:553 stores `resource`). Read, not run."
+ },
+ {
+  "src": "src/dol/axfx/delay.c:fn_80025C70:",
+  "why": "fn_80025C70 is the AXFX delay free: it tests unk_30/34/38 against NULL because the buffers come from the AXFX allocation hook lbl_801A64F8, which the game sets to fn_1_9FE74 (sound.c:517/834/884), a thin wrapper of fn_1_45D0: the class-51 policy allocator (owner 2026-12-11, host `fzgx_alloc_failed`). The PAL build also tests all three before use (delay.c:~133 `if (unk_30 == 0 || ...) return 0`, a test of a copy the audit does not follow), so the PAL fragment rows are guarded; the USA rows are the class-51 'allocator result stored through' case handled at the allocator."
+ },
+ {
+  "src": "src/dol/os/OSAlarm.c:OSInitAlarm:",
+  "why": "SDK idiom: AlarmQueue.head/tail = 0 is the empty queue. InsertAlarm walks it with `for (next = AlarmQueue.head; next; next = next->next)` (OSAlarm.c:~58), SetTimer is called with a queued alarm (InsertAlarm) or by DecrementerExceptionCallback after `if (alarm == 0) OSLoadContext(context)` (OSAlarm.c:~139; OSLoadContext does not return), so `alarm->fire` reads a real alarm."
+ },
+ {
+  "src": "src/dol/ahx/ahx_bits.c:fn_800504EC:",
+  "why": "fn_800504EC clears `cursor`/`chunk` of a fresh AhxBits. fn_800502A0 reads `*p++` of bits->cursor only for amount = min(remaining, count) in 1..4, and remaining/cursor are loaded together from the chunk the SJ returned (`cursor = chunk.data; remaining = chunk.len`, ahx_bits.c:~151-155), so remaining > 0 implies a non-NULL cursor (SJCK protocol: data = 0 iff len = 0)."
+ },
+ {
+  "src": "src/dol/ahx/ahx_player.c:fn_80054224:",
+  "why": "fn_80054224 (AHX player reset) frees the old bitstream (fn_800504BC memsets it, so its slot of 8 is free) and immediately creates a new one with fn_800504EC(player->input), which therefore finds that slot and returns non-NULL; the `bitstream = 0` is overwritten two lines later, before fn_80051594 and every ahx_bits reader. Read, not run."
+ },
+ {
+  "src": "src/dol/adx/cri_cvfs.c:releaseHandle:",
+  "why": "releaseHandle clears object/interface of a closed CvFsObject. The fn_800546A0..fn_80054AB0 wrappers (GetStat/StopTr/ReqRd/Seek/Tell/Close) take a handle returned by the open path (interface assigned from the device table) and test `handle == NULL` first; a released handle is not passed again (use after Close is API misuse, retail the same)."
+ },
+ {
+  "src": "src/dol/sasnd/regional/sasnd_ctrl_pal42_r1.c:SndSlotClear:",
+  "why": "SndSlotClear (and the identical inline clears at sasnd_ctrl.c:540/743/818) zero slot->split. SndSlotEvent (sasnd_ctrl.c:96-101) is reached only for voiceMap[channel][i][j] != 0xFF, and every clear of `split` is paired with `voiceMap[...] = 0xFF` (sasnd_ctrl.c:~550, 750, 825) while `split` is assigned (sasnd_ctrl.c:671 `slot.split = rec`) when the slot is entered in voiceMap; so a mapped slot has a split."
+ },
+ {
+  "src": "src/dol/regional/VI_pal42_r1.c:getTiming:",
+  "why": "SDK idiom, as nullres_triage.json src/dol/VI.c:getTiming: (the PAL regional copy of the same function): getTiming returns NULL for a video mode that is not in its table; VIConfigure/__VIInit/the register writers take the mode from the game's own GXRenderModeObj tables (modes the table holds) and the Dolphin SDK source dereferences the result unchecked."
+ },
+ {
+  "src": "src/dol/regional/VI_pal42_r2.c:getTiming:",
+  "why": "SDK idiom, as nullres_triage.json src/dol/VI.c:getTiming: (the PAL regional copy of the same function): getTiming returns NULL for a video mode that is not in its table; VIConfigure/__VIInit/the register writers take the mode from the game's own GXRenderModeObj tables (modes the table holds) and the Dolphin SDK source dereferences the result unchecked."
+ },
+ {
+  "src": "src/dol/regional/VI_pal42_r3.c:getTiming:",
+  "why": "SDK idiom, as nullres_triage.json src/dol/VI.c:getTiming: (the PAL regional copy of the same function): getTiming returns NULL for a video mode that is not in its table; VIConfigure/__VIInit/the register writers take the mode from the game's own GXRenderModeObj tables (modes the table holds) and the Dolphin SDK source dereferences the result unchecked."
+ },
+ {
+  "src": "src/dol/regional/VI_pal42_r4.c:getTiming:",
+  "why": "SDK idiom, as nullres_triage.json src/dol/VI.c:getTiming: (the PAL regional copy of the same function): getTiming returns NULL for a video mode that is not in its table; VIConfigure/__VIInit/the register writers take the mode from the game's own GXRenderModeObj tables (modes the table holds) and the Dolphin SDK source dereferences the result unchecked."
+ },
+ {
+  "src": "src/dol/adx/adx_tlk.c:ADXT_Stop_inline:",
+  "file": "src/dol/adx/adx_tlk.c",
+  "fn": "ADXT_InsertSilence",
+  "why": "ADXT_InsertSilence tests `handle->input_sj == 0` and returns 0 on the line before it uses the copy `sj` (adx_tlk.c:~232-235; a test of a copy under another name). The other rows of this seed (tsvr fn_8004D8DC/fn_8004DE70, ADXT_InsertHdrSfa) are not proved and stay."
+ },
+ {
+  "src": "src/dol/card/CARDBios.c:CARDInit:",
+  "why": "SDK idiom: CARDControl.diskID is NULL only before CARDInit; CARDInit calls __CARDSetDiskID, which stores `id ? id : CARD_DISK_NONE` (CARDBios.c:495-496), i.e. never NULL, before any CARD operation, and CARDCreate/CARDOpen/CARDRename read card->diskID->gameName after __CARDGetControlBlock like the SDK. (The `0x80000000` disk-id address CARDInit passes is a console low-memory pointer, a separate known case, not this NULL.)"
+ },
+ {
+  "src": "src/dol/dsp/dsp.c:DSPInit:",
+  "why": "SDK idiom (dsp_task.c/dsp.c): the DSP task queue first/last/curr/ready (lbl_801A6BB8/B4/BBC/B0) are NULL together only while the queue is empty. __DSP_insert_task tests `first == 0` before it touches `last` (dsp_task.c:~331-347), __DSP_remove_task is given a queued task, DSPAssertTask (fn_80028E88) and __DSPHandler run for an inserted/running task (the DSP interrupt only fires while a task runs), and the SDK source dereferences __DSP_curr_task unchecked there."
+ },
+ {
+  "src": "src/dol/dsp/dsp_task.c:__DSP_insert_task:",
+  "why": "SDK idiom: __DSP_insert_task links a new task at the end of a non-empty list (`last` non-NULL when `first != 0`, dsp_task.c:331-347); the NULL prev/next stored there are the list ends, read only under `if (task->prev == 0)` / `temp` loops."
+ },
+ {
+  "src": "src/dol/dsp/dsp_task.c:__DSPHandler:",
+  "why": "SDK idiom: lbl_801A6BAC (the pending rude task) is cleared with lbl_801A6BA8 = 0 (dsp_task.c:~75-78); __DSP_exec_task(curr, next) is called with a non-NULL `next` (the first task or the pending task when lbl_801A6BA8 is set), as in the SDK."
+ },
+ {
+  "src": "src/dol/gx/GXInit.c:__GXInitGX:",
+  "why": "GXSetFogRangeAdj(GX_FALSE, 0, 0): `table` is read only inside `if (enable)` (GXPixel.c:~120, the for loop over table->fogVals), and __GXInitGX passes enable = 0 with table = 0. The other callers pass a real GXFogAdjTable with enable = 1."
+ },
+ {
+  "src": "src/dol/adx/adx_sje.c:fn_80047C94:",
+  "why": "fn_80047C94 creates an ADXSJE encoder from a fixed pool and returns 0 when the pool is full; its only caller is ADXT_InsertHdrSfa (one encoder at a time, released with fn_80047C08 at its end), so the pool is never exhausted."
+ },
+ {
+  "src": "src/dol/adx/adx_fs.c:ADXF_Close:",
+  "why": "ADXF_Close clears `file->stm` and memsets the file (used = 0). The readers fn_8004AE78/fn_8004AEE4 are called from adxf_ExecOne (only for used files, adx_fs.c:~173), in the `state == 2` branch (stream running) and in `stop_requested == 1 && ...`, which is dead: stop_requested is only ever assigned 0 (adx_fs.c:158) and the file starts zeroed; adxf_Stop tests `file->stm == 0` itself."
+ },
+ {
+  "src": "src/dol/OS.c:ClearArena:",
+  "why": "The NULL stores `__OSSavedRegionStart = 0; __OSSavedRegionEnd = 0` are in the first branch of ClearArena (OS.c:283-286), which returns right after its memset(OSGetArenaLo(), ...). The later branch assigns BOOT_REGION_START/END before `memset(__OSSavedRegionEnd, ...)` (OS.c:~288, 300), so that read sees the assigned value, not 0. (The values come from console low memory: a separate known case.)"
+ },
+ {
+  "src": "src/dol/adx/adx_xpnd.c:fn_8004E238:",
+  "why": "fn_8004E238 is the mono setter: channel_count = 1, output_right = 0. ADXPD_ExecHndl (adx_xpnd.c:49-60) calls the mono decoder fn_8004F55C when channel_count == 1 and the stereo decoders fn_8004EFA8 -> fn_8004F00C/fn_8004F26C (the only readers of output_right) only otherwise; the stereo setter (fn_8004E204, channel_count = 2) stores a real output_right."
+ },
+ {
+  "src": "src/dol/adx/adx_stmc.c:adxstm_CreateIn:",
+  "why": "`stm = 0` is the loop start; `if ((s32)i == count) return 0` (adx_stmc.c:~560) covers count == 0 and a full pool, so `stm->status` is read on a found entry (the audit does not read the i == count test). stm->sj is assigned `src` just above (adx_stmc.c:~565); fn_8004A80C reads sj->vtbl only while read_active == 1, set by the read start, which requires a stream with an sj (the `stm->sj != 0` test at :~573 is the buffer-size path for sj-less streams)."
+ },
+ {
+  "src": "src/dol/adx/lsc.c:fn_800571EC:",
+  "why": "fn_800571EC (LSC create) returns NULL for a NULL stream or when all 16 LSC objects are used. Its callers are the movie/ADXT player creation (adx_tlk.c:842, mwsfdcre.c:660), one LSC per player and at most a few players; fn_80056730 tests `arg0 == 0` and only dereferences `(v0 + 3)` in the else (v0 = arg0: a test of a copy). The `object->stream` write of fn_8005710C is the creation path of the same player."
+ },
+ {
+  "src": "src/dol/axart/axart.c:AXARTInit:",
+  "why": "AXARTInit empties the sound list; AXARTQuit/AXARTServiceSounds walk it with `for (sound = __AXARTSoundList; sound != 0; sound = sound->next)` (axart.c:27, 37), where the loop condition guards the increment."
+ },
+ {
+  "src": "src/dol/axart/regional/axart.c:AXARTInit:",
+  "why": "AXARTInit empties the sound list; AXARTQuit/AXARTServiceSounds walk it with `for (sound = __AXARTSoundList; sound != 0; sound = sound->next)` (axart.c:27, 37), where the loop condition guards the increment."
+ },
+ {
+  "src": "src/dol/axart/axart.c:AXARTAddSound:",
+  "why": "AXARTAddSound sets `sound->prev = 0` for the list head. AXARTRemoveSound handles the head first (`if (sound == __AXARTSoundList)`, axart.c:164) and reads `prev->next` only for a sound that is not the head, i.e. one with a predecessor (list invariant of the SDK AXART)."
+ },
+ {
+  "src": "src/dol/dvd/dvdqueue.c:PopWaitingQueuePrio:",
+  "why": "SDK idiom: the waiting queues are circular lists with a header; PopWaitingQueuePrio is called by __DVDPopWaitingQueue only for a priority whose queue is not empty (header->next != header, checked by the caller's loop), so tmp and tmp->next are real blocks; the NULL next/prev are stored on the popped block afterwards."
+ },
+ {
+  "src": "src/dol/os/OSReset.c:OSRegisterResetFunction:",
+  "why": "`for (iter = ResetFunctionQueue.first; iter && iter->priority <= func->priority; iter = iter->next)` (OSReset.c:23): the condition guards the increment `iter->next`, which the audit does not read."
+ },
+ {
+  "src": "src/dol/__OSUnlockAllMutex.c:__OSUnlockAllMutex:",
+  "why": "SDK idiom (OSMutex.c / OSThread.c): __OSUnlockAllMutex clears mutex->thread of the mutexes the dying thread owned and wakes the waiters; a thread blocked on a mutex has thread->mutex set and the mutex's owner non-NULL while it is locked (UpdatePriority(thread->mutex->thread), OSThread.c:526/626/676 are under `thread->mutex`), the SDK source dereferences it unchecked."
+ },
+ {
+  "src": "src/dol/runtime/alloc.c:fn_8007A710:",
+  "why": "MSL block list: `bp->next = NULL; bp->prev = NULL` is stored on the block being released (fn_80079EF0 frees it) after it was unlinked from the circular list; the rows read next->prev / block->prev of blocks still in the list (alloc.c:419, 511), which are non-NULL by the list invariant (fn_8007AB58 builds the first block as its own prev/next)."
+ },
+ {
+  "src": "src/dol/runtime/alloc.c:FixBlock_construct:",
+  "why": "The last FixSubBlock of a new FixBlock has next = 0 (end of the free list). fn_8007A440:392 `b->free = p->next` pops p = b->free, taken after the `fs->head->free == 0` rotation, from a block FixBlock_construct has just filled with n >= 10 sub-blocks, so p is a real sub-block and the NULL is only read as the free list's end."
+ },
+ {
+  "src": "src/dol/adx/gcci.c:fn_80056084:",
+  "why": "fn_80056084 creates a handle with transfer_buffer = 0, status IDLE. gcci_update_transfer returns unless `handle->status == GCCI_STATUS_TRANSFERRING`, which the read-start function sets together with transfer_buffer and request_sectors; the memset(fill, ...) is in the DVD_STATE_END branch of that status."
+ },
+ {
+  "src": "src/dol/OS.c:OSInit:",
+  "why": "`*BI2DebugFlag` (OS.c:340) is the line right after `BI2DebugFlag = &DebugInfo->debugFlag` in the same if-branch (the else-branch assigns the holder), so the global is non-NULL there; the audit keeps the earlier `BI2DebugFlag = 0` of the same function."
+ },
+ {
+  "src": "src/dol/OS.c:OSGetConsoleType:",
+  "why": "OSGetConsoleType's `BootInfo_801A6748 == NULL` test is for a call before OSInit; OSInit assigns BootInfo_801A6748 (`OS_LOWMEM(0x8000 << 16)`, OS.c:~335) before it reads `BootInfo_801A6748->arenaHi` (OS.c:342). (The low-memory address itself is a separate known case.)"
+ },
+ {
+  "src": "src/dol/adx/adx_errs.c:fn_80047578:",
+  "why": "The row's base is the macro `lbl_8017B034` = `(&lbl_8017B030[0].unk_4)`: `lbl_8017B034[0] = arg1` stores into the member itself (the address of unk_4 is indexed), it does not dereference the NULL value fn_80047578 stored there."
+ },
+ {
+  "src": "src/dol/adx/adx_sje.c:fn_80049BF4:",
+  "why": "ADXSJE_AT is the offsetof idiom `&((AdxSjeHandle *)0)->member` (adx_sje.c:152): an address computation on the host branch, never a load through NULL."
+ },
+ {
+  "src": "src/dol/adx/adx_tlk.c:fn_8004CD70:",
+  "why": "fn_8004CD70 (ADXT_Create) returns 0 on a parameter error (channels < 0, work == NULL, size < 0) or a full pool of 16. Its callers in the tree pass channels = 2, a non-NULL work buffer of the tree and its sizeof (winning.c:1487, sel.c:2466/2469, game.c:5057/5060, sfd_adxt.c), with at most a few handles alive, so neither condition holds; fn_80051E64 (ADXT_AttachAHX) is called with such a handle (winning.c:1489)."
+ },
+ {
+  "src": "src/dol/os/OSLink.c:Link:",
+  "why": "SDK idiom (OSLink.c Relocate): `Relocate(0, moduleHeader)` passes NULL as the new module meaning the main DOL; `idNew = newModule ? newModule->info.id : 0` and `newModule->sectionInfoOffset` is read only under `if (idNew)`, which is non-zero only for a non-NULL REL module."
+ },
+ {
+  "src": "src/dol/printf.c:longlong2str:",
+  "why": "long2str/longlong2str return 0 when the digits do not fit the 512-byte buffer (`buff - p + precision > 509`); __pformatter tests both callers (printf.c:871-875, 899-903 `if (!(buff_ptr = ...)) { conversion_aborted... }`), a test of an assignment inside the condition that the audit does not read."
+ },
+ {
+  "src": "src/dol/printf.c:long2str:",
+  "why": "double2hex calls long2str(exp, buff, exp_format) with exp in [-1023, 1024] and exp_format.precision = 1 (printf.c:560-568), so at most 5 digits are produced and `buff - p + precision > 509` cannot hold: the result is never NULL."
+ },
+ {
+  "src": "src/dol/trk/msgbuf.c:fn_80089244:",
+  "why": "`v2 = 0; if (v1 >= 0 && v1 < 3) v2 = &buffers[v1]` is inside `while (v1 < 3)` with v1 starting at 0, so the condition is always true and v2 is always the buffer; the `v2 = 0` is never the value read at msgbuf.c:310."
+ },
+ {
+  "src": "src/dol/av/avdisp_mat.c:fn_80077B64:",
+  "why": "fn_80077B64 returns 0 (after an OSReport) when the model's flags (bits 0x18) say it has no vertex data; the caller accessory.c:9804 passes the PLISIA_HAIR_*_vtx models of the fixed Plisia hair file from the disc, whose entries carry those flags, and retail dereferences the result unchecked. An ineffective hair model needs an altered asset. Read, not run."
+ },
+ {
+  "src": "src/dol/adx/sj_mem.c:fn_80057B9C:",
+  "why": "fn_80057B9C creates an SJ memory object from a pool of SJMEM_MAX_OBJECTS and returns 0 only when the pool is full; mwsfdply.c:333-334 destroys the previous memory_sj on the line before creating the new one, so a slot is free, and the other users hold one per stream."
+ },
+ {
+  "src": "src/dol/os/heap.c:fzgx_heap_stats:",
+  "why": "The 'NULL' is HeapArray (lbl_801A6744), which only the host stats function fzgx_heap_stats tests: it is NULL before OSInitAlloc. fn_80008EC8 (OSInitAlloc) stores `HeapArray = arenaStart` first and returns `start`, the end of the HeapDesc array rounded up inside the arena (heap.c:~86-108), so the value that flows on (R:fn_80008EC8 -> OSSetArenaLo -> __OSArenaLo -> OSGetArenaLo() -> fn_80070CF8 -> lbl_801A6CF0/D00/D30/D38, the sample prolog, avdisp/avsystem/sprite/coli/rob users) is a real arena address, not the pre-init NULL; the audit takes the NULL through the call although the callee overwrites it before it returns. The direct rows (fn_80008EC8/FB0/9064/90A4/961C/9830/9AA8/9CD4/9FA4) are the SDK's heap functions, which dereference HeapArray unchecked after OSInitAlloc ran at boot (fn_1_44B4/fn_1_451C, _prolog_b.c). Read, not run."
+ },
+ {
+  "src": "src/rel/movie_module/sfd_adxt.c:fn_12_206B8:452",
+  "why": "The 'tested' NULL is SfdAdxtParameters.stream_buffer/decoder_buffer, tested at fn_12_206B8 (sfd_adxt.c:~450-453) which returns the error code fn_12_24A88(handle, 0xFF000C06) before anything uses them; the buffers then go through `work->para = *(SfdAdxtParameters *)...` into fn_80058498 (SJ ring) and the SJCK chunks (base -> SJCK.data): a test of a copy the audit does not follow. The SJCK consumers (adx_*, ADXT_InsertHdrSfa) are the same chunk protocol as the SJ_SearchTag entry: data is read only for len > 0. Read, not run."
+ },
+ {
+  "src": "src/dol/gx/GXMisc.c:fn_80033EB0:",
+  "why": "fn_80033EB0 only tests `fn_80032368() != NULL` (GXGetGPFifo) before calling __GXAbortWaitPECopyDone; GXGetFifoPtrs's `fifo` parameter is the CPU/GP fifo of GXInit (GXInit.c:201-203 sets both before any user), and GXGetFifoPtrs compares it with the current fifo before touching it. Same proof as the __GXFifoInit entry."
+ },
+ {
+  "src": "src/dol/os/OSThread.c:SetRun:",
+  "why": "OSThreadLink.next/prev are NULL at the ends of a list (SetRun stores `link.next = 0`). The rows read `next->link` / `thread->linkActive.next` as the increment of `for (x = head; x && ...; x = x->link.next)` (SetEffectivePriority, OSResumeThread, OSSleepThread, OSSetErrorHandler), where the loop condition covers it (SDK source)."
+ },
+ {
+  "src": "src/rel/main_rel/mdlload.c:fn_1_D35D4:",
+  "why": "fn_1_D35D4 returns 0 when the named model file cannot be opened/read (mdlload.c:~181); screen_effect_b.c loads the game's own fixed model files by name; retail dereferences the result unchecked. A missing asset needs a modified disc image."
+ },
+ {
+  "src": "src/dol/printf.c:float2str:",
+  "why": "float2str returns 0 for `format.precision > 509`; its only caller __pformatter tests the result (printf.c:920 `if (!(buff_ptr = float2str(...))) goto conversion_error`), an assignment inside the condition the audit does not read."
+ },
+ {
+  "src": "src/dol/os/OSAlarm.c:InsertAlarm:",
+  "why": "InsertAlarm stores `alarm->next = 0` for the queue tail; the rows read `next->next` as the increment of `for (next = AlarmQueue.head; next; next = next->next)` (OSAlarm.c:~58), where the loop condition covers it (SDK source)."
+ },
+ {
+  "src": "src/rel/main_rel/phys.c:E828CBase:",
+  "why": "default arm of the group switch (phys.c:7840): both callers (7870, 7906) loop `for (group = 0; group < 6; group++)`, so the default is unreachable."
+ },
+ {
+  "src": "src/rel/main_rel/phys.c:E7764Base:",
+  "why": "default arm of the group switch (phys.c:7200): callers E7764Loop1 (7230: `for (group = 0; group < 6; ...)`) and fn_1_E7764 (7306: `for (n = 0; n < 6; n++)`) only pass 0..5."
+ },
+ {
+  "src": "src/rel/main_rel/phys.c:E7F88Base:",
+  "why": "default arm of the group switch (phys.c:7602): the only caller E7F88Objects (7623) loops `for (group = 0; group < 6; group++)`."
+ },
+ {
+  "src": "src/rel/main_rel/phys.c:E8938_get_impl:",
+  "why": "fall-through `return 0` after the switch on group (phys.c:8179): the only caller (8378) is `for (i = 0; i < 6; i++)`."
+ },
+ {
+  "src": "src/rel/main_rel/phys.c:E5568Base:",
+  "why": "default arm of the group switch (phys.c:5881), read only in E5568FlagCount (5892): its loop runs `i < n` with n = E5568Count(id), whose default is -1 (5879) for exactly the ids the E5568Base default catches, so `base->flags` is never read for id outside 0..5."
+ },
+ {
+  "src": "src/rel/main_rel/phys.c:fn_1_E7764:",
+  "why": "`default: e = 0` of the switch on `i` in fn_1_E7764 (phys.c:7290..7298): the loop is `for (i = 0; i < 6; i++)`, so the default arm is unreachable and `e` is one of the six group arrays whenever fn_1_E252C / psvec_scale run."
+ },
+ {
+  "src": "src/rel/main_rel/rob.c:fn_1_950E8:",
+  "why": "The only NULL fn_1_950E8 returns is `data == 0` (rob.c:4205); fn_1_41418 gives \"\" on the host (game_b.c, r810 guard). Its only callers are accessory.c (6616, 7037, 7465, 13222..13255, 15503..15559) and every one passes the address of an array member of the owner (`&owner->unk148`, `owner->unk148`, `unk_C->unk_148`: `u8 unk148[ROB_CAR_SPAN(...)]` / `Fn8E7D0Part unk_148[6]`), which is never NULL."
+ },
+ {
+  "src": "src/rel/main_rel/rob.c:fn_1_96664:",
+  "why": "fn_1_96664 passes `(void *)0` as `obj` of fn_1_96230 together with flag = 1 (rob.c:4842). Every read of `obj` in fn_1_96230 sits in a `flag == 0` arm (4735 `flag == 0 && obj->unk_4[i]`, the `else` of `if (flag)` at 4748/4757/4768/4776/4782, and `if (flag == 0) { scan = obj ...}` at 4795): with flag 1 `obj` is never touched. The other caller, fn_1_96630, passes the real car with flag 0. The PAL twin rob_pal56w_regional.c has the same body."
+ },
+ {
+  "src": "src/rel/main_rel/load.c:fn_1_45BF0:",
+  "why": "NULL = the stream ring buffer has no room. Its only caller (load.c:282, load command start) tests it (284: `block == NULL` closes the file, drops the command with fn_1_45E84 and `break`s without setting cmd->type = 7). `LoadWork.block` is read only in the states 7..10 (load.c:310, 347..364 and the `archive` parameter of fn_1_46144 at 354/361), reached through `cmd->type = 7` (295), which the NULL path never executes. The command types a requester can queue are the `arg1` of fn_1_465D0 (load.c:900): every caller in the tree passes 1, 2, 3, 5 or 6 (grep of fn_1_465D0: story_mode, sel, customize, profile, car, game, game_b, screen_effect_b, face, rob, ranking_d, memcard, background, title, ...), 4 and the +1 of 1/3/5 are made at load.c:907..912, and the other enqueuers use 11..13 (load.c:1090..1175), whose handlers (cases 11..14 at load.c:234..262) never touch `.block`; types 7..10 are only set by the state machine itself."
+ },
+ {
+  "src": "src/rel/main_rel/car.c:fn_1_82C70:",
+  "why": "`record = NULL` (car.c:3740) is replaced in every game mode the function is called in: its only caller (car.c:3710) is inside `if (lbl_1_bss_960 == 2 || == 14 || == 12)`, and each of the modes 2 (3752), 14 (3756..3760, then a `record == NULL` return) and 12 (3768) assigns `record` before `record->unk_7` (3775) and before `fn_1_7F254(record, ...)`."
+ },
+ {
+  "src": "src/rel/main_rel/car.c:fn_1_86A2C:",
+  "why": "`entry = NULL` (car.c:5787 else arm) needs `slot >= count` or no Car table. The callers (car.c:4408, 4820) hold a live Car and pass `obj->body`, so the Car table (lbl_1_bss_6D83C) exists; `slot = car->index` is the CarBody's own position, written by `car->index = i` for `i < count` in fn_1_83070 (car.c:3925), and the Car table is created with the same count (game.c:3860 and 5152 both pass lbl_1_bss_3C30.unk_9; winning.c:2281 and 2282 both lbl_15_bss_3A)."
+ },
+ {
+  "src": "src/rel/main_rel/car.c:fn_1_86E08:",
+  "why": "same as fn_1_86A2C: `machine = NULL` (car.c:5868) needs `idx >= count` or no Car table, but the only caller (car.c:4846) holds a live Car and passes `car->body`, whose `index` is its own slot < count (car.c:3925), and the Car table is created with the same count (game.c:3860/5152, winning.c:2281/2282)."
+ },
+ {
+  "src": "src/rel/main_rel/game.c:fn_1_2D038:",
+  "why": "`lbl_1_bss_5230 = 0` (game.c:1933, 1946, 1950, 1959, 1983) only resets the cached message string (`char *lbl_1_bss_5230`, game.c:1359). Its one reader is game.c:2013..2017, which refills it (`if (lbl_1_bss_5230 == 0) lbl_1_bss_5230 = fn_1_15BA78(...)`) before fn_1_4B068 / fn_1_4B090 take it, so the NULL never reaches the font code."
+ },
+ {
+  "src": "src/rel/main_rel/archive.c:fn_1_12A290:",
+  "why": "`return 0` is the `index == -1` arm. Its only callers are rob.c:2308 and 2328, both after `if (obj->unk_4[i] == -1) continue;` (rob.c:2300) on the same `obj->unk_4[i]`, so -1 never arrives."
+ },
+ {
+  "src": "src/rel/main_rel/motasglist.c:fn_1_42044:",
+  "why": "`return NULL` (motasglist.c:751) is `no key`. Its only caller (fn_1_41CB8, motasglist.c:617) tests it: `if (a != 0) { resource = fn_1_42254(...) } else { a = lbl_1_data_6710; resource = lbl_1_data_6710; }`, so both `fn_1_42458(c, a)` and the `b` copy only see a non-NULL `a` (the audit does not join the two arms)."
+ },
+ {
+  "src": "src/rel/main_rel/replay.c:fn_1_F2820:",
+  "why": "`entry = NULL` (replay.c:179) is the initial value only: every use of `entry` (196..236, 240..258) comes after `fn_1_F2CD8(..., &entry, i)` (194, 200, ~237), which always stores `*cursor = value` first (replay.c fn_1_F2CD8, `value` = a ReplayEntry address of the buffer, never NULL); the store goes through a `u8 **` alias that the audit does not follow."
+ },
+ {
+  "src": "src/rel/main_rel/coli.c:fn_1_15578:",
+  "why": "The two sinks (lbl_8006E1B0 `v`, mathutil_mtxA_transform `dst`) are reached only from `lbl_8006E1B0(NULL, NULL)` in the right operand of `(lbl_8006E1C0(hitNrm, hitNrm), 1) || (...)` (coli.c, the `hitNrm` block of fn_1_15578): the left operand is a comma expression ending in 1, so the right one is never evaluated (retail's unreachable block, noted in the device comment above it). The other NULL of this function (`ctx = 0`, coli.c:880) is not covered: the entry is limited to the mathutil.c sinks.",
+  "file": "src/dol/av/mathutil.c"
+ },
+ {
+  "src": "src/rel/main_rel/car.c:fn_1_8B9B8_progress:",
+  "why": "NULL = lbl_1_bss_6D838 not allocated. The reads `fn_1_8B9B8_progress(i)` / `(j)` named `a` (fn_1_8B9B8, car.c:8590..8606) are inside `for (i = 0; i < lbl_1_bss_6D84A; ...)` / `for (j = ...; j < lbl_1_bss_6D84A; ...)`; lbl_1_bss_6D84A is set to `count` by fn_1_83070 immediately before it allocates 6D838 (car.c:3870 and 3872) and both are cleared together by fn_1_854D4 (5053..5057), so the loop body only runs while the CarBody table exists (a failed allocation there is the class-51 policy, fn_1_45D0). The `fn_1_8B9B8_progress(0)` read at 8587 has no count test and stays open.",
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8B9B8",
+  "path": "a"
+ },
+ {
+  "src": "src/rel/main_rel/car.c:fn_1_8B9B8_progress:",
+  "why": "NULL = lbl_1_bss_6D838 not allocated. The reads `fn_1_8B9B8_progress(i)` / `(j)` named `b` (fn_1_8B9B8, car.c:8590..8606) are inside `for (i = 0; i < lbl_1_bss_6D84A; ...)` / `for (j = ...; j < lbl_1_bss_6D84A; ...)`; lbl_1_bss_6D84A is set to `count` by fn_1_83070 immediately before it allocates 6D838 (car.c:3870 and 3872) and both are cleared together by fn_1_854D4 (5053..5057), so the loop body only runs while the CarBody table exists (a failed allocation there is the class-51 policy, fn_1_45D0). The `fn_1_8B9B8_progress(0)` read at 8587 has no count test and stays open.",
+  "file": "src/rel/main_rel/car.c",
+  "fn": "fn_1_8B9B8",
+  "path": "b"
+ },
+ {
+  "src": "src/rel/main_rel/car.c:get_car:",
+  "why": "get_car (car.c:9672) returns NULL only for `index >= lbl_1_bss_6D84A` or no Car table (6D83C). Its only caller is the loop of fn_1_8DBB0 (car.c:9710, `for (i = 0; i < setup.unk_9; ...)`, called synchronously at game.c:5163 inside game_start_burner). `setup` is fn_1_3EF14's copy of lbl_1_bss_3C30 (a zeroed copy, hence no iteration, when the game is not initialised, game.c:7943), and lbl_1_bss_3C30.unk_9 is final at game.c:5199..5201, before fn_1_3181C (5241) passes the same `lbl_1_bss_3C30.unk_9` as `count` to fn_1_83070 (game.c:3860, which sets 6D84A = count) and before fn_1_82724 (game.c:5152, called in game_start_burner just before 5163) creates the Car table with that count (fn_1_4630, fatal on the host). The rows in driver.c / mathutil.c are name links from this single call site (no get_car exists there)."
+ },
+ {
+  "src": "src/rel/main_rel/car.c:get_car_8DD54:",
+  "why": "same as get_car: the only users are the loops `for (i = 0; i < info.unk_9; ...)` of fn_1_8DD54 (car.c:9776..9803), where `info` is fn_1_3EF14's copy of lbl_1_bss_3C30 (zeroed when the game is not initialised, so no iteration), `unk_9` the count given to fn_1_83070 / fn_1_82724 (game.c:3860, 5152; unk_9 final at 5199..5201). fn_1_8DD54 is the task `SetAllCarLOD` created at game.c:5164, right after fn_1_82724 (5152) in game_start_burner; the teardown (game.c:6067, fn_1_85878 -> fn_1_85688 clears 6D83C, fn_1_854D4 clears 6D84A) runs synchronously in fn_1_37E98 and the list that holds the task (lbl_1_bss_25CA4) is cleared by `fn_1_435C(lbl_1_bss_25CA4)` in the same function (game.c:~6080), so no task body runs between the free and the removal."
+ },
+ {
+  "src": "src/rel/movie_module/mwsfdcre.c:fn_12_3763C",
+  "why": "Sofdec create contract: the NULL is the `return 0` of a failed create (mwsfdcre.c, the allocation/`fn_12_2BCF4` failure branches of fn_12_3763C). Its only caller, fn_12_364CC (mwPlyCreate, mwsfdcre.c:596-601), stores it in `player->sfd`, tests `player->sfd == 0`, destroys the half-built player (the destroy memsets it) and returns 0; `player->active = 1` is set only after that test (:688), and no reader of `->sfd` runs between the player's memset and :597 (fn_12_388C4, the error callback fn_12_3763C registers earlier, only stores the result of fn_12_3A7D8 in a global). The single `high` row (fn_12_2D500 at :640) takes the local `sfd`, i.e. the value that `player->sfd == 0` already returned on. Every mws* wrapper I read tests the handle first (`fn_12_3A36C(player)` = `player != 0 && player->active`: mwsfdfrm.c fn_12_338C4 / fn_12_3391C / the :444 and :455 tests, mwsfdsfx.c fn_12_3556C / 355DC / 357BC, mwsfdset.c) and the SFD entries start with `fn_12_24990(handle)` (NULL -> -1 -> error return). Not covered: a NULL player handle after a failed create (M-157: movie.c stores the NULL in `sPlayer`), which is a different state from a player with a NULL `sfd`. Not read one by one: mwsfdrna.c, mwsfdply.c, mwsfdsl.c, mwsfdsvr.c wrappers."
+ },
+ {
+  "src": "src/rel/movie_module/mwsfdcre.c:mwSfdDestroy",
+  "why": "`MwsPlayer.sfx` is NULL only in a player that mwSfdDestroy / fn_12_364CC_mwSfdDestroy tears down half-built (the `!= 0` tests at mwsfdcre.c:288 and :479 are that case). It is stored once, at :672 after the `sfx == 0` test of :667 (which destroys and returns 0). Every reader of `->sfx` in the tree (grep: fn_12_3500C.c, the mwsfdsfx.c wrappers, fn_12_3530C) is an mwPlyFx* / frame wrapper reached through the API on a created player (fn_12_3530C from mwsfdfrm.c:528; fn_12_3556C / fn_12_355DC test fn_12_3A36C first); none is called by the create sequence before :672 (fn_12_36208, fn_12_38DC8, fn_8005710C do not read it). The sinks the tool lists (fn_12_4980.c, fn_12_68C.c, sfx_cnv.c) are reached through the name links `sfx` / `stream_info` between unrelated records. Wrappers without a handle test (fn_12_35060, fn_12_35084 ...) rely on the API contract, not read further."
+ },
+ {
+  "src": "src/rel/movie_module/mwsfdcre.c:fn_12_36208",
+  "why": "`additional_info_buffer = 0` (mwsfdcre.c:439) is the branch where fn_12_35548(create) != 1, i.e. composition_mode not 0 / 0x101. That is exactly the predicate under which fn_12_354BC (`valid == 0`, mwsfdsfx.c:296) returns before it calls fn_80058498 with the buffer, so `additional_info_sj` stays NULL and fn_12_3530C (the only caller of mwsftag_GetAinfFromSj, the only other reader, mwsfdsfx.c:183) skips on `additional_info_sj != 0`. When the predicate holds the buffer is the non-NULL `ptr2` (a NULL ptr2 returns -1, create fails). The adx_* sinks are reached through a member-name chain (`SJRingBuffer.base` -> `fn_80057DB0` result -> ADXB_Create pcm_buffer) that the NULL never enters."
+ },
+ {
+  "src": "src/rel/movie_module/sfd_buf.c:fn_12_21E40:184",
+  "why": "Out-parameter set to NULL on the error return of fn_12_21E40 (sfd_buf.c:184). Its only caller, sfd_mpv.c:2009 (fn_12_28CC4), does `result = fn_12_21E40(handle, buffer, &stream); if (result != 0) { return 0; }` before any use of `stream`; every sink the tool lists (mpv_hdec.c, sj_rbf.c, sfmpv_SkipEndcode) takes `stream` from that function after the test."
+ },
+ {
+  "src": "src/rel/movie_module/mwsfdsfx.c:fn_12_357BC:413",
+  "why": "The seed is the `MOVIE_FRAME_BUFFER(arg) == 0` test of mwsfdsfx.c:413, a guard, not a NULL source: the five public conversion entries (fn_12_357BC :413, fn_12_35868 :431, fn_12_35914 :454, fn_12_359B0 :473, fn_12_35A5C :493) each test fn_12_3A36C(self) and the frame buffer and report an error before fn_12_35B08 builds the plane set and the converter (fn_12_D38 ... cftfx / cftyp422) runs. fn_12_35B08 has no other caller. The cftfx / cftyp422 sinks are reached through the name chain MovieFrameTail.buffer -> SFXPlaneBuffer.pixels -> CFTYcc420Planar.y."
+ },
+ {
+  "src": "src/rel/movie_module/sfd_mps.c:fn_12_250F0:385",
+  "why": "`work->decoder = 0` is the initial value inside the MPS create handler fn_12_250F0; the success path stores the decoder (`work->decoder = decoder`, sfd_mps.c:411) before `return 0`, every earlier exit returns a non-zero error. fn_12_2BAE0 treats a non-zero result of the create dispatch (`fn_12_2F264(movie, 3)`) as a failed create and returns 0 without destroying or publishing the half-built movie (sfd_ply.c:639-641), so no handler ever runs on a movie whose decoder is still 0."
+ },
+ {
+  "src": "src/rel/movie_module/sfd_adxt.c:fn_12_206B8",
+  "why": "`work->decoder = 0` / `work->stream_joint = 0` (sfd_adxt.c:457/458) are the initial values in fn_12_206B8, called from the ADXT create handler fn_12_208C4, which stores both (`movie_data.value->decoder = movie.value; ->stream_joint = movie_handle`, :540-541) before its only `return 0` after the context is set; every failure between returns a non-zero error (0xff000c04 / 0xff000c05), which makes fn_12_2BAE0 drop the movie (sfd_ply.c:639-641). The early `return 0` of fn_12_208C4 on condition 6 == 0 happens before the context and fn_12_206B8, so it does not leave a context with a NULL decoder."
+ },
+ {
+  "src": "src/rel/movie_module/sfd_mpv.c:fn_12_26C2C:690",
+  "why": "`entry->decoder = 0` is the MPV transport's destroy handler (fn_12_26C2C, op 4). It is dispatched by fn_12_2F264(movie, 4) from SFD_Destroy (fn_12_2B6B0, which then removes the handle from the table) and from the reset (sfd_ply.c, the function that calls fn_12_2BAE0 again: every create handler runs on the re-created handle memory and fn_12_270AC stores the decoder, sfd_mpv.c:843). The readers of `SfmpvWork.decoder` (the decode handlers; fn_12_26C2C itself tests `movie == 0`) run on a live movie between create and destroy, single game thread. The re-create in the reset cannot fail where the first create did not: same saved config and zeroed handle memory, and the MPS / MPV / ADXT decoders the destroy handlers have just released are the entries it takes again (single thread); only an exhausted pool could make fn_12_2BAE0 return 0 (error 0xff000202), which would leave the destroyed handle registered. The mpv_* / SJ_SearchTag sinks are fed through parameter links of that member. Not covered here: the transport context itself being NULL (fn_12_270AC returns early when condition 5 is 0), see fn_12_2F63C in the report."
+ },
+ {
+  "src": "src/rel/movie_module/sfd_mpvf.c:fn_12_2AB68",
+  "why": "fn_12_2AB68 returns NULL when no frame slot is free. Its caller fn_12_27224 stores it in `*arg3`, tests `*arg3 == 0` and returns -1 (sfd_mpv.c:880), and fn_12_27478 does `if (fn_12_27224(...) != 0) { return 0; }` (sfd_mpv.c:1048) before it uses `frame` (the two sinks, :1023 via sfmpv_SetFrmTime and :1052). The other two callers (sfd_mpv.c:1352/1353, initial reference frames from a pool of `frame_count` free slots) are not in these rows."
+ },
+ {
+  "src": "src/rel/movie_module/sfd_mpvf.c:fn_12_2A85C",
+  "why": "`previous = 0` is the initial value of fn_12_2A85C; the only dereference (`previous->display_time_value`, sfd_mpvf.c:73) is on the branch that needs `matches >= 2` (`matches <= 1` and state != 4 return 0 first, `matches == 2 && field_7C == 0` too). With two ready frames the loop has set `previous` non-NULL: the first match sets current, on the second one `choose` either moves current to previous or, with previous == 0, takes the entry as previous."
+ },
+ {
+  "src": "src/rel/movie_module/sfd_mpv.c:fn_12_26D68",
+  "why": "Initial values of the picture-user queue (`user_queue.buffer = 0`, `entries[j].buffer = 0`) in the MPV create handler. The sink is the memcpy of fn_12_27478 guarded by `work->user_queue.size > 0` (sfd_mpv.c:1051): `size` is set non-zero only by the decoder (mpv_hdec.c:458-464, which requires `context->picture_user_buffer != 0`, the buffer fn_12_CA84 got from `work->user_queue.buffer`), and fn_12_2A434 (the only writer, sfd_mpv.c:2507) fills `queue->buffer` and `entries[i].buffer` together from one non-NULL source for the `frame_count + 3` slots the frames use; mwsfcre_AttachPictureUser only calls it with the player's picture-user buffer."
+ },
+ {
+  "src": "src/rel/movie_module/sfh_main.c:sfh_ClearHn",
+  "why": "The clear sets `state = 0` with `header = 0`; the header is read only after `sfh_is_valid()` / `sfh_is_analyzable()` (`state` not in {-1, 0, 1}): sfh_find_handle_stream :117, sfh_get_tool_str :877 (memcpy after the test; `header + 0x60` only builds the address), sfh_find_stream callers through sfh_feature_stream (`!sfh_is_analyzable(handle) ? 0 : ...`). A cleared record is never valid. A record gets its header through fn_12_3310C (arg0 = the header the caller supplies) with `used = 1` and the state is raised by the analysis of that header."
+ },
+ {
+  "src": "src/rel/movie_module/sfh_main.c:fn_12_3310C:1133",
+  "why": "`last = 0` is the initial value; it is dereferenced (`last->used = 1`) after a loop of `count` iterations that assigns it on the first one, and `count > index >= 0` is required to get there (`if (index >= count) return 0;` at :1138), so the loop runs at least once."
+ },
+ {
+  "src": "src/rel/movie_module/mwsfdset.c:fn_12_3A600:756",
+  "why": "`data = 0` is the else of `object == 0 || object->active == 0`, a test that the same function already made a few lines before and returned on (mwsfdset.c:736-745: error + `return 0`), so the NULL branch is dead; fn_12_2D58C is only reached with `object->sfd` of an active player."
+ },
+ {
+  "src": "src/rel/movie_module/mwsfdset.c:fn_12_3A7D8",
+  "why": "fn_12_3A7D8 returns NULL only for `object == 0 || object->active == 0`, which is `fn_12_3A36C(object) == 0`. All four call sites in the tree test fn_12_3A36C(self) first and return on it: mwsfdfrm.c:205 (fn_12_338C4), :226 (fn_12_3391C), :449 (the `fn_12_3A36C(self_local) == 0` return at :444) and :459 (else branch of the same test); the other user, fn_12_388C4, only stores the result in a global (mwsfdlib.c:96-98). The library entries the result goes to also validate the handle: fn_12_2A508, fn_12_2B1E8, fn_12_2B25C start with `fn_12_24990(handle)` (NULL -> -1 -> error return), fn_12_2A85C is called only by fn_12_2A508 (sfd_mpv.c:2534, behind the same test) and fn_12_2DEB0 / fn_12_2DBD4 from fn_12_2A85C (and fn_12_2DEB0 from sfd_tim.c:327)."
+ },
+ {
+  "src": "src/rel/movie_module/mwsfdsfx.c:fn_12_354BC:305",
+  "why": "The only reader of the buffer pointer behind fn_12_354BC's NULL is mwsftag_GetAinfFromSj (mwsfdsfx.c:169), called only by fn_12_3530C under `if (self->additional_info_sj != 0)` (the test is on `self->`, the sink on `player->`: another spelling). fn_12_354BC also destroys the player when fn_80058498 fails (retail went on with the zeroed record): fn_12_364CC now returns 0 there on the host (host-only guard after `fn_12_354BC`, mwsfdcre.c:675-681)."
+ },
+ {
+  "src": "src/rel/customize/_prolog.c:fn_3_4C58",
+  "why": "`entry->unk_3A0 = 0` (customize/_prolog.c:4585) is stored together with the clear of the custom-machine flag in the previous statement (`entry->unk_390 &= ~0x04000000`): flag and pointer are one pair, the pointer is NULL only for a non-custom machine. Narrowed to the sinks I read: fn_3_12E4C (emb_paste_editor.c) reads `self->unk_3A0` under `if (self->unk_390 & 0x04000000)`; in bg_cas_c.c fn_1_FDC00 the `unk_3A0` load is in the `(unk_390 & 0x4000000) != 0` branch, the flagged `v0` rows are the other branch where `v0` is still the car (`v0 = *(u8 **)arg0`, tested `arg0 != 0`). Not covered (left open): car.c readers (fn_1_84038 `use_table`, fn_1_87238, fn_1_80294_parts) and the sel_static_disp_c.c helpers, which many modules call with their own tables.",
+  "file": "src/rel/customize/emb_paste_editor.c"
+ },
+ {
+  "src": "src/rel/customize/_prolog.c:fn_3_4C58",
+  "why": "`entry->unk_3A0 = 0` (customize/_prolog.c:4585) is stored together with the clear of the custom-machine flag in the previous statement (`entry->unk_390 &= ~0x04000000`): flag and pointer are one pair, the pointer is NULL only for a non-custom machine. Narrowed to the sinks I read: fn_3_12E4C (emb_paste_editor.c) reads `self->unk_3A0` under `if (self->unk_390 & 0x04000000)`; in bg_cas_c.c fn_1_FDC00 the `unk_3A0` load is in the `(unk_390 & 0x4000000) != 0` branch, the flagged `v0` rows are the other branch where `v0` is still the car (`v0 = *(u8 **)arg0`, tested `arg0 != 0`). Not covered (left open): car.c readers (fn_1_84038 `use_table`, fn_1_87238, fn_1_80294_parts) and the sel_static_disp_c.c helpers, which many modules call with their own tables.",
+  "file": "src/rel/customize/emb_paste_editor_regional.c"
+ },
+ {
+  "src": "src/rel/customize/_prolog.c:fn_3_4C58",
+  "why": "`entry->unk_3A0 = 0` (customize/_prolog.c:4585) is stored together with the clear of the custom-machine flag in the previous statement (`entry->unk_390 &= ~0x04000000`): flag and pointer are one pair, the pointer is NULL only for a non-custom machine. Narrowed to the sinks I read: fn_3_12E4C (emb_paste_editor.c) reads `self->unk_3A0` under `if (self->unk_390 & 0x04000000)`; in bg_cas_c.c fn_1_FDC00 the `unk_3A0` load is in the `(unk_390 & 0x4000000) != 0` branch, the flagged `v0` rows are the other branch where `v0` is still the car (`v0 = *(u8 **)arg0`, tested `arg0 != 0`). Not covered (left open): car.c readers (fn_1_84038 `use_table`, fn_1_87238, fn_1_80294_parts) and the sel_static_disp_c.c helpers, which many modules call with their own tables.",
+  "file": "src/rel/main_rel/bg_cas_c.c"
+ },
+ {
+  "src": "src/rel/customize/_prolog.c:fn_3_4C58",
+  "why": "`entry->unk_3A0 = 0` (customize/_prolog.c:4585) is stored together with the clear of the custom-machine flag in the previous statement (`entry->unk_390 &= ~0x04000000`): flag and pointer are one pair, the pointer is NULL only for a non-custom machine. Narrowed to the sinks I read: fn_3_12E4C (emb_paste_editor.c) reads `self->unk_3A0` under `if (self->unk_390 & 0x04000000)`; in bg_cas_c.c fn_1_FDC00 the `unk_3A0` load is in the `(unk_390 & 0x4000000) != 0` branch, the flagged `v0` rows are the other branch where `v0` is still the car (`v0 = *(u8 **)arg0`, tested `arg0 != 0`). Not covered (left open): car.c readers (fn_1_84038 `use_table`, fn_1_87238, fn_1_80294_parts) and the sel_static_disp_c.c helpers, which many modules call with their own tables.",
+  "file": "src/rel/main_rel/bg_cas_c_regional.c"
+ },
+ {
+  "src": "src/rel/sel/sel_pal43k_regional.c:_epilog:2035",
+  "why": "The seed is the defensive `if (lbl_1_bss_6EAD0 != 0)` of the mode epilogs (and option/_prolog_b.c:891), not a NULL store: lbl_1_bss_6EAD0 is the main_rel sound-system object, stored by main_rel's sound init (sound.c fn_1_9FFD8: `fn_1_45D0` result; game.c:5533 passes it to the `sound_init` task). Its only NULL store is the teardown fn_1_A02F0 (sound.c:787), whose two callers (reset.c:65 and :150) are followed by OSResetSystem / OSPanic (reset.c:72-73, :157-158): after it no mode code runs. The sinks are the mode modules' reads of the same global while a mode runs."
+ },
+ {
+  "src": "src/rel/interview/interview.c:fn_17_4FE0:20541",
+  "why": "`lbl_17_bss_198.unk_170 = 0` is the host body of the interview teardown (fn_17_4FE0, called from fn_17_3270), after the model is freed. Every sink is in the create function fn_17_49DC (the global is read right after `fn_1_4630` stored it in the same function, :20320-20353, and tested at :20356) or in the scene callback fn_17_4E54, which reads it through the IV_BSS spelling under `if (object != 0)` (:20418-20420). fn_17_3270 flushes the task managers (`fn_1_435C(arg); fn_1_41A8()`) in the same call that frees the model, so no scene task runs between the free and the end of the mode; a new entry stores the pointers again in fn_17_49DC, which the init function runs before the frame loop."
+ },
+ {
+  "src": "src/rel/interview/interview.c:fn_17_4FE0:20552",
+  "why": "`lbl_17_bss_4.unk_4 != 0` is the teardown's own test. The sink (fn_17_49DC :20371) is the store through the pointer fn_17_49DC allocated one statement earlier with `fn_1_45D0` (:20365, class 51 allocator policy), in the create function."
+ },
+ {
+  "src": "src/rel/interview/interview.c:get_entry:",
+  "why": "The NULL returns of get_entry are dead code: the pointer comes from lbl_17_data_63190, whose 656 (41 x 16) slots are all addresses of data objects (counted in the definition, interview.c:116042-116700: none is 0), or from the two fixed addresses lbl_17_data_63BD0 / 63D20 / lbl_17_data_0; `v3 += index` cannot make a non-NULL pointer NULL."
+ },
+ {
+  "src": "src/rel/interview/interview.c:fn_17_750C_get_entry:",
+  "why": "Same helper as get_entry: all 656 slots of lbl_17_data_63190 are non-NULL data addresses (interview.c:116042-116700); the NULL returns are dead."
+ },
+ {
+  "src": "src/rel/interview/interview.c:fn_17_7A74_entry:",
+  "why": "Same helper as get_entry: all 656 slots of lbl_17_data_63190 are non-NULL data addresses (interview.c:116042-116700); the NULL returns are dead."
+ },
+ {
+  "src": "src/rel/sample/_prolog.c:fn_18_444",
+  "why": "NULL is returned only for `end == 0 || size == 0`, the two words of the compressed header of the module image that sample_lz_decode's caller has just read from the disc (DVDOpen / fn_80006354, key-decoded in the loop above): size is the decompressed length and end the compressed length + 8, neither is 0 in the retail image. A NULL could come only from a corrupt or truncated disc file, where retail would read low memory and link the garbage as well. Not reachable from a valid image."
+ },
+ {
+  "src": "src/rel/movie/movie_pal47_regional.c:fn_5_3E74",
+  "why": "`sSubtitleText = 0` marks the end of the subtitle list (the `start == -1` sentinel). Its only call site, movie.c:1308-1309 (and movie_pal64w_regional.c:1324), is `while (sSubtitleText != 0) { fn_5_3E74(&subtitle); ... }`, so sscanf / strchr in fn_5_3E74 never see the NULL; fn_5_3E54 sets the text from `sSubtitleFiles[index]` just before the loop (a NULL file entry skips the loop)."
+ },
+ {
+  "src": "src/rel/title/operation.c:fn_8_6A70:727",
+  "why": "`fn_1_3EB78(0, 0, 0, 0)`: the first argument is the count; the callee's loop `for (i = 0; n < count && i < 4; i++)` never runs, so `names[i]` is never read (game.c:7835-7840)."
+ },
+ {
+  "src": "src/rel/replay/replay_mode.c:fn_13_0:323",
+  "why": "`fn_1_3ED8C(0, ...)`: the callee replaces a NULL `setup` with `&lbl_1_bss_3C30` as its first statement (game.c:7893-7895)."
+ },
+ {
+  "src": "src/rel/profile/profile.c:fn_16_1038:20338",
+  "why": "`&((Car *)0)->lods[0].info`: an offsetof expression (`(uptr)&...`), the address of a member of a null-based type, no load or store through it.",
+  "path": "0"
+ },
+ {
+  "src": "src/rel/profile/profile.c:fn_16_1D18:37629",
+  "why": "`&((Car *)0)->lods[0].info`: an offsetof expression (`(uptr)&...`), the address of a member of a null-based type, no load or store through it.",
+  "path": "0"
+ },
+ {
+  "src": "src/rel/sel/sel.c:fn_10_7130:",
+  "why": "`&((Car *)0)->lods[0].info` / `->tex[0]` / `->cv`: offsetof expressions (`(uptr)&...`), the address of a member of a null-based type, no load or store through the NULL.",
+  "path": "0"
+ },
+ {
+  "src": "src/rel/sel/sel_pal35_regional.c:fn_10_7130:",
+  "why": "`&((Car *)0)->lods[0].info` / `->tex[0]` / `->cv`: offsetof expressions (`(uptr)&...`), the address of a member of a null-based type, no load or store through the NULL.",
+  "path": "0"
+ },
+ {
+  "src": "src/rel/sel/sel_pal43k_regional.c:fn_10_7130:",
+  "why": "`&((Car *)0)->lods[0].info` / `->tex[0]` / `->cv`: offsetof expressions (`(uptr)&...`), the address of a member of a null-based type, no load or store through the NULL.",
+  "path": "0"
+ },
+ {
+  "src": "src/rel/sel/sel.c:fn_10_5E94:4667",
+  "why": "`v3.value = 0` is a dead initial value: overwritten at sel.c:4672 (`v3.value = p_lbl_1_bss_9C8.value`, the address of the global array lbl_1_bss_9C8) before the loop that reads it; the tool treats the one-member struct as a flow-insensitive member."
+ },
+ {
+  "src": "src/rel/sel/sel.c:fn_10_5E94:4668",
+  "why": "`v2.value = 0` is a dead initial value: overwritten at sel.c:4674 (`v2.value = p_lbl_1_bss_9F8.value`, the address of the global array lbl_1_bss_9F8) before the loop that reads it."
+ },
+ {
+  "src": "src/rel/sel/sel_pal43k_regional.c:fn_10_5E94:",
+  "why": "Same function as sel.c fn_10_5E94: `v3.value` / `v2.value` start at 0 and are set to the addresses of the global arrays lbl_1_bss_9C8 / 9F8 before the loop that reads them."
+ },
+ {
+  "src": "src/rel/customize/_prolog.c:fn_3_5070:4823",
+  "why": "`values.p = 0` is the initial value; the sink is the read `v = values.p[state]` at _prolog.c:4879, the statement right after `values.p = &fn_3_5070__lbl_3_bss_F0.unk_E` in the same block."
+ },
+ {
+  "src": "src/rel/customize/emb_paste_editor.c:fn_3_11FF0:2636",
+  "why": "`unk_10420 = 0` stores 0 in a record member (a callback slot of the slot record); the sink's base `HI` is `(CtxSlotHi *)&SLOTS[0].unk_10420` (customize.c:1156), the ADDRESS of that member inside a global array, never NULL. The tool links the two through the member name."
+ },
+ {
+  "src": "src/rel/movie_module/mwsfdsfx.c:mwsftag_GetAinfFromSj",
+  "why": "The seed is the `additional_info_sj` test inside fn_12_3530C / mwsftag_GetAinfFromSj. The sink (`sj->interface`, mwsfdsfx.c:176) is mwsftag_GetAinfFromSj's first dereference; its only caller fn_12_3530C (mwsfdsfx.c:217-223, itself called from mwsfdfrm.c:528) calls it inside `if (self->additional_info_sj != 0)` (the test is on `self->`, the sink on `player->`: another spelling). The member is NULL for a mode without additional info (fn_12_354BC `valid == 0`) and for a failed SJ create, where fn_12_364CC now returns 0 on the host (see fn_12_354BC)."
+ }
 ]

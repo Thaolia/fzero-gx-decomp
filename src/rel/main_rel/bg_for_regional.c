@@ -71,7 +71,13 @@ typedef struct E1408Object {
 CHECK_OFFSET_FIXED(E1408Object, mask140, 0x140);
 PHYS_HIT_CHECK(E1408Object, other);
 
+#ifdef __MWERKS__
 extern const f32 lbl_1_rodata_6780[];
+#else
+/* the literal pool the views below run through is one object (phys_pool.h) */
+#include "rel/main_rel/phys_pool.h"
+extern const f32 lbl_1_rodata_6780[sizeof(PhysLiteralPool) / sizeof(f32)];
+#endif
 extern void fn_80008BA8(void *dst, void *src, u32 size);
 extern void fn_1_DDF80(Vec *a, Vec *b, Vec *along, Vec *side, f32 along_scale, f32 side_scale);
 extern f32 lbl_8006D0B4(f32);

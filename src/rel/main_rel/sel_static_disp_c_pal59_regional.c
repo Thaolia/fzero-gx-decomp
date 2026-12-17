@@ -2304,6 +2304,7 @@ void fn_1_150464(uptr arg0);
 /* .bss objects in retail address order */
 #pragma section RX ".fzgxpool"
 u32 lbl_1_bss_BF0[32];
+#ifdef __MWERKS__
 f32 lbl_1_bss_8E530;
 f32 lbl_1_bss_8E534;
 s32 lbl_1_bss_8E538;
@@ -2313,6 +2314,7 @@ u32 lbl_1_bss_8E554;
 u32 lbl_1_bss_8E55C;
 u32 lbl_1_bss_8E560[4];
 u32 lbl_1_bss_8E570[7];
+#endif
 __declspec(section ".fzgxpool") static void fzgx_bss_layout_0(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&lbl_1_bss_BF0;

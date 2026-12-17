@@ -1728,6 +1728,18 @@
    "min_sev": "med",
    "expect_head_silent": true,
    "note": "sound.c before 3dd44ca4 (M-150): `data = (SoundData *)fn_1_86854(...)->unk_3A0; data->unk_6C0` reads Car.unk_3A0 through SoundObject.unk_3A0, a private prefix view (`u8 unk_0[0x3A0]; void *unk_3A0`); the NULL is the 0 that customize/_prolog.c stores into the same retail slot through another view (fn_3_4C58_Entry) and that burner.c / driver.c / bg_cas_c.c test, so the row crosses a link of `unk_XXXX` members (rank med: the name is also tested). HEAD tests `data != NULL` first: the path is guarded and the key is absent. The row `fn_1_86854(fn_1_86690(arg0))` (a lookup miss, high) is on HEAD too and is not a witness key. The fix commit is real (3dd44ca4: `git log --grep M-150`), so `fix` is not the placeholder FIX_COMMIT."
+  },
+  {
+   "id": "twin-r820-prologue-pin",
+   "tool": "twin",
+   "kind": "pin",
+   "class": 24,
+   "request": "r820",
+   "keys": [
+    "^twin\\|T-marker-fewer\\|src/rel/main_rel/rob_pal56w_regional\\.c\\|fn_1_95238\\|uptr$"
+   ],
+   "min_sev": "high",
+   "note": "r820: a regional block that is empty because its body lives in the fragment's prologue is compared with that definition (twin_audit TuFile.block falls back to it); before r820 the row was not produced. It is a pin on HEAD, not a pre-fix witness (no fixed text)."
   }
  ],
  "no_witness": {

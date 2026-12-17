@@ -1526,6 +1526,8 @@ extern u8 fn_1_D66A8(void);
 extern u8 fn_1_D66A0(int);
 #else
 extern int fn_1_D66A0(void);
+/* the definition (bg_lig.c) takes no argument and returns 0; retail's callers pass one that is never read */
+#define fn_1_D66A0(arg) fn_1_D66A0()
 #endif
 extern void fn_10_1B6A8(void);
 extern u32 fn_10_1B2F4(void);
@@ -1649,14 +1651,26 @@ u16 lbl_10_bss_51752;
 u8 lbl_10_bss_51754;
 s32 lbl_10_bss_51758[4];
 Pair lbl_10_bss_51768[4];
+#if FZGX_RETAIL_LAYOUT
 u8 lbl_10_bss_51788[0x64];
 u8 lbl_10_bss_517EC[0x190];
 u8 lbl_10_bss_5197C[0x190];
+#else
+/* Panel records are 0x68 bytes where pointers are 8 bytes wide (fn_1_8D3F8 reads the buffer pointer). */
+CarPanel lbl_10_bss_51788[1];
+CarPanel lbl_10_bss_517EC[4];
+CarPanel lbl_10_bss_5197C[4];
+#endif
 s32 lbl_10_bss_51B0C;
 s32 lbl_10_bss_51B10;
 fn_10_5230_Desc lbl_10_bss_51B14;
+#if FZGX_RETAIL_LAYOUT
 u8 lbl_10_bss_51B7C[0x1380];
 u8 lbl_10_bss_52EFC[0x2700];
+#else
+u8 lbl_10_bss_51B7C[4 * FZGX_ROB_SIZE] __attribute__((aligned(8)));
+u8 lbl_10_bss_52EFC[8 * FZGX_ROB_SIZE] __attribute__((aligned(8)));
+#endif
 s32 lbl_10_bss_555FC;
 u8 lbl_10_bss_55600;
 u8 lbl_10_bss_55601;
@@ -5648,7 +5662,11 @@ u8 fn_10_8780(void) {
         return 0;
     }
     if (fn_1_D66A8() == 0) {
+#ifdef __MWERKS__
         if (fn_1_D66A0(0x10) == 0)
+#else
+        if (fn_1_D66A0() == 0)
+#endif
         {
             /* Retail converges both failure paths here. */
             goto fail;
@@ -5742,7 +5760,11 @@ void fn_10_8930(void) {
         if (lbl_10_bss_14 != 21) {
             lbl_1_bss_6EAB4 |= 0x24;
         }
+#ifdef __MWERKS__
     } else if (fn_1_12F228() != 0 && fn_1_D66A0(13) == 0 && fn_1_D66A0(15) == 0)
+#else
+    } else if (fn_1_12F228() != 0 && fn_1_D66A0() == 0 && fn_1_D66A0() == 0)
+#endif
     {
         lbl_1_bss_8B3A0.unk_94 |= 0x4000000;
     }

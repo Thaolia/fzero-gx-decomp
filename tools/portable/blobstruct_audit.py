@@ -45,6 +45,9 @@ Owner / offset aliases (`X__fzgx_owner + K`, `X__fzgx_offset_HEX`, the `__asm__(
 scaffolding) are followed back to X: blobword_audit does not see them, so scalar-array views through an alias are
 reported here too.
 
+A view in a USA file of an object whose byte definition is a PAL/JP data fragment (`regional/*.c`, `*_regional.c`) is not a row: the
+two are never linked together (lbl_3_rodata_260 is `const f32 = 100.0f` for USA and `u8[4]` for PAL, r820).
+
 LOW rows worth reading although harmless for byte order: "multi-byte members lie past the object" is a view that
 reaches the neighbouring objects (the X-retail / M-043 class: the port links every object alone).
 
@@ -685,9 +688,16 @@ def scan(files, objs, layouts, only, hv):
         seen.add(k)
         if only and not any(only in str(r[f]) for f in ("object", "file", "view", "defined")):
             continue
+        if regional(r["defined"].rsplit(":", 1)[0]) and not regional(r["file"]):
+            continue            # a PAL/JP data fragment defines the bytes; a USA file is never linked with it (r820: rodata_260 f32 views)
         out.append(r)
     out.sort(key=lambda r: (SEV_ORDER[r["sev"]], r["file"], r["line"]))
     return out
+
+
+def regional(path):
+    """A PAL/JP fragment: `*_regional.c` or a file of a `regional/` directory (the USA build never compiles them)."""
+    return path.endswith("_regional.c") or "/regional/" in path
 
 
 def read_tree(rev):
@@ -716,6 +726,10 @@ def main(argv):
     hv = host_view(files)
     objs = dict(collect_word_objects(hv))
     objs.update(B.collect_objects(hv))   # byte objects win over a word object of the same name
+    # one definition is kept per name, whichever file came first: a name with a byte definition in a USA file AND in a PAL/JP fragment
+    # (lbl_1_data_41AF8) must be judged against the USA one, so that the regional filter below drops only the names that have none
+    usa = B.collect_objects({p: t for p, t in hv.items() if not regional(p)})
+    objs.update({n: o for n, o in usa.items() if n in objs and regional(objs[n]["file"])})
     if only and any(only in n for n in objs):
         objs = {n: o for n, o in objs.items() if only in n}   # an object-name filter: skip the other objects' readers
     layouts = Layouts(files)

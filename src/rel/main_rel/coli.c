@@ -1884,6 +1884,19 @@ void fn_1_17920(s32 index, f32 t, void *arg1) {
     Vec3 scale;
     s32 i;
 
+#ifndef __MWERKS__
+    /* host only: CarProgress.unk_B8[0] holds -1 for "no segment" (coli_b.c); retail reads the model entry before the table.
+     * The result area is left empty, as the function leaves it before it fills it. */
+    if (index < 0) {
+        lbl_801A66CC->unk_1C8 = 0;
+        lbl_801A66CC->total = 0;
+        lbl_801A66CC->num_volumes = 0;
+        lbl_801A66CC->flags = 0;
+        lbl_801A66CC->probes[0].mask = 0;
+        lbl_801A66CC->num_contacts = 0;
+        return;
+    }
+#endif
     table = COLI_HDR->models;
     rec = table[index].base;
     node = table[index].unk_8;
