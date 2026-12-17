@@ -100632,8 +100632,15 @@ FZGX_OWNER(lbl_17_bss_58);
 #define fn_17_72BC__lbl_17_bss_58__fzgx_offset_4 (*(u16 *)(lbl_17_bss_58__fzgx_owner + 0x4))
 #endif
 #pragma section code_type ".fzgxpool"
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") void fn_17_750C_fzgx_bss_prime(void);
+#else
+__declspec(section ".fzgxpool") static void fn_17_750C_fzgx_bss_prime(void);
+#endif
 #pragma section code_type ".text"
+#ifndef __MWERKS__
+static /* host: the definition below is static, C refuses a non-static declaration before it */
+#endif
 inline fn_17_750C_Entry *fn_17_750C_get_entry(s32 mode, s32 kind, s32 index, u32 flags);
 void fn_17_750C(fn_17_750C_Interview *interview);
 struct Details {u8 pad[6]; s16 unk_6,unk_8; u8 pad_A[0x7A]; s16 unk_84; u8 pad_86[0x10]; s16 unk_96;};

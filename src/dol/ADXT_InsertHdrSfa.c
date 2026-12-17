@@ -73,6 +73,14 @@ void ADXT_InsertHdrSfa(ADXTHandle *decoder, int channels, int sample_rate, int s
     SJ *header_stream;
     SJ *destination_stream;
     AdxSjeHandle *encoder;
+#ifndef __MWERKS__
+    /* An ADXT that has no input stream yet (adx_tlk.c sets input_sj to 0 at creation and when a memory stream stops): retail
+     * calls through low memory, the host faults. Leave before any encoder is built. */
+    destination_stream = decoder->input_sj;
+    if (destination_stream == NULL) {
+        return;
+    }
+#endif
     fn_800482FC();
     header_stream = fn_80058498(lbl_8017B1A0, sizeof(lbl_8017B1A0), 0);
     inputs[0] = fn_80057B9C(lbl_8017B160, 0x20);

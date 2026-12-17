@@ -1334,6 +1334,22 @@ typedef struct NameRule {
     char *str;
 } NameRule;
 
+/* in the file header, not in the fn_1_9A5CC block: the fn_1_9A770 fragment unit (fn_1_9A7BC) takes the offsets of its members */
+typedef struct {
+    u8 pad_0[0x4];
+    uptr unk_4;
+    u32 unk_8;
+    f32 unk_C;
+    u32 unk_10;
+    uptr unk_14;
+    u32 unk_18;
+    f32 unk_1C;
+    u32 unk_20;
+    u32 unk_24;
+    uptr unk_28;
+    u8 pad_2C[0x264];
+} fn_1_9A5CC_Data2C8D0;
+
 extern void fn_1_9D0EC(NameEntry *arg0, s32 arg1, NameRule *arg2, s32 (*arg3)(s32, NameEntry *));
 extern void fn_80077F8C(Burner *);
 extern uptr fn_80077A18(void);
@@ -1576,20 +1592,6 @@ typedef struct {
     uptr unk_10[5];
 } fn_1_9A5CC_Data2ABAC;
 
-typedef struct {
-    u8 pad_0[0x4];
-    uptr unk_4;
-    u32 unk_8;
-    f32 unk_C;
-    u32 unk_10;
-    uptr unk_14;
-    u32 unk_18;
-    f32 unk_1C;
-    u32 unk_20;
-    u32 unk_24;
-    uptr unk_28;
-    u8 pad_2C[0x264];
-} fn_1_9A5CC_Data2C8D0;
 
 
 /* the retail TU's .data objects this function uses, at their retail offsets, so MWCC addresses them off one
@@ -1717,10 +1719,8 @@ typedef struct {
 #define FN9A7BC_B_PAD 0xc
 #define FN9A7BC_B_PAD2 0xc
 #else
-/* fn_1_9A5CC_Data2C8D0 is defined inside the fn_1_9A5CC block, which this fragment unit does not carry: its host offsets, written out
-   (unk_C at 0x14, unk_1C 0x14 bytes after the end of unk_C; LP64, `offsetof` of the struct above) */
-#define FN9A7BC_B_PAD 0x14
-#define FN9A7BC_B_PAD2 0x14
+#define FN9A7BC_B_PAD __builtin_offsetof(fn_1_9A5CC_Data2C8D0, unk_C)
+#define FN9A7BC_B_PAD2 (__builtin_offsetof(fn_1_9A5CC_Data2C8D0, unk_1C) - __builtin_offsetof(fn_1_9A5CC_Data2C8D0, unk_C) - sizeof(f32))
 #endif
 #ifndef __MWERKS__
 /* only the word view `.w` of the retail pool unions is read */
@@ -2538,6 +2538,10 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     if (arg3 == 0 && COLI_HDR == NULL) {
         return;
     }
+    /* phys.c passes COLI_HDR->sub54, which is NULL for a course without placed objects */
+    if (arg0 == NULL) {
+        return;
+    }
 #endif
     previous = 0;
     texture_active = 0;
@@ -2551,7 +2555,11 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     fn_800720B0(0);
     if (arg3 == 0) {
         GXInvalidateTexAll();
-        if (fn_1_7B054() == 17 && fn_1_6F84() != 0) {
+        if (fn_1_7B054() == 17 && fn_1_6F84() != 0
+#ifndef __MWERKS__
+            && COLI_HDR != NULL
+#endif
+            ) {
             /* the pointer is re-read after the first struct store (it may alias) */
             loc_54 = 1;
             fzgx_pool_init_fzgx_obj_burner_res_a.v.c = COLI_HDR->groups[BURNER_GROUP_A].elems->unk_8;
@@ -2642,7 +2650,18 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         v33 = FZGX_BE32_LOAD((u8 *)v31 + 4) & 0xC;
         if (v33 != 0) {
             v35 = *(uptr *)((u8 *)v13 + BO_LIST);
+#ifndef __MWERKS__
+            /* a model whose flags want a bone list on a record that has none: retail reads low memory. The later reads of the slot
+               (v36, the entries[] lookups) name the member again, so each path is tested as it is read */
+            if (v35 == 0) goto next; /* host-only skip to next, like the retail owner test below */
+            if (*(uptr *)((u8 *)v13 + BO_LIST) == 0) goto next; /* host-only skip to next */
+            if (((fn_1_9AF80_List *)*(uptr *)((u8 *)v13 + BO_LIST))->owner == 0) goto next; /* host-only skip to next */
+            if (((fn_1_9AF80_List *)*(uptr *)((u8 *)v13 + BO_LIST))->owner->entries == 0) goto next; /* host-only skip to next */
+#endif
             if (((fn_1_9AF80_List *)v35)->owner == 0) goto next; /* Keep the verified branch to next. */
+#ifndef __MWERKS__
+            if (((fn_1_9AF80_List *)v35)->owner->entries == 0) goto next; /* host-only skip to next */
+#endif
             lbl_8006DAEC();
             v36 = *(uptr *)((u8 *)v13 + BO_LIST);
             if (*(s32 *)v36 == 1) {
@@ -2787,7 +2806,11 @@ next:
     if (STATE.unk_64 != 0)
         lbl_801A66CC->depthOffset = K_ZERO;
     fn_1_566EC(0, 0);
-    if (loc_54 != 0) {
+    if (loc_54 != 0
+#ifndef __MWERKS__
+        && COLI_HDR != NULL
+#endif
+        ) {
         COLI_HDR->groups[BURNER_GROUP_A] = lbl_1_bss_6EA58;
         COLI_HDR->groups[BURNER_GROUP_B] = lbl_1_bss_6EA68;
     }

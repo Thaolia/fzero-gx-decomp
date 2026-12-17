@@ -10979,6 +10979,9 @@ case 3:
 {
 s32 j;
 for (j = 0; j < 127; j++) {
+#ifndef __MWERKS__
+if (lbl_1_bss_77380[0][j].info == NULL) continue; /* the console reads low memory */
+#endif
 if (lbl_1_bss_77380[0][j].type == 5) {
 if (lbl_1_bss_960 == 2)
 fn_80008BA8(gMeta[0][j], lbl_1_bss_77380[0][j].info, 8);
@@ -10996,6 +10999,9 @@ gMeta[0][j][7] = out20.c;
 }
 }
 for (j = 0; j < 127; j++) {
+#ifndef __MWERKS__
+if (lbl_1_bss_77380[1][j].info == NULL) continue; /* the console reads low memory */
+#endif
 if (lbl_1_bss_77380[1][j].type == 5) {
 if (lbl_1_bss_960 == 2)
 fn_80008BA8(gMeta[1][j], lbl_1_bss_77380[1][j].info, 8);
@@ -13373,6 +13379,14 @@ void *fn_1_C1CFC(void *src, u32 w, u32 h, f32 scale) {
     u32 sb;
     u32 sa;
 
+#ifndef __MWERKS__
+    {
+        static u8 blank_texture[0x2000]; /* 0x40 x 0x40 RGB5A3 */
+        if (src == NULL) {
+            src = blank_texture; /* the console reads low memory for a file without data */
+        }
+    }
+#endif
     n = w * h;
     size = scale * (scale * n);
     out = fn_1_45D0((int)lbl_801A6410, size * 2, (void *)"memcard.c", 0x3328);

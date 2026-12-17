@@ -15,7 +15,9 @@ audit that finds nothing is green). This script re-runs them.
 
 For each entry of tools/portable/witness.json (fields below):
   1. the PRE-FIX state is built in a THROWAWAY tree (`tools/portable/mkworkcopy.sh DIR --link-base --no-regional`, ~30 s and 700 MB, made once
-     and reused; `--tree DIR`, default `<tmp>/fzgx_witness/<hash of the repository path>`). The original checkout is never written: the files of
+     and reused; `--tree DIR`, default `<tmp>/fzgx_witness/<hash of the repository path>-<first 8 of the repository HEAD>`: a tree is the
+     snapshot of ONE HEAD, so a commit of the repository builds a new tree instead of refusing the old one (r840; the older trees stay, an agent
+     cannot delete them: the run lists them, remove them with your own tools). The original checkout is never written: the files of
      the entry are copied there with `git show <pre>:<path>` and put back from the tree's own HEAD afterwards (no checkout, no stash, no reset);
      `tools/portable/` of the live tree is copied into the throwaway tree first, so the audits under test are the ones of the working tree.
      A new tree gets a copy of the live tree's `.fzgx/portable/scan_cache` (`--no-seed-cache` to skip it; the entries are valid by content,
@@ -131,6 +133,23 @@ def run(cmd, cwd, timeout=None, env=None):
     return p.returncode, out, err
 
 
+def default_tree():
+    """<tmp>/fzgx_witness/<hash of the repository path>-<HEAD>: a tree is made from one HEAD (mkworkcopy.sh clones it, and the generated files
+    of build/ are those of that moment), so the name carries it. Refreshing a tree in place would keep the build files of the old HEAD."""
+    rc, out = git(ROOT, "rev-parse", "HEAD")
+    head = out.decode().strip()[:8]
+    if rc or not head:
+        raise SystemExit("witness: cannot read the repository HEAD (git rev-parse HEAD failed): pass --tree DIR")
+    base = Path(tempfile.gettempdir()) / "fzgx_witness"
+    ident = hashlib.sha1(str(ROOT).encode()).hexdigest()[:8]
+    tree = base / f"{ident}-{head}"
+    stale = sorted(d.name for d in base.iterdir() if d.is_dir() and d.name.startswith(ident) and d != tree) if base.is_dir() else []
+    if stale:
+        print(f"witness: {len(stale)} throwaway tree(s) of an older HEAD stay in {base} (not reused, remove with your own tools): "
+              + ", ".join(stale), flush=True)
+    return tree
+
+
 def git(root, *args):
     r = subprocess.run(["git", "-C", str(root)] + list(args), capture_output=True)
     return r.returncode, r.stdout
@@ -169,7 +188,8 @@ class Tree:
         head, thead = git(ROOT, "rev-parse", "HEAD")[1].strip(), git(self.path, "rev-parse", "HEAD")[1].strip()
         if head != thead:
             raise SystemExit(f"witness: the throwaway tree {self.path} is at {thead[:8].decode()}, the repository at {head[:8].decode()}: "
-                             "delete the tree (with your own tools) or pass another --tree")
+                             "an explicit --tree is never refreshed: delete it (with your own tools), pass another --tree or drop --tree "
+                             "(the default tree is named after the HEAD)")
         self.lock = open(self.path / ".fzgx/witness.lock", "w")
         try:
             fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -712,7 +732,7 @@ def main():
     ap.add_argument("--coverage", action="store_true", help="only check that every audit of auditall.TOOLS has an entry or a no_witness reason")
     ap.add_argument("--head", action="store_true", help="also run the audit on the live tree (expect_head_silent entries)")
     ap.add_argument("--fast", action="store_true", help="skip the entries marked slow")
-    ap.add_argument("--tree", help="the throwaway tree (default: <tmp>/fzgx_witness/<hash>)")
+    ap.add_argument("--tree", help="the throwaway tree (default: <tmp>/fzgx_witness/<hash>-<HEAD>, one tree per HEAD)")
     ap.add_argument("--no-seed-cache", action="store_true", help="do not copy the live tree's scan cache into a new throwaway tree")
     ap.add_argument("--jobs", type=int, default=6, help="workers of each audit run")
     ap.add_argument("--parallel", type=int, choices=(1, 2), default=1,
@@ -782,8 +802,7 @@ def main():
         entries = [e for e in entries if not e.get("slow")]
     tree = None
     if any(e.get("kind") != "pin" for e in entries):      # a pin runs on the live tree and needs no throwaway tree
-        tree = Tree(a.tree or Path(tempfile.gettempdir()) / "fzgx_witness" / hashlib.sha1(str(ROOT).encode()).hexdigest()[:8], ROOT,
-                    not a.no_seed_cache)
+        tree = Tree(a.tree or default_tree(), ROOT, not a.no_seed_cache)
         tree.prepare()
     t0 = time.time()
     if a.probe:

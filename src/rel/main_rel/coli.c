@@ -855,6 +855,11 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
     f32 len;
     ColiContact *h;
 
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course loaded (stcoli.c coli_host_free); no hit */
+        return 0;
+    }
+#endif
     w = &lbl_801A66CC->hits[4];
     hitPos = &w->point;
     hitNrm = &w->normal;
@@ -972,6 +977,11 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
         i = COLI_HDR->unk_4C;
         obj = COLI_HDR->sub54 + i;
         for (; i < COLI_HDR->sub54Count; i++, obj++) {
+#ifndef __MWERKS__
+            if (obj->unk_8 == NULL) {  /* host only: stcoli.c leaves a placed object without a model record NULL */
+                break;
+            }
+#endif
             model = ((ModelRef *)obj->unk_8)->model;
             if (!model) {
                 break;
@@ -1182,6 +1192,11 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
     s32 start;
 
     result = 0;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course loaded (stcoli.c coli_host_free) */
+        return 0;
+    }
+#endif
     /* Retail keeps this bounds check although its result is unused. */
     if (COLI_HDR->modelCount != 0 && arg3 >= 0 && arg3 < COLI_HDR->modelCount) {
         start = arg3;
@@ -1245,6 +1260,11 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
         i = COLI_HDR->unk_50;
         obj = COLI_HDR->sub54 + i;
         for (; i < COLI_HDR->sub54Count; i++, obj++) {
+#ifndef __MWERKS__
+            if (obj->unk_8 == NULL) {  /* host only: see fn_1_15578 */
+                break;
+            }
+#endif
             model = ((ModelRef *)obj->unk_8)->model;
             if (!model) {
                 break;
@@ -1425,6 +1445,11 @@ s32 fn_1_16BA0(Vec3 *pos, f32 *ratio, s32 idx, s32 *sub, s32 strict) {
         thr = 0.001f;
     }
     *ratio = 0.0f;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL || COLI_HDR->modelCount == 0 || COLI_HDR->models == NULL) {  /* host only: no course or no segment table to read */
+        return -1;
+    }
+#endif
     count = COLI_HDR->modelCount;
     segs = COLI_HDR->models;
     if (idx < 0 || count <= idx) {
@@ -1557,6 +1582,11 @@ f32 fn_1_16E68(Vec3 *pos, s32 idx, s32 sub) {
     } else {
         thresh = 0.001f;
     }
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL || COLI_HDR->modelCount == 0 || COLI_HDR->models == NULL) {  /* host only: see fn_1_16BA0 */
+        return 0.0f;
+    }
+#endif
     count = COLI_HDR->modelCount;
     if (idx < 0 || count <= idx) {
         idx = 0;
@@ -1721,6 +1751,11 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
         ctx->result->any = 0;
     }
     if (arg6 != 0) *(u32 *)arg6 = 0;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL || COLI_HDR->models == NULL) {  /* host only: no course loaded (stcoli.c coli_host_free) or no segment table; nothing is hit */
+        return 0;
+    }
+#endif
     v0 = coli_selective(v1);
     if (v0 != 0) {
         /* the same intrinsic with a constant amount: retail is li/rlwnm (coli_bit(v1, 0) would swap r0/r3, 7 words) */
@@ -1775,6 +1810,11 @@ u32 fn_1_17098(void *arg0, uptr arg1, u32 v1, uptr arg3, u32 arg4, ColiContext *
         entry = &COLI_HDR->models[index];
         range = entry->base;
         obj = entry->unk_8;
+#ifndef __MWERKS__
+        if (obj == NULL) {  /* host only: a segment without a collision tree (stcoli.c leaves it NULL) is skipped */
+            continue;
+        }
+#endif
         t = range->t0 + FZGX_FMULS_CAST(time, (range->t1 - range->t0));
         if (currentItem != 0 && obj->unk_4C != 0 && obj->unk_4C != currentItem) continue;
         if (obj->flags & 2) continue;
@@ -1886,8 +1926,9 @@ void fn_1_17920(s32 index, f32 t, void *arg1) {
 
 #ifndef __MWERKS__
     /* host only: CarProgress.unk_B8[0] holds -1 for "no segment" (coli_b.c); retail reads the model entry before the table.
+     * No course loaded (stcoli.c coli_host_free), no model table or a model without a tree is the same case.
      * The result area is left empty, as the function leaves it before it fills it. */
-    if (index < 0) {
+    if (index < 0 || lbl_1_bss_3BE0 == NULL || COLI_HDR->models == NULL || COLI_HDR->models[index].unk_8 == NULL) {
         lbl_801A66CC->unk_1C8 = 0;
         lbl_801A66CC->total = 0;
         lbl_801A66CC->num_volumes = 0;
@@ -5379,6 +5420,11 @@ u32 fn_1_1FB80(void *pos, u32 mask) {
     result.value = 0;
     i.value = 0;
     vol.value = 0;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course loaded (stcoli.c coli_host_free); no trigger volume */
+        return 0;
+    }
+#endif
     count.value = COLI_HDR->unk_9C;
     vol.value = COLI_HDR->unk_A0;
     for (; i.value < count.value; i.value++, vol.value++) {
@@ -5419,6 +5465,11 @@ u32 fn_1_1FC98(void *pos, u32 mask) {
     result.value = 0;
     i.value = 0;
     vol.value = 0;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course loaded (stcoli.c coli_host_free); no trigger volume */
+        return 0;
+    }
+#endif
     count.value = COLI_HDR->unk_94;
     vol.value = COLI_HDR->unk_98;
     for (; i.value < count.value; i.value++, vol.value++) {

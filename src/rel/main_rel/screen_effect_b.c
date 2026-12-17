@@ -1125,6 +1125,11 @@ void fn_1_79810(void) {
 
     i = 0;
     dst = lbl_1_bss_3BE4;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course collision data (stcoli.c fn_1_14CB4); retail reads low memory and sees no objects */
+        return;
+    }
+#endif
     src = COLI_HDR->objects;
     while (i < (s32)lbl_1_bss_3BE0->unk_18) {
         source_flags = dst->unk_9C;
@@ -1665,6 +1670,11 @@ void fn_1_7A6B4(void) {
     manager = &lbl_1_bss_3BE0;
     dst = lbl_1_bss_3BE4;
     i = 0;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course collision data (stcoli.c fn_1_14CB4); retail reads low memory and sees no objects */
+        return;
+    }
+#endif
     src = COLI_HDR->objects;
     while (i < (s32)(*manager)->unk_18) {
         anim = (fn_1_7A6B4_Anim *)src->anim;
@@ -1739,6 +1749,11 @@ void fn_1_7A9B8(void) {
 
     i = 0;
     entry = (fn_1_7A9B8_ScreenEffectEntry *)lbl_1_bss_3BE4;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course collision data (stcoli.c fn_1_14CB4); retail reads low memory and sees no objects */
+        return;
+    }
+#endif
     effect = COLI_HDR->objects;
     while (i < (s32)lbl_1_bss_3BE0->unk_18) {
         if (effect->extra != 0) {
@@ -2188,6 +2203,11 @@ void fn_1_7ACDC(u32 course)
     Obj_1_bss_3BE4_Target **dest_base = &lbl_1_bss_3BE4;
     ColiObject *source;
     fn_1_7ACDC_loaded() = i;
+#ifndef __MWERKS__
+    if (COLI_HDR == NULL) {  /* host only: no course collision data (a stage that reuses a screen-effect set without a fn_1_13B98 load); retail reads low memory and sees no objects */
+        goto fn_1_7ACDC_no_objects;
+    }
+#endif
     source = COLI_HDR->objects;
     dest = *dest_base;
     for (; i < (s32)(*manager)->unk_18; i++, source++, dest++) {
@@ -2216,6 +2236,9 @@ void fn_1_7ACDC(u32 course)
         dest->unk_0 |= source->flags;
 }
     }
+#ifndef __MWERKS__
+fn_1_7ACDC_no_objects:
+#endif
     fn_1_79948();
     fn_1_7ACDC_map() = 0;
     if (control->course >= 0 && (maps = fn_1_7ACDC_maps()) != 0) {

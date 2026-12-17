@@ -390,6 +390,13 @@ void fn_80060C54(u8 key, SndRegion *region, u8 track, u8 index) {
     s32 k;
     u16 *d;
 
+#ifndef __MWERKS__
+    /* the track's bank was unloaded (fn_80065D70 clears the channel's bank, running tracks keep their channel index; see
+     * fn_80065390): retail reads low memory through the NULL bank (GetBankWave, fn_80060950), the host faults */
+    if (lbl_80192D68[track].bank >= 16 || lbl_801A6C80->chan[lbl_80192D68[track].bank].bank == NULL) {
+        return;
+    }
+#endif
     if (FZGX_BE16_LOAD(&region->sample) >= 0x100) {
         wave = GetBankWave(track, FZGX_BE16_LOAD(&region->sample));
 #ifndef __MWERKS__
@@ -811,6 +818,15 @@ void fn_80062360(u32 slot, u32 sel) {
         }
 
         obj = lbl_801A6C80;
+#ifndef __MWERKS__
+        /* The channel matched by id may be an unloaded one (fn_80065D70 sets id = 0xFF, then clears bank; a track can carry
+         * id 0xFF from a 0xA57 command): retail reads the record table from low memory, the host faults. Keep the
+         * program released above and do not mark the track active. */
+        base = fn_80062360_table(obj, found);
+        if (base == NULL) {
+            return;
+        }
+#endif
         lbl_80192D68[slot].active = 1;
         base = fn_80062360_table(obj, found);
         table = base + FZGX_BE32_LOAD(base + SND_BANK_OFS(0x2c));

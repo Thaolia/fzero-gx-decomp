@@ -58,6 +58,13 @@ static inline void retune(s32 all, s32 ch) {
     for (i = 0; i < 64; i++) {
         if (lbl_801A6C80->voice[i].state == 4) {
             if (all == 0x10 || ch == lbl_801A6C80->voice[i].channel) {
+#ifndef __MWERKS__
+                /* fn_80069FCC reads the bank of curChan (the channel of the last sequencer slot), which a stage change may have
+                 * unloaded since (fn_80065D70 clears it); retail reads low memory, the host leaves the voice's level as it is. */
+                if (lbl_801A6C80->chan[lbl_801A6C80->curChan].bank == NULL) {
+                    continue;
+                }
+#endif
                 r = fn_80069FCC(lbl_801A6C80->voice[i].note, lbl_801A6C80->voice[i].channel);
                 lbl_801A6C80->voice[i].volDelta = (r - (lbl_801A6C80->voice[i].volEnv >> 16)) << 16;
                 lbl_801A6C80->voice[i].vol = r;

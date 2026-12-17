@@ -1278,6 +1278,14 @@ u32 fn_1_F453C(struct fn_1_F453C_Arg0 *arg0, struct fn_1_F453C_Arg1 *arg1, u32 a
 
     v1 = arg2;
     v2 = 0;
+#ifndef __MWERKS__
+    /* host only: no stream buffer (the title's demo-replay buffer is not allocated): retail reads low memory; read zero bits
+     * and keep the cursor advance */
+    if (arg0 == NULL) {
+        arg1->unk_0 += arg2;
+        return 0;
+    }
+#endif
     while (v1 != 0) {
         v3 = arg1->unk_0;
         if (((1 << (v3 & 0x7)) & arg0->unk_0[(v3 >> 3)]) != 0) {

@@ -925,10 +925,24 @@ static u32 *coli_build_pair(u32 off) {
     return pair;
 }
 
+/* What a placed object gets when the file leaves its model record or the record's frames unreadable: retail would read low
+ * memory there. No frames, no collision model and an unnamed, object-less frame, so every consumer sees "nothing to draw or
+ * collide with" (coli.c stops at a NULL model, the name scans match nothing, `frames->object` is NULL). */
+static char stcoli_empty_name[1];
+static ColiModelFrame stcoli_empty_frame = {0, stcoli_empty_name, NULL, 0.0f};
+static ColiModelEntry stcoli_empty_entry = {0, 0, &stcoli_empty_frame, NULL};
+
 static void coli_build_sub54(ColiSub54 *dst, const ColiDiscSub54 *src) {
     dst->flags = DU(src->flags);
     dst->unk_4 = DU(src->unk_4);
     dst->unk_8 = coli_build_model_entry(DU(src->unk_8));
+    if (dst->unk_8 == NULL) {
+        dst->unk_8 = &stcoli_empty_entry;
+    } else if (dst->unk_8->frames == NULL) {
+        /* the entry may be shared with an effect or group twin: they test `frames` / walk `count`, which an empty list leaves as it was */
+        dst->unk_8->frames = &stcoli_empty_frame;
+        dst->unk_8->count = 0;
+    }
     dst->pos.x = FZGX_BE_F32_LOAD(&src->pos[0]);
     dst->pos.y = FZGX_BE_F32_LOAD(&src->pos[1]);
     dst->pos.z = FZGX_BE_F32_LOAD(&src->pos[2]);
@@ -1130,6 +1144,8 @@ static void coli_build_host(void *disc, u32 size) {
             prevTree = tree;
             dst->models[i].unk_8 = tree != 0 ? prev : NULL;
         }
+    } else {
+        dst->modelCount = 0; /* no segment table: the consumers walk modelCount entries of `models` */
     }
     dst->unk_14 = COLI_RP(DU(src->unk_14));
     coli_lines(dst->unk_14);
@@ -1280,6 +1296,8 @@ static void coli_build_host(void *disc, u32 size) {
         for (i = 0; i < dst->sub54Count; i++) {
             coli_build_sub54(&dst->sub54[i], &r[i]);
         }
+    } else {
+        dst->sub54Count = 0; /* no placed objects: the consumers walk sub54Count entries of `sub54` */
     }
     for (i = 0; i < dst->objectCount; i++) {
         coli_build_object_effects(&dst->objects[i], (const ColiDiscObject *)COLI_P(DU(src->objects)) + i);

@@ -950,6 +950,11 @@ void fn_1_79810(void) {
 
     i = 0;
     dst = lbl_1_bss_3BE4;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course collision data (stcoli.c fn_1_14CB4); retail reads low memory and sees no objects */
+        return;
+    }
+#endif
     src = COLI_HDR->objects;
     while (i < (s32)lbl_1_bss_3BE0->unk_18) {
         source_flags = dst->unk_9C;
@@ -1020,6 +1025,11 @@ void fn_1_7A6B4(void) {
     manager = &lbl_1_bss_3BE0;
     dst = lbl_1_bss_3BE4;
     i = 0;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course collision data (stcoli.c fn_1_14CB4); retail reads low memory and sees no objects */
+        return;
+    }
+#endif
     src = COLI_HDR->objects;
     while (i < (s32)(*manager)->unk_18) {
         anim = (fn_1_7A6B4_Anim *)src->anim;
@@ -1087,6 +1097,11 @@ void fn_1_7A9B8(void) {
 
     i = 0;
     entry = (fn_1_7A9B8_ScreenEffectEntry *)lbl_1_bss_3BE4;
+#ifndef __MWERKS__
+    if (lbl_1_bss_3BE0 == NULL) {  /* host only: no course collision data (stcoli.c fn_1_14CB4); retail reads low memory and sees no objects */
+        return;
+    }
+#endif
     effect = COLI_HDR->objects;
     while (i < (s32)lbl_1_bss_3BE0->unk_18) {
         if (effect->extra != 0) {

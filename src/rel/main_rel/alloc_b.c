@@ -388,6 +388,12 @@ void fn_1_627C(s32 index) {
     f32 height;
     s8 signedMode;
     Obj_1_bss_F68_Target *obj = lbl_1_bss_F68;
+#ifndef __MWERKS__
+    /* host only: no camera state (before fn_1_5124 / after fn_1_6400): retail reads low memory here, draw nothing */
+    if (obj == NULL) {
+        return;
+    }
+#endif
     u8 mode = obj->unk_48;
     signedMode = mode;
     if (signedMode == 11 || (obj->unk_0 & 0x80000000) || (s8)mode == 0 || signedMode == 9) {

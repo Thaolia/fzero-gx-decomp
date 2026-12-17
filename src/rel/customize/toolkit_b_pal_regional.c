@@ -522,6 +522,10 @@ extern const f32 lbl_3_rodata_E30;
 #define TOOLKIT_B_POOL768_unk_418 lbl_3_rodata_B80
 #define TOOLKIT_B_POOL768_fourteen lbl_3_rodata_CE0
 #define TOOLKIT_B_POOL768_unk_678 lbl_3_rodata_DE0
+/* PAL's own offsets of the same literals (PAL's pool has extra words in front of them) */
+#define TOOLKIT_B_POOL768_unk_234 lbl_3_rodata_994
+#define TOOLKIT_B_POOL768_unk_434 lbl_3_rodata_B80
+#define TOOLKIT_B_POOL768_unk_694 lbl_3_rodata_DE0
 #define TOOLKIT_B_POOL768_init (*(const fn_3_2C73C_Word3 *)lbl_3_rodata_E20)
 #define TOOLKIT_B_POOL768_base_y lbl_3_rodata_E2C
 #define TOOLKIT_B_POOL768_scale_y lbl_3_rodata_E30
@@ -843,7 +847,18 @@ struct fn_3_2C164_Pool768 {
 };
 
 #ifndef TOOLKIT_B_POOL768_DEFINED
+#ifdef __MWERKS__
 #define TOOLKIT_B_POOL768(p, m) (p)->m
+#else
+/* the data unit defines the literals as separate objects: a view of PAL's pool would read past lbl_3_rodata_768 */
+extern const f32 lbl_3_rodata_994;
+extern const f32 lbl_3_rodata_B80;
+extern const f32 lbl_3_rodata_DE0;
+#define TOOLKIT_B_POOL768(p, m) TOOLKIT_B_POOL768_##m
+#define TOOLKIT_B_POOL768_unk_234 lbl_3_rodata_994
+#define TOOLKIT_B_POOL768_unk_434 lbl_3_rodata_B80
+#define TOOLKIT_B_POOL768_unk_694 lbl_3_rodata_DE0
+#endif
 #endif
 
 /* fn_3_2C73C_Pool as the prologue defines it (guarded: the whole-file compile keeps one copy) */
@@ -876,6 +891,9 @@ extern void fn_1_13ABA8(u32 arg0);
 extern const FontDrawPacket lbl_1_rodata_26F8;
 extern void fn_1_133DBC(s32);
 extern void fn_1_138120(void *);
+#ifndef __MWERKS__
+extern void fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected);
+#endif
 
 void fn_3_2C164(void) {
     /* Caller-side prototype: retail extends x as s16 and passes idx unextended, the reverse of the
@@ -3013,6 +3031,9 @@ extern f32 lbl_8006D188(s16);
 #if defined(__MWERKS__) && !defined(TOOLKIT_B_C_PROLOGUE)
 extern void fn_3_28EBC(s16, s16, s16, s16, s16, s16, u32, s16, s16);
 #endif
+#ifndef __MWERKS__
+extern void fn_3_28EBC(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, u32 arg7, s16 arg8);
+#endif
 extern void fn_3_28378(s16, s16, s16, s32);
 extern void fn_3_1C8D0(s16 id, void *color, f32 alpha);
 
@@ -3291,6 +3312,9 @@ __declspec(section ".fzgxpool") static void fn_3_29C94_fzgx_pool_keep12(void) { 
 #pragma section code_type ".text"
 
 typedef struct { u8 r, g, b, a; } fn_3_29C94_Rgba;
+#ifndef __MWERKS__
+extern void fn_3_0(u32, s32);
+#endif
 
 
 /* lbl_3_bss_140 holds 0x81C0-byte records (as in fn_3_0); retail reads these bytes as (base + field) + offset */

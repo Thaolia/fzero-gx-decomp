@@ -5263,6 +5263,10 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     if (arg3 == 0 && COLI_HDR == NULL) {
         return;
     }
+    /* phys.c passes COLI_HDR->sub54, which is NULL for a course without placed objects */
+    if (arg0 == NULL) {
+        return;
+    }
 #endif
     previous = 0;
     texture_active = 0;
@@ -5276,7 +5280,11 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
     fn_800720B0(0);
     if (arg3 == 0) {
         GXInvalidateTexAll();
-        if (fn_1_7B054() == 17 && fn_1_6F84() != 0) {
+        if (fn_1_7B054() == 17 && fn_1_6F84() != 0
+#ifndef __MWERKS__
+            && COLI_HDR != NULL
+#endif
+            ) {
             /* the pointer is re-read after the first struct store (it may alias) */
             loc_54 = 1;
             fzgx_pool_init_fzgx_obj_burner_res_a.v.c = COLI_HDR->groups[BURNER_GROUP_A].elems->unk_8;
@@ -5367,7 +5375,18 @@ void fn_1_9BBE4(void *arg0, uptr arg1, u32 arg2, Fn183D28Vec3 *arg3) {
         v33 = FZGX_BE32_LOAD((u8 *)v31 + 4) & 0xC;
         if (v33 != 0) {
             v35 = *(uptr *)((u8 *)v13 + BO_LIST);
+#ifndef __MWERKS__
+            /* a model whose flags want a bone list on a record that has none: retail reads low memory. The later reads of the slot
+               (v36, the entries[] lookups) name the member again, so each path is tested as it is read */
+            if (v35 == 0) goto next; /* host-only skip to next, like the retail owner test below */
+            if (*(uptr *)((u8 *)v13 + BO_LIST) == 0) goto next; /* host-only skip to next */
+            if (((fn_1_9AF80_List *)*(uptr *)((u8 *)v13 + BO_LIST))->owner == 0) goto next; /* host-only skip to next */
+            if (((fn_1_9AF80_List *)*(uptr *)((u8 *)v13 + BO_LIST))->owner->entries == 0) goto next; /* host-only skip to next */
+#endif
             if (((fn_1_9AF80_List *)v35)->owner == 0) goto next; /* Keep the verified branch to next. */
+#ifndef __MWERKS__
+            if (((fn_1_9AF80_List *)v35)->owner->entries == 0) goto next; /* host-only skip to next */
+#endif
             lbl_8006DAEC();
             v36 = *(uptr *)((u8 *)v13 + BO_LIST);
             if (*(s32 *)v36 == 1) {
@@ -5512,7 +5531,11 @@ next:
     if (STATE.unk_64 != 0)
         lbl_801A66CC->depthOffset = K_ZERO;
     fn_1_566EC(0, 0);
-    if (loc_54 != 0) {
+    if (loc_54 != 0
+#ifndef __MWERKS__
+        && COLI_HDR != NULL
+#endif
+        ) {
         COLI_HDR->groups[BURNER_GROUP_A] = lbl_1_bss_6EA58;
         COLI_HDR->groups[BURNER_GROUP_B] = lbl_1_bss_6EA68;
     }
@@ -5635,6 +5658,11 @@ void fn_1_9C724(void) {
                 use_alt = 1;
             }
             index = use_alt ? progress->unk_140 : progress->unk_B8[0];
+#ifndef __MWERKS__
+            /* a course without a model table (stcoli.c tests ->models): retail reads low memory */
+            part = NULL;
+            if (table != NULL)
+#endif
             part = ((ColiNode **)table)[index * (sizeof(ColiModelRef) / sizeof(void *)) + 2];
             if (part != NULL) {
                 group = NODE_GROUP_9C724(part);
@@ -5657,6 +5685,10 @@ void fn_1_9C724(void) {
             pos.y = BURNER_POOL_9C724(one);
             pos.x = BURNER_POOL_9C724(zero);
             pos.z = z;
+#ifndef __MWERKS__
+            part = NULL;
+            if (COLI_HDR->models != NULL)
+#endif
             part = (ColiNode *)COLI_HDR->models->unk_8;
             root_group = part != NULL ? NODE_GROUP_9C724(part) : 0;
             group = root_group;

@@ -290,8 +290,14 @@ u32 unk_4;
 } CasObj;
 
 
+#ifdef __MWERKS__
 extern CasVec lbl_1_rodata_77F8;
 extern CasVec lbl_1_rodata_7804;
+#else
+/* Host: the zero vectors are retail .rodata objects the fragment links to; the USA twin (cloth.c) defines them as file-local statics */
+__declspec(section ".rodata") static CasVec lbl_1_rodata_77F8 = {0.0f, 0.0f, 0.0f};
+__declspec(section ".rodata") static CasVec lbl_1_rodata_7804 = {0.0f, 0.0f, 0.0f};
+#endif
 extern CasMtx *fn_80077B14(CasObj *);
 extern void fn_1_1024F8(void);
 extern void fn_1_102750(void);

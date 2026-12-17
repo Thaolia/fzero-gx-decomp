@@ -135,6 +135,13 @@ typedef struct Fn1_103D28_Model {
     f32 radius;
 } Fn1_103D28_Model;
 
+#ifndef __MWERKS__
+/* Host only: a link of the chain is NULL when the course file leaves its offset empty (stcoli.c coli_build_model_entry/
+   coli_build_frames) or when fn_1_1384C finds no loaded model of the object's name; retail then reads low memory. */
+#define BGC_SUB54_MODEL_OK(sub) \
+    ((sub) != NULL && (sub)->unk_8 != NULL && (sub)->unk_8->frames != NULL && (sub)->unk_8->frames->object != NULL)
+#endif
+
 /* The sub-object (retail offsets, all fixed-size members) that bg_san_b.c and bg_san_d.c keep at
    unk_BD8 / +0x1588; fn_1_103FCC reads it by these offsets. */
 typedef struct Fn1_103D28_Obj {
@@ -239,6 +246,10 @@ extern void fn_1_103AA8(void);
 // Initialize the cloth subsystem and reset its shared state.
 void fn_1_102FD0(void) {
     fn_1_105744();
+#ifndef __MWERKS__
+    /* lbl_1_bss_3BE0 is NULL between the stage teardown (stcoli.c fn_1_14CB4) and the next load; the state resets still run */
+    if (COLI_HDR != NULL)
+#endif
     fn_1_9D0EC((void *)COLI_HDR->sub54, COLI_HDR->sub54Count,
                lbl_1_data_3F244, (s32 (*)(s32, void *))fn_1_106DB4);
     fn_1_103AA8();
@@ -830,6 +841,18 @@ void fn_1_103D28(Fn1_103D28_Obj *arg0, f32 arg1, u32 arg2) {
             count = (value < 0x14) ? value : 0x14;
             arg0->g[i] = (s32)count;
             entry = &arg0->groups[i].item;
+#ifndef __MWERKS__
+            /* the model chain is NULL when the course file leaves a link empty or fn_1_1384C found no model of the name */
+            if (!((ColiModelEntry *)((ColiSub54 *)FZGX_MMU_ADDR(*(u32 *)arg0))->unk_8)) {
+                continue;
+            }
+            if (!((ColiModelEntry *)((ColiSub54 *)FZGX_MMU_ADDR(*(u32 *)arg0))->unk_8)->frames) {
+                continue;
+            }
+            if (!((ColiModelEntry *)((ColiSub54 *)FZGX_MMU_ADDR(*(u32 *)arg0))->unk_8)->frames->object) {
+                continue;
+            }
+#endif
             node = (Fn1_103D28_Model *)((ColiModelEntry *)((ColiSub54 *)FZGX_MMU_ADDR(*(u32 *)arg0))->unk_8)->frames->object;
             j = arg0->g[i];
             while (j > 0) {
@@ -1029,6 +1052,11 @@ void fn_1_103FCC(void *arg0) {
     /* sub-object word 0: handle of the ColiSub54 (fn_1_DABB4 case 8); then the host-pointer chain
        ColiSub54.unk_8 -> frames -> frames[0].object (see Fn1_103D28_Model) */
     v1 = (ColiSub54 *)FZGX_MMU_ADDR(*(u32 *)(v0));
+#ifndef __MWERKS__
+    if (!BGC_SUB54_MODEL_OK(v1)) {
+        return;
+    }
+#endif
     v2 = (uptr)((ColiModelEntry *)v1->unk_8)->frames;
     v3 = (uptr)((ColiModelFrame *)v2)->object;
     lbl_8006DCA4();
@@ -1786,7 +1814,11 @@ void fn_1_10576C(void) {
     v0 = camera_get_mode();
     p_lbl_1_bss_854B8 = (Obj_1_bss_854B8 *)&lbl_1_bss_854B8;
     v1 = (ColiSub54 *)p_lbl_1_bss_854B8->unk_4;
-    if (v1 != 0) {
+    if (v1 != 0
+#ifndef __MWERKS__
+        && v1->unk_34 != NULL && v1->unk_34->unk_4 != NULL
+#endif
+        ) {
         if (fn_1_3F0C8() == 39) {
             v2 = p_lbl_1_rodata_78D0->unk_138;
             *(f32 *)v1->unk_34->unk_4 = v2;
@@ -1802,7 +1834,11 @@ void fn_1_10576C(void) {
         v7 = (CarProgress *)fn_1_8627C(v0);
         if (v7 != 0) {
             v1 = (ColiSub54 *)p_lbl_1_bss_854B8->unk_4;
-            if (v1 != 0) {
+            if (v1 != 0
+#ifndef __MWERKS__
+                && BGC_SUB54_MODEL_OK(v1)
+#endif
+                ) {
                 /* unk_0/unk_4/unk_8 hold the ColiSub54 pointers fn_1_106DB4 stores; their model is
                    ColiSub54.unk_8 -> frames[0].object, a host pointer (see Fn1_103D28_Model).
                    lbl_1_bss_38460 slot 2 is the `.gma` fn_1_411D4 loaded: +8 its entry table (host
@@ -1822,7 +1858,11 @@ void fn_1_10576C(void) {
                 }
             }
             v5 = (uptr)lbl_1_bss_854B8.unk_0;
-            if (v5 != 0) {
+            if (v5 != 0
+#ifndef __MWERKS__
+                && BGC_SUB54_MODEL_OK((ColiSub54 *)v5)
+#endif
+                ) {
                 v12 = (uptr)((ColiModelEntry *)((ColiSub54 *)v5)->unk_8)->frames->object;
                 v13 = v12 + 64;
                 loc_8 = p_lbl_1_rodata_78D0->table;

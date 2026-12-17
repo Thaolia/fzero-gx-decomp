@@ -173,12 +173,27 @@ def mirror(real: Path, tmp: Path, parts, text):
         mirror(real / parts[0], tmp / parts[0], parts[1:], text)
 
 
+DECL_ONLY_RE = re.compile(r"^inline function '[^']*' declared but never defined$")
+
+
 def warnings_of(out):
+    """the warning texts of a gccone run. A fragment unit holds only its own block, so every `inline T f();` forward declaration
+    whose definition sits in another block warns `inline function 'f' declared but never defined`: which names appear depends on
+    which units compile at all (r840: a PAL file whose units began to compile showed 6 more of the 11 it already had). The family
+    is collapsed to ONE entry, so only its first appearance in a file counts as new."""
     ws = []
+    seen = False
     for line in out.splitlines():
         m = WARN_RE.match(line.strip())
-        if m:
-            ws.append(m.group(1))
+        if not m:
+            continue
+        w = m.group(1)
+        if DECL_ONLY_RE.match(w):
+            if seen:
+                continue
+            seen = True
+            w = "inline function '*' declared but never defined"
+        ws.append(w)
     return ws
 
 

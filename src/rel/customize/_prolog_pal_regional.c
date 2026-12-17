@@ -488,6 +488,7 @@ u8 _epilog__fzgx_pool_epilog_bss_8[8];
 uptr _epilog__lbl_3_bss_C__fzgx_offset_4;
 #else
 /* the heap buffer _prolog allocates (retail lbl_3_bss_C + 4): one object, wider than the retail slot */
+extern uptr _prolog__lbl_3_bss_C__fzgx_offset_4;
 #define _epilog__lbl_3_bss_C__fzgx_offset_4 _prolog__lbl_3_bss_C__fzgx_offset_4
 #endif
 u8 _epilog__fzgx_pool_epilog_bss_14[0x12C];
@@ -673,6 +674,7 @@ u8 fn_3_5500__fzgx_obj_lbl_3_data_ECC[0x34] = {1};
 #ifdef __MWERKS__
 char *fn_3_5500__lbl_3_data_ECC__fzgx_offset_34[6] = {0};
 #else
+extern char *lbl_3_data_F00[6];
 #define fn_3_5500__lbl_3_data_ECC__fzgx_offset_34 lbl_3_data_F00
 #endif
 u8 fn_3_5500_gap_F18[0x3130 - 0x2A7C] = {1};
@@ -1565,6 +1567,11 @@ void fn_3_CB4(const char *name) {
 
 /* fzgx:begin fn_3_990C */
 #include "types.h"
+#ifndef __MWERKS__
+extern void *lbl_3_bss_7EBA4;
+extern uptr lbl_3_bss_7EBA8;
+FZGX_OWNER(lbl_3_data_11DC);
+#endif
 
 typedef struct {
     u32 flags;

@@ -656,6 +656,13 @@ MwsPlayer *fn_12_364CC(MwsCreateParams *params) {
     }
     fn_12_38DC8(player);
     player->loader = fn_800571EC(player->input_sj);
+#ifndef __MWERKS__
+    /* all 16 loader slots in use: the next call stores through the NULL loader (low memory on the console) */
+    if (player->loader == 0) {
+        fn_12_364CC_mwSfdDestroy((MWPLY)player);
+        return 0;
+    }
+#endif
     player->entry_count = 0;
     fn_8005710C(player->loader, player->stream);
     if (fn_12_36208(player) == -1) {

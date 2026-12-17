@@ -2565,6 +2565,11 @@ void lbl_8006E0B4(f32 x, f32 y, f32 z) {
 void lbl_8006E0A4(const void *translation) {
     const f32 *t = translation;
 
+#ifndef __MWERKS__
+    if (t == NULL) {  /* host only: a part lookup that found no entry (fn_1_14DD68 / fn_1_14DDF4); retail reads low memory here, the neutral translation is none */
+        return;
+    }
+#endif
     lbl_8006E0B4(t[0], t[1], t[2]);
 }
 

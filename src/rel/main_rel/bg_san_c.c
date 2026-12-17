@@ -470,7 +470,11 @@ void fn_1_DB53C(void *arg0, f32 arg1) {
             cam = fn_1_8627C(mode);
             if (cam != NULL) {
                 s32 idx = cam->unk_B8[0];
-                if (idx >= 0) {
+                if (idx >= 0
+#ifndef __MWERKS__
+                    && COLI_HDR != NULL && COLI_HDR->models != NULL
+#endif
+                    ) {
                     ColiNode *data = (ColiNode *)COLI_HDR->models[idx].unk_8;
                     if (data != NULL) {
                         flags |= *(u32 *)data->pad_38;

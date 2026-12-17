@@ -2456,6 +2456,13 @@ static inline f32 fn_1_24A4C_speed(f64 scale, f32 magnitude, f32 mass) { return 
 
 static inline f64 fn_1_24A4C_read_pointer(struct fn_1_24A4C_lbl_1_rodata_840 * owner) { return owner->unk_20; }
 
+/* The floor of the course header; with no course loaded (stcoli.c coli_host_free) the host has no floor to fall below. */
+#ifdef __MWERKS__
+#define FN_1_24A4C_BELOW_FLOOR(y) (*(f32 *)COLI_HDR->unk_24 - 900.0f > (y))
+#else
+#define FN_1_24A4C_BELOW_FLOOR(y) (COLI_HDR != NULL && *(f32 *)COLI_HDR->unk_24 - 900.0f > (y))
+#endif
+
 
 
 void fn_1_24A4C(fn_1_24A4C_Car *car) {
@@ -2508,7 +2515,7 @@ void fn_1_24A4C(fn_1_24A4C_Car *car) {
     }
     if (!(car->flags58c & 0x10)) {
         y = car->pos.y;
-        if (y < -5000.0f || *(f32 *)COLI_HDR->unk_24 - 900.0f > y) {
+        if (y < -5000.0f || FN_1_24A4C_BELOW_FLOOR(y)) {
             fn_1_25004((void *)car);
         }
     }
