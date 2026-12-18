@@ -73,6 +73,7 @@ extern u8 fn_1_155F8C(void);
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/sel_static_disp.h"
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const unsigned long fzgx_pool_table1[3] = {0x00000000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep1(void) { const unsigned long *volatile cp; cp = fzgx_pool_table1; }  /* fzgx-allow: S2 pool primer sink */
@@ -100,6 +101,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime6(void) {
     d = 4503601774854144.0;
 }
 #pragma section code_type ".text"
+#endif
 
 extern f32 fn_1_4B068(const char *);
 extern void fn_1_5233C(void *, void *);
@@ -226,6 +228,7 @@ void fn_1_1424E8(u32 unused, s32 arg1) {
 #include "rel/main_rel/game_task.h"
 #include "font.h"
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const u32 fzgx_pool_table1[3] = {0x00000000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep1(void) { const u32 *volatile cp; cp = fzgx_pool_table1; }  /* fzgx-allow: S2 pool primer sink */
@@ -285,6 +288,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime10(void) {
     s = 12.0f;
 }
 #pragma section code_type ".text"
+#endif
 
 struct fn_1_142BDC_lbl_1_rodata_92C0 {
     u8 pad_0[0x108];
@@ -308,10 +312,30 @@ struct fn_1_142BDC_lbl_1_bss_3C30 {
 extern f32 fn_1_4B068(const char *);
 extern int fn_1_4F734(FontDrawPacket *);
 extern int sprintf(char *, const char *, ...);
+#ifndef __MWERKS__
+#define lbl_1_bss_3C30 lbl_1_bss_3C30__sdb_fn_1_142BDC
+extern struct fn_1_142BDC_lbl_1_bss_3C30 lbl_1_bss_3C30__sdb_fn_1_142BDC __asm__("lbl_1_bss_3C30");
+#endif
 extern struct fn_1_142BDC_lbl_1_bss_3C30 lbl_1_bss_3C30;
+#ifndef __MWERKS__
+#define lbl_1_rodata_92C0 lbl_1_rodata_92C0__sdb_fn_1_142BDC
+extern struct fn_1_142BDC_lbl_1_rodata_92C0 lbl_1_rodata_92C0__sdb_fn_1_142BDC __asm__("lbl_1_rodata_92C0");
+#endif
 extern struct fn_1_142BDC_lbl_1_rodata_92C0 lbl_1_rodata_92C0;
+#ifndef __MWERKS__
+#define lbl_1_data_42488 lbl_1_data_42488__sdb_fn_1_142BDC
+extern u32 lbl_1_data_42488__sdb_fn_1_142BDC __asm__("lbl_1_data_42488");
+#endif
 extern u32 lbl_1_data_42488;
+#ifndef __MWERKS__
+#define lbl_1_rodata_26F8 lbl_1_rodata_26F8__sdb_fn_1_142BDC
+extern const FontDrawPacket lbl_1_rodata_26F8__sdb_fn_1_142BDC __asm__("lbl_1_rodata_26F8");
+#endif
 extern const FontDrawPacket lbl_1_rodata_26F8;
+#ifndef __MWERKS__
+#define fn_1_149FB4 fn_1_149FB4__sdb_fn_1_142BDC
+extern s32 fn_1_149FB4__sdb_fn_1_142BDC(s32) __asm__("fn_1_149FB4");
+#endif
 extern s32 fn_1_149FB4(s32);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
@@ -478,6 +502,21 @@ void fn_1_142BDC(u32 arg0, u32 arg1, u32 arg2) {
         }
     }
 }
+#ifndef __MWERKS__
+#undef fn_1_149FB4
+#endif
+#ifndef __MWERKS__
+#undef lbl_1_rodata_26F8
+#endif
+#ifndef __MWERKS__
+#undef lbl_1_data_42488
+#endif
+#ifndef __MWERKS__
+#undef lbl_1_rodata_92C0
+#endif
+#ifndef __MWERKS__
+#undef lbl_1_bss_3C30
+#endif
 /* fzgx:end fn_1_142BDC */
 
 /* fzgx:begin fn_1_14328C */
@@ -550,10 +589,15 @@ struct fn_1_143780_lbl_801A66A4 { s32 unk_0; };
 
 typedef struct fn_1_143780_Color { u8 c[4]; } Color;
 extern f32 lbl_8006D188(u32);
+#ifndef __MWERKS__
+#define fn_1_144A5C fn_1_144A5C__sdb_fn_1_143780
+extern u32 fn_1_144A5C__sdb_fn_1_143780(void *) __asm__("fn_1_144A5C");
+#endif
 extern u32 fn_1_144A5C(void *);
 extern u8 fn_1_3F114(void);
 extern void fn_1_143E7C(u32, u32, u32, u32, u32, u32, void *);
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static void fzgx_pool_primer_a(void) {
     struct { u32 a[66]; } p = {{0,0,0,0x3dcccccd,0x3f800000,0x3f800000,0,0,0x3f800000,0x3f800000,0,0x3f800000,0x04000000,0,0xffffffff,0,0,0,0,0,0,0,0,0,0,0x3dcccccd,0x3f800000,0x3f800000,0,0,0x3f800000,0x3f800000,0,0x3f800000,0x04000000,0,0xffffffff,0,0,0,0,0,0,0,0,0,0,0x3dcccccd,0x3f800000,0x3f800000,0,0,0x3f800000,0x3f800000,0,0x3f800000,0x04000000,0,0xffffffff,0,0,0,0,0,0,0}};
@@ -610,6 +654,7 @@ static void fzgx_pool_primer_c(void) {
     f = 8.0f;
 }
 #pragma section code_type ".text"
+#endif
 
 static inline void draw_color(u32 a,u32 b,u32 c,u32 d,u32 e,u32 f,Color color) {
     fn_1_143E7C(a,b,c,d,e,f,&color);
@@ -750,12 +795,16 @@ void fn_1_143780(u32 arg0, u32 arg1, u32 arg2) {
     fn_1_4F734(&loc_94);
     }
 }
+#ifndef __MWERKS__
+#undef fn_1_144A5C
+#endif
 /* fzgx:end fn_1_143780 */
 
 /* fzgx:begin fn_1_143E7C noprologue */
 #include "types.h"
 #include "font_color.h"
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const u32 fzgx_pool_table1[3] = {0x00000000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep1(void) { const u32 *volatile cp; cp = fzgx_pool_table1; }  /* fzgx-allow: S2 pool primer sink */
@@ -871,10 +920,19 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime24(void) {
 static const u32 fzgx_pool_table25[1] = {0x0000001A};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep25(void) { const u32 *volatile cp; cp = fzgx_pool_table25; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
+#endif
 
 extern void fn_1_49410(void);
+#ifndef __MWERKS__
+#define fn_1_494DC fn_1_494DC__sdb_fn_1_143E7C
+extern void fn_1_494DC__sdb_fn_1_143E7C(int arg0) __asm__("fn_1_494DC");
+#endif
 extern void fn_1_494DC(int arg0);
 extern void fn_1_495B0(u32 arg0);
+#ifndef __MWERKS__
+#define fn_1_495C8 fn_1_495C8__sdb_fn_1_143E7C
+extern void fn_1_495C8__sdb_fn_1_143E7C(int arg0) __asm__("fn_1_495C8");
+#endif
 extern void fn_1_495C8(int arg0);
 #ifdef __MWERKS__
 extern void fn_1_49514(void* arg0);
@@ -883,6 +941,10 @@ extern void fn_1_4966C(f32 arg0, f32 arg1);
 extern void fn_1_4955C(f32 arg0, f32 arg1);
 extern void fn_1_496FC(f32 arg0, f32 arg1);
 extern u8 lbl_1_data_424AC[32];
+#ifndef __MWERKS__
+#define fn_1_4AE0C fn_1_4AE0C__sdb_fn_1_143E7C
+extern void fn_1_4AE0C__sdb_fn_1_143E7C(u8* arg0, ...) __asm__("fn_1_4AE0C");
+#endif
 extern void fn_1_4AE0C(u8* arg0, ...);
 
 void fn_1_143E7C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, void* arg6) {
@@ -901,6 +963,15 @@ void fn_1_143E7C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, voi
     fn_1_496FC((s32)arg0, (s32)arg1);
     fn_1_4AE0C(lbl_1_data_424AC, arg3 & 0xFF, arg4 & 0xFF, arg5 & 0xFFFF);
 }
+#ifndef __MWERKS__
+#undef fn_1_4AE0C
+#endif
+#ifndef __MWERKS__
+#undef fn_1_495C8
+#endif
+#ifndef __MWERKS__
+#undef fn_1_494DC
+#endif
 /* fzgx:end fn_1_143E7C */
 
 /* fzgx:begin fn_1_143F5C noprologue */
@@ -910,6 +981,7 @@ void fn_1_143E7C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, voi
 #include "font.h"
 #include "rel/main_rel/sel_static_disp.h"
 
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const u32 fzgx_pool_table1[3] = {0x00000000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep1(void) { const u32 *volatile cp; cp = fzgx_pool_table1; }  /* fzgx-allow: S2 pool primer sink */
@@ -1023,6 +1095,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime24(void) {
     s = -2.0f;
 }
 #pragma section code_type ".text"
+#endif
 
 typedef struct fn_1_143F5C_Args {
     s32 x;
@@ -1037,8 +1110,16 @@ typedef struct fn_1_143F5C_Args {
     s32 count1;
 } fn_1_143F5C_Args;
 
+#ifndef __MWERKS__
+#define lbl_1_rodata_26F8 lbl_1_rodata_26F8__sdb_fn_1_143F5C
+extern FontDrawPacket lbl_1_rodata_26F8__sdb_fn_1_143F5C __asm__("lbl_1_rodata_26F8");
+#endif
 extern FontDrawPacket lbl_1_rodata_26F8;
 extern f32 lbl_1_bss_26304[4];
+#ifndef __MWERKS__
+#define fn_1_144A5C fn_1_144A5C__sdb_fn_1_143F5C
+extern u32 fn_1_144A5C__sdb_fn_1_143F5C(fn_1_143F5C_Args *args) __asm__("fn_1_144A5C");
+#endif
 extern u32 fn_1_144A5C(fn_1_143F5C_Args *args);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16 index);
@@ -1106,9 +1187,16 @@ void fn_1_143F5C(s32 x, s32 y, s32 idx) {
     packet.scale_y *= 0.75f;
     fn_1_4F734(&packet);
 }
+#ifndef __MWERKS__
+#undef fn_1_144A5C
+#endif
+#ifndef __MWERKS__
+#undef lbl_1_rodata_26F8
+#endif
 /* fzgx:end fn_1_143F5C */
 
 /* fzgx:begin fn_1_144A5C */
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const u32 fzgx_pool_rodata_92C0[74] = {0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F755555, 0x41B80000, 0x40000000, 0x3F2AAAAB, 0x3F000000, 0x3F155555, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_92C0(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_92C0; }  /* fzgx-allow: S2 pool primer sink */
@@ -1119,6 +1207,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime_93E8(void) {
 static const u32 fzgx_pool_rodata_93F0[182] = {0x44150000, 0x44040000, 0x0000001A, 0x00000023, 0x0000009C, 0x000000A5, 0x00000018, 0x00000021, 0x00000085, 0x0000008E, 0x000000F2, 0x000000FB, 0xC0C0C000, 0xC0800000, 0x42200000, 0x43F00000, 0x44200000, 0x47AFC800, 0x3E99999A, 0x3F333333, 0xBF800000, 0x43500000, 0xC47A0000, 0xC2480000, 0x3F800000, 0x41200000, 0x430C0000, 0x43600000, 0x437E0000, 0x43800000, 0xC0C00000, 0x40A00000, 0x40800000, 0x41400000, 0x41700000, 0x00000000, 0x43300000, 0x00000000, 0x4E4F204E, 0x414D4500, 0x4E4F2044, 0x41544100, 0x42C80000, 0x43AF0000, 0x42300000, 0x41000000, 0xFFFFFFFF, 0x00F0E6FF, 0x007873FF, 0xA0FF00FF, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x00000018, 0x00000021, 0x00000065, 0x0000006E, 0x000000B2, 0x000000BB, 0x41F00000, 0x3F400000, 0x42580000, 0x43AB8000, 0x47800000, 0x42F00000, 0x3EB33333, 0xFFFFFFFF, 0x00F0E6FF, 0x007873FF, 0xFFFF00FF, 0xFFFF00FF, 0x8080FFFF, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x00000018, 0x00000021, 0x00000065, 0x0000006E, 0x000000B2, 0x000000BB, 0x19FF1900, 0x19FF1900, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x406FE000, 0x00000000, 0x41A00000, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0xFFFFFF00, 0x19FF1900, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x19FF1900, 0x00FFFFFF, 0x00FFFFFF, 0xFFFFFF00, 0x3F4CCCCD, 0xC0000000, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x00000018, 0x00000021, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x00000018, 0x00000021, 0xFFFF00FF, 0x19FF1900, 0x00000000, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x19FF1900, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x42880000, 0x42AC0000, 0x3EC00000, 0x42A00000, 0x41600000, 0x41A80000, 0x3F8CCCCD, 0x43C78000, 0x440F8000, 0x3F59999A, 0x43FF0000, 0x19FF1900, 0x19FF1900, 0xF4962800, 0xF4962800, 0xFFFF0000, 0x00000000, 0xFFFFFF00, 0xF4962800, 0xF4962800, 0xFFFF0000, 0x00000000, 0xFFFFFF00, 0xF4962800, 0xFFFF00FF, 0x00000000, 0x19FF1900, 0x19FF1900, 0xF4962800, 0xF4962800, 0x8080FF00, 0x00000000, 0xFFFFFF00, 0xF4962800, 0xF4962800, 0x8080FF00, 0x00000000, 0xFFFFFF00, 0x43B10000, 0x42A80000, 0x41B00000, 0x3F266666, 0x43400000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_93F0(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_93F0; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
+#endif
 
 typedef struct fn_1_144A5C_Args {
     s32 x;
@@ -1208,6 +1297,10 @@ void fn_1_144EE8(void) {
 #include "rel/main_rel/sel_result_row.h"
 
 extern u32 fn_1_155F7C(void);
+#ifndef __MWERKS__
+#define fn_1_155F8C fn_1_155F8C__sdb_fn_1_145B58
+extern u32 fn_1_155F8C__sdb_fn_1_145B58(void) __asm__("fn_1_155F8C");
+#endif
 extern u32 fn_1_155F8C(void);
 
 static inline s32 fn_1_145B58_test(s32 arg0, s32 range, s32 one) {
@@ -1236,6 +1329,9 @@ u32 fn_1_145B58(s32 arg0, SelResultRow *arg1) {
     }
     return lbl_1_bss_3C30.unk_8 > arg1->unk_4C;
 }
+#ifndef __MWERKS__
+#undef fn_1_155F8C
+#endif
 /* fzgx:end fn_1_145B58 */
 
 /* fzgx:begin fn_1_146550 */
@@ -1403,15 +1499,26 @@ typedef struct {
 
 extern void fn_1_51564(u16 first, u16 second, u16 third, u16 fourth, u16 fifth, u16 sixth);
 extern void fn_1_5158C(FontDrawPacket *, u32, s16, s16);
+#ifndef __MWERKS__
+#define fn_1_155F7C fn_1_155F7C__sdb_fn_1_147188
+extern s32 fn_1_155F7C__sdb_fn_1_147188(void) __asm__("fn_1_155F7C");
+#endif
 extern s32 fn_1_155F7C(void);
+#ifndef __MWERKS__
+#define fn_1_155F8C fn_1_155F8C__sdb_fn_1_147188
+extern s32 fn_1_155F8C__sdb_fn_1_147188(void) __asm__("fn_1_155F8C");
+#endif
 extern s32 fn_1_155F8C(void);
 
 /* retail .rodata (lbl_1_rodata_92C0) up to this function's own colours at 0x47C: the three font packet
  * templates (the badge copies the third, at 0xB0), the int-to-float constant (0x128) and 33.0f */
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const u32 fzgx_pool_rodata_0[44] = {0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_0(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_0; }  /* fzgx-allow: S2 pool primer sink */
+#endif
 static const u32 fzgx_pool_rodata_B0[30] = {0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F755555, 0x41B80000, 0x40000000, 0x3F2AAAAB, 0x3F000000, 0x3F155555, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_B0(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_B0; }  /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fzgx_pool_prime_128(s32 n) { volatile f32 s; s = (f32)n; }  /* fzgx-allow: S2 pool primer sink */
 static const u32 fzgx_pool_rodata_130[193] = {0x44150000, 0x44040000, 0x0000001A, 0x00000023, 0x0000009C, 0x000000A5, 0x00000018, 0x00000021, 0x00000085, 0x0000008E, 0x000000F2, 0x000000FB, 0xC0C0C000, 0xC0800000, 0x42200000, 0x43F00000, 0x44200000, 0x47AFC800, 0x3E99999A, 0x3F333333, 0xBF800000, 0x43500000, 0xC47A0000, 0xC2480000, 0x3F800000, 0x41200000, 0x430C0000, 0x43600000, 0x437E0000, 0x43800000, 0xC0C00000, 0x40A00000, 0x40800000, 0x41400000, 0x41700000, 0x00000000, 0x43300000, 0x00000000, 0x4E4F204E, 0x414D4500, 0x4E4F2044, 0x41544100, 0x42C80000, 0x43AF0000, 0x42300000, 0x41000000, 0xFFFFFFFF, 0x00F0E6FF, 0x007873FF, 0xA0FF00FF, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x00000018, 0x00000021, 0x00000065, 0x0000006E, 0x000000B2, 0x000000BB, 0x41F00000, 0x3F400000, 0x42580000, 0x43AB8000, 0x47800000, 0x42F00000, 0x3EB33333, 0xFFFFFFFF, 0x00F0E6FF, 0x007873FF, 0xFFFF00FF, 0xFFFF00FF, 0x8080FFFF, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x00000018, 0x00000021, 0x00000065, 0x0000006E, 0x000000B2, 0x000000BB, 0x19FF1900, 0x19FF1900, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x406FE000, 0x00000000, 0x41A00000, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0xFFFFFF00, 0x19FF1900, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x19FF1900, 0x00FFFFFF, 0x00FFFFFF, 0xFFFFFF00, 0x3F4CCCCD, 0xC0000000, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x00000018, 0x00000021, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x00000018, 0x00000021, 0xFFFF00FF, 0x19FF1900, 0x00000000, 0x0000001A, 0x00000023, 0x0000013C, 0x00000145, 0x19FF1900, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x42880000, 0x42AC0000, 0x3EC00000, 0x42A00000, 0x41600000, 0x41A80000, 0x3F8CCCCD, 0x43C78000, 0x440F8000, 0x3F59999A, 0x43FF0000, 0x19FF1900, 0x19FF1900, 0xF4962800, 0xF4962800, 0xFFFF0000, 0x00000000, 0xFFFFFF00, 0xF4962800, 0xF4962800, 0xFFFF0000, 0x00000000, 0xFFFFFF00, 0xF4962800, 0xFFFF00FF, 0x00000000, 0x19FF1900, 0x19FF1900, 0xF4962800, 0xF4962800, 0x8080FF00, 0x00000000, 0xFFFFFF00, 0xF4962800, 0xF4962800, 0x8080FF00, 0x00000000, 0xFFFFFF00, 0x43B10000, 0x42A80000, 0x41B00000, 0x3F266666, 0x43400000, 0x42400000, 0x42380000, 0x425C0000, 0xFADC82FF, 0x00000000, 0x441FC000, 0x43EF8000, 0x43A00000, 0x428C0000, 0x42E00000, 0x43F60000};  /* fzgx-allow: A1 retail pool bytes */
@@ -1419,10 +1526,13 @@ __declspec(section ".fzgxpool") static void fzgx_pool_keep_130(void) { const u32
 __declspec(section ".fzgxpool") static void fzgx_pool_prime_434(void) { volatile f32 s; s = 33.0f; }  /* fzgx-allow: S2 pool primer sink */
 static const u32 fzgx_pool_rodata_438[17] = {0x41980000, 0x41C00000, 0x42480000, 0x41E80000, 0x42900000, 0x423C0000, 0x00009736, 0x00009737, 0x00009738, 0x00009739, 0x0000973A, 0x0000973B, 0x0000973C, 0x0000973D, 0x42340000, 0x42280000, 0x42180000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_438(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_438; }  /* fzgx-allow: S2 pool primer sink */
+#endif
 /* the badge's colours (black, colour_add 0xC0 grey), retail's 8 bytes at 0x47C */
 static const fn_1_147188_Color fzgx_pool_rodata_47C = {0, 0, 0, 0};
 static const fn_1_147188_Color fzgx_pool_rodata_480 = {0xC0, 0xC0, 0xC0, 0};
+#ifdef __MWERKS__
 #pragma section code_type ".text"
+#endif
 
 /* retail tests the mode as this chain of flags, each set to TRUE then cleared (as in fn_1_148738) */
 static inline BOOL fn_1_147188_mode_8_9(s32 mode) {
@@ -1505,6 +1615,12 @@ void fn_1_147188(s32 mode, const fn_1_147188_Row *row) {
     packet.z = 33.0f;
     fn_1_4F734(&packet);
 }
+#ifndef __MWERKS__
+#undef fn_1_155F8C
+#endif
+#ifndef __MWERKS__
+#undef fn_1_155F7C
+#endif
 /* fzgx:end fn_1_147188 */
 
 /* fzgx:begin fn_1_147508 noprologue */
@@ -1514,6 +1630,7 @@ void fn_1_147188(s32 mode, const fn_1_147188_Row *row) {
 #include "rel/main_rel/sel_static_disp.h"
 
 /* Raw retail literal-pool bits. Volatile stores keep the shared-pool literals emitted. */
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const u32 fzgx_pool_table_0[71] = {
     0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD,
@@ -1639,6 +1756,7 @@ void fzgx_pool_primer_488(volatile f32 *out) { *out = 255.0f; }
 /* Volatile sink preserves the shared literal pool. */
 void fzgx_pool_primer_48C(volatile f32 *out) { *out = 60.0f; }
 #pragma section code_type ".text"
+#endif
 
 typedef struct fn_1_147508_Color {
     u8 r, g, b, a;
@@ -1656,18 +1774,38 @@ typedef struct fn_1_147508_Color {
 typedef struct fn_1_147508_Entry { SEL_RESULT_ROW_FIELDS } fn_1_147508_Entry;
 
 
+#ifndef __MWERKS__
+#define lbl_8006D188 lbl_8006D188__sdb_fn_1_147508
+extern f32 lbl_8006D188__sdb_fn_1_147508(s32) __asm__("lbl_8006D188");
+#endif
 extern f32 lbl_8006D188(s32);
 extern s16 fn_1_12C930(s16);
 extern s32 fn_8006FC1C(const char *, const char *);
+#ifndef __MWERKS__
+#define lbl_801A66A4 lbl_801A66A4__sdb_fn_1_147508
+extern s32 lbl_801A66A4__sdb_fn_1_147508 __asm__("lbl_801A66A4");
+#endif
 extern s32 lbl_801A66A4;
 extern char *fn_1_14FEAC(u8, u8, u8, char *, s16);
+#ifndef __MWERKS__
+#define fn_1_155F7C fn_1_155F7C__sdb_fn_1_147508
+extern s32 fn_1_155F7C__sdb_fn_1_147508(void) __asm__("fn_1_155F7C");
+#endif
 extern s32 fn_1_155F7C(void);
+#ifndef __MWERKS__
+#define fn_1_155F8C fn_1_155F8C__sdb_fn_1_147508
+extern s32 fn_1_155F8C__sdb_fn_1_147508(void) __asm__("fn_1_155F8C");
+#endif
 extern s32 fn_1_155F8C(void);
 
 extern char *fn_1_7F49C(u8, s16, char *);
 extern void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
+#ifndef __MWERKS__
+#define fn_1_49514 fn_1_49514__sdb_fn_1_147508
+extern void fn_1_49514__sdb_fn_1_147508(fn_1_147508_Color) __asm__("fn_1_49514");
+#endif
 extern void fn_1_49514(fn_1_147508_Color);
 extern void fn_1_4954C(f32);
 extern void fn_1_49590(f32);
@@ -1783,6 +1921,21 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
         fn_1_4A0D8(fn_1_14FEAC(entry->unk_37, entry->unk_38, entry->unk_39, buf, 0));
     }
 }
+#ifndef __MWERKS__
+#undef fn_1_49514
+#endif
+#ifndef __MWERKS__
+#undef fn_1_155F8C
+#endif
+#ifndef __MWERKS__
+#undef fn_1_155F7C
+#endif
+#ifndef __MWERKS__
+#undef lbl_801A66A4
+#endif
+#ifndef __MWERKS__
+#undef lbl_8006D188
+#endif
 /* fzgx:end fn_1_147508 */
 
 /* fzgx:begin fn_1_148444 noprologue */
@@ -1797,8 +1950,20 @@ extern void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices);
 extern void fn_1_49738(void *);
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4954C(f32);
+#ifndef __MWERKS__
+#define fn_1_495C8 fn_1_495C8__sdb_fn_1_148444
+extern void fn_1_495C8__sdb_fn_1_148444(s32) __asm__("fn_1_495C8");
+#endif
 extern void fn_1_495C8(s32);
+#ifndef __MWERKS__
+#define fn_1_4B068 fn_1_4B068__sdb_fn_1_148444
+extern f32 fn_1_4B068__sdb_fn_1_148444(char *) __asm__("fn_1_4B068");
+#endif
 extern f32 fn_1_4B068(char *);
+#ifndef __MWERKS__
+#define lbl_1_rodata_9318 lbl_1_rodata_9318__sdb_fn_1_148444
+extern u8 lbl_1_rodata_9318__sdb_fn_1_148444[208] __asm__("lbl_1_rodata_9318");
+#endif
 extern u8 lbl_1_rodata_9318[208];
 extern int sprintf(char *, const char *, ...);
 
@@ -1879,6 +2044,15 @@ void fn_1_148444(s32 mode, fn_1_148444_Obj *obj) {
     packet.flags |= 7;
     fn_1_4F734(&packet);
 }
+#ifndef __MWERKS__
+#undef lbl_1_rodata_9318
+#endif
+#ifndef __MWERKS__
+#undef fn_1_4B068
+#endif
+#ifndef __MWERKS__
+#undef fn_1_495C8
+#endif
 /* fzgx:end fn_1_148444 */
 
 /* fzgx:begin fn_1_148738 */
@@ -1890,10 +2064,13 @@ extern u16 fn_1_48690(u32);
 
 /* retail .rodata (lbl_1_rodata_92C0) up to this function's constants, so the font packet template (0x58), the
  * int-to-float constants (0x128 signed, 0x1C0 unsigned) and 100.0f, 46.0f, 45.0f land at their retail offsets */
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const u32 fzgx_pool_rodata_0[22] = {0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_0(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_0; }  /* fzgx-allow: S2 pool primer sink */
+#endif
 static const u32 fzgx_pool_rodata_58[52] = {0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F755555, 0x41B80000, 0x40000000, 0x3F2AAAAB, 0x3F000000, 0x3F155555, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_58(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_58; }  /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fzgx_pool_prime_128(s32 n) { volatile f32 s; s = (f32)n; }  /* fzgx-allow: S2 pool primer sink */
 static const u32 fzgx_pool_rodata_130[36] = {0x44150000, 0x44040000, 0x0000001A, 0x00000023, 0x0000009C, 0x000000A5, 0x00000018, 0x00000021, 0x00000085, 0x0000008E, 0x000000F2, 0x000000FB, 0xC0C0C000, 0xC0800000, 0x42200000, 0x43F00000, 0x44200000, 0x47AFC800, 0x3E99999A, 0x3F333333, 0xBF800000, 0x43500000, 0xC47A0000, 0xC2480000, 0x3F800000, 0x41200000, 0x430C0000, 0x43600000, 0x437E0000, 0x43800000, 0xC0C00000, 0x40A00000, 0x40800000, 0x41400000, 0x41700000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
@@ -1909,6 +2086,7 @@ static const u32 fzgx_pool_rodata_410[24] = {0x425C0000, 0xFADC82FF, 0x00000000,
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_410(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_410; }  /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fzgx_pool_prime_470(void) { volatile f32 s; s = 45.0f; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
+#endif
 
 /* retail tests the mode as this chain of flags, each set to TRUE then cleared (the same chain as fn_1_148950) */
 static inline BOOL fn_1_148738_mode_4_5(s32 mode) {
@@ -1976,10 +2154,16 @@ extern void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices);
 
 /* retail .rodata (lbl_1_rodata_92C0) up to this function's constants, so the font packet template (0x58),
  * the int-to-float constant (0x128) and 44.0f, 46.0f, 45.0f land at their retail offsets */
+#ifdef __MWERKS__
 #pragma section code_type ".fzgxpool"
 static const u32 fzgx_pool_rodata_0[22] = {0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_0(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_0; }  /* fzgx-allow: S2 pool primer sink */
+#endif
+#ifndef __MWERKS__
+#define fzgx_pool_rodata_58 fzgx_pool_rodata_58_b /* host: the first block above defines its own */
+#endif
 static const u32 fzgx_pool_rodata_58[52] = {0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3DCCCCCD, 0x3F800000, 0x3F800000, 0x00000000, 0x00000000, 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x04000000, 0x00000000, 0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x3F755555, 0x41B80000, 0x40000000, 0x3F2AAAAB, 0x3F000000, 0x3F155555, 0x00000000};  /* fzgx-allow: A1 retail pool bytes */
+#ifdef __MWERKS__
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_58(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_58; }  /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fzgx_pool_prime_128(s32 n) { volatile f32 s; s = (f32)n; }  /* fzgx-allow: S2 pool primer sink */
 static const u32 fzgx_pool_rodata_130[44] = {0x44150000, 0x44040000, 0x0000001A, 0x00000023, 0x0000009C, 0x000000A5, 0x00000018, 0x00000021, 0x00000085, 0x0000008E, 0x000000F2, 0x000000FB, 0xC0C0C000, 0xC0800000, 0x42200000, 0x43F00000, 0x44200000, 0x47AFC800, 0x3E99999A, 0x3F333333, 0xBF800000, 0x43500000, 0xC47A0000, 0xC2480000, 0x3F800000, 0x41200000, 0x430C0000, 0x43600000, 0x437E0000, 0x43800000, 0xC0C00000, 0x40A00000, 0x40800000, 0x41400000, 0x41700000, 0x00000000, 0x43300000, 0x00000000, 0x4E4F204E, 0x414D4500, 0x4E4F2044, 0x41544100, 0x42C80000, 0x43AF0000};  /* fzgx-allow: A1 retail pool bytes */
@@ -1992,6 +2176,7 @@ static const u32 fzgx_pool_rodata_410[24] = {0x425C0000, 0xFADC82FF, 0x00000000,
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_410(void) { const u32 *volatile cp; cp = fzgx_pool_rodata_410; }  /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fzgx_pool_prime_470(void) { volatile f32 s; s = 45.0f; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
+#endif
 
 /* GC/2.5: retail loads row->unk_74 between `mflr` and the LR save, which 1.3.2 never schedules; 2.5 does for
  * a __restrict parameter */
@@ -2034,8 +2219,16 @@ void fn_1_1490FC(s32 mode, fn_1_1490FC_Row *__restrict row) {
 
 extern void fn_1_5233C(void* arg0, void* arg1);
 extern void fn_1_149CA4(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+#ifndef __MWERKS__
+#define fn_1_A5DB0 fn_1_A5DB0__sdb_fn_1_149B64
+extern u32 fn_1_A5DB0__sdb_fn_1_149B64(void) __asm__("fn_1_A5DB0");
+#endif
 extern u32 fn_1_A5DB0(void);
 extern u32 fn_1_A5D88(void);
+#ifndef __MWERKS__
+#define fn_80074188 fn_80074188__sdb_fn_1_149B64
+extern void fn_80074188__sdb_fn_1_149B64(u32 arg0, u32 arg1, u32 arg2, u32 arg3) __asm__("fn_80074188");
+#endif
 extern void fn_80074188(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 extern void fn_1_149C2C(const FontDrawPacket *packet, FontVertex *vertices);
 
@@ -2066,6 +2259,9 @@ void fn_1_149B64(const FontDrawPacket *packet, FontVertex *vertices) {
  * other fragments reach them by their retail names. 9318 is retail's 0xD0-byte object: its template and the one at +0x58 (9370). */
 extern void fn_1_149BF4(const FontDrawPacket *packet, FontVertex *vertices);
 extern void fn_1_149C64(const FontDrawPacket *packet, FontVertex *vertices);
+/* the file prologue declares lbl_1_rodata_92C0 as f32[]: define the template under a private name bound to the same symbol */
+#define lbl_1_rodata_92C0 lbl_1_rodata_92C0__sdb_host
+extern const FontDrawPacket lbl_1_rodata_92C0__sdb_host __asm__("lbl_1_rodata_92C0");
 const FontDrawPacket lbl_1_rodata_92C0 = {
     0, 0.0f, 0.0f, 0.1f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0, 0, 1.0f, 0x04000000, 0.0f,
     { 0xFF, 0xFF, 0xFF, 0xFF }, { 0, 0, 0, 0 }, 0, 0, 0, NULL, NULL, fn_1_149BF4, 0
@@ -2080,6 +2276,13 @@ const FontDrawPacket lbl_1_rodata_9318[2] = {
         { 0xFF, 0xFF, 0xFF, 0xFF }, { 0, 0, 0, 0 }, 0, 0, 0, NULL, NULL, fn_1_149C64, 0
     }
 };
+#undef lbl_1_rodata_92C0
+#endif
+#ifndef __MWERKS__
+#undef fn_80074188
+#endif
+#ifndef __MWERKS__
+#undef fn_1_A5DB0
 #endif
 /* fzgx:end fn_1_149B64 */
 
@@ -2178,6 +2381,10 @@ void fn_1_149DE8(void) {
 extern void fn_1_144F40(s32 arg0, u8 *arg1);
 extern void fn_1_49410(void);
 extern void fn_1_495FC(void);
+#ifndef __MWERKS__
+#define fn_1_495C8 fn_1_495C8__sdb_fn_1_149E2C
+extern void fn_1_495C8__sdb_fn_1_149E2C(s32 arg0) __asm__("fn_1_495C8");
+#endif
 extern void fn_1_495C8(s32 arg0);
 extern void fn_1_49614(void);
 
@@ -2213,4 +2420,7 @@ void fn_1_149E2C(void) {
     }
     fn_1_49614();
 }
+#ifndef __MWERKS__
+#undef fn_1_495C8
+#endif
 /* fzgx:end fn_1_149E2C */

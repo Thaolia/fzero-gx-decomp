@@ -419,7 +419,14 @@ u32 fn_1_4AEC0(u32 value) {
 /* fzgx:begin fn_1_4AEE8 noprologue */
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#ifndef __MWERKS__
+/* bitmap.h declares the font table as an Obj_1_data_1AEA8; this TU declares it as FontInfo[44] above */
+#define lbl_1_data_1AEA8 bitmap_h_lbl_1_data_1AEA8
+#endif
 #include "rel/main_rel/bitmap.h"
+#ifndef __MWERKS__
+#undef lbl_1_data_1AEA8
+#endif
 #include "rel/main_rel/game_mode.h"
 
 extern f32 lbl_1_rodata_10C0[5];

@@ -259,6 +259,8 @@ u32 fn_1_46ED8(void) {
 #include "rel/main_rel/loadfile.h"
 #include "fzgx_endian.h"
 
+#ifndef FZGX_LOAD_464BC_TYPES /* the same prologue is repeated per block: one definition per whole-file compile */
+#define FZGX_LOAD_464BC_TYPES
 typedef struct Fn464BCEntry {
     u32 unk_00;
     u32 unk_04;
@@ -283,6 +285,7 @@ typedef struct Fn8006A3DCResult {
     u32 unk_14;
     u32 unk_18;
 } Fn8006A3DCResult;
+#endif
 
 extern s32 fn_1_45E84(s32);
 extern LoadEntry *fn_1_45BF0(u32 size);
@@ -448,6 +451,8 @@ s32 fn_1_45730(const char *path, LoadFile *result) {
 #include "rel/main_rel/loadfile.h"
 #include "fzgx_endian.h"
 
+#ifndef FZGX_LOAD_464BC_TYPES /* the same prologue is repeated per block: one definition per whole-file compile */
+#define FZGX_LOAD_464BC_TYPES
 typedef struct Fn464BCEntry {
     u32 unk_00;
     u32 unk_04;
@@ -472,6 +477,7 @@ typedef struct Fn8006A3DCResult {
     u32 unk_14;
     u32 unk_18;
 } Fn8006A3DCResult;
+#endif
 
 extern s32 fn_1_45E84(s32);
 extern LoadEntry *fn_1_45BF0(u32 size);
@@ -648,6 +654,8 @@ s32 fn_1_458A0(LoadFile *file, void *dest, u32 size, u32 offset) {
 #include "rel/main_rel/loadfile.h"
 #include "fzgx_endian.h"
 
+#ifndef FZGX_LOAD_464BC_TYPES /* the same prologue is repeated per block: one definition per whole-file compile */
+#define FZGX_LOAD_464BC_TYPES
 typedef struct Fn464BCEntry {
     u32 unk_00;
     u32 unk_04;
@@ -672,6 +680,7 @@ typedef struct Fn8006A3DCResult {
     u32 unk_14;
     u32 unk_18;
 } Fn8006A3DCResult;
+#endif
 
 extern s32 fn_1_45E84(s32);
 extern LoadEntry *fn_1_45BF0(u32 size);

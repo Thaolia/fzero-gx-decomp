@@ -151,13 +151,22 @@ def fragment_files(tree, version, scratch):
         print(f"linkcheck: regional fragments need the working tree; {version} is analysed without them", file=sys.stderr)
         return []
     frags = json.loads((tree / "config/GFZE01/regional_fragments.json").read_text())
-    tus = sorted({u["tu"] for u in frags if "tu" in u and version in u.get("matching_for", [])})   # a compile_source fragment has no tu (selection holds it)
+    mine = [u for u in frags if version in u.get("matching_for", [])]
+    tus = sorted({u["tu"] for u in mine if u.get("tu")})
     out = []
     for tu in tus:
         r = sh([sys.executable, str(ROOT / "tools/portable/regunits.py"), str(scratch / version), version, f"src/{tu}"],
                cwd=ROOT)
         for p in r.stdout.split():
             out.append((p, "regional"))
+    # a whole-file fragment (no tu: src/<dir>/regional/*.c and the data units under data/regional/) is plain compilable C that
+    # units.json does not list; regunits.all_units adds it the same way (r850: without it `game_mode_state` was undefined)
+    for u in mine:
+        if u.get("tu"):
+            continue
+        rel = "src/" + (u.get("compile_source") or u["source"])
+        if (tree / rel).exists() and not any(p == rel for p, _m in out):
+            out.append((rel, "regional"))
     return out
 
 

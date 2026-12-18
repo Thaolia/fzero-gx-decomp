@@ -91,7 +91,11 @@ extern void fn_1_4E500(void);
 extern void fn_1_4E6F4(void);
 extern s32 fn_1_4E724(FontDrawPacket *arg);
 extern const f32 lbl_1_rodata_2750;
+#ifdef __MWERKS__
 extern s32 fn_1_4EC74(FontDrawPacket *);
+#else
+extern s32 fn_1_4EC74(const FontDrawPacket *); /* the definition's type, whole-file view */
+#endif
 extern s32 fn_1_4EB74(fn_1_4EB74_FontObject *self);
 extern f64 lbl_1_rodata_2778[2];
 extern u16 fn_1_48690(u32 unused);
@@ -1505,14 +1509,16 @@ struct fn_1_5233C_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 struct ShadowEntry { FontColor color; f32 x, y; };
 struct ShadowTable { struct ShadowEntry e[9]; };
 extern struct ShadowTable lbl_1_rodata_27B0;
+#ifdef __MWERKS__
 extern f32 lbl_1_rodata_2764[2];
+#endif
 #ifdef __MWERKS__
 /* The PAL/JP objects pass the address of the colour (original text); the host needs the by-value call the
  * callee takes, which changes this fragment's object under MWCC (regcheck: DIFF), so it stays host-only. */
 extern u32 fn_800371F8(u32, void *);
 #define SET_TEV_COLOR(c) fn_800371F8(2, &(c))
 #else
-extern void fn_800371F8(u32, FontColor);
+extern void fn_800371F8(s32, FontColor);
 #define SET_TEV_COLOR(c) fn_800371F8(2, (c))
 #endif
 extern void fn_8003462C(u32, u32, u32);
@@ -1600,6 +1606,17 @@ FontColor fn_1_539CC(const FontColor *a, const FontColor *b, f32 t) {
 #include "types.h"
 #include "font.h"
 
+#ifndef __MWERKS__
+/* every block defines its own fzgx_pool_* objects; one file keeps them apart */
+#define fzgx_pool_keep2 fzgx_pool_keep2_fn_1_53B14
+#define fzgx_pool_keep3 fzgx_pool_keep3_fn_1_53B14
+#define fzgx_pool_prime1 fzgx_pool_prime1_fn_1_53B14
+#define fzgx_pool_prime2 fzgx_pool_prime2_fn_1_53B14
+#define fzgx_pool_prime3 fzgx_pool_prime3_fn_1_53B14
+#define fzgx_pool_table1 fzgx_pool_table1_fn_1_53B14
+#define fzgx_pool_table2 fzgx_pool_table2_fn_1_53B14
+#define fzgx_pool_table3 fzgx_pool_table3_fn_1_53B14
+#endif
 extern void fn_1_50190(void *, f32, f32, f32, f32, f32, f32);
 
 /* 0x58-byte settings record copied from the constant table. */
@@ -1675,12 +1692,36 @@ void fn_1_53B14(u8 *color, f32 a, f32 b, f32 c, f32 d, f32 e)
     params.unk30 = 10;
     fn_1_50190(&params, c, d, 8.0f, 8.0f, 8.0f, 8.0f);
 }
+#ifndef __MWERKS__
+#undef fzgx_pool_keep2
+#undef fzgx_pool_keep3
+#undef fzgx_pool_prime1
+#undef fzgx_pool_prime2
+#undef fzgx_pool_prime3
+#undef fzgx_pool_table1
+#undef fzgx_pool_table2
+#undef fzgx_pool_table3
+#endif
 /* fzgx:end fn_1_53B14 */
 
 /* fzgx:begin fn_1_53BD8 noprologue */
 #include "types.h"
 #include "font.h"
 
+#ifndef __MWERKS__
+/* every block defines its own fzgx_pool_* objects; one file keeps them apart */
+#define fzgx_pool_keep2 fzgx_pool_keep2_fn_1_53BD8
+#define fzgx_pool_keep3 fzgx_pool_keep3_fn_1_53BD8
+#define fzgx_pool_keep4 fzgx_pool_keep4_fn_1_53BD8
+#define fzgx_pool_prime1 fzgx_pool_prime1_fn_1_53BD8
+#define fzgx_pool_prime2 fzgx_pool_prime2_fn_1_53BD8
+#define fzgx_pool_prime3 fzgx_pool_prime3_fn_1_53BD8
+#define fzgx_pool_prime4 fzgx_pool_prime4_fn_1_53BD8
+#define fzgx_pool_table1 fzgx_pool_table1_fn_1_53BD8
+#define fzgx_pool_table2 fzgx_pool_table2_fn_1_53BD8
+#define fzgx_pool_table3 fzgx_pool_table3_fn_1_53BD8
+#define fzgx_pool_table4 fzgx_pool_table4_fn_1_53BD8
+#endif
 extern void fn_1_50190(void *, f32, f32, f32, f32, f32, f32);
 
 /* 0x58-byte settings record copied from the constant table. */
@@ -1764,12 +1805,49 @@ void fn_1_53BD8(u8 *color, f32 a, f32 b, f32 c, f32 d, f32 e)
 	params.unk30 = 10;
 	fn_1_50190(&params, c, d, 13.0f, 13.0f, 26.0f, 26.0f);
 }
+#ifndef __MWERKS__
+#undef fzgx_pool_keep2
+#undef fzgx_pool_keep3
+#undef fzgx_pool_keep4
+#undef fzgx_pool_prime1
+#undef fzgx_pool_prime2
+#undef fzgx_pool_prime3
+#undef fzgx_pool_prime4
+#undef fzgx_pool_table1
+#undef fzgx_pool_table2
+#undef fzgx_pool_table3
+#undef fzgx_pool_table4
+#endif
 /* fzgx:end fn_1_53BD8 */
 
 /* fzgx:begin fn_1_53C9C noprologue */
 #include "dolphin/types.h"
 #include "font.h"
 
+#ifndef __MWERKS__
+/* every block defines its own fzgx_pool_* objects; one file keeps them apart */
+#define fzgx_pool_keep2 fzgx_pool_keep2_fn_1_53C9C
+#define fzgx_pool_keep4 fzgx_pool_keep4_fn_1_53C9C
+#define fzgx_pool_keep6 fzgx_pool_keep6_fn_1_53C9C
+#define fzgx_pool_keep8 fzgx_pool_keep8_fn_1_53C9C
+#define fzgx_pool_keep10 fzgx_pool_keep10_fn_1_53C9C
+#define fzgx_pool_keep12 fzgx_pool_keep12_fn_1_53C9C
+#define fzgx_pool_keep14 fzgx_pool_keep14_fn_1_53C9C
+#define fzgx_pool_prime3 fzgx_pool_prime3_fn_1_53C9C
+#define fzgx_pool_prime5 fzgx_pool_prime5_fn_1_53C9C
+#define fzgx_pool_prime7 fzgx_pool_prime7_fn_1_53C9C
+#define fzgx_pool_prime9 fzgx_pool_prime9_fn_1_53C9C
+#define fzgx_pool_prime11 fzgx_pool_prime11_fn_1_53C9C
+#define fzgx_pool_prime13 fzgx_pool_prime13_fn_1_53C9C
+#define fzgx_pool_prime15 fzgx_pool_prime15_fn_1_53C9C
+#define fzgx_pool_table2 fzgx_pool_table2_fn_1_53C9C
+#define fzgx_pool_table4 fzgx_pool_table4_fn_1_53C9C
+#define fzgx_pool_table6 fzgx_pool_table6_fn_1_53C9C
+#define fzgx_pool_table8 fzgx_pool_table8_fn_1_53C9C
+#define fzgx_pool_table10 fzgx_pool_table10_fn_1_53C9C
+#define fzgx_pool_table12 fzgx_pool_table12_fn_1_53C9C
+#define fzgx_pool_table14 fzgx_pool_table14_fn_1_53C9C
+#endif
 #pragma pool_data on
 #pragma section code_type ".fzgxpool"
 /* the host copy is a FontDrawPacket (wider pointers): the words after the retail 24 stay zero */
@@ -1888,12 +1966,49 @@ void fn_1_53C9C(u8 *color, const char *id, f32 x, f32 y, f32 z, f32 s, f32 t)
     p.b = 10;
     fn_1_50190(&p, a, b, 8.0f, 8.0f, 8.0f, 8.0f);
 }
+#ifndef __MWERKS__
+#undef fzgx_pool_keep2
+#undef fzgx_pool_keep4
+#undef fzgx_pool_keep6
+#undef fzgx_pool_keep8
+#undef fzgx_pool_keep10
+#undef fzgx_pool_keep12
+#undef fzgx_pool_keep14
+#undef fzgx_pool_prime3
+#undef fzgx_pool_prime5
+#undef fzgx_pool_prime7
+#undef fzgx_pool_prime9
+#undef fzgx_pool_prime11
+#undef fzgx_pool_prime13
+#undef fzgx_pool_prime15
+#undef fzgx_pool_table2
+#undef fzgx_pool_table4
+#undef fzgx_pool_table6
+#undef fzgx_pool_table8
+#undef fzgx_pool_table10
+#undef fzgx_pool_table12
+#undef fzgx_pool_table14
+#endif
 /* fzgx:end fn_1_53C9C */
 
 /* fzgx:begin fn_1_53E40 noprologue */
 #include "types.h"
 #include "font.h"
 
+#ifndef __MWERKS__
+/* every block defines its own fzgx_pool_* objects; one file keeps them apart */
+#define fzgx_pool_keep2 fzgx_pool_keep2_fn_1_53E40
+#define fzgx_pool_keep3 fzgx_pool_keep3_fn_1_53E40
+#define fzgx_pool_keep4 fzgx_pool_keep4_fn_1_53E40
+#define fzgx_pool_prime1 fzgx_pool_prime1_fn_1_53E40
+#define fzgx_pool_prime2 fzgx_pool_prime2_fn_1_53E40
+#define fzgx_pool_prime3 fzgx_pool_prime3_fn_1_53E40
+#define fzgx_pool_prime4 fzgx_pool_prime4_fn_1_53E40
+#define fzgx_pool_table1 fzgx_pool_table1_fn_1_53E40
+#define fzgx_pool_table2 fzgx_pool_table2_fn_1_53E40
+#define fzgx_pool_table3 fzgx_pool_table3_fn_1_53E40
+#define fzgx_pool_table4 fzgx_pool_table4_fn_1_53E40
+#endif
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_4954C(f32);
 extern void fn_1_4955C(f32, f32);
@@ -2003,14 +2118,36 @@ void fn_1_53E40(u8 *color, const char *name, f32 x, f32 y, f32 z, f32 w, f32 h)
 		fn_1_50190(&rec, total, delta, 13.0f, 13.0f, 26.0f, 26.0f);
 	}
 }
+#ifndef __MWERKS__
+#undef fzgx_pool_keep2
+#undef fzgx_pool_keep3
+#undef fzgx_pool_keep4
+#undef fzgx_pool_prime1
+#undef fzgx_pool_prime2
+#undef fzgx_pool_prime3
+#undef fzgx_pool_prime4
+#undef fzgx_pool_table1
+#undef fzgx_pool_table2
+#undef fzgx_pool_table3
+#undef fzgx_pool_table4
+#endif
 /* fzgx:end fn_1_53E40 */
 
 /* fzgx:begin fn_1_53FE4 noprologue */
 #include "font.h"
 
+#ifndef __MWERKS__
+/* the prologue declares lbl_1_rodata_2754 as an f32; this block's struct view is the same object */
+#define lbl_1_rodata_2754 lbl_1_rodata_2754_53FE4_decl
+#endif
 extern const struct fn_1_53FE4_lbl_1_rodata_2754_pool {
     f32 unk_0;
 } lbl_1_rodata_2754;
+#ifndef __MWERKS__
+#undef lbl_1_rodata_2754
+extern const f32 lbl_1_rodata_2754;
+#define lbl_1_rodata_2754 (*(const struct fn_1_53FE4_lbl_1_rodata_2754_pool *)&lbl_1_rodata_2754)
+#endif
 
 extern const struct fn_1_53FE4_lbl_1_rodata_2868_pool {
     f32 unk_0;
@@ -2052,4 +2189,7 @@ void fn_1_53FE4(Fn53Obj *arg, u8 idx) {
     fn_1_4F734((FontDrawPacket *)obj);
 }
 #pragma opt_propagation reset
+#ifndef __MWERKS__
+#undef lbl_1_rodata_2754
+#endif
 /* fzgx:end fn_1_53FE4 */

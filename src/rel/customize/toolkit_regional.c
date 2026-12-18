@@ -1136,7 +1136,7 @@ void fn_3_1ABD8(void *arg0, s16 x1, s16 y1, s16 x2, s16 y2, u32 *value) {
 extern void fn_3_15240(void *, s32, s16, u16, s32, s16);
 #endif
 /* The host takes the prologue's prototypes of toolkit.c: this fragment is compiled alone. */
-#ifndef __MWERKS__
+#if !defined(__MWERKS__) && !defined(TOOLKIT_C_PROLOGUE)
 extern void fn_3_1B4BC(void *dst, s16 x0, s16 y0, s16 x1, s16 y1, void *color);
 extern void fn_3_15240(u8 *canvas, s16 x0, s16 y0, u16 n, s16 x1, s16 y1);
 extern void fn_3_14E18(u8 *canvas, s16 x0, s16 y0, s16 x1, s16 y1);

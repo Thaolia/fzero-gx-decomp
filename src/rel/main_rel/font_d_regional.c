@@ -237,7 +237,13 @@ static inline void init_settings(ObjPutState *settings) {
 u32 lbl_1_bss_6C798;
 u32 lbl_1_bss_6C79C;
 f32 fzgx_obj_lbl_1_bss_6C7A0;
+#ifdef __MWERKS__
 ObjPutState fzgx_obj_lbl_1_bss_6C7A4;
+#else
+/* the fragments that only use the object read it through globals.h's retail-layout view (unk_8 is ObjPutState::scale):
+ * one definition has to carry that type for the file to be one translation unit */
+Obj_1_bss_6C7A4 fzgx_obj_lbl_1_bss_6C7A4;
+#endif
 Obj_1_bss_6C7CC fzgx_obj_lbl_1_bss_6C7CC;
 u8 lbl_1_bss_6C7DC[OBJPUT_FILE_SIZE] OBJPUT_FILE_ALIGN;
 
@@ -264,7 +270,11 @@ void fn_1_55118(void) {
     fn_80070DF0((uptr)fn_1_566A0);
     lbl_1_bss_6C79C = 0x60;
     fzgx_obj_lbl_1_bss_6C7A0 = lbl_1_rodata_28A8;
+#ifdef __MWERKS__
     init_settings(&fzgx_obj_lbl_1_bss_6C7A4);
+#else
+    init_settings((ObjPutState *)&fzgx_obj_lbl_1_bss_6C7A4);
+#endif
     fn_1_566EC(0, 0);
     fn_800749B0(0, 0);
     fzgx_obj_lbl_1_bss_6C7CC.unk_0 = 0;

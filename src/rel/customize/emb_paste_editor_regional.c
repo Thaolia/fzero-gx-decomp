@@ -148,6 +148,9 @@ void fn_3_12910(void) {
 
 
 struct fn_800356AC_Color { u8 r, g, b, a; }; /* GXColor, passed by value */
+#ifndef __MWERKS__
+#define FZGX_FN_800356AC_COLOR /* one definition in the whole-file view */
+#endif
 
 typedef struct { u32 x; u32 y; u32 z; } fn_3_12E4C_Vec3;
 typedef struct { u32 unused0; u32 unused1; fn_3_12E4C_Vec3 first; fn_3_12E4C_Vec3 second; } Data;
@@ -212,7 +215,9 @@ void fn_3_12E4C(Customize *self, u8 index, fn_3_12E4C_Vec3 *first, fn_3_12E4C_Ve
 #include "rel/customize/emb_memcard.h"
 
 
+#if defined(__MWERKS__) || !defined(FZGX_FN_800356AC_COLOR)
 struct fn_800356AC_Color { u8 r, g, b, a; }; /* GXColor, passed by value */
+#endif
 
 struct fn_3_12FD4_Arg3 {
     f32 unk_0;

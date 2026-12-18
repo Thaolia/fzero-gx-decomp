@@ -7,6 +7,10 @@
 #include "rel/main_rel/static_disp_record.h"
 #include "font.h"
 
+#if defined(__MWERKS__) || !defined(FZGX_SSDC_TYPES)
+#ifndef __MWERKS__
+#define FZGX_SSDC_TYPES
+#endif
 struct Struct_26F8 {
     u32 unk00;
     f32 unk04;
@@ -62,6 +66,7 @@ typedef struct {
     f32 value;
     u8 tail[8];
 } Fn1_14E9E4Entry;
+#endif
 
 extern void fn_1_14E9E4(int arg0, void *arg1);
 extern int sprintf(char *s, const char *format, ...);
@@ -69,7 +74,11 @@ extern char *strcpy(char *dst, const char *src);
 #include "rel/main_rel/data/lbl_1_rodata_9B04.h"
 extern sptr fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_8019C(void *arg0);
+#ifdef __MWERKS__
 extern void fn_1_12A7C4(const char *src, char *dst, int size);
+#else
+extern s32 fn_1_12A7C4(const char *src, void *dst, u32 size);
+#endif
 extern u8 lbl_8015B200[];
 extern size_t strlen(const char *str);
 extern void fn_1_12AB38(void *arg0);
@@ -77,7 +86,11 @@ extern void *fn_1_D3884(void *arg0);
 extern void fn_1_14D728(Source *source, StaticDispRecord *displays);
 extern s16 fn_1_14F344(s16);
 extern u8 lbl_1_rodata_9CDC[1200];
+#ifdef __MWERKS__
 extern Fn1_14E9E4Entry *fn_1_14F608(int arg0);
+#else
+extern u8 *fn_1_14F608(int arg0);
+#endif
 extern void fn_80008BA8(void *arg0, void *arg1, u32 arg2);
 extern u8 lbl_1_rodata_A18C[450 * sizeof(void *)];
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
@@ -217,6 +230,10 @@ FZGX_OWNER(lbl_1_data_462A0);
 FZGX_OWNER(lbl_1_data_462A4);
 #endif
 
+#if defined(__MWERKS__) || !defined(FZGX_SSDC_TYPES)
+#ifndef __MWERKS__
+#define FZGX_SSDC_TYPES
+#endif
 struct Struct_26F8 {
     u32 unk00;
     f32 unk04;
@@ -272,6 +289,7 @@ typedef struct {
     f32 value;
     u8 tail[8];
 } Fn1_14E9E4Entry;
+#endif
 
 extern void fn_1_14E9E4(int arg0, void *arg1);
 extern int sprintf(char *s, const char *format, ...);
@@ -279,7 +297,11 @@ extern char *strcpy(char *dst, const char *src);
 #include "rel/main_rel/data/lbl_1_rodata_9B04.h"
 extern sptr fn_1_12ADA0(void *arg0, void *arg1);
 extern void fn_1_8019C(void *arg0);
+#ifdef __MWERKS__
 extern void fn_1_12A7C4(const char *src, char *dst, int size);
+#else
+extern s32 fn_1_12A7C4(const char *src, void *dst, u32 size);
+#endif
 extern u8 lbl_8015B200[];
 extern size_t strlen(const char *str);
 extern void fn_1_12AB38(void *arg0);
@@ -287,7 +309,11 @@ extern void *fn_1_D3884(void *arg0);
 extern void fn_1_14D728(Source *source, StaticDispRecord *displays);
 extern s16 fn_1_14F344(s16);
 extern u8 lbl_1_rodata_9CDC[1200];
+#ifdef __MWERKS__
 extern Fn1_14E9E4Entry *fn_1_14F608(int arg0);
+#else
+extern u8 *fn_1_14F608(int arg0);
+#endif
 extern void fn_80008BA8(void *arg0, void *arg1, u32 arg2);
 extern u8 lbl_1_rodata_A18C[450 * sizeof(void *)];
 extern s32 fn_1_14FE48(void *arg0, void *arg1);
@@ -454,6 +480,10 @@ typedef float f32;
 
 typedef unsigned char u8;
 
+#if defined(__MWERKS__) || !defined(FZGX_SSDC_TYPES)
+#ifndef __MWERKS__
+#define FZGX_SSDC_TYPES
+#endif
 struct Struct_26F8 {
     u32 unk00;
     f32 unk04;
@@ -509,9 +539,14 @@ typedef struct {
     f32 value;
     u8 tail[8];
 } Fn1_14E9E4Entry;
+#endif
 
 typedef unsigned short u16;
 
+#if defined(__MWERKS__) || !defined(FZGX_SSDC_FONT_TYPES)
+#ifndef __MWERKS__
+#define FZGX_SSDC_FONT_TYPES
+#endif
 typedef struct {
 u32 value;
 } Val;
@@ -577,6 +612,7 @@ fn_1_14DEC8_2_FontDrawPacket* secondary;
 void (*vertex_callback)(fn_1_14DEC8_2_FontDrawPacket* packet, fn_1_14DEC8_2_FontVertex* vertices);
 u32 unk_54;
 };
+#endif
 
 extern void fn_1_14E9E4(int arg0, void *arg1);
 extern int sprintf(char *s, const char *format, ...);
@@ -969,6 +1005,10 @@ typedef float f32;
 
 typedef unsigned char u8;
 
+#if defined(__MWERKS__) || !defined(FZGX_SSDC_TYPES)
+#ifndef __MWERKS__
+#define FZGX_SSDC_TYPES
+#endif
 struct Struct_26F8 {
     u32 unk00;
     f32 unk04;
@@ -1024,9 +1064,14 @@ typedef struct {
     f32 value;
     u8 tail[8];
 } Fn1_14E9E4Entry;
+#endif
 
 typedef unsigned short u16;
 
+#if defined(__MWERKS__) || !defined(FZGX_SSDC_FONT_TYPES)
+#ifndef __MWERKS__
+#define FZGX_SSDC_FONT_TYPES
+#endif
 typedef struct {
 u32 value;
 } Val;
@@ -1092,6 +1137,7 @@ fn_1_14DEC8_2_FontDrawPacket* secondary;
 void (*vertex_callback)(fn_1_14DEC8_2_FontDrawPacket* packet, fn_1_14DEC8_2_FontVertex* vertices);
 u32 unk_54;
 };
+#endif
 
 extern void fn_1_14E9E4(int arg0, void *arg1);
 extern int sprintf(char *s, const char *format, ...);

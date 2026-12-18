@@ -1,5 +1,9 @@
 /* Previously matched Japan/PAL fragments retained until memcard.c matches those releases as one TU. */
 #include "types.h"
+/* a block compiled without this prologue (noprologue) keeps its own libc declarations; the whole file takes the prologue's */
+#ifndef __MWERKS__
+#define MEMCARD_REGIONAL_PROLOGUE
+#endif
 #include "game/pad.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/memcard_card.h"
@@ -305,11 +309,15 @@ void fn_1_AEC34(MemcardRequest *request, fn_1_AAB98_Entry *operation) {
 /* fzgx:begin fn_1_B5258 noprologue */
 #include "types.h"
 
+#if defined(__MWERKS__) || !defined(MEMCARD_REGIONAL_PROLOGUE)
 extern void strcpy(char *destination, const char *source);
+#endif
 extern char *strstr(char *buffer, const char *source);
 extern unsigned int strlen(const char *string);
+#if defined(__MWERKS__) || !defined(MEMCARD_REGIONAL_PROLOGUE)
 extern char *strncpy(char *destination, const char *source, unsigned int count);
 extern char *strcat(char *destination, const char *source);
+#endif
 
 void fn_1_B5258(char *destination, void *unused, const char *source, const char *suffix) {
     char buffer[0x400];
@@ -368,8 +376,10 @@ extern const MemcardKind lbl_1_rodata_4AE0[6];
 extern u8 lbl_1_data_3C7C4[216];
 extern u8 lbl_1_data_3C89C[68];
 
+#if defined(__MWERKS__) || !defined(MEMCARD_REGIONAL_PROLOGUE)
 extern void strcpy(void *dst, const void *src);
 extern void strcat(void *dst, const void *src);
+#endif
 #include "dolphin/card.h"
 
 static inline s32 wait_card(s32 card, void *work, CARDFileInfo *info) {
