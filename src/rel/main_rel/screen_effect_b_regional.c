@@ -116,7 +116,22 @@ extern ScreenFx lbl_1_bss_6D758;
 #define lbl_1_bss_6D758 (screen_fade.idle)
 #endif
 
+#if !defined(__MWERKS__) && defined(VERSION_GFZP01)
+/* PAL .rodata 0x3568: the base of the TU's pool. The functions below read five floats of it (0x54, 0x70, 0x80,
+ * 0xAC, 0xB0) that retail keeps in neighbouring objects (lbl_1_rodata_32CC, lbl_1_rodata_35D0), so the host
+ * defines the whole 0xB4-byte extent as this one object; the bytes before 0x54 (the five-entry table, the
+ * pool constants) are never read by this file and stay zero. Not const: the usage spots assign its address to
+ * a plain pointer. The Japanese release keeps the extern. */
+static struct fn_1_7A240_lbl_1_rodata_3278 lbl_1_rodata_3278 = {
+    .unk_54 = 1.0f,
+    .unk_70 = 0.0f,
+    .unk_80 = 240.0f,
+    .unk_AC = 0x1p-23f, /* 1.1920929e-7 */
+    .unk_B0 = 2.0f,
+};
+#else
 extern struct fn_1_7A240_lbl_1_rodata_3278 lbl_1_rodata_3278;
+#endif
 extern f32 fn_1_A71AC(void);
 extern void *fn_1_7A67C(EffectTable *table);
 

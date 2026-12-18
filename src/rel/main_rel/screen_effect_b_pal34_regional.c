@@ -254,7 +254,17 @@ typedef struct ScreenFxEntry {
 } ScreenFxEntry;
 /* The objects of this TU, in retail order. MWCC lays zero initialised objects out in definition order
  * (uninitialised ones follow their first use), so every scalar carries `= 0`. */
+#ifdef __MWERKS__
 extern const ScreenFxEntry lbl_1_rodata_3278[5];
+#else
+static const ScreenFxEntry lbl_1_rodata_3278[5] = {
+    { 4, 5, { 0, 0 }, -200.0f, 1000.0f, 0x00, 0x6E, 0x96, 0 },
+    { 8, 5, { 0, 0 }, -200.0f, 2000.0f, 0x0A, 0x0A, 0x28, 0 },
+    { 7, 4, { 0, 0 }, 0.0f, 3000.0f, 0x17, 0x1A, 0x1D, 0 },
+    { 12, 2, { 0, 0 }, 0.0f, 820.0f, 0x6E, 0x78, 0x79, 0 },
+    { -1, 4, { 0, 0 }, 0.0f, 100.0f, 0, 0, 0, 0 },
+};
+#endif
 #if defined(__MWERKS__) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
 #define FZGX_BE_BYTES(a, b, c, d) a, b, c, d
 #else
