@@ -87,6 +87,23 @@ extern u32 lbl_801A6CE0;
 extern uptr lbl_1_bss_38454;
 extern void fn_1_55210(void *value);
 
+#if !defined(__MWERKS__) && defined(VERSION_GFZP01)
+/* PAL retail text of the OSReport format strings (.data 0x410C/0x4168/0x41C8/0x41E4/0x4238); the USA build
+ * holds the same text as literals in camera_c.c. camera.h declares these names as u8 arrays, so the host
+ * texts get their own names and the macros redirect the uses below. */
+static const char fzgx_pal_text_406C[] = "\t{ %3d, %1.3f, {  0,{  %8.3f, %8.3f, %8.3f }, {  %8.3f, %8.3f, %8.3f },  %5.1f, %5d, 0,},\n";
+static const char fzgx_pal_text_40C8[] = "\t              {  0,{  %8.3f, %8.3f, %8.3f }, {  %8.3f, %8.3f, %8.3f },  %5.1f, %5d, 0,}, %s},\n";
+static const char fzgx_pal_text_4128[] = "\t{  %8.3f, %8.3f, %8.3f },\n";
+static const char fzgx_pal_text_4144[] = "\t{ 00,{  %8.3f, %8.3f, %8.3f }, {  %8.3f, %8.3f, %8.3f }, %5d,  PERS_DEGREE, %s},\n";
+/* Retail's object is 0x220 bytes: this string then the unrelated EASE/STATIC_MOVE name strings of other users. */
+static const char fzgx_pal_text_4198[] = "\t{ 00,{  %8.3f, %8.3f, %8.3f }, {  %8.3f, %8.3f, %8.3f }, %5d,  %11.3f, %s},\n";
+#define lbl_1_data_406C fzgx_pal_text_406C
+#define lbl_1_data_40C8 fzgx_pal_text_40C8
+#define lbl_1_data_4128 fzgx_pal_text_4128
+#define lbl_1_data_4144 fzgx_pal_text_4144
+#define lbl_1_data_4198 fzgx_pal_text_4198
+#endif
+
 /* fzgx:begin fn_1_B81C */
 struct fn_1_B81C_Copy12 { u32 a[3]; };
 

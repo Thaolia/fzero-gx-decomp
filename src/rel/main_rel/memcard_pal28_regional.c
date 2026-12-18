@@ -1026,6 +1026,14 @@ extern char lbl_1_bss_772C8[0x40];
 extern u8 lbl_1_bss_77308;
 extern u8 lbl_1_bss_77309;
 extern s8 lbl_1_bss_7730A;
+#ifndef __MWERKS__
+/* USA keeps these four as statics of memcard.c, so the PAL host link has no definition of them. Tentative definitions: with -fcommon the
+ * linker merges the copy every fragment unit of this TU carries into one zero-initialised object (PAL only, no version guard needed) */
+u8 lbl_1_bss_716C0;
+s32 lbl_1_bss_718B4;
+u8 lbl_1_bss_718B8;
+s8 lbl_1_bss_7730A;
+#endif
 extern uptr lbl_1_bss_7730C;
 extern s32 lbl_1_bss_77310;
 extern u32 lbl_1_bss_77314;
