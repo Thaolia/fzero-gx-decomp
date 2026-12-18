@@ -1763,7 +1763,11 @@ void fn_1_7AA50(f32 time) {
 #endif
 #define fn_1_7B2E8_CENTER(m) ((m)->unk_8)
 #define fn_1_7B2E8_list ((fn_1_7B2E8_List *)lbl_1_bss_6D774)
+#ifdef __MWERKS__
 void fn_1_7B2E8_bounds(void);
+#else
+static void fn_1_7B2E8_bounds(void);
+#endif
 #include "dolphin/types.h"
 #include "types.h"
 #include "rel/main_rel/globals.h"
@@ -2067,6 +2071,45 @@ typedef struct {
     u32 unk_4;
     s16 unk_8;
 } fn_1_7B2E8_State;
+#ifndef __MWERKS__
+/* Host only: retail inlines this helper into fn_1_7B2E8, and this fragment keeps fn_1_7B2E8 as a call to it, so the host
+ * needs a body. It is the USA body (main_rel/screen_effect_b.c); the PAL56w bytes of fn_1_7B2E8 are not compared with it. */
+static f32 fn_1_7B2E8_center_copy[3];
+static inline f32 *fn_1_7B2E8_center(fn_1_7B2E8_Model *m) {
+    fn_1_7B2E8_center_copy[0] = FZGX_BE_F32_LOAD(&m->unk_8[0]);
+    fn_1_7B2E8_center_copy[1] = FZGX_BE_F32_LOAD(&m->unk_8[1]);
+    fn_1_7B2E8_center_copy[2] = FZGX_BE_F32_LOAD(&m->unk_8[2]);
+    return fn_1_7B2E8_center_copy;
+}
+#undef fn_1_7B2E8_CENTER
+#define fn_1_7B2E8_CENTER(m) fn_1_7B2E8_center(m)
+static void fn_1_7B2E8_bounds(void) {
+    f32 sum[3] = {0.0f, 0.0f, 0.0f};
+    s32 off;
+    s32 i;
+    s32 count;
+    f32 scale;
+    f32 radius;
+    fn_1_7B2E8_Model *model;
+
+    count = 0;
+    radius = 0.0f;
+    for (i = 0, off = 0; i < fn_1_7B2E8_list->unk_0; off += 8, i++) {
+        model = (fn_1_7B2E8_Model *)FZGX_MMU_ADDR(*(u32 *)((u8 *)fn_1_7B2E8_list->unk_8 + off));
+        if (strstr((char *)FZGX_MMU_ADDR(*(u32 *)((u8 *)fn_1_7B2E8_list->unk_8 + off + 4)), "GRID") == NULL) {
+            radius = FZGX_BE_F32_LOAD(&model->unk_14) > radius ? FZGX_BE_F32_LOAD(&model->unk_14) : radius;
+            count++;
+            psvec_add(sum, fn_1_7B2E8_CENTER(model), sum);
+        }
+    }
+    scale = 1.0f / count;
+    psvec_scale(sum, scale, lbl_1_bss_6D77C);
+    lbl_1_bss_6D77C[3] = radius;
+    lbl_1_bss_6D78C[0] = radius;
+    lbl_1_bss_6D78C[1] = 0.0f;
+    lbl_1_bss_6D78C[2] = radius;
+}
+#endif
 FZGX_SC
 void fn_1_7B2E8(u32 course) {
     char text_a[0x20];
