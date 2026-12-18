@@ -375,7 +375,7 @@ void _prolog(void) {
     lbl_1_bss_7167C = (uptr)fn_5_200;
     lbl_1_bss_71680 = (uptr)fn_5_220;
     lbl_1_bss_71684 = (uptr)fn_5_320;
-    fn_1_A5AA0("fze.movie_module.rel", sRelInfo);
+    fn_1_A5AA0("fzp.movie_module.rel", sRelInfo);
     if (lbl_1_bss_964 != 0xF) {
         fn_8006CE1C(0.0f);
     } else {

@@ -769,7 +769,7 @@ void fn_1_D2FC0(void) {
         u32 a[16];
     } loc_8;
 
-    strcpy(&loc_8, "fze.");
+    strcpy(&loc_8, "fzp.");
     strcat(&loc_8, "window");
     strcat(&loc_8, ".rel");
     fn_1_D3020(&loc_8, (Output *)lbl_1_bss_7ACF8);
