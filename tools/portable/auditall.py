@@ -1825,6 +1825,26 @@ def timeout_message(name, limit, stats, to):
     return msg
 
 
+def timeout_hint(name, limit, load, cache_dir, argv):
+    """What to do after a timeout (r850): the machine load at the kill, the audit's previous duration (timings.json is written after the run,
+    and only for audits that finished, so it still holds the earlier one) and the exact command that runs that audit alone with a larger limit.
+    The result goes to <cache-dir>/<tool>.json; the next full run (--write-baseline) reads it from there."""
+    t = load_timings(cache_dir).get(name) or {}
+    prev = max(t.get("secs") or 0, t.get("full") or 0)
+    msg = f"\n  machine load at the kill: {load[0]:.1f} {load[1]:.1f} {load[2]:.1f} (1/5/15 min) on {os.cpu_count()} CPUs"
+    msg += (f"\n  previous run of {name}: {t.get('secs', 0):.0f} s last, {t.get('full', 0):.0f} s cold (timings.json)" if prev else
+            f"\n  no previous run of {name} in {cache_dir / 'timings.json'}")
+    more = int(max(2 * (limit or 0), 3 * prev, 3600))
+    cmd = f"nice -n 15 python3 tools/portable/auditall.py --only {name} --timeout {more}"
+    for opt in ("--jobs", "--cache-dir", "--baseline"):
+        if opt in argv and argv.index(opt) + 1 < len(argv):
+            cmd += f" {opt} {argv[argv.index(opt) + 1]}"
+    cmd += "".join(f" {o}" for o in ("--no-regional", "--no-scan-cache") if o in argv)
+    msg += (f"\n  rerun that audit alone with a larger limit (it keeps its result in {cache_dir / (name + '.json')}, which the full run reads again "
+            f"instead of running it while src/ include/ config/ stay unchanged):\n    {cmd}")
+    return msg + "\n  once it passes (exit 0 or 1), run the full command again: the baseline is written only when no audit failed"
+
+
 def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="", slots=None, timeout=None, extend=False):
     script, extra, adapter, _fast = TOOLS[name]
     t0 = time.time()
@@ -1887,7 +1907,8 @@ def run_tool(name, jobs, files, cache_dir, use_cache, fp, from_dir=None, afp="",
     except ToolTimeout as to:
         res["secs"] = time.time() - t0
         res["timeout"] = timeout
-        res["error"] = timeout_message(name, timeout, stats, to)
+        load = os.getloadavg()      # read at the kill: at the end of the run it could be hours stale
+        res["error"] = timeout_message(name, timeout, stats, to) + timeout_hint(name, timeout, load, cache_dir, sys.argv[1:])
         if extend and res["secs"] > (timeout or 0) + 120:
             res["error"] += (f"\n  it ran {res['secs']:.0f} s, past its limit: the parse cache was still being filled; it stored no file for "
                              f"the last {progress_age(stats):.0f} s (limit {STALL_LIMIT} s)")

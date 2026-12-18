@@ -91,6 +91,8 @@ LoadArenaEnd load_arena_end __asm__("lbl_1_bss_3DFF4");
 #define lbl_1_bss_3DDB4 (load_stream.requests)
 #define lbl_1_bss_3DFB4 (load_stream.callbacks)
 #define lbl_1_bss_3DFF4 (load_arena_end.end)
+#define lbl_1_bss_3DFF8 (load_arena_end.unk_4[0])
+#define lbl_1_bss_3DFFC (load_arena_end.unk_4[4])
 #endif
 typedef struct Fn464BCEntry {
     u32 unk_00;

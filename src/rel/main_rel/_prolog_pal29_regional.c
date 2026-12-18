@@ -222,6 +222,9 @@ extern void DCFlushRange(void *addr, u32 size);
 extern size_t strlen(const char *s);
 extern sptr fn_1_15C35C(s32 a, s32 b, s32 c, s32 d);
 extern char lbl_1_data_45C[3];
+#ifndef __MWERKS__
+extern void fn_80006E10(void *); /* host: the MWCC unit calls it unprototyped */
+#endif
 
 /*
  * Loads game/cardata.lz once before the first frame into 0x6000 bytes below the arena top, turns every

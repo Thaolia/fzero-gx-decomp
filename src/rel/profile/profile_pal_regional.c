@@ -770,6 +770,9 @@ extern void fn_16_4490(s16 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg
 extern void fn_16_2B68(s16 index);
 extern void fn_1_138120(void* arg0);
 extern u16 fn_1_48690(u32 unused);
+#ifndef __MWERKS__
+extern u16 fn_1_486C4(u32 value); /* host: as profile.c; the MWCC unit calls it unprototyped */
+#endif
 extern void fn_1_133DBC(s32 arg0);
 extern void fn_1_134AD4(void);
 extern void fn_1_13ABA8(u32 arg0);

@@ -993,6 +993,11 @@ s32 fn_1_15578(Vec3 *arg0, Vec3 *arg1, f32 *outT, Vec3 *outNrm, u32 flags, s32 *
                 continue;
             }
             xf = obj->unk_34;
+#ifndef __MWERKS__
+            if (xf == NULL) {  /* host only: a placed object without a transform record; retail reads low memory */
+                continue;
+            }
+#endif
             scaled = 1.0f != obj->scale.x || 1.0f != obj->scale.y || 1.0f != obj->scale.z;
             if (obj->unk_3C) {
                 lbl_8006DBAC(obj->unk_3C);
@@ -1286,6 +1291,11 @@ s32 fn_1_163BC(Vec3 *arg0, Vec3 *arg1, s32 mask, s32 arg3) {
                 continue;
             }
             xf = obj->unk_34;
+#ifndef __MWERKS__
+            if (xf == NULL) {  /* host only: a placed object without a transform record; retail reads low memory */
+                continue;
+            }
+#endif
             scaled = 1.0f != obj->scale.x || 1.0f != obj->scale.y || 1.0f != obj->scale.z;
             if (obj->unk_3C) {
                 lbl_8006DBAC(obj->unk_3C);

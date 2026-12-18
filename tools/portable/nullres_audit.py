@@ -28,6 +28,14 @@ A flow-insensitive, name-based "may be NULL" set (libclang, host parse) with a f
   guards   positional, per access path (`data`, `car->unk_3A0`, `f(x)->m`): the then-branch of `if (p)` / `p != NULL` (and the else-branch of `p == NULL`),
            the rest of the block after `if (!p) return;` (or `goto`, `break`, `continue`, `OSPanic`), the right side of `p && ...` / `!p || ...`, the
            branches of `p ? a : b`, the body of `while (p)` / `for (...; p; ...)`. A leaf a guard covers contributes no value to what it feeds.
+           r850: the guard key (`pkey(c, g=ctx)`) reads a dereference written inside a macro argument (`FZGX_MMU_ADDR(*(u32 *)p)`) and
+           spells `*v` / `v->m` of a local `v` whose only definition is `v = &G` (G a global object, `.` members and constant subscripts only,
+           no `&v`) as `G` / `G.m`, so `if (*v0)` covers `lbl->objects`. The row names (the key of auditall) are made with the plain `pkey`: they do
+           not change. A guard key never names a node: it adds no `tested` seed.
+  refills  `if (X == NULL) { X = e; }` (also `if (!X)`; X a local, the if a direct statement of a block, the assignment at the top level of the
+           arm, no goto in the arm, no label or `case` between the if and the use): after the if, the definitions of X that came before it contribute nothing to a use in the rest
+           of the enclosing block, the arm's own definitions and the later ones do (`e` can itself be NULL: it stays a seed). A member / global /
+           subscript path stored by the statement just above (`P = f(); if (P == NULL) { P = d; }`) takes no value from `f()` (the pair is atomic).
 Rows (unit: one access path in one function; keys `N-deref|file|function|`path``, `N-call` for a library call):
   high      the value comes from an allocator's failure (`alloc`) or from a lookup's miss (a function with parameters that returns NULL), through
             results, parameters and locals only, with no test of the path before the sink; a small constant size demotes an allocator row to med
@@ -40,8 +48,14 @@ Rows (unit: one access path in one function; keys `N-deref|file|function|`path``
   guarded   a test covers the sink (listed with --all, no finding)
 Not seen: a NULL stored through a pointer variable (`*pp = 0` of a local pointer-to-pointer), a function pointer, a member that is zero because the
 object was never initialised (`Car.unk_3A0` of a record the loader did not fill: only the tests and the stores of 0 show it), a value that a loop
-carries around from a later definition above an earlier use of a different block, a guard in a callee (`if (!check(p)) return;`), a test of a
-copy of the path under another spelling, `p` compared with another pointer, an `assert` macro that expands to nothing on the host.
+carries around from a later definition above an earlier use of a different block, a guard in a callee (`if (!check(p)) return;`) or in the caller
+of an inline helper that reads the path itself (`GetBankWave`), a test of a COPY of the path (`v = P; if (!v) return; ... P->m`: sound only with no call or
+store between, and every case met had calls), a path of one record tested through another spelling (a macro over `P.unk_0`), `p` compared with
+another pointer, an `assert` macro that expands to nothing on the host, a count that is 0 while the pointer is NULL, a NULL that a host constructor
+replaces in another function (`coli_build_frames`: stored in `coli_build_model_entry`, repaired by its caller).
+Lines (r850): the facts of a PAL/JP fragment unit are scanned at the unit's lines; main() moves them to the lines of the `*_regional.c` itself
+(`unit_linemap`: the unit's prologue and blocks are verbatim copies of the file's, found by text) before the rows are made, and the host-only
+lines of the several units of one regional file add up (they overwrote one another).
 
   python3 tools/portable/nullres_audit.py [FILE.c ...] [--only SUBSTR] [--jobs N] [--rev REV] [--all] [--check] [--json OUT] [--set]
         [--triage F | --no-triage] [--no-scan-cache] [--regional] [--raw OUT | --from-raw IN] [--group [--baseline FILE]]
@@ -157,6 +171,22 @@ def uop(c):
     return {b"*": "*", b"&": "&", b"!": "!"}.get(ch, "")
 
 
+def uop_g(c):
+    """`uop`, plus the `*` of a dereference written inside a macro argument (`FZGX_MMU_ADDR(*(u32 *)p)`: the extent of the operator starts at the
+    macro name, so `uop` reads it as no operator). Told by the types: a pointer operand whose result is its pointee and not an `int` (`!p` is an
+    `int`: a pointee of type `int` stays ambiguous and is not an operator here). Only the guard keys (`pkey(c, g=ctx)`) read this: the sinks and the
+    row names keep `uop`, so no sink and no key appears."""
+    o = uop(c)
+    if o:
+        return o
+    kk = kids_expr(c)
+    if len(kk) == 1 and is_ptr(kk[0].type):
+        ct = canon(c.type)
+        if ct.kind != TK.INT and ct.spelling == canon(canon(kk[0].type).get_pointee()).spelling:
+            return "*"
+    return ""
+
+
 def nodable(t):
     """A data pointer, or a pointer-sized integer that can hold one (`uptr`)."""
     t = canon(t)
@@ -210,8 +240,11 @@ def decl_id(r):
     return (r.spelling, r.location.line, r.location.column)
 
 
-def pkey(c, depth=0):
-    """The access path of an expression as text (casts and parentheses stripped), None when it has no stable spelling."""
+def pkey(c, depth=0, g=None):
+    """The access path of an expression as text (casts and parentheses stripped), None when it has no stable spelling.
+    `g` (a Ctx) asks for the guard key: the same text, except that a dereference written inside a macro argument is read (`uop_g`) and that
+    `*v` / `v->m` of a local `v` whose only definition is `v = &G` (a global object, `Ctx.alias`) is spelled as `G` / `G.m`. The row names
+    (`base`, the key of auditall) are made with `g=None`: they never change."""
     c = peel(c)
     if c is None or depth > 12:
         return None
@@ -222,7 +255,11 @@ def pkey(c, depth=0):
         kk = kids_expr(c)
         if len(kk) != 1:
             return None
-        b = pkey(kk[0], depth + 1)
+        if g is not None and is_ptr(kk[0].type):
+            t = alias_of(kk[0], g)
+            if t is not None:
+                return "%s.%s" % (t, c.spelling)
+        b = pkey(kk[0], depth + 1, g)
         if b is None:
             return None
         arrow = is_ptr(kk[0].type)
@@ -231,20 +268,24 @@ def pkey(c, depth=0):
         kk = kids_expr(c)
         if len(kk) != 2:
             return None
-        b = pkey(kk[0], depth + 1)
+        b = pkey(kk[0], depth + 1, g)
         v = fold(kk[1])
-        i = str(v) if v is not None else pkey(kk[1], depth + 1)
+        i = str(v) if v is not None else pkey(kk[1], depth + 1, g)
         return None if b is None or i is None else "%s[%s]" % (b, i)
-    if k == K.UNARY_OPERATOR and uop(c) == "*":
+    if k == K.UNARY_OPERATOR and (uop(c) if g is None else uop_g(c)) == "*":
         kk = kids_expr(c)
-        b = pkey(kk[0], depth + 1) if len(kk) == 1 else None
+        if g is not None and len(kk) == 1:
+            t = alias_of(kk[0], g)
+            if t is not None:
+                return t
+        b = pkey(kk[0], depth + 1, g) if len(kk) == 1 else None
         return None if b is None else "*" + b
     if k == K.CALL_EXPR:
         kk = kids_expr(c)
         if not kk:
             return None
-        f = pkey(kk[0], depth + 1)
-        args = [pkey(a, depth + 1) if fold(a) is None else str(fold(a)) for a in kk[1:]]
+        f = pkey(kk[0], depth + 1, g)
+        args = [pkey(a, depth + 1, g) if fold(a) is None else str(fold(a)) for a in kk[1:]]
         if f is None or any(a is None for a in args):
             return None
         return "%s(%s)" % (f, ",".join(args))
@@ -254,9 +295,39 @@ def pkey(c, depth=0):
     if k == K.BINARY_OPERATOR:
         kk = kids_expr(c)
         if len(kk) == 2 and binop(c) in ("Add", "Sub"):
-            a, b = pkey(kk[0], depth + 1), pkey(kk[1], depth + 1)
+            a, b = pkey(kk[0], depth + 1, g), pkey(kk[1], depth + 1, g)
             return None if a is None or b is None else "(%s%s%s)" % (a, "+" if binop(c) == "Add" else "-", b)
     return None
+
+
+def alias_of(c, ctx):
+    """The text of the global object `G` when `c` is a local pointer `v` whose only definition in the function is `v = &G` (never `&v`, never
+    changed again): `*v` is then `G` at every moment after the definition, so a test of one covers the other. None otherwise."""
+    q = peel(c)
+    if q is None or q.kind != K.DECL_REF_EXPR or q.referenced is None:
+        return None
+    return ctx.alias.get(decl_id(q.referenced))
+
+
+def global_object(x):
+    """`x` names a global object without a dereference: `G`, `G.m`, `G.arr[3]` (a file-scope variable, `.` members, constant subscripts of arrays).
+    Its address is the same whenever it is taken, so `&x` held in a local stays `x`."""
+    x = peel(x)
+    if x is None:
+        return False
+    if x.kind == K.DECL_REF_EXPR:
+        r = x.referenced
+        return r is not None and r.kind == K.VAR_DECL and not local_var(r)
+    if x.kind == K.MEMBER_REF_EXPR:
+        kk = kids_expr(x)
+        return len(kk) == 1 and not is_ptr(kk[0].type) and global_object(kk[0])
+    if x.kind == K.ARRAY_SUBSCRIPT_EXPR:
+        kk = kids_expr(x)
+        if len(kk) != 2 or fold(kk[1]) is None:
+            return False
+        b = peel(kk[0])
+        return b is not None and canon(b.type).kind in (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY) and global_object(b)
+    return False
 
 
 class Ctx:
@@ -268,6 +339,10 @@ class Ctx:
         self.arms = []                       # ((start, end) of the then arm, (start, end) of the else arm) of every if with an else
         self.defs = defaultdict(list)        # local decl id -> [(offset, terms, block (start, end) or None)]
         self.exempt = set()                  # hashes of the member / subscript nodes under an `&`
+        self.alias = {}                      # local decl id -> text of the global object G for a local whose only definition is `v = &G`
+        self.refills = defaultdict(list)     # local decl id -> [(if start, if end, end of the block)] of `if (X == NULL) { X = ...; }`
+        self.labels = []                     # offsets of the labels and `case`s of the function: a jump may enter a region sideways
+        self.skip_feed = set()               # hashes of the member stores `P = e;` that the next statement `if (P == NULL) P = ...;` replaces
         self.nguard = 0
         self.body = (0, 1 << 60)
 
@@ -332,6 +407,16 @@ def guarded(ctx, key, off):
     if key is None:
         return False
     return any(a <= off < b for a, b in ctx.regions.get(key, ()))
+
+
+def guard_at(ctx, c, off):
+    """A test covers the leaf `c` at `off`: its name key, or its guard key (`pkey(c, g=ctx)`: a dereference inside a macro argument, an alias
+    `*v` of a global)."""
+    k = pkey(c)
+    if guarded(ctx, k, off):
+        return True
+    g = pkey(c, 0, ctx)
+    return g is not None and g != k and guarded(ctx, g, off)
 
 
 def terms(c, ctx, pos, derived=False, out=None, depth=0):
@@ -409,8 +494,7 @@ def terms(c, ctx, pos, derived=False, out=None, depth=0):
     n = classify(c, ctx)
     if n is None:
         return out
-    key = pkey(c)
-    if guarded(ctx, key, pos):
+    if guard_at(ctx, c, pos):
         ctx.nguard += 1
         return out
     if n[0] == "local":
@@ -449,10 +533,15 @@ def reaching(ctx, decl, pos):
             last = i
             break
     use = before[last:] if last is not None else before
+    kill = refill_cut(ctx, decl, pos)
+    if kill is not None:
+        use = [d for d in use if d[0] >= kill]
     out = []
     for d in use:
         out.extend(d[1])
     lp = [(a, b) for a, b in ctx.loops if a <= pos < b]
+    if lp and kill is not None and lp[0][0] <= kill:
+        lp = []          # the `if (X == NULL)` is in the loop, before the use: whatever reaches the loop top from a later iteration passes it again
     if lp:
         a, b = lp[0]          # the outermost loop around the use
         for d in ds:
@@ -461,6 +550,117 @@ def reaching(ctx, decl, pos):
             elif d in skipped and a <= d[0]:
                 out.extend(d[1])          # the other arm of the previous iteration
     return out
+
+
+def refill_cut(ctx, decl, pos):
+    """The offset before which the definitions of the local `decl` do not reach `pos`, or None. `if (X == NULL) { X = e; }` (or `if (!X)`) with
+    the assignment at the top level of the arm leaves X non-NULL or holding the arm's own values at the end of the if, whatever it held before: the
+    definitions before the if contribute nothing to a use in the rest of the enclosing block, the arm's definitions (kept by the caller, they
+    lie after the cut) and the later ones do. A label or a `case` between the if and the use may enter the region sideways: no cut."""
+    cut = None
+    for s0, e0, rend in ctx.refills.get(decl, ()):
+        if e0 <= pos < rend and not any(s0 < l < pos for l in ctx.labels):
+            cut = s0 if cut is None else max(cut, s0)
+    return cut
+
+
+def has_call(x):
+    return x.kind == K.CALL_EXPR or any(has_call(y) for y in x.get_children())
+
+
+def has_goto(x):
+    return x.kind == K.GOTO_STMT or any(has_goto(y) for y in x.get_children())
+
+
+def null_test(cond, ctx):
+    """What a condition that is exactly a test of one pointer for NULL (`!X`, `X == NULL`, `NULL == X`; no `&&` / `||` around it) tests:
+    ("local", decl id) or ("path", pkey of a member / global / subscript path with no call in it). None for any other condition."""
+    c = peel(cond)
+    if c is None:
+        return None
+    x = None
+    if c.kind == K.UNARY_OPERATOR and uop(c) == "!":
+        kk = kids_expr(c)
+        x = peel(kk[0]) if len(kk) == 1 else None
+    elif c.kind == K.BINARY_OPERATOR and binop(c) == "EQ":
+        kk = kids_expr(c)
+        if len(kk) == 2:
+            for i in (0, 1):
+                z = kk[1 - i]
+                if fold(z) == 0 or null_const(z):
+                    x = peel(kk[i])
+                    break
+    if x is None or not nodable(x.type) or has_call(x):
+        return None
+    n = classify(x, ctx)
+    if n is None:
+        return None
+    if n[0] == "local":
+        return ("local", n[1])
+    key = pkey(x)
+    return ("path", key) if key is not None else None
+
+
+def refill_assigns(then, target, ctx):
+    """The assignments `X = e;` at the top level of the arm `then` of an `if (X is NULL)` (`target`: what `null_test` returned): the arm gives X a
+    value of its own whatever path it takes out of the arm. [] when the arm has a goto: a label elsewhere may leave it before the assignment."""
+    if has_goto(then):
+        return []
+    out = []
+    for st in (list(then.get_children()) if then.kind == K.COMPOUND_STMT else [then]):
+        if st.kind == K.BINARY_OPERATOR and binop(st) == "Assign":
+            kk = kids_expr(st)
+            if len(kk) != 2 or not nodable(kk[0].type):
+                continue
+            n = classify(kk[0], ctx)
+            if n is None:
+                continue
+            if target[0] == "local":
+                hit = n[0] == "local" and n[1] == target[1]
+            else:
+                hit = n[0] == "node" and not has_call(kk[0]) and pkey(kk[0]) == target[1]
+            if hit:
+                out.append(st)
+    return out
+
+
+def find_aliases(body, ctx):
+    """ctx.alias: the locals that are the address of a global object for the whole function (`v0 = &lbl_1_bss_3BE0;` once, never `&v0`, never
+    assigned or stepped again): decl id -> the text of the object."""
+    ndef, rhs = defaultdict(int), {}
+
+    def walk(c):
+        k = c.kind
+        if k == K.VAR_DECL and local_var(c) and is_ptr(canon(c.type)):
+            inits = [x for x in c.get_children() if x.kind not in (K.TYPE_REF, K.UNEXPOSED_ATTR)]
+            if inits:
+                ndef[decl_id(c)] += 1 if inits[-1].kind != K.INIT_LIST_EXPR else 2
+                rhs[decl_id(c)] = inits[-1]
+        elif k == K.BINARY_OPERATOR and (binop(c) or "").endswith("Assign"):
+            kk = kids_expr(c)
+            q = peel(kk[0]) if kk else None
+            if q is not None and q.kind == K.DECL_REF_EXPR and q.referenced is not None and local_var(q.referenced):
+                i = decl_id(q.referenced)
+                ndef[i] += 1 if binop(c) == "Assign" else 2
+                rhs[i] = kk[1]
+        elif k == K.UNARY_OPERATOR and uop(c) == "":
+            kk = kids_expr(c)
+            q = peel(kk[0]) if kk else None
+            if q is not None and q.kind == K.DECL_REF_EXPR and q.referenced is not None and local_var(q.referenced):
+                ndef[decl_id(q.referenced)] += 2          # `v++`, `--v`
+        for x in c.get_children():
+            walk(x)
+    walk(body)
+    for i, n in ndef.items():
+        if n != 1 or i in ctx.addr_taken:
+            continue
+        q = peel(rhs[i])
+        if q is not None and q.kind == K.UNARY_OPERATOR and uop(q) == "&":
+            kk = kids_expr(q)
+            if kk and global_object(kk[0]):
+                t = pkey(kk[0])
+                if t is not None:
+                    ctx.alias[i] = t
 
 
 def cond_keys(c, want_true, ctx):
@@ -510,10 +710,12 @@ def keys_of(c, ctx):
     if q is None:
         return []
     key = pkey(q)
-    if key is None:
-        return []
     n = classify(q, ctx)
-    return [(key, n[1] if n and n[0] == "node" else None)]
+    out = [] if key is None else [(key, n[1] if n and n[0] == "node" else None)]
+    g = pkey(q, 0, ctx)
+    if g is not None and g != key:
+        out.append((g, None))        # the guard key never names a node: no new `tested` seed comes from a spelling the name key could not read
+    return out
 
 
 def ends_flow(s):
@@ -547,7 +749,7 @@ def address_taken(c, ctx):
         address_taken(x, ctx)
 
 
-def prepass(c, enclosing_end, ctx, tested):
+def prepass(c, enclosing_end, ctx, tested, parent=None):
     """Regions in which a path is not NULL; loops; the nodes a test names."""
     k = c.kind
     kk = list(c.get_children())
@@ -555,9 +757,15 @@ def prepass(c, enclosing_end, ctx, tested):
         enclosing_end = c.extent.end.offset
     if k in LOOPS:
         ctx.loops.append((c.extent.start.offset, c.extent.end.offset))
+    if k in (K.LABEL_STMT, K.CASE_STMT, K.DEFAULT_STMT):
+        ctx.labels.append(c.extent.start.offset)
     if k == K.IF_STMT and len(kk) >= 2:
         cond, then = kk[0], kk[1]
         els = kk[2] if len(kk) > 2 else None
+        nt = null_test(cond, ctx)
+        # a direct statement of a block only: an `else if`, a brace-less loop or if body is run on some paths of the block, not on all
+        if nt is not None and nt[0] == "local" and parent is not None and parent.kind == K.COMPOUND_STMT and refill_assigns(then, nt, ctx):
+            ctx.refills[nt[1]].append((c.extent.start.offset, c.extent.end.offset, enclosing_end))
         if els is not None:
             ctx.arms.append(((then.extent.start.offset, then.extent.end.offset), (els.extent.start.offset, els.extent.end.offset)))
         for want, region in ((True, then), (False, els)):
@@ -597,7 +805,7 @@ def prepass(c, enclosing_end, ctx, tested):
                     if nid:
                         tested.add((nid, c.location.line))
     for x in kk:
-        prepass(x, enclosing_end, ctx, tested)
+        prepass(x, enclosing_end, ctx, tested, c)
 
 
 def analyse(fd, rel, facts):
@@ -611,6 +819,7 @@ def analyse(fd, rel, facts):
     calls = set()
     tested = set()
     address_taken(body, ctx)
+    find_aliases(body, ctx)
     prepass(body, ctx.body[1], ctx, tested)
     for nid, line in tested:
         facts["tested"].append((nid, rel, name, line))
@@ -683,8 +892,25 @@ def analyse(fd, rel, facts):
         seen_sinks.add(sig)
         facts["sinks"].append(dict(kind=kind, file=rel, fn=name, line=c.location.line, base=bk, what=what, terms=ts))
 
+    def mark_refilled_stores(c):
+        """`P = e; if (P == NULL) { P = d; }` as two statements in a row (P a member / global / subscript path): the stored `e` is replaced
+        at once when it is NULL, so what P holds after the pair is `e` non-NULL or `d`. `d` is its own store (visited, fed); `e` feeds nothing."""
+        ch = list(c.get_children())
+        for st, nx in zip(ch, ch[1:]):
+            if st.kind != K.BINARY_OPERATOR or binop(st) != "Assign" or nx.kind != K.IF_STMT:
+                continue
+            kk, ik = kids_expr(st), list(nx.get_children())
+            if len(kk) != 2 or len(ik) < 2 or not nodable(kk[0].type) or has_call(kk[0]):
+                continue
+            n = classify(kk[0], ctx)
+            nt = null_test(ik[0], ctx)
+            if n and n[0] == "node" and nt is not None and nt[0] == "path" and nt[1] == pkey(kk[0]) and refill_assigns(ik[1], nt, ctx):
+                ctx.skip_feed.add(st.hash)
+
     def visit(c, parents):
         k = c.kind
+        if k == K.COMPOUND_STMT:
+            mark_refilled_stores(c)
         if k == K.CALL_EXPR:
             r = direct_callee(c)
             args = kids_expr(c)[1:]
@@ -731,7 +957,8 @@ def analyse(fd, rel, facts):
                 if n and n[0] == "local":
                     ctx.defs[n[1]].append((c.extent.end.offset, terms(kk[1], ctx, pos), in_block(parents)))
                 elif n and n[0] == "node":
-                    feed(n[1], kk[1], pos, c.location.line)
+                    if c.hash not in ctx.skip_feed:
+                        feed(n[1], kk[1], pos, c.location.line)
                 else:
                     q = peel(kk[0])
                     if q is not None and q.kind == K.UNARY_OPERATOR and uop(q) == "*":
@@ -800,11 +1027,99 @@ def host_only_lines(path):
     return out
 
 
+def unit_linemap(unit_path, rel):
+    """{line of a generated fragment unit: line of the `*_regional.c` it was cut from} (tools/portable/regunits.py: the unit is the prologue
+    and the blocks of the fragment's symbols, copied line by line, so every line of a segment keeps its place inside it). None when the unit
+    is not one of those, or a segment of it cannot be found in the unit: the rows then keep the unit's own lines, as before."""
+    ru = C._regunits()
+    hit = ru._names().get(Path(unit_path).name)
+    if hit is None:
+        return None
+    tu, symbols = hit
+    try:
+        reg = (C.ROOT / "src" / tu).read_text().splitlines()
+        unit = Path(unit_path).read_text().splitlines()
+    except OSError:
+        return None
+    tf = ru.tufile
+    prologue, blocks, cur, body, bstart = [], {}, None, [], 0
+    for n, ln in enumerate(reg, 1):
+        m = tf.BEGIN_RE.match(ln)
+        if m and cur is None:
+            cur, body, bstart = m.group("name"), [], n + 1
+            continue
+        m = tf.END_RE.match(ln)
+        if m and cur is not None and m.group("name") == cur:
+            blocks[cur] = (bstart, body)
+            cur = None
+            continue
+        if cur is not None:
+            body.append(ln)
+        elif not blocks:
+            prologue.append(ln)
+
+    def trim(first, lines):
+        """tufile.parse strips the empty lines at both ends of a prologue / body"""
+        a, b = 0, len(lines)
+        while a < b and lines[a] == "":
+            a += 1
+        while b > a and lines[b - 1] == "":
+            b -= 1
+        return first + a, lines[a:b]
+    segs = [(False,) + trim(1, prologue)] + [(True,) + trim(*blocks[x]) for x in symbols if x in blocks]
+    if len(segs) != len(symbols) + 1:
+        return None
+    lm, ptr = {}, 0
+    for needed, first, lines in segs:
+        if not lines:
+            continue
+        i = next((j for j in range(ptr, len(unit) - len(lines) + 1) if unit[j] == lines[0] and unit[j:j + len(lines)] == lines), None)
+        if i is None:
+            if needed:
+                return None
+            continue
+        for t in range(len(lines)):
+            lm[i + t + 1] = first + t
+        ptr = i + len(lines)
+    return lm
+
+
+def remap_unit_lines(r):
+    """The facts of a fragment unit name the `*_regional.c` (C.rel) at the unit's lines; main() moves every line of that file to its own place in
+    the regional file (done after the scan, not in it: a cached scan stays valid when a block above moves). The host-only lines follow."""
+    u = r.get("unit")
+    lm = unit_linemap(*u) if u else None
+    if not lm:
+        return
+    rel = u[1]
+
+    def mv(n):
+        return lm.get(n, n)
+    for sd in r["sinks"]:
+        if sd["file"] != rel:
+            continue          # a function of a header scanned through the unit: its lines are the header's own
+        sd["line"] = mv(sd["line"])
+        ts = []
+        for t in sd["terms"]:
+            if t[0] == "null":
+                t = (t[0], mv(t[1])) + tuple(t[2:])
+            elif t[0] == "ext":
+                t = t[:2] + (mv(t[2]),) + tuple(t[3:])
+            ts.append(t)
+        sd["terms"] = ts
+    r["seeds"] = [(dst, kind, f, fn, mv(line) if f == rel else line, derived, extra) for dst, kind, f, fn, line, derived, extra in r["seeds"]]
+    r["tested"] = [(nid, f, fn, mv(line) if f == rel else line) for nid, f, fn, line in r["tested"]]
+    if rel in r["hostlines"]:
+        r["hostlines"][rel] = sorted({lm[n] for n in r["hostlines"][rel] if n in lm})
+
+
 def file_scan(tu, path):
     facts = {"seeds": [], "edges": [], "sinks": [], "fns": [], "tested": [], "members": [], "hostlines": {}}
     me = C.rel(path)
     if me is None:
         return facts
+    if "/regfrag/" in str(path).replace("\\", "/"):
+        facts["unit"] = (str(path), me)
     seen_files = {}
     for k in tu.cursor.get_children():
         loc = k.location
@@ -972,6 +1287,7 @@ def main():
     seeds, edges, sinks, fnrows, members, hostlines, tested = [], [], [], {}, defaultdict(set), {}, defaultdict(list)
     nguard = 0
     for r in results:
+        remap_unit_lines(r)
         seeds.extend(r["seeds"])
         edges.extend(r["edges"])
         sinks.extend(r["sinks"])
@@ -980,7 +1296,8 @@ def main():
             nguard += ng
         for nid, nm in r["members"]:
             members[nm].add(nid)
-        hostlines.update({f: set(v) for f, v in r["hostlines"].items()})
+        for f, v in r["hostlines"].items():
+            hostlines.setdefault(f, set()).update(v)        # a regional file is read through several units: their host-only lines add up
         for nid, f, fn, line in r["tested"]:
             tested[nid].append((f, fn, line))
     # the allocator family: the roots, then every pointer function that calls one of them

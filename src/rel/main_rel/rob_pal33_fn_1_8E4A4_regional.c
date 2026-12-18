@@ -1836,8 +1836,13 @@ void fn_1_8F198(Fn8E7D0Car *obj, s32 idx, u32 mask, u32 mask2);
 void fn_1_8F45C(Fn8E7D0Car *obj, s32 idx, u32 mask, u32 mask2);
 void fn_1_8F494(Fn8E7D0Car *obj);
 void fn_1_8F5A4(Fn8E7D0Car *obj);
-void rob_open_lip(Fn8E7D0Car *car); /* Static helper. MWCC inlines it into fn_1_8F62C. The retail link removed its out-of-line copy (strip_allow.txt). */
-void rob_set_blink_wait(Fn8E7D0Car *car);
+#ifdef __MWERKS__
+#define ROB_PAL_FWD
+#else
+#define ROB_PAL_FWD static /* GCC rejects a static definition after a non-static declaration */
+#endif
+ROB_PAL_FWD void rob_open_lip(Fn8E7D0Car *car); /* Static helper. MWCC inlines it into fn_1_8F62C. The retail link removed its out-of-line copy (strip_allow.txt). */
+ROB_PAL_FWD void rob_set_blink_wait(Fn8E7D0Car *car);
 void fn_1_8F62C(Fn8E7D0Car *car);
 void fn_1_8FE74(Fn8E7D0Car *arg0, Fn8E7D0Part *arg1, s32 arg2);
 u32 fn_1_900B4(void);

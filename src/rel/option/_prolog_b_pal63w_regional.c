@@ -8,6 +8,9 @@
 #include "fzgx_ppcfp.h"
 #include "dolphin/hw_regs.h"
 #include "rel/main_rel/game_mode.h"
+#ifndef __MWERKS__
+void option_draw_title(f32 y, f32 scale, char *text); /* host: the MWCC unit calls it unprototyped; USA _prolog_b.c defines it static */
+#endif
 /* fn_4_2D4 */
 typedef struct fn_4_2D4_Color4 {
     u8 c[4];

@@ -503,6 +503,9 @@ void fn_1_A744C(Car *entries, u32 count) {
                             sprintf(lab_t0_, driver_texture_variant_format, ((char **)lbl_1_data_20D1C)[index], variantArg);
                         }
                         resource = fn_1_D3884(buffer);
+#ifndef __MWERKS__
+                        if (slot->unk_108 != 0)  /* host only: fn_1_A7E60 stores NULL when the character texture is not in the archive; retail reads low memory */
+#endif
                         fn_80008BA8(fn_80071470(slot->unk_108->unk_8, 0), fn_80071470(resource->unk_8, 0), fn_80077D40((struct TextureList *)resource));
                         fn_80071718(resource);
                     }
@@ -560,6 +563,9 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
                 result = fn_1_D3884(buffer);
                 other.value = (void *)(uptr)fn_80077D40((struct TextureList *)result);
                 first_value = fn_80071470(result->unk_8, 0);
+#ifndef __MWERKS__
+                if (item->unk_108 != 0)  /* host only: as in fn_1_A744C */
+#endif
                 fn_80008BA8(fn_80071470(((Fn1A75dcResult *)item->unk_108)->unk_8, 0), first_value, (u32)(uptr)other.value);
                 fn_80071718(result);
             }

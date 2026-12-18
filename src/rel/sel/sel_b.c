@@ -8517,6 +8517,10 @@ void fn_10_21E30(void) {
     s32 level;
     s32 cls;
 
+#ifndef __MWERKS__
+    /* host: the language word is not range-checked; the name table has six columns */
+    if (lang > 5) lang = 0;
+#endif
     if (lbl_801A66C0 <= 1) {
         lbl_10_bss_55B3C[0] = 200.0f;
     }

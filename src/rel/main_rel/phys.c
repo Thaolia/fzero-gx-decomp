@@ -1289,7 +1289,11 @@ void fn_1_DD890(DDObj *arg0, f32 arg1) {
         }
     }
     lbl_8006DFE8(&arg0->mC4);
-    if ((FLAGS & 0x2000000ULL) != 0) {
+    if ((FLAGS & 0x2000000ULL) != 0
+#ifndef __MWERKS__
+        && COLI_HDR->sub54 != NULL /* host only: a model slot is only found in sub54 (E1E9C), retail reads low memory without it */
+#endif
+        ) {
         v17 = (uptr)COLI_HDR->sub54;
         v18 = (uptr)&COLI_HDR->sub54[S(14)];
         *(u32 *)v18 &= 0x7FFFFFFF;
@@ -3821,6 +3825,12 @@ for (i = 0; i < (s32)COLI_HDR->sub54Count; i++) { if (fn_8006FC5C(((fn_1_E1E9C_P
 break;
 }
 }
+#ifndef __MWERKS__
+if (COLI_HDR->sub54 == NULL || (u32)result >= (u32)COLI_HDR->sub54Count) { /* host only: no placed objects or a stale slot index (-1 clears the flag below too); retail reads low memory */
+obj->flags &= ~0x2000000ULL;
+return;
+}
+#endif
 if (result == -1) {
 obj->flags &= ~0x2000000ULL;
 } else {
@@ -4908,6 +4918,9 @@ void fn_1_E38D4(void) {
         count = fn_1_E5430(group);
         entry = (PhysEntry *)fn_1_E54A8(group, 0);
         if (entry != 0 && entry->unk_A == 4 &&
+#ifndef __MWERKS__
+            COLI_HDR->sub54 != NULL && (u32)entry->unk_E < (u32)COLI_HDR->sub54Count && /* host only: no placed objects, retail reads low memory */
+#endif
             (entry->flags_138 & 0x80000000000ULL) == 0) {
             fn_80077E0C(COLI_HDR->sub54[entry->unk_E].unk_8->frames->object);
             fn_80076134();
@@ -5072,6 +5085,9 @@ void fn_1_E39F0(void) {
             s16 count = fn_1_E5430(i);
             Obj_1A8 *obj = fn_1_E54A8(i, 0);
             if (obj != NULL && obj->unk_A == 4 &&
+#ifndef __MWERKS__
+                COLI_HDR->sub54 != NULL && (u32)obj->unk_E < (u32)COLI_HDR->sub54Count && /* host only: no placed objects, retail reads low memory */
+#endif
                 (obj->unk_138 & (0x800ULL << 32))) {
                 fn_80077E0C(COLI_HDR->sub54[obj->unk_E].unk_8->frames->object);
                 fn_80076134();
@@ -7630,7 +7646,11 @@ static inline void E7F88Objects(void) {
     for (group = 0; group < 6; group++) {
         count = E7F88Count(group);
         entry = E7F88Base(group);
-        if (entry != 0 && entry->unk_A == 4 && (entry->unk_138 & 0x80000000000ULL) == 0) {
+        if (entry != 0 && entry->unk_A == 4 &&
+#ifndef __MWERKS__
+            COLI_HDR->sub54 != NULL && (u32)entry->unk_E < (u32)COLI_HDR->sub54Count && /* host only: no placed objects, retail reads low memory */
+#endif
+            (entry->unk_138 & 0x80000000000ULL) == 0) {
             fn_80077E0C(COLI_HDR->sub54[entry->unk_E].unk_8->frames->object);
             fn_80076134();
         }
@@ -8355,6 +8375,9 @@ v0=0;
 v1=0;
 v2=t0;
 entry=E8938_find((char *)FZGX_DATA_STR(p_lbl_1_data_3DC98, 0x674, lbl_1_data_3E1A8, 0x164));
+#ifndef __MWERKS__
+if (entry == NULL) return 0; /* host only: lookup miss, retail reads low memory */
+#endif
 render=((E8938Model *)entry->unk_8)->frames->object;
 fn_80073778((void *)FZGX_MMU_ADDR(render->field24),0);
 fn_80073778((void *)FZGX_MMU_ADDR(render->field24),1);
@@ -8370,12 +8393,18 @@ if (*((E8938State *)v2->links.unk_49C)->current+3 < i || *((E8938State *)v2->lin
 sprintf(name,(char *)FZGX_DATA_STR(p_lbl_1_data_3DC98, 0x680, lbl_1_data_3E1A8, 0x170),i);
 if (i==11) sprintf(name,(char *)FZGX_DATA_STR(p_lbl_1_data_3DC98, 0x68c, lbl_1_data_3E1A8, 0x17c));
 entry=E8938_find(name);
+#ifndef __MWERKS__
+if (entry == NULL) continue; /* host only: lookup miss, retail reads low memory */
+#endif
 render=((E8938Model *)entry->unk_8)->frames[((E8938Model *)entry->unk_8)->count-1].object;
 if (fn_1_54E34(GCMF_CENTER((u8 *)render),GCMF_RADIUS((u8 *)render))) fn_1_556B8(render);
 }
 for (j=1;j<=5;j++) {
 sprintf(name,(char *)FZGX_DATA_STR(p_lbl_1_data_3DC98, 0x698, lbl_1_data_3E1A8, 0x188),j);
 entry=E8938_find(name);
+#ifndef __MWERKS__
+if (entry == NULL) continue; /* host only: lookup miss, retail reads low memory */
+#endif
 render=((E8938Model *)entry->unk_8)->frames[((E8938Model *)entry->unk_8)->count-1].object;
 if (fn_1_54E34(GCMF_CENTER((u8 *)render),GCMF_RADIUS((u8 *)render))) fn_1_556B8(render);
 }

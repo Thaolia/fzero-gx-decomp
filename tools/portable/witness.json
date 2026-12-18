@@ -1730,6 +1730,45 @@
    "note": "sound.c before 3dd44ca4 (M-150): `data = (SoundData *)fn_1_86854(...)->unk_3A0; data->unk_6C0` reads Car.unk_3A0 through SoundObject.unk_3A0, a private prefix view (`u8 unk_0[0x3A0]; void *unk_3A0`); the NULL is the 0 that customize/_prolog.c stores into the same retail slot through another view (fn_3_4C58_Entry) and that burner.c / driver.c / bg_cas_c.c test, so the row crosses a link of `unk_XXXX` members (rank med: the name is also tested). HEAD tests `data != NULL` first: the path is guarded and the key is absent. The row `fn_1_86854(fn_1_86690(arg0))` (a lookup miss, high) is on HEAD too and is not a witness key. The fix commit is real (3dd44ca4: `git log --grep M-150`), so `fix` is not the placeholder FIX_COMMIT."
   },
   {
+   "id": "nullres-r830-refill",
+   "tool": "nullres",
+   "class": 56,
+   "request": "r830 face.c fn_1_D27B8",
+   "fix": "a13320ac",
+   "files": [
+    "src/rel/main_rel/face.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^nullres\\|N-deref\\|src/rel/main_rel/face\\.c\\|fn_1_D27B8\\|`racer`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "r850 refill rule (a precision rule: rows only disappear). face.c before a13320ac: `racer = fn_1_86254(id); racer->unk190` (the lookup misses for a machine with no record: high row). The fix is the host-only fallback `if (racer == NULL) { racer = &fzgx_no_racer; }`, an assignment the audit did not see as a guard (the row stayed on HEAD with a verdict); since r850 the definitions of a local before `if (X == NULL) { X = e; }` do not reach the rest of the block, so HEAD is silent. The pre-fix half proves the recall that existed, the HEAD half fails on the r840 script."
+  },
+  {
+   "id": "nullres-r840-macroarg",
+   "tool": "nullres",
+   "class": 56,
+   "request": "r840 bg_common.c fn_1_103D28",
+   "fix": "f20f1c6a",
+   "files": [
+    "src/rel/main_rel/bg_common.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^nullres\\|N-deref\\|src/rel/main_rel/bg_common\\.c\\|fn_1_103D28\\|`\\(\\(ColiModelEntry\\*\\)\\(\\(ColiSub54\\*\\)FZGX_MMU_ADDR\\(\\*\\(u32\\*\\)arg0\\)\\)->unk_8\\)`"
+   ],
+   "min_sev": "low",
+   "expect_head_silent": true,
+   "head_min_sev": "low",
+   "note": "r850 guard key of a dereference written inside a macro argument (`FZGX_MMU_ADDR(*(u32 *)arg0)`: the extent of the `*` starts at the macro name, `uop` read no operator, `pkey` was None on both sides of the test). bg_common.c before f20f1c6a has no test of the chain (low row: the member `ColiSub54.unk_8` is tested elsewhere); the fix adds `if (!X) continue;` per link with the same macro text. HEAD is silent only since r850 (the r840 script kept the rows, the verdicts said `the audit cannot spell the path`). `head_min_sev: low`: the default (med) would let the old script pass. The alias rule (`v0 = &lbl_1_bss_3BE0; if (*v0)`, screen_effect_b.c) has no fix commit (original code) and no witness."
+  },
+  {
    "id": "twin-r830-helper",
    "tool": "twin",
    "class": 24,

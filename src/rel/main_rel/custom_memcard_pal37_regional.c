@@ -858,6 +858,10 @@ s32 fn_1_131C08(fn_1_131C08_Arg0_t *arg0)
             }
             if (active) v13 = 1;
         }
+#ifndef __MWERKS__
+        /* host: lbl_1_bss_8E3C8 holds four angles; unk_64 is a player index */
+        if (v12 > 3) v12 = 0;
+#endif
         fn_1_131C08_update(v12, v13);
     } else {
         s16 active;

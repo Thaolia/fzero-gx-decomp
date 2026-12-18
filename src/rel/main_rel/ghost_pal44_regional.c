@@ -2384,7 +2384,11 @@ extern u32 fn_1_ED540__lbl_1_bss_7B180[2];
 #else
 #define fn_1_ED540__lbl_1_bss_7B180 (*(u32 (*)[2])&GHOST_BSS.unk_0)
 #endif
+#ifdef __MWERKS__
 extern s32 ghostActive;
+#else
+#define ghostActive (*(s32 *)&GHOST_BSS.unk_8)
+#endif
 #ifdef __MWERKS__
 extern u32 fn_1_ED540__lbl_1_bss_7B188__fzgx_offset_4;
 #else
@@ -2406,7 +2410,11 @@ extern u32 fn_1_ED540__lbl_1_bss_7B19C;
 #else
 #define fn_1_ED540__lbl_1_bss_7B19C (*(uptr *)&GHOST_BSS.unk_1C)
 #endif
+#ifdef __MWERKS__
 extern s32 ghostLastFlag;
+#else
+#define ghostLastFlag (*(s32 *)&GHOST_BSS.unk_20)
+#endif
 #ifdef __MWERKS__
 extern u32 fn_1_ED540__lbl_1_bss_7B1A4[2];
 #else
@@ -2422,14 +2430,22 @@ extern u8 fn_1_ED540__lbl_1_bss_7C584[0x1FC];
 #else
 #define fn_1_ED540__lbl_1_bss_7C584 (*(u8 (*)[0x1FC])&GHOST_BSS.unk_1404[0])
 #endif
+#ifdef __MWERKS__
 extern f32 * ghostKeyTable[5];
+#else
+#define ghostKeyTable (GHOST_BSS.unk_1600)
+#endif
 #ifdef __MWERKS__
 extern u32 fn_1_ED540__lbl_1_bss_7C584__fzgx_offset_210[45];
 #else
 #include "fzgx_interior.h"
 #define fn_1_ED540__lbl_1_bss_7C584__fzgx_offset_210 (*(uptr (*)[45])&GHOST_BSS.unk_1614[0])
 #endif
+#ifdef __MWERKS__
 extern s32 ghostMode;
+#else
+#define ghostMode (*(s32 *)&GHOST_BSS.unk_16C8)
+#endif
 #ifdef __MWERKS__
 extern u32 fn_1_ED540__lbl_1_bss_7C848__fzgx_offset_4;
 #else
@@ -2441,7 +2457,11 @@ extern u32 fn_1_ED540__lbl_1_bss_7C850;
 #else
 #define fn_1_ED540__lbl_1_bss_7C850 (*(u32 *)&GHOST_BSS.unk_16D0)
 #endif
+#ifdef __MWERKS__
 extern s32 ghostBonus;
+#else
+#define ghostBonus (*(s32 *)&GHOST_BSS.unk_16D4)
+#endif
 #ifdef __MWERKS__
 extern u32 fn_1_ED540__lbl_1_bss_7C850__fzgx_offset_8;
 #else
@@ -2459,7 +2479,11 @@ extern u8 fn_1_ED540__lbl_1_bss_7C85C__fzgx_offset_71;
 #include "fzgx_interior.h"
 #define fn_1_ED540__lbl_1_bss_7C85C__fzgx_offset_71 (*(u8 *)&GHOST_BSS.unk_174D)
 #endif
+#ifdef __MWERKS__
 extern u8 ghostCount;
+#else
+#define ghostCount (*(u8 *)&GHOST_BSS.unk_174E)
+#endif
 #ifdef __MWERKS__
 extern u8 fn_1_ED540__lbl_1_bss_7C8CE__fzgx_offset_1;
 extern u32 fn_1_ED540__lbl_1_bss_7C8CE__fzgx_offset_2[2];
@@ -2468,22 +2492,46 @@ extern u32 fn_1_ED540__lbl_1_bss_7C8CE__fzgx_offset_2[2];
 #define fn_1_ED540__lbl_1_bss_7C8CE__fzgx_offset_1 (*(u8 *)&GHOST_BSS.pad_174F)
 #define fn_1_ED540__lbl_1_bss_7C8CE__fzgx_offset_2 (*(uptr (*)[2])&GHOST_BSS.unk_1750)
 #endif
+#ifdef __MWERKS__
 extern GVec ghostPos[5];
+#else
+#define ghostPos (*(GVec (*)[5])&GHOST_BSS.unk_1758)
+#endif
+#ifdef __MWERKS__
 extern GCar * ghostCar[5];
+#else
+#define ghostCar (*(GCar * (*)[5])&GHOST_BSS.unk_1794[0])
+#endif
+#ifdef __MWERKS__
 extern void * ghostAlt[5];
+#else
+#define ghostAlt (*(void * (*)[5])&GHOST_BSS.unk_17A8[0])
+#endif
+#ifdef __MWERKS__
 extern s32 ghostTime;
+#else
+#define ghostTime (*(s32 *)&GHOST_BSS.unk_17BC)
+#endif
 #ifdef __MWERKS__
 extern u32 fn_1_ED540__lbl_1_bss_7C914__fzgx_offset_2C[2];
 #else
 #define fn_1_ED540__lbl_1_bss_7C914__fzgx_offset_2C (*(u32 (*)[2])&GHOST_BSS.unk_17C0)
 #endif
+#ifdef __MWERKS__
 extern s32 ghostShowTime;
+#else
+#define ghostShowTime (*(s32 *)&GHOST_BSS.unk_17C8)
+#endif
 #ifdef __MWERKS__
 extern u32 fn_1_ED540__lbl_1_bss_7C94C[13];
 #else
 #define fn_1_ED540__lbl_1_bss_7C94C (*(u32 (*)[13])&GHOST_BSS.unk_17CC)
 #endif
+#ifdef __MWERKS__
 extern u16 ghostFrame[5];
+#else
+#define ghostFrame (*(u16 (*)[5])&GHOST_BSS.unk_1800)
+#endif
 #ifdef __MWERKS__
 extern u16 fn_1_ED540__lbl_1_bss_7C94C__fzgx_offset_3E;
 extern u32 fn_1_ED540__lbl_1_bss_7C94C__fzgx_offset_40[6];
@@ -2492,14 +2540,26 @@ extern u32 fn_1_ED540__lbl_1_bss_7C94C__fzgx_offset_40[6];
 #define fn_1_ED540__lbl_1_bss_7C94C__fzgx_offset_3E (*(u16 *)((u8 *)&GHOST_BSS.arr_1802 + 0x8))
 #define fn_1_ED540__lbl_1_bss_7C94C__fzgx_offset_40 (*(u32 (*)[6])&GHOST_BSS.arr_180C)
 #endif
+#ifdef __MWERKS__
 extern u32 ghostKeyCount[5];
+#else
+#define ghostKeyCount (*(u32 (*)[5])&GHOST_BSS.unk_1824)
+#endif
 #ifdef __MWERKS__
 extern u32 fn_1_ED540__lbl_1_bss_7C94C__fzgx_offset_EC[40];
 #else
 #define fn_1_ED540__lbl_1_bss_7C94C__fzgx_offset_EC (*(u32 (*)[40])((u8 *)&GHOST_BSS.arr_1858 + 0x60))
 #endif
+#ifdef __MWERKS__
 extern GMtx ghostShadowMtx[5];
+#else
+#define ghostShadowMtx (*(GMtx (*)[5])&GHOST_BSS.arr_18D8)
+#endif
+#ifdef __MWERKS__
 extern GObj ghostObj[5];
+#else
+#define ghostObj (*(GObj (*)[5])&GHOST_BSS.arr_19C8)
+#endif
 #ifdef __MWERKS__
 extern u8 fn_1_ED540__lbl_1_bss_7E9E8[0x18];
 #else
@@ -2510,7 +2570,11 @@ extern u8 fn_1_ED540__lbl_1_bss_7EA00[0x28];
 #else
 #define fn_1_ED540__lbl_1_bss_7EA00 (*(u8 (*)[0x28])&GHOST_BSS.unk_3880)
 #endif
+#ifdef __MWERKS__
 extern u32 ghostTimer;
+#else
+#define ghostTimer (*(u32 *)&GHOST_BSS.unk_38A8)
+#endif
 #ifdef __MWERKS__
 extern u32 fn_1_ED540__lbl_1_bss_7EA00__fzgx_offset_2C[3];
 #else
@@ -2522,16 +2586,32 @@ extern u32 fn_1_ED540__lbl_1_bss_7EA38[3];
 #else
 #define fn_1_ED540__lbl_1_bss_7EA38 (*(u32 (*)[3])&GHOST_BSS.unk_38B8)
 #endif
+#ifdef __MWERKS__
 extern GMtx ghostMtx[5];
+#else
+#define ghostMtx (*(GMtx (*)[5])&GHOST_BSS.arr_38C4)
+#endif
+#ifdef __MWERKS__
 extern GVec ghostPos2[5];
+#else
+#define ghostPos2 (*(GVec (*)[5])&GHOST_BSS.unk_39B4)
+#endif
+#ifdef __MWERKS__
 extern s32 ghostTimes[5];
+#else
+#define ghostTimes (*(s32 (*)[5])&GHOST_BSS.unk_39F0)
+#endif
 #ifdef __MWERKS__
 extern u8 fn_1_ED540__lbl_1_bss_7EA38__fzgx_offset_14C[0x12C];
 #else
 #include "fzgx_interior.h"
 #define fn_1_ED540__lbl_1_bss_7EA38__fzgx_offset_14C (*(u8 (*)[300])&GHOST_BSS.arr_3A04)
 #endif
+#ifdef __MWERKS__
 extern s32 ghostDiff; /* the retail TU .data ahead of the string literals */
+#else
+#define ghostDiff (*(s32 *)&GHOST_BSS.unk_3B30)
+#endif
 #include "fzgx_endian.h"
 extern u32 fn_1_ED540__fzgx_pool_table_0[55];
 extern u32 fn_1_ED540__fzgx_pool_funcs_DC[17];
@@ -4208,6 +4288,8 @@ void fn_1_F23E8_fzgx_bss_layout(void);
 #pragma section code_type ".text"
 #define ghostCameras fn_1_F23E8__lbl_1_bss_7CA58__fzgx_offset_F0
 #define ghostEntry fn_1_F23E8__lbl_1_bss_7C914__fzgx_offset_0
+#undef ghostFrame  /* the reader block's host macro (ghostFrame, ghostTimer) is not this block's object */
+#undef ghostTimer
 #define ghostFrame fn_1_F23E8__lbl_1_bss_7C94C__fzgx_offset_58
 #define ghostTimer fn_1_F23E8__lbl_1_bss_7ED58__fzgx_offset_0
 extern const f32 lbl_1_rodata_6D54; /* 120.0f */

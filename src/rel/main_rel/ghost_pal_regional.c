@@ -1004,6 +1004,7 @@ static s32 fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_pending[2] = {0xFFFFFFF
 #else
 /* the mode state the handlers and fn_1_EB080 write: lbl_1_data_3E52C (current) and lbl_1_data_3E530 */
 #define fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_current (*(s32 *)&lbl_1_data_3E52C)
+FZGX_OWNER(lbl_1_data_3E530);
 #define fn_1_E9BA8__fzgx_pool_native_lbl_1_data_3E358_pending (*(s32 (*)[2])lbl_1_data_3E530__fzgx_owner)
 #endif
 

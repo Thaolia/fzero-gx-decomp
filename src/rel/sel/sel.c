@@ -6320,6 +6320,10 @@ void fn_10_9788(void *argInput) {
     v1 = ((*((struct fn_10_9788_lbl_1_bss_962 *)&lbl_1_bss_962)).unk_0 - 14);
     v3 = v0 + v1 * GAME_LINK_REC_SIZE;
     v4.value = *(s16 *)(v3 + 20) << 2;
+#ifndef __MWERKS__
+    /* host: a page outside the 0x24-byte record head would index past the record */
+    if (v4.value > 0x20) v4.value = 0;
+#endif
     loc_4 = nav;
 
     for (i = 0; i < 4; i++) {

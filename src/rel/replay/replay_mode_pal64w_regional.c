@@ -178,6 +178,9 @@ void fn_13_CDC(void);
 void fn_13_E8C(void);
 void fn_13_EF0(void);
 void fn_13_F00(void);
+#ifndef __MWERKS__
+void fn_13_0(void); /* host: the MWCC unit calls it unprototyped before its definition */
+#endif
 void fn_13_FA8(void);
 
 /* PAL (GFZP01) regional fragments of rel/replay/replay_mode.c: the whole USA translation unit, compiled as USA compiles it (the data it defines fixes the section-base

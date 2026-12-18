@@ -2210,7 +2210,12 @@ void fn_1_961F0(Fn8E7D0Part *owner);
 #define ROB_FILE_FOUND(file) (((uptr)(file) | -(uptr)(file)) >> (sizeof(uptr) * 8 - 1))
 void fn_1_96230(Fn8E7D0Car *obj, s32 idx, u32 mask1, u32 mask2, s32 flag);
 #undef MASK_BIT
-void rob_load_coin_models(char *buf, char *name);
+#ifdef __MWERKS__
+#define ROB_PAL_FWD
+#else
+#define ROB_PAL_FWD static /* GCC rejects a static definition after a non-static declaration */
+#endif
+ROB_PAL_FWD void rob_load_coin_models(char *buf, char *name);
 void fn_1_96630(Fn8E7D0Car *object, u32 arg1, u32 arg2);
 void fn_1_96664(s32 arg0, u32 arg1, u32 arg2);
 #ifdef __MWERKS__

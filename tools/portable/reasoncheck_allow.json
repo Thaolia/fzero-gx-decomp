@@ -1,0 +1,53 @@
+{
+ "about": "reasoncheck.py kind c: reasons shared by many keys ON PURPOSE (an owner policy, a clearing recorded by commit, a family reason that names one sampled example); matched as a case-insensitive prefix of the reason. Add an entry only for a reason that is true for every key it covers, and say why.",
+ "generic": [
+  {
+   "prefix": "class 51 policy (owner, 2026-12-11",
+   "why": "owner policy: the allocators handle an allocator result, names the two allocators; true for every nullres row seeded there"
+  },
+  {
+   "prefix": "class 51 (owner 2026-12-11",
+   "why": "owner policy (class 51 option 2), written per site but anchored on the allocator"
+  },
+  {
+   "prefix": "class 51 option 2 (owner, 2026-12-11",
+   "why": "owner policy (class 51 option 2)"
+  },
+  {
+   "prefix": "r225/r230: numconv_audit",
+   "why": "numconv bit-index/divisor family, read by hand"
+  },
+  {
+   "prefix": "r300: textword_audit source rows",
+   "why": "textword family (names dvd.c / _regional.c as examples of the shapes)"
+  },
+  {
+   "prefix": "r215: padptr_audit lead",
+   "why": "padptr leads not read site by site; the reason says it names a sampled record"
+  },
+  {
+   "prefix": "a1646b47/ed783c3b (r120/r125): view_audit rows triaged",
+   "why": "commit-level clearing, THPDec_draw.c is named as the false-positive example"
+  },
+  {
+   "prefix": "666ade49 (r130)",
+   "why": "commit-level clearing"
+  },
+  {
+   "prefix": "a1646b47 (r120)",
+   "why": "commit-level clearing"
+  },
+  {
+   "prefix": "cae9ebf7 (r155)",
+   "why": "commit-level clearing"
+  },
+  {
+   "prefix": "r265: imgaddr_audit coincidence rows",
+   "why": "imgaddr family"
+  },
+  {
+   "prefix": "r300: deadcopy_audit SAFE",
+   "why": "deadcopy family"
+  }
+ ]
+}
