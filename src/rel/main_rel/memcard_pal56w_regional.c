@@ -7220,10 +7220,9 @@ void fn_1_B9DE8(MemcardArg_B9DE8 *arg0) {
 #else
 #define FZGX_SC
 #endif
-#ifndef __MWERKS__
-#undef lbl_1_bss_960 /* a header defines it with another body for the fragment units */
-#endif
+#ifdef __MWERKS__
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
+#endif
 #define lbl_1_bss_9F8 (*(Obj_1_bss_9F8_fn_1_ABB4C *)&lbl_1_bss_9F8)
 #define gMeta (*(u8 (*)[2][127][8])&lbl_1_bss_7A39C)
 u8 BA_pending(void);
@@ -7237,7 +7236,9 @@ void BA_mount_into(u64_L **serialp, s32 chan);
 void BA_request_flags(s32 chan, u32 *flagsp);
 s32 BA_enabled_state(s32 chan, s32 flags);
 s32 fn_1_BA144(fn_1_EF4F8_Obj_1_bss_7ECB4 *arg0);
+#ifdef __MWERKS__
 #undef lbl_1_bss_960
+#endif
 #undef lbl_1_bss_9F8
 #undef gMeta
 #undef FZGX_SC
@@ -8731,7 +8732,9 @@ void fn_1_C2454(void) {
 #define lbl_1_bss_7ABCC (*(u8 *)&lbl_1_bss_7ABCC)
 #define lbl_1_data_3B74C (*(Obj_1_data_3B74C_L *)&lbl_1_data_3B74C)
 #define lbl_1_bss_8B3A0 (*(Obj_1_bss_8B3A0_L *)&lbl_1_bss_8B3A0)
+#ifdef __MWERKS__
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
+#endif
 #define lbl_1_bss_9F8 (*(Obj_1_bss_9F8_fn_1_ABB4C *)&lbl_1_bss_9F8)
 #define lbl_1_rodata_26F8 (*(struct fn_1_C24A4_Copy88 *)&lbl_1_rodata_26F8)
 #define lbl_801A66B4 (*(u32 *)&lbl_801A66B4)
@@ -8745,7 +8748,9 @@ const char *fn_1_C24A4_string(u32 off);
 #define STR(off) fn_1_C24A4_string(off)
 s32 card_writable(void);
 #undef lbl_1_bss_8B3A0
+#ifdef __MWERKS__
 #undef lbl_1_bss_960
+#endif
 #undef lbl_1_bss_9F8
 #undef lbl_1_rodata_26F8
 #undef lbl_801A66B4
