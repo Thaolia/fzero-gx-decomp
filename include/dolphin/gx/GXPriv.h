@@ -305,6 +305,10 @@ typedef struct _GXData {
 } GXData;
 #ifdef VERSION_GFZP01
 CHECK_SIZE(GXData, 0x5B0);
+/* PAL's viewport tail (fn_8003A7C4) reads the words at 0x50C / 0x510 as the z offset and scale; GXInit writes them as f32 (the fog range code
+ * above reads the same words as `fgRange` / `fgSideX`) */
+#define GX_PAL_ZOFFSET(g) (*(f32 *)&(g)->fgRange)
+#define GX_PAL_ZSCALE(g) ((g)->fgSideX)
 #else
 CHECK_SIZE(GXData, 0x4F8);
 #endif

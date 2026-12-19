@@ -235,6 +235,16 @@ void fn_80036F24(void) {
     }
 }
 
+#ifdef VERSION_GFZP01
+/* PAL's later SDK (retail __GXSetIndirectMask, called by GXInit with 0): the low byte of the BP mask shadow, sent at once. Not built by MWCC for PAL:
+ * the retail asm is linked there. */
+void __GXSetIndirectMask(u32 mask) {
+    SET_REG_FIELD(gx->bpMask, 8, 0, mask);
+    GX_WRITE_RAS_REG(gx->bpMask);
+    gx->bpSentNot = 0;
+}
+#endif
+
 void __GXFlushTextureState(void) {
     GX_WRITE_U8(0x61);
     GX_WRITE_S32(gx->bpMask);

@@ -206,6 +206,28 @@ void fn_80038DE8(f32 left, f32 top, f32 width, f32 height, f32 near_z, f32 far_z
 
 extern void fn_8003A7C4(void);
 
+#ifndef __MWERKS__
+/* Host definition of retail fn_8003A7C4 (no C yet: the retail asm is linked under MWCC): the viewport words of
+ * GXSetViewport. The z scale and offset are the PAL shadow words GXInit sets (2^24 and 0); the USA fn_80038DE8 uses the literal 2^24 - 1. */
+void fn_8003A7C4(void) {
+    f32 sx = gx->vpWd * 0.5f;
+    f32 sy = -gx->vpHt * 0.5f;
+    f32 far_z = gx->vpFarz * GX_PAL_ZSCALE(gx);
+    f32 sz = far_z - gx->vpNearz * GX_PAL_ZSCALE(gx);
+    f32 ox = 342.0f + (gx->vpLeft + sx);
+    f32 oy = 342.0f + (gx->vpTop + gx->vpHt * 0.5f);
+    f32 oz = far_z + GX_PAL_ZOFFSET(gx);
+    GX_WRITE_U8(0x10);
+    GX_WRITE_U32(0x5101a);
+    GX_WRITE_F32(sx);
+    GX_WRITE_F32(sy);
+    GX_WRITE_F32(sz);
+    GX_WRITE_F32(ox);
+    GX_WRITE_F32(oy);
+    GX_WRITE_F32(oz);
+}
+#endif
+
 void fn_80038EEC(f32 left, f32 top, f32 width, f32 height, f32 near_z, f32 far_z) {
     gx->vpLeft = left;
     gx->vpTop = top;

@@ -26,6 +26,31 @@ typedef enum _GXCITexFmt {
 GXTexFmt fn_80036104(const GXTexObj *to);
 
 
+#ifdef VERSION_GFZP01
+/* PAL's later SDK (retail fn_80032714): the region follows the map id, three sets of eight (retail reads the object's mip flag with
+ * fn_80037C14: the low bit of the byte at 0x1F). Not built by MWCC for PAL: the retail asm is linked there. */
+GXTexRegion *__GXDefaultTexRegionCallback(const GXTexObj *t_obj, GXTexMapID id) {
+    GXTexFmt fmt = fn_80036104(t_obj);
+    u8 mipmap = ((const u8 *)t_obj)[0x1F] & 1;
+    id = (GXTexMapID)((s32)id % GX_MAX_TEXMAP);
+    switch (fmt) {
+    case GX_TF_RGBA8:
+        if (mipmap) {
+            return &gx->TexRegions2[id];
+        }
+        return &gx->TexRegions1[id];
+    case GX_TF_C4:
+    case GX_TF_C8:
+    case GX_TF_C14X2:
+        return &gx->TexRegions0[id];
+    default:
+        if (mipmap) {
+            return &gx->TexRegions1[id];
+        }
+        return &gx->TexRegions0[id];
+    }
+}
+#else
 GXTexRegion *__GXDefaultTexRegionCallback(const GXTexObj *t_obj, GXTexMapID unused) {
     GXTexFmt fmt = fn_80036104(t_obj);
     if (fmt != GX_TF_C4 && fmt != GX_TF_C8 && fmt != GX_TF_C14X2) {
@@ -34,6 +59,7 @@ GXTexRegion *__GXDefaultTexRegionCallback(const GXTexObj *t_obj, GXTexMapID unus
         return &gx->TexRegions1[gx->nextTexRgnCI++ & 3];
     }
 }
+#endif
 
 GXTlutRegion *fn_80030848(u32 index) {
     if (index >= 0x14) {
@@ -79,6 +105,29 @@ extern OSTime OSGetTime(void);
 
 
 extern u32 PPCSync(void);
+#ifdef VERSION_GFZP01
+extern void __GXSetIndirectMask(u32 mask);
+/* the wrap modes are GXTexWrapMode (0 = GX_CLAMP): the enum is not visible in this TU */
+void GXInitTexObj(GXTexObj *obj, void *image_ptr, u16 width, u16 height, GXTexFmt format, u32 wrap_s, u32 wrap_t, u8 mipmap);
+void GXLoadTexObj(GXTexObj *obj, GXTexMapID id);
+
+/* retail GXTexRegionAddrTable (PAL .data, 0xC0 bytes): the TMEM addresses of the three region sets, even then odd
+ * halves, eight regions each (set 2 is the 32-bit set) */
+static const u32 GXTexRegionAddrTable[48] = {
+    0x0, 0x10000, 0x20000, 0x30000, 0x40000, 0x50000, 0x60000, 0x70000,
+    0x8000, 0x18000, 0x28000, 0x38000, 0x48000, 0x58000, 0x68000, 0x78000,
+    0x0, 0x90000, 0x20000, 0xB0000, 0x40000, 0x98000, 0x60000, 0xB8000,
+    0x80000, 0x10000, 0xA0000, 0x30000, 0x88000, 0x50000, 0xA8000, 0x70000,
+    0x0, 0x90000, 0x20000, 0xB0000, 0x40000, 0x90000, 0x60000, 0xB0000,
+    0x80000, 0x10000, 0xA0000, 0x30000, 0x80000, 0x50000, 0xA0000, 0x70000,
+};
+
+/* retail's 4x4 IA8 dummy image (PAL .data, 32 bytes of 0xFF), loaded on every texture map by __GXInitGX */
+static u8 fzgx_gx_dummy_image[32] __attribute__((aligned(32))) = {
+    0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+    0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+};
+#endif
 extern GXBreakPtCallback fn_800321D8(GXBreakPtCallback callback);
 extern void fn_80033EB0(void);
 
@@ -173,7 +222,9 @@ void * GXInit(void *arg0, u32 arg1) {
     uptr v63;
     u32 v65;
     s32 v88;
+#ifndef VERSION_GFZP01
     s32 v94;
+#endif
     s32 v101;
     s32 v106;
     u32 v109;
@@ -249,6 +300,11 @@ void * GXInit(void *arg0, u32 arg1) {
     gx->peCtrl = (gx->peCtrl & 0xFFFFFF) | 0x43000000;
     v63 = (uptr)gx + 508;
     *(u32 *)v63 = *(u32 *)v63 & 0xFFFFFE7F;
+#ifdef VERSION_GFZP01
+    /* PAL's viewport tail (fn_8003A7C4) reads the z scale and offset from the shadow (the USA code uses the literal 2^24 - 1) */
+    GX_PAL_ZSCALE(gx) = 16777216.0f;
+    GX_PAL_ZOFFSET(gx) = 0.0f;
+#endif
     gx->dirtyState = 0;
     gx->dirtyVAT = 0;
     v65 = OS_BUS_CLOCK / 500;
@@ -273,12 +329,20 @@ void * GXInit(void *arg0, u32 arg1) {
     GX_FIFO_LITERAL_U32(1);
     GX_FIFO_LITERAL_U8(97);
     GX_FIFO_LITERAL_U32(0x5800000F);
+#ifdef VERSION_GFZP01
+    for (v88 = 0; (u32)v88 < 8; v88++) {
+        GXInitTexCacheRegion(&gx->TexRegions0[v88], 0, GXTexRegionAddrTable[v88], 0, GXTexRegionAddrTable[v88 + 8], 0);
+        GXInitTexCacheRegion(&gx->TexRegions1[v88], 0, GXTexRegionAddrTable[v88 + 16], 0, GXTexRegionAddrTable[v88 + 24], 0);
+        GXInitTexCacheRegion(&gx->TexRegions2[v88], 1, GXTexRegionAddrTable[v88 + 32], 0, GXTexRegionAddrTable[v88 + 40], 0);
+    }
+#else
     for (v88 = 0; (u32)v88 < 8; v88++) {
         GXInitTexCacheRegion(&gx->TexRegions0[v88], 0, v88 << 15, 0, (v88 << 15) + 0x80000, 0);
     }
     for (v94 = 0; (u32)v94 < 4; v94++) {
         GXInitTexCacheRegion(&gx->TexRegions1[v94], 0, (v94 * 2 + 8) << 15, 0, (v94 * 2 + 9) << 15, 0);
     }
+#endif
     for (v101 = 0; (u32)v101 < 16; v101++) {
         GXInitTlutRegion(&gx->TlutRegions[v101], (v101 << 13) + 0xC0000, 16);
     }
@@ -300,7 +364,12 @@ void * GXInit(void *arg0, u32 arg1) {
     GX_FIFO_LITERAL_U32(0x24000000);
     GX_FIFO_LITERAL_U8(97);
     GX_FIFO_LITERAL_U32(0x67000000);
+#ifdef VERSION_GFZP01
+    __GXSetIndirectMask(0);
+    __GXSetTmemConfig(2);
+#else
     __GXSetTmemConfig(0);
+#endif
     __GXInitGX();
     return GX_INIT_FIFO;
 }
@@ -753,13 +822,30 @@ void __GXInitGX() {
     fn_80035734(GX_COLOR1A1, black);
     fn_80035828(GX_COLOR1A1, white);
     GXInvalidateTexAll();
+#ifndef VERSION_GFZP01
     {
         GXData *p = gx;
         p->nextTexRgn = 0;
         p->nextTexRgnCI = 0;
     }
+#endif
     GXSetTexRegionCallback(__GXDefaultTexRegionCallback);
     GXSetTlutRegionCallback(fn_80030848);
+#ifdef VERSION_GFZP01
+    /* PAL loads a 4x4 IA8 dummy texture on every map before the first GXSetTevOrder */
+    {
+        GXTexObj dummy;
+        GXInitTexObj(&dummy, fzgx_gx_dummy_image, 4, 4, GX_TF_IA8, 0, 0, 0);
+        GXLoadTexObj(&dummy, GX_TEXMAP0);
+        GXLoadTexObj(&dummy, GX_TEXMAP1);
+        GXLoadTexObj(&dummy, GX_TEXMAP2);
+        GXLoadTexObj(&dummy, GX_TEXMAP3);
+        GXLoadTexObj(&dummy, GX_TEXMAP4);
+        GXLoadTexObj(&dummy, GX_TEXMAP5);
+        GXLoadTexObj(&dummy, GX_TEXMAP6);
+        GXLoadTexObj(&dummy, GX_TEXMAP7);
+    }
+#endif
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR0A0);
     GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD2, GX_TEXMAP2, GX_COLOR0A0);
