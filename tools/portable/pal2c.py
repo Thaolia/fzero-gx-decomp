@@ -5,6 +5,10 @@
   pal2c.py --extend MODULE START END  a run that starts 4 mod 8 (no unit can start there: MWCC aligns a unit's .data to 8 and pads) is appended
                                     to the data fragment that ends at START: its C gets the run between `pal2c:begin`/`pal2c:end` markers and its
                                     entry turns from regional_split into pal_split with the end moved to END (this drops the USA-delta proof)
+  pal2c.py --new-ro MODULE START    a PAL-only .rodata unit (the dtk auto unit auto_03_<START>_rodata of the GFZP01 split) as typed C
+                                    (f32 / f64 / u32 by the dtk word classes, byte data kept in retail order): writes src/rel/.../lbl_<n>_rodata_<START>_palonly.c
+                                    and its pal_split entry. Rodata fragments are written once: --regen / --check leave them alone (the dtk asm that
+                                    classifies the words is gone once the unit is a fragment)
   pal2c.py --regen                  every pal_split fragment again from its retail object (rewrites the sources, and the marked runs)
   pal2c.py --check                  the same without writing: exit 1 if a source differs from what the retail object gives
 
@@ -232,6 +236,236 @@ def gen(path, base, rename, anchors_note="", sec=".data", cut=None, padnames={},
     LAST_PARTS = dict(typedefs=typedefs, extdecl=extdecl, decl=decl, body=body)
     return "\n".join(head + typedefs + [""] + extdecl + decl + [""] + body) + "\n", names
 
+RO_ASM = re.compile(r"# \.rodata:0x[0-9A-Fa-f]+ \| 0x([0-9A-Fa-f]+) \| size: 0x([0-9A-Fa-f]+)\n\.obj (\S+), (\w+)\n(.*?)\.endobj", re.S)
+RO_SIZE = {"f": 4, "d": 8, "w": 4, "q": 8, "h": 2, "b": 1, "p": 4, "B": 4}
+CTYPE = {"f": "f32", "d": "f64", "w": "u32", "q": "u64", "h": "u16", "b": "u8"}
+
+
+def ro_layout(asm_text, data, base):
+    """[(name, addr, size, [(kind, offset-in-object, count)])] of the dtk asm of a rodata unit: kind f f32, d f64, w u32, q u64, h u16,
+    b u8, s string bytes (up to and including the NUL), p relocated word (the readelf relocation names its target). The asm only
+    classifies the words; the values are read from the retail bytes."""
+    out = []
+    for m in RO_ASM.finditer(asm_text):
+        addr, size, name = int(m[1], 16), int(m[2], 16), m[3]
+        pos, runs = addr - base, []
+        for l in m[5].splitlines():
+            l = l.strip()
+            if not l or l.startswith("#") or l.startswith(".hidden"): continue
+            d = l.split()[0]
+            if d == ".float": k = "f"
+            elif d == ".double": k = "d"
+            elif d == ".4byte": k = "w" if re.match(r"\.4byte 0x[0-9A-Fa-f]+", l) else "p"
+            elif d == ".8byte": k = "q"
+            elif d == ".2byte": k = "h"
+            elif d == ".byte": k = "b"
+            elif d == ".string":
+                n = data.index(0, pos) + 1 - pos
+                runs.append(["s", pos - (addr - base), n]); pos += n; continue
+            else: raise SystemExit("unknown directive %r in %s" % (l, name))
+            sz = RO_SIZE[k]
+            if k in ("d", "q") and (base + pos) % 8:
+                # dtk calls a word pair a double / 8-byte word where MWCC could not have placed one: two 4-byte words
+                for _ in range(2):
+                    if runs and runs[-1][0] == "w": runs[-1][2] += 1
+                    else: runs.append(["w", pos - (addr - base), 1])
+                    pos += 4
+                continue
+            if runs and runs[-1][0] == k: runs[-1][2] += 1
+            else: runs.append([k, pos - (addr - base), 1])
+            pos += sz
+        if pos - (addr - base) != size: raise SystemExit("%s: directives cover 0x%X bytes, the object has 0x%X" % (name, pos - (addr - base), size))
+        out.append((name, addr, size, runs, m[4]))
+    return out
+
+
+
+def ro_sane(word):
+    """a 4-byte word a game could read as a float: finite, zero or between 1e-30 and 1e15 in magnitude"""
+    import struct
+    f = struct.unpack(">f", word)[0]
+    return f == f and (f == 0.0 or 1e-30 <= abs(f) <= 1e15)
+
+
+# byte-order sensitive words the consumers prove: the shadow table of fn_1_5233C reads `FontColor color` first in each 12-byte entry
+RO_BYTES = {"lbl_1_rodata_2A98": set(range(0, 120, 12))}
+
+
+def ro_sane64(dword):
+    """an 8-byte word a game could read as a double: finite, zero or between 1e-30 and 1e30 in magnitude"""
+    import struct
+    f = struct.unpack(">d", dword)[0]
+    return f == f and (f == 0.0 or 1e-30 <= abs(f) <= 1e30)
+
+
+def ro_refine(runs, chunk, forced=()):
+    """dtk's word classes, corrected where a word cannot be what it says: a `.float` that is NaN / absurd, an integer word of 0x10000 or more
+    that is not a plausible float, and a `.double` / `.8byte` that is not a plausible double are two 4-byte words, byte data (a colour, text)
+    kept in retail byte order, because a host that reads them as bytes must see the retail order. Small integers stay u32."""
+    out = []
+    def add(k, o, n):
+        if out and out[-1][0] == k and out[-1][1] + (RO_SIZE[k] * out[-1][2]) == o: out[-1][2] += n
+        else: out.append([k, o, n])
+    def word(kind, o):
+        w = chunk[o:o + 4]
+        v = int.from_bytes(w, "big")
+        if o in forced: k = "B"
+        elif kind == "f": k = "f" if ro_sane(w) else ("w" if v < 0x10000 else "B")
+        else: k = "w" if (v < 0x10000 or ro_sane(w)) else "B"
+        add(k, o, 1)
+    for kind, o, n in runs:
+        if kind == "s": out.append([kind, o, n]); continue
+        if kind in ("d", "q"):
+            for i in range(n):
+                oo = o + 8 * i
+                if kind == "d" and ro_sane64(chunk[oo:oo + 8]) and oo not in forced and oo + 4 not in forced: add("d", oo, 1)
+                else:
+                    word("w", oo); word("w", oo + 4)
+            continue
+        if kind not in ("f", "w"): add(kind, o, n); continue
+        for i in range(n): word(kind, o + 4 * i)
+    return out
+
+
+def ro_f32(chunk):
+    import struct
+    f = struct.unpack(">f", chunk)[0]
+    if f != f or f in (float("inf"), float("-inf")): return None
+    if f == 0.0: return "-0.0f" if chunk[0] & 0x80 else "0.0f"
+    for prec in (9, 17):
+        t = "%.*g" % (prec, f)
+        if struct.pack(">f", float(t)) == chunk:
+            if not any(c in t for c in ".en"): t += ".0"
+            return t + "f"
+    return None
+
+
+def ro_f64(chunk):
+    import struct
+    f = struct.unpack(">d", chunk)[0]
+    if f != f or f in (float("inf"), float("-inf")): return None
+    if f == 0.0: return "-0.0" if chunk[0] & 0x80 else "0.0"
+    t = "%.17g" % f
+    if struct.pack(">d", float(t)) != chunk: return None
+    if not any(c in t for c in ".en"): t += ".0"
+    return t
+
+
+def ro_scalar(kind, chunk):
+    """(C type, initialiser) of one word: a float or double whose bits a decimal literal reproduces, else the integer of the same width"""
+    if kind == "f":
+        v = ro_f32(chunk)
+        if v is not None: return "f32", v
+        return "u32", "0x%08XU" % int.from_bytes(chunk, "big")
+    if kind == "d":
+        v = ro_f64(chunk)
+        if v is not None: return "f64", v
+        return "u64", "0x%016XULL" % int.from_bytes(chunk, "big")
+    if kind == "w": return "u32", "0x%08XU" % int.from_bytes(chunk, "big")
+    if kind == "q": return "u64", "0x%016XULL" % int.from_bytes(chunk, "big")
+    if kind == "h": return "u16", "0x%04X" % int.from_bytes(chunk, "big")
+    return "u8", "0x%02X" % chunk[0]
+
+
+def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="main_rel", tag="m"):
+    """C text of one PAL-only rodata unit: typed objects whose host value is the retail value (f32/f64/u32 words by their dtk class), the MWCC
+    branch being the same bytes. Names another source already defines for the host are `#ifdef __MWERKS__` only."""
+    syms, rel, data = readobj(obj_path, ".rodata")
+    layout = ro_layout(open(asm_path).read(), data, base)
+    decl, body, typedefs, names, ext = [], [], [], [], collections.OrderedDict()
+    for name, addr, size, runs, scope in layout:
+        off = addr - base
+        chunk = data[off:off + size]
+        runs = ro_refine(runs, chunk, RO_BYTES.get(name, ()))
+        al = min(8, lowbit(addr))
+        gap = name.startswith(("gap_", "pad_"))
+        if gap: name = "fzgx_gap_%s%X" % (tag, addr)
+        else: names.append(name)
+        hostonly_off = (not gap) and defined_elsewhere(name)
+        lines = []
+        def emit(t, n, init, arr=""):
+            lines.append("#pragma explicit_zero_data on")
+            lines.append('__declspec(section ".rodata") const %s %s%s __attribute__((aligned(%d))) = %s;' % (t, n, arr, al, init))
+            lines.append("#pragma explicit_zero_data reset")
+        decls = []
+        if gap or all(r[0] in ("b",) for r in runs) and not rel_in(rel, off, size):
+            emit("u8", name, "{%s}" % ", ".join("0x%02X" % b for b in chunk), "[%d]" % size); decls.append("extern const u8 %s[%d];" % (name, size))
+        elif len(runs) == 1 and runs[0][0] == "s":
+            emit("char", name, cstr(chunk[:-1]) if chunk[-1] == 0 else "{%s}" % ", ".join("0x%02X" % b for b in chunk), "[%d]" % size)
+            decls.append("extern const char %s[%d];" % (name, size))
+        elif len(runs) == 1 and runs[0][0] == "B":
+            emit("u8", name, "{%s}" % ", ".join("0x%02X" % b for b in chunk), "[%d]" % size); decls.append("extern const u8 %s[%d];" % (name, size))
+        elif len(runs) == 1 and runs[0][0] != "p":
+            k = runs[0][0]; n = runs[0][2]; sz = RO_SIZE[k]
+            items = [ro_scalar(k, chunk[i * sz:(i + 1) * sz]) for i in range(n)]
+            types = {t for t, _ in items}
+            if len(types) == 1:
+                t = items[0][0]
+                if n == 1: emit(t, name, items[0][1]); decls.append("extern const %s %s;" % (t, name))
+                else:
+                    emit(t, name, "{\n    %s\n}" % ",\n    ".join(", ".join(v for _, v in items[i:i + 4]) for i in range(0, n, 4)), "[%d]" % n)
+                    decls.append("extern const %s %s[%d];" % (t, name, n))
+            else:
+                # words a decimal literal cannot reproduce (NaN, infinities) next to floats: unsigned words keep every bit
+                words = [ro_scalar("w" if k == "f" else "q", chunk[i * sz:(i + 1) * sz]) for i in range(n)]
+                t = words[0][0]
+                emit(t, name, "{\n    %s\n}" % ",\n    ".join(", ".join(v for _, v in words[i:i + 4]) for i in range(0, n, 4)), "[%d]" % n)
+                decls.append("extern const %s %s[%d];" % (t, name, n))
+        else:
+            # mixed object (words of several kinds, relocated words): one struct, members in retail order
+            members, inits = [], []
+            pos = 0; k = 0
+            tname = "PalRo_%s" % name
+            def lay(t):
+                return {"u8": 1, "u16": 2, "u32": 4, "f32": 4, "u64": 8, "f64": 8, "ptr": 4, "char": 1}[t]
+            for kind, o, n in runs:
+                if o != pos: raise SystemExit("%s: run at 0x%X, expected 0x%X" % (name, o, pos))
+                if kind == "s":
+                    members.append("char m%d[%d];" % (k, n)); inits.append(cstr(chunk[o:o + n - 1])); a = 1; pos += n
+                elif kind == "p":
+                    ws = []
+                    for i in range(n):
+                        r = rel.get(off + o + 4 * i)
+                        if r is None: raise SystemExit("%s: relocated word at 0x%X has no relocation" % (name, o + 4 * i))
+                        ext.setdefault(r[1], 1)
+                        ws.append("(u8 *)&%s%s" % (r[1], (" + %d" % r[2]) if r[2] > 0 else (" - %d" % -r[2]) if r[2] < 0 else ""))
+                    members.append("u8 *m%d[%d];" % (k, n) if n > 1 else "u8 *m%d;" % k); inits.append("{%s}" % ", ".join(ws) if n > 1 else ws[0]); a = 4; pos += 4 * n
+                elif kind == "B":
+                    members.append("u8 m%d[%d];" % (k, 4 * n)); inits.append("{%s}" % ", ".join("0x%02X" % b for b in chunk[o:o + 4 * n])); a = 1; pos += 4 * n
+                else:
+                    sz = RO_SIZE[kind]
+                    items = [ro_scalar(kind, chunk[o + i * sz:o + (i + 1) * sz]) for i in range(n)]
+                    ts = {t for t, _ in items}
+                    if len(ts) > 1:
+                        items = [ro_scalar("w" if kind == "f" else "q", chunk[o + i * sz:o + (i + 1) * sz]) for i in range(n)]
+                    t = items[0][0]
+                    members.append("%s m%d[%d];" % (t, k, n) if n > 1 else "%s m%d;" % (t, k))
+                    inits.append("{%s}" % ", ".join(v for _, v in items) if n > 1 else items[0][1]); a = lay(t); pos += sz * n
+                if (o % a) or (a > al): raise SystemExit("%s: member at 0x%X is not %d-aligned in a natural struct" % (name, o, a))
+                k += 1
+            typedefs.append("typedef struct { %s } %s;" % (" ".join(members), tname))
+            emit(tname, name, "{\n    %s\n}" % ",\n    ".join(inits)); decls.append("extern const %s %s;" % (tname, name))
+        if hostonly_off:
+            body.append("#ifdef __MWERKS__"); body.extend(lines); body.append("#endif")
+        else: body.extend(lines)
+        body.append("")
+        decl.extend(decls)
+    extdecl = ["extern char %s[];" % t for t in ext if t not in {n for n, _, _, _, _ in layout}]
+    head = ['/* PAL fragment (M-160, pal_split): the PAL-only .rodata run 0x%X..0x%X of %s, PAL retail bytes as typed C (f32 / f64 /' % (base, base + len(data), module),
+            '   u32 words by their dtk class, strings, pointer tables with the retail relocation targets), so the host reads the retail values; data scaffold,',
+            '   not game code. Placed by `pal_split` (explicit PAL addresses): no USA counterpart. Objects another source already defines for the host are',
+            '   MWCC only. */', '#include "types.h"', ""]
+    return "\n".join(head + typedefs + [""] + extdecl + decl + [""] + body) + "\n", names
+
+
+# PAL objects the PAL host link already gets from a PAL source (linkcheck L-dup when the run defined them again): MWCC only in the run
+RO_HOST_DEFINED = {"lbl_1_rodata_26F8": "sprite_pal56w_regional.c", "lbl_1_rodata_4AE0": "memcard_pal56w_regional.c"}
+
+
+def rel_in(rel, off, size):
+    return any(off <= o < off + size for o in rel)
+
+
 def rel_tail(mod, start, data):
     """addr -> the module's .data bytes from addr on, read from the rebuilt REL (equal to the retail one: `dtk shasum`)"""
     import struct
@@ -330,6 +564,7 @@ def main(argv):
         bad = 0
         for u in frags:
             if not u.get("pal_split"): continue
+            if any(l.lstrip().startswith(".rodata") for l in u["pal_split"]): continue
             start, end = split_run(u)
             obj = str(ROOT / "build" / "GFZP01" / u["module"] / "obj" / (u["source"][:-2] + ".o"))
             p = ROOT / "src" / u["source"]
@@ -351,6 +586,30 @@ def main(argv):
                 if argv[0] == "--regen": p.write_text(text)
         print("pal2c: %d difference(s)" % bad)
         return 1 if bad and argv[0] == "--check" else 0
+    if len(argv) == 3 and argv[0] == "--new-ro":
+        mod, start = argv[1], int(argv[2], 16)
+        pre = "lbl_3_rodata" if mod == "customize" else "lbl_1_rodata"
+        source = ("rel/customize/regional/" if mod == "customize" else "rel/main_rel/data/regional/") + "%s_%X_palonly.c" % (pre, start)
+        if any(u["source"] == source for u in frags): raise SystemExit("%s exists" % source)
+        unit = "auto_03_%08X_rodata" % start
+        asm = ROOT / "build" / "GFZP01" / mod / "asm" / (unit + ".s")
+        m = re.search(r"# 0x([0-9A-Fa-f]+)\.\.0x([0-9A-Fa-f]+) \| size: 0x([0-9A-Fa-f]+)", asm.read_text())
+        lo, hi = int(m[1], 16), int(m[2], 16)
+        if lo != start: raise SystemExit("%s starts at 0x%X" % (unit, lo))
+        objs = str(ROOT / "build" / "GFZP01" / mod / "obj" / (unit + ".o"))
+        own = [n for n, _, _, _, _ in ro_layout(asm.read_text(), readobj(objs, ".rodata")[2], start) if not n.startswith(("gap_", "pad_"))]
+        other = {n for n in own if n in RO_HOST_DEFINED}
+        text, names = gen_ro(str(asm), objs, start, defined_elsewhere=lambda n: n in other, module=mod, tag="c" if mod == "customize" else "m")
+        if other: print("host-defined elsewhere (MWCC only here):", ", ".join(sorted(other)))
+        text = lint_allow(text)
+        (ROOT / "src" / source).parent.mkdir(parents=True, exist_ok=True)
+        (ROOT / "src" / source).write_text(text)
+        frags.append({"module": mod, "source": source, "symbols": names, "status": "matching", "data": True, "mw_version": None,
+                      "extra_cflags": [], "matching_for": ["GFZP01"],
+                      "pal_split": ["\t.rodata     start:0x%08X end:0x%08X align:8" % (lo, hi)]})
+        frag_path.write_text(json.dumps(frags, indent=2) + "\n")
+        print(source, len(names), "objects")
+        return 0
     if len(argv) == 4 and argv[0] == "--new":
         # a new fragment from the dtk auto object of the run: pal2c.py --new MODULE START END (hex, PAL addresses)
         mod, start, end = argv[1], int(argv[2], 16), int(argv[3], 16)
