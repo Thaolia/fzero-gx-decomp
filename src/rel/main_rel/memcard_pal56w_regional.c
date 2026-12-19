@@ -1001,10 +1001,13 @@ void fn_1_C37A0(void); /* TU M data objects (mkdefs.py) */
 #ifdef __MWERKS__
 #define MEMCARD_SHARED static
 #define MEMCARD_FWD extern
+#define MEMCARD_ZERO = 0
 #else
 #define MEMCARD_SHARED
-/* file-local objects the first uses name before their definition below: GCC rejects `static` after `extern` */
-#define MEMCARD_FWD static
+#define MEMCARD_ZERO /* memcard.c holds the zero initialiser: a second one would be a duplicate definition */
+/* the objects the first uses name before their definition below are shared with memcard.c (-fcommon merges the
+ * tentative definitions): one copy, so the counter that advances is the one the draw reads */
+#define MEMCARD_FWD extern
 #endif
 MEMCARD_SHARED const MemcardKind lbl_1_rodata_4AE0[6] = {
     { "f_zero_debug", 0, "sys_e.bin", 0, 0, 0x03, 0x50, 4, -1, -1 },
@@ -1835,19 +1838,19 @@ static void *lbl_1_data_3C714[41] = {(void *)fn_1_AAF18, (void *)fn_1_AB434, (vo
 #pragma section code_type ".fzgxpool"
 #pragma section code_type ".text"
 /* .bss objects in retail address order */
-static u8 lbl_1_bss_716C0 = 0;
-static u32 lbl_1_bss_716C4 = 0;
+MEMCARD_SHARED u8 lbl_1_bss_716C0 MEMCARD_ZERO;
+MEMCARD_SHARED u32 lbl_1_bss_716C4 MEMCARD_ZERO;
 MEMCARD_SHARED fn_1_AAB98_Entry lbl_1_bss_716C8[2];
-static u32 lbl_1_bss_71808;
+MEMCARD_SHARED u32 lbl_1_bss_71808;
 s32 lbl_1_bss_7180C;
-static fn_1_AAB98_Entry lbl_1_bss_71810;
-static u8 lbl_1_bss_718B0;
+MEMCARD_SHARED fn_1_AAB98_Entry lbl_1_bss_71810;
+MEMCARD_SHARED u8 lbl_1_bss_718B0;
 MEMCARD_SHARED u8 lbl_1_bss_718B1;
-static u16 lbl_1_bss_718B2;
-static s32 lbl_1_bss_718B4;
-static u8 lbl_1_bss_718B8;
-static u8 lbl_1_bss_718B9;
-static s32 lbl_1_bss_718BC;
+MEMCARD_SHARED u16 lbl_1_bss_718B2;
+MEMCARD_SHARED s32 lbl_1_bss_718B4;
+MEMCARD_SHARED u8 lbl_1_bss_718B8;
+MEMCARD_SHARED u8 lbl_1_bss_718B9;
+MEMCARD_SHARED s32 lbl_1_bss_718BC;
 u8 lbl_1_bss_718C0[sizeof(Obj_1_bss_718C0)];
 #ifdef __MWERKS__
 u8 lbl_1_bss_718E0[23008];
@@ -1857,33 +1860,33 @@ static s32 lbl_1_bss_772C0[2];
  * (views of 718E0 below) covers both: one object here, 772C0 its last 8 bytes */
 u8 lbl_1_bss_718E0[23008 + 8] __attribute__((aligned(4)));
 #endif
-static char lbl_1_bss_772C8[0x40];
-static u8 lbl_1_bss_77308;
-static u8 lbl_1_bss_77309;
-static s8 lbl_1_bss_7730A;
+MEMCARD_SHARED char lbl_1_bss_772C8[0x40];
+MEMCARD_SHARED u8 lbl_1_bss_77308;
+MEMCARD_SHARED u8 lbl_1_bss_77309;
+MEMCARD_SHARED s8 lbl_1_bss_7730A;
 uptr lbl_1_bss_7730C;
 s32 lbl_1_bss_77310;
-static u32 lbl_1_bss_77314;
-static s32 lbl_1_bss_77318;
-static s32 lbl_1_bss_7731C;
-static s32 lbl_1_bss_77320;
-static s32 lbl_1_bss_77324;
-static u8 lbl_1_bss_77328[12];
-static s32 lbl_1_bss_77334;
-static u8 lbl_1_bss_77338;
-static u8 lbl_1_bss_77339;
-static u32 lbl_1_bss_7733C[2];
-static s32 lbl_1_bss_77344[2][6];
+MEMCARD_SHARED u32 lbl_1_bss_77314;
+MEMCARD_SHARED s32 lbl_1_bss_77318;
+MEMCARD_SHARED s32 lbl_1_bss_7731C;
+MEMCARD_SHARED s32 lbl_1_bss_77320;
+MEMCARD_SHARED s32 lbl_1_bss_77324;
+MEMCARD_SHARED u8 lbl_1_bss_77328[12];
+MEMCARD_SHARED s32 lbl_1_bss_77334;
+MEMCARD_SHARED u8 lbl_1_bss_77338;
+MEMCARD_SHARED u8 lbl_1_bss_77339;
+MEMCARD_SHARED u32 lbl_1_bss_7733C[2];
+MEMCARD_SHARED s32 lbl_1_bss_77344[2][6];
 McFile lbl_1_bss_77380[2][128] __attribute__((aligned(32)));
-static void * lbl_1_bss_7A380[2];
-static u64 lbl_1_bss_7A388[2];
-static u8 lbl_1_bss_7A398;
+MEMCARD_SHARED void * lbl_1_bss_7A380[2];
+MEMCARD_SHARED u64 lbl_1_bss_7A388[2];
+MEMCARD_SHARED u8 lbl_1_bss_7A398;
 MEMCARD_SHARED u8 lbl_1_bss_7A39C[2032];
-static u8 lbl_1_bss_7AB8C;
-static u32 lbl_1_bss_7AB90;
-static char lbl_1_bss_7AB94[0x20];
-static u32 lbl_1_bss_7ABB4;
-static u32 lbl_1_bss_7ABB8;
+MEMCARD_SHARED u8 lbl_1_bss_7AB8C;
+MEMCARD_SHARED u32 lbl_1_bss_7AB90;
+MEMCARD_SHARED char lbl_1_bss_7AB94[0x20];
+MEMCARD_SHARED u32 lbl_1_bss_7ABB4;
+MEMCARD_SHARED u32 lbl_1_bss_7ABB8;
 MEMCARD_SHARED u8 lbl_1_bss_7ABBC[8];
 MEMCARD_SHARED u8 lbl_1_bss_7ABC4;
 MEMCARD_SHARED u32 lbl_1_bss_7ABC8;

@@ -1175,20 +1175,20 @@ MEMCARD_SHARED const MemcardKind lbl_1_rodata_4AE0[6] = {
     { "fzr", 5, "rep_e.bin", 0, 0, 0x04, 0x51, 0, -1, -1 },
 };
 /* card buffer swap flag: tested and cleared throughout the TU, never set here */
-static u8 lbl_1_bss_716C0 = 0;
+MEMCARD_SHARED u8 lbl_1_bss_716C0 = 0;
 /* Unknown retail object: 4 unread bytes */
-static u32 lbl_1_bss_716C4 = 0;
+MEMCARD_SHARED u32 lbl_1_bss_716C4 = 0;
 MEMCARD_SHARED fn_1_AAB98_Entry lbl_1_bss_716C8[2];
-static u32 lbl_1_bss_71808;
+MEMCARD_SHARED u32 lbl_1_bss_71808;
 s32 lbl_1_bss_7180C;
-static fn_1_AAB98_Entry lbl_1_bss_71810;
-static u8 lbl_1_bss_718B0;
+MEMCARD_SHARED fn_1_AAB98_Entry lbl_1_bss_71810;
+MEMCARD_SHARED u8 lbl_1_bss_718B0;
 MEMCARD_SHARED u8 lbl_1_bss_718B1;
-static u16 lbl_1_bss_718B2;
-static s32 lbl_1_bss_718B4;
-static u8 lbl_1_bss_718B8;
-static u8 lbl_1_bss_718B9;
-static s32 lbl_1_bss_718BC;
+MEMCARD_SHARED u16 lbl_1_bss_718B2;
+MEMCARD_SHARED s32 lbl_1_bss_718B4;
+MEMCARD_SHARED u8 lbl_1_bss_718B8;
+MEMCARD_SHARED u8 lbl_1_bss_718B9;
+MEMCARD_SHARED s32 lbl_1_bss_718BC;
 u8 lbl_1_bss_718C0[sizeof(Obj_1_bss_718C0)]; /* 0x20 on retail; the view holds a host pointer */
 #ifdef __MWERKS__
 u8 lbl_1_bss_718E0[23008];
@@ -1201,34 +1201,34 @@ u8 lbl_1_bss_718E0[23008 + 8] __attribute__((aligned(4)));
 typedef char fzgx_chk_718E0_size[(sizeof(lbl_1_bss_718E0) == SAVE_OPTION_SIZE + 8) ? 1 : -1];
 #define lbl_1_bss_772C0 ((s32 *)((u8 *)&lbl_1_bss_718E0 + 23008))
 #endif
-static char lbl_1_bss_772C8[0x40];
-static u8 lbl_1_bss_77308;
-static u8 lbl_1_bss_77309;
-static s8 lbl_1_bss_7730A;
+MEMCARD_SHARED char lbl_1_bss_772C8[0x40];
+MEMCARD_SHARED u8 lbl_1_bss_77308;
+MEMCARD_SHARED u8 lbl_1_bss_77309;
+MEMCARD_SHARED s8 lbl_1_bss_7730A;
 uptr lbl_1_bss_7730C;
 s32 lbl_1_bss_77310;
-static u32 lbl_1_bss_77314;
-static s32 lbl_1_bss_77318;
-static s32 lbl_1_bss_7731C;
-static s32 lbl_1_bss_77320;
-static s32 lbl_1_bss_77324;
-static u8 lbl_1_bss_77328[12];
-static s32 lbl_1_bss_77334;
-static u8 lbl_1_bss_77338;
-static u8 lbl_1_bss_77339;
-static u32 lbl_1_bss_7733C[2];
-static s32 lbl_1_bss_77344[2][6];
+MEMCARD_SHARED u32 lbl_1_bss_77314;
+MEMCARD_SHARED s32 lbl_1_bss_77318;
+MEMCARD_SHARED s32 lbl_1_bss_7731C;
+MEMCARD_SHARED s32 lbl_1_bss_77320;
+MEMCARD_SHARED s32 lbl_1_bss_77324;
+MEMCARD_SHARED u8 lbl_1_bss_77328[12];
+MEMCARD_SHARED s32 lbl_1_bss_77334;
+MEMCARD_SHARED u8 lbl_1_bss_77338;
+MEMCARD_SHARED u8 lbl_1_bss_77339;
+MEMCARD_SHARED u32 lbl_1_bss_7733C[2];
+MEMCARD_SHARED s32 lbl_1_bss_77344[2][6];
 /* 32-byte aligned (retail leaves 12 bytes after lbl_1_bss_77344): CARD transfers need 32-byte aligned buffers */
 McFile lbl_1_bss_77380[2][128] __attribute__((aligned(32)));
-static void * lbl_1_bss_7A380[2];
-static u64 lbl_1_bss_7A388[2];
-static u8 lbl_1_bss_7A398;
+MEMCARD_SHARED void * lbl_1_bss_7A380[2];
+MEMCARD_SHARED u64 lbl_1_bss_7A388[2];
+MEMCARD_SHARED u8 lbl_1_bss_7A398;
 MEMCARD_SHARED u8 lbl_1_bss_7A39C[2032];
-static u8 lbl_1_bss_7AB8C;
-static u32 lbl_1_bss_7AB90;
-static char lbl_1_bss_7AB94[0x20];
-static u32 lbl_1_bss_7ABB4;
-static u32 lbl_1_bss_7ABB8;
+MEMCARD_SHARED u8 lbl_1_bss_7AB8C;
+MEMCARD_SHARED u32 lbl_1_bss_7AB90;
+MEMCARD_SHARED char lbl_1_bss_7AB94[0x20];
+MEMCARD_SHARED u32 lbl_1_bss_7ABB4;
+MEMCARD_SHARED u32 lbl_1_bss_7ABB8;
 /* accepted shortcut: only byte 0 is read or written; the next object starts 8 bytes on (Unknown retail object) */
 MEMCARD_SHARED u8 lbl_1_bss_7ABBC[8];
 MEMCARD_SHARED u8 lbl_1_bss_7ABC4;
