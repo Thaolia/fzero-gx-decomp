@@ -144,84 +144,25 @@ __declspec(section ".data") char lbl_1_data_41FB4[8] __attribute__((aligned(4)))
 __declspec(section ".data") char lbl_1_data_41FBC[15] __attribute__((aligned(4))) = "Fourth Monitor";
 #pragma explicit_zero_data reset
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* pal2c:begin 4BDEC-4BE28 */
+extern char lbl_1_data_4BDEC[16];
+extern char lbl_1_data_4BDFC[12];
+extern char lbl_1_data_4BE08[16];
+extern char lbl_1_data_4BE18[16];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BDEC[16] __attribute__((aligned(4))) = "Vierter Monitor\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BDFC[12] __attribute__((aligned(4))) = "4\350me \351cran\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BE08[16] __attribute__((aligned(8))) = "Cuarto monitor\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BE18[16] __attribute__((aligned(8))) = "Quarto monitor\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

@@ -144,3 +144,26 @@ __declspec(section ".data") char lbl_3_data_43BC[39] __attribute__((aligned(4)))
 #pragma explicit_zero_data on
 __declspec(section ".data") u8 fzgx_pad_7A2B_0 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7A2C-7AC0 */
+extern char lbl_3_data_7A2C[36];
+extern char lbl_3_data_7A50[44];
+extern char lbl_3_data_7A7C[32];
+extern char lbl_3_data_7A9C[36];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7A2C[36] __attribute__((aligned(4))) = "Anmeldung eines Piloten-Gleiters.\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7A50[44] __attribute__((aligned(8))) = "Enregistrement de la machine d'un pilote.\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7A7C[32] __attribute__((aligned(4))) = "Registra la nave de un piloto.\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7A9C[36] __attribute__((aligned(4))) = "Immatricolazione Vettura Esclusiva.\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

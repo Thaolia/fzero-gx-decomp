@@ -127,3 +127,26 @@ __declspec(section ".data") u8 lbl_3_data_4340[16] __attribute__((aligned(4))) =
     0x53U, 0x65U, 0x6CU, 0x65U, 0x63U, 0x74U, 0x20U, 0x50U, 0x61U, 0x72U, 0x74U, 0x73U, 0x00U, 0x00U, 0x00U, 0x00U
 };
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7944-7998 */
+extern char lbl_3_data_7944[16];
+extern char lbl_3_data_7954[28];
+extern char lbl_3_data_7970[20];
+extern char lbl_3_data_7984[20];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7944[16] __attribute__((aligned(4))) = "W\344hle Teile!\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7954[28] __attribute__((aligned(4))) = "S\351lectionnez les \351l\351ments.\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7970[20] __attribute__((aligned(8))) = "Elige los m\363dulos.\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7984[20] __attribute__((aligned(4))) = "Seleziona pezzi.\000\000\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

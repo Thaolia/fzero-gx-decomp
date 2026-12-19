@@ -138,3 +138,21 @@ __declspec(section ".data") u8 fzgx_pad_6CC9_0 __attribute__((aligned(1))) = 0x0
 __declspec(section ".data") u8 fzgx_pad_6CC9_1 __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_6CC9_2 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 6CCC-6CD8 */
+extern char lbl_3_data_6CCC[4];
+extern char lbl_3_data_6CD0[4];
+extern char lbl_3_data_6CD4[4];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_6CCC[4] __attribute__((aligned(4))) = "JA\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_6CD0[4] __attribute__((aligned(8))) = "OUI\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_6CD4[4] __attribute__((aligned(4))) = "S\315\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

@@ -12,3 +12,11 @@ __declspec(section ".data") u8 lbl_3_data_1A6C[4] __attribute__((aligned(4))) = 
     0x00U, 0x00U, 0x00U, 0x00U
 };
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 36D4-36F8 */
+extern char lbl_3_data_36D4[36];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_36D4[36] __attribute__((aligned(4))) = "Vuoi salvare i cambiamenti attuali\077\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

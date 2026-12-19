@@ -93,132 +93,24 @@ extern char lbl_1_data_4210C[11];
 __declspec(section ".data") char lbl_1_data_41F20[8] __attribute__((aligned(4))) = "Without";
 #pragma explicit_zero_data reset
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* pal2c:begin 4BC1C-4BC28 */
+extern char lbl_1_data_4BC1C[8];
+#ifdef __MWERKS__
+extern u8 lbl_1_data_4BC24[4];
+#else
+extern char lbl_1_data_4BC24[5];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BC1C[8] __attribute__((aligned(4))) = "ohne\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_1_data_4BC24[4] __attribute__((aligned(4))) = {0x53, 0x61, 0x6E, 0x73};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (1 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_1_data_4BC24[5] __attribute__((aligned(4))) = "Sans\000";
+#endif
+/* pal2c:end */

@@ -126,3 +126,35 @@ __declspec(section ".data") char lbl_3_data_40C0[28] __attribute__((aligned(4)))
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_40DC[36] __attribute__((aligned(4))) = "Pilot-exclusive machine available!\n";
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 733C-73C0 */
+extern char lbl_3_data_733C[32];
+extern char lbl_3_data_735C[36];
+extern char lbl_3_data_7380[36];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_73A4[28];
+#else
+extern char lbl_3_data_73A4[31];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_733C[32] __attribute__((aligned(4))) = "Gleiter der Piloten erh\344ltlich!\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_735C[36] __attribute__((aligned(4))) = "Machines exclusives disponibles!\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7380[36] __attribute__((aligned(8))) = "\241Consigue naves de otros pilotos!\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_73A4[28] __attribute__((aligned(4))) = {0x44, 0x69, 0x73, 0x70, 0x6F, 0x6E, 0x69, 0x62, 0x69, 0x6C, 0x69, 0x20, 0x56, 0x65, 0x74, 0x74, 0x75, 0x72, 0x65, 0x20, 0x45, 0x73, 0x63, 0x6C, 0x75, 0x73, 0x69, 0x76};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (3 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_73A4[31] __attribute__((aligned(4))) = "Disponibili Vetture Esclusive!\000";
+#endif
+/* pal2c:end */

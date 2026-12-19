@@ -134,3 +134,26 @@ __declspec(section ".data") u8 fzgx_pad_7F61_0 __attribute__((aligned(1))) = 0x0
 __declspec(section ".data") u8 fzgx_pad_7F61_1 __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_7F61_2 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7F64-7FB8 */
+extern char lbl_3_data_7F64[20];
+extern char lbl_3_data_7F78[16];
+extern char lbl_3_data_7F88[24];
+extern char lbl_3_data_7FA0[24];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7F64[20] __attribute__((aligned(4))) = "Es gibt kein Item.\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7F78[16] __attribute__((aligned(8))) = "Aucun objet.\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7F88[24] __attribute__((aligned(8))) = "No hay ning\372n objeto.\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7FA0[24] __attribute__((aligned(8))) = "Non c'\350 alcun oggetto.\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

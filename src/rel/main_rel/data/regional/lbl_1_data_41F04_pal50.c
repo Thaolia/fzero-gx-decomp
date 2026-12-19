@@ -82,141 +82,25 @@ __declspec(section ".data") char lbl_1_data_41F04[8] __attribute__((aligned(4)))
 __declspec(section ".data") char lbl_1_data_41F0C[4] __attribute__((aligned(4))) = "Off";
 #pragma explicit_zero_data reset
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* pal2c:begin 4BBE4-4BBF8 */
+extern char lbl_1_data_4BBE4[4];
+extern char lbl_1_data_4BBE8[8];
+extern char lbl_1_data_4BBF0[4];
+extern char lbl_1_data_4BBF4[4];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BBE4[4] __attribute__((aligned(4))) = "AUS\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BBE8[8] __attribute__((aligned(8))) = "Arr\352t\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BBF0[4] __attribute__((aligned(8))) = "no\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BBF4[4] __attribute__((aligned(4))) = "No\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

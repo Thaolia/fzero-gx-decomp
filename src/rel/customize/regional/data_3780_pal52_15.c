@@ -131,3 +131,30 @@ __declspec(section ".data") char lbl_3_data_4218[15] __attribute__((aligned(4)))
 #pragma explicit_zero_data on
 __declspec(section ".data") u8 fzgx_pad_7693_0 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7694-76B0 */
+extern u8 lbl_3_data_7694[12];
+extern u8 lbl_3_data_76A0[8];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_76A8[8];
+#else
+extern char lbl_3_data_76A8[10];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7694[12] __attribute__((aligned(4))) = {0x43, 0x6F, 0x63, 0x6B, 0x70, 0x69, 0x74, 0x0A, 0x00, 0x00, 0x00, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_76A0[8] __attribute__((aligned(8))) = {0x43, 0x61, 0x62, 0x69, 0x6E, 0x61, 0x0A, 0x00};
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_76A8[8] __attribute__((aligned(8))) = {0x41, 0x62, 0x69, 0x74, 0x61, 0x63, 0x6F, 0x6C};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (2 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_76A8[10] __attribute__((aligned(8))) = "Abitacolo\000";
+#endif
+/* pal2c:end */

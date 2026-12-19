@@ -145,78 +145,25 @@ __declspec(section ".data") char lbl_1_data_41FCC[12] __attribute__((aligned(4))
 __declspec(section ".data") char lbl_1_data_41FD8[13] __attribute__((aligned(4))) = "Split Screen";
 #pragma explicit_zero_data reset
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* pal2c:begin 4BE44-4BE90 */
+extern char lbl_1_data_4BE44[20];
+extern char lbl_1_data_4BE58[20];
+extern char lbl_1_data_4BE6C[20];
+extern char lbl_1_data_4BE80[16];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BE44[20] __attribute__((aligned(4))) = "Bildschirmteilung\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BE58[20] __attribute__((aligned(8))) = "Division de l'\351cran\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BE6C[20] __attribute__((aligned(4))) = "Dividir pantalla\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BE80[16] __attribute__((aligned(8))) = "Divis. schermo\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

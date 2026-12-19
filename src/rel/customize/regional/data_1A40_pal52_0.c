@@ -16,3 +16,35 @@ __declspec(section ".data") u16 lbl_3_data_1A40 __attribute__((aligned(8))) = 0x
 __declspec(section ".data") u8 fzgx_pad_3642_0 __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_3642_1 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 3644-36D0 */
+extern char lbl_3_data_3644[28];
+extern char lbl_3_data_3660[32];
+extern char lbl_3_data_3680[52];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_36B4[28];
+#else
+extern char lbl_3_data_36B4[29];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3644[28] __attribute__((aligned(4))) = "Save current changes. OK\077\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3660[32] __attribute__((aligned(8))) = "Aktuelle \304nderungen speichern\077\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3680[52] __attribute__((aligned(8))) = "Voulez-vous sauvegarder les derniers changements\077\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_36B4[28] __attribute__((aligned(4))) = {0xBF, 0x44, 0x65, 0x73, 0x65, 0x61, 0x73, 0x20, 0x67, 0x75, 0x61, 0x72, 0x64, 0x61, 0x72, 0x20, 0x6C, 0x6F, 0x73, 0x20, 0x63, 0x61, 0x6D, 0x62, 0x69, 0x6F, 0x73, 0x3F};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (1 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_36B4[29] __attribute__((aligned(4))) = "\277Deseas guardar los cambios\077\000";
+#endif
+/* pal2c:end */

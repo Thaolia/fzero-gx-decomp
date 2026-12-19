@@ -133,3 +133,26 @@ __declspec(section ".data") char lbl_3_data_41D8[6] __attribute__((aligned(4))) 
 __declspec(section ".data") u8 fzgx_pad_75B2_0 __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_75B2_1 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 75B4-75F0 */
+extern u8 lbl_3_data_75B4[8];
+extern u8 lbl_3_data_75BC[32];
+extern u8 lbl_3_data_75DC[12];
+extern u8 lbl_3_data_75E8[8];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_75B4[8] __attribute__((aligned(4))) = {0x49, 0x74, 0x65, 0x6D, 0x73, 0x0A, 0x00, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_75BC[32] __attribute__((aligned(4))) = {0x44, 0x65, 0x20, 0x6E, 0x6F, 0x6D, 0x62, 0x72, 0x65, 0x75, 0x78, 0x20, 0x61, 0x72, 0x74, 0x69, 0x63, 0x6C, 0x65, 0x73, 0x20, 0x46, 0x2D, 0x5A, 0x45, 0x52, 0x4F, 0x2E, 0x0A, 0x00, 0x00, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_75DC[12] __attribute__((aligned(4))) = {0x41, 0x72, 0x74, 0xED, 0x63, 0x75, 0x6C, 0x6F, 0x73, 0x0A, 0x00, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_75E8[8] __attribute__((aligned(8))) = {0x4F, 0x67, 0x67, 0x65, 0x74, 0x74, 0x69, 0x0A};
+#pragma explicit_zero_data reset
+/* pal2c:end */

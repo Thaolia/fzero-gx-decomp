@@ -126,3 +126,30 @@ __declspec(section ".data") char lbl_3_data_42E8[8] __attribute__((aligned(4))) 
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_42F0[8] __attribute__((aligned(4))) = "Ticket\n";
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 786C-7888 */
+extern char lbl_3_data_786C[8];
+extern char lbl_3_data_7874[12];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_7880[8];
+#else
+extern char lbl_3_data_7880[10];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_786C[8] __attribute__((aligned(4))) = "Tickets\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7874[12] __attribute__((aligned(4))) = "Billetes\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7880[8] __attribute__((aligned(8))) = {0x42, 0x69, 0x67, 0x6C, 0x69, 0x65, 0x74, 0x74};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (2 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_7880[10] __attribute__((aligned(8))) = "Biglietti\000";
+#endif
+/* pal2c:end */

@@ -126,3 +126,35 @@ __declspec(section ".data") u8 fzgx_pad_7831_0 __attribute__((aligned(1))) = 0x0
 __declspec(section ".data") u8 fzgx_pad_7831_1 __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_7831_2 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7834-7858 */
+extern char lbl_3_data_7834[8];
+extern char lbl_3_data_783C[12];
+extern char lbl_3_data_7848[8];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_7850[8];
+#else
+extern char lbl_3_data_7850[11];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7834[8] __attribute__((aligned(4))) = "H\344rte\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_783C[12] __attribute__((aligned(4))) = "R\351sistance\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7848[8] __attribute__((aligned(8))) = "Solidez\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7850[8] __attribute__((aligned(8))) = {0x52, 0x65, 0x73, 0x69, 0x73, 0x74, 0x65, 0x6E};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (3 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_7850[11] __attribute__((aligned(8))) = "Resistenza\000";
+#endif
+/* pal2c:end */

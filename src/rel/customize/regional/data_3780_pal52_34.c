@@ -126,3 +126,30 @@ __declspec(section ".data") char lbl_3_data_4510[20] __attribute__((aligned(4)))
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_4524[12] __attribute__((aligned(4))) = "F-ZERO Shop";
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7E14-7E40 */
+extern char lbl_3_data_7E14[16];
+extern char lbl_3_data_7E24[16];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_7E34[12];
+#else
+extern char lbl_3_data_7E34[15];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7E14[16] __attribute__((aligned(4))) = "Magasin F-ZERO\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7E24[16] __attribute__((aligned(4))) = "Tienda F-ZERO\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7E34[12] __attribute__((aligned(4))) = {0x4E, 0x65, 0x67, 0x6F, 0x7A, 0x69, 0x6F, 0x20, 0x46, 0x2D, 0x5A, 0x45};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (3 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_7E34[15] __attribute__((aligned(4))) = "Negozio F-ZERO\000";
+#endif
+/* pal2c:end */

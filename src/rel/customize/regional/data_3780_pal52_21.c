@@ -129,3 +129,30 @@ __declspec(section ".data") char lbl_3_data_42B8[7] __attribute__((aligned(4))) 
 #pragma explicit_zero_data on
 __declspec(section ".data") u8 fzgx_pad_77DB_0 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 77DC-77F0 */
+extern u8 lbl_3_data_77DC[8];
+extern u8 lbl_3_data_77E4[8];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_77EC[4];
+#else
+extern char lbl_3_data_77EC[8];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_77DC[8] __attribute__((aligned(4))) = {0x50, 0x69, 0x6C, 0x6F, 0x74, 0x65, 0x0A, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_77E4[8] __attribute__((aligned(4))) = {0x50, 0x69, 0x6C, 0x6F, 0x74, 0x6F, 0x0A, 0x00};
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_77EC[4] __attribute__((aligned(4))) = {0x50, 0x69, 0x6C, 0x6F};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (4 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_77EC[8] __attribute__((aligned(4))) = "Pilota\012\000";
+#endif
+/* pal2c:end */

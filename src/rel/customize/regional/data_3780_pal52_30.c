@@ -125,3 +125,35 @@ __declspec(section ".data") char lbl_3_data_4408[55] __attribute__((aligned(4)))
 #pragma explicit_zero_data on
 __declspec(section ".data") u8 fzgx_pad_7B1B_0 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7B1C-7C10 */
+extern char lbl_3_data_7B1C[60];
+extern char lbl_3_data_7B58[76];
+extern char lbl_3_data_7BA4[52];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_7BD8[56];
+#else
+extern char lbl_3_data_7BD8[59];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7B1C[60] __attribute__((aligned(4))) = "Du kannst bis zu vier Gleiter in deinem Fuhrpark anmelden.\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7B58[76] __attribute__((aligned(8))) = "Jusqu'\340 4 machines peuvent \352tre enregistr\351es dans les donn\351es du garage.\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7BA4[52] __attribute__((aligned(4))) = "Puedes registrar hasta cuatro naves en el garaje.\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7BD8[56] __attribute__((aligned(8))) = {0x50, 0x75, 0x6F, 0x69, 0x20, 0x69, 0x6D, 0x6D, 0x61, 0x74, 0x72, 0x69, 0x63, 0x6F, 0x6C, 0x61, 0x72, 0x65, 0x20, 0x66, 0x69, 0x6E, 0x6F, 0x20, 0x61, 0x20, 0x71, 0x75, 0x61, 0x74, 0x74, 0x72, 0x6F, 0x20, 0x76, 0x65, 0x74, 0x74, 0x75, 0x72, 0x65, 0x20, 0x6E, 0x65, 0x69, 0x20, 0x64, 0x61, 0x74, 0x69, 0x20, 0x67, 0x61, 0x72, 0x61, 0x67};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (3 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_7BD8[59] __attribute__((aligned(8))) = "Puoi immatricolare fino a quattro vetture nei dati garage.\000";
+#endif
+/* pal2c:end */

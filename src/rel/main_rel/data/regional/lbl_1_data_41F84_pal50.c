@@ -124,99 +124,34 @@ __declspec(section ".data") char lbl_1_data_41F84[20] __attribute__((aligned(4))
 __declspec(section ".data") char lbl_1_data_41F98[8] __attribute__((aligned(4))) = "Restore";
 #pragma explicit_zero_data reset
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* pal2c:begin 4BD5C-4BD90 */
+extern char lbl_1_data_4BD5C[20];
+extern char lbl_1_data_4BD70[16];
+extern char lbl_1_data_4BD80[8];
+#ifdef __MWERKS__
+extern u8 lbl_1_data_4BD88[8];
+#else
+extern char lbl_1_data_4BD88[9];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BD5C[20] __attribute__((aligned(4))) = "Wiederherstellen\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BD70[16] __attribute__((aligned(8))) = "R\351cup\351ration\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BD80[8] __attribute__((aligned(8))) = "Rescate\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_1_data_4BD88[8] __attribute__((aligned(8))) = {0x52, 0x65, 0x63, 0x75, 0x70, 0x65, 0x72, 0x6F};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (1 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_1_data_4BD88[9] __attribute__((aligned(8))) = "Recupero\000";
+#endif
+/* pal2c:end */

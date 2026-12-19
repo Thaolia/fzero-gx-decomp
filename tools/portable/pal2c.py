@@ -2,7 +2,10 @@
 
   pal2c.py --new MODULE START END   fragment for the run START..END (PAL addresses, hex) of MODULE (main_rel | customize): writes src/rel/...
                                     /lbl_<n>_data_<START>_palonly.c and appends its regional_fragments.json entry (pal_split)
-  pal2c.py --regen                  every pal_split fragment again from its retail object (rewrites the sources)
+  pal2c.py --extend MODULE START END  a run that starts 4 mod 8 (no unit can start there: MWCC aligns a unit's .data to 8 and pads) is appended
+                                    to the data fragment that ends at START: its C gets the run between `pal2c:begin`/`pal2c:end` markers and its
+                                    entry turns from regional_split into pal_split with the end moved to END (this drops the USA-delta proof)
+  pal2c.py --regen                  every pal_split fragment again from its retail object (rewrites the sources, and the marked runs)
   pal2c.py --check                  the same without writing: exit 1 if a source differs from what the retail object gives
 
 Needs the PAL split and build of the checkout (`configure.py --version GFZP01 && ninja build/GFZP01/ok`: the retail objects under
@@ -50,7 +53,7 @@ def texty(b):
     """printable / Shift-JIS text with NULs, ending in NUL"""
     return b[-1:] == b"\0" and any(b) and all(c == 0 or c >= 0x20 for c in b)
 
-def gen(path, base, rename, anchors_note="", sec=".data", cut=None, padnames={}, align8=True, usatypes={}, tag="", module="main_rel", note="", tail=None):
+def gen(path, base, rename, anchors_note="", sec=".data", cut=None, padnames={}, align8=True, usatypes={}, tag="", module="main_rel", note="", tail=None, scalars=None):
     syms, rel, data = readobj(path, sec)
     n = len(data)
     CT = 'const ' if sec == '.rodata' else ''
@@ -129,6 +132,22 @@ def gen(path, base, rename, anchors_note="", sec=".data", cut=None, padnames={},
                 body.append("/* the string continues in the next object (%d byte(s) of it here, up to its NUL): the host reads it whole */" % len(cont))
                 body.append('char %s[%d] __attribute__((aligned(%d))) = %s;' % (name, len(full), al, cstr(full)))
                 body.append("#endif"); body.append("")
+                continue
+            if scalars and name in scalars and size == 4:
+                # the fragment this run is appended to already declares the object as a scalar (its code reads it as one): same type here
+                typ = scalars[name]; raw = int.from_bytes(chunk, "big")
+                if typ == "f32":
+                    import struct
+                    f = struct.unpack(">f", chunk)[0]; init = "%.9g" % f
+                    if not any(c in init for c in ".en"): init += ".0"
+                    init += "f"
+                    if struct.pack(">f", float(init[:-1])) != chunk: raise SystemExit("%s: %s has no exact float literal" % (name, chunk.hex()))
+                else:
+                    init = "0x%08X" % raw if typ == "u32" else "(s32)0x%08X" % raw
+                decl.append("extern %s %s;" % (typ, name)); defined[name] = (typ, size)
+                body.append("#pragma explicit_zero_data on")
+                body.append('%s %s %s __attribute__((aligned(%d))) = %s;' % (SD, typ, name, al, init))
+                body.append("#pragma explicit_zero_data reset"); body.append("")
                 continue
             if texty(chunk):
                 typ = "char"; init = cstr(chunk)
@@ -226,20 +245,54 @@ def rel_tail(mod, start, data):
     raise SystemExit("the .data section of %s holding 0x%X..0x%X was not found" % (mod, start, start + len(data)))
 
 
-def render(obj, mod, start, end):
-    """C text of the retail object `obj` (the PAL run start..end of module mod) and its object names"""
-    syms, rel, data = readobj(obj, ".data")
-    if len(data) != end - start: raise SystemExit("%s holds 0x%X bytes, the run is 0x%X" % (obj, len(data), end - start))
-    text, names = gen(obj, start, {}, tag="c" if mod == "customize" else "m", module=mod, tail=rel_tail(mod, start, data))
+def lint_allow(s):
+    """text words that look like RAM addresses (Shift-JIS kana): lint A1 wants a reason on the line"""
     sys.path.insert(0, str(ROOT / "tools"))
     from fzgx import lint
     out = []
-    for ln in text.split("\n"):   # text words that look like RAM addresses (Shift-JIS kana): lint A1 wants a reason
+    for ln in s.split("\n"):
         if (lint.HEX_RE.search(ln.split("//")[0]) and "fzgx-allow" not in ln and
                 any(lo <= int(x.group(1), 16) <= hi for x in lint.HEX_RE.finditer(ln) for lo, hi in lint.RANGES)):
             ln += " // fzgx-allow: A1 Shift-JIS text words, not addresses"
         out.append(ln)
-    return "\n".join(out), names
+    return "\n".join(out)
+
+
+def render(obj, mod, start, end, base=None, cut=None, existing=""):
+    """C text of the retail object `obj` and its object names. Whole object: the PAL run start..end of module mod;
+    with `cut` (offsets lo, hi) and `base` (the PAL address of the object's first byte): only that part."""
+    syms, rel, data = readobj(obj, ".data")
+    if cut is None and len(data) != end - start: raise SystemExit("%s holds 0x%X bytes, the run is 0x%X" % (obj, len(data), end - start))
+    base = start if base is None else base
+    text, names = gen(obj, base, {}, tag="c" if mod == "customize" else "m", module=mod, cut=cut, tail=rel_tail(mod, base, data),
+                     scalars=dict((m[2], m[1]) for m in re.finditer(r"^extern (f32|u32|s32) (\w+);", existing, re.M)))
+    return lint_allow(text), names
+
+
+def appended(existing):
+    """the body of the last gen() as a run appended to a fragment whose C is `existing`: no header, and no declaration of a name the
+    fragment already mentions (its own type wins)"""
+    P = LAST_PARTS
+    seen = lambda n: re.search(r"\b%s\b" % re.escape(n), existing) is not None
+    def decl_name(l):
+        m = re.search(r"\b(\w+)(?:\[[^\]]*\])?;$", l)
+        return m[1] if m else None
+    keep = lambda l: not (l.startswith("extern") and decl_name(l) and seen(decl_name(l)))
+    parts = list(P["typedefs"]) + [""] + [l for l in P["extdecl"] if keep(l)] + [l for l in P["decl"] if keep(l.split("\n")[0])] + [""] + P["body"]
+    return lint_allow("\n".join(parts).strip("\n")) + "\n"
+
+
+def rendered_lines(mod):
+    """{source: split lines} of the PAL splits configure.py wrote for the module (build/GFZP01/splits)"""
+    p = ROOT / "build" / "GFZP01" / "splits" / ("" if mod == "main" else mod) / "splits.txt"
+    out = {}
+    for b in p.read_text().split("\n\n")[1:]:
+        L = b.strip().splitlines()
+        if L and L[0].endswith(":"): out[L[0][:-1]] = L[1:]
+    return out
+
+
+RUN_RE = re.compile(r"/\* pal2c:begin (\w+)-(\w+) \*/\n(.*?)/\* pal2c:end \*/\n", re.S)
 
 
 def split_run(u):
@@ -250,16 +303,50 @@ def split_run(u):
 def main(argv):
     frag_path = ROOT / "config" / "GFZE01" / "regional_fragments.json"
     frags = json.loads(frag_path.read_text())
+    if len(argv) == 4 and argv[0] == "--extend":
+        mod, start, end = argv[1], int(argv[2], 16), int(argv[3], 16)
+        idx = rendered_lines(mod)
+        owner = [u for u in frags if u["module"] == mod and u.get("data") and not u.get("tu") and
+                 any(re.match(r"\t\.data\s+start:0x\w+ end:0x%08X" % start, l) for l in idx.get(u["source"], []))]
+        if len(owner) != 1: raise SystemExit("no single data fragment of %s ends at 0x%X in the PAL splits (run configure.py --version GFZP01 first)" % (mod, start))
+        u = owner[0]
+        src = ROOT / "src" / u["source"]
+        text = src.read_text()
+        if "pal2c:begin %X-%X " % (start, end) in text: raise SystemExit("already extended")
+        _, names = render(str(ROOT / "build" / "GFZP01" / mod / "obj" / ("auto_04_%08X_data.o" % start)), mod, start, end, existing=text)
+        body = appended(text)
+        src.write_text(text.rstrip("\n") + "\n\n/* pal2c:begin %X-%X */\n" % (start, end) + body + "/* pal2c:end */\n")
+        new = []
+        for l in idx[u["source"]]:
+            m = re.match(r"(\t\.data\s+start:0x\w+ end:0x)%08X(.*)" % start, l)
+            new.append("%s%08X%s" % (m[1], end, m[2]) if m else l)
+        u.pop("regional_split", None); u["pal_split"] = new
+        u["symbols"] = u["symbols"] + [n for n in names if n not in u["symbols"]]
+        frag_path.write_text(json.dumps(frags, indent=2) + "\n")
+        print(u["source"], "+", len(names), "objects")
+        return 0
     if argv[:1] in (["--regen"], ["--check"]):
         # every pal_split fragment again from its retail object (build/GFZP01/<module>/obj/<source>.o after a GFZP01 split)
         bad = 0
         for u in frags:
             if not u.get("pal_split"): continue
             start, end = split_run(u)
-            text, names = render(str(ROOT / "build" / "GFZP01" / u["module"] / "obj" / (u["source"][:-2] + ".o")), u["module"], start, end)
+            obj = str(ROOT / "build" / "GFZP01" / u["module"] / "obj" / (u["source"][:-2] + ".o"))
             p = ROOT / "src" / u["source"]
-            if names != u["symbols"]: print("symbols differ:", u["source"]); bad += 1
-            if not p.exists() or p.read_text() != text:
+            cur = p.read_text() if p.exists() else ""
+            if RUN_RE.search(cur):
+                # a data fragment that got runs appended (--extend): only the marked runs are generated
+                new, pos = "", 0
+                for m in RUN_RE.finditer(cur):
+                    lo, hi = int(m[1], 16), int(m[2], 16)
+                    render(obj, u["module"], lo, hi, base=start, cut=(lo - start, hi - start), existing=cur[:m.start()])
+                    new += cur[pos:m.start(3)] + appended(cur[:m.start()]); pos = m.end(3)
+                new += cur[pos:]
+                text = new
+            else:
+                text, names = render(obj, u["module"], start, end)
+                if names != u["symbols"]: print("symbols differ:", u["source"]); bad += 1
+            if cur != text:
                 bad += 1; print(("differs: " if argv[0] == "--check" else "written: ") + u["source"])
                 if argv[0] == "--regen": p.write_text(text)
         print("pal2c: %d difference(s)" % bad)

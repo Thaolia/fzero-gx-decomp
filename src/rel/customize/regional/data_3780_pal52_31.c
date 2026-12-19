@@ -145,3 +145,35 @@ __declspec(section ".data") u8 fzgx_pad_7C99_0 __attribute__((aligned(1))) = 0x0
 __declspec(section ".data") u8 fzgx_pad_7C99_1 __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_7C99_2 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7C9C-7D48 */
+extern char lbl_3_data_7C9C[52];
+extern char lbl_3_data_7CD0[48];
+extern char lbl_3_data_7D00[40];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_7D28[32];
+#else
+extern char lbl_3_data_7D28[34];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7C9C[52] __attribute__((aligned(4))) = "Die Farbe der Gleiterteile kann ver\344ndert werden.\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7CD0[48] __attribute__((aligned(8))) = "Vous pouvez modifier la couleur des \351l\351ments.\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7D00[40] __attribute__((aligned(8))) = "Puedes cambiar el color de los m\363dulos.\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7D28[32] __attribute__((aligned(8))) = {0x50, 0x75, 0x6F, 0x69, 0x20, 0x63, 0x61, 0x6D, 0x62, 0x69, 0x61, 0x72, 0x65, 0x20, 0x69, 0x20, 0x63, 0x6F, 0x6C, 0x6F, 0x72, 0x69, 0x20, 0x64, 0x65, 0x69, 0x20, 0x70, 0x65, 0x7A, 0x7A, 0x69};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (2 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_7D28[34] __attribute__((aligned(8))) = "Puoi cambiare i colori dei pezzi.\000";
+#endif
+/* pal2c:end */

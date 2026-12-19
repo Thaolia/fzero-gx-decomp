@@ -23,6 +23,25 @@ extern char lbl_1_data_41E9C[12];
 __declspec(section ".data") char lbl_1_data_41E8C[16] __attribute__((aligned(4))) = "Very Light Load";
 #pragma explicit_zero_data reset
 
+/* pal2c:begin 4BAA4-4BAE0 */
+extern char lbl_1_data_4BAA4[12];
+extern char lbl_1_data_4BAB0[12];
+extern char lbl_1_data_4BABC[12];
+extern char lbl_1_data_4BAC8[24];
 
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BAA4[12] __attribute__((aligned(4))) = "Sehr leicht\000";
+#pragma explicit_zero_data reset
 
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BAB0[12] __attribute__((aligned(8))) = "Tr\350s l\351ger\000\000";
+#pragma explicit_zero_data reset
 
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BABC[12] __attribute__((aligned(4))) = "Muy ligera\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BAC8[24] __attribute__((aligned(8))) = "Carico molto leggero\000\000\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

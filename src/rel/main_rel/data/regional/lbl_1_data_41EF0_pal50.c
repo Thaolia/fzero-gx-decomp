@@ -76,147 +76,25 @@ __declspec(section ".data") char lbl_1_data_41EF0[16] __attribute__((aligned(8))
 __declspec(section ".data") char lbl_1_data_41F00[3] __attribute__((aligned(8))) = "On";
 #pragma explicit_zero_data reset
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* pal2c:begin 4BBC4-4BBD8 */
+extern char lbl_1_data_4BBC4[4];
+extern char lbl_1_data_4BBC8[8];
+extern char lbl_1_data_4BBD0[4];
+extern char lbl_1_data_4BBD4[4];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BBC4[4] __attribute__((aligned(4))) = "EIN\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BBC8[8] __attribute__((aligned(8))) = "Marche\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BBD0[4] __attribute__((aligned(8))) = "s\355\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_4BBD4[4] __attribute__((aligned(4))) = "S\354\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

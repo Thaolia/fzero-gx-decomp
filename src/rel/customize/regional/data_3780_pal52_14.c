@@ -119,3 +119,35 @@ __declspec(section ".data") char lbl_3_data_41F4[8] __attribute__((aligned(4))) 
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_41FC[12] __attribute__((aligned(4))) = "Body Parts\n";
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7644-7670 */
+extern u8 lbl_3_data_7644[12];
+extern u8 lbl_3_data_7650[16];
+extern u8 lbl_3_data_7660[12];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_766C[4];
+#else
+extern char lbl_3_data_766C[8];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7644[12] __attribute__((aligned(4))) = {0x50, 0x61, 0x6E, 0x7A, 0x65, 0x72, 0x75, 0x6E, 0x67, 0x0A, 0x00, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7650[16] __attribute__((aligned(8))) = {0x43, 0x61, 0x72, 0x72, 0x6F, 0x73, 0x73, 0x65, 0x72, 0x69, 0x65, 0x0A, 0x00, 0x00, 0x00, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7660[12] __attribute__((aligned(8))) = {0x43, 0x61, 0x72, 0x72, 0x6F, 0x63, 0x65, 0x72, 0xED, 0x61, 0x0A, 0x00};
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_766C[4] __attribute__((aligned(4))) = {0x53, 0x63, 0x6F, 0x63};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (4 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_766C[8] __attribute__((aligned(4))) = "Scocca\012\000";
+#endif
+/* pal2c:end */

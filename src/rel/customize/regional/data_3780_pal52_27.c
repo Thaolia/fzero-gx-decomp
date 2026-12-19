@@ -126,3 +126,35 @@ __declspec(section ".data") char lbl_3_data_4310[15] __attribute__((aligned(4)))
 #pragma explicit_zero_data on
 __declspec(section ".data") u8 fzgx_pad_78BB_0 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 78BC-7910 */
+extern char lbl_3_data_78BC[24];
+extern char lbl_3_data_78D4[24];
+extern char lbl_3_data_78EC[20];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_7900[16];
+#else
+extern char lbl_3_data_7900[18];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_78BC[24] __attribute__((aligned(4))) = "W\344hle einen Piloten!\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_78D4[24] __attribute__((aligned(4))) = "S\351lectionner un pilote.\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_78EC[20] __attribute__((aligned(4))) = "Elige un piloto.\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7900[16] __attribute__((aligned(8))) = {0x53, 0x65, 0x6C, 0x65, 0x7A, 0x69, 0x6F, 0x6E, 0x61, 0x20, 0x70, 0x69, 0x6C, 0x6F, 0x74, 0x61};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (2 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_7900[18] __attribute__((aligned(8))) = "Seleziona pilota.\000";
+#endif
+/* pal2c:end */

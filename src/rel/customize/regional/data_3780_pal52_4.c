@@ -131,3 +131,26 @@ __declspec(section ".data") char lbl_3_data_3FEC[15] __attribute__((aligned(4)))
 #pragma explicit_zero_data on
 __declspec(section ".data") u8 fzgx_pad_7003_0 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7004-7048 */
+extern u8 lbl_3_data_7004[20];
+extern u8 lbl_3_data_7018[20];
+extern u8 lbl_3_data_702C[16];
+extern u8 lbl_3_data_703C[12];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7004[20] __attribute__((aligned(4))) = {0x41, 0x62, 0x7A, 0x65, 0x69, 0x63, 0x68, 0x65, 0x6E, 0x0A, 0x61, 0x6E, 0x62, 0x72, 0x69, 0x6E, 0x67, 0x65, 0x6E, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_7018[20] __attribute__((aligned(8))) = {0x50, 0x6F, 0x73, 0x65, 0x72, 0x20, 0x75, 0x6E, 0x0A, 0x65, 0x6D, 0x62, 0x6C, 0xE8, 0x6D, 0x65, 0x00, 0x00, 0x00, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_702C[16] __attribute__((aligned(4))) = {0x43, 0x6F, 0x6C, 0x6F, 0x63, 0x61, 0x72, 0x0A, 0x65, 0x73, 0x63, 0x75, 0x64, 0x6F, 0x00, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_703C[12] __attribute__((aligned(4))) = {0x41, 0x70, 0x70, 0x6C, 0x69, 0x63, 0x61, 0x0A, 0x73, 0x69, 0x6D, 0x62};
+#pragma explicit_zero_data reset
+/* pal2c:end */

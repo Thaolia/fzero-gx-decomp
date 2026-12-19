@@ -126,3 +126,26 @@ __declspec(section ".data") u8 fzgx_pad_7711_0 __attribute__((aligned(1))) = 0x0
 __declspec(section ".data") u8 fzgx_pad_7711_1 __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_7711_2 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 7714-7740 */
+extern char lbl_3_data_7714[12];
+extern char lbl_3_data_7720[12];
+extern char lbl_3_data_772C[12];
+extern char lbl_3_data_7738[8];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7714[12] __attribute__((aligned(4))) = "Panzerung\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7720[12] __attribute__((aligned(8))) = "Carrosserie\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_772C[12] __attribute__((aligned(4))) = "Carrocer\355a\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7738[8] __attribute__((aligned(8))) = "Scocca\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */
