@@ -58,7 +58,7 @@ extern const f32 lbl_3_rodata_8E0;
 extern const f32 lbl_3_rodata_8E4;
 extern const f32 lbl_3_rodata_8E8;
 extern const f32 lbl_3_rodata_8EC;
-extern const f32 lbl_3_rodata_8F0[28];
+extern const f32 lbl_3_rodata_8F0[];
 extern const f64 lbl_3_rodata_960;
 extern const f32 lbl_3_rodata_968[3];
 extern const f32 lbl_3_rodata_974[3];
@@ -290,3 +290,24 @@ extern const f32 lbl_3_rodata_E30;
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const f32 lbl_3_rodata_8B8 __attribute__((aligned(4))) = 334.0f;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 8E4-988 */
+extern const u8 fzgx_gap_c8E4[48];
+
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const u8 fzgx_gap_c8E4[48] __attribute__((aligned(4))) = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0xF0, 0x00, 0x00, 0x44, 0x20, 0x00, 0x00, 0x42, 0x78, 0x00, 0x00, 0x3F, 0xAB, 0xAB, 0xAC, 0x41, 0x00, 0x00, 0x00, 0x3E, 0x00, 0x00, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const f32 lbl_3_rodata_8F0[29] __attribute__((aligned(4))) = {
+    1.0f, 0.5f, 215.0f, 3.0f,
+    180.0f, 90.0f, 240.0f, 44.0f,
+    89.9000015f, 40.0f, 16384.0f, 65536.0f,
+    60.0f, 80.0f, 460.0f, 0.666666687f,
+    0.607843161f, -3.0f, 0.0f, 0.619607866f,
+    0.505882382f, 216.0f, 0.200000003f, 140.0f,
+    250.0f, 400.0f, 550.0f, 0.466666669f,
+    133.0f
+};
+#pragma explicit_zero_data reset
+/* pal2c:end */

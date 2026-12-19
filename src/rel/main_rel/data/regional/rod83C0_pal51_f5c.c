@@ -474,5 +474,19 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_9164 __attribute__((aligned
 __declspec(section ".rodata") const f32 lbl_1_rodata_9168 __attribute__((aligned(4))) = 112.0f;
 #pragma explicit_zero_data reset
 
+/* pal2c:begin 951C-9528 */
+extern const f32 lbl_1_rodata_951C;
+extern const f32 lbl_1_rodata_9520;
 
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const f32 lbl_1_rodata_951C __attribute__((aligned(4))) = 47.0f;
+#pragma explicit_zero_data reset
 
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const f32 lbl_1_rodata_9520 __attribute__((aligned(8))) = 155.0f;
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const u32 lbl_1_rodata_9170 __attribute__((aligned(4))) = 0x00000000U;
+#pragma explicit_zero_data reset
+/* pal2c:end */

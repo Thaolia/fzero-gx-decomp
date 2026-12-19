@@ -527,5 +527,109 @@ __declspec(section ".rodata") const Data_lbl_1_rodata_9248 lbl_1_rodata_9248 __a
 };
 #pragma explicit_zero_data reset
 
+/* pal2c:begin 966C-97A0 */
+extern char fn_1_149BF4[];
+extern char fn_1_149C2C[];
+extern char fn_1_149C64[];
+extern const f32 lbl_1_rodata_966C;
 
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const f32 lbl_1_rodata_966C __attribute__((aligned(4))) = 150.0f;
+#pragma explicit_zero_data reset
 
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const f32 lbl_1_rodata_92B8[2] __attribute__((aligned(8))) = {
+    144.0f, 0.0f
+};
+#pragma explicit_zero_data reset
+#endif
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const Data_lbl_1_rodata_92C0 lbl_1_rodata_92C0 __attribute__((aligned(8))) = {
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x3DCCCCCDU,
+    0x3F800000U,
+    0x3F800000U,
+    0x00000000U,
+    0x00000000U,
+    0x3F800000U,
+    0x3F800000U,
+    0x00000000U,
+    0x3F800000U,
+    0x04000000U,
+    0x00000000U,
+    0xFFFFFFFFU,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    (void (*)(void))&fn_1_149BF4,
+    0x00000000U
+};
+#pragma explicit_zero_data reset
+#endif
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".rodata") const Data_lbl_1_rodata_9318 lbl_1_rodata_9318 __attribute__((aligned(8))) = {
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x3DCCCCCDU,
+    0x3F800000U,
+    0x3F800000U,
+    0x00000000U,
+    0x00000000U,
+    0x3F800000U,
+    0x3F800000U,
+    0x00000000U,
+    0x3F800000U,
+    0x04000000U,
+    0x00000000U,
+    0xFFFFFFFFU,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    (void (*)(void))&fn_1_149C2C,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x3DCCCCCDU,
+    0x3F800000U,
+    0x3F800000U,
+    0x00000000U,
+    0x00000000U,
+    0x3F800000U,
+    0x3F800000U,
+    0x00000000U,
+    0x3F800000U,
+    0x04000000U,
+    0x00000000U,
+    0xFFFFFFFFU,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    (void (*)(void))&fn_1_149C64,
+    0x00000000U,
+    0x00000000U,
+    0x3F755555U,
+    0x41B80000U,
+    0x40000000U,
+    0x3F2AAAABU,
+    0x3F000000U,
+    0x3F155555U,
+    0x00000000U
+};
+#pragma explicit_zero_data reset
+#endif
+/* pal2c:end */

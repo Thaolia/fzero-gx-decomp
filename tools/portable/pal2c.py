@@ -1,6 +1,6 @@
 """pal2c.py : PAL-only retail data run (a dtk split object of the PAL REL) -> a C fragment placed by `pal_split`.
 
-  pal2c.py --new MODULE START END   fragment for the run START..END (PAL addresses, hex) of MODULE (main_rel | customize): writes src/rel/...
+  pal2c.py --new MODULE START END   fragment for the run START..END (PAL addresses, hex) of MODULE (main_rel | customize | title): writes src/rel/...
                                     /lbl_<n>_data_<START>_palonly.c and appends its regional_fragments.json entry (pal_split)
   pal2c.py --extend MODULE START END  a run that starts 4 mod 8 (no unit can start there: MWCC aligns a unit's .data to 8 and pads) is appended
                                     to the data fragment that ends at START: its C gets the run between `pal2c:begin`/`pal2c:end` markers and its
@@ -11,6 +11,9 @@
                                     rebuild them while the dtk unit of a GFZP01 split still exists
   pal2c.py --regen-ro / --check-ro  every rodata pal_split fragment again from its dtk unit (the same generator as --new-ro; --check-ro exits 1
                                     on a difference). The lfd / lfs reads of the module's PAL text decide which word pairs are doubles
+  pal2c.py --extend-ro MODULE START END  the rodata analogue of --extend: the PAL-only .rodata unit START..END (it starts 4 mod 8, so no unit can) is
+                                    appended to the .rodata fragment that ends at START, between `pal2c:begin`/`pal2c:end` markers; its entry turns from
+                                    regional_split into pal_split with the end moved to END. --regen / --check / --regen-ro / --check-ro leave it alone
   pal2c.py --regen                  every pal_split fragment again from its retail object (rewrites the sources, and the marked runs)
   pal2c.py --check                  the same without writing: exit 1 if a source differs from what the retail object gives
 
@@ -425,9 +428,10 @@ def ro_scalar(kind, chunk):
     return "u8", "0x%02X" % chunk[0]
 
 
-def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="main_rel", tag="m", reads=((), ())):
+def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="main_rel", tag="m", reads=((), ()), typed={}):
     """C text of one PAL-only rodata unit: typed objects whose host value is the retail value (f32/f64/u32 words by their dtk class), the MWCC
-    branch being the same bytes. Names another source already defines for the host are `#ifdef __MWERKS__` only."""
+    branch being the same bytes. Names another source already defines for the host are `#ifdef __MWERKS__` only. `typed`: {name: (type, members)}
+    objects the fragment's own headers already type (u32 words and function pointers), defined with that type, positional initialisers."""
     syms, rel, data = readobj(obj_path, ".rodata")
     layout = ro_layout(open(asm_path).read(), data, base)
     decl, body, typedefs, names, ext = [], [], [], [], collections.OrderedDict()
@@ -445,7 +449,10 @@ def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="
             # array to a word, so an explicit object would push everything after it
             nxt = layout[idx + 1][1]
             if nxt == addr + size and size < min(8, lowbit(nxt)): continue
-        if gap: name = "fzgx_gap_%s%X" % (tag, addr)
+        if gap and rel_in(rel, off, size):
+            # an unnamed run of retail words that carry relocations (a pointer table without a symbol): a pointer table object, not raw bytes
+            name = "fzgx_tab_%s%X" % (tag, addr); gap = False
+        elif gap: name = "fzgx_gap_%s%X" % (tag, addr)
         else: names.append(name)
         hostonly_off = (not gap) and defined_elsewhere(name)
         lines = []
@@ -454,7 +461,20 @@ def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="
             lines.append('__declspec(section ".rodata") const %s %s%s __attribute__((aligned(%d))) = %s;' % (t, n, arr, al, init))
             lines.append("#pragma explicit_zero_data reset")
         decls = []
-        if gap or all(r[0] in ("b",) for r in runs) and not rel_in(rel, off, size):
+        if name in typed:
+            tn, mem = typed[name]
+            if 4 * len(mem) != size: raise SystemExit("%s: the header type %s has %d bytes, the retail object 0x%X" % (name, tn, 4 * len(mem), size))
+            ini = []
+            for i, k in enumerate(mem):
+                r = rel.get(off + 4 * i)
+                if k == "p":
+                    if r is None or r[2]: raise SystemExit("%s: member %d is a function pointer, the retail word is not a plain relocation" % (name, i))
+                    ext.setdefault(r[1], 1); ini.append("(void (*)(void))&%s" % r[1])
+                else:
+                    if r is not None: raise SystemExit("%s: member %d is a word, the retail word carries a relocation" % (name, i))
+                    ini.append("0x%08XU" % int.from_bytes(chunk[4 * i:4 * i + 4], "big"))
+            emit(tn, name, "{\n    %s\n}" % ",\n    ".join(ini)); decls.append("extern const %s %s;" % (tn, name))
+        elif gap or all(r[0] in ("b",) for r in runs) and not rel_in(rel, off, size):
             emit("u8", name, "{%s}" % ", ".join("0x%02X" % b for b in chunk), "[%d]" % size); decls.append("extern const u8 %s[%d];" % (name, size))
         elif len(runs) == 1 and runs[0][0] == "s":
             emit("char", name, cstr(chunk[:-1]) if chunk[-1] == 0 else "{%s}" % ", ".join("0x%02X" % b for b in chunk), "[%d]" % size)
@@ -522,6 +542,8 @@ def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="
         body.append("")
         decl.extend(decls)
     extdecl = ["extern char %s[];" % t for t in ext if t not in {n for n, _, _, _, _ in layout}]
+    global LAST_PARTS
+    LAST_PARTS = dict(typedefs=typedefs, extdecl=extdecl, decl=decl, body=body)
     head = ['/* PAL fragment (M-160, pal_split): the PAL-only .rodata run 0x%X..0x%X of %s, PAL retail bytes as typed C (f32 / f64 /' % (base, base + len(data), module),
             '   u32 words by their dtk class, strings, pointer tables with the retail relocation targets), so the host reads the retail values; data scaffold,',
             '   not game code. Placed by `pal_split` (explicit PAL addresses): no USA counterpart. Objects another source already defines for the host are',
@@ -532,7 +554,9 @@ def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="
 # PAL objects the PAL host link already gets from a PAL source (linkcheck L-dup when the run defined them again): MWCC only in the run
 RO_HOST_DEFINED = {"lbl_1_rodata_26F8": "sprite_pal56w_regional.c", "lbl_1_rodata_4AE0": "memcard_pal56w_regional.c",
                    "lbl_3_rodata_740": "toolkit_pal45_regional.c", "lbl_3_rodata_744": "toolkit_pal45_regional.c",
-                   "lbl_10_rodata_158": "sel_b_pal43k_regional.c", "lbl_7_rodata_0": "story_mode_pal63w_regional.c"}
+                   "lbl_10_rodata_158": "sel_b_pal43k_regional.c", "lbl_7_rodata_0": "story_mode_pal63w_regional.c",
+                   "lbl_1_rodata_92B8": "lbl_1_rodata_83C0.c", "lbl_1_rodata_92C0": "sel_static_disp_b_regional.c",
+                   "lbl_1_rodata_9318": "sel_static_disp_b_regional.c"}
 
 
 def rel_in(rel, off, size):
@@ -565,13 +589,23 @@ def lint_allow(s):
     return "\n".join(out)
 
 
+def module_id(mod):
+    """the REL module id of `mod` (config.json of the GFZP01 split), the n of its lbl_<n>_ names"""
+    return str(next(m_["module_id"] for m_ in json.load(open(ROOT / "build" / "GFZP01" / "config.json"))["modules"] if m_["name"] == mod))
+
+
+def data_tag(mod):
+    """the infix of the generated raw-gap / table names of a .data run: c customize, m main_rel, <id>_ any other module"""
+    return {"customize": "c", "main_rel": "m"}.get(mod) or module_id(mod) + "_"
+
+
 def render(obj, mod, start, end, base=None, cut=None, existing=""):
     """C text of the retail object `obj` and its object names. Whole object: the PAL run start..end of module mod;
     with `cut` (offsets lo, hi) and `base` (the PAL address of the object's first byte): only that part."""
     syms, rel, data = readobj(obj, ".data")
     if cut is None and len(data) != end - start: raise SystemExit("%s holds 0x%X bytes, the run is 0x%X" % (obj, len(data), end - start))
     base = start if base is None else base
-    text, names = gen(obj, base, {}, tag="c" if mod == "customize" else "m", module=mod, cut=cut, tail=rel_tail(mod, base, data),
+    text, names = gen(obj, base, {}, tag=data_tag(mod), module=mod, cut=cut, tail=rel_tail(mod, base, data),
                      scalars=dict((m[2], m[1]) for m in re.finditer(r"^extern (f32|u32|s32) (\w+);", existing, re.M)))
     return lint_allow(text), names
 
@@ -597,6 +631,38 @@ def rendered_lines(mod):
         L = b.strip().splitlines()
         if L and L[0].endswith(":"): out[L[0][:-1]] = L[1:]
     return out
+
+
+def header_types(existing, names):
+    """{name: (type, members)} of the objects in `names` that a header the source includes already types as a struct of u32 words and
+    function pointers (`extern const T name;`): members 'u' (u32) or 'p' (void (*)(void))"""
+    out = {}
+    for h in re.findall(r'#include "([^"]+)"', existing):
+        p = ROOT / "include" / h
+        if not p.exists(): continue
+        t = p.read_text()
+        for n in names:
+            m = re.search(r"typedef struct \{(.*?)\} (\w+);\s*extern const \2 %s;" % re.escape(n), t, re.S)
+            if not m: continue
+            mem = []
+            for l in (x.strip() for x in m[1].splitlines()):
+                if not l: continue
+                if re.fullmatch(r"u32\s+\w+;", l): mem.append("u")
+                elif re.fullmatch(r"void \(\*\w+\)\(void\);", l): mem.append("p")
+                else: raise SystemExit("%s: member %r of %s is neither u32 nor a function pointer" % (n, l, m[2]))
+            out[n] = (m[2], mem)
+    return out
+
+
+def widen_arrays(text, decls):
+    """the source declares `extern const T n[j];` and the PAL object is `T n[k]` (another size): the earlier bound becomes `[]`"""
+    for d in decls:
+        m = re.fullmatch(r"extern (const )?([\w ]+?) (\w+)\[(\d+)\];", d)
+        if not m: continue
+        old = re.search(r"^extern %s%s %s\[(\d*)\];$" % (re.escape(m[1] or ""), re.escape(m[2]), m[3]), text, re.M)
+        if old and old[1] != m[4]:
+            text = text[:old.start()] + "extern %s%s %s[];" % (m[1] or "", m[2], m[3]) + text[old.end():]
+    return text
 
 
 RUN_RE = re.compile(r"/\* pal2c:begin (\w+)-(\w+) \*/\n(.*?)/\* pal2c:end \*/\n", re.S)
@@ -626,6 +692,40 @@ def main(argv):
         new = []
         for l in idx[u["source"]]:
             m = re.match(r"(\t\.data\s+start:0x\w+ end:0x)%08X(.*)" % start, l)
+            new.append("%s%08X%s" % (m[1], end, m[2]) if m else l)
+        u.pop("regional_split", None); u["pal_split"] = new
+        u["symbols"] = u["symbols"] + [n for n in names if n not in u["symbols"]]
+        frag_path.write_text(json.dumps(frags, indent=2) + "\n")
+        print(u["source"], "+", len(names), "objects")
+        return 0
+    if len(argv) == 4 and argv[0] == "--extend-ro":
+        mod, start, end = argv[1], int(argv[2], 16), int(argv[3], 16)
+        idx = rendered_lines(mod)
+        owner = [u for u in frags if u["module"] == mod and u.get("data") and not u.get("tu") and
+                 any(re.match(r"\t\.rodata\s+start:0x\w+ end:0x%08X" % start, l) for l in idx.get(u["source"], []))]
+        if len(owner) != 1: raise SystemExit("no single .rodata fragment of %s ends at 0x%X in the PAL splits (run configure.py --version GFZP01 first)" % (mod, start))
+        u = owner[0]
+        if not all(l.lstrip().startswith(".rodata") for l in idx[u["source"]]): raise SystemExit("%s holds sections other than .rodata" % u["source"])
+        src = ROOT / "src" / u["source"]
+        text = src.read_text()
+        if "pal2c:begin %X-%X " % (start, end) in text: raise SystemExit("already extended")
+        unit = "auto_03_%08X_rodata" % start
+        asm = ROOT / "build" / "GFZP01" / mod / "asm" / (unit + ".s")
+        m = re.search(r"# 0x([0-9A-Fa-f]+)\.\.0x([0-9A-Fa-f]+) \| size: 0x([0-9A-Fa-f]+)", asm.read_text())
+        if int(m[1], 16) != start or int(m[2], 16) != end: raise SystemExit("%s is 0x%s..0x%s, not 0x%X..0x%X" % (unit, m[1], m[2], start, end))
+        objs = str(ROOT / "build" / "GFZP01" / mod / "obj" / (unit + ".o"))
+        own = [n for n, _, _, _, _ in ro_layout(asm.read_text(), readobj(objs, ".rodata")[2], start) if not n.startswith(("gap_", "pad_"))]
+        other = {n for n in own if n in RO_HOST_DEFINED}
+        typed = header_types(text, own)
+        _, names = gen_ro(str(asm), objs, start, defined_elsewhere=lambda n: n in other, module=mod, tag=data_tag(mod), typed=typed, reads=ro_reads(mod))
+        if other: print("host-defined elsewhere (MWCC only here):", ", ".join(sorted(other)))
+        if typed: print("typed by the fragment's headers:", ", ".join(sorted(typed)))
+        text = widen_arrays(text, LAST_PARTS["decl"])
+        body = appended(text)
+        src.write_text(text.rstrip("\n") + "\n\n/* pal2c:begin %X-%X */\n" % (start, end) + body + "/* pal2c:end */\n")
+        new = []
+        for l in idx[u["source"]]:
+            m = re.match(r"(\t\.rodata\s+start:0x\w+ end:0x)%08X(.*)" % start, l)
             new.append("%s%08X%s" % (m[1], end, m[2]) if m else l)
         u.pop("regional_split", None); u["pal_split"] = new
         u["symbols"] = u["symbols"] + [n for n in names if n not in u["symbols"]]
@@ -665,8 +765,28 @@ def main(argv):
         bad = 0
         for u in frags:
             ps = u.get("pal_split") or []
-            if not ps or not ps[0].lstrip().startswith(".rodata") or RUN_RE.search((ROOT / "src" / u["source"]).read_text()): continue
+            if not ps or not ps[0].lstrip().startswith(".rodata"): continue
             mod = u["module"]
+            cur = (ROOT / "src" / u["source"]).read_text()
+            if RUN_RE.search(cur):
+                # a rodata fragment that got runs appended (--extend-ro): only the marked runs are generated
+                new, pos = "", 0
+                for m in RUN_RE.finditer(cur):
+                    lo, hi = int(m[1], 16), int(m[2], 16)
+                    asm = ROOT / "build" / "GFZP01" / mod / "asm" / ("auto_03_%08X_rodata.s" % lo)
+                    if not asm.exists(): print("no dtk unit for", u["source"], "run", m[1]); bad += 1; new = None; break
+                    objs = str(ROOT / "build" / "GFZP01" / mod / "obj" / ("auto_03_%08X_rodata.o" % lo))
+                    own = [n for n, _, _, _, _ in ro_layout(asm.read_text(), readobj(objs, ".rodata")[2], lo) if not n.startswith(("gap_", "pad_"))]
+                    other = {n for n in own if n in RO_HOST_DEFINED}
+                    gen_ro(str(asm), objs, lo, defined_elsewhere=lambda n: n in other, module=mod, tag=data_tag(mod), typed=header_types(cur[:m.start()], own),
+                           reads=ro_reads(mod))
+                    new += cur[pos:m.start(3)] + appended(cur[:m.start()]); pos = m.end(3)
+                if new is None: continue
+                text = new + cur[pos:]
+                if cur != text:
+                    bad += 1; print(("differs: " if argv[0] == "--check-ro" else "written: ") + u["source"])
+                    if argv[0] == "--regen-ro": (ROOT / "src" / u["source"]).write_text(text)
+                continue
             start = int(re.search(r"start:0x([0-9A-Fa-f]+)", ps[0])[1], 16)
             unit = "auto_03_%08X_rodata" % start
             asm = ROOT / "build" / "GFZP01" / mod / "asm" / (unit + ".s")
@@ -691,9 +811,9 @@ def main(argv):
         unit = "auto_03_%08X_rodata" % start
         asm = ROOT / "build" / "GFZP01" / mod / "asm" / (unit + ".s")
         mid = re.search(r"\blbl_(\d+)_", asm.read_text())
-        mid = mid[1] if mid else str(next(m_["module_id"] for m_ in json.load(open(ROOT / "build" / "GFZP01" / "config.json"))["modules"] if m_["name"] == mod))
+        mid = mid[1] if mid else module_id(mod)
         pre = "lbl_%s_rodata" % mid
-        source = ("rel/main_rel/data/regional/" if mod == "main_rel" else "rel/%s/regional/" % mod) + "%s_%X_palonly.c" % (pre, start)
+        source = ("rel/%s/data/regional/" % mod if mod in ("main_rel", "title") else "rel/%s/regional/" % mod) + "%s_%X_palonly.c" % (pre, start)
         if any(u["source"] == source for u in frags): raise SystemExit("%s exists" % source)
         m = re.search(r"# 0x([0-9A-Fa-f]+)\.\.0x([0-9A-Fa-f]+) \| size: 0x([0-9A-Fa-f]+)", asm.read_text())
         lo, hi = int(m[1], 16), int(m[2], 16)
@@ -716,8 +836,8 @@ def main(argv):
     if len(argv) == 4 and argv[0] == "--new":
         # a new fragment from the dtk auto object of the run: pal2c.py --new MODULE START END (hex, PAL addresses)
         mod, start, end = argv[1], int(argv[2], 16), int(argv[3], 16)
-        pre = "lbl_3_data" if mod == "customize" else "lbl_1_data"
-        source = ("rel/customize/regional/" if mod == "customize" else "rel/main_rel/data/regional/") + "%s_%X_palonly.c" % (pre, start)
+        pre = "lbl_%s_data" % {"customize": "3", "main_rel": "1"}.get(mod, module_id(mod))
+        source = ("rel/customize/regional/" if mod == "customize" else "rel/%s/data/regional/" % mod) + "%s_%X_palonly.c" % (pre, start)
         if any(u["source"] == source for u in frags): raise SystemExit("%s exists" % source)
         text, names = render(str(ROOT / "build" / "GFZP01" / mod / "obj" / ("auto_04_%08X_data.o" % start)), mod, start, end)
         (ROOT / "src" / source).parent.mkdir(parents=True, exist_ok=True)
