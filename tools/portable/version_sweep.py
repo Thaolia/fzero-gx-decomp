@@ -164,6 +164,19 @@ class World:
 
         configure.py `render_version_config`, line for line, with `sys.exit` turned into a reason."""
         us, rg, blocks, by_sec, rgs = self.module(u["module"])
+        if u.get("pal_split"):
+            # explicit addresses of this version (configure.py moves nothing); only dtk's rule about a cut inside a symbol applies
+            moved = []
+            for line in u["pal_split"]:
+                r = SPLIT_LINE.fullmatch(line)
+                if not r or not re.fullmatch(r"( align:\d+)?", r.group(6)):
+                    return None, "malformed", line.strip()
+                sec, start, end = r.group(2), int(r.group(3), 16), int(r.group(5), 16)
+                for x, y, name in rgs.get(sec, []):
+                    if (x < start < y) or (x < end < y):
+                        return None, "size", "%s %X-%X cuts %s (%X-%X) of %s" % (sec, start, end, name, x, y, self.version)
+                moved.append((sec, start, end))
+            return moved, "ok", ""
         lines = u.get("regional_split", blocks.get(u["source"]))
         if lines is None:
             return None, "nosplit", ""

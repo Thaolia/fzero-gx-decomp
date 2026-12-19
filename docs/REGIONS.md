@@ -30,6 +30,12 @@ their retail files byte for byte.
   gets its GFZE01 split ranges, each moved by the address difference of the symbols named
   in both versions inside that range. If those symbols do not all move by the same amount,
   configure stops and names the unit.
+  A fragment whose bytes exist only in that version (a PAL-only data run between shared
+  objects: no shared symbol gives it a USA interval, hence no delta) says its split lines
+  at the version's own addresses with `pal_split` instead of `regional_split`
+  (`config/GFZE01/regional_fragments.json`, exactly one of the two keys per entry).
+  Nothing is moved; dtk still refuses a cut inside a symbol and the version's
+  `dtk shasum` gates the bytes. USA never reads the key.
 - **Region differences go in the shared source**, so a file stays one file and one unit in
   every version. `include/version.h` follows Wind Waker's `global.h`:
 

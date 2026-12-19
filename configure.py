@@ -346,7 +346,8 @@ CANONICAL_VERSION = VERSIONS[DEFAULT_VERSION]
 CANONICAL_UNITS = Path("config") / CANONICAL_VERSION / "units.json"
 REGIONAL_FRAGMENTS = CANONICAL_UNITS.with_name("regional_fragments.json")
 # Fragments use the standard unit schema plus `regional_split` (canonical
-# addresses) and, for a retained whole object, an optional `compile_source`.
+# addresses) or `pal_split` (the version's own addresses, for PAL-only retail
+# bytes) and, for a retained whole object, an optional `compile_source`.
 
 
 def unit_matches(u: Dict[str, Any], version: str) -> bool:
@@ -366,7 +367,7 @@ def version_units() -> List[Dict[str, Any]]:
             versions = u.get("matching_for", [])
             if (u.get("status") != "matching" or not versions or
                     not set(versions) <= set(VERSIONS) - {CANONICAL_VERSION} or
-                    not u.get("regional_split")):
+                    bool(u.get("regional_split")) == bool(u.get("pal_split"))):
                 sys.exit(f"Invalid regional fragment: {u['source']}")
         units.extend(fragments)
     seen = set()
@@ -431,6 +432,16 @@ def render_version_config(units: List[Dict[str, Any]]) -> Path:
             # Keep verified regional fragments when USA replaces their splits
             # with a whole TU. Their addresses still go through the same
             # symbol-based translation as the shared splits.
+            if u.get("pal_split"):
+                # Split lines at this version's own addresses, for retail bytes that exist only here (PAL-only
+                # data between shared objects): no shared symbol gives a USA interval or a delta, so nothing is moved.
+                # dtk still refuses a cut inside a symbol, and the version's shasum gates the result.
+                for line in u["pal_split"]:
+                    if not re.fullmatch(r"\t\.\w+\s+start:0x[0-9A-F]+ end:0x[0-9A-F]+( align:\d+)?", line):
+                        sys.exit(f"{config.version}: cannot read pal_split line {line!r}")
+                start = min(int(re.search(r"start:0x([0-9A-F]+)", x).group(1), 16) for x in u["pal_split"])
+                body.append((start, f"{u['source']}:\n" + "\n".join(u["pal_split"])))
+                continue
             lines = u.get("regional_split", blocks.get(u["source"]))
             if lines is None:
                 sys.exit(f"{config.version}: {u['source']} has no {CANONICAL_VERSION} split")
