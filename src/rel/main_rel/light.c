@@ -194,6 +194,13 @@ void fn_1_7BB80(LightObj *obj, u32 mask) {
         OSPanic("light.c", 121, "light obj over.");
     }
     lbl_1_bss_6D7C4[lbl_1_bss_6D7BC] = *obj;
+#ifndef __MWERKS__
+    /* the first three words of a GXLightObj are reserved and GXInitLight* never writes them: a caller's local object holds stack garbage there,
+       which the host would copy into the light array (two hosts then differ in those words) */
+    lbl_1_bss_6D7C4[lbl_1_bss_6D7BC].data[0] = 0;
+    lbl_1_bss_6D7C4[lbl_1_bss_6D7BC].data[1] = 0;
+    lbl_1_bss_6D7C4[lbl_1_bss_6D7BC].data[2] = 0;
+#endif
     bit = light_highest_bit(mask);
     lbl_1_bss_6D7D0[bit] = lbl_1_bss_6D7BC;
     fn_800356B8(obj, mask);
