@@ -94,7 +94,26 @@ extern u32 fn_1_D0790(void);
 extern void fn_8_8C80(void);
 
 #include "font.h"
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's scene table has a thirteenth record (the 50 / 60 Hz screen, defined below); the generated header declares the USA layout, so its extern
+ * is set aside under another name and PAL declares its own */
+#define lbl_8_data_318 lbl_8_data_318_usa_layout
+#endif
 #include "rel/title/data/lbl_8_data_318.h"
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#undef lbl_8_data_318
+typedef struct {
+    u8 *name;
+    void (*init)(void);
+    void (*update)(void);
+    void (*end)(void);
+} TitleSceneRecord;
+typedef struct {
+    TitleSceneRecord record[13];
+    u32 trailer[23];
+} Data_lbl_8_data_318_pal;
+extern Data_lbl_8_data_318_pal lbl_8_data_318;
+#endif
 struct TitleRodata {
     f32 unk0;
     f32 unk4;
@@ -409,6 +428,9 @@ extern void fn_1_F7A20(void);
 extern TitleColor fn_800081C8(TitleColor, TitleColor, f32);
 extern void fn_8006CE1C(f32);
 extern void fn_8_1394(void);
+#ifdef VERSION_GFZP01
+extern void fn_8_1400(void);
+#endif
 extern f32 fn_8_1FB0(f32 arg0);
 extern void fn_8_2124(u32 arg0, u8 *arg1, f32 arg2);
 extern void fn_8_2660(f32 arg0, f32 arg1, f32 arg2);
@@ -960,7 +982,16 @@ extern void fn_8_BE0(void);
 extern void fn_8_BE4(void);
 extern void fn_8_EC4(void);
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL .data 0x318: the name of the thirteenth record */
+char rgn_lbl_8_data_318[12] __attribute__((aligned(4))) = "sel50_60";
+extern void fn_8_2454(void);
+extern void fn_8_2494(void);
+extern void fn_8_24DC(void);
+Data_lbl_8_data_318_pal lbl_8_data_318 __attribute__((aligned(8))) = {
+#else
 __declspec(section ".data") Data_lbl_8_data_318 lbl_8_data_318 __attribute__((aligned(8))) = {
+#endif
     (u8 *)&lbl_8_data_2B4,
     fn_8_1F74,
     (void (*)(void))fn_8_1FB0,
@@ -975,7 +1006,12 @@ __declspec(section ".data") Data_lbl_8_data_318 lbl_8_data_318 __attribute__((al
     fn_8_1F64,
     (u8 *)&lbl_8_data_2CC,
     fn_8_1344,
+#ifdef VERSION_GFZP01
+    /* PAL: the intro state is retail fn_8_1400, fn_8_1394's twin with the timeline scaled to 50 Hz */
+    (void (*)(void))fn_8_1400,
+#else
     (void (*)(void))fn_8_1394,
+#endif
     fn_8_1C08,
     (u8 *)&lbl_8_data_2D4,
     fn_8_1C0C,
@@ -1009,6 +1045,12 @@ __declspec(section ".data") Data_lbl_8_data_318 lbl_8_data_318 __attribute__((al
     fn_8_5B44,
     fn_8_5C4C,
     fn_8_5C50,
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    (u8 *)&rgn_lbl_8_data_318,
+    fn_8_2454,
+    fn_8_2494,
+    fn_8_24DC,
+#endif
     TITLE_HALF_WORDS(0x2B200000U),
     TITLE_HALF_WORDS(0x012C0006U),
     TITLE_TEXT_WORD(0x4E494E54U),
@@ -7866,12 +7908,32 @@ extern void fn_80007AB4(TitleColor);
 #endif
 extern s32 fn_1_4E724(FontDrawPacket *);
 
+#ifdef VERSION_GFZP01
+/* PAL only: the 12-byte main_rel .bss object lbl_1_bss_7031C (retail fn_1_A721C / fn_1_A728C): unk_0 is set by the logo scene from the TV format
+ * and picks the next scene (fn_8_EC4); unk_2 is the 0 / 1 choice, unk_4 a frame counter (the choice screen shows (600 - unk_4) / 60 + 1 as a
+ * countdown), unk_6 the mode (0 choice screen, 1 second screen that prints 50 or 60, 2 done: fn_8_2454 / fn_8_2494); unk_8 is OSGetEuRgb60Mode,
+ * written by main_rel's _prolog. fn_1_A721C sets unk_2 from lbl_801A9B54 != 0 and clears unk_4 and unk_6 */
+struct fn_8_2454_lbl_1_bss_7031C {
+    s16 unk_0;
+    s16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+    s16 unk_8;
+    s16 unk_A;
+};
+
+extern struct fn_8_2454_lbl_1_bss_7031C lbl_1_bss_7031C;
+extern u32 VIGetTvFormat(void);
+#endif
 
 void fn_8_EC4(void) {
     s32 step;
     u16 timer;
     s32 mode;
     FontDrawPacket packet;
+#ifdef VERSION_GFZP01
+    u32 tv_format;
+#endif
 
     fn_1_52070(320);
     fn_80005E0C();
@@ -7917,7 +7979,11 @@ void fn_8_EC4(void) {
             return;
         }
         if (lbl_801A66BA) {
+#ifdef VERSION_GFZP01
+            lbl_1_bss_96A = lbl_1_bss_7031C.unk_0 != 0 ? 0xa5 : 0x99;
+#else
             lbl_1_bss_96A = 0x99;
+#endif
             lbl_801A66BA = 0;
         } else {
             mode = (*(struct fn_8_EC4_Bss58 *)&lbl_1_bss_58).unk15;
@@ -7958,6 +8024,10 @@ void fn_8_EC4(void) {
             return;
         }
         fn_1_4A00(0, 0xf, (void *)_prolog__fzgx_obj_lbl_8_bss_238);
+#ifdef VERSION_GFZP01
+        tv_format = VIGetTvFormat();
+        lbl_1_bss_7031C.unk_0 = tv_format == 1 || tv_format == 5;
+#endif
         _prolog__lbl_8_bss_238__fzgx_offset_9 = 1;
         fn_1_52088();
         return;
@@ -8402,14 +8472,21 @@ void fn_8_1C14(void) {
 
 extern u32 fn_1_4706C(void);
 
-
+#ifdef VERSION_GFZP01
+/* PAL scales the frame count by the 50/60 Hz mode (retail fn_8_1F44 calls fn_80008E30; the USA code stores the constant) */
+extern u32 fn_80008E30(u32);
+#endif
 
 void fn_8_1C18(void) {
     TitleState *p_lbl_8_bss_0;
     p_lbl_8_bss_0 = &TITLE_STATE;
     fn_8006CE1C((0.0f));
     fn_1_4A00(1, 15, (void *)p_lbl_8_bss_0->unk_238);
+#ifdef VERSION_GFZP01
+    lbl_1_bss_970 = fn_80008E30(600);
+#else
     lbl_1_bss_970 = 600;
+#endif
     fn_1_4706C();
     fn_1_7B084(p_lbl_8_bss_0->unk_224, 0);
     fn_1_9A958(p_lbl_8_bss_0->unk_224, 0);
@@ -8612,6 +8689,34 @@ f32 fn_8_1FB0(f32 arg0) {
 // fn_8_2120: empty in retail (single blr).
 void fn_8_2120(void) {
 }
+
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* A4 lot: the PAL "sel50_60" scene (a 50 / 60 Hz screen: its main_rel code prints a countdown and 50 or 60), retail fn_8_2454 / fn_8_2494 / fn_8_24DC (PAL .text 0x2454..0x24E0).
+ * No USA twin: PAL's scene table (lbl_8_data_318) has a thirteenth entry {name "sel50_60", init, update, end} after the twelve USA ones.
+ * Host-only: the retail asm is linked under MWCC for PAL, so these are read against it, not compiled to it. Retail's fn_8_2450 (the end hook of
+ * the first entry) is fn_8_2120. */
+extern void fn_1_A721C(void);
+extern s16 rgn_fn_1_A728C(void);
+
+/* init: the frame setup the neighbouring scenes start with (fn_8_1F74), then the screen's own state reset (main_rel, PAL only) unless its mode is already 2 */
+void fn_8_2454(void) {
+    fn_8006CE1C(lbl_8_rodata_C);
+    if (lbl_1_bss_7031C.unk_6 != 2) {
+        fn_1_A721C();
+    }
+}
+
+/* update: requests scene 0x9A when the screen's mode is 2 or its own update (main_rel, PAL only) returns non-zero */
+void fn_8_2494(void) {
+    if (lbl_1_bss_7031C.unk_6 == 2 || rgn_fn_1_A728C() != 0) {
+        lbl_1_bss_96A = 0x9A;
+    }
+}
+
+/* end: empty in retail (single blr) */
+void fn_8_24DC(void) {
+}
+#endif
 /* fzgx:end fn_8_2120 */
 
 /* fzgx:begin fn_8_2124 */
@@ -9841,15 +9946,212 @@ void fn_8_5810(void) {
         }                                                                  \
     }
 
+/* ---- A3 lot (PAL): retail fn_8_5C14 is this function with per-language code tables ----
+ * PAL's first two tables (full-width capitals / small letters, mapped to one result byte) carry the accented letters of the
+ * language: retail switches on lbl_801A66B4 (1 German, 2 French, 3 Spanish, 4 Italian, 0 and every other value English), parks the
+ * four chosen table pointers in the title state at +0x290..+0x29C (nothing else reads them) and then searches them like the USA
+ * code; the third and fourth tables (symbols, digits) are the same for all languages. The search loops are the same four
+ * FIND_CODE loops with the PAL lengths. Read against the PAL asm, not executed; MWCC never builds this arm for PAL (the retail asm
+ * is linked). */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL: per-language tables of the retail data run at lbl_8_data_10FF8 (+0x14): each set maps the two-byte codes of its
+ * first / second code table (full-width capitals / small letters of that language) to one result byte, as the USA tables above
+ * do for English. Written as `static` host data; each table names its retail place (offset in lbl_8_data_0 + 0x10000). */
+typedef struct TitlePalCodeSet {
+    const u8 *code_a;
+    const u8 *code_b;
+    const char *res_a;
+    const char *res_b;
+    s32 len_a;
+    s32 len_b;
+} TitlePalCodeSet;
+
+static const u8 title_pal_code_a_en[60] = {
+    0x82, 0x60, 0x82, 0x61, 0x82, 0x62, 0x82, 0x63,
+    0x82, 0x64, 0x82, 0x65, 0x82, 0x66, 0x82, 0x67,
+    0x82, 0x68, 0x82, 0x69, 0x82, 0x6A, 0x82, 0x6B,
+    0x82, 0x6C, 0x82, 0x6D, 0x82, 0x6E, 0x82, 0x6F,
+    0x82, 0x70, 0x82, 0x71, 0x82, 0x72, 0x82, 0x73,
+    0x82, 0x74, 0x82, 0x75, 0x82, 0x76, 0x82, 0x77,
+    0x82, 0x78, 0x82, 0x79, 0x81, 0xE7, 0x81, 0xE8,
+    0x00, 0x00, 0x00, 0x00,
+}; /* retail +0x100C */
+static const u8 title_pal_code_b_en[60] = {
+    0x82, 0x81, 0x82, 0x82, 0x82, 0x83, 0x82, 0x84,
+    0x82, 0x85, 0x82, 0x86, 0x82, 0x87, 0x82, 0x88,
+    0x82, 0x89, 0x82, 0x8A, 0x82, 0x8B, 0x82, 0x8C,
+    0x82, 0x8D, 0x82, 0x8E, 0x82, 0x8F, 0x82, 0x90,
+    0x82, 0x91, 0x82, 0x92, 0x82, 0x93, 0x82, 0x94,
+    0x82, 0x95, 0x82, 0x96, 0x82, 0x97, 0x82, 0x98,
+    0x82, 0x99, 0x82, 0x9A, 0x81, 0xE7, 0x81, 0xE8,
+    0x00, 0x00, 0x00, 0x00,
+}; /* retail +0x1048 */
+static const char title_pal_res_a_en[32] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ  "; /* retail +0x1084 */
+static const char title_pal_res_b_en[32] = "abcdefghijklmnopqrstuvwxyz  "; /* retail +0x10A4 */
+static const u8 title_pal_code_a_de[64] = {
+    0x82, 0x60, 0x82, 0x61, 0x82, 0x62, 0x82, 0x63,
+    0x82, 0x64, 0x82, 0x65, 0x82, 0x66, 0x82, 0x67,
+    0x82, 0x68, 0x82, 0x69, 0x82, 0x6A, 0x82, 0x6B,
+    0x82, 0x6C, 0x82, 0x6D, 0x82, 0x6E, 0x82, 0x6F,
+    0x82, 0x70, 0x82, 0x71, 0x82, 0x72, 0x82, 0x73,
+    0x82, 0x74, 0x82, 0x75, 0x82, 0x76, 0x82, 0x77,
+    0x82, 0x78, 0x82, 0x79, 0x86, 0xC4, 0x86, 0xD6,
+    0x86, 0xDC, 0x81, 0xE7, 0x81, 0xE8, 0x00, 0x00,
+}; /* retail +0x10C4 */
+static const u8 title_pal_code_b_de[68] = {
+    0x82, 0x81, 0x82, 0x82, 0x82, 0x83, 0x82, 0x84,
+    0x82, 0x85, 0x82, 0x86, 0x82, 0x87, 0x82, 0x88,
+    0x82, 0x89, 0x82, 0x8A, 0x82, 0x8B, 0x82, 0x8C,
+    0x82, 0x8D, 0x82, 0x8E, 0x82, 0x8F, 0x82, 0x90,
+    0x82, 0x91, 0x82, 0x92, 0x82, 0x93, 0x82, 0x94,
+    0x82, 0x95, 0x82, 0x96, 0x82, 0x97, 0x82, 0x98,
+    0x82, 0x99, 0x82, 0x9A, 0x86, 0xDF, 0x86, 0xE4,
+    0x86, 0xF6, 0x86, 0xFC, 0x81, 0xE7, 0x81, 0xE8,
+    0x00, 0x00, 0x00, 0x00,
+}; /* retail +0x1104 */
+static const char title_pal_res_a_de[32] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\xC4\xD6\xDC  "; /* retail +0x1148 */
+static const char title_pal_res_b_de[36] = "abcdefghijklmnopqrstuvwxyz\xDF\xE4\xF6\xFC  "; /* retail +0x1168 */
+static const u8 title_pal_code_a_fr[92] = {
+    0x82, 0x60, 0x82, 0x61, 0x82, 0x62, 0x82, 0x63,
+    0x82, 0x64, 0x82, 0x65, 0x82, 0x66, 0x82, 0x67,
+    0x82, 0x68, 0x82, 0x69, 0x82, 0x6A, 0x82, 0x6B,
+    0x82, 0x6C, 0x82, 0x6D, 0x82, 0x6E, 0x82, 0x6F,
+    0x82, 0x70, 0x82, 0x71, 0x82, 0x72, 0x82, 0x73,
+    0x82, 0x74, 0x82, 0x75, 0x82, 0x76, 0x82, 0x77,
+    0x82, 0x78, 0x82, 0x79, 0x86, 0xC2, 0x86, 0xC0,
+    0x86, 0xC4, 0x86, 0xC7, 0x86, 0xC9, 0x86, 0xC8,
+    0x86, 0xCA, 0x86, 0xCB, 0x86, 0xCE, 0x86, 0xCF,
+    0x86, 0xD4, 0x86, 0xBD, 0x86, 0xD6, 0x86, 0xD9,
+    0x86, 0xDB, 0x86, 0xDC, 0x81, 0xE7, 0x81, 0xE8,
+    0x00, 0x00, 0x00, 0x00,
+}; /* retail +0x118C */
+static const u8 title_pal_code_b_fr[92] = {
+    0x82, 0x81, 0x82, 0x82, 0x82, 0x83, 0x82, 0x84,
+    0x82, 0x85, 0x82, 0x86, 0x82, 0x87, 0x82, 0x88,
+    0x82, 0x89, 0x82, 0x8A, 0x82, 0x8B, 0x82, 0x8C,
+    0x82, 0x8D, 0x82, 0x8E, 0x82, 0x8F, 0x82, 0x90,
+    0x82, 0x91, 0x82, 0x92, 0x82, 0x93, 0x82, 0x94,
+    0x82, 0x95, 0x82, 0x96, 0x82, 0x97, 0x82, 0x98,
+    0x82, 0x99, 0x82, 0x9A, 0x86, 0xE2, 0x86, 0xE0,
+    0x86, 0xE4, 0x86, 0xE7, 0x86, 0xE9, 0x86, 0xE8,
+    0x86, 0xEA, 0x86, 0xEB, 0x86, 0xEE, 0x86, 0xEF,
+    0x86, 0xF4, 0x86, 0xBE, 0x86, 0xF6, 0x86, 0xF9,
+    0x86, 0xFB, 0x86, 0xFC, 0x81, 0xE7, 0x81, 0xE8,
+    0x00, 0x00, 0x00, 0x00,
+}; /* retail +0x11E8 */
+static const char title_pal_res_a_fr[48] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\xC2\xC0\xC4\xC7\xC9\xC8\xCA\xCB\xCE\xCF\xD4\xBD\xD6\xD9\xDB\xDC  "; /* retail +0x1244 */
+static const char title_pal_res_b_fr[48] = "abcdefghijklmnopqrstuvwxyz\xE2\xE0\xE4\xE7\xE9\xE8\xEA\xEB\xEE\xEF\xF4\xBE\xF6\xF9\xFB\xFC  "; /* retail +0x1274 */
+static const u8 title_pal_code_a_es[72] = {
+    0x82, 0x60, 0x82, 0x61, 0x82, 0x62, 0x82, 0x63,
+    0x82, 0x64, 0x82, 0x65, 0x82, 0x66, 0x82, 0x67,
+    0x82, 0x68, 0x82, 0x69, 0x82, 0x6A, 0x82, 0x6B,
+    0x82, 0x6C, 0x82, 0x6D, 0x82, 0x6E, 0x82, 0x6F,
+    0x82, 0x70, 0x82, 0x71, 0x82, 0x72, 0x82, 0x73,
+    0x82, 0x74, 0x82, 0x75, 0x82, 0x76, 0x82, 0x77,
+    0x82, 0x78, 0x82, 0x79, 0x86, 0xC1, 0x86, 0xC9,
+    0x86, 0xCD, 0x86, 0xD1, 0x86, 0xD3, 0x86, 0xDA,
+    0x86, 0xDC, 0x81, 0xE7, 0x81, 0xE8, 0x00, 0x00,
+}; /* retail +0x12A4 */
+static const u8 title_pal_code_b_es[72] = {
+    0x82, 0x81, 0x82, 0x82, 0x82, 0x83, 0x82, 0x84,
+    0x82, 0x85, 0x82, 0x86, 0x82, 0x87, 0x82, 0x88,
+    0x82, 0x89, 0x82, 0x8A, 0x82, 0x8B, 0x82, 0x8C,
+    0x82, 0x8D, 0x82, 0x8E, 0x82, 0x8F, 0x82, 0x90,
+    0x82, 0x91, 0x82, 0x92, 0x82, 0x93, 0x82, 0x94,
+    0x82, 0x95, 0x82, 0x96, 0x82, 0x97, 0x82, 0x98,
+    0x82, 0x99, 0x82, 0x9A, 0x86, 0xE1, 0x86, 0xE9,
+    0x86, 0xED, 0x86, 0xF1, 0x86, 0xF3, 0x86, 0xFA,
+    0x86, 0xFC, 0x81, 0xE7, 0x81, 0xE8, 0x00, 0x00,
+}; /* retail +0x12EC */
+static const char title_pal_res_a_es[36] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\xC1\xC9\xCD\xD1\xD3\xDA\xDC  "; /* retail +0x1334 */
+static const char title_pal_res_b_es[36] = "abcdefghijklmnopqrstuvwxyz\xE1\xE9\xED\xF1\xF3\xFA\xFC  "; /* retail +0x1358 */
+static const u8 title_pal_code_a_it[72] = {
+    0x82, 0x60, 0x82, 0x61, 0x82, 0x62, 0x82, 0x63,
+    0x82, 0x64, 0x82, 0x65, 0x82, 0x66, 0x82, 0x67,
+    0x82, 0x68, 0x82, 0x69, 0x82, 0x6A, 0x82, 0x6B,
+    0x82, 0x6C, 0x82, 0x6D, 0x82, 0x6E, 0x82, 0x6F,
+    0x82, 0x70, 0x82, 0x71, 0x82, 0x72, 0x82, 0x73,
+    0x82, 0x74, 0x82, 0x75, 0x82, 0x76, 0x82, 0x77,
+    0x82, 0x78, 0x82, 0x79, 0x86, 0xC0, 0x86, 0xC8,
+    0x86, 0xC9, 0x86, 0xCC, 0x86, 0xD2, 0x86, 0xD9,
+    0x81, 0xE7, 0x81, 0xE8, 0x00, 0x00, 0x00, 0x00,
+}; /* retail +0x137C */
+static const u8 title_pal_code_b_it[72] = {
+    0x82, 0x81, 0x82, 0x82, 0x82, 0x83, 0x82, 0x84,
+    0x82, 0x85, 0x82, 0x86, 0x82, 0x87, 0x82, 0x88,
+    0x82, 0x89, 0x82, 0x8A, 0x82, 0x8B, 0x82, 0x8C,
+    0x82, 0x8D, 0x82, 0x8E, 0x82, 0x8F, 0x82, 0x90,
+    0x82, 0x91, 0x82, 0x92, 0x82, 0x93, 0x82, 0x94,
+    0x82, 0x95, 0x82, 0x96, 0x82, 0x97, 0x82, 0x98,
+    0x82, 0x99, 0x82, 0x9A, 0x86, 0xE0, 0x86, 0xE8,
+    0x86, 0xE9, 0x86, 0xEC, 0x86, 0xF2, 0x86, 0xF9,
+    0x81, 0xE7, 0x81, 0xE8, 0x00, 0x00, 0x00, 0x00,
+}; /* retail +0x13C4 */
+static const char title_pal_res_a_it[36] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\xC0\xC8\xC9\xCC\xD2\xD9  "; /* retail +0x140C */
+static const char title_pal_res_b_it[36] = "abcdefghijklmnopqrstuvwxyz\xE0\xE8\xE9\xEC\xF2\xF9  "; /* retail +0x1430 */
+static const u8 title_pal_code_e[64] = {
+    0x81, 0x43, 0x81, 0x44, 0x81, 0x48, 0x81, 0x49,
+    0x81, 0x7B, 0x81, 0x7C, 0x81, 0x5E, 0x81, 0x5F,
+    0x81, 0x81, 0x81, 0x83, 0x81, 0x84, 0x81, 0x46,
+    0x81, 0x47, 0x81, 0x4C, 0x81, 0x4D, 0x81, 0x4F,
+    0x81, 0x51, 0x81, 0x62, 0x81, 0x69, 0x81, 0x6A,
+    0x81, 0x6D, 0x81, 0x6E, 0x81, 0x6F, 0x81, 0x70,
+    0x81, 0x90, 0x81, 0x93, 0x81, 0x94, 0x81, 0x95,
+    0x81, 0x96, 0x81, 0x97, 0x81, 0x40, 0x00, 0x00,
+}; /* retail +0x1454 */
+static const u8 title_pal_code_f[24] = {
+    0x82, 0x4F, 0x82, 0x50, 0x82, 0x51, 0x82, 0x52,
+    0x82, 0x53, 0x82, 0x54, 0x82, 0x55, 0x82, 0x56,
+    0x82, 0x57, 0x82, 0x58, 0x00, 0x00, 0x00, 0x00,
+}; /* retail +0x1494 */
+static const char title_pal_res_e[36] = ",.?!+-/\\=<>:;'`^_|()[]{}$%#&*@  "; /* retail +0x14AC */
+static const char title_pal_res_f[12] = "0123456789"; /* retail +0x14D0 */
+/* indexed by the language the switch of fn_8_5840 selects (0 also stands for every value outside 1..4) */
+static const TitlePalCodeSet title_pal_code_sets[5] = {
+    {title_pal_code_a_en, title_pal_code_b_en, title_pal_res_a_en, title_pal_res_b_en, 57, 57},
+    {title_pal_code_a_de, title_pal_code_b_de, title_pal_res_a_de, title_pal_res_b_de, 63, 65},
+    {title_pal_code_a_fr, title_pal_code_b_fr, title_pal_res_a_fr, title_pal_res_b_fr, 89, 89},
+    {title_pal_code_a_es, title_pal_code_b_es, title_pal_res_a_es, title_pal_res_b_es, 71, 71},
+    {title_pal_code_a_it, title_pal_code_b_it, title_pal_res_a_it, title_pal_res_b_it, 69, 69},
+};
+#endif
+/* ---- end A3 lot ---- */
+
 /* Map a two-byte code to its entry in one of four lookup tables (code pairs -> result bytes). */
 u8 *fn_8_5840(u8 *key) {
     s32 i;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    const TitlePalCodeSet *set;
 
+    switch (lbl_801A66B4) {
+    case 1:
+        set = &title_pal_code_sets[1];
+        break;
+    case 2:
+        set = &title_pal_code_sets[2];
+        break;
+    case 3:
+        set = &title_pal_code_sets[3];
+        break;
+    case 4:
+        set = &title_pal_code_sets[4];
+        break;
+    default:
+        set = &title_pal_code_sets[0];
+        break;
+    }
+    FIND_CODE(key, set->code_a, set->len_a, set->res_a)
+    FIND_CODE(key, set->code_b, set->len_b, set->res_b)
+    FIND_CODE(key, title_pal_code_e, 64, title_pal_res_e)
+    FIND_CODE(key, title_pal_code_f, 22, title_pal_res_f)
+    return 0;
+#else
     FIND_CODE(key, lbl_8_data_7CFC, 54, lbl_8_data_7DC4)
     FIND_CODE(key, lbl_8_data_7D34, 54, lbl_8_data_7DE0)
     FIND_CODE(key, lbl_8_data_7D6C, 64, lbl_8_data_7DFC)
     FIND_CODE(key, lbl_8_data_7DAC, 22, lbl_8_data_7E20)
     return 0;
+#endif
 }
 /* fzgx:end fn_8_5840 */
 
@@ -9926,3 +10228,185 @@ void fn_8_5C50(void) {
 }
 #undef FIND_CODE
 /* fzgx:end fn_8_5C50 */
+
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* A2 lot (M-160): PAL title code with no USA twin, host-only. Not built by MWCC: the retail PAL asm is linked and
+   these are read against it (auto_00_00001400_text.s), not executed. */
+
+/* fn_8_1400 (retail PAL 0x1400, 0xB34 bytes) is the PAL twin of fn_8_1394: the title's intro state. A frame
+   countdown (TITLE_STATE.unk_228) runs from the start of the intro down to 0 while a logo sprite pair fades in,
+   holds and fades out, then fades in again for the last 180 frames; every constant of the timeline is a 60 Hz frame
+   count that PAL passes through fn_80008E30 (scaled to 50 Hz), where USA writes the plain number. */
+extern u32 fn_80008E30(u32 frames);
+
+#define PAL_FRAMES(n) ((s32)fn_80008E30(n))
+#define PAL_INTRO_COUNT ((s32)TITLE_STATE.unk_228)
+/* 11040 at 60 Hz: the two scaled parts are summed, not the sum scaled */
+#define PAL_INTRO_START (PAL_FRAMES(1200) + PAL_FRAMES(9840))
+#define PAL_INTRO_FADE_IN_END (PAL_INTRO_START - PAL_FRAMES(60))
+#define PAL_INTRO_HOLD_END (PAL_INTRO_FADE_IN_END - PAL_FRAMES(300))
+#define PAL_INTRO_FADE_OUT_END (PAL_INTRO_HOLD_END - PAL_FRAMES(60))
+/* the countdown value where the closing fade-in starts, and the point it ends */
+#define PAL_OUTRO_START PAL_FRAMES(1200)
+#define PAL_OUTRO_FADE_END (PAL_OUTRO_START - PAL_FRAMES(180))
+/* draw flag set for the first (vertex callback) draw of the logo only */
+#define PAL_PACKET_VERTEX_CALLBACK 0x04000000U
+/* height and width of an image: the 14 bits above the low two of fn_1_486C4, and fn_1_48690 */
+#define PAL_IMAGE_HEIGHT(image) ((s16)((fn_1_486C4(image) >> 2) & 0x3FFF))
+
+/* One layer of the logo: the 320 x 120 sprite at `alpha` (drawn with fn_8_0 as vertex callback), then its shadow
+   sprite at 0.75 of it; the complement of `alpha` is left in TITLE_STATE.unk_220 for the rest of the screen. */
+static void fn_8_1400_logo(f32 alpha) {
+    FontDrawPacket pkt;
+
+    fn_1_52070(0x140);
+    pkt = lbl_1_rodata_26F8;
+    pkt.image = 0x300;
+    pkt.x = 320.0f;
+    pkt.y = 120.0f;
+    pkt.z = 2.0f;
+    pkt.flags = 6;
+    pkt.color[0] = 0xFF;
+    pkt.color[1] = 0xFF;
+    pkt.color[2] = 0xFF;
+    pkt.alpha = alpha;
+    pkt.flags |= PAL_PACKET_VERTEX_CALLBACK;
+    pkt.vertex_callback = (void (*)(const FontDrawPacket *packet, FontVertex *vertices))fn_8_0;
+    fn_1_4F734(&pkt);
+    pkt.alpha = 0.75f * alpha;
+    pkt.flags &= ~PAL_PACKET_VERTEX_CALLBACK;
+    pkt.image = 0x302;
+    pkt.z = 3.0f;
+    fn_1_4F734(&pkt);
+    TITLE_STATE.unk_220 = 1.0f - alpha;
+    fn_1_52088();
+}
+
+void fn_8_1400(void) {
+    Obj3C30 task;
+    FontDrawPacket pkt;
+    s16 height;
+    s16 width;
+
+    TITLE_STATE.unk_220 = 1.0f;
+
+    /* the logo fades in over 60 frames, holds for 300, fades out over 60 */
+    if (PAL_INTRO_COUNT > PAL_INTRO_FADE_IN_END && PAL_INTRO_COUNT <= PAL_INTRO_START) {
+        fn_8_1400_logo((f32)(PAL_INTRO_START - PAL_INTRO_COUNT) / (f32)PAL_FRAMES(60));
+    }
+    if (PAL_INTRO_COUNT > PAL_INTRO_HOLD_END && PAL_INTRO_COUNT <= PAL_INTRO_FADE_IN_END) {
+        fn_8_1400_logo(1.0f);
+    }
+    if (PAL_INTRO_COUNT > PAL_INTRO_FADE_OUT_END && PAL_INTRO_COUNT <= PAL_INTRO_HOLD_END) {
+        fn_8_1400_logo(1.0f - (f32)(PAL_INTRO_HOLD_END - PAL_INTRO_COUNT) / (f32)PAL_FRAMES(60));
+    }
+
+    if (fn_1_3FC38() != 0 && PAL_INTRO_COUNT == PAL_OUTRO_START) {
+        fn_1_5370(4, 0);
+        fn_1_3FC68(0);
+    }
+
+    /* the closing fade-in over 180 frames, then the logo stays */
+    if (PAL_INTRO_COUNT > PAL_OUTRO_FADE_END && PAL_INTRO_COUNT <= PAL_OUTRO_START) {
+        fn_8_1400_logo((f32)(PAL_OUTRO_START - PAL_INTRO_COUNT) / (f32)PAL_FRAMES(180));
+    }
+    if (PAL_INTRO_COUNT <= PAL_OUTRO_FADE_END) {
+        fn_8_1400_logo(1.0f);
+    }
+
+    /* unk_2 gates the 0x102 sprite drawn below. It is off in the last 180 counts (PAL only: USA has no such test; the
+       180.0f limits are not scaled), while the closing fade-in runs (count within 180 of PAL_OUTRO_START) and during
+       the first 180 counts of the intro (the two windows USA has). The copied game task (fn_1_3EF14) is a local, its
+       bit 2 follows unk_2 and is never read back */
+    fn_1_3EF14(&task);
+    if ((f32)PAL_INTRO_COUNT <= 180.0f
+        || ((f32)PAL_OUTRO_START - 180.0f <= (f32)PAL_INTRO_COUNT && PAL_INTRO_COUNT <= PAL_OUTRO_START)
+        || (f32)PAL_INTRO_START - 180.0f <= (f32)PAL_INTRO_COUNT) {
+        TITLE_STATE.unk_2 = 0;
+        task.unk_0 &= ~4U;
+    } else {
+        TITLE_STATE.unk_2 = 1;
+        task.unk_0 |= 4U;
+    }
+
+    if (PAL_INTRO_COUNT == 15 && fn_1_4C10() == 0) {
+        TITLE_STATE.unk_242 = 1;
+    }
+
+    if (TITLE_STATE.unk_242 != 0) {
+        if (fn_1_3F038() != 0) {
+            if (TITLE_STATE.unk_0 != 0) {
+                TITLE_STATE.unk_1 = 1;
+                TITLE_STATE.unk_0 = 0;
+            } else {
+                lbl_1_bss_96A = 158;
+            }
+        }
+        fn_1_52088();
+    } else {
+        fn_1_52070(0x60);
+        pkt = lbl_1_rodata_26F8;
+        pkt.image = 0x100;
+        pkt.x = 16.0f;
+        pkt.y = 464.0f;
+        pkt.z = 0.01f;
+        pkt.flags = 13;
+        fn_1_51678(&pkt, 0x100, 0, 0, 250, 34);
+        fn_1_4F734(&pkt);
+        fn_1_52088();
+
+        fn_1_52070(0x220);
+        TITLE_STATE.unk_220 = 1.0f;
+        fn_1_52088();
+
+        fn_1_52070(0x140);
+        if (TITLE_STATE.unk_2 != 0 && (lbl_801A66A0 & 0x18) != 0) {
+            pkt = lbl_1_rodata_26F8;
+            pkt.image = 0x102;
+            height = PAL_IMAGE_HEIGHT(0x102);
+            width = fn_1_48690(0x102);
+            fn_1_51678(&pkt, pkt.image, 0, (s16)(PAL_IMAGE_HEIGHT(pkt.image) * 3), width, height);
+            pkt.x = 320.0f;
+            pkt.y = 362.0f;
+            pkt.z = 1.0f;
+            pkt.flags = 6;
+            fn_1_4F734(&pkt);
+        }
+        fn_1_52088();
+
+        if (fn_1_3F038() != 0) {
+            if (TITLE_STATE.unk_0 != 0) {
+                TITLE_STATE.unk_1 = 1;
+                TITLE_STATE.unk_0 = 0;
+            } else {
+                lbl_1_bss_96A = 155;
+            }
+        }
+        fn_1_52088();
+
+        if (TITLE_STATE.unk_4 == 0.0f) {
+            fn_1_465D0((char *)lbl_8_data_478, 1);
+            fn_1_41104(1);
+            fn_1_47E54(154);
+            fn_1_47E54(155);
+            fn_1_47E54(157);
+            fn_1_47E54(161);
+            fn_1_47E54(156);
+            fn_1_47E54(162);
+            TITLE_STATE.unk_4 = 1.0f;
+        }
+    }
+}
+
+#undef PAL_FRAMES
+#undef PAL_INTRO_COUNT
+#undef PAL_INTRO_START
+#undef PAL_INTRO_FADE_IN_END
+#undef PAL_INTRO_HOLD_END
+#undef PAL_INTRO_FADE_OUT_END
+#undef PAL_OUTRO_START
+#undef PAL_OUTRO_FADE_END
+#undef PAL_PACKET_VERTEX_CALLBACK
+#undef PAL_IMAGE_HEIGHT
+/* end of the A2 lot */
+#endif

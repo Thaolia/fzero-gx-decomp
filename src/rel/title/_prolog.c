@@ -433,6 +433,11 @@ static void fzgx_data_layout_lbl_8_data_0(void) {
 }
 #pragma section code_type ".text"
 
+#ifdef VERSION_GFZP01
+/* PAL scales the step wait by the 50/60 Hz mode: retail calls fn_80008E30 here, the USA code stores the table value as is */
+extern u32 fn_80008E30(u32);
+#endif
+
 int fn_8_4D8(u32 *obj) {
     
 #ifdef __MWERKS__
@@ -454,7 +459,11 @@ int fn_8_4D8(u32 *obj) {
         (lbl_8_bss_228)--;
     } else {
         (*((s32 *)&lbl_8_bss_22C))++;
+#ifdef VERSION_GFZP01
+        lbl_8_bss_228 = fn_80008E30(steps[(*((s32 *)&lbl_8_bss_22C)) * 2]);
+#else
         lbl_8_bss_228 = steps[(*((s32 *)&lbl_8_bss_22C)) * 2];
+#endif
     }
 
     cmds = &steps[1];

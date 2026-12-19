@@ -591,3 +591,20 @@ u32 fn_80008E30(u32 value) {
     return value;
 }
 #endif
+
+#ifndef __MWERKS__
+extern u32 OSGetEuRgb60Mode(void);
+
+/* PAL (retail fn_80008E30, read against the asm, not built by MWCC): frame and tick counts written for 60 Hz
+   are scaled to the 50 Hz PAL display, unless the console runs in EuRgb60 mode; 1 and -1 pass through. The
+   scale is 50 / 60 (the two f32 literals of this TU's PAL literal pool), truncated toward zero. */
+u32 fn_80008E30(u32 value) {
+    if (OSGetEuRgb60Mode() != 0) {
+        return value;
+    }
+    if ((s32)value == 1 || (s32)value == -1) {
+        return value;
+    }
+    return (u32)(s32)(50.0f * (f32)(s32)value / 60.0f);
+}
+#endif
