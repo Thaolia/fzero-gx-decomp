@@ -264,6 +264,12 @@ def ro_layout(asm_text, data, base):
                 runs.append(["s", pos - (addr - base), n]); pos += n; continue
             else: raise SystemExit("unknown directive %r in %s" % (l, name))
             sz = RO_SIZE[k]
+            cnt = len(l.split(None, 1)[1].split(",")) if k in ("b", "h", "w", "p") and "," in l else 1
+            if cnt > 1:
+                if runs and runs[-1][0] == k: runs[-1][2] += cnt
+                else: runs.append([k, pos - (addr - base), cnt])
+                pos += sz * cnt
+                continue
             if k in ("d", "q") and (base + pos) % 8:
                 # dtk calls a word pair a double / 8-byte word where MWCC could not have placed one: two 4-byte words
                 for _ in range(2):
@@ -373,12 +379,17 @@ def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="
     syms, rel, data = readobj(obj_path, ".rodata")
     layout = ro_layout(open(asm_path).read(), data, base)
     decl, body, typedefs, names, ext = [], [], [], [], collections.OrderedDict()
-    for name, addr, size, runs, scope in layout:
+    for idx, (name, addr, size, runs, scope) in enumerate(layout):
         off = addr - base
         chunk = data[off:off + size]
         runs = ro_refine(runs, chunk, RO_BYTES.get(name, ()))
-        al = min(8, lowbit(addr))
+        al = min(8, lowbit(addr)) if addr else 8
         gap = name.startswith(("gap_", "pad_"))
+        if gap and size < 4 and not any(chunk) and idx + 1 < len(layout):
+            # zero padding shorter than a word that the next object's own alignment already produces: MWCC aligns a small
+            # array to a word, so an explicit object would push everything after it
+            nxt = layout[idx + 1][1]
+            if nxt == addr + size and size < min(8, lowbit(nxt)): continue
         if gap: name = "fzgx_gap_%s%X" % (tag, addr)
         else: names.append(name)
         hostonly_off = (not gap) and defined_elsewhere(name)
@@ -459,7 +470,9 @@ def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="
 
 
 # PAL objects the PAL host link already gets from a PAL source (linkcheck L-dup when the run defined them again): MWCC only in the run
-RO_HOST_DEFINED = {"lbl_1_rodata_26F8": "sprite_pal56w_regional.c", "lbl_1_rodata_4AE0": "memcard_pal56w_regional.c"}
+RO_HOST_DEFINED = {"lbl_1_rodata_26F8": "sprite_pal56w_regional.c", "lbl_1_rodata_4AE0": "memcard_pal56w_regional.c",
+                   "lbl_3_rodata_740": "toolkit_pal45_regional.c", "lbl_3_rodata_744": "toolkit_pal45_regional.c",
+                   "lbl_10_rodata_158": "sel_b_pal43k_regional.c", "lbl_7_rodata_0": "story_mode_pal63w_regional.c"}
 
 
 def rel_in(rel, off, size):
@@ -588,18 +601,20 @@ def main(argv):
         return 1 if bad and argv[0] == "--check" else 0
     if len(argv) == 3 and argv[0] == "--new-ro":
         mod, start = argv[1], int(argv[2], 16)
-        pre = "lbl_3_rodata" if mod == "customize" else "lbl_1_rodata"
-        source = ("rel/customize/regional/" if mod == "customize" else "rel/main_rel/data/regional/") + "%s_%X_palonly.c" % (pre, start)
-        if any(u["source"] == source for u in frags): raise SystemExit("%s exists" % source)
         unit = "auto_03_%08X_rodata" % start
         asm = ROOT / "build" / "GFZP01" / mod / "asm" / (unit + ".s")
+        mid = re.search(r"\blbl_(\d+)_", asm.read_text())
+        mid = mid[1] if mid else str(next(m_["module_id"] for m_ in json.load(open(ROOT / "build" / "GFZP01" / "config.json"))["modules"] if m_["name"] == mod))
+        pre = "lbl_%s_rodata" % mid
+        source = ("rel/main_rel/data/regional/" if mod == "main_rel" else "rel/%s/regional/" % mod) + "%s_%X_palonly.c" % (pre, start)
+        if any(u["source"] == source for u in frags): raise SystemExit("%s exists" % source)
         m = re.search(r"# 0x([0-9A-Fa-f]+)\.\.0x([0-9A-Fa-f]+) \| size: 0x([0-9A-Fa-f]+)", asm.read_text())
         lo, hi = int(m[1], 16), int(m[2], 16)
         if lo != start: raise SystemExit("%s starts at 0x%X" % (unit, lo))
         objs = str(ROOT / "build" / "GFZP01" / mod / "obj" / (unit + ".o"))
         own = [n for n, _, _, _, _ in ro_layout(asm.read_text(), readobj(objs, ".rodata")[2], start) if not n.startswith(("gap_", "pad_"))]
         other = {n for n in own if n in RO_HOST_DEFINED}
-        text, names = gen_ro(str(asm), objs, start, defined_elsewhere=lambda n: n in other, module=mod, tag="c" if mod == "customize" else "m")
+        text, names = gen_ro(str(asm), objs, start, defined_elsewhere=lambda n: n in other, module=mod, tag={"customize": "c", "main_rel": "m"}.get(mod, mid + "_"))
         if other: print("host-defined elsewhere (MWCC only here):", ", ".join(sorted(other)))
         text = lint_allow(text)
         (ROOT / "src" / source).parent.mkdir(parents=True, exist_ok=True)

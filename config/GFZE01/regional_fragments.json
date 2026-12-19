@@ -33373,5 +33373,340 @@
     "pal_split": [
       "\t.rodata     start:0x0000DCD0 end:0x0000DD10 align:8"
     ]
+  },
+  {
+    "module": "customize",
+    "source": "rel/customize/regional/lbl_3_rodata_4E8_palonly.c",
+    "symbols": [
+      "lbl_3_rodata_4E8"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x000004E8 end:0x00000548 align:8"
+    ]
+  },
+  {
+    "module": "customize",
+    "source": "rel/customize/regional/lbl_3_rodata_AF0_palonly.c",
+    "symbols": [
+      "rgn_lbl_3_rodata_AF0",
+      "rgn_lbl_3_rodata_AF4"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x00000AF0 end:0x00000AF8 align:8"
+    ]
+  },
+  {
+    "module": "option",
+    "source": "rel/option/regional/lbl_4_rodata_0_palonly.c",
+    "symbols": [
+      "lbl_4_rodata_0",
+      "lbl_4_rodata_4C",
+      "lbl_4_rodata_100",
+      "lbl_4_rodata_440",
+      "lbl_4_rodata_448",
+      "lbl_4_rodata_4CC",
+      "lbl_4_rodata_550",
+      "lbl_4_rodata_558",
+      "lbl_4_rodata_5A8",
+      "lbl_4_rodata_5B4",
+      "lbl_4_rodata_660",
+      "lbl_4_rodata_70C",
+      "lbl_4_rodata_7B8",
+      "lbl_4_rodata_7C4",
+      "lbl_4_rodata_878",
+      "lbl_4_rodata_92C",
+      "lbl_4_rodata_9E0",
+      "lbl_4_rodata_9F0",
+      "lbl_4_rodata_A2C",
+      "lbl_4_rodata_A3C",
+      "lbl_4_rodata_A78",
+      "lbl_4_rodata_A80",
+      "lbl_4_rodata_AC4",
+      "lbl_4_rodata_ACC",
+      "lbl_4_rodata_AE8",
+      "lbl_4_rodata_AF8",
+      "lbl_4_rodata_B38",
+      "lbl_4_rodata_B48",
+      "lbl_4_rodata_B8C",
+      "lbl_4_rodata_B94",
+      "lbl_4_rodata_BD8",
+      "lbl_4_rodata_BE0",
+      "lbl_4_rodata_BFC",
+      "lbl_4_rodata_C08",
+      "lbl_4_rodata_C64",
+      "lbl_4_rodata_C70",
+      "lbl_4_rodata_CCC",
+      "lbl_4_rodata_CD8",
+      "lbl_4_rodata_D1C",
+      "lbl_4_rodata_D28",
+      "lbl_4_rodata_D44",
+      "lbl_4_rodata_D50",
+      "lbl_4_rodata_D98",
+      "lbl_4_rodata_DA4",
+      "lbl_4_rodata_DEC",
+      "lbl_4_rodata_DF8",
+      "lbl_4_rodata_E40",
+      "lbl_4_rodata_E48",
+      "lbl_4_rodata_E64",
+      "lbl_4_rodata_E70",
+      "lbl_4_rodata_EB8",
+      "lbl_4_rodata_EC4",
+      "lbl_4_rodata_F0C",
+      "lbl_4_rodata_F14",
+      "lbl_4_rodata_F58",
+      "lbl_4_rodata_F60",
+      "lbl_4_rodata_FC8",
+      "lbl_4_rodata_FD0",
+      "lbl_4_rodata_1030",
+      "lbl_4_rodata_1038",
+      "lbl_4_rodata_110C",
+      "lbl_4_rodata_1110"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x00000000 end:0x00001114 align:8"
+    ]
+  },
+  {
+    "module": "movie",
+    "source": "rel/movie/regional/lbl_5_rodata_0_palonly.c",
+    "symbols": [
+      "lbl_5_rodata_0",
+      "lbl_5_rodata_4"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x00000000 end:0x000000F0 align:8"
+    ]
+  },
+  {
+    "module": "replay",
+    "source": "rel/replay/regional/lbl_13_rodata_0_palonly.c",
+    "symbols": [
+      "lbl_13_rodata_0",
+      "lbl_13_rodata_C",
+      "lbl_13_rodata_10"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x00000000 end:0x0000001C align:8"
+    ]
+  },
+  {
+    "module": "pilotpoint",
+    "source": "rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+    "symbols": [
+      "lbl_14_rodata_0",
+      "lbl_14_rodata_30",
+      "lbl_14_rodata_60",
+      "lbl_14_rodata_110",
+      "lbl_14_rodata_118",
+      "lbl_14_rodata_364"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x00000000 end:0x0000054C align:8"
+    ]
+  },
+  {
+    "module": "winning",
+    "source": "rel/winning/regional/lbl_15_rodata_0_palonly.c",
+    "symbols": [
+      "lbl_15_rodata_0",
+      "lbl_15_rodata_64",
+      "lbl_15_rodata_90",
+      "lbl_15_rodata_98",
+      "lbl_15_rodata_A4",
+      "lbl_15_rodata_D0",
+      "lbl_15_rodata_D8",
+      "lbl_15_rodata_114",
+      "lbl_15_rodata_19C"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x00000000 end:0x000001F0 align:8"
+    ]
+  },
+  {
+    "module": "customize",
+    "source": "rel/customize/regional/lbl_3_rodata_600_palonly.c",
+    "symbols": [
+      "lbl_3_rodata_5F0",
+      "lbl_3_rodata_5FC",
+      "lbl_3_rodata_608",
+      "lbl_3_rodata_6B0",
+      "lbl_3_rodata_6EC",
+      "lbl_3_rodata_740",
+      "lbl_3_rodata_744",
+      "rgn_lbl_3_rodata_768",
+      "rgn_lbl_3_rodata_76C",
+      "rgn_lbl_3_rodata_770",
+      "rgn_lbl_3_rodata_77C",
+      "rgn_lbl_3_rodata_780",
+      "rgn_lbl_3_rodata_784"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x00000600 end:0x00000788 align:8"
+    ]
+  },
+  {
+    "module": "sel",
+    "source": "rel/sel/regional/lbl_10_rodata_0_palonly.c",
+    "symbols": [
+      "lbl_10_rodata_0",
+      "lbl_10_rodata_30",
+      "lbl_10_rodata_48",
+      "lbl_10_rodata_50",
+      "lbl_10_rodata_58",
+      "lbl_10_rodata_90",
+      "lbl_10_rodata_94",
+      "lbl_10_rodata_158",
+      "lbl_10_rodata_1A4",
+      "lbl_10_rodata_1E0",
+      "lbl_10_rodata_1E8",
+      "lbl_10_rodata_3AC",
+      "lbl_10_rodata_588",
+      "lbl_10_rodata_5D0",
+      "lbl_10_rodata_1548",
+      "lbl_10_rodata_1550",
+      "lbl_10_rodata_15D4",
+      "lbl_10_rodata_1658",
+      "lbl_10_rodata_1660",
+      "lbl_10_rodata_16B0",
+      "lbl_10_rodata_16BC",
+      "lbl_10_rodata_1768",
+      "lbl_10_rodata_1814",
+      "lbl_10_rodata_18C0",
+      "lbl_10_rodata_18CC",
+      "lbl_10_rodata_1980",
+      "lbl_10_rodata_1A34",
+      "lbl_10_rodata_1AE8",
+      "lbl_10_rodata_1AF8",
+      "lbl_10_rodata_1B34",
+      "lbl_10_rodata_1B44",
+      "lbl_10_rodata_1B80",
+      "lbl_10_rodata_1B88",
+      "lbl_10_rodata_1BCC",
+      "lbl_10_rodata_1BD4",
+      "lbl_10_rodata_1BF0",
+      "lbl_10_rodata_1C00",
+      "lbl_10_rodata_1C40",
+      "lbl_10_rodata_1C50",
+      "lbl_10_rodata_1C94",
+      "lbl_10_rodata_1C9C",
+      "lbl_10_rodata_1CE0",
+      "lbl_10_rodata_1CE8",
+      "lbl_10_rodata_1D04",
+      "lbl_10_rodata_1D10",
+      "lbl_10_rodata_1D6C",
+      "lbl_10_rodata_1D78",
+      "lbl_10_rodata_1DD4",
+      "lbl_10_rodata_1DE0",
+      "lbl_10_rodata_1E24",
+      "lbl_10_rodata_1E30",
+      "lbl_10_rodata_1E4C",
+      "lbl_10_rodata_1E58",
+      "lbl_10_rodata_1EA0",
+      "lbl_10_rodata_1EAC",
+      "lbl_10_rodata_1EF4",
+      "lbl_10_rodata_1F00",
+      "lbl_10_rodata_1F48",
+      "lbl_10_rodata_1F50",
+      "lbl_10_rodata_1F6C",
+      "lbl_10_rodata_1F78",
+      "lbl_10_rodata_1FC0",
+      "lbl_10_rodata_1FCC",
+      "lbl_10_rodata_2014",
+      "lbl_10_rodata_201C",
+      "lbl_10_rodata_2060",
+      "lbl_10_rodata_2068",
+      "lbl_10_rodata_20D0",
+      "lbl_10_rodata_20D8",
+      "lbl_10_rodata_2138",
+      "lbl_10_rodata_2140",
+      "lbl_10_rodata_2214",
+      "lbl_10_rodata_2218"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x00000000 end:0x00002220 align:8"
+    ]
+  },
+  {
+    "module": "story",
+    "source": "rel/story/regional/lbl_7_rodata_0_palonly.c",
+    "symbols": [
+      "lbl_7_rodata_0",
+      "lbl_7_rodata_528",
+      "lbl_7_rodata_52C",
+      "lbl_7_rodata_5B4"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.rodata     start:0x00000000 end:0x00000830 align:8"
+    ]
   }
 ]

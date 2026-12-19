@@ -347,6 +347,13 @@ fn_1_495A0(alpha);
 }
 break;
 }
+#ifdef VERSION_GFZP01
+/* PAL (retail fn_8_DA40): the name is drawn with the 0x80000000 font flag */
+{
+extern void fn_1_495B0(u32);
+fn_1_495B0(0x80000000U);
+}
+#endif
 fn_1_4A0D8((const char *)name);
 p->unk_1--;
 }
@@ -1542,6 +1549,10 @@ fn_1_496FC((321.0f), (178.0f));
 f64 t = (2.1666666666666665) * (f64)var_f31;
 fn_1_4955C((f32)t, (f32)t);
 }
+#ifdef VERSION_GFZP01
+/* PAL (retail fn_8_F3BC): the language letters are drawn with the 0x80000000 font flag */
+fn_1_495B0(0x80000000U);
+#endif
 fn_1_4A0D8((const char *)buf);
 loc_20 = *(FontDrawPacket *)lbl_1_rodata_26F8;
 loc_20.image = 0x8F03;
