@@ -5,8 +5,17 @@
 #include "types.h"
 
 typedef struct { u32 m0; u8 *m1[5]; u32 m2; u8 *m3; u32 m4[4]; u8 *m5[21]; u8 m6[4]; u8 *m7[32]; u8 m8[4]; u8 *m9[32]; u8 m10[4]; u8 *m11[32]; u8 m12[4]; u8 *m13[32]; u8 m14[4]; u8 *m15[32]; u8 m16[4]; u8 *m17[32]; u8 m18[4]; u8 *m19[32]; u8 m20[4]; u8 *m21[8]; u32 m22; u8 *m23[23]; u8 m24[4]; u8 *m25[32]; } PalRo_lbl_7_rodata_0;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_7_rodata_0_size[(sizeof(PalRo_lbl_7_rodata_0) == 1320) ? 1 : -1];
+#endif
 typedef struct { f32 m0; u8 m1[132]; } PalRo_lbl_7_rodata_52C;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_7_rodata_52C_size[(sizeof(PalRo_lbl_7_rodata_52C) == 136) ? 1 : -1];
+#endif
 typedef struct { f32 m0; u8 *m1[10]; f32 m2[6]; u32 m3[10]; f32 m4[4]; u8 *m5[5]; f32 m6[6]; u8 *m7[15]; u8 m8[4]; f32 m9[52]; u8 m10[4]; f32 m11[15]; u32 m12[3]; u8 *m13[15]; f32 m14[15]; } PalRo_lbl_7_rodata_5B4;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_7_rodata_5B4_size[(sizeof(PalRo_lbl_7_rodata_5B4) == 636) ? 1 : -1];
+#endif
 
 extern char lbl_7_data_12E34[];
 extern char rgn_lbl_7_data_12E6C[];

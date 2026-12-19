@@ -7,8 +7,10 @@
                                     entry turns from regional_split into pal_split with the end moved to END (this drops the USA-delta proof)
   pal2c.py --new-ro MODULE START    a PAL-only .rodata unit (the dtk auto unit auto_03_<START>_rodata of the GFZP01 split) as typed C
                                     (f32 / f64 / u32 by the dtk word classes, byte data kept in retail order): writes src/rel/.../lbl_<n>_rodata_<START>_palonly.c
-                                    and its pal_split entry. Rodata fragments are written once: --regen / --check leave them alone (the dtk asm that
-                                    classifies the words is gone once the unit is a fragment)
+                                    and its pal_split entry. --regen / --check leave rodata fragments alone: --regen-ro / --check-ro
+                                    rebuild them while the dtk unit of a GFZP01 split still exists
+  pal2c.py --regen-ro / --check-ro  every rodata pal_split fragment again from its dtk unit (the same generator as --new-ro; --check-ro exits 1
+                                    on a difference). The lfd / lfs reads of the module's PAL text decide which word pairs are doubles
   pal2c.py --regen                  every pal_split fragment again from its retail object (rewrites the sources, and the marked runs)
   pal2c.py --check                  the same without writing: exit 1 if a source differs from what the retail object gives
 
@@ -287,14 +289,58 @@ def ro_layout(asm_text, data, base):
 
 
 def ro_sane(word):
-    """a 4-byte word a game could read as a float: finite, zero or between 1e-30 and 1e15 in magnitude"""
+    """a 4-byte word a game could read as a float: finite, zero or between 1e-10 and 1e15 in magnitude (a colour word whose low byte is the
+    zero alpha reads as a float near 1e-19: it is bytes, and the host must see the retail byte order)"""
     import struct
     f = struct.unpack(">f", word)[0]
-    return f == f and (f == 0.0 or 1e-30 <= abs(f) <= 1e15)
+    return f == f and (f == 0.0 or 1e-10 <= abs(f) <= 1e15)
+
+
+def ro_reads(module):
+    """(doubles, floats): the rodata addresses (PAL section addresses) the PAL text of `module` reads with lfd / lfs. Straight-line tracking per
+    function of the registers that hold a rodata symbol (lis/addi of sym@ha / sym@l, then a displacement), over every dtk asm file of the module:
+    a word the text loads with lfd is a double, whatever dtk called it (it prints a word pair as two .4byte)."""
+    syms = {}
+    for l in open(ROOT / "config" / "GFZP01" / module / "symbols.txt"):
+        m = re.match(r"(\S+) = \.rodata:0x([0-9A-Fa-f]+);", l)
+        if m: syms[m[1]] = int(m[2], 16)
+    dbl, flt = set(), set()
+    insn = re.compile(r"\*/\s+(\w+)\s*(.*)$")
+    nodest = ("st", "cmp", "mt", "tw", "ps_cmp", "fcmp", "dcb", "icb", "sync", "isync", "eieio")
+    def num(t): return int(t, 0)
+    for f in sorted((ROOT / "build" / "GFZP01" / module / "asm").glob("*.s")):
+        regs = {}
+        for l in f.read_text().splitlines():
+            if l.startswith(".fn") or l.startswith(".endfn"): regs = {}; continue
+            m = insn.search(l)
+            if not m: continue
+            op, args = m[1], [a.strip() for a in m[2].split(",")] if m[2] else []
+            if op in ("bl", "bctrl", "blrl"):
+                for r in ["r0"] + ["r%d" % i for i in range(3, 13)]: regs.pop(r, None)
+                continue
+            if op in ("lfd", "lfs") and len(args) == 2:
+                mm = re.match(r"(\S+?)\((r\d+)\)$", args[1])
+                if mm:
+                    d, base = mm[1], mm[2]
+                    a = None
+                    if d.endswith("@l") and d[:-2] in syms: a = syms[d[:-2]]
+                    elif re.match(r"-?(0x[0-9A-Fa-f]+|\d+)$", d) and base in regs: a = regs[base] + num(d)
+                    if a is not None: (dbl if op == "lfd" else flt).add(a)
+                continue
+            if not args or not re.match(r"r\d+$", args[0]) or op.startswith(nodest): continue
+            dest = args[0]
+            if op in ("lis", "addis") and args[-1].endswith("@ha") and args[-1][:-3] in syms: regs[dest] = syms[args[-1][:-3]]
+            elif op == "addi" and len(args) == 3 and args[2].endswith("@l") and args[2][:-2] in syms: regs[dest] = syms[args[2][:-2]]
+            elif op == "addi" and len(args) == 3 and args[1] in regs and re.match(r"-?(0x[0-9A-Fa-f]+|\d+)$", args[2]): regs[dest] = regs[args[1]] + num(args[2])
+            elif op == "mr" and len(args) == 2 and args[1] in regs: regs[dest] = regs[args[1]]
+            else: regs.pop(dest, None)
+    return dbl, flt
 
 
 # byte-order sensitive words the consumers prove: the shadow table of fn_1_5233C reads `FontColor color` first in each 12-byte entry
-RO_BYTES = {"lbl_1_rodata_2A98": set(range(0, 120, 12))}
+RO_BYTES = {"lbl_1_rodata_2A98": set(range(0, 120, 12)),
+            # colour words (RGB, zero alpha) whose bits are also a plausible float (-6.02, -1.86e-09): the port's memory-card text read them as bytes
+            "lbl_1_rodata_5080": {0x44}, "lbl_1_rodata_93F0": {0x30}, "lbl_1_rodata_970C": {0x34}}
 
 
 def ro_sane64(dword):
@@ -304,7 +350,7 @@ def ro_sane64(dword):
     return f == f and (f == 0.0 or 1e-30 <= abs(f) <= 1e30)
 
 
-def ro_refine(runs, chunk, forced=()):
+def ro_refine(runs, chunk, forced=(), dbl=()):
     """dtk's word classes, corrected where a word cannot be what it says: a `.float` that is NaN / absurd, an integer word of 0x10000 or more
     that is not a plausible float, and a `.double` / `.8byte` that is not a plausible double are two 4-byte words, byte data (a colour, text)
     kept in retail byte order, because a host that reads them as bytes must see the retail order. Small integers stay u32."""
@@ -319,17 +365,23 @@ def ro_refine(runs, chunk, forced=()):
         elif kind == "f": k = "f" if ro_sane(w) else ("w" if v < 0x10000 else "B")
         else: k = "w" if (v < 0x10000 or ro_sane(w)) else "B"
         add(k, o, 1)
+    wordk = {o + 4 * i: k for k, o, n in runs if k in ("f", "w") for i in range(n)}
+    skip = -1
     for kind, o, n in runs:
         if kind == "s": out.append([kind, o, n]); continue
         if kind in ("d", "q"):
             for i in range(n):
                 oo = o + 8 * i
-                if kind == "d" and ro_sane64(chunk[oo:oo + 8]) and oo not in forced and oo + 4 not in forced: add("d", oo, 1)
+                if (kind == "d" and ro_sane64(chunk[oo:oo + 8]) or oo in dbl) and oo not in forced and oo + 4 not in forced: add("d", oo, 1)
                 else:
                     word("w", oo); word("w", oo + 4)
             continue
         if kind not in ("f", "w"): add(kind, o, n); continue
-        for i in range(n): word(kind, o + 4 * i)
+        for i in range(n):
+            oo = o + 4 * i
+            if oo < skip: continue
+            if oo in dbl and oo + 4 in wordk and oo not in forced and oo + 4 not in forced: add("d", oo, 1); skip = oo + 8
+            else: word(kind, oo)
     return out
 
 
@@ -373,7 +425,7 @@ def ro_scalar(kind, chunk):
     return "u8", "0x%02X" % chunk[0]
 
 
-def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="main_rel", tag="m"):
+def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="main_rel", tag="m", reads=((), ())):
     """C text of one PAL-only rodata unit: typed objects whose host value is the retail value (f32/f64/u32 words by their dtk class), the MWCC
     branch being the same bytes. Names another source already defines for the host are `#ifdef __MWERKS__` only."""
     syms, rel, data = readobj(obj_path, ".rodata")
@@ -382,7 +434,10 @@ def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="
     for idx, (name, addr, size, runs, scope) in enumerate(layout):
         off = addr - base
         chunk = data[off:off + size]
-        runs = ro_refine(runs, chunk, RO_BYTES.get(name, ()))
+        dbl_abs, flt_abs = reads
+        dbl = {a - addr for a in dbl_abs if addr <= a and a + 8 <= addr + size and (a - addr) % 8 == 0 and a % 8 == 0
+               and a not in flt_abs and a + 4 not in flt_abs}
+        runs = ro_refine(runs, chunk, RO_BYTES.get(name, ()), dbl)
         al = min(8, lowbit(addr)) if addr else 8
         gap = name.startswith(("gap_", "pad_"))
         if gap and size < 4 and not any(chunk) and idx + 1 < len(layout):
@@ -454,7 +509,12 @@ def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="
                     inits.append("{%s}" % ", ".join(v for _, v in items) if n > 1 else items[0][1]); a = lay(t); pos += sz * n
                 if (o % a) or (a > al): raise SystemExit("%s: member at 0x%X is not %d-aligned in a natural struct" % (name, o, a))
                 k += 1
-            typedefs.append("typedef struct { %s } %s;" % (" ".join(members), tname))
+            # a struct holding a double is padded to a multiple of 8, the retail object may end on a word: pack(4) keeps its size, and the MWCC-only
+            # size check turns any later layout drift into a compile error
+            pack = size % 8 and any(m.startswith(("f64", "u64")) for m in members)
+            td = "typedef struct { %s } %s;" % (" ".join(members), tname)
+            typedefs.append("#pragma pack(push, 4)\n%s\n#pragma pack(pop)" % td if pack else td)
+            typedefs.append("#ifdef __MWERKS__\ntypedef char %s_size[(sizeof(%s) == %d) ? 1 : -1];\n#endif" % (tname, tname, size))
             emit(tname, name, "{\n    %s\n}" % ",\n    ".join(inits)); decls.append("extern const %s %s;" % (tname, name))
         if hostonly_off:
             body.append("#ifdef __MWERKS__"); body.extend(lines); body.append("#endif")
@@ -599,6 +659,33 @@ def main(argv):
                 if argv[0] == "--regen": p.write_text(text)
         print("pal2c: %d difference(s)" % bad)
         return 1 if bad and argv[0] == "--check" else 0
+    if argv[:1] in (["--regen-ro"], ["--check-ro"]):
+        # every rodata pal_split fragment again from its dtk unit (build/GFZP01/<module>/asm/auto_03_<START>_rodata.s and obj/, kept by a GFZP01
+        # split made before the unit became a fragment): the same generator as --new-ro, the entry in regional_fragments.json untouched
+        bad = 0
+        for u in frags:
+            ps = u.get("pal_split") or []
+            if not ps or not ps[0].lstrip().startswith(".rodata") or RUN_RE.search((ROOT / "src" / u["source"]).read_text()): continue
+            mod = u["module"]
+            start = int(re.search(r"start:0x([0-9A-Fa-f]+)", ps[0])[1], 16)
+            unit = "auto_03_%08X_rodata" % start
+            asm = ROOT / "build" / "GFZP01" / mod / "asm" / (unit + ".s")
+            if not asm.exists(): print("no dtk unit for", u["source"]); bad += 1; continue
+            mid = re.search(r"\blbl_(\d+)_", asm.read_text())
+            mid = mid[1] if mid else str(next(m_["module_id"] for m_ in json.load(open(ROOT / "build" / "GFZP01" / "config.json"))["modules"] if m_["name"] == mod))
+            objs = str(ROOT / "build" / "GFZP01" / mod / "obj" / (unit + ".o"))
+            own = [n for n, _, _, _, _ in ro_layout(asm.read_text(), readobj(objs, ".rodata")[2], start) if not n.startswith(("gap_", "pad_"))]
+            other = {n for n in own if n in RO_HOST_DEFINED}
+            text, names = gen_ro(str(asm), objs, start, defined_elsewhere=lambda n: n in other, module=mod, tag={"customize": "c", "main_rel": "m"}.get(mod, mid + "_"),
+                                 reads=ro_reads(mod))
+            text = lint_allow(text)
+            if names != u["symbols"]: print("symbols differ:", u["source"]); bad += 1
+            p = ROOT / "src" / u["source"]
+            if p.read_text() != text:
+                bad += 1; print(("differs: " if argv[0] == "--check-ro" else "written: ") + u["source"])
+                if argv[0] == "--regen-ro": p.write_text(text)
+        print("pal2c: %d difference(s)" % bad)
+        return 1 if bad and argv[0] == "--check-ro" else 0
     if len(argv) == 3 and argv[0] == "--new-ro":
         mod, start = argv[1], int(argv[2], 16)
         unit = "auto_03_%08X_rodata" % start
@@ -614,7 +701,8 @@ def main(argv):
         objs = str(ROOT / "build" / "GFZP01" / mod / "obj" / (unit + ".o"))
         own = [n for n, _, _, _, _ in ro_layout(asm.read_text(), readobj(objs, ".rodata")[2], start) if not n.startswith(("gap_", "pad_"))]
         other = {n for n in own if n in RO_HOST_DEFINED}
-        text, names = gen_ro(str(asm), objs, start, defined_elsewhere=lambda n: n in other, module=mod, tag={"customize": "c", "main_rel": "m"}.get(mod, mid + "_"))
+        text, names = gen_ro(str(asm), objs, start, defined_elsewhere=lambda n: n in other, module=mod, tag={"customize": "c", "main_rel": "m"}.get(mod, mid + "_"),
+                             reads=ro_reads(mod))
         if other: print("host-defined elsewhere (MWCC only here):", ", ".join(sorted(other)))
         text = lint_allow(text)
         (ROOT / "src" / source).parent.mkdir(parents=True, exist_ok=True)

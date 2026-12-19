@@ -5,7 +5,13 @@
 #include "types.h"
 
 typedef struct { u8 *m0[72]; u8 m1[4]; u32 m2[8]; } PalRo_lbl_1_rodata_4BB8;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_1_rodata_4BB8_size[(sizeof(PalRo_lbl_1_rodata_4BB8) == 324) ? 1 : -1];
+#endif
 typedef struct { u8 m0[24]; u32 m1[9]; } PalRo_lbl_1_rodata_4D14;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_1_rodata_4D14_size[(sizeof(PalRo_lbl_1_rodata_4D14) == 60) ? 1 : -1];
+#endif
 
 extern char lbl_1_data_34ECC[];
 extern char lbl_1_data_34EEC[];

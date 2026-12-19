@@ -4,10 +4,18 @@
    MWCC only. */
 #include "types.h"
 
+typedef struct { f32 m0[2]; u8 m1[4]; } PalRo_lbl_3_rodata_5FC;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_3_rodata_5FC_size[(sizeof(PalRo_lbl_3_rodata_5FC) == 12) ? 1 : -1];
+#endif
+typedef struct { u32 m0[34]; f64 m1[2]; } PalRo_lbl_3_rodata_608;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_3_rodata_608_size[(sizeof(PalRo_lbl_3_rodata_608) == 152) ? 1 : -1];
+#endif
 
 extern const u32 lbl_3_rodata_5F0[3];
-extern const f32 lbl_3_rodata_5FC[3];
-extern const u32 lbl_3_rodata_608[38];
+extern const PalRo_lbl_3_rodata_5FC lbl_3_rodata_5FC;
+extern const PalRo_lbl_3_rodata_608 lbl_3_rodata_608;
 extern const f32 lbl_3_rodata_6B0[15];
 extern const f32 lbl_3_rodata_6EC[27];
 extern const u32 lbl_3_rodata_740;
@@ -26,23 +34,16 @@ __declspec(section ".rodata") const u32 lbl_3_rodata_5F0[3] __attribute__((align
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const f32 lbl_3_rodata_5FC[3] __attribute__((aligned(4))) = {
-    0.0f, 1.82499993f, -1.08420217e-19f
+__declspec(section ".rodata") const PalRo_lbl_3_rodata_5FC lbl_3_rodata_5FC __attribute__((aligned(4))) = {
+    {0.0f, 1.82499993f},
+    {0xA0, 0x00, 0x00, 0x00}
 };
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u32 lbl_3_rodata_608[38] __attribute__((aligned(8))) = {
-    0x000000FFU, 0x3F800000U, 0x3DCCCCCDU, 0x43E40000U,
-    0x42AC0000U, 0x42960000U, 0x43ED0000U, 0x430D0000U,
-    0x42700000U, 0x41200000U, 0x43930000U, 0x440D0000U,
-    0x42B60000U, 0x42200000U, 0x4412C000U, 0x440D4000U,
-    0x43180000U, 0x42480000U, 0x44124000U, 0x477FFF00U,
-    0x42F00000U, 0x3F000000U, 0x43EC0000U, 0x44080000U,
-    0x40400000U, 0x3FC00000U, 0x41F00000U, 0x43F20000U,
-    0x432E0000U, 0x43570000U, 0x437F0000U, 0x44148000U,
-    0x42B80000U, 0x00000000U, 0x43300000U, 0x80000000U,
-    0x43300000U, 0x00000000U
+__declspec(section ".rodata") const PalRo_lbl_3_rodata_608 lbl_3_rodata_608 __attribute__((aligned(8))) = {
+    {0x000000FFU, 0x3F800000U, 0x3DCCCCCDU, 0x43E40000U, 0x42AC0000U, 0x42960000U, 0x43ED0000U, 0x430D0000U, 0x42700000U, 0x41200000U, 0x43930000U, 0x440D0000U, 0x42B60000U, 0x42200000U, 0x4412C000U, 0x440D4000U, 0x43180000U, 0x42480000U, 0x44124000U, 0x477FFF00U, 0x42F00000U, 0x3F000000U, 0x43EC0000U, 0x44080000U, 0x40400000U, 0x3FC00000U, 0x41F00000U, 0x43F20000U, 0x432E0000U, 0x43570000U, 0x437F0000U, 0x44148000U, 0x42B80000U, 0x00000000U},
+    {4503601774854144.0, 4503599627370496.0}
 };
 #pragma explicit_zero_data reset
 

@@ -4,11 +4,20 @@
    MWCC only. */
 #include "types.h"
 
+#pragma pack(push, 4)
+typedef struct { f64 m0[2]; u32 m1[3]; } PalRo_lbl_1_rodata_480;
+#pragma pack(pop)
+#ifdef __MWERKS__
+typedef char PalRo_lbl_1_rodata_480_size[(sizeof(PalRo_lbl_1_rodata_480) == 28) ? 1 : -1];
+#endif
 typedef struct { f64 m0[5]; u8 m1[12]; u32 m2; } PalRo_lbl_1_rodata_4A8;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_1_rodata_4A8_size[(sizeof(PalRo_lbl_1_rodata_4A8) == 56) ? 1 : -1];
+#endif
 
 extern const f64 lbl_1_rodata_400[15];
 extern const f64 lbl_1_rodata_478;
-extern const u32 lbl_1_rodata_480[7];
+extern const PalRo_lbl_1_rodata_480 lbl_1_rodata_480;
 extern const f32 lbl_1_rodata_49C;
 extern const f32 lbl_1_rodata_4A0;
 extern const PalRo_lbl_1_rodata_4A8 lbl_1_rodata_4A8;
@@ -27,9 +36,9 @@ __declspec(section ".rodata") const f64 lbl_1_rodata_478 __attribute__((aligned(
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u32 lbl_1_rodata_480[7] __attribute__((aligned(8))) = {
-    0x43300000U, 0x80000000U, 0x3F947AE1U, 0x47AE147BU,
-    0x42700000U, 0x41700000U, 0x3F666666U
+__declspec(section ".rodata") const PalRo_lbl_1_rodata_480 lbl_1_rodata_480 __attribute__((aligned(8))) = {
+    {4503601774854144.0, 0.02},
+    {0x42700000U, 0x41700000U, 0x3F666666U}
 };
 #pragma explicit_zero_data reset
 

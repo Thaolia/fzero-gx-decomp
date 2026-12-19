@@ -4,42 +4,152 @@
    MWCC only. */
 #include "types.h"
 
-typedef struct { u32 m0[3]; u8 m1[4]; u32 m2[10]; u8 m3[4]; u32 m4; u8 m5[4]; u32 m6[2]; } PalRo_lbl_4_rodata_0;
-typedef struct { f64 m0[13]; u8 m1[8]; u32 m2[2]; u8 m3[20]; u32 m4; f64 m5[9]; u8 m6[4]; u32 m7; u8 m8[4]; u32 m9; u8 m10[4]; u32 m11; f64 m12[9]; u8 m13[4]; u32 m14; u8 m15[4]; u32 m16; u8 m17[4]; u32 m18; f64 m19[13]; u32 m20; u8 m21[8]; u32 m22; u8 m23[4]; u32 m24; u8 m25[20]; u32 m26; f64 m27[46]; u32 m28; u8 m29[8]; u32 m30; u8 m31[4]; u32 m32; u8 m33[4]; u32 m34; f64 m35; u8 m36[4]; u32 m37; f64 m38[2]; u8 m39[8]; f64 m40; u8 m41[12]; u8 *m42[5]; } PalRo_lbl_4_rodata_100;
+#pragma pack(push, 4)
+typedef struct { u32 m0[3]; u8 m1[4]; f64 m2[2]; u32 m3[2]; f64 m4[2]; u8 m5[4]; u32 m6; u8 m7[4]; u32 m8[2]; } PalRo_lbl_4_rodata_0;
+#pragma pack(pop)
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_0_size[(sizeof(PalRo_lbl_4_rodata_0) == 76) ? 1 : -1];
+#endif
+typedef struct { f64 m0[13]; u8 m1[40]; f64 m2[9]; u8 m3[4]; u32 m4; u8 m5[12]; u32 m6; f64 m7[9]; u8 m8[12]; u32 m9; u8 m10[4]; u32 m11; f64 m12[13]; u32 m13; u8 m14[8]; u32 m15; u8 m16[4]; u32 m17; u8 m18[20]; u32 m19; f64 m20[46]; u8 m21[12]; u32 m22; u8 m23[4]; u32 m24; u8 m25[4]; u32 m26; f64 m27; u8 m28[4]; u32 m29; f64 m30[2]; u8 m31[8]; f64 m32; u8 m33[12]; u8 *m34[5]; } PalRo_lbl_4_rodata_100;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_100_size[(sizeof(PalRo_lbl_4_rodata_100) == 968) ? 1 : -1];
+#endif
 typedef struct { u8 m0[4]; f32 m1; } PalRo_lbl_4_rodata_440;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_440_size[(sizeof(PalRo_lbl_4_rodata_440) == 8) ? 1 : -1];
+#endif
 typedef struct { u8 m0[128]; u32 m1; } PalRo_lbl_4_rodata_448;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_448_size[(sizeof(PalRo_lbl_4_rodata_448) == 132) ? 1 : -1];
+#endif
 typedef struct { u8 m0[128]; u32 m1; } PalRo_lbl_4_rodata_4CC;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_4CC_size[(sizeof(PalRo_lbl_4_rodata_4CC) == 132) ? 1 : -1];
+#endif
 typedef struct { u8 m0[4]; u32 m1; } PalRo_lbl_4_rodata_550;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_550_size[(sizeof(PalRo_lbl_4_rodata_550) == 8) ? 1 : -1];
+#endif
 typedef struct { u8 m0[76]; u32 m1; } PalRo_lbl_4_rodata_558;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_558_size[(sizeof(PalRo_lbl_4_rodata_558) == 80) ? 1 : -1];
+#endif
 typedef struct { u8 m0[8]; u32 m1; } PalRo_lbl_4_rodata_5A8;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_5A8_size[(sizeof(PalRo_lbl_4_rodata_5A8) == 12) ? 1 : -1];
+#endif
 typedef struct { u8 m0[8]; u32 m1; } PalRo_lbl_4_rodata_7B8;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_7B8_size[(sizeof(PalRo_lbl_4_rodata_7B8) == 12) ? 1 : -1];
+#endif
 typedef struct { u8 m0[176]; u32 m1; } PalRo_lbl_4_rodata_7C4;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_7C4_size[(sizeof(PalRo_lbl_4_rodata_7C4) == 180) ? 1 : -1];
+#endif
 typedef struct { u8 m0[176]; u32 m1; } PalRo_lbl_4_rodata_878;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_878_size[(sizeof(PalRo_lbl_4_rodata_878) == 180) ? 1 : -1];
+#endif
 typedef struct { u8 m0[176]; u32 m1; } PalRo_lbl_4_rodata_92C;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_92C_size[(sizeof(PalRo_lbl_4_rodata_92C) == 180) ? 1 : -1];
+#endif
 typedef struct { u8 m0[56]; u32 m1; } PalRo_lbl_4_rodata_9F0;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_9F0_size[(sizeof(PalRo_lbl_4_rodata_9F0) == 60) ? 1 : -1];
+#endif
 typedef struct { u8 m0[56]; u32 m1; } PalRo_lbl_4_rodata_A3C;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_A3C_size[(sizeof(PalRo_lbl_4_rodata_A3C) == 60) ? 1 : -1];
+#endif
 typedef struct { u8 m0[64]; u32 m1; } PalRo_lbl_4_rodata_A80;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_A80_size[(sizeof(PalRo_lbl_4_rodata_A80) == 68) ? 1 : -1];
+#endif
 typedef struct { u8 m0[24]; u32 m1; } PalRo_lbl_4_rodata_ACC;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_ACC_size[(sizeof(PalRo_lbl_4_rodata_ACC) == 28) ? 1 : -1];
+#endif
 typedef struct { u32 m0; u8 m1[12]; } PalRo_lbl_4_rodata_AE8;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_AE8_size[(sizeof(PalRo_lbl_4_rodata_AE8) == 16) ? 1 : -1];
+#endif
 typedef struct { u8 m0[64]; u32 m1; } PalRo_lbl_4_rodata_B48;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_B48_size[(sizeof(PalRo_lbl_4_rodata_B48) == 68) ? 1 : -1];
+#endif
 typedef struct { u8 m0[64]; u32 m1; } PalRo_lbl_4_rodata_B94;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_B94_size[(sizeof(PalRo_lbl_4_rodata_B94) == 68) ? 1 : -1];
+#endif
 typedef struct { u8 m0[24]; u32 m1; } PalRo_lbl_4_rodata_BE0;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_BE0_size[(sizeof(PalRo_lbl_4_rodata_BE0) == 28) ? 1 : -1];
+#endif
 typedef struct { u8 m0[88]; u32 m1; } PalRo_lbl_4_rodata_C08;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_C08_size[(sizeof(PalRo_lbl_4_rodata_C08) == 92) ? 1 : -1];
+#endif
 typedef struct { u8 m0[88]; u32 m1; } PalRo_lbl_4_rodata_C70;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_C70_size[(sizeof(PalRo_lbl_4_rodata_C70) == 92) ? 1 : -1];
+#endif
 typedef struct { u8 m0[64]; u32 m1; } PalRo_lbl_4_rodata_CD8;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_CD8_size[(sizeof(PalRo_lbl_4_rodata_CD8) == 68) ? 1 : -1];
+#endif
 typedef struct { u8 m0[24]; u32 m1; } PalRo_lbl_4_rodata_D28;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_D28_size[(sizeof(PalRo_lbl_4_rodata_D28) == 28) ? 1 : -1];
+#endif
 typedef struct { u32 m0; u8 m1[8]; } PalRo_lbl_4_rodata_D44;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_D44_size[(sizeof(PalRo_lbl_4_rodata_D44) == 12) ? 1 : -1];
+#endif
 typedef struct { u32 m0; u8 m1[8]; } PalRo_lbl_4_rodata_D98;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_D98_size[(sizeof(PalRo_lbl_4_rodata_D98) == 12) ? 1 : -1];
+#endif
 typedef struct { u32 m0; u8 m1[4]; u32 m2; } PalRo_lbl_4_rodata_DEC;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_DEC_size[(sizeof(PalRo_lbl_4_rodata_DEC) == 12) ? 1 : -1];
+#endif
 typedef struct { u8 m0[68]; u32 m1; } PalRo_lbl_4_rodata_DF8;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_DF8_size[(sizeof(PalRo_lbl_4_rodata_DF8) == 72) ? 1 : -1];
+#endif
 typedef struct { u32 m0; u8 m1[4]; } PalRo_lbl_4_rodata_E40;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_E40_size[(sizeof(PalRo_lbl_4_rodata_E40) == 8) ? 1 : -1];
+#endif
 typedef struct { u8 m0[24]; u32 m1; } PalRo_lbl_4_rodata_E48;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_E48_size[(sizeof(PalRo_lbl_4_rodata_E48) == 28) ? 1 : -1];
+#endif
 typedef struct { u8 m0[68]; u32 m1; } PalRo_lbl_4_rodata_E70;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_E70_size[(sizeof(PalRo_lbl_4_rodata_E70) == 72) ? 1 : -1];
+#endif
 typedef struct { u8 m0[68]; u32 m1; } PalRo_lbl_4_rodata_EC4;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_EC4_size[(sizeof(PalRo_lbl_4_rodata_EC4) == 72) ? 1 : -1];
+#endif
 typedef struct { u8 m0[64]; u32 m1; } PalRo_lbl_4_rodata_F14;
-typedef struct { u8 m0[24]; u32 m1[20]; } PalRo_lbl_4_rodata_F60;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_F14_size[(sizeof(PalRo_lbl_4_rodata_F14) == 68) ? 1 : -1];
+#endif
+typedef struct { u8 m0[24]; u32 m1[3]; u8 m2[4]; u32 m3; u8 m4[4]; u32 m5[14]; } PalRo_lbl_4_rodata_F60;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_F60_size[(sizeof(PalRo_lbl_4_rodata_F60) == 104) ? 1 : -1];
+#endif
 typedef struct { f64 m0[3]; u8 m1[12]; u32 m2; u8 m3[4]; u32 m4; f64 m5[6]; } PalRo_lbl_4_rodata_FD0;
-typedef struct { u32 m0[2]; u8 *m1[6]; u32 m2[4]; u8 m3[4]; u32 m4[40]; } PalRo_lbl_4_rodata_1038;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_FD0_size[(sizeof(PalRo_lbl_4_rodata_FD0) == 96) ? 1 : -1];
+#endif
+typedef struct { u32 m0[2]; u8 *m1[6]; u32 m2[4]; u8 m3[4]; u32 m4[28]; u8 m5[4]; u32 m6[11]; } PalRo_lbl_4_rodata_1038;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_4_rodata_1038_size[(sizeof(PalRo_lbl_4_rodata_1038) == 212) ? 1 : -1];
+#endif
 
 extern char lbl_4_data_6BEC[];
 extern char lbl_4_data_6BF4[];
@@ -119,7 +229,9 @@ extern const u8 lbl_4_rodata_1110[4];
 __declspec(section ".rodata") const PalRo_lbl_4_rodata_0 lbl_4_rodata_0 __attribute__((aligned(8))) = {
     {0x43270000U, 0x42180000U, 0x3F000000U},
     {0x00, 0xD0, 0xD0, 0x00},
-    {0x40538000U, 0x00000000U, 0x3FC00000U, 0x00000000U, 0x403C0000U, 0x00000000U, 0x3FD33333U, 0x33333333U, 0x3FF00000U, 0x00000000U},
+    {78.0, 0.125},
+    {0x403C0000U, 0x00000000U},
+    {0.29999999999999999, 1.0},
     {0x00, 0xD0, 0xD0, 0x00},
     0x3F19999AU,
     {0xFF, 0x00, 0x00, 0x00},
@@ -138,21 +250,14 @@ __declspec(section ".rodata") const f32 lbl_4_rodata_4C[11] __attribute__((align
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const PalRo_lbl_4_rodata_100 lbl_4_rodata_100 __attribute__((aligned(8))) = {
     {4503601774854144.0, 2.1006417464485654e-21, 90.0, 320.0, 0.5, 1.8014398509481984e+17, -0.5, 1.8873790140504368e-17, 4398047507251.2002, 2.0463635764091868e-13, 0.00087890646474875211, 0.0078125019653043637, 3377699787898880.0},
-    {0x78, 0x78, 0x00, 0x00, 0x06, 0x06, 0x00, 0x00},
-    {0x25000000U, 0x1A1A0000U},
-    {0x00, 0x25, 0x00, 0x00, 0xE6, 0x1A, 0x00, 0x00, 0xDB, 0x00, 0x00, 0x00, 0xE6, 0xE6, 0x00, 0x00, 0x00, 0xDB, 0x00, 0x00},
-    0x1AE60000U,
+    {0x78, 0x78, 0x00, 0x00, 0x06, 0x06, 0x00, 0x00, 0x25, 0x00, 0x00, 0x00, 0x1A, 0x1A, 0x00, 0x00, 0x00, 0x25, 0x00, 0x00, 0xE6, 0x1A, 0x00, 0x00, 0xDB, 0x00, 0x00, 0x00, 0xE6, 0xE6, 0x00, 0x00, 0x00, 0xDB, 0x00, 0x00, 0x1A, 0xE6, 0x00, 0x00},
     {0.052083351081819274, 20266202882375680.0, -5.3776428096169907e-19, 0.075000003358582035, 524288.11746093747, 985162541195853.88, 6.1035170631384972e-05, 536871045.640625, 1.0268207171796008e+18},
     {0xFF, 0x00, 0x00, 0x80},
     0x0000FF80U,
-    {0x68, 0x7E, 0xA0, 0xFF},
-    0x202020A0U,
-    {0xFF, 0xFF, 0xFF, 0x80},
+    {0x68, 0x7E, 0xA0, 0xFF, 0x20, 0x20, 0x20, 0xA0, 0xFF, 0xFF, 0xFF, 0x80},
     0xC2FA0000U,
     {457397035482480.62, 52776582945177.594, 4.831690266249746e-15, 809240699781120.0, 206158464640.0, 2.1617281067531633e+18, 2.5220161567352422e+17, 2.0000004917383194, -524288.20409110177},
-    {0x00, 0xFF, 0x00, 0xFF},
-    0x202020A0U,
-    {0xFF, 0x00, 0x00, 0x80},
+    {0x00, 0xFF, 0x00, 0xFF, 0x20, 0x20, 0x20, 0xA0, 0xFF, 0x00, 0x00, 0x80},
     0x0000FF80U,
     {0xFF, 0xFF, 0x00, 0xFF},
     0xBD75C28FU,
@@ -165,8 +270,7 @@ __declspec(section ".rodata") const PalRo_lbl_4_rodata_100 lbl_4_rodata_100 __at
     {0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x80, 0x80, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x80, 0x80, 0x00},
     0x43890000U,
     {1.1298632601378279e+20, 0.0013020830228924751, 160.0, 20.0, 10.0, 5.0728546202701267e+19, 64.999998450279236, 26.666660254001616, 1.1168928524759204e+18, 0.0001448567799560152, 2.0536417211991982e+18, 6047315062336.0, 4.0283201435897809e-05, 1.1444092241075232e-06, 3.8146987674930743e-07, 527765651783680.0, 17592190461696.0, 3023657520000.0, 6597070864128.0, 120259084288.0, 140.0, 1.40625, 144.0, 15762600929787904.0, 11821951280873472.0, 1073742092.21875, 16630115571328.0, 0.0015625006186078495, 962072811568.0, 562950094471168.0, 1020346931585024.0, 105553133682688.0, 192.0, 142.0, 87.125, 0.84999999999999998, 173.0, 387028163420160.0, 11259001299271680.0, 131941413142433.28, 57083148116902544.0, 41770902400008192.0, 0.0027343747021222956, 3.5652197323256208e-12, 5.3776366049546028e-19, 131072.07827818394},
-    0xA0A0A000U,
-    {0xFF, 0xFF, 0xFF, 0x00, 0x70, 0x70, 0x70, 0x00},
+    {0xA0, 0xA0, 0xA0, 0x00, 0xFF, 0xFF, 0xFF, 0x00, 0x70, 0x70, 0x70, 0x00},
     0x00000000U,
     {0x70, 0x70, 0x70, 0x00},
     0x00000000U,
@@ -488,7 +592,11 @@ __declspec(section ".rodata") const char lbl_4_rodata_F58[7] __attribute__((alig
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const PalRo_lbl_4_rodata_F60 lbl_4_rodata_F60 __attribute__((aligned(8))) = {
     {0x82, 0x4F, 0x82, 0x50, 0x82, 0x51, 0x82, 0x52, 0x82, 0x53, 0x82, 0x54, 0x82, 0x55, 0x82, 0x56, 0x82, 0x57, 0x82, 0x58, 0x81, 0xE7, 0x81, 0xE8},
-    {0x00000000U, 0x00000000U, 0x3FCAE147U, 0xAE147AE1U, 0x3FFAAAAAU, 0xAAAAAAABU, 0x3FE00000U, 0x00000000U, 0x42400000U, 0x3E800000U, 0x3FF00000U, 0x00000000U, 0x3E051EB8U, 0x00000000U, 0x3FF80000U, 0x00000000U, 0x40000000U, 0x00000000U, 0x3FD55555U, 0x3D800000U}
+    {0x00000000U, 0x00000000U, 0x3FCAE147U},
+    {0xAE, 0x14, 0x7A, 0xE1},
+    0x3FFAAAAAU,
+    {0xAA, 0xAA, 0xAA, 0xAB},
+    {0x3FE00000U, 0x00000000U, 0x42400000U, 0x3E800000U, 0x3FF00000U, 0x00000000U, 0x3E051EB8U, 0x00000000U, 0x3FF80000U, 0x00000000U, 0x40000000U, 0x00000000U, 0x3FD55555U, 0x3D800000U}
 };
 #pragma explicit_zero_data reset
 
@@ -517,7 +625,9 @@ __declspec(section ".rodata") const PalRo_lbl_4_rodata_1038 lbl_4_rodata_1038 __
     {(u8 *)&lbl_4_data_6F00, (u8 *)&lbl_4_data_6F18, (u8 *)&lbl_4_data_6F34, (u8 *)&lbl_4_data_6F50, (u8 *)&lbl_4_data_6F68, (u8 *)&lbl_4_data_6F80},
     {0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U},
     {0x00, 0xFF, 0xFF, 0x00},
-    {0x00000000U, 0x40180000U, 0x00000000U, 0x40340000U, 0x00000000U, 0x43270000U, 0x42180000U, 0x3F000000U, 0x42880000U, 0x41233333U, 0x43A00000U, 0x430C0000U, 0x42C40000U, 0x3E428F5CU, 0x43320000U, 0x3E3851ECU, 0x3E2E147BU, 0x43B00000U, 0x3E23D70AU, 0x3E19999AU, 0x3E0F5C29U, 0x42DC0000U, 0x437A0000U, 0x43340000U, 0x43C30000U, 0x43BD0000U, 0x00000000U, 0x3FF19999U, 0x9999999AU, 0x3FD00000U, 0x00000000U, 0x43AD0000U, 0x3DF5C28FU, 0x43C68000U, 0x43A08000U, 0x40015555U, 0x55555555U, 0x42EC0000U, 0x3F200000U, 0x3E99999AU}
+    {0x00000000U, 0x40180000U, 0x00000000U, 0x40340000U, 0x00000000U, 0x43270000U, 0x42180000U, 0x3F000000U, 0x42880000U, 0x41233333U, 0x43A00000U, 0x430C0000U, 0x42C40000U, 0x3E428F5CU, 0x43320000U, 0x3E3851ECU, 0x3E2E147BU, 0x43B00000U, 0x3E23D70AU, 0x3E19999AU, 0x3E0F5C29U, 0x42DC0000U, 0x437A0000U, 0x43340000U, 0x43C30000U, 0x43BD0000U, 0x00000000U, 0x3FF19999U},
+    {0x99, 0x99, 0x99, 0x9A},
+    {0x3FD00000U, 0x00000000U, 0x43AD0000U, 0x3DF5C28FU, 0x43C68000U, 0x43A08000U, 0x40015555U, 0x55555555U, 0x42EC0000U, 0x3F200000U, 0x3E99999AU}
 };
 #pragma explicit_zero_data reset
 

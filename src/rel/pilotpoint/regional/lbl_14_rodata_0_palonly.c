@@ -4,11 +4,26 @@
    MWCC only. */
 #include "types.h"
 
-typedef struct { f64 m0[4]; u32 m1; u8 m2[4]; u32 m3; u8 m4[4]; u32 m5; u8 m6[4]; u32 m7; u8 m8[4]; u32 m9; u8 m10[4]; f64 m11[13]; } PalRo_lbl_14_rodata_60;
-typedef struct { u32 m0[28]; u8 m1[8]; u32 m2; u8 m3[36]; u32 m4[6]; u8 m5[4]; u32 m6[6]; u8 m7[8]; u32 m8; u8 m9[8]; u32 m10[9]; u8 m11[52]; u32 m12[2]; u8 m13[8]; u32 m14[29]; u8 m15[4]; u32 m16[13]; u8 m17[4]; u32 m18[19]; } PalRo_lbl_14_rodata_118;
-typedef struct { f32 m0[8]; u8 m1[4]; f32 m2[9]; u8 m3[12]; f32 m4[30]; u8 m5[4]; f32 m6[23]; u8 m7[4]; f32 m8; u8 m9[8]; f32 m10[22]; u8 m11[8]; f32 m12; u8 m13[8]; f32 m14; u8 m15[4]; f32 m16; u8 m17[8]; f32 m18; u8 m19[4]; f32 m20; u8 m21[8]; f32 m22[6]; } PalRo_lbl_14_rodata_364;
+typedef struct { u32 m0[10]; f64 m1; } PalRo_lbl_14_rodata_0;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_14_rodata_0_size[(sizeof(PalRo_lbl_14_rodata_0) == 48) ? 1 : -1];
+#endif
+typedef struct { f64 m0[4]; u8 m1[40]; f64 m2[13]; } PalRo_lbl_14_rodata_60;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_14_rodata_60_size[(sizeof(PalRo_lbl_14_rodata_60) == 176) ? 1 : -1];
+#endif
+#pragma pack(push, 4)
+typedef struct { u32 m0[18]; f64 m1; u32 m2[8]; u8 m3[8]; u32 m4; u8 m5[36]; u32 m6[6]; u8 m7[4]; u32 m8[6]; u8 m9[8]; u32 m10; u8 m11[8]; u32 m12[9]; u8 m13[52]; u32 m14[2]; u8 m15[8]; u32 m16[29]; u8 m17[4]; u32 m18[13]; u8 m19[4]; u32 m20[19]; } PalRo_lbl_14_rodata_118;
+#pragma pack(pop)
+#ifdef __MWERKS__
+typedef char PalRo_lbl_14_rodata_118_size[(sizeof(PalRo_lbl_14_rodata_118) == 588) ? 1 : -1];
+#endif
+typedef struct { f32 m0[8]; u8 m1[4]; f32 m2[9]; u8 m3[12]; f32 m4[30]; u8 m5[4]; f32 m6[23]; u8 m7[4]; f32 m8; u8 m9[8]; f32 m10[21]; u8 m11[64]; f32 m12[6]; } PalRo_lbl_14_rodata_364;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_14_rodata_364_size[(sizeof(PalRo_lbl_14_rodata_364) == 488) ? 1 : -1];
+#endif
 
-extern const u32 lbl_14_rodata_0[12];
+extern const PalRo_lbl_14_rodata_0 lbl_14_rodata_0;
 extern const f32 lbl_14_rodata_30[12];
 extern const PalRo_lbl_14_rodata_60 lbl_14_rodata_60;
 extern const f64 lbl_14_rodata_110;
@@ -16,10 +31,9 @@ extern const PalRo_lbl_14_rodata_118 lbl_14_rodata_118;
 extern const PalRo_lbl_14_rodata_364 lbl_14_rodata_364;
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u32 lbl_14_rodata_0[12] __attribute__((aligned(8))) = {
-    0x00000000U, 0x43270000U, 0x42180000U, 0x42B40000U,
-    0x43A00000U, 0x43580000U, 0x41000000U, 0x42C00000U,
-    0x43A80000U, 0x43BE0000U, 0x40280000U, 0x00000000U
+__declspec(section ".rodata") const PalRo_lbl_14_rodata_0 lbl_14_rodata_0 __attribute__((aligned(8))) = {
+    {0x00000000U, 0x43270000U, 0x42180000U, 0x42B40000U, 0x43A00000U, 0x43580000U, 0x41000000U, 0x42C00000U, 0x43A80000U, 0x43BE0000U},
+    12.0
 };
 #pragma explicit_zero_data reset
 
@@ -34,16 +48,7 @@ __declspec(section ".rodata") const f32 lbl_14_rodata_30[12] __attribute__((alig
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const PalRo_lbl_14_rodata_60 lbl_14_rodata_60 __attribute__((aligned(8))) = {
     {4503601774854144.0, 60.0, 25.0, 29.0},
-    0xA0FF00FFU,
-    {0xFF, 0xFF, 0xFF, 0x00},
-    0xA0FF00FFU,
-    {0xFF, 0xFF, 0xFF, 0x00},
-    0xA0FF00FFU,
-    {0xFF, 0xFF, 0xFF, 0x00},
-    0xA0FF00FFU,
-    {0xFF, 0x80, 0x80, 0xFF},
-    0xA0FF00FFU,
-    {0xFF, 0xFF, 0xFF, 0x00},
+    {0xA0, 0xFF, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0xA0, 0xFF, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0xA0, 0xFF, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0xA0, 0xFF, 0x00, 0xFF, 0xFF, 0x80, 0x80, 0xFF, 0xA0, 0xFF, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x00},
     {3.1705347152748216e+18, 3.0517578125e-05, 0.0, 1.0, 18.0, 844425062357401.62, 105553133983744.0, 8796095243264.0, 2.5940739588106486e+18, 2.046363295829523e-13, 90.0, 30.0, 2.0}
 };
 #pragma explicit_zero_data reset
@@ -54,7 +59,9 @@ __declspec(section ".rodata") const f64 lbl_14_rodata_110 __attribute__((aligned
 
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const PalRo_lbl_14_rodata_118 lbl_14_rodata_118 __attribute__((aligned(8))) = {
-    {0x4341525FU, 0x53454C00U, 0x41200000U, 0x41A00000U, 0x00000000U, 0x40AD2D2DU, 0xC04FCFD0U, 0x00000000U, 0x40A00000U, 0xC0400000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x3F333333U, 0x43360B61U, 0x3FE19999U, 0x9999999AU, 0x3F547AE1U, 0x3D888889U, 0x00000000U, 0x41200000U, 0xC0A00000U, 0x00000000U, 0x00000000U, 0x00000000U},
+    {0x4341525FU, 0x53454C00U, 0x41200000U, 0x41A00000U, 0x00000000U, 0x40AD2D2DU, 0xC04FCFD0U, 0x00000000U, 0x40A00000U, 0xC0400000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x3F333333U, 0x43360B61U},
+    0.55000000000000004,
+    {0x3F547AE1U, 0x3D888889U, 0x00000000U, 0x41200000U, 0xC0A00000U, 0x00000000U, 0x00000000U, 0x00000000U},
     {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0xFF, 0xFF},
     0x411A0000U,
     {0x00, 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0x00, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x06, 0x00, 0x07, 0x00, 0x08, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0x00},
@@ -88,18 +95,8 @@ __declspec(section ".rodata") const PalRo_lbl_14_rodata_364 lbl_14_rodata_364 __
     {0xFF, 0xFF, 0xFF, 0xFF},
     60.0f,
     {0xFF, 0xFF, 0x40, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF},
-    {3.68359375f, 0.0f, 160.0f, 207.0f, 3.578125f, 0.0f, 3.51953125f, 0.0f, 1.75f, 0.0f, 264.0f, 0.0400000028f, 3.54882812f, 0.0f, 230.0f, 410.0f, 179.0f, 0.0f, 3.6484375f, 0.0f, 244.0f, 2.63768818e-23f},
-    {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF},
-    2.63768818e-23f,
-    {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF},
-    2.63768818e-23f,
-    {0xFF, 0xFF, 0xFF, 0xFF},
-    2.63768818e-23f,
-    {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF},
-    2.63768818e-23f,
-    {0xFF, 0xFF, 0xFF, 0xFF},
-    2.63768818e-23f,
-    {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00},
+    {3.68359375f, 0.0f, 160.0f, 207.0f, 3.578125f, 0.0f, 3.51953125f, 0.0f, 1.75f, 0.0f, 264.0f, 0.0400000028f, 3.54882812f, 0.0f, 230.0f, 410.0f, 179.0f, 0.0f, 3.6484375f, 0.0f, 244.0f},
+    {0x19, 0xFF, 0x19, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x19, 0xFF, 0x19, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x19, 0xFF, 0x19, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x19, 0xFF, 0x19, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x19, 0xFF, 0x19, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x19, 0xFF, 0x19, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00},
     {0.0799999982f, 428.0f, 130.0f, 364.0f, 0.541666687f, 255.0f}
 };
 #pragma explicit_zero_data reset

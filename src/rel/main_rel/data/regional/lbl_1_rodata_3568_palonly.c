@@ -4,9 +4,18 @@
    MWCC only. */
 #include "types.h"
 
-typedef struct { u8 m0[4]; f32 m1[2]; u8 m2[8]; f32 m3[2]; u8 m4[8]; f32 m5[3]; u8 m6[4]; f32 m7[2]; u8 m8[8]; f32 m9[3]; } PalRo_lbl_1_rodata_3278;
+typedef struct { u8 m0[4]; f32 m1[2]; u8 m2[8]; f32 m3[2]; u8 m4[8]; f32 m5[2]; u8 m6[8]; f32 m7[2]; u8 m8[8]; f32 m9[3]; } PalRo_lbl_1_rodata_3278;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_1_rodata_3278_size[(sizeof(PalRo_lbl_1_rodata_3278) == 80) ? 1 : -1];
+#endif
 typedef struct { f32 m0; u8 m1[4]; f32 m2[17]; } PalRo_lbl_1_rodata_35D0;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_1_rodata_35D0_size[(sizeof(PalRo_lbl_1_rodata_35D0) == 76) ? 1 : -1];
+#endif
 typedef struct { u32 m0[8]; u8 m1[4]; u32 m2[16]; } PalRo_lbl_1_rodata_3634;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_1_rodata_3634_size[(sizeof(PalRo_lbl_1_rodata_3634) == 100) ? 1 : -1];
+#endif
 
 extern const PalRo_lbl_1_rodata_3278 lbl_1_rodata_3278;
 extern const f32 lbl_1_rodata_32C8;
@@ -25,8 +34,8 @@ __declspec(section ".rodata") const PalRo_lbl_1_rodata_3278 lbl_1_rodata_3278 __
     {0x00, 0x6E, 0x96, 0x00, 0x08, 0x05, 0x00, 0x00},
     {-200.0f, 2000.0f},
     {0x0A, 0x0A, 0x28, 0x00, 0x07, 0x04, 0x00, 0x00},
-    {0.0f, 3000.0f, 4.97966869e-25f},
-    {0x0C, 0x02, 0x00, 0x00},
+    {0.0f, 3000.0f},
+    {0x17, 0x1A, 0x1D, 0x00, 0x0C, 0x02, 0x00, 0x00},
     {0.0f, 820.0f},
     {0x6E, 0x78, 0x79, 0x00, 0xFF, 0x04, 0x00, 0x00},
     {0.0f, 100.0f, 0.0f}

@@ -4,15 +4,17 @@
    MWCC only. */
 #include "types.h"
 
+typedef struct { f32 m0[14]; f64 m1; } PalRo_lbl_1_rodata_D920;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_1_rodata_D920_size[(sizeof(PalRo_lbl_1_rodata_D920) == 64) ? 1 : -1];
+#endif
 
-extern const f32 lbl_1_rodata_D920[16];
+extern const PalRo_lbl_1_rodata_D920 lbl_1_rodata_D920;
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const f32 lbl_1_rodata_D920[16] __attribute__((aligned(8))) = {
-    0.0f, 448.0f, 1.0f, 30.0f,
-    5.0f, 0.5f, 24.0f, 18.0f,
-    3.0f, 9.0f, 7.0f, 0.100000001f,
-    284.0f, 0.75f, 176.0f, -0.0f
+__declspec(section ".rodata") const PalRo_lbl_1_rodata_D920 lbl_1_rodata_D920 __attribute__((aligned(8))) = {
+    {0.0f, 448.0f, 1.0f, 30.0f, 5.0f, 0.5f, 24.0f, 18.0f, 3.0f, 9.0f, 7.0f, 0.100000001f, 284.0f, 0.75f},
+    4503601774854144.0
 };
 #pragma explicit_zero_data reset
 

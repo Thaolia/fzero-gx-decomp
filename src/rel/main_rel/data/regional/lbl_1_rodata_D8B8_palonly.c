@@ -4,8 +4,14 @@
    MWCC only. */
 #include "types.h"
 
+#pragma pack(push, 4)
+typedef struct { f32 m0[8]; f64 m1; f32 m2[19]; } PalRo_lbl_1_rodata_D508;
+#pragma pack(pop)
+#ifdef __MWERKS__
+typedef char PalRo_lbl_1_rodata_D508_size[(sizeof(PalRo_lbl_1_rodata_D508) == 116) ? 1 : -1];
+#endif
 
-extern const f32 lbl_1_rodata_D508[29];
+extern const PalRo_lbl_1_rodata_D508 lbl_1_rodata_D508;
 extern const u32 lbl_1_rodata_D57C[7];
 extern const f32 lbl_1_rodata_D598;
 extern const f32 lbl_1_rodata_D59C;
@@ -15,15 +21,10 @@ extern const f32 lbl_1_rodata_D960;
 extern const u8 fzgx_gap_mD964[4];
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const f32 lbl_1_rodata_D508[29] __attribute__((aligned(8))) = {
-    0.150000006f, -0.949999988f, 0.0309999995f, 0.00499999989f,
-    -0.0320000015f, -0.922999978f, 1.0f, 0.0f,
-    176.0f, -0.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 0.0f, 1.0f,
-    0.0f, 1.0f, 0.0f, 0.0f,
-    0.0f, 1.0f, 0.0f, 0.0f,
-    0.0f, 200.0f, 50.0f, 0.100000001f,
-    5.0f
+__declspec(section ".rodata") const PalRo_lbl_1_rodata_D508 lbl_1_rodata_D508 __attribute__((aligned(8))) = {
+    {0.150000006f, -0.949999988f, 0.0309999995f, 0.00499999989f, -0.0320000015f, -0.922999978f, 1.0f, 0.0f},
+    4503601774854144.0,
+    {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 200.0f, 50.0f, 0.100000001f, 5.0f}
 };
 #pragma explicit_zero_data reset
 

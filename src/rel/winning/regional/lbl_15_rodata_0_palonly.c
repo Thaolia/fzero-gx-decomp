@@ -5,10 +5,25 @@
 #include "types.h"
 
 typedef struct { u32 m0; u8 m1[12]; u32 m2[20]; u8 m3[4]; } PalRo_lbl_15_rodata_0;
-typedef struct { f32 m0; u32 m1; f32 m2[3]; u8 m3[4]; f32 m4[5]; } PalRo_lbl_15_rodata_A4;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_15_rodata_0_size[(sizeof(PalRo_lbl_15_rodata_0) == 100) ? 1 : -1];
+#endif
+typedef struct { f32 m0; u32 m1; f32 m2[2]; u8 m3[8]; f32 m4[5]; } PalRo_lbl_15_rodata_A4;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_15_rodata_A4_size[(sizeof(PalRo_lbl_15_rodata_A4) == 44) ? 1 : -1];
+#endif
 typedef struct { u32 m0; u8 m1[4]; } PalRo_lbl_15_rodata_D0;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_15_rodata_D0_size[(sizeof(PalRo_lbl_15_rodata_D0) == 8) ? 1 : -1];
+#endif
 typedef struct { f32 m0; u8 m1[12]; f32 m2; u8 m3[8]; f32 m4[27]; } PalRo_lbl_15_rodata_114;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_15_rodata_114_size[(sizeof(PalRo_lbl_15_rodata_114) == 136) ? 1 : -1];
+#endif
 typedef struct { u8 m0[4]; u32 m1[20]; } PalRo_lbl_15_rodata_19C;
+#ifdef __MWERKS__
+typedef char PalRo_lbl_15_rodata_19C_size[(sizeof(PalRo_lbl_15_rodata_19C) == 84) ? 1 : -1];
+#endif
 
 extern const PalRo_lbl_15_rodata_0 lbl_15_rodata_0;
 extern const f32 lbl_15_rodata_64[11];
@@ -51,8 +66,8 @@ __declspec(section ".rodata") const u32 lbl_15_rodata_98[3] __attribute__((align
 __declspec(section ".rodata") const PalRo_lbl_15_rodata_A4 lbl_15_rodata_A4 __attribute__((aligned(4))) = {
     0.600000024f,
     0x000000FFU,
-    {3.00396705f, 3.00836158f, -3.03167186e-13f},
-    {0xFF, 0x00, 0x00, 0xFF},
+    {3.00396705f, 3.00836158f},
+    {0xAA, 0xAA, 0xAA, 0xFF, 0xFF, 0x00, 0x00, 0xFF},
     {0.0f, 0.0f, 0.0f, 1.5f, -0.899999976f}
 };
 #pragma explicit_zero_data reset
