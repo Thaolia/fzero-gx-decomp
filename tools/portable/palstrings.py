@@ -335,17 +335,18 @@ TOK = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|[A-Za-z_$][A-Za-z0
 MARK = re.compile(r'^#\s+(\d+)\s+"((?:[^"\\]|\\.)*)"')
 HOSTCTX = {"_Static_assert", "__asm__", "__asm", "asm", "__attribute__", "__declspec", "__extension__"}
 NOTYPE = {"static", "const", "extern", "volatile", "register", "struct", "union", "enum", "unsigned", "signed", "inline", "typedef"}
-BASE_DEFS = ["-nostdinc", "-std=gnu11", "-fsigned-char", "-w"]
+BASE_DEFS = ["-nostdinc", "-std=gnu11", "-w"]
 
 
 def gcc_cmd(path, ver, mwcc):
     import portflags
     vd = portflags.version_defines(ver, declspec=not mwcc)
-    cmd = ["gcc", "-E"] + BASE_DEFS + vd
+    signed_char, switch = portflags.pick("-fsigned-char"), portflags.pick("-D__SWITCH__")
+    cmd = ["gcc", "-E"] + BASE_DEFS + signed_char + vd
     if mwcc:
         cmd += ["-D__MWERKS__=1"]
     else:
-        cmd += ["-D__SWITCH__"]
+        cmd += switch
     cmd += ["-I", str(ROOT / "include"), "-I", str(ROOT / "build" / ver / "include"), str(path)]
     return cmd
 
