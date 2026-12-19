@@ -1,0 +1,36 @@
+/* PAL fragment (M-160, pal_split): the PAL-only .data run 0x7750..0x7770 of customize, PAL retail bytes written as C
+   (strings, pointer tables with the retail relocation targets, raw gap objects); data scaffold, not game code.
+   Placed by `pal_split` (explicit PAL addresses): no USA counterpart. */
+#include "types.h"
+
+
+extern char lbl_3_data_7750[8];
+extern char lbl_3_data_7758[12];
+extern char lbl_3_data_7764[8];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_776C[4];
+#else
+extern char lbl_3_data_776C[7];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7750[8] __attribute__((aligned(8))) = "Haftung\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7758[12] __attribute__((aligned(8))) = "Adh\351rence\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_7764[8] __attribute__((aligned(4))) = "Agarre\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_776C[4] __attribute__((aligned(4))) = {0x54, 0x65, 0x6E, 0x75};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (3 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_776C[7] __attribute__((aligned(4))) = "Tenuta\000";
+#endif
+

@@ -1,6 +1,6 @@
-/* PAL fragment (M-160 pilot): the PAL-only .data run 0x46EB8..0x47B80 of main_rel (strings of the story/shop menus in six languages,
-   pointer tables with the retail relocation targets, raw gap objects); PAL retail bytes written as C; data scaffold, not game code.
-   Placed by `pal_split` (explicit PAL addresses): the run has no USA counterpart. */
+/* PAL fragment (M-160, pal_split): the PAL-only .data run 0x46EB8..0x47B80 of main_rel, PAL retail bytes written as C
+   (strings, pointer tables with the retail relocation targets, raw gap objects); data scaffold, not game code.
+   Placed by `pal_split` (explicit PAL addresses): no USA counterpart. */
 #include "types.h"
 
 typedef struct { u32 v0[5]; u8 *p1[10]; } PalData_lbl_1_data_47A5C;
