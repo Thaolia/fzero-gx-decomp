@@ -311,3 +311,23 @@ void fn_80023568(void *arg0, void *arg1) {
     *(u32 *)((u8 *)v1 + 28) = (*(u32 *)((u8 *)v1 + 28) | 0x100000);
     OSRestoreInterrupts(level);
 }
+
+#ifndef __MWERKS__
+/* Host definition of PAL's AXSetVoiceLpf (retail: the asm of the next auto unit, linked under MWCC; USA has no such function): copies the four
+ * halfwords of the filter into the voice's parameter block and flags the block for the next AX update, with interrupts off. The
+ * filter arrives in host byte order, as the voice's own parameter block is. */
+CHECK_OFFSET_FIXED(AXVPB, sync, 0x1C);
+CHECK_OFFSET_FIXED(AXVPB, pb.lpf, 0x1F2);
+
+void fn_8002424C(AXVPB *voice, const AXPBLPF *lpf) {
+    BOOL level;
+
+    level = OSDisableInterrupts();
+    voice->pb.lpf.on = lpf->on;
+    voice->pb.lpf.yn1 = lpf->yn1;
+    voice->pb.lpf.a0 = lpf->a0;
+    voice->pb.lpf.b0 = lpf->b0;
+    voice->sync |= 0x200000;
+    OSRestoreInterrupts(level);
+}
+#endif

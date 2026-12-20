@@ -462,8 +462,16 @@ void fn_80070538(void) {
 
 #ifdef VERSION_GFZP01
 extern u32 OSGetEuRgb60Mode(void);
+#ifdef __MWERKS__
 extern AvSysRenderMode avPal528Mode;
 extern AvSysRenderMode avEuRgb60Mode;
+#else
+/* Host: the PAL names of the two render-mode objects of dol/data/lbl_8012AFB8.c exist only in the MWCC link (pool_for renames the
+ * USA objects lbl_8012B0A8 and lbl_8012B0E4); the bytes are the same in both DOLs. */
+extern u32 lbl_8012B0E4[];
+#define avPal528Mode (*(AvSysRenderMode *)lbl_8012B0A8)
+#define avEuRgb60Mode (*(AvSysRenderMode *)lbl_8012B0E4)
+#endif
 #endif
 
 void fn_80070620(s32 arg0) {

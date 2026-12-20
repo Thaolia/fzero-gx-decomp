@@ -2355,3 +2355,30 @@ void fn_80069AE0(void) {
         fn_8006953C(flags);
     }
 }
+
+#if VERSION == VERSION_PAL && !defined(__MWERKS__)
+/* Host definition of PAL's sequencer time step (retail: the asm of the auto unit that follows this fragment; USA has it inline in fn_80067974, whose text is kept
+ * above): the milliseconds since the last call, rounded, taken off the wait of every running sequence. PAL also counts the steps in `frames`. Retail returns
+ * 1 when a millisecond passed; its only caller ignores it. */
+void fn_8006A3A4(void) {
+    u32 tick;
+    u32 elapsed;
+    u8 i;
+    s32 active;
+
+    tick = OSGetTick();
+    /* OSTicksToMilliseconds, rounded */
+    elapsed = floor((f32)(0.5 + (f32)(((tick - lbl_801A6C80->lastTick) * 8) / (OS_TIMER_CLOCK / 125000)) / 1000.0));
+    lbl_801A6C80->elapsed = elapsed;
+    if (elapsed != 0) {
+        for (i = 0; i < 0x10; i++) {
+            active = lbl_801A6C80->seq[i].flags;
+            if (active != 0 && !(active & 1)) {
+                lbl_801A6C80->seq[i].wait -= lbl_801A6C80->seq[i].tempo * elapsed;
+                lbl_801A6C80->frames++;
+            }
+        }
+    }
+    lbl_801A6C80->lastTick = tick;
+}
+#endif

@@ -852,7 +852,15 @@ void fn_15_3AC(void) {
 #else
 #define FZGX_SC
 #endif
+#ifdef __MWERKS__
 s32 cursor_move(s32 *cursor, s32 dir, s32 count);
+#else
+/* Host: retail inlines this helper (USA winning.c defines it static inline), and this unit has no out-of-line copy. */
+static inline s32 cursor_move(s32 *cursor, s32 dir, s32 count) {
+    *cursor = (*cursor + dir + count) % count;
+    return *cursor;
+}
+#endif
 void fn_15_644(void);
 __declspec(section ".fzgxpool") static void fzgx_fill_B_fn_15_644_0(void) {
     volatile f32 s; volatile f64 d; const char *volatile p;  /* fzgx-allow: S2 filler sinks */

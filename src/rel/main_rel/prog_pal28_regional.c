@@ -121,6 +121,13 @@ u16 fn_1_A5D88(void) {
 u16 fn_1_A5D9C(void) {
     return lbl_801A6CF4->efbHeight;
 }
+#ifndef __MWERKS__
+/* Host definition of the function that follows (retail: PAL's own asm, which returns this constant; USA returns the xfbHeight of the
+ * current render mode, so the USA body answers another height). */
+u16 fn_1_A5DB0(void) {
+    return 448;
+}
+#endif
 /* fzgx:end fn_1_A5D9C */
 
 /* fzgx:begin fn_1_A5DC4 */

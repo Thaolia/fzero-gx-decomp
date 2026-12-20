@@ -39,6 +39,16 @@ typedef struct {
    (the option table is 0xA0 bytes there, larger elsewhere). */
 #ifdef __MWERKS__
 #define NAME_ENTRY_TEXT(base, off) ((u8 *)(base) + (off))
+#elif defined(VERSION_GFZP01)
+/* PAL has no lbl_8_data_A2E0 (its prompts moved to a language table, fn_8_EFA4): the default names this code reads at the USA offsets
+   0x114 and 0x120 are the first two strings of the PAL-only raw run fzgx_gap_8_13B80 (rel/title/data/regional). */
+extern u8 lbl_8_data_A288[0x40];
+extern u8 lbl_8_data_A2C8[0x18];
+extern u8 fzgx_gap_8_13B80[84];
+#define NAME_ENTRY_TEXT(base, off) \
+    ((u8 *)((off) < 0xE0 ? lbl_8_data_A288 + ((off) - 0xA0) \
+          : (off) < 0xF8 ? lbl_8_data_A2C8 + ((off) - 0xE0) \
+                         : fzgx_gap_8_13B80 + ((off) - 0x114)))
 #else
 extern u8 lbl_8_data_A288[0x40];
 extern u8 lbl_8_data_A2C8[0x18];

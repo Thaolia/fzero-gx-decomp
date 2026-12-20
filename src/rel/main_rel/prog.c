@@ -541,3 +541,168 @@ void fn_1_A6FA0(void) {
     lbl_1_data_341B8->state = 5;
 }
 /* fzgx:end fn_1_A6FA0 */
+
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL only: the 50 / 60 Hz choice screen of the title scene "sel50_60" (title.c fn_8_2454 / fn_8_2494). Retail PAL .text carries two functions
+ * between fn_1_A6FA0 and fn_1_A6FE8 that no USA twin has, a helper that looks a text up by row and language, and the 12-byte .bss object
+ * lbl_1_bss_7031C that holds the screen state (the TV format flag unk_0 is set by the title's logo scene). Host-only C, read against the retail
+ * asm and not built by MWCC for PAL, so there is no device marker. */
+struct fn_8_2454_lbl_1_bss_7031C {
+    s16 unk_0;
+    s16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+    s16 unk_8;
+    s16 unk_A;
+};
+
+extern void fn_1_4955C(f32, f32);
+extern void fn_1_49590(f32);
+extern void fn_1_4AE0C(const char *, ...);
+extern void OSSetEuRgb60Mode(u32 mode);
+
+/* the language byte of the screen (retail: the first byte of the .bss object that precedes lbl_1_bss_6F5F0), copied from the console language
+ * by fn_1_A721C; the screen state follows, unk_8 is OSGetEuRgb60Mode() stored by main_rel's _prolog and read by no code */
+u8 lbl_1_bss_70310;
+struct fn_8_2454_lbl_1_bss_7031C lbl_1_bss_7031C;
+/* retail lbl_801A9B54: OSGetEuRgb60Mode() read at boot by the PAL DOL (fn_80005738), before it forces 50 Hz; unk_2 starts from it */
+s32 lbl_801A9B54;
+
+/* the screen texts: row 0 the mode question, 1 and 2 the two choices (60 Hz first), 3 the confirmation with the frequency; columns English, German,
+ * French, Spanish, Italian, Japanese (retail PAL data, 24 pointers into six-text rows) */
+static const char *const fzgx_pal_hz_text[4][6] = {
+    {
+        "This version is compatible with 60Hz mode.\nPlease select mode.\n\nIf your television does not display\ncorrectly in 60Hz mode,\nplease select 50Hz mode.\n",
+        "Diese Version unterst\374tzt den 60Hz-Modus.\nBitte einen Modus w\344hlen.\nWenn dein Fernseher kein akzeptables\nBild im 60Hz-Modus anzeigt,\nwechsle bitte in den 50Hz-Modus.",
+        "Cette version est compatible avec le mode 60 Hz.\nVeuillez choisir un mode.\nSi votre t\351l\351viseur n'affiche\npas correctement le mode 60 Hz,\nchoisissez le mode 50 Hz.",
+        "Este juego es compatible con el modo 60 Hz.\n\277Quieres verlo en ese modo?\nSi tu televisor no reproduce\ncorrectamente el modo 60 Hz,\nselecciona el modo 50 Hz.",
+        "Questa versione pu\362 essere visualizzata in modalit\340 60Hz.\nSe il televisore non dovesse\nvisualizzare correttamente la modalit\340 60Hz,\nseleziona la modalit\340 50Hz.",
+        "\202\261\202\314\203Q\201[\203\200\202\31560Hz\203\202\201[\203h\202\311\221\316\211\236\202\265\202\304\202\242\202\334\202\267\201B\n\203\202\201[\203h\202\360\221I\221\360\202\265\202\304\211\272\202\263\202\242\201B\n\n\203e\203\214\203r\202\311\202\346\202\301\202\304\202\31560Hz\203\202\201[\203h\202\305\220\263\217\355\202\311\216\312\202\347\202\310\202\242\217\352\215\207\202\252\202\240\202\350\202\334\202\267\201B\202\273\202\314\217\352\215\207\202\31550Hz\203\202\201[\203h\202\360\221I\221\360\202\265\202\304\211\272\202\263\202\242\n",
+    },
+    {
+        "60Hz mode",
+        "60Hz-Modus",
+        "Mode 60 Hz",
+        "Modo 60 Hz",
+        "Modalit\340 60Hz",
+        "60Hz\203\202\201[\203h",
+    },
+    {
+        "50Hz mode",
+        "50Hz-Modus",
+        "Mode 50 Hz",
+        "Modo 50 Hz",
+        "Modalit\340 50Hz",
+        "50Hz\203\202\201[\203h",
+    },
+    {
+        "Screen display has been set to %dHz mode.\n",
+        "Die Bildschirmdarstellung erfolgt im %dHz-Modus.\n",
+        "L'affichage est en mode %d Hz.\n",
+        "La pantalla se ha configurado en modo %d Hz.\n",
+        "Visualizzazione impostata a %dHz.\n",
+        "\211\346\226\312\225\\\216\246\203\202\201[\203h\202\315%dHz\203\202\201[\203h\202\311\203Z\203b\203g\202\263\202\352\202\334\202\265\202\275\201B\n",
+    },
+};
+
+/* retail fn_1_A75F0 (PAL only): the text of a row for a language. Retail does not check the language (PAL sets it from 0 to 4), the host keeps a
+ * language the table does not have inside it. */
+const char *fn_1_A75F0(s16 row, s16 lang) {
+    if (lang < 0 || lang > 5) {
+        lang = 0;
+    }
+    return fzgx_pal_hz_text[row][lang];
+}
+
+/* retail fn_1_A721C (PAL only): resets the screen: unk_2 (the 60 Hz choice) from lbl_801A9B54, the counter and the mode to 0, EuRgb60 off, the
+ * progressive scan mode re-applied, and the console language kept for the texts */
+void fn_1_A721C(void) {
+    lbl_1_bss_7031C.unk_4 = 0;
+    lbl_1_bss_7031C.unk_6 = 0;
+    lbl_1_bss_7031C.unk_2 = lbl_801A9B54 != 0;
+    OSSetEuRgb60Mode(0);
+    fn_1_A6870(&lbl_1_bss_6F5F0);
+    lbl_1_bss_70310 = (u8)lbl_801A66B4;
+}
+
+/* retail rgn_fn_1_A728C (PAL only; its PAL symbol carries the rgn_ prefix because USA names a function fn_1_A728C): the screen's update and draw.
+ * Mode 0 asks (the message, the countdown from 600 frames, the two choices; left / right move the selection, A after one second or the
+ * timeout goes on), mode 1 confirms ("... set to 50 / 60 Hz", A after one second or three seconds, applies the choice through
+ * OSSetEuRgb60Mode and the progressive scan setup), mode 2 is done: returns 1 for it, 0 otherwise */
+s16 rgn_fn_1_A728C(void) {
+    struct fn_8_2454_lbl_1_bss_7031C *screen = &lbl_1_bss_7031C;
+    s16 step = 0;
+    s32 hz;
+
+    fn_1_49410();
+    fn_1_494DC(0x2A);
+    fn_1_495B0(0x80000000);
+    fn_1_4965C(0);
+    fn_1_495C8(9);
+    fn_1_49514((ProgColor){ 0xFF, 0xFF, 0xFF, 0x00 });
+    fn_1_4954C(0.1f);
+    fn_1_49590(0.5f);
+    switch (screen->unk_6) {
+    case 0:
+        fn_1_496FC(320.0f, 240.0f);
+        fn_1_4955C(0.75f, 0.75f);
+        fn_1_4AE0C(fn_1_A75F0(0, lbl_1_bss_70310));
+        fn_1_496FC(600.0f, 120.0f);
+        fn_1_4955C(1.25f, 1.25f);
+        fn_1_4AE0C("%d\n", (600 - screen->unk_4) / 60 + 1);
+        fn_1_4955C(1.0f, 1.0f);
+        if (screen->unk_2 != 0) {
+            fn_1_49514((ProgColor){ 0xF0, 0xF0, 0x00, 0x00 });
+        } else {
+            fn_1_49514((ProgColor){ 0x80, 0x80, 0x80, 0x00 });
+        }
+        fn_1_496FC(160.0f, 360.0f);
+        fn_1_4AE0C("%s", fn_1_A75F0(1, lbl_1_bss_70310));
+        if (screen->unk_2 == 0) {
+            fn_1_49514((ProgColor){ 0xF0, 0xF0, 0x00, 0x00 });
+        } else {
+            fn_1_49514((ProgColor){ 0x80, 0x80, 0x80, 0x00 });
+        }
+        fn_1_496FC(480.0f, 360.0f);
+        fn_1_4AE0C("%s", fn_1_A75F0(2, lbl_1_bss_70310));
+        if (PAD_BIT(lbl_1_bss_D58.down, 0) || PAD_BIT(lbl_1_bss_D58.unk_A, 0)) {
+            step = 1;
+        }
+        if (PAD_BIT(lbl_1_bss_D58.down, 1) || PAD_BIT(lbl_1_bss_D58.unk_A, 1)) {
+            step--;
+        }
+        hz = screen->unk_2 + step;
+        if (hz < 0) {
+            hz = 0;
+        } else if (hz > 1) {
+            hz = 1;
+        }
+        screen->unk_2 = hz;
+        if (screen->unk_4 > 600 || (screen->unk_4 > 60 && PAD_BIT(lbl_1_bss_D58.down, 8))) {
+            screen->unk_6 = 1;
+            screen->unk_4 = 0;
+        }
+        break;
+    case 1:
+        fn_1_496FC(320.0f, 240.0f);
+        fn_1_4955C(0.75f, 0.75f);
+        hz = 50;
+        if (screen->unk_2 != 0) {
+            hz = 60;
+        }
+        fn_1_4AE0C(fn_1_A75F0(3, lbl_1_bss_70310), hz);
+        if (screen->unk_4 > 180 || (screen->unk_4 > 60 && PAD_BIT(lbl_1_bss_D58.down, 8))) {
+            screen->unk_6 = 2;
+            OSSetEuRgb60Mode(screen->unk_2 != 0);
+            fn_1_A6870(&lbl_1_bss_6F5F0);
+        }
+        break;
+    case 2:
+        return 1;
+    default:
+        break;
+    }
+    screen->unk_4++;
+    return 0;
+}
+#endif

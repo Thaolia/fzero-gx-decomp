@@ -8,9 +8,6 @@
 #include "fzgx_ppcfp.h"
 #include "dolphin/hw_regs.h"
 #include "rel/main_rel/game_mode.h"
-#ifndef __MWERKS__
-void option_draw_title(f32 y, f32 scale, char *text); /* host: the MWCC unit calls it unprototyped; USA _prolog_b.c defines it static */
-#endif
 /* fn_4_2D4 */
 typedef struct fn_4_2D4_Color4 {
     u8 c[4];
@@ -1017,7 +1014,25 @@ OptionMenuItem lbl_4_data_144C[3] = {
     {0x4E, {"Memory Card", "", "", "", "", "\203\201\203\202\203\212\201[\203J\201[\203h"}},
     {0x4F, {"Screen Mode", "", "", "", "", "\211\346\226\312\203\202\201[\203h"}},
 };
+#ifdef __MWERKS__
 f32 option_draw_caption(char *text);
+#else
+/* Host: retail inlines the title and caption helpers at every call (USA _prolog_b.c defines them static); this unit has no out-of-line copy. */
+extern void fn_1_53E40(u8 *, const char *, f32, f32, f32, f32, f32);
+static void option_draw_title(f32 y, f32 scale, char *text) {
+    fn_1_53E40(0, text, 320.0f, y, 0.05f, 48.0f, scale);
+}
+
+static f32 option_draw_caption(char *text) {
+    f32 width;
+
+    fn_1_4955C(0.8f, 0.8f);
+    width = fn_1_4B040(text);
+    fn_1_496FC(320.0f, 110.0f);
+    fn_1_4AE0C(lbl_4_data_1210, text);
+    return width;
+}
+#endif
 void fn_4_A0C(void);
 #undef FZGX_SC
 #if !FZGX_IN(8)

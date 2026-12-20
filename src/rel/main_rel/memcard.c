@@ -10315,6 +10315,107 @@ void fn_1_B8E84(s32 card, u8 *out_flags, u32 *out_a, u32 *out_b) {
 #define lbl_1_bss_7733C (*(u8 *)&lbl_1_bss_7733C)
 #define lbl_1_bss_77344 (*(u8 *)&lbl_1_bss_77344)
 
+#ifdef VERSION_GFZP01
+/* PAL (retail fn_1_B92E8, this function's PAL code): the texts of PAL's localised table (English, German, French, Spanish, Italian, Japanese) that
+ * the panel reads, as host-only copies in the order PAL's code uses them; the rest of the host still reads the USA table above. Read against the
+ * asm, not built by MWCC for PAL. */
+enum {
+    PAL_MC_TITLE,
+    PAL_MC_NOSPACE,
+    PAL_MC_SLOT_A,
+    PAL_MC_SLOT_B,
+    PAL_MC_GAME,
+    PAL_MC_GARAGE,
+    PAL_MC_GHOST,
+    PAL_MC_EMBLEM,
+    PAL_MC_REPLAY,
+    PAL_MC_NEED
+};
+static const char *const fzgx_pal_mc_text[10][6] = {
+    { /* title (PAL row 119) */
+        "WARNING",
+        "ACHTUNG!",
+        "ATTENTION",
+        "AVISO",
+        "ATTENZIONE",
+        "",
+    },
+    { /* free-space text with %s (91) */
+        "There is not enough free space on the Memory Card\nin %s to save all types of new files.\nExisting F-ZERO GX files may be erased or overwritten.\n(To manage files on the Memory Card, please go to\nthe Memory Card management screen.) In order to save\na new file, the following number of free files\nand blocks must be available:",
+        "Es befindet sich nicht gen\374gend freier Platz auf der\nMemory Card (Speicherkarte) in %s, um alle neuen\nDateien zu speichern. Bereits bestehende F-ZERO Dateien k\366nnten\nevtl. gel\366scht oder \374berschrieben werden. (Bitte rufe\nden Memory Card (Speicherkarten)-Bildschirm deines Nintendo\nGameCube auf, um die Inhalte der Memory Card (Speicherkarte)\nzu verwalten.) Um eine neue Datei anzulegen, wird die\nnachstehende Anzahl an freien Dateien und Bl\366cken ben\366tigt.\nSpielstand-Daten:",
+        "Il n'y a pas assez d'espace libre sur la Memory Card\n(carte m\351moire) dans le %s pour sauvegarder tous les\ntypes de fichiers. Les fichiers F-ZERO existants peuvent\n\352tre effac\351s ou remplac\351s. (Pour g\351rer le contenu\nde votre Memory Card (carte m\351moire), utilisez l'Ecran\nMemory Card (carte m\351moire).) L'espace libre n\351cessaire\npour sauvegarder les donn\351es varie en fonction du type de\ndonn\351es \340 sauvegarder:",
+        "No hay suficiente espacio libre en la Memory Card\n(tarjeta de memoria). Es posible que se borren o sobrescriban\narchivos existentes de F-ZERO. Para reorganizar el contenido\nde la Memory Card (tarjeta de memoria), ve a la pantalla\nMemory Card (tarjeta de memoria) de la consola Nintendo\nGameCube. Para guardar nuevos datos, se requiere el siguiente\nn\372mero de archivos y bloques libres:",
+        "Lo spazio libero nella Memory Card (Scheda Memoria) nello\n%s \350 insufficiente per salvare tutti i nuovi tipi di dati.\n\310 possibile cancellare i dati di F-ZERO che si trovano nella\nMemory Card (Scheda Memoria). Vai allo schermo Memory Card\n(Scheda Memoria) del Nintendo GameCube per organizzare i dati\ndella Memory Card (Scheda Memoria).  Dati di gioco:",
+        "\202\242\202\255\202\302\202\251\202\314\203f\201[\203^\202\315\203Z\201[\203u\202\305\202\253\202\334\202\271\202\361\201B\n%s\202\314\203\201\203\202\203\212\201[\203J\201[\203h\202\311\213\363[\202\240]\202\253\227e\227\312\202\252\202\310\202\242\202\251\201A\n\203t\203@\203C\203\213\220\224[\202\267\202\244]\202\314\220\247[\202\271\202\242]\214\300[\202\260\202\361]\202\360\211z[\202\261]\202\246\202\304\202\265\202\334\202\242\202\334\202\267\201B\n\203Z\201[\203u\202\267\202\351\202\311\202\315\217\255[\202\267\202\255]\202\310\202\255\202\306\202\340\210\310[\202\242]\211\272[\202\251]\202\314\213\363[\202\240]\202\253\227e[\202\346\202\244 ]\227\312[\202\350\202\345\202\244]\202\252\225K[\202\320\202\302]\227v[\202\346\202\244]\202\305\202\267\201B\n(\203\201\203\202\203\212\201[\203J\201[\203h\202\314\223\340[\202\310\202\242]\227e[\202\346\202\244]\202\360\220\256[\202\271\202\242]\227\235[\202\350]\202\267\202\351\202\311\202\315\201A\n\226{[\202\331\202\361]\221\314[\202\275\202\242]\202\314\203\201\203\202\203\212\201[\203J\201[\203h\211\346[\202\252]\226\312[\202\337\202\361]\202\305\215s[\202\250\202\261]\202\310\202\301\202\304\202\255\202\276\202\263\202\242)\n",
+    },
+    { /* slot A (37) */
+        "Slot A",
+        "Steckplatz A",
+        "Slot A",
+        "Ranura A",
+        "Slot A",
+        "\203X\203\215\203b\203g\202`",
+    },
+    { /* slot B (38) */
+        "Slot B",
+        "Steckplatz B",
+        "Slot B",
+        "Ranura B",
+        "Slot B",
+        "\203X\203\215\203b\203g\202a",
+    },
+    { /* Game (88) */
+        "Game",
+        "Spiel",
+        "Donn\351es de jeu",
+        "Datos del juego",
+        "Dati di gioco",
+        "\203Q\201[\203\200",
+    },
+    { /* Garage (87) */
+        "Garage",
+        "Fuhrpark",
+        "Donn\351es du garage",
+        "Datos del garaje",
+        "Dati Garage",
+        "\203K\203\214\201[\203W",
+    },
+    { /* Ghost (86) */
+        "Ghost",
+        "Geist",
+        "Donn\351es du fant\364me",
+        "Datos de nave fantasma",
+        "Dati fantasma",
+        "\203S\201[\203X\203g",
+    },
+    { /* Emblem (85) */
+        "Emblem",
+        "Abzeichen",
+        "Donn\351es de l'embl\350me",
+        "Datos de escudos",
+        "Dati simbolo",
+        "\203G\203\223\203u\203\214\203\200",
+    },
+    { /* Replay (84) */
+        "Replay",
+        "Replay",
+        "Donn\351es de la course",
+        "Datos de repetici\363n",
+        "Dati replay",
+        "\203\212\203v\203\214\203C",
+    },
+    { /* file and block count (92) */
+        "/bcffa0a0/1/bcffffff/ File and /bcffa0a0/            /bcffffff/ Blocks",
+        "/bcffa0a0/1/bcffffff/ Datei und /bcffa0a0/         /bcffffff/ Bl\366cke",
+        "/bcffa0a0/1/bcffffff/ fichier et /bcffa0a0/        /bcffffff/ blocs",
+        "/bcffa0a0/1/bcffffff/ archivo y /bcffa0a0/         /bcffffff/ bloques",
+        "/bcffa0a0/1/bcffffff/ file e     /bcffa0a0/             /bcffffff/ blocchi",
+        "\203t\203@\203C\203\213/bcffa0a0/1/bcffffff/\202\302 \202\306/bcffa0a0/%4d/bcffffff/\203u\203\215\203b\203N",
+    },
+};
+#define PAL_MC_TEXT(id) (fzgx_pal_mc_text[id][lbl_801A66B4])
+#endif
+
 s32 fn_1_B8EDC(s32 index)
 {
     static const u32 color_header[1] = {0xFF402000};
@@ -10365,7 +10466,11 @@ fn_1_495A0(alpha);
 } else {
 fn_1_495A0(0.01f * alpha);
 }
+#ifdef VERSION_GFZP01
+fn_1_4AE0C(PAL_MC_TEXT(PAL_MC_TITLE));
+#else
 fn_1_4AE0C((const char *)(((u8 *)((u32 *)"WARNING"))));
+#endif
 fn_1_49410();
 fn_1_4966C(0.0f , 8.0f );
 if (lbl_801A66B4 != 5) {
@@ -10373,17 +10478,31 @@ fn_1_49590(0.5f );
 fn_1_495B0(0x80000000);
 fn_1_4966C(0.0f , 3.0f );
 }
+#ifndef VERSION_GFZP01
 fn_1_495FC();
+#endif
+#ifdef VERSION_GFZP01
+fn_1_4955C(0.6f , 0.6f );
+#else
 fn_1_4955C(0.7f , 0.7f );
+#endif
 fn_1_495C8(9);
 fn_1_495A0(alpha);
 fn_1_496FC((slide + 320), 185.0f );
 if (index == 0) {
+#ifdef VERSION_GFZP01
+fn_1_4AE0C(PAL_MC_TEXT(PAL_MC_NOSPACE), PAL_MC_TEXT(PAL_MC_SLOT_A));
+#else
 fn_1_4AE0C(lbl_1_data_3B74C[86][lbl_801A66B4],
            lbl_1_data_3B74C[37][lbl_801A66B4]);
+#endif
 } else {
+#ifdef VERSION_GFZP01
+fn_1_4AE0C(PAL_MC_TEXT(PAL_MC_NOSPACE), PAL_MC_TEXT(PAL_MC_SLOT_B));
+#else
 fn_1_4AE0C(lbl_1_data_3B74C[86][lbl_801A66B4],
            lbl_1_data_3B74C[38][lbl_801A66B4]);
+#endif
 }
 count = 0;
 a = (s32 *)(&lbl_1_bss_77344 + 8) + index * 6;
@@ -10398,50 +10517,103 @@ e = (s32 *)(&lbl_1_bss_77344 + 24) + index * 6;
 if (*(e -= 1) < 0 && !(((u32 *)(&lbl_1_bss_7733C))[index] & 32)) count++;
 y = 330 - (count - 1) * 25 / 2;
 fn_1_495C8(8);
+#ifdef VERSION_GFZP01
+fn_1_4955C(0.6f , 0.6f );
+#else
 fn_1_4955C(0.7f , 0.7f );
+#endif
 if (*a < 0 && !((((u32 *)(&lbl_1_bss_7733C))[index]) & 2) && lbl_1_bss_962 != 100) {
+#ifdef VERSION_GFZP01
+fn_1_496FC((slide + 100), y);
+fn_1_4CF3C(PAL_MC_TEXT(PAL_MC_GAME), 160.0f );
+fn_1_496FC((slide + 285), y);
+fn_1_4AE0C(PAL_MC_TEXT(PAL_MC_NEED));
+fn_1_496FC((slide + 390), y);
+fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/      \202S/bcffffff/"));
+#else
 fn_1_496FC((slide + 130), y);
 fn_1_4AE0C(lbl_1_data_3B74C[85][lbl_801A66B4]);
 fn_1_496FC((slide + 255), y);
 fn_1_4AE0C(lbl_1_data_3B74C[87][lbl_801A66B4]);
 fn_1_496FC((slide + 360), y);
 fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/      \202S/bcffffff/"));
+#endif
 y += 25;
 }
 if (*b < 0 && !((((u32 *)(&lbl_1_bss_7733C))[index]) & 8) && lbl_1_bss_962 != 100) {
+#ifdef VERSION_GFZP01
+fn_1_496FC((slide + 100), y);
+fn_1_4CF3C(PAL_MC_TEXT(PAL_MC_GARAGE), 160.0f );
+fn_1_496FC((slide + 285), y);
+fn_1_4AE0C(PAL_MC_TEXT(PAL_MC_NEED));
+fn_1_496FC((slide + 390), y);
+fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/    \202P\202W/bcffffff/"));
+#else
 fn_1_496FC((slide + 130), y);
 fn_1_4AE0C(lbl_1_data_3B74C[84][lbl_801A66B4]);
 fn_1_496FC((slide + 255), y);
 fn_1_4AE0C(lbl_1_data_3B74C[87][lbl_801A66B4]);
 fn_1_496FC((slide + 360), y);
 fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/    \202P\202W/bcffffff/"));
+#endif
 y += 25;
 }
 if (*c < 0 && !((((u32 *)(&lbl_1_bss_7733C))[index]) & 4) && lbl_1_bss_962 != 100) {
+#ifdef VERSION_GFZP01
+fn_1_496FC((slide + 100), y);
+fn_1_4CF3C(PAL_MC_TEXT(PAL_MC_GHOST), 160.0f );
+fn_1_496FC((slide + 285), y);
+fn_1_4AE0C(PAL_MC_TEXT(PAL_MC_NEED));
+fn_1_496FC((slide + 390), y);
+fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/      \202R/bcffffff/"));
+#else
 fn_1_496FC((slide + 130), y);
 fn_1_4AE0C(lbl_1_data_3B74C[83][lbl_801A66B4]);
 fn_1_496FC((slide + 255), y);
 fn_1_4AE0C(lbl_1_data_3B74C[87][lbl_801A66B4]);
 fn_1_496FC((slide + 360), y);
 fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/      \202R/bcffffff/"));
+#endif
 y += 25;
 }
 if (*d < 0 && !((((u32 *)(&lbl_1_bss_7733C))[index]) & 16)) {
+#ifdef VERSION_GFZP01
+fn_1_496FC((slide + 100), y);
+fn_1_4CF3C(PAL_MC_TEXT(PAL_MC_EMBLEM), 160.0f );
+fn_1_496FC((slide + 285), y);
+fn_1_4AE0C(PAL_MC_TEXT(PAL_MC_NEED));
+fn_1_496FC((slide + 390), y);
+fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/      \202R/bcffffff/"));
+#else
 fn_1_496FC((slide + 130), y);
 fn_1_4AE0C(lbl_1_data_3B74C[82][lbl_801A66B4]);
 fn_1_496FC((slide + 255), y);
 fn_1_4AE0C(lbl_1_data_3B74C[87][lbl_801A66B4]);
 fn_1_496FC((slide + 360), y);
 fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/      \202R/bcffffff/"));
+#endif
 y += 25;
 }
 if (*e < 0 && !((((u32 *)(&lbl_1_bss_7733C))[index]) & 32) && lbl_1_bss_962 != 100) {
+#ifdef VERSION_GFZP01
+fn_1_496FC((slide + 100), y);
+fn_1_4CF3C(PAL_MC_TEXT(PAL_MC_REPLAY), 160.0f );
+fn_1_496FC((slide + 285), y);
+fn_1_4AE0C(PAL_MC_TEXT(PAL_MC_NEED));
+fn_1_496FC((slide + 390), y);
+if (lbl_801A66B4 == 4) {
+fn_1_4CF3C((const char *)((u32 *)"/bcffa0a0/da \202R a \202P\202R/bcffffff/"), 80.0f );
+} else {
+fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/\202R\201`\202P\202R/bcffffff/"));
+}
+#else
 fn_1_496FC((slide + 130), y);
 fn_1_4AE0C(lbl_1_data_3B74C[81][lbl_801A66B4]);
 fn_1_496FC((slide + 255), y);
 fn_1_4AE0C(lbl_1_data_3B74C[87][lbl_801A66B4]);
 fn_1_496FC((slide + 360), y);
 fn_1_4AE0C((const char *)((u32 *)"/bcffa0a0/\202R\201`\202P\202R/bcffffff/"));
+#endif
 }
 fade = FZGX_BE32_WORD(((0x3d8)==0x3d4 ? color_header[0] : color_fade[0])) ;
 ((u8 *)&fade)[3] = (255.0f * alpha);

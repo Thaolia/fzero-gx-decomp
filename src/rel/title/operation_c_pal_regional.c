@@ -37,18 +37,21 @@ typedef struct {
 } NameEntryHead;
 #define NAME_ENTRY_NAME LAYOUT_OFFSETOF(NameEntryHead, name)
 
-/* Retail reads the name-entry strings as lbl_8_data_A1E8 + 0xA0 and beyond, which is lbl_8_data_A288
-   (the option table is 0xA0 bytes there, larger elsewhere). */
+/* PAL's retail code reads the name-entry strings as lbl_8_data_A1E8 + 0x210 and beyond (USA: + 0xA0): PAL's A1E8 block is 0x210 bytes, the
+   option tables of the western languages follow the first two. The host has no object that long, so each range is its own object:
+   0x210..0x250 is lbl_8_data_A288 (file name, the Japanese characters, the fixed-letter task name), 0x250..0x2D0 the five western prompts (not read
+   through this macro: fn_8_EFA4 indexes them by language), 0x2D0..0x2E8 is lbl_8_data_A2C8 and 0x2E8.. is the PAL-only raw run
+   fzgx_gap_8_13B80 (the two default names, then the task names). USA's lbl_8_data_A2E0 does not exist in PAL. */
 #ifdef __MWERKS__
 #define NAME_ENTRY_TEXT(base, off) ((u8 *)(base) + (off))
 #else
 extern u8 lbl_8_data_A288[0x40];
 extern u8 lbl_8_data_A2C8[0x18];
-extern u8 lbl_8_data_A2E0[0x70];
+extern u8 fzgx_gap_8_13B80[84];
 #define NAME_ENTRY_TEXT(base, off) \
-    ((u8 *)((off) < 0xE0 ? lbl_8_data_A288 + ((off) - 0xA0) \
-          : (off) < 0xF8 ? lbl_8_data_A2C8 + ((off) - 0xE0) \
-                         : lbl_8_data_A2E0 + ((off) - 0xF8)))
+    ((u8 *)((off) < 0x250 ? lbl_8_data_A288 + ((off) - 0x210) \
+          : (off) < 0x2E8 ? lbl_8_data_A2C8 + ((off) - 0x2D0) \
+                          : fzgx_gap_8_13B80 + ((off) - 0x2E8)))
 #endif
 extern uptr fn_1_4060(void);
 extern uptr fn_1_435C(uptr value);

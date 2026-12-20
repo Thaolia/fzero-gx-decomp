@@ -21,6 +21,26 @@
 /* noprologue blocks are also compiled alone; compiled with this prologue they use its declarations */
 #define ARCHIVE_C_PROLOGUE
 
+/* The 12 key / handle pairs of lbl_1_bss_8B56C (retail: 12 entries of 8 bytes in a 0x60-byte object). On LP64 a pair is 16 bytes (a pointer key and a
+   32-bit handle), 0xC0 for 12, which does not fit the 0x68-byte object: the host keeps the pairs in its own table, so the three views of the table
+   (the slot search, the allocation and the find / clear) agree on the entry size and none runs past the object. */
+#ifdef __MWERKS__
+#define ARCHIVE_HANDLE_KEY(slot) ((&lbl_1_bss_8B56C.unk_0)[(slot) * 2])
+#define ARCHIVE_HANDLE_VALUE(slot) ((&lbl_1_bss_8B56C.unk_0)[(slot) * 2 + 1])
+#define ARCHIVE_HANDLE_ENT(i) ((Obj_1_bss_8B56C *)((u8 *)&lbl_1_bss_8B56C + (i) * 8))
+#define ARCHIVE_HANDLE_TABLE (&lbl_1_bss_8B56C)
+#else
+typedef struct {
+    uptr unk_0;
+    u32 unk_4;
+} FzgxArchiveHandle;
+static FzgxArchiveHandle fzgx_archive_handles[12];
+#define ARCHIVE_HANDLE_KEY(slot) (fzgx_archive_handles[slot].unk_0)
+#define ARCHIVE_HANDLE_VALUE(slot) (fzgx_archive_handles[slot].unk_4)
+#define ARCHIVE_HANDLE_ENT(i) (&fzgx_archive_handles[i])
+#define ARCHIVE_HANDLE_TABLE (fzgx_archive_handles)
+#endif
+
 
 
 
@@ -2266,9 +2286,9 @@ void fn_1_12D354(s32 arg0, u32 arg1, void *arg2) {
     }
 
     for (slot = 0; slot < 12; slot++) {
-        if ((&lbl_1_bss_8B56C.unk_0)[slot * 2] == 0) {
-            (&lbl_1_bss_8B56C.unk_0)[slot * 2] = (uptr)arg2;
-            (&lbl_1_bss_8B56C.unk_0)[slot * 2 + 1] = 0;
+        if (ARCHIVE_HANDLE_KEY(slot) == 0) {
+            ARCHIVE_HANDLE_KEY(slot) = (uptr)arg2;
+            ARCHIVE_HANDLE_VALUE(slot) = 0;
             return;
         }
     }
@@ -2466,13 +2486,17 @@ static inline s16 fn_1_12D404_count(s16 id) {
     default: return 0;
     }
 }
+/* this block is also compiled alone, without the prologue that defines the macro */
+#ifndef ARCHIVE_HANDLE_ENT
+#define ARCHIVE_HANDLE_ENT(i) ((Obj_1_bss_8B56C *)((u8 *)&lbl_1_bss_8B56C + (i) * 8))
+#endif
 static inline void fn_1_12D404_alloc(void *p, u8 *data) {
     s32 i;
     if (!p) OSPanic((char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_358, 0x388, (char *)fn_1_12D404__fzgx_pool_lbl_1_data_40798__fzgx_offset_368);
     for (i = 0; i < 12; i++) {
-        if (!((Obj_1_bss_8B56C *)((u8 *)&lbl_1_bss_8B56C + i * 8))->unk_0) {
-            ((Obj_1_bss_8B56C *)((u8 *)&lbl_1_bss_8B56C + i * 8))->unk_0 = (uptr)p;
-            ((Obj_1_bss_8B56C *)((u8 *)&lbl_1_bss_8B56C + i * 8))->unk_4 = 0;
+        if (!ARCHIVE_HANDLE_ENT(i)->unk_0) {
+            ARCHIVE_HANDLE_ENT(i)->unk_0 = (uptr)p;
+            ARCHIVE_HANDLE_ENT(i)->unk_4 = 0;
             return;
         }
     }
@@ -2574,7 +2598,7 @@ typedef struct {
     u8 pad_81A1[0x81C0 - 0x81A1];
 } fn_1_12DAEC_Ent;
 
-#define FN_1_12DAEC_HANDLES ((fn_1_12DAEC_Handle *)&lbl_1_bss_8B56C)
+#define FN_1_12DAEC_HANDLES ((fn_1_12DAEC_Handle *)ARCHIVE_HANDLE_TABLE)
 
 /* strings: file name at +0x358, assert messages at +0x3B8 / +0x3E0 */
 static inline s32 fn_1_12DAEC_find(u8 *strings, void *key) {

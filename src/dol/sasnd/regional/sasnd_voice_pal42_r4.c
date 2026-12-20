@@ -1876,3 +1876,166 @@ void fn_8005FDE0(u32 arg0) {
 #pragma opt_dead_assignments reset
 
 #pragma opt_dead_assignments reset
+
+#if VERSION == VERSION_PAL && !defined(__MWERKS__)
+/* Host definitions of PAL's sequencer message handlers (retail: the asm of the auto unit that follows this fragment; the USA dispatcher fn_8005FDE0, whose text
+ * is kept above, holds the same bodies as its cases). One handler per message class, each reading the message from lbl_801A6C80->command; the class
+ * 0xA0 handler picks one of three sub-handlers by the next nibble. */
+extern void fn_8006331C(u8, u8);
+extern void fn_8005EE5C(void);
+
+/* class 0xA4: the effect-bank command (retail: its own small function). */
+void fn_80064F74(void) {
+    u32 command = lbl_801A6C80->command;
+    u32 value = (command >> 8) & 0x7f;
+
+    switch (command & 0xff700000) {
+    case 0xa4000000:
+        fn_8006331C(lbl_801A6C80->unk_474, value);
+        break;
+    case 0xa4700000:
+        lbl_801A6C80->unk_474 = value;
+        break;
+    }
+}
+
+void fn_80061D38(void) {
+    switch ((lbl_801A6C80->command >> 24) & 0xf) {
+    case 0:
+        fn_8005EE5C();
+        break;
+    case 4:
+        fn_80064F74();
+        break;
+    case 5:
+    case 6:
+    case 7:
+        fn_80062654();
+        break;
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+        fn_80069AE0();
+        break;
+    }
+}
+
+void fn_80061DA8(void) {
+    if (((lbl_801A6C80->command >> 8) & 0xff) == 0) {
+        fn_80064A30(0x8000, 0x0f7f00ff);
+    } else {
+        fn_800643F4(0x9000);
+    }
+}
+
+void fn_80061DF8(void) {
+    fn_80064A30(0x8000, 0x0f7f00ff);
+}
+
+void fn_80061E28(void) {
+    fn_800643F4(0xe000);
+    fn_80064A30(0xe000, 0x0f00000f);
+}
+
+void fn_80061E64(void) {
+    {
+        typedef struct {
+            u32 pad0[2];
+            u8 *data;
+            u32 padC;
+        } CommandSlot;
+        u8 scan;
+        u32 ch;
+        u32 chOffset;
+        u32 sub;
+        u8 *data;
+        u32 word;
+        SndState *obj;
+        u32 indexOffset;
+        u8 i;
+        u8 *table;
+        s32 index;
+        word = (obj = lbl_801A6C80)->command;
+        ch = word & 0xf;
+        chOffset = ch << 6;
+        {
+            CommandSlot *slot = (CommandSlot *)&obj->chan[ch];
+            index = obj->voiceMap[0][0][chOffset + (sub = (word >> 22) & 0x3c)];
+            data = slot->data;
+        }
+        if (index != 0xff) {
+            indexOffset = (u8)index * sizeof(SndSlot);
+            if (!(obj->slot[(u8)index].unk_1 & 2)) {
+            scan = 0;
+            table = data + FZGX_BE32_LOAD(data + SND_BANK_OFS(0x1c));
+            for (data = table; scan <= (&obj->slot[0].unk_3[1])[indexOffset]; scan++) {
+                data += 2;
+            }
+            if ((FZGX_BE16_LOAD(table + FZGX_BE16_LOAD(data)) >> 8) >= ((word >> 16) & 0x7f)) {
+                fn_800643F4(0xc000);
+                for (i = 0; i < 4; i++) {
+                    s32 n = (lbl_801A6C80->voiceMap[0][0] + i)[chOffset + sub];
+                    if (n != 0xff) fn_80064E84(ch, n);
+                }
+            }
+            }
+        }
+    }
+}
+
+void fn_80061FB4(void) {
+    u32 event = (lbl_801A6C80->command >> 16) & 0x7f;
+
+    switch (event) {
+    case 0:
+        fn_800643F4(0xb000);
+        break;
+    case 1:
+    case 2:
+        {
+            u32 id = event + 0xb000;
+            fn_800643F4(id);
+            fn_80064A30(id, 0x0f00000f);
+        }
+        break;
+    case 7:
+    case 10:
+    case 11:
+        {
+            u32 id = event + 0xb000;
+            fn_800643F4(id);
+            fn_80064A30(id, 0x0f00000f);
+        }
+        break;
+    case 13:
+        fn_800643F4(0xb00d);
+        fn_80064A30(0xb00d, 0x0f00000f);
+        break;
+    case 14:
+        fn_800643F4(0xb00e);
+        fn_80064A30(0xb00d, 0x0f00000f);
+        break;
+    case 0x27:
+    case 0x2a:
+    case 0x2b:
+        fn_800643F4(event + 0xb000 - 0x20);
+        break;
+    case 0x2d:
+        fn_800643F4(0xb00d);
+        break;
+    case 0x2e:
+        fn_800643F4(0xb00e);
+        break;
+    case 0x40:
+        fn_800643F4(0xb040);
+        fn_80064A30(0xb040, 0x0f00000f);
+        break;
+    case 0x78:
+        fn_80064A30(0xb078, 0xf);
+        break;
+    }
+}
+#endif
