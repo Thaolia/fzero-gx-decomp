@@ -1,7 +1,8 @@
 """pal2c.py : PAL-only retail data run (a dtk split object of the PAL REL) -> a C fragment placed by `pal_split`.
 
-  pal2c.py --new MODULE START END   fragment for the run START..END (PAL addresses, hex) of MODULE (main_rel | customize | title): writes src/rel/...
-                                    /lbl_<n>_data_<START>_palonly.c and appends its regional_fragments.json entry (pal_split)
+  pal2c.py --new MODULE START END [UNIT]  fragment for the run START..END (PAL addresses, hex) of MODULE (main_rel | customize | title): writes src/rel/...
+                                    /lbl_<n>_data_<START>_palonly.c and appends its regional_fragments.json entry (pal_split). UNIT: the start of the dtk
+                                    unit (auto_04_<UNIT>_data) when the run is only a part of it (USA-named objects next to it that another source defines stay out)
   pal2c.py --extend MODULE START END  a run that starts 4 mod 8 (no unit can start there: MWCC aligns a unit's .data to 8 and pads) is appended
                                     to the data fragment that ends at START: its C gets the run between `pal2c:begin`/`pal2c:end` markers and its
                                     entry turns from regional_split into pal_split with the end moved to END (this drops the USA-delta proof)
@@ -14,6 +15,9 @@
   pal2c.py --extend-ro MODULE START END  the rodata analogue of --extend: the PAL-only .rodata unit START..END (it starts 4 mod 8, so no unit can) is
                                     appended to the .rodata fragment that ends at START, between `pal2c:begin`/`pal2c:end` markers; its entry turns from
                                     regional_split into pal_split with the end moved to END. --regen / --check / --regen-ro / --check-ro leave it alone
+  pal2c.py --host-text              the PAL .data text objects of tools/portable/pal2c_host_text.json (names no PAL source defines for the host) as a
+                                    host-only block (`#ifndef __MWERKS__`, between `pal2c:host-text begin/end` markers) at the end of the rodata
+                                    fragment that points at them; --regen-ro / --check-ro keep and check it
   pal2c.py --regen                  every pal_split fragment again from its retail object (rewrites the sources, and the marked runs)
   pal2c.py --check                  the same without writing: exit 1 if a source differs from what the retail object gives
 
@@ -62,6 +66,22 @@ def texty(b):
     """printable / Shift-JIS text with NULs, ending in NUL"""
     return b[-1:] == b"\0" and any(b) and all(c == 0 or c >= 0x20 for c in b)
 
+# PAL .data objects the PAL host link already gets from a PAL source (linkcheck L-dup when a run defined them again): MWCC only in the run
+DATA_HOST_DEFINED = {"lbl_1_data_41AF8": "sel_static_disp.c", "lbl_1_data_41B1C": "sel_static_disp.c", "lbl_1_data_41B3C": "sel_static_disp.c",
+                     "lbl_1_data_41E1C": "sel_static_disp.c", "lbl_1_data_41E24": "sel_static_disp.c", "lbl_1_data_42118": "sel_static_disp.c"}
+# switch jump tables: code addresses of the PAL text, read by no host C (the host switches natively): MWCC only
+DATA_MWCC_ONLY = {"jumptable_1_data_41AD0", "jumptable_1_data_4AD7C", "jumptable_1_data_41DF0", "jumptable_1_data_4BFD0", "jumptable_1_data_4BFF0",
+                  "jumptable_1_data_4C010"}
+# PAL functions no host source defines (no C yet, a USA name elsewhere): an object that points at one is MWCC only, the host keeps what it has
+HOST_UNDEFINED_TARGETS = {"fn_1_14037C", "fn_1_14A870", "fn_1_14A874", "fn_1_14A878"}
+
+
+def data_host_off(name, relocs):
+    """True when the host must not get this object from a PAL .data run: another PAL source defines it, it is a jump table nothing reads on the
+    host, or it points at a function the host does not define"""
+    return (name in DATA_HOST_DEFINED or name in DATA_MWCC_ONLY or any(r[1] in HOST_UNDEFINED_TARGETS for r in relocs.values()))
+
+
 def gen(path, base, rename, anchors_note="", sec=".data", cut=None, padnames={}, align8=True, usatypes={}, tag="", module="main_rel", note="", tail=None, scalars=None):
     syms, rel, data = readobj(path, sec)
     n = len(data)
@@ -108,7 +128,12 @@ def gen(path, base, rename, anchors_note="", sec=".data", cut=None, padnames={},
     ext = collections.OrderedDict(); defined = {}
     decl = []; body = []; typedefs = []
     names = []
+    cur_mark = None   # (index in body, MWCC only) of the object being written
+    def close_object():
+        if cur_mark is not None and cur_mark[1] and len(body) > cur_mark[0]:
+            body[cur_mark[0]:] = ["#ifdef __MWERKS__"] + body[cur_mark[0]:] + ["#endif", ""]
     for off, size, name in items:
+        close_object()
         addr = base + off
         al = min(8, lowbit(addr)) if align8 else 4
         chunk = data[off:off + size]
@@ -117,6 +142,7 @@ def gen(path, base, rename, anchors_note="", sec=".data", cut=None, padnames={},
             name = padnames.get(addr, "fzgx_tab_%s%X" % (tag, addr))
         elif name is not None:
             name = nm(name); names.append(name)
+        cur_mark = (len(body), name is not None and data_host_off(name, relocs))
         if name is None:
             body.append("#pragma explicit_zero_data on")
             body.append('%s %su8 fzgx_gap_%s%X[%d] __attribute__((aligned(%d))) = {%s};' %
@@ -233,6 +259,7 @@ def gen(path, base, rename, anchors_note="", sec=".data", cut=None, padnames={},
         body.append("#pragma explicit_zero_data on")
         body.append('%s %s%s %s __attribute__((aligned(%d))) = {\n    %s\n};' % (SD, CT, tname, name, al, ",\n    ".join(ini)))
         body.append("#pragma explicit_zero_data reset"); body.append("")
+    close_object()
     extdecl = ["extern char %s[];" % t for t in ext if t not in defined]
     head = ['/* PAL fragment (M-160, pal_split): the PAL-only %s run 0x%X..0x%X of %s, PAL retail bytes written as C' % (sec, base + lo, base + hi, module),
             '   (strings, pointer tables with the retail relocation targets, raw gap objects); data scaffold, not game code.\n   Placed by `pal_split` (explicit PAL addresses): no USA counterpart.%s */' % note,
@@ -665,6 +692,54 @@ def widen_arrays(text, decls):
     return text
 
 
+HOST_TEXT_RE = re.compile(r"/\* pal2c:host-text begin \*/\n.*?/\* pal2c:host-text end \*/\n", re.S)
+HOST_TEXT_FILE = ROOT / "tools" / "portable" / "pal2c_host_text.json"
+
+
+def host_text_names():
+    """{source: [PAL .data names]} of pal2c_host_text.json"""
+    if not HOST_TEXT_FILE.exists(): return {}
+    return {k: v for k, v in json.loads(HOST_TEXT_FILE.read_text()).items() if not k.startswith("_")}
+
+
+def host_text_block(mod, names):
+    """the host-only definitions of the PAL .data text objects `names` of `mod` (retail bytes, read from the dtk objects of the unit that holds each
+    name; text the retail split cuts before its NUL is defined whole), between the host-text markers"""
+    asm_dir = ROOT / "build" / "GFZP01" / mod / "asm"
+    unit = {}
+    for f in sorted(asm_dir.glob("auto_04_*_data.s")):
+        for m in re.finditer(r"^\.obj (\S+), \w+$", f.read_text(), re.M):
+            unit.setdefault(m[1], f.name[len("auto_04_"):-len("_data.s")])
+    cache, rows = {}, []
+    for n in names:
+        if n not in unit: raise SystemExit("%s is in no auto .data unit of %s" % (n, mod))
+        u = unit[n]
+        if u not in cache:
+            base = int(u, 16)
+            syms, rel, data = readobj(str(ROOT / "build" / "GFZP01" / mod / "obj" / ("auto_04_%s_data.o" % u)), ".data")
+            cache[u] = (base, {s[2]: s for s in syms}, rel, data, rel_tail(mod, base, data))
+        base, bysym, rel, data, tail = cache[u]
+        val, size, _, _ = bysym[n]
+        chunk = data[val:val + size]
+        if rel_in(rel, val, size): raise SystemExit("%s holds relocations: not text" % n)
+        addr = base + val
+        al = min(8, lowbit(addr))
+        if not any(chunk): rows.append((addr, "char %s[%d] __attribute__((aligned(%d))) = {0};" % (n, size, al)))
+        elif chunk[-1] == 0 and all(c == 0 or c >= 0x20 or c in (9, 10, 13) for c in chunk):
+            rows.append((addr, "char %s[%d] __attribute__((aligned(%d))) = %s;" % (n, size, al, cstr(chunk))))
+        elif 0 not in chunk and all(c >= 0x20 for c in chunk):
+            nxt = tail(addr + size)
+            if 0 not in nxt: raise SystemExit("%s: text with no NUL" % n)
+            full = chunk + nxt[:nxt.index(0) + 1]
+            rows.append((addr, "char %s[%d] __attribute__((aligned(%d))) = %s;" % (n, len(full), al, cstr(full))))
+        else: raise SystemExit("%s (0x%X): not text" % (n, addr))
+    out = ["/* pal2c:host-text begin */", "#ifndef __MWERKS__",
+           "/* PAL text (retail bytes) that no PAL source defines for the host and the pointer tables above name: host only, MWCC links the retail object. */"]
+    out += [r for _, r in sorted(rows)]
+    out += ["#endif", "/* pal2c:host-text end */"]
+    return lint_allow("\n".join(out)) + "\n"
+
+
 RUN_RE = re.compile(r"/\* pal2c:begin (\w+)-(\w+) \*/\n(.*?)/\* pal2c:end \*/\n", re.S)
 
 
@@ -801,11 +876,20 @@ def main(argv):
             text = lint_allow(text)
             if names != u["symbols"]: print("symbols differ:", u["source"]); bad += 1
             p = ROOT / "src" / u["source"]
+            if u["source"] in host_text_names(): text += host_text_block(mod, host_text_names()[u["source"]])
             if p.read_text() != text:
                 bad += 1; print(("differs: " if argv[0] == "--check-ro" else "written: ") + u["source"])
                 if argv[0] == "--regen-ro": p.write_text(text)
         print("pal2c: %d difference(s)" % bad)
         return 1 if bad and argv[0] == "--check-ro" else 0
+    if argv[:1] == ["--host-text"]:
+        for source, names in host_text_names().items():
+            u = next(x for x in frags if x["source"] == source)
+            p = ROOT / "src" / source
+            cur = HOST_TEXT_RE.sub("", p.read_text())
+            p.write_text(cur + host_text_block(u["module"], names))
+            print(source, len(names), "host-only text objects")
+        return 0
     if len(argv) == 3 and argv[0] == "--new-ro":
         mod, start = argv[1], int(argv[2], 16)
         unit = "auto_03_%08X_rodata" % start
@@ -833,13 +917,15 @@ def main(argv):
         frag_path.write_text(json.dumps(frags, indent=2) + "\n")
         print(source, len(names), "objects")
         return 0
-    if len(argv) == 4 and argv[0] == "--new":
+    if len(argv) in (4, 5) and argv[0] == "--new":
         # a new fragment from the dtk auto object of the run: pal2c.py --new MODULE START END (hex, PAL addresses)
         mod, start, end = argv[1], int(argv[2], 16), int(argv[3], 16)
         pre = "lbl_%s_data" % {"customize": "3", "main_rel": "1"}.get(mod, module_id(mod))
         source = ("rel/customize/regional/" if mod == "customize" else "rel/%s/data/regional/" % mod) + "%s_%X_palonly.c" % (pre, start)
         if any(u["source"] == source for u in frags): raise SystemExit("%s exists" % source)
-        text, names = render(str(ROOT / "build" / "GFZP01" / mod / "obj" / ("auto_04_%08X_data.o" % start)), mod, start, end)
+        ubase = int(argv[4], 16) if len(argv) == 5 else start   # the dtk unit holding the run, when the run is only a part of it
+        obj = str(ROOT / "build" / "GFZP01" / mod / "obj" / ("auto_04_%08X_data.o" % ubase))
+        text, names = render(obj, mod, start, end, base=ubase, cut=(start - ubase, end - ubase) if len(argv) == 5 else None)
         (ROOT / "src" / source).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / "src" / source).write_text(text)
         frags.append({"module": mod, "source": source, "symbols": names, "status": "matching", "data": True, "mw_version": None,

@@ -232,3 +232,60 @@ __declspec(section ".rodata") const PalRo_lbl_1_rodata_EB4 lbl_1_rodata_EB4 __at
 };
 #pragma explicit_zero_data reset
 
+/* pal2c:host-text begin */
+#ifndef __MWERKS__
+/* PAL text (retail bytes) that no PAL source defines for the host and the pointer tables above name: host only, MWCC links the retail object. */
+char lbl_1_data_61F4[55] __attribute__((aligned(4))) = "/bc7fffff/Prologue/bcffffff/   Black Shadow's Disgrace\000";
+char lbl_1_data_622C[51] __attribute__((aligned(4))) = "/bc7fffff/Prolog/bcffffff/   Black Shadows Schande\000";
+char lbl_1_data_6260[60] __attribute__((aligned(8))) = "/bc7fffff/Prologue/bcffffff/   La disgr\342ce de Black Shadow\000\000";
+char lbl_1_data_629C[68] __attribute__((aligned(4))) = "/bc7fffff/Pr\363logo/bcffffff/   La ca\355da en desgracia de Black Shadow\000";
+char lbl_1_data_62E0[58] __attribute__((aligned(8))) = "/bc7fffff/Prologo/bcffffff/   La vergogna di Black Shadow\000";
+char lbl_1_data_631C[54] __attribute__((aligned(4))) = "/bc7fffff/Chapter 1/bcffffff/   Captain Falcon Trains\000";
+char lbl_1_data_6354[57] __attribute__((aligned(4))) = "/bc7fffff/Kapitel 1/bcffffff/   Captain Falcons Training\000";
+char lbl_1_data_6390[68] __attribute__((aligned(8))) = "/bc7fffff/Chapitre 1/bcffffff/   L'entra\356nement de Captain Falcon\000\000\000";
+char lbl_1_data_63D4[68] __attribute__((aligned(4))) = "/bc7fffff/Cap\355tulo 1/bcffffff/   El entrenamiento de Captain Falcon\000";
+char lbl_1_data_6418[58] __attribute__((aligned(8))) = "/bc7fffff/Capitolo 1/bcffffff/   Captain Falcon si allena\000";
+char lbl_1_data_6454[60] __attribute__((aligned(4))) = "/bc7fffff/Chapter 2/bcffffff/   Goroh: The Vengeful Samurai\000";
+char lbl_1_data_6490[64] __attribute__((aligned(8))) = "/bc7fffff/Kapitel 2/bcffffff/   Goroh: Der rachs\374chtige Samurai\000";
+char lbl_1_data_64D0[64] __attribute__((aligned(8))) = "/bc7fffff/Chapitre 2/bcffffff/   Goroh: le samoura\357 vindicatif\000\000";
+char lbl_1_data_6510[64] __attribute__((aligned(8))) = "/bc7fffff/Cap\355tulo 2/bcffffff/   Goroh: el samurai rencoroso\000\000\000\000";
+char lbl_1_data_6550[63] __attribute__((aligned(8))) = "/bc7fffff/Capitolo 2/bcffffff/   Goroh: il Samurai Vendicativo\000";
+char lbl_1_data_6590[57] __attribute__((aligned(8))) = "/bc7fffff/Chapter 3/bcffffff/   High Stakes in Mute City\000";
+char lbl_1_data_65CC[56] __attribute__((aligned(4))) = "/bc7fffff/Kapitel 3/bcffffff/   Hohe Ziele in Mute City\000";
+char lbl_1_data_6604[64] __attribute__((aligned(4))) = "/bc7fffff/Chapitre 3/bcffffff/   Rien ne va plus \340 Mute City\000\000\000\000";
+char lbl_1_data_6644[60] __attribute__((aligned(4))) = "/bc7fffff/Cap\355tulo 3/bcffffff/   Doble o nada en Mute City\000\000";
+char lbl_1_data_6680[56] __attribute__((aligned(8))) = "/bc7fffff/Capitolo 3/bcffffff/   Posta alta a Mute City\000";
+char lbl_1_data_66B8[62] __attribute__((aligned(8))) = "/bc7fffff/Chapter 4/bcffffff/   Challenge of the Bloody Chain\000";
+char lbl_1_data_66F8[65] __attribute__((aligned(8))) = "/bc7fffff/Kapitel 4/bcffffff/   Herausforderung der Bloody Chain\000";
+char lbl_1_data_673C[60] __attribute__((aligned(4))) = "/bc7fffff/Chapitre 4/bcffffff/   Le d\351fi de Bloody Chain\000\000\000\000";
+char lbl_1_data_6778[60] __attribute__((aligned(8))) = "/bc7fffff/Cap\355tulo 4/bcffffff/   El desaf\355o de Bloody Chain\000";
+char lbl_1_data_67B4[59] __attribute__((aligned(4))) = "/bc7fffff/Capitolo 4/bcffffff/   La sfida dei Bloody Chain\000";
+char lbl_1_data_681C[44] __attribute__((aligned(4))) = "/bc7fffff/Kapitel 5/bcffffff/   Rette Jody!\000";
+char lbl_1_data_6848[46] __attribute__((aligned(8))) = "/bc7fffff/Chapitre 5/bcffffff/   Sauvez Jody!\000";
+char lbl_1_data_6878[56] __attribute__((aligned(8))) = "/bc7fffff/Cap\355tulo 5/bcffffff/   Falcon salva a Jody\000\000\000\000";
+char lbl_1_data_68B0[45] __attribute__((aligned(8))) = "/bc7fffff/Capitolo 5/bcffffff/   Salva Jody!\000";
+char lbl_1_data_68E0[52] __attribute__((aligned(8))) = "/bc7fffff/Chapter 6/bcffffff/   Black Shadow's Trap\000";
+char lbl_1_data_6914[52] __attribute__((aligned(4))) = "/bc7fffff/Kapitel 6/bcffffff/   Black Shadows Falle\000";
+char lbl_1_data_6948[60] __attribute__((aligned(8))) = "/bc7fffff/Chapitre 6/bcffffff/   Le pi\350ge de Black Shadow\000\000\000";
+char lbl_1_data_6984[60] __attribute__((aligned(4))) = "/bc7fffff/Cap\355tulo 6/bcffffff/   La trampa de Black Shadow\000\000";
+char lbl_1_data_69C0[61] __attribute__((aligned(8))) = "/bc7fffff/Capitolo 6/bcffffff/   La trappola di Black Shadow\000";
+char lbl_1_data_6A00[54] __attribute__((aligned(8))) = "/bc7fffff/Chapter 7/bcffffff/   The F-ZERO Grand Prix\000";
+char lbl_1_data_6A38[54] __attribute__((aligned(8))) = "/bc7fffff/Kapitel 7/bcffffff/   Der F-ZERO Grand Prix\000";
+char lbl_1_data_6A70[54] __attribute__((aligned(8))) = "/bc7fffff/Chapitre 7/bcffffff/   Le Grand Prix F-ZERO\000";
+char lbl_1_data_6AA8[60] __attribute__((aligned(8))) = "/bc7fffff/Cap\355tulo 7/bcffffff/   El Grand Prix de F-ZERO\000\000\000\000";
+char lbl_1_data_6AE4[55] __attribute__((aligned(4))) = "/bc7fffff/Capitolo 7/bcffffff/   Il Gran Premio F-ZERO\000";
+char lbl_1_data_6B1C[61] __attribute__((aligned(4))) = "/bc7fffff/Chapter 8/bcffffff/   Secrets of the Champion Belt\000";
+char lbl_1_data_6B5C[68] __attribute__((aligned(4))) = "/bc7fffff/Kapitel 8/bcffffff/   Die Geheimnisse des Siegerg\374rtels\000\000\000";
+char lbl_1_data_6BA0[57] __attribute__((aligned(8))) = "/bc7fffff/Chapitre 8/bcffffff/   Le secret des ceintures\000";
+char lbl_1_data_6BDC[64] __attribute__((aligned(4))) = "/bc7fffff/Cap\355tulo 8/bcffffff/   El secreto de los cinturones\000\000\000";
+char lbl_1_data_6C1C[70] __attribute__((aligned(4))) = "/bc7fffff/Capitolo 8/bcffffff/   I segreti della cintura del campione\000";
+char lbl_1_data_6C64[59] __attribute__((aligned(4))) = "/bc7fffff/Chapter 9/bcffffff/   Finale: Enter the Creators\000";
+char lbl_1_data_6CE8[68] __attribute__((aligned(8))) = "/bc7fffff/Chapitre 9/bcffffff/   Finale: l'arriv\351e des cr\351ateurs\000\000\000\000";
+char lbl_1_data_6D2C[60] __attribute__((aligned(4))) = "/bc7fffff/Cap\355tulo 9/bcffffff/   Desenlace: los Creadores\000\000\000";
+char lbl_1_data_6D68[61] __attribute__((aligned(8))) = "/bc7fffff/Capitolo 9/bcffffff/   Finale: arrivano i creatori\000";
+char lbl_1_data_6DA8[10] __attribute__((aligned(8))) = "Mute City\000";
+char lbl_1_data_6DB4[9] __attribute__((aligned(4))) = "Big Blue\000";
+char lbl_1_data_6EAC[4] __attribute__((aligned(4))) = "YES\000";
+char lbl_1_data_6EB0[40] __attribute__((aligned(8))) = "NO\000\000F-ZERO GX\000\000\000[ MENU ]\000\000\000\000Is this OK\077\000";
+#endif
+/* pal2c:host-text end */

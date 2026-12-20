@@ -48,3 +48,35 @@ __declspec(section ".data") Data_lbl_3_data_1DC4 lbl_3_data_1DC4 __attribute__((
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_1DFC[24] __attribute__((aligned(4))) = "Rainbow Phoenix Parts 1";
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 3E94-3F00 */
+extern char lbl_3_data_3E94[24];
+extern char lbl_3_data_3EAC[32];
+extern char lbl_3_data_3ECC[32];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_3EEC[20];
+#else
+extern char lbl_3_data_3EEC[24];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3E94[24] __attribute__((aligned(4))) = "Rainbow Phoenix Teile 1\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3EAC[32] __attribute__((aligned(4))) = "El\351ments du Rainbow Phoenix 1\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3ECC[32] __attribute__((aligned(4))) = "M\363dulos de la Rainbow Phoenix 1\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_3EEC[20] __attribute__((aligned(4))) = {0x52, 0x61, 0x69, 0x6E, 0x62, 0x6F, 0x77, 0x20, 0x50, 0x68, 0x6F, 0x65, 0x6E, 0x69, 0x78, 0x20, 0x50, 0x65, 0x7A, 0x7A};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (4 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_3EEC[24] __attribute__((aligned(4))) = "Rainbow Phoenix Pezzi 1\000";
+#endif
+/* pal2c:end */

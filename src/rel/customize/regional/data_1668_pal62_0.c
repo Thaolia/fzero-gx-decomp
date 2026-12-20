@@ -13,3 +13,12 @@ __declspec(section ".data") u8 *fzgx_pad_31C8 __attribute__((aligned(4))) = (u8 
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_1668[48] __attribute__((aligned(4))) = "CD_PartsSelDisp\000CD_ColChgDisp\000\000\000CD_FZCarSelDisp";
 #pragma explicit_zero_data reset
+
+#ifndef __MWERKS__
+/* Host only. PAL's lbl_3_data_1930 (the text of the USA object plus 4 zero bytes, 44 bytes) lies in a retail unit that also holds a jump table
+   into a function, so no unit can carve it out; the USA unit that defines the same name is not built for PAL, and fn_3_77B0 reads it. */
+u8 lbl_3_data_1930[44] __attribute__((aligned(8))) = {
+    0x82, 0xC8, 0x82, 0xDC, 0x82, 0xA6, 0x82, 0xF0, 0x82, 0xAB, 0x82, 0xDF, 0x82, 0xC4, 0x82, 0xAD, 0x82, 0xBE, 0x82, 0xB3, 0x82, 0xA2, 0x0A, 0x00,
+    0x43, 0x44, 0x5F, 0x43, 0x61, 0x72, 0x53, 0x68, 0x6F, 0x70, 0x44, 0x69, 0x73, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+#endif

@@ -53,3 +53,54 @@ __declspec(section ".data") char lbl_3_data_1D5C[22] __attribute__((aligned(4)))
 __declspec(section ".data") u8 fzgx_pad_3D0A __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_3D0B __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 3D0C-3D78 */
+extern char lbl_3_data_3D0C[24];
+extern char lbl_3_data_3D24[28];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_3D40[16];
+#else
+extern char lbl_3_data_3D40[30];
+#endif
+#ifdef __MWERKS__
+extern u8 rgn_lbl_3_data_3D50[4];
+#else
+extern char rgn_lbl_3_data_3D50[14];
+#endif
+extern char lbl_3_data_3D54[12];
+extern char rgn_lbl_3_data_3D60[24];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3D0C[24] __attribute__((aligned(4))) = "Fire Stingray Teile 1\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3D24[28] __attribute__((aligned(4))) = "El\351ments du Fire Stingray 1\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_3D40[16] __attribute__((aligned(8))) = {0x4D, 0xF3, 0x64, 0x75, 0x6C, 0x6F, 0x73, 0x20, 0x64, 0x65, 0x20, 0x6C, 0x61, 0x20, 0x46, 0x69};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (14 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_3D40[30] __attribute__((aligned(8))) = "M\363dulos de la Fire Stingray 1\000";
+#endif
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 rgn_lbl_3_data_3D50[4] __attribute__((aligned(8))) = {0x72, 0x65, 0x20, 0x53};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (10 byte(s) of it here, up to its NUL): the host reads it whole */
+char rgn_lbl_3_data_3D50[14] __attribute__((aligned(8))) = "re Stingray 1\000";
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3D54[12] __attribute__((aligned(4))) = "tingray 1\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char rgn_lbl_3_data_3D60[24] __attribute__((aligned(8))) = "Fire Stingray Pezzi 1\000\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

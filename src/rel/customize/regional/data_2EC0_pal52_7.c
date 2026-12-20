@@ -46,3 +46,26 @@ __declspec(section ".data") char lbl_3_data_30EC[16] __attribute__((aligned(4)))
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_30FC[36] __attribute__((aligned(4))) = "\203\262\203\264 Increase/Reduce Emblem Size\000\000\000";
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 5704-57B0 */
+extern char lbl_3_data_5704[40];
+extern char lbl_3_data_572C[48];
+extern char lbl_3_data_575C[44];
+extern char lbl_3_data_5788[40];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5704[40] __attribute__((aligned(4))) = "\203\262\203\264 Abzeichen vergr\366\337ern/verkleinern\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_572C[48] __attribute__((aligned(4))) = "\203\262\203\264 Augmenter/R\351duire la taille de l'embl\350me\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_575C[44] __attribute__((aligned(4))) = "\203\262\203\264 Aumentar / reducir tama\361o del escudo\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5788[40] __attribute__((aligned(8))) = "\203\262\203\264 Aumenta/Riduci dimensioni simbolo\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

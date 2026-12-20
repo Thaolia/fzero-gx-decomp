@@ -26,3 +26,35 @@ __declspec(section ".data") u8 fzgx_pad_3DC9 __attribute__((aligned(1))) = 0x00U
 __declspec(section ".data") u8 fzgx_pad_3DCA __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_3DCB __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 3DCC-3E40 */
+extern char lbl_3_data_3DCC[28];
+extern char lbl_3_data_3DE8[32];
+extern char lbl_3_data_3E08[36];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_3E2C[20];
+#else
+extern char lbl_3_data_3E2C[23];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3DCC[28] __attribute__((aligned(4))) = "Panzerung Rainbow Phoenix\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3DE8[32] __attribute__((aligned(8))) = "Carrosserie du Rainbow Phoenix\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3E08[36] __attribute__((aligned(8))) = "Carrocer\355a de la Rainbow Phoenix\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_3E2C[20] __attribute__((aligned(4))) = {0x52, 0x61, 0x69, 0x6E, 0x62, 0x6F, 0x77, 0x20, 0x50, 0x68, 0x6F, 0x65, 0x6E, 0x69, 0x78, 0x20, 0x53, 0x63, 0x6F, 0x63};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (3 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_3E2C[23] __attribute__((aligned(4))) = "Rainbow Phoenix Scocca\000";
+#endif
+/* pal2c:end */

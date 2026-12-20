@@ -54,3 +54,39 @@ __declspec(section ".data") u8 lbl_3_data_309C[16] __attribute__((aligned(4))) =
     0x83U, 0xA6U, 0x20U, 0x4DU, 0x6FU, 0x76U, 0x65U, 0x20U, 0x74U, 0x68U, 0x65U, 0x20U, 0x4DU, 0x61U, 0x63U, 0x68U
 };
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 55F4-5648 */
+extern char lbl_3_data_55F8[24];
+extern char lbl_3_data_5610[24];
+extern char lbl_3_data_5628[16];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_5638[16];
+#else
+extern char lbl_3_data_5638[17];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 fzgx_gap_c55F4[4] __attribute__((aligned(4))) = {0x69, 0x6E, 0x65, 0x00};
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_55F8[24] __attribute__((aligned(8))) = "\203\246 Gleiterteil bewegen\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5610[24] __attribute__((aligned(8))) = "\203\246 D\351placer la machine\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5628[16] __attribute__((aligned(8))) = "\203\246 Mover nave\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_5638[16] __attribute__((aligned(8))) = {0x83, 0xA6, 0x20, 0x4D, 0x75, 0x6F, 0x76, 0x69, 0x20, 0x76, 0x65, 0x74, 0x74, 0x75, 0x72, 0x61};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (1 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_5638[17] __attribute__((aligned(8))) = "\203\246 Muovi vettura\000";
+#endif
+/* pal2c:end */

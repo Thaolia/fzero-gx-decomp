@@ -36,3 +36,26 @@ __declspec(section ".data") Data_lbl_1_data_3E4C8 lbl_1_data_3E4C8 __attribute__
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_1_data_3E4F4[13] __attribute__((aligned(4))) = "SELECT GHOST";
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 46A5C-46AB0 */
+extern char lbl_1_data_46A5C[16];
+extern char lbl_1_data_46A6C[24];
+extern char lbl_1_data_46A84[24];
+extern char lbl_1_data_46A9C[20];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_46A5C[16] __attribute__((aligned(4))) = "AUSWAHL GEIST\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_46A6C[24] __attribute__((aligned(4))) = "SELECTION DU FANTOME\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_46A84[24] __attribute__((aligned(4))) = "ELIGE UNA NAVE FANTASMA\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_1_data_46A9C[20] __attribute__((aligned(4))) = "SELEZIONA FANTASMA\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

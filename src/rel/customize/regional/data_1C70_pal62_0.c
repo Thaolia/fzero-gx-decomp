@@ -46,3 +46,21 @@ __declspec(section ".data") char lbl_3_data_1C98[14] __attribute__((aligned(4)))
 __declspec(section ".data") u8 fzgx_pad_3BA2 __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_3BA3 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 3BA4-3BC0 */
+extern char lbl_3_data_3BA4[8];
+extern char lbl_3_data_3BAC[8];
+extern char lbl_3_data_3BB4[12];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3BA4[8] __attribute__((aligned(4))) = "Cockpit\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3BAC[8] __attribute__((aligned(4))) = "Cabina\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3BB4[12] __attribute__((aligned(4))) = "Abitacolo\000\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

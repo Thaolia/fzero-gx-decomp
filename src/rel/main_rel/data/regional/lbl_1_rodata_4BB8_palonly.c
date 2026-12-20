@@ -98,3 +98,55 @@ __declspec(section ".rodata") const PalRo_lbl_1_rodata_4D14 lbl_1_rodata_4D14 __
 };
 #pragma explicit_zero_data reset
 
+/* pal2c:host-text begin */
+#ifndef __MWERKS__
+/* PAL text (retail bytes) that no PAL source defines for the host and the pointer tables above name: host only, MWCC links the retail object. */
+char lbl_1_data_34ECC[29] __attribute__((aligned(4))) = "Would you like to display in\000";
+char lbl_1_data_34EEC[41] __attribute__((aligned(4))) = "Soll die Darstellung auf Progessive Scan\000";
+char lbl_1_data_34F18[29] __attribute__((aligned(8))) = "Voulez-vous afficher l'image\000";
+char lbl_1_data_34F38[24] __attribute__((aligned(8))) = "\277Deseas activar al modo\000";
+char lbl_1_data_34F50[28] __attribute__((aligned(8))) = "Visualizzare in modalit\340\000\000\000\000";
+char lbl_1_data_34F6C[24] __attribute__((aligned(4))) = "\203v\203\215\203O\203\214\203b\203V\203u\203\202\201[\203h\202\305\000\000";
+char lbl_1_data_34F84[23] __attribute__((aligned(4))) = "Progressive Scan Mode\077\000";
+char lbl_1_data_34F9C[32] __attribute__((aligned(4))) = "(Vollbild) umgeschaltet werden\077\000";
+char lbl_1_data_34FBC[20] __attribute__((aligned(4))) = "en mode progressif\077\000";
+char lbl_1_data_34FD0[23] __attribute__((aligned(8))) = "de escaneo progresivo\077\000";
+char lbl_1_data_34FE8[23] __attribute__((aligned(8))) = "scansione progressiva\077\000";
+char lbl_1_data_35000[28] __attribute__((aligned(8))) = "\225\134[\202\320\202\345\202\244]\216\246[\202\266]\202\265\202\334\202\267\202\251\201H\000\000";
+char lbl_1_data_3501C[4] __attribute__((aligned(4))) = "YES\000";
+char lbl_1_data_35020[3] __attribute__((aligned(8))) = "JA\000";
+char lbl_1_data_35024[4] __attribute__((aligned(4))) = "OUI\000";
+char lbl_1_data_35028[4] __attribute__((aligned(8))) = "S\315\000\000";
+char lbl_1_data_3502C[4] __attribute__((aligned(4))) = "S\354\000\000";
+char lbl_1_data_35030[8] __attribute__((aligned(8))) = "\202\315\202\242\000\000\000\000";
+char lbl_1_data_35038[3] __attribute__((aligned(8))) = "NO\000";
+char lbl_1_data_3503C[5] __attribute__((aligned(4))) = "NEIN\000";
+char lbl_1_data_35044[4] __attribute__((aligned(4))) = "NON\000";
+char lbl_1_data_35048[8] __attribute__((aligned(8))) = "\202\242\202\242\202\246\000\000";
+char lbl_1_data_35050[9] __attribute__((aligned(8))) = "<      >\000";
+char lbl_1_data_3505C[7] __attribute__((aligned(4))) = "<    >\000";
+char lbl_1_data_35064[8] __attribute__((aligned(4))) = "[\201@\201@]\000\000";
+char lbl_1_data_3506C[11] __attribute__((aligned(4))) = "<        >\000";
+char lbl_1_data_35078[12] __attribute__((aligned(8))) = "[\201@\201@\201@]\000\000\000\000";
+char lbl_1_data_35084[4] __attribute__((aligned(4))) = {0};
+char lbl_1_data_35088[40] __attribute__((aligned(8))) = "\211\346[\202\252]\226\312[\202\337\202\361 ]\225\134[\202\320\202\345\202\244]\216\246[\202\266]\203\202\201[\203h\202\315\000";
+char lbl_1_data_350B0[31] __attribute__((aligned(8))) = "Screen display has been set to\000";
+char lbl_1_data_350D0[21] __attribute__((aligned(8))) = "Der Progressuve Scan\000";
+char lbl_1_data_350E8[32] __attribute__((aligned(8))) = "Le mode progressif est activ\351.\000\000";
+char lbl_1_data_35108[23] __attribute__((aligned(8))) = "Se ha activado el modo\000";
+char lbl_1_data_35120[24] __attribute__((aligned(8))) = "La modalit\340 a scansione\000";
+char lbl_1_data_35138[24] __attribute__((aligned(8))) = "\203v\203\215\203O\203\214\203b\203V\203u\203\202\201[\203h\202\311\000\000";
+char lbl_1_data_35150[23] __attribute__((aligned(8))) = "Progressive Scan Mode.\000";
+char lbl_1_data_35168[38] __attribute__((aligned(8))) = "(Vollbild-)Modus wurde eingeschaltet.\000";
+char lbl_1_data_35190[23] __attribute__((aligned(8))) = "de escaneo progresivo.\000";
+char lbl_1_data_351A8[32] __attribute__((aligned(8))) = "progressiva \350 stata attivata.\000\000\000";
+char lbl_1_data_351C8[26] __attribute__((aligned(8))) = "Die Bildschirmdarstellung\000";
+char lbl_1_data_351E4[36] __attribute__((aligned(4))) = "Le mode progressif est d\351sactiv\351.\000\000\000";
+char lbl_1_data_35208[36] __attribute__((aligned(8))) = "Se ha activado el modo entrelazado.\000";
+char lbl_1_data_3522C[24] __attribute__((aligned(4))) = "\203C\203\223\203^\201[\203\214\201[\203X\203\202\201[\203h\202\311\000\000";
+char lbl_1_data_35244[16] __attribute__((aligned(4))) = "Interlace Mode.\000";
+char lbl_1_data_35254[24] __attribute__((aligned(4))) = "erfolgt im 50 Hz-Modus.\000";
+char lbl_1_data_3526C[36] __attribute__((aligned(4))) = "progressiva \350 stata disattivata.\000\000\000\000";
+char lbl_1_data_35290[20] __attribute__((aligned(8))) = "\203Z\203b\203g\202\263\202\352\202\334\202\265\202\275\201B\000\000";
+#endif
+/* pal2c:host-text end */

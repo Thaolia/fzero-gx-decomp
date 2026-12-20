@@ -33,3 +33,7 @@ __declspec(section ".data") char lbl_3_data_1EA8[8] __attribute__((aligned(4))) 
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_1EB0[4] __attribute__((aligned(4))) = "YES";
 #pragma explicit_zero_data reset
+#ifndef __MWERKS__
+/* MWCC: the pool rename in regional_fragments.json gives this object its retail PAL name; elsewhere it is an alias. */
+extern char lbl_3_data_401C[4] __attribute__((alias("lbl_3_data_1EB0")));
+#endif

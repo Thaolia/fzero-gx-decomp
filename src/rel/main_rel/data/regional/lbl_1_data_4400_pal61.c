@@ -4,8 +4,16 @@
 
 
 extern char lbl_1_data_43B8[];
+#ifdef __MWERKS__
 extern char lbl_1_data_4464[];
 extern char lbl_1_data_446C[];
+#else
+/* the retail labels of the objects "JUMP" and "ENEMYHIT" that the PAL data unit builds from the USA C under their USA names */
+extern char lbl_1_data_43C4[];
+extern char lbl_1_data_43CC[];
+#define lbl_1_data_4464 lbl_1_data_43C4
+#define lbl_1_data_446C lbl_1_data_43CC
+#endif
 extern char lbl_1_data_43D8[];
 extern char lbl_1_data_43E0[];
 extern char lbl_1_data_43EC[];

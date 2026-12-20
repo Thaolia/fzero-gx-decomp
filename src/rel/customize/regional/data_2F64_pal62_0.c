@@ -163,3 +163,35 @@ __declspec(section ".data") Data_lbl_3_data_2F78 lbl_3_data_2F78 __attribute__((
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_3068[20] __attribute__((aligned(8))) = "\203\255 Rotate Machine\000\000";
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 556C-55C0 */
+extern char lbl_3_data_556C[24];
+extern char lbl_3_data_5584[28];
+extern char lbl_3_data_55A0[16];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_55B0[16];
+#else
+extern char lbl_3_data_55B0[17];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_556C[24] __attribute__((aligned(4))) = "\203\255 Gleiterteil drehen\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5584[28] __attribute__((aligned(4))) = "\203\255 Faire pivoter la machine\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_55A0[16] __attribute__((aligned(8))) = "\203\255 Rotar nave\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_55B0[16] __attribute__((aligned(8))) = {0x83, 0xAD, 0x20, 0x52, 0x75, 0x6F, 0x74, 0x61, 0x20, 0x76, 0x65, 0x74, 0x74, 0x75, 0x72, 0x61};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (1 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_55B0[17] __attribute__((aligned(8))) = "\203\255 Ruota vettura\000";
+#endif
+/* pal2c:end */

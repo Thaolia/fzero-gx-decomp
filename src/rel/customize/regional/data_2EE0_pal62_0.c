@@ -39,6 +39,10 @@ extern char lbl_3_data_2EE0[20];
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_2EE0[20] __attribute__((aligned(8))) = "\217\343\217\221\202\253\212m\224F\222\206\202\305\202\267\201B\000";
 #pragma explicit_zero_data reset
+#ifndef __MWERKS__
+/* MWCC: the pool rename in regional_fragments.json gives this object its retail PAL name; elsewhere it is an alias. */
+extern char lbl_3_data_5290[20] __attribute__((alias("lbl_3_data_2EE0")));
+#endif
 
 
 #pragma explicit_zero_data on
@@ -46,3 +50,35 @@ __declspec(section ".data") u8 lbl_3_data_2EF4[16] __attribute__((aligned(4))) =
     0x41U, 0x70U, 0x70U, 0x6CU, 0x79U, 0x20U, 0x45U, 0x6DU, 0x62U, 0x6CU, 0x65U, 0x6DU, 0x2EU, 0x00U, 0x00U, 0x00U
 };
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 52B4-5308 */
+extern char lbl_3_data_52B4[24];
+extern char lbl_3_data_52CC[28];
+extern char lbl_3_data_52E8[16];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_52F8[16];
+#else
+extern char lbl_3_data_52F8[17];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_52B4[24] __attribute__((aligned(4))) = "Abzeichen anbringen.\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_52CC[28] __attribute__((aligned(4))) = "Application de l'embl\350me.\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_52E8[16] __attribute__((aligned(8))) = "Colocar escudo.\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_52F8[16] __attribute__((aligned(8))) = {0x41, 0x70, 0x70, 0x6C, 0x69, 0x63, 0x61, 0x20, 0x73, 0x69, 0x6D, 0x62, 0x6F, 0x6C, 0x6F, 0x2E};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (1 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_52F8[17] __attribute__((aligned(8))) = "Applica simbolo.\000";
+#endif
+/* pal2c:end */

@@ -43,3 +43,25 @@ __declspec(section ".data") char lbl_3_data_1CD4[14] __attribute__((aligned(4)))
 __declspec(section ".data") u8 fzgx_pad_3BFA __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_3BFB __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 3BFC-3C08 */
+extern char lbl_3_data_3BFC[8];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_3C04[4];
+#else
+extern char lbl_3_data_3C04[8];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3BFC[8] __attribute__((aligned(4))) = "Turbo\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_3C04[4] __attribute__((aligned(4))) = {0x42, 0x6F, 0x6F, 0x73};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (4 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_3C04[8] __attribute__((aligned(4))) = "Booster\000";
+#endif
+/* pal2c:end */

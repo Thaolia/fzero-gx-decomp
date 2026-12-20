@@ -60,3 +60,26 @@ __declspec(section ".data") u8 fzgx_pad_5341_0 __attribute__((aligned(1))) = 0x0
 __declspec(section ".data") u8 fzgx_pad_5341_1 __attribute__((aligned(1))) = 0x00U;
 __declspec(section ".data") u8 fzgx_pad_5341_2 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 5344-53B8 */
+extern char lbl_3_data_5344[32];
+extern char lbl_3_data_5364[24];
+extern char lbl_3_data_537C[32];
+extern char lbl_3_data_539C[28];
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5344[32] __attribute__((aligned(4))) = "Vorgang wird abgeschlossen...\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5364[24] __attribute__((aligned(4))) = "Processus en cours...\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_537C[32] __attribute__((aligned(4))) = "Completando procesamiento...\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_539C[28] __attribute__((aligned(4))) = "Completamento processo...\000\000\000";
+#pragma explicit_zero_data reset
+/* pal2c:end */

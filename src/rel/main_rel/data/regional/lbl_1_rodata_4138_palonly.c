@@ -85,3 +85,16 @@ __declspec(section ".rodata") const PalRo_lbl_1_rodata_4010 lbl_1_rodata_4010 __
 };
 #pragma explicit_zero_data reset
 
+/* pal2c:host-text begin */
+#ifndef __MWERKS__
+/* PAL text (retail bytes) that no PAL source defines for the host and the pointer tables above name: host only, MWCC links the retail object. */
+char lbl_1_data_27750[4] __attribute__((aligned(8))) = {0};
+char lbl_1_data_27754[6] __attribute__((aligned(4))) = "_1000\000";
+char lbl_1_data_2775C[5] __attribute__((aligned(4))) = "_500\000";
+char lbl_1_data_27764[5] __attribute__((aligned(4))) = "_100\000";
+char lbl_1_data_2776C[6] __attribute__((aligned(4))) = "_3000\000";
+char lbl_1_data_27774[5] __attribute__((aligned(4))) = "_cv1\000";
+char lbl_1_data_2777C[5] __attribute__((aligned(4))) = "_cv2\000";
+char lbl_1_data_27784[5] __attribute__((aligned(4))) = "_cv3\000";
+#endif
+/* pal2c:host-text end */

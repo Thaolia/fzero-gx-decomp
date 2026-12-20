@@ -25,3 +25,35 @@ __declspec(section ".data") char lbl_3_data_1D10[19] __attribute__((aligned(8)))
 #pragma explicit_zero_data on
 __declspec(section ".data") u8 fzgx_pad_3C4B_0 __attribute__((aligned(1))) = 0x00U;
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 3C4C-3CB8 */
+extern char lbl_3_data_3C4C[24];
+extern char lbl_3_data_3C64[32];
+extern char lbl_3_data_3C84[32];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_3CA4[20];
+#else
+extern char lbl_3_data_3CA4[21];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3C4C[24] __attribute__((aligned(4))) = "Panzerung Fire Stingray\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3C64[32] __attribute__((aligned(4))) = "Carrosserie du Fire Stingray\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_3C84[32] __attribute__((aligned(4))) = "Carrocer\355a de la Fire Stingray\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_3CA4[20] __attribute__((aligned(4))) = {0x46, 0x69, 0x72, 0x65, 0x20, 0x53, 0x74, 0x69, 0x6E, 0x67, 0x72, 0x61, 0x79, 0x20, 0x53, 0x63, 0x6F, 0x63, 0x63, 0x61};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (1 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_3CA4[21] __attribute__((aligned(4))) = "Fire Stingray Scocca\000";
+#endif
+/* pal2c:end */

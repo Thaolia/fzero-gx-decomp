@@ -39,3 +39,35 @@ __declspec(section ".data") u8 lbl_3_data_3174[12] __attribute__((aligned(4))) =
     0x83U, 0x9FU, 0x20U, 0x50U, 0x65U, 0x65U, 0x6CU, 0x20U, 0x4FU, 0x66U, 0x66U, 0x00U
 };
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 5844-5870 */
+extern char lbl_3_data_5844[12];
+extern char lbl_3_data_5850[12];
+extern char lbl_3_data_585C[12];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_5868[8];
+#else
+extern char lbl_3_data_5868[11];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5844[12] __attribute__((aligned(4))) = "\203\237 Abziehen\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5850[12] __attribute__((aligned(8))) = "\203\237 Enlever\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_585C[12] __attribute__((aligned(4))) = "\203\237 Quitar\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_5868[8] __attribute__((aligned(8))) = {0x83, 0x9F, 0x20, 0x52, 0x69, 0x6D, 0x75, 0x6F};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (3 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_5868[11] __attribute__((aligned(8))) = "\203\237 Rimuovi\000";
+#endif
+/* pal2c:end */

@@ -10,3 +10,35 @@ __declspec(section ".data") u8 lbl_3_data_2EAC[20] __attribute__((aligned(4))) =
     0x53U, 0x65U, 0x6CU, 0x65U, 0x63U, 0x74U, 0x20U, 0x61U, 0x6EU, 0x20U, 0x45U, 0x6DU, 0x62U, 0x6CU, 0x65U, 0x6DU, 0x2EU, 0x00U, 0x00U, 0x00U
 };
 #pragma explicit_zero_data reset
+
+/* pal2c:begin 5214-5268 */
+extern char lbl_3_data_5214[20];
+extern char lbl_3_data_5228[28];
+extern char lbl_3_data_5244[20];
+#ifdef __MWERKS__
+extern u8 lbl_3_data_5258[16];
+#else
+extern char lbl_3_data_5258[19];
+#endif
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5214[20] __attribute__((aligned(4))) = "W\344hle Abzeichen!\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5228[28] __attribute__((aligned(8))) = "S\351lectionnez un embl\350me.\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#pragma explicit_zero_data on
+__declspec(section ".data") char lbl_3_data_5244[20] __attribute__((aligned(4))) = "Elige un escudo.\000\000\000\000";
+#pragma explicit_zero_data reset
+
+#ifdef __MWERKS__
+#pragma explicit_zero_data on
+__declspec(section ".data") u8 lbl_3_data_5258[16] __attribute__((aligned(8))) = {0x53, 0x65, 0x6C, 0x65, 0x7A, 0x69, 0x6F, 0x6E, 0x61, 0x20, 0x73, 0x69, 0x6D, 0x62, 0x6F, 0x6C};
+#pragma explicit_zero_data reset
+#else
+/* the string continues in the next object (3 byte(s) of it here, up to its NUL): the host reads it whole */
+char lbl_3_data_5258[19] __attribute__((aligned(8))) = "Seleziona simbolo.\000";
+#endif
+/* pal2c:end */
