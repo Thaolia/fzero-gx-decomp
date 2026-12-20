@@ -94,6 +94,9 @@ extern u32 fn_1_134AD4(void);
 extern void fn_1_133DBC(s32 arg0);
 extern void fn_1_1380F0(void *);
 extern u32 fn_1_13ABA8(u32);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern void fn_1_495B0(u32);
+#endif
 extern int fn_1_4F734(FontDrawPacket *);
 extern void fn_1_49410(void);
 extern void fn_1_494DC(s16);
@@ -249,6 +252,15 @@ struct fn_8_D630_obj {
 };
 #pragma pack()
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* line arguments of the heap tags: PAL's name_entry.c is a hundred lines longer */
+#define NE_ADF4_LINE_A 351
+#define NE_ADF4_LINE_B 461
+#else
+#define NE_ADF4_LINE_A 0xFB
+#define NE_ADF4_LINE_B 0x169
+#endif
+
 static inline s32 fn_4_ADF4_sign(s32 x) { return x < 0 ? -1 : x > 0; }
 void fn_4_ADF4(struct fn_8_D630_obj *arg0)
 {
@@ -267,7 +279,7 @@ u32 n2;
 s32 e;
 p = arg0;
 if (lbl_4_bss_5684 != 0) {
-fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", 0xFB);
+fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", NE_ADF4_LINE_A);
 fn_1_4060();
 return;
 }
@@ -380,7 +392,7 @@ fn_1_4955C(1.6666666f, 1.6666666f);
 break;
 case 4:
 if (p->unk_1 == 0) {
-fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", 0x169);
+fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", NE_ADF4_LINE_B);
 fn_1_4060();
 return;
 }
@@ -398,6 +410,9 @@ fn_1_495A0(alpha);
 }
 break;
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_495B0(0x80000000U);
+#endif
 fn_1_4A0D8((const char *)name);
 p->unk_1--;
 }
@@ -1033,6 +1048,17 @@ return;
 /* fzgx:begin fn_4_C768 */
 /* Retail colors are both packed words and individual byte channels. */
 union fn_4_C768_Clr { u8 channels[4]; u32 w; };
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL prompt per language (EN DE FR ES IT JP: data 6F00..6F80), one table instead of the JP test */
+static const char *const fn_4_C768_prompt[6] = {
+    "Please enter your name.",
+    "Bitte gib deinen Namen ein.",
+    "Veuillez entrer votre nom.",
+    "Introduce tu nombre.",
+    "Inserisci il tuo nome.",
+    "\226\274\221O\202\360\223\374\202\352\202\304\202\255\202\276\202\263\202\242\201B",
+};
+#endif
 /* WARNING: compiler-diff device, not original code (optimization_level 3: main compiled this function with -opt level=3, carried from main) */
 #pragma optimization_level 3
 void fn_4_C768(void) {
@@ -1074,15 +1100,23 @@ loc_20.flags = 0xA;
 fn_1_4F734(&loc_20);
 }
 if ((lbl_4_bss_5680->unk_0 >> 0x1FU) == 0) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_1380F0((void *)fn_4_C768_prompt[lbl_801A66B4]);
+#else
 if (lbl_801A66B4 == 5) {
 fn_1_1380F0("\226\274\221O\202\360\223\374\202\352\202\304\202\255\202\276\202\263\202\242\201B");
 } else {
 fn_1_1380F0("Please enter your name.  ");
 }
+#endif
 } else {
 fn_1_1380F0((void *)lbl_1_data_418D4[lbl_801A66B4]);
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_13ABA8(0x14000000U);
+#else
 fn_1_13ABA8(0x18000000U);
+#endif
 loc_20 = *(FontDrawPacket *)lbl_1_rodata_26F8;
 loc_20.image = 0x8F0A;
 loc_20.x = (0.0f);
@@ -1259,6 +1293,9 @@ fn_1_496FC((321.0f), (178.0f));
 f64 t = (2.1666666666666665) * var_f31;
 fn_1_4955C(t, t);
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_495B0(0x80000000U);
+#endif
 fn_1_4A0D8((const char *)buf);
 loc_20 = *(FontDrawPacket *)lbl_1_rodata_26F8;
 loc_20.image = 0x8F03;

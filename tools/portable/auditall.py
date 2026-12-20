@@ -1239,6 +1239,27 @@ ORDER.insert(ORDER.index("viewrun") + 1, "idxdomain")
 _KEY_RULES.append(({"idxdomain"}, re.compile(r"^I-domain$"), re.compile(r"\s*<-.*$"), ""))
 KEY_RULES.append(("idxdomain", r"^I-domain$", r"\s*<-.*$", ""))
 
+# stridemix (class 61, M-162, round 11): wired here in one hunk like idxdomain.
+def ad_stridemix(d):
+    """stridemix_audit.py (class 61; wired round 11): ONE global object walked with two element sizes that agree on retail and differ on the host
+    (M-162: `lbl_1_bss_8B56C`, 12 key/handle pairs of 8 bytes, stepped by a `uptr` pair, by a record with a pointer and by `(u8 *)&G + i * 8`: 16, 16 and 8
+    bytes on LP64). Every stride access of a function (`P[e]`, `P + e`, `p++`, `p += k`, P rooted at the object through casts, macros, a local bound to
+    its address, an integer alias; the object's own array declaration is one more access) is a (retail, host) pair; two overlapping accesses with equal
+    retail and different host strides are one row. key = S-mix|file|function|`object` walked with retail stride R and host strides H (the sites are a
+    witness: KEY_RULES). high = a byte walk written for retail (literal factor) against a typed access or the declaration at the same place (M-162,
+    M-065, the r140 stride sweep); med = typed against typed (M-040's card records); low = no proof the two accesses meet (different constant offsets
+    of one object, a cursor with no place), not reported by auditall (--all of the tool); a triaged row is info."""
+    sev = {"high": "high", "med": "med", "triaged": "info"}
+    return [F(r["cls"], r["file"], r["fn"], r["msg"] + " <- " + r["detail"], sev[r["rank"]], r.get("line")) for r in d if r["rank"] in sev]
+
+
+TOOLS["stridemix"] = ("stridemix_audit.py", [], ad_stridemix, None)
+DEPS["stridemix"] = ["stridemix_triage.json", "tblextent_audit.py"]
+REGIONAL.add("stridemix")
+ORDER.insert(ORDER.index("idxdomain") + 1, "stridemix")
+_KEY_RULES.append(({"stridemix"}, re.compile(r"^S-mix$"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("stridemix", r"^S-mix$", r"\s*<-.*$", ""))
+
 # stream S-proved rows name the regional fragment the buffer comes from (`src/rel/title/operation_regional.c`): a generated-path witness, not part of the finding (r810)
 _KEY_RULES.append(({"stream"}, re.compile(r"^S-"), re.compile(r"\s+src/rel/\S+_regional\.c"), ""))
 KEY_RULES.append(("stream", r"^S-", r"\s+src/rel/\S+_regional\.c", ""))

@@ -2027,6 +2027,23 @@ static inline Obj_3_bss_7EE40 *fn_3_F044_slot(u32 index) {
     return (Obj_3_bss_7EE40 *)slot;
 }
 #define SLOT() fn_3_F044_slot(lbl_3_bss_7EDD8.unk_15)
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL places the six non-Japanese labels per language (retail switch on lbl_801A66B4; its default case leaves them unset, 0 is used here) */
+static const s16 fn_3_F044_label_x[5][6] = {
+    {163, 340, 521, 432, 150, 500},
+    {168, 326, 521, 432, 150, 500},
+    {150, 345, 537, 467, 149, 509},
+    {181, 329, 538, 440, 145, 501},
+    {182, 342, 535, 436, 148, 498},
+};
+#define LABEL_X(n, usa) fn_3_F044_label_x[lbl_801A66B4 >= 0 && lbl_801A66B4 <= 4 ? lbl_801A66B4 : 0][n]
+#define LABEL_SHRINK 0.25f
+#define LABEL_SCALE 0.55f
+#else
+#define LABEL_X(n, usa) usa
+#define LABEL_SHRINK F(0x3c)
+#define LABEL_SCALE F(0x1ac)
+#endif
 
 #pragma section code_type ".fzgxpool"
 void fzgx_pool_primer_4(volatile f32 *f, volatile f64 *d) { /* volatile: sinks keep the retail literal-pool order */
@@ -2136,25 +2153,28 @@ void fn_3_F044(void) {
         fn_1_4954C(F(0x19c));
         fn_1_495C8(8);
         fn_1_495B0(0x80000000);
-        fn_1_49590(F(0x3c));
-        fn_1_4955C(F(0x1ac), F(0x1ac));
-        fn_1_496FC(v2 + 163, F(0x1b4));
+        fn_1_49590(LABEL_SHRINK);
+        fn_1_4955C(LABEL_SCALE, LABEL_SCALE);
+        fn_1_496FC(v2 + LABEL_X(0, 163), F(0x1b4));
         fn_1_4A0D8(TEXT(0));
-        fn_1_496FC(v2 + 340, F(0x1b4));
+        fn_1_496FC(v2 + LABEL_X(1, 340), F(0x1b4));
         fn_1_4A0D8(TEXT(0x18));
-        fn_1_496FC(v2 + 521, F(0x1b8));
+        fn_1_496FC(v2 + LABEL_X(2, 521), F(0x1b8));
         fn_1_4A0D8(TEXT(0x30));
-        fn_1_496FC(v2 + 432, F(0x1b8));
+        fn_1_496FC(v2 + LABEL_X(3, 432), F(0x1b8));
         fn_1_4A0D8(TEXT(0x48));
-        fn_1_496FC(v2 + 150, F(0x1b8));
+        fn_1_496FC(v2 + LABEL_X(4, 150), F(0x1b8));
         fn_1_4A0D8(TEXT(0x60));
-        fn_1_496FC(v2 + 500, F(0x1b4));
+        fn_1_496FC(v2 + LABEL_X(5, 500), F(0x1b4));
         if (SLOT()->unk_24 & 0x80000000)
             fn_1_4A0D8(TEXT(0x90));
         else
             fn_1_4A0D8(TEXT(0x78));
     }
 }
+#undef LABEL_X
+#undef LABEL_SHRINK
+#undef LABEL_SCALE
 #undef F
 #undef COPY
 #undef TEXT

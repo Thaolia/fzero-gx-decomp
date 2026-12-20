@@ -4829,6 +4829,66 @@ void fn_1_AEC34(MemcardRequest *request, fn_1_AAB98_Entry *operation) {
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_common_subs off
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's memcard.c source lines: the __LINE__ words that retail passes to the heap tracker and to OSPanic (USA's differ by 76) */
+#define MC_LINE(usa, pal) pal
+
+/* PAL (retail fn_1_AB4F4, a different function from USA's CARD callback of that name): the card's banner/icon file is picked per language,
+ * where USA builds the path inline at the call site: sys/gho/gar/emb/rep _e (names the header carries) -> _g, _f, _s, _i (languages 1 to 4).
+ * Host-only copy read against the asm, not built by MWCC for PAL. */
+static const char *const fzgx_pal_mc_bin_e[5] = {"sys_e.bin", "gho_e.bin", "gar_e.bin", "emb_e.bin", "rep_e.bin"};
+static const char *const fzgx_pal_mc_bin[4][5] = {
+    {"sys_g.bin", "gho_g.bin", "gar_g.bin", "emb_g.bin", "rep_g.bin"},
+    {"sys_f.bin", "gho_f.bin", "gar_f.bin", "emb_f.bin", "rep_f.bin"},
+    {"sys_s.bin", "gho_s.bin", "gar_s.bin", "emb_s.bin", "rep_s.bin"},
+    {"sys_i.bin", "gho_i.bin", "gar_i.bin", "emb_i.bin", "rep_i.bin"},
+};
+
+static void fzgx_pal_mc_load_banner(MemcardObj *arg0) {
+    MemcardHeader *hdr;
+    DVDFileInfo fileInfo;
+    MemcardPathBuf path;
+    s32 i;
+
+    hdr = arg0->unk_24->unk_8C;
+    *(u8 *)(arg0->unk_24->unk_94 + 2) = arg0->unk_24->unk_0;
+    *(u8 *)(arg0->unk_24->unk_94 + 3) = hdr->name[0x1E];
+    strncpy((void *)((char *)(arg0->unk_24->unk_94 + 4)), (void *)(lbl_1_data_3C7CC), 0x20);
+    strcpy((void *)((char *)path.w), (void *)(lbl_1_data_3C7D8));
+    if (lbl_801A66B4 != 5 && strcmp((void *)((const char *)hdr->name), (void *)(lbl_1_data_3C7E4)) == 0) {
+        strcat((void *)((char *)path.w), (void *)(lbl_1_data_3C7EC));
+    } else {
+        strcat((void *)((char *)path.w), (void *)((const char *)hdr->name));
+    }
+    if (lbl_801A66B4 != 0) {
+        strcpy((void *)((char *)path.w), (void *)(lbl_1_data_3C7D8));
+    }
+    if (lbl_801A66B4 >= 1 && lbl_801A66B4 <= 4) {
+        for (i = 0; i < 5; i++) {
+            if (strcmp((void *)((const char *)hdr->name), (void *)fzgx_pal_mc_bin_e[i]) == 0) {
+                strcat((void *)((char *)path.w), (void *)fzgx_pal_mc_bin[lbl_801A66B4 - 1][i]);
+                break;
+            }
+        }
+    }
+    if (!((s32)DVDOpen((char *)path.w, &fileInfo))) {
+        OSPanic("memcard.c", 1363, lbl_1_data_3C7F8);
+    }
+    if (arg0->unk_24->unk_8 & 0x20) {
+        if (!fn_80006354(&fileInfo, (void *)(arg0->unk_24->unk_94 + 0x1860), 0x800, 0x1800)) {
+            OSPanic("memcard.c", 1368, lbl_1_data_3C810);
+        }
+    } else {
+        if (!fn_80006354(&fileInfo, (void *)(arg0->unk_24->unk_94 + 0x60), 0x2000, 0)) {
+            OSPanic("memcard.c", 1372, lbl_1_data_3C810);
+        }
+    }
+    DVDClose(&fileInfo);
+}
+#else
+#define MC_LINE(usa, pal) usa
+#endif
+
 void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
     s32 delayed;
     s32 res;
@@ -4844,7 +4904,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                 OSReport("submode    : %d\n", arg0->unk_4);
 #endif
                 OSReport("submode req: %d\n", arg0->unk_3);
-                OSPanic("memcard.c", 3575, "submode error!!\n");
+                OSPanic("memcard.c", MC_LINE(3575, 3651), "submode error!!\n");
                 break;
 
             case 1:
@@ -4871,7 +4931,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                             do {
                                 res = CARDUnmount(arg0->unk_0);
                             } while (res == -1);
-                            fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 3613);
+                            fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", MC_LINE(3613, 3689));
                             arg0->unk_7 = 0;
                             arg0->unk_C = 0;
                             {
@@ -5173,7 +5233,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     break;
                 case 0:
                     if (lbl_1_bss_7730C == 0) {
-                        uptr p = (uptr)fn_1_45D0((int)lbl_801A6410, card->unk_E4, "memcard.c", 4000);
+                        uptr p = (uptr)fn_1_45D0((int)lbl_801A6410, card->unk_E4, "memcard.c", MC_LINE(4000, 4076));
                         lbl_1_bss_7730C = p;
                         fn_80008BA8((void *)p, (void *)(arg0->unk_24->unk_94 + 0x2060), arg0->unk_24->unk_E4);
                     }
@@ -5243,7 +5303,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                     break;
                 }
                 if (arg0->unk_24->unk_4 != -1 && lbl_1_bss_7730C != 0) {
-                    fn_1_46B4((int)lbl_801A6410, (void *)(lbl_1_bss_7730C), "memcard.c", 4095);
+                    fn_1_46B4((int)lbl_801A6410, (void *)(lbl_1_bss_7730C), "memcard.c", MC_LINE(4095, 4171));
                     lbl_1_bss_7730C = 0;
                 }
                 break;
@@ -5336,7 +5396,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                 OSReport("submode    : %d\n", arg0->unk_4);
 #endif
                 OSReport("submode req: %d\n", arg0->unk_3);
-                OSPanic("memcard.c", 4203, "submode error!!\n");
+                OSPanic("memcard.c", MC_LINE(4203, 4279), "submode error!!\n");
                 break;
 
             case 1:
@@ -5352,7 +5412,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                             do {
                                 res = CARDUnmount(arg0->unk_0);
                             } while (res == -1);
-                            fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 4221);
+                            fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", MC_LINE(4221, 4297));
                             arg0->unk_7 = 0;
                             arg0->unk_C = 0;
                             {
@@ -5429,6 +5489,9 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
 
                     if ((card->unk_8 & 4) || (card->unk_8 & 0x4000)) {
                         arg0->unk_3 = 0xE;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                        fzgx_pal_mc_load_banner(arg0);
+#else
                         hdr = arg0->unk_24->unk_8C;
                         *(u8 *)(arg0->unk_24->unk_94 + 2) = arg0->unk_24->unk_0;
                         *(u8 *)(arg0->unk_24->unk_94 + 3) = hdr->name[0x1E];
@@ -5452,6 +5515,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
                             }
                         }
                         DVDClose(&fileInfo);
+#endif
                         arg0->unk_24->unk_8 |= 0x200;
                     } else {
                         arg0->unk_3 = 0xB;
@@ -5686,6 +5750,7 @@ void fn_1_AECCC(MemcardObj *arg0, u32 unused) {
             lbl_1_bss_718B4 = arg0->unk_24->unk_4;
     }
 }
+#undef MC_LINE
 /* fzgx:end fn_1_AECCC */
 
 /* fzgx:begin fn_1_B03A8 */
@@ -5701,6 +5766,12 @@ void fn_1_B03A8(MemcardRequest *arg0, fn_1_AAB98_Entry *arg1) {
 /* fzgx:end fn_1_B03A8 */
 
 /* fzgx:begin fn_1_B03CC */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's memcard.c source lines: the __LINE__ words that retail passes to the heap tracker and to OSPanic (USA's differ by 76) */
+#define MC_LINE(usa, pal) pal
+#else
+#define MC_LINE(usa, pal) usa
+#endif
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: reading the work pointer through the member
  * compiles to the same instructions but numbers one fewer compiler temporary */
@@ -5718,7 +5789,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
     default:
         OSReport("submode    : %d\n", arg0->unk_4);
         OSReport("submode req: %d\n", arg0->unk_3);
-        OSPanic("memcard.c", 0x11f2, "submode error!!\n");
+        OSPanic("memcard.c", MC_LINE(0x11f2, 4670), "submode error!!\n");
         break;
 
     case 1: {
@@ -5749,7 +5820,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
                         B03CC_Work *wA;
                         while (CARDUnmount(arg0->unk_0) == -1) {
                         }
-                        fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 0x121e);
+                        fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", MC_LINE(0x121e, 4714));
                         arg0->unk_7 = 0;
                         arg0->unk_C = 0;
                         wA = arg0->unk_24;
@@ -5799,7 +5870,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
                 B03CC_Work *wB;
                 while (CARDUnmount(arg0->unk_0) == -1) {
                 }
-                fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", 0x1251);
+                fn_1_46B4((int)lbl_801A6410, (void *)(arg0->unk_C), "memcard.c", MC_LINE(0x1251, 4765));
                 arg0->unk_7 = 0;
                 arg0->unk_C = 0;
                 wB = arg0->unk_24;
@@ -6386,6 +6457,7 @@ void fn_1_B03CC(B03CC_State *arg0) {
 }
 #undef B03CC_WORK
 #undef lbl_1_bss_9F8
+#undef MC_LINE
 /* fzgx:end fn_1_B03CC */
 
 /* fzgx:begin fn_1_B1710 */
@@ -7389,6 +7461,12 @@ void fn_1_B38F4(MemcardRequest *unused, fn_1_AAB98_Entry *ptr) {
 /* fzgx:end fn_1_B38F4 */
 
 /* fzgx:begin fn_1_B3900 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's memcard.c source lines: the __LINE__ words that retail passes to the heap tracker and to OSPanic (USA's differ by 76) */
+#define MC_LINE(usa, pal) pal
+#else
+#define MC_LINE(usa, pal) usa
+#endif
 /* VIEWS */
 /* VIEWS */
 #ifdef __MWERKS__
@@ -7700,7 +7778,7 @@ void fn_1_B3900(fn_1_AAB98_Entry *arg0) {
     default:
         OSReport("submode    : %d\n", arg0->unk_4);
         OSReport("submode req: %d\n", arg0->unk_3);
-        OSPanic("memcard.c", 0x1A40, "submode error!!\n");
+        OSPanic("memcard.c", MC_LINE(0x1A40, 6796), "submode error!!\n");
         break;
 
     case 1: {
@@ -7718,7 +7796,7 @@ void fn_1_B3900(fn_1_AAB98_Entry *arg0) {
             if (arg0->unk_5 == 3 && arg0->unk_C != 0) {
                 while (CARDUnmount(arg0->unk_0) == -1) {
                 }
-                fn_1_46B4(lbl_801A6410, (void *)(uptr)(arg0->unk_C), "memcard.c", 0x1A52);
+                fn_1_46B4(lbl_801A6410, (void *)(uptr)(arg0->unk_C), "memcard.c", MC_LINE(0x1A52, 6814));
                 arg0->unk_7 = 0;
                 arg0->unk_C = 0;
                 state = arg0->unk_24;
@@ -7980,6 +8058,7 @@ void fn_1_B3900(fn_1_AAB98_Entry *arg0) {
     }
 }
 #endif
+#undef MC_LINE
 /* fzgx:end fn_1_B3900 */
 
 /* fzgx:begin fn_1_B40B4 */
@@ -8277,6 +8356,12 @@ void fn_1_B40C0(fn_1_AAB98_Entry *arg0)
 /* fzgx:end fn_1_B40C0 */
 
 /* fzgx:begin fn_1_B4AC0 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's memcard.c source lines: the __LINE__ words that retail passes to the heap tracker and to OSPanic (USA's differ by 76) */
+#define MC_LINE(usa, pal) pal
+#else
+#define MC_LINE(usa, pal) usa
+#endif
 /* VIEWS */
 #define lbl_1_bss_716C0 (*(u8 *)&lbl_1_bss_716C0)
 #define lbl_1_bss_718B2 (*(u8 *)&lbl_1_bss_718B2)
@@ -8525,7 +8610,7 @@ void fn_1_B4AC0(void) {
     v27 = (uptr)v20->unk_C;
     v22 = (uptr)((uptr)((u8 *)((u32 *)"memcard.c")));
     v26 = *(u32 *)&lbl_801A6410;
-    v23 = 7643;
+    v23 = MC_LINE(7643, 7719);
     fn_1_46B4(v26, (void *)(uptr)v27, (const char *)v22, v23);
     v20->unk_C = 0;
     }
@@ -8557,7 +8642,7 @@ void fn_1_B4AC0(void) {
     v27 = (uptr)((fn_1_AAB98_Obj *)v26)->unk_DC;
     if (v27 != 0) {
     v22 = (uptr)((uptr)((u8 *)((u32 *)"memcard.c")));
-    v23 = 7670;
+    v23 = MC_LINE(7670, 7746);
     v26 = *(u32 *)&lbl_801A6410;
     fn_1_46B4(v26, (void *)(uptr)v27, (const char *)v22, v23);
     v26 = (uptr)v20->unk_24;
@@ -8691,6 +8776,7 @@ void fn_1_B4AC0(void) {
 #undef lbl_1_bss_716C0
 #undef lbl_1_bss_718B2
 #undef lbl_1_bss_772C8
+#undef MC_LINE
 /* fzgx:end fn_1_B4AC0 */
 
 /* fzgx:begin fn_1_B5258 */
@@ -9061,6 +9147,17 @@ void fn_1_B5F00(B5F00Source *source, B5F00Dest *dest) {
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_1_B630C, this function's PAL code): "ACCESS COMPLETE" is row 118 of PAL's text table, one string per language
+ * (USA draws the English literal); the host copy of the table has USA's 113 rows only, so the row is kept here. */
+static const char *const fzgx_pal_access_complete[6] = {
+    "ACCESS COMPLETE", "ZUGRIFF ABGESCHLOSSEN!", "ACCES TERMINE", "ACCESO COMPLETO", "ACCESSO COMPLETO", "",
+};
+#define MC_ACCESS_COMPLETE (fzgx_pal_access_complete[lbl_801A66B4])
+#else
+#define MC_ACCESS_COMPLETE "ACCESS COMPLETE"
+#endif
+
 void fn_1_B5F20(void) {
     fn_1_AAB98_Entry *slot;
     f32 center_x = 320.0f;
@@ -9175,7 +9272,7 @@ void fn_1_B5F20(void) {
             fn_1_49514(color);
         }
         fn_1_4955C(1.0f, alpha);
-        fn_1_4AE0C("ACCESS COMPLETE");
+        fn_1_4AE0C(MC_ACCESS_COMPLETE);
         fn_1_4955C(1.0f, 1.0f);
     }
 
@@ -9386,6 +9483,7 @@ void fn_1_B5F20(void) {
 
 #undef lbl_1_rodata_26F8
 #undef CLAMP
+#undef MC_ACCESS_COMPLETE
 #undef lbl_1_bss_77314
 /* fzgx:end fn_1_B5F20 */
 

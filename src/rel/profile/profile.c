@@ -29,6 +29,8 @@ extern void fn_1_50008(void);
 /* PAL .bss 0x21C..0x2B198 (rgn_lbl_16_bss_21C, 0x2AF7C bytes) is a buffer of its own in front of the scene word (which PAL moves to 0x2B19C);
    no PAL data fragment defines it. It is the sprite packet buffer of 2000 entries (88 bytes in retail; the host's FontDrawPacket is 0x68). */
 FontDrawPacket rgn_lbl_16_bss_21C[2000];
+/* PAL draws these labels through fn_1_4CF3C(format, maximum width, ...) (the same function as USA, at another address) where USA calls fn_1_4AE0C */
+extern void fn_1_4CF3C(const char *, f32, ...);
 #endif
 
 struct fn_16_2528_lbl_16_bss_860C0 {
@@ -20289,6 +20291,12 @@ void fn_16_1038(void) {
     fn_1_4965C(2);
     fn_1_4955C(0.625f, 0.625f);
     state.p = &lbl_1_bss_8B614;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL (retail fn_16_103C): every language but 5 takes the 0.5 variant, not only language 0 */
+    if (state.p->mode != 5) {
+        fn_1_49590(0.5f);
+    }
+#else
     switch (state.p->mode) {
     case 0:
         fn_1_49590(0.5f);
@@ -20296,6 +20304,7 @@ void fn_16_1038(void) {
     case 5:
         break;
     }
+#endif
     if (state.p->mode == 5) {
         fn_1_4D784(0, 0, 1, 0xE4, (u8 *)buf, fn_16_1038__lbl_16_bss_0__fzgx_offset_4[lbl_1_bss_8B614.index] + (state.p->mode << 11));
     } else {
@@ -20390,7 +20399,7 @@ void fn_16_1038(void) {
     lbl_1_bss_8B614.j = 1;
     lbl_1_bss_8B614.k = 0;
     lbl_1_bss_8B614.l = 15;
-    if (lbl_1_bss_966 != 0xC1) {
+    if (lbl_1_bss_966 != PAL_VALUE(0xC1, 0xC2)) {
         fn_1_A1964((u8)state2.p->index);
     }
 }
@@ -37378,10 +37387,10 @@ void fn_16_14D4(void) {
         lbl_1_bss_8B614.l = 15;
     }
     if (res == -1) {
-        fn_16_14D4__lbl_16_bss_21C = 0xBF;
+        fn_16_14D4__lbl_16_bss_21C = PAL_VALUE(0xBF, 0xC0);
     }
     if (res == 1) {
-        fn_16_14D4__lbl_16_bss_21C = 0xC1;
+        fn_16_14D4__lbl_16_bss_21C = PAL_VALUE(0xC1, 0xC2);
     } else if (res == 2) {
         sprintf(lbl_1_bss_198, (char *)(((u8 *)fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D4C)), NEXT_INDEX(state->index));
         sprintf(lbl_1_bss_198 + 0x40, (char *)(((u8 *)fn_16_14D4_fzgx_pool_data_lbl_16_data_0_82D5C)), lbl_1_data_370[NEXT_INDEX(state->index)]);
@@ -38060,10 +38069,19 @@ fn_1_4AE0C(fn_16_2560_array_read(lbl_1_data_21078, fn_1_12C930(arg)));
 }
 fn_1_49410(); fn_1_494DC(5); fn_1_495B0(0x80000000);
 fn_1_49738((void (*)(void))fn_1_52250); fn_1_49748(((6)==1?20.0f:(6)==2?10.0f:(6)==3?0.6f:(6)==4?456.0f:(6)==5?0.125f:(6)==6?5.0f:(6)==7?1.4444444f:(6)==8?1.0f:(6)==9?46.0f:(6)==10?52.0f:(6)==11?0.5f:(6)==12?71.0f:(6)==13?22.0f:(6)==14?98.0f:(6)==15?93.388237f:0.76862746f) ); fn_1_4955C(((8)==1?20.0f:(8)==2?10.0f:(8)==3?0.6f:(8)==4?456.0f:(8)==5?0.125f:(8)==6?5.0f:(8)==7?1.4444444f:(8)==8?1.0f:(8)==9?46.0f:(8)==10?52.0f:(8)==11?0.5f:(8)==12?71.0f:(8)==13?22.0f:(8)==14?98.0f:(8)==15?93.388237f:0.76862746f) ,((8)==1?20.0f:(8)==2?10.0f:(8)==3?0.6f:(8)==4?456.0f:(8)==5?0.125f:(8)==6?5.0f:(8)==7?1.4444444f:(8)==8?1.0f:(8)==9?46.0f:(8)==10?52.0f:(8)==11?0.5f:(8)==12?71.0f:(8)==13?22.0f:(8)==14?98.0f:(8)==15?93.388237f:0.76862746f) );
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_4962C(); fn_1_49644(); fn_1_495A0(((8)==1?20.0f:(8)==2?10.0f:(8)==3?0.6f:(8)==4?456.0f:(8)==5?0.125f:(8)==6?5.0f:(8)==7?1.4444444f:(8)==8?1.0f:(8)==9?46.0f:(8)==10?52.0f:(8)==11?0.5f:(8)==12?71.0f:(8)==13?22.0f:(8)==14?98.0f:(8)==15?93.388237f:0.76862746f) ); fn_1_4954C(((6)==1?20.0f:(6)==2?10.0f:(6)==3?0.6f:(6)==4?456.0f:(6)==5?0.125f:(6)==6?5.0f:(6)==7?1.4444444f:(6)==8?1.0f:(6)==9?46.0f:(6)==10?52.0f:(6)==11?0.5f:(6)==12?71.0f:(6)==13?22.0f:(6)==14?98.0f:(6)==15?93.388237f:0.76862746f) );
+#else
 fn_1_4962C(); fn_1_495A0(((8)==1?20.0f:(8)==2?10.0f:(8)==3?0.6f:(8)==4?456.0f:(8)==5?0.125f:(8)==6?5.0f:(8)==7?1.4444444f:(8)==8?1.0f:(8)==9?46.0f:(8)==10?52.0f:(8)==11?0.5f:(8)==12?71.0f:(8)==13?22.0f:(8)==14?98.0f:(8)==15?93.388237f:0.76862746f) ); fn_1_4954C(((6)==1?20.0f:(6)==2?10.0f:(6)==3?0.6f:(6)==4?456.0f:(6)==5?0.125f:(6)==6?5.0f:(6)==7?1.4444444f:(6)==8?1.0f:(6)==9?46.0f:(6)==10?52.0f:(6)==11?0.5f:(6)==12?71.0f:(6)==13?22.0f:(6)==14?98.0f:(6)==15?93.388237f:0.76862746f) );
+#endif
 fn_1_496FC(a+616,((13)==1?20.0f:(13)==2?10.0f:(13)==3?0.6f:(13)==4?456.0f:(13)==5?0.125f:(13)==6?5.0f:(13)==7?1.4444444f:(13)==8?1.0f:(13)==9?46.0f:(13)==10?52.0f:(13)==11?0.5f:(13)==12?71.0f:(13)==13?22.0f:(13)==14?98.0f:(13)==15?93.388237f:0.76862746f) );
 color=fn_16_2560__fzgx_pool_color_data[0]; fn_1_49514(FONT_COLOR_WORD_AT(&color)); fn_1_495C8(2);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_16_2574): the label is limited to 133 */
+fn_1_4CF3C(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_674.v),133.0f,((char **)(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82F28)))[state->mode],arg==30?0:arg>30?arg:arg+1);
+#else
 fn_1_4AE0C(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82DB0_674.v),((char **)(((char *)fn_16_2560__fzgx_pool_data_lbl_16_data_82F28)))[state->mode],arg==30?0:arg>30?arg:arg+1);
+#endif
 fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(((11)==1?20.0f:(11)==2?10.0f:(11)==3?0.6f:(11)==4?456.0f:(11)==5?0.125f:(11)==6?5.0f:(11)==7?1.4444444f:(11)==8?1.0f:(11)==9?46.0f:(11)==10?52.0f:(11)==11?0.5f:(11)==12?71.0f:(11)==13?22.0f:(11)==14?98.0f:(11)==15?93.388237f:0.76862746f) ,((11)==1?20.0f:(11)==2?10.0f:(11)==3?0.6f:(11)==4?456.0f:(11)==5?0.125f:(11)==6?5.0f:(11)==7?1.4444444f:(11)==8?1.0f:(11)==9?46.0f:(11)==10?52.0f:(11)==11?0.5f:(11)==12?71.0f:(11)==13?22.0f:(11)==14?98.0f:(11)==15?93.388237f:0.76862746f) );
 fn_1_495FC(); fn_1_495A0(((8)==1?20.0f:(8)==2?10.0f:(8)==3?0.6f:(8)==4?456.0f:(8)==5?0.125f:(8)==6?5.0f:(8)==7?1.4444444f:(8)==8?1.0f:(8)==9?46.0f:(8)==10?52.0f:(8)==11?0.5f:(8)==12?71.0f:(8)==13?22.0f:(8)==14?98.0f:(8)==15?93.388237f:0.76862746f) ); fn_1_4954C(((6)==1?20.0f:(6)==2?10.0f:(6)==3?0.6f:(6)==4?456.0f:(6)==5?0.125f:(6)==6?5.0f:(6)==7?1.4444444f:(6)==8?1.0f:(6)==9?46.0f:(6)==10?52.0f:(6)==11?0.5f:(6)==12?71.0f:(6)==13?22.0f:(6)==14?98.0f:(6)==15?93.388237f:0.76862746f) );
 x=a+624;
@@ -38182,13 +38200,24 @@ void fn_16_2B68(s16 index) {
     fn_1_49748(5.0f);
     fn_1_4955C(0.7777778f, 0.7777778f);
     fn_1_4962C();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_49644();
+#endif
     color = fn_16_2B68_fzgx_pool_table5[0];
     fn_1_49514(FONT_COLOR_WORD_AT(&color));
     fn_1_496FC(79.0f, 343.0f);
     fn_1_4954C(5.0f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL (retail fn_16_2B84): both labels are limited in width (65 and 255) and the second one is preceded by fn_1_4962C() */
+    fn_1_4CF3C((const char *)(&lbl_16_data_82F28.at_0)[fn_16_2B68_state.unk_A], 65.0f);
+    fn_1_496FC(155.0f, 343.0f);
+    fn_1_4962C();
+    fn_1_4CF3C((const char *)(&lbl_16_data_82F28.at_18)[fn_16_2B68_state.unk_A], 255.0f);
+#else
     fn_1_4AE0C((const char *)(&lbl_16_data_82F28.at_0)[fn_16_2B68_state.unk_A]);
     fn_1_496FC(155.0f, 343.0f);
     fn_1_4AE0C((const char *)(&lbl_16_data_82F28.at_18)[fn_16_2B68_state.unk_A]);
+#endif
 
     fn_1_49410();
     fn_1_494DC(5);
@@ -38482,11 +38511,21 @@ void fn_16_3340(s16 arg0) {
     color = fn_16_3340__fzgx_pool_table_98[0];
     fn_1_49514(FONT_COLOR_WORD_AT(&color));
     fn_1_4954C(0.5f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_4CF3C((const char *)((&lbl_16_data_82F28.at_60)[(*((struct fn_16_3340_ProfileMenuState *)&lbl_1_bss_8B614)).language]), 225.0f);
+#else
     fn_1_4AE0C((const char *)((&lbl_16_data_82F28.at_60)[(*((struct fn_16_3340_ProfileMenuState *)&lbl_1_bss_8B614)).language]));
+#endif
     fn_1_49410();
     fn_1_495B0(0x80000000);
     fn_1_4965C(2);
     fn_1_4955C(0.625f, 0.625f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL (retail fn_16_336C): every language but 5 takes the 0.5 variant, not only language 0 */
+    if ((*((struct fn_16_3340_ProfileMenuState *)&lbl_1_bss_8B614)).language != 5) {
+        fn_1_49590(0.5f);
+    }
+#else
     switch ((*((struct fn_16_3340_ProfileMenuState *)&lbl_1_bss_8B614)).language) {
     case 0:
         fn_1_49590(0.5f);
@@ -38495,6 +38534,7 @@ void fn_16_3340(s16 arg0) {
     default:
         break;
     }
+#endif
     fn_1_496FC(textX, 141.0f + offset);
     fn_1_495A0(alpha);
     fn_1_4954C(0.5f);

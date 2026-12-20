@@ -66,6 +66,9 @@ extern void fn_1_496FC(f32, f32);
 extern void fn_1_495C8(u8);
 extern void fn_1_4955C(f32, f32);
 extern void fn_1_495B0(u32);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern s32 lbl_801A66B4;
+#endif
 void fn_3_17100(void);
 void fn_3_177AC(Color color);
 
@@ -439,14 +442,23 @@ void fn_3_17854(void) {
     fn_1_4955C(0.5f, 0.5f);
     fn_1_495C8(0);
     fn_1_495B0(0x80000000);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL labels the channels by language: V (Vert, Verde) for FR/ES/IT, A (Azul) for ES */
+    fn_1_4AE0C("%c%3u", lbl_801A66B4 >= 2 && lbl_801A66B4 <= 4 ? 'V' : 'G', EDITOR.unk_12);
+#else
     fn_1_4AE0C("G%3u", EDITOR.unk_12);
+#endif
     fn_1_49410();
     fn_1_4954C(30.0f);
     fn_1_496FC(484.0f, 255.0f);
     fn_1_495B0(0x80000000);
     fn_1_495C8(0);
     fn_1_4955C(0.5f, 0.5f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_4AE0C("%c%3u", lbl_801A66B4 == 3 ? 'A' : 'B', EDITOR.unk_14);
+#else
     fn_1_4AE0C("B%3u", EDITOR.unk_14);
+#endif
 
     pkt.image = 0x863A;
     pkt.z = 30.0f;

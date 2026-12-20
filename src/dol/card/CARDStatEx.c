@@ -20,6 +20,9 @@ typedef struct CARDStatExEntry {
 
 extern void *memcpy(void *, const void *, u32);
 extern s32 memcmp(uptr, uptr, u32);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern void *memset(void *, int, unsigned long);
+#endif
 
 s32 fn_80030380(s32 chan, s32 fileNo, void *out) {
     CARDControl *card;
@@ -79,6 +82,11 @@ s32 fn_8003043C(s32 chan, s32 fileNo, CARDStatExEntry *src, CARDCallback callbac
             p++;
         }
     }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL (retail fn_800322D0): the permission byte of the new entry (0x34) blanks its game code / company before the compare: bit 0x20 both, bit 0x40 the game code */
+    if (src->unk_34 & 0x20) memset(src->name, 0, 4), memset(src->company, 0, 2);
+    if (src->unk_34 & 0x40) memset(src->name, 0, 4);
+#endif
     if (memcmp((uptr)ent->fileName, (uptr)src->fileName, 0x20) != 0 ||
         memcmp((uptr)ent->name, (uptr)src->name, 4) != 0 ||
         memcmp((uptr)ent->company, (uptr)src->company, 2) != 0) {

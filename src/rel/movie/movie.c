@@ -1454,6 +1454,17 @@ s16 fn_5_2C54(u8 *text, s8 start, s8 count) {
 #define TEMPLATE lbl_1_rodata_26F8
 #define FIFO_Z 0.00010000000474974513f
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL titles the background screen per language (EN DE FR ES IT: data 1778..17D4) */
+static const char *const fn_5_2E00_title[5] = {
+    "Now Playing a Movie.",
+    "Film abspielen.",
+    "Visionnage en cours.",
+    "Est\341s viendo una pel\355cula.",
+    "Filmato in corso.",
+};
+#endif
+
 void fn_5_2E00(void) {
     MovieCommand *entry;
     f32 screenW;
@@ -1483,7 +1494,11 @@ void fn_5_2E00(void) {
     if (sBackground != 0) {
         fn_1_134AD4();
         fn_1_13ABA8(0x20000000);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_1380F0(fn_5_2E00_title[lbl_801A66B4]);
+#else
         fn_1_1380F0("Now Playing a Movie. ");
+#endif
         loc_128 = TEMPLATE;
         loc_128.image = 0x9301;
         loc_128.x = 167.0f;

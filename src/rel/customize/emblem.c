@@ -151,6 +151,21 @@ u8 fn_3_14600(void);
 /* fzgx:begin fn_3_1307C */
 /* help text: [row][language] */
 /* string table: [row][language] */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL: the six languages (lbl_3_data_5D30) */
+static const char *lbl_3_data_345C[10][6] = {
+    {"Move Cursor", "Cursor bewegen", "D\351placer le\ncurseur", "Mover el cursor", "Muovi cursore", "\203J\201[\203\\\203\213\202\314\210\332\223\256"},
+    {"Help", "Hilfe", "Aide", "Ayuda", "Aiuto", "\220\340\226\276\225\266\202\314\225\\\216\246"},
+    {"Move Cursor", "Cursor bewegen", "D\351placer le\ncurseur", "Mover el cursor", "Muovi cursore", "\203J\201[\203\\\203\213\202\314\210\332\223\256"},
+    {"Change Pen Size", "Stiftgr\366\337e \344ndern", "Changer la taille\ndu crayon", "Cambiar grosor", "Modifica dimensioni\npenna", "\203y\203\223\203T\203C\203Y\202\314\225\317\215X"},
+    {"Display Grid", "Gitter anzeigen", "Afficher la grille", "Mostrar rejilla", "Mostra griglia", "\203O\203\212\203b\203h\202\314\225\\\216\246"},
+    {"Syringe", "D\374se", "Pipette", "Cuentagotas", "Spruzza", "\203X\203|\203C\203g"},
+    {"Select", "W\344hlen", "S\351lectionner", "Seleccionar", "Seleziona", "\214\210\222\350"},
+    {"Back", "Zur\374ck", "Retour", "Volver", "Indietro", "\202\340\202\307\202\351"},
+    {"Change Color", "Farbe \344ndern", "Changer la couleur", "Cambiar color", "Cambia colore", "\220F\202\314\225\317\215X"},
+    {"CONTROLS", "BELEGUNG", "COMMANDES", "CONTROLES", "COMANDI", "[EMBLEM EDITOR] MANUAL"},
+};
+#else
 static const char *lbl_3_data_345C[10][6] = {
     {"Move Cursor", "", "", "", "", "\x83J\x81[\x83\\\x83\x8B\x82\xCC\x88\xDA\x93\xAE"},
     {"Help", "", "", "", "", "\x90\xE0\x96\xBE\x95\xB6\x82\xCC\x95\\\x8E\xA6"},
@@ -163,6 +178,7 @@ static const char *lbl_3_data_345C[10][6] = {
     {"Change Color", "", "", "", "", "\x90" "F\x82\xCC\x95\xCF\x8DX"},
     {"[EMBLEM EDITOR] HELP", "", "", "", "", "[EMBLEM EDITOR] MANUAL"},
 };
+#endif
 
 u32 lbl_3_bss_A1768 = 0;
 uptr *lbl_3_bss_A176C = 0;
@@ -475,7 +491,8 @@ void fn_3_139F0(void) {
         fn_1_495B0(0x80000000);
         if (lbl_801A66B4 != 5) {
             fn_1_49590(0.5f);
-            fn_1_4955C(0.6f, 0.6f);
+            /* PAL shrinks the labels of rows 0 and 2 */
+            fn_1_4955C(PAL_VALUE(0.6f, i == 1 ? 0.6f : 0.55f), PAL_VALUE(0.6f, i == 1 ? 0.6f : 0.55f));
             fn_1_496FC(49.0f, 0x91 + i * 99 + i * 3);
         } else {
             fn_1_496FC(49.0f, i * 100 + 0x93);
@@ -504,7 +521,11 @@ void fn_3_139F0(void) {
     fn_1_495C8(1);
     fn_1_4954C(7.0f);
     fn_1_496FC(320.0f, 110.0f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_4A0D8(lbl_3_data_345C[9][lbl_801A66B4]);
+#else
     fn_1_4AE0C("%s", lbl_3_data_345C[9][lbl_801A66B4]);
+#endif
 }
 /* fzgx:end fn_3_139F0 */
 

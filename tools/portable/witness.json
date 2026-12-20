@@ -1849,6 +1849,88 @@
    "min_sev": "med",
    "expect_head_silent": true,
    "note": "sound.c before d9a66023 (fn_1_A0978: u8 unk_1 of the sound slots, 0xFF = no car, into SoundPair[30]; high) and before cfb377b0 (fn_1_A3A1C, same defect, counters[id] with a record that names the field `id`: med, the seed is another record's unk_1 at the same offset). HEAD: the host `(u32)id >= 30` tests make all three rows guarded (info)"
+  },
+  {
+   "id": "stridemix-M162",
+   "tool": "stridemix",
+   "class": 61,
+   "request": "M-162",
+   "fix": "48de627c9c0b1a7f0238ab584ee42971f097dd1c",
+   "files": [
+    "src/rel/main_rel/archive.c"
+   ],
+   "args": [
+    "--scope",
+    "main_rel/archive.c"
+   ],
+   "keys": [
+    "^stridemix\\|S-mix\\|src/rel/main_rel/archive\\.c\\|fn_1_12D404_alloc\\|`lbl_1_bss_8B56C` walked with retail stride 8 and host strides 8/16"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "archive.c before 48de627c: lbl_1_bss_8B56C (12 key/handle pairs of 8 bytes on retail) is stepped by `(&G.unk_0)[slot * 2]` (uptr pair: 8 / 16), `((Obj *)((u8 *)&G + i * 8))` (8 / 8) and `((fn_1_12DAEC_Handle *)&G)[i]` (8 / 16); the row anchors on the literal-stride function fn_1_12D404_alloc. The fix moves the host to its own table `fzgx_archive_handles` (one record type, so the object is no longer walked). Scoped to the one file (the object is used nowhere else): seconds. HEAD: no row"
+  },
+  {
+   "id": "stridemix-M065",
+   "tool": "stridemix",
+   "class": 61,
+   "request": "M-065",
+   "fix": "f89145bab236b741409a34da5e657a03354eb596",
+   "files": [
+    "src/rel/main_rel/memcard.c"
+   ],
+   "args": [
+    "--scope",
+    "main_rel/memcard.c"
+   ],
+   "keys": [
+    "^stridemix\\|S-mix\\|src/rel/main_rel/memcard\\.c\\|fn_1_B4AC0\\|`lbl_1_data_3C670` walked with retail stride 4 and host strides 4/8"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "memcard.c before f89145ba (the declaration form: a literal stride against the object's own pointer-array declaration): fn_1_B4AC0 holds the address of `static void *lbl_1_data_3C670[41]` in the integer local `v27` and calls `*(uptr *)(v27 + (v20->unk_4 << 2))`: a literal 4-byte stride over the declared pointer table (4 on retail, 8 on LP64). The same pre-fix text also gives `lbl_1_data_2BD54` (fn_1_BFBF4, 24 / 48, fixed by b954c88a, see stridemix-r140). HEAD: no row"
+  },
+  {
+   "id": "stridemix-r140",
+   "tool": "stridemix",
+   "class": 61,
+   "request": "r140 stride sweep",
+   "fix": "b954c88a190bda9e756c2e4cd7b629d17decbd55",
+   "files": [
+    "src/rel/main_rel/memcard.c",
+    "src/rel/sel/sel_b.c"
+   ],
+   "args": [
+    "--scope",
+    "main_rel/memcard.c,sel/sel_b.c"
+   ],
+   "keys": [
+    "^stridemix\\|S-mix\\|src/rel/main_rel/memcard\\.c\\|fn_1_BFBF4\\|`lbl_1_data_2BD54` walked with retail stride 24 and host strides 24/48",
+    "^stridemix\\|S-mix\\|src/rel/sel/sel_b\\.c\\|fn_10_13ECC\\|`lbl_10_data_2CDC` walked with retail stride 24 and host strides 24/48"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "b954c88a (round r140, `strides over host pointer tables in rob, interview, memcard, enemy_ctrl_b, customize and sel`, no M number): the course-name table `char *[6]` (24 bytes per course on retail, 48 on the host) is stepped by `lbl + arg0 * 0x18 + 4 * k` in fn_1_BFBF4 (memcard.c) and fn_10_13ECC (sel_b.c) next to typed `char *[6]` views of the same object. The fix writes `6 * sizeof(void *)`. The rob.c row of the same commit (`lbl_1_data_20D1C`, 4 / 8, a literal against interview.c's `char *` view) needs the whole tree and is not in this scoped entry. HEAD: no row"
+  },
+  {
+   "id": "stridemix-M040",
+   "tool": "stridemix",
+   "class": 61,
+   "request": "M-040",
+   "fix": "9ea40de649cef17ccca0ab2b4180705c625e7b17",
+   "files": [
+    "src/rel/main_rel/memcard.c"
+   ],
+   "args": [
+    "--scope",
+    "main_rel/memcard.c"
+   ],
+   "keys": [
+    "^stridemix\\|S-mix\\|src/rel/main_rel/memcard\\.c\\|fn_1_AB45C\\|`lbl_1_bss_716C8` walked with retail stride 160 and host strides 168/176"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "memcard.c before 9ea40de (M-040: the two card records `lbl_1_bss_716C8[2]` were read through five views of different LP64 sizes and `+0xA0` / `index * 0xa0` byte strides): `fn_1_AAB98_Entry` (160 / 176) and `fn_1_B4AC0_Channel` (160 / 168) step the same object, the retail size being 0xA0 for both. Typed against typed: med (the byte-stride forms of this fix are not in the object's accesses). Already found by `view` / `stride` / `padview`: a recall check of the new rule, not a new catch. HEAD: no row"
   }
  ],
  "no_witness": {

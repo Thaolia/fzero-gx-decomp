@@ -3115,11 +3115,40 @@ void fn_1_4D4C8(FontColorRef color, f32 z, f32 ofs) {
 /* fzgx:end fn_1_4D4C8 */
 
 /* fzgx:begin fn_1_4D784 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail rgn_fn_1_4DD90, no USA twin; fn_1_4D784 is fn_1_4DE14 on PAL): the accented letters and symbols of PAL's font above 0x80
+ * (Windows-1252 style: the 0x99 0x9f 0xa1 0xa9 0xae 0xb0 0xab 0xbb singles and the ranges 0xbd-0xd6, 0xd8-0xf6, 0xf8-0xff). PAL's line
+ * breaker treats them as word characters, and as single-byte characters where the break handler tests for one. Host-only copy read
+ * against the asm, not built by MWCC for PAL. */
+static s32 fzgx_pal_font_is_accent(u8 c) {
+    if (c == 0x99 || c == 0x9f || c == 0xa1 || c == 0xa9 || c == 0xae || c == 0xb0) {
+        return 1;
+    }
+    if ((u8)(c - 0xbd) <= 0x19 || (u8)(c - 0xd8) <= 0x1e || (u8)(c - 0xf8) <= 7) {
+        return 1;
+    }
+    if (c == 0xab || c == 0xbb) {
+        return 1;
+    }
+    return 0;
+}
+/* PAL also joins ';' (the USA test is the same set without it) */
+#define FONT_JOIN_CHAR(x) fzgx_pal_font_is_accent(x) || (lbl_8015B100[x] & 0xd0) || x == '-' || x == '"' || x == '\'' || x == '(' || x == ')' || x == ';'
+#define FONT_SINGLE_BYTE(x) x < 0x80 || fzgx_pal_font_is_accent(x)
+/* PAL's frame has room for a 0x5DC-byte text buffer (the int-to-float temp is at 0x850 = 0x274 + 0x5DC; USA 0x400): the formatted text
+ * can be longer, and the host buffer is not bounded by vsprintf */
+#define FONT_TEXT_SIZE 0x5DC
+#else
+#define FONT_JOIN_CHAR(x) (lbl_8015B100[x] & 0xd0) || x == '-' || x == '"' || x == '\'' || x == '(' || x == ')'
+#define FONT_SINGLE_BYTE(x) x < 0x80
+#define FONT_TEXT_SIZE 0x400
+#endif
+
 /* both characters are alphanumeric or one of - " ' ( ) */
 
 static inline s32 fn_1_4D784_isJoined(u8 a, u8 b) {
-    if (((lbl_8015B100[a] & 0xd0) || a == '-' || a == '"' || a == '\'' || a == '(' || a == ')') &&
-        ((lbl_8015B100[b] & 0xd0) || b == '-' || b == '"' || b == '\'' || b == '(' || b == ')')) {
+    if ((FONT_JOIN_CHAR(a)) &&
+        (FONT_JOIN_CHAR(b))) {
         return 1;
     }
     return 0;
@@ -3135,7 +3164,7 @@ static inline s32 fn_1_4D784_isAlnumPair(s32 a, s32 b) {
 u8 *fn_1_4D784(s32 wordWrap, s32 hyphenate, s32 kinsoku, s32 width, u8 *out, const char *fmt, ...) {
     __va_list args;
     u8 line[0x200];
-    u8 text[0x400];
+    u8 text[FONT_TEXT_SIZE];
     s16 i;
     u8 *q;
     s16 start;
@@ -3202,7 +3231,7 @@ u8 *fn_1_4D784(s32 wordWrap, s32 hyphenate, s32 kinsoku, s32 width, u8 *out, con
             out += strlen((char *)line);
             line[0] = 0;
             q = line;
-            if (text[start] < 0x80) {
+            if (FONT_SINGLE_BYTE(text[start])) {
                 while (count-- != 0) {
                     *q++ = text[start - count - 1];
                 }
@@ -3210,10 +3239,21 @@ u8 *fn_1_4D784(s32 wordWrap, s32 hyphenate, s32 kinsoku, s32 width, u8 *out, con
                     start++;
                 }
                 c = text[start];
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                if (fzgx_pal_font_is_accent(c)) {
+                    q[0] = text[start++];
+                    q[1] = text[start++];
+                    q += 2;
+                } else if (!(lbl_8015B100[c] & 6)) {
+                    *q++ = c;
+                    start++;
+                }
+#else
                 if (!(lbl_8015B100[c] & 6)) {
                     *q++ = c;
                     start++;
                 }
+#endif
             } else {
                 if (flag == 1) {
                     start += 2;
@@ -3234,6 +3274,9 @@ u8 *fn_1_4D784(s32 wordWrap, s32 hyphenate, s32 kinsoku, s32 width, u8 *out, con
     out[1] = 0;
     return out;
 }
+#undef FONT_JOIN_CHAR
+#undef FONT_SINGLE_BYTE
+#undef FONT_TEXT_SIZE
 /* fzgx:end fn_1_4D784 */
 
 /* fzgx:begin fn_1_4DC20 */
