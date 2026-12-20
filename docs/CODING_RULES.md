@@ -1,7 +1,7 @@
 # Coding rules
 
 These rules keep the tree shiftable and readable. `fzgx lint` enforces A1, A2, A3, A5,
-S1, S2; `fzgx submit` refuses a unit that fails lint. Follow the source-faithful
+B1, S1, S2; `fzgx submit` refuses a unit that fails lint. Follow the source-faithful
 forms in [ASM_POLICY.md](ASM_POLICY.md) and [RECONSTRUCTION_STANDARDS.md](RECONSTRUCTION_STANDARDS.md).
 
 ## A. Shiftability (hard rules)
@@ -24,6 +24,14 @@ forms in [ASM_POLICY.md](ASM_POLICY.md) and [RECONSTRUCTION_STANDARDS.md](RECONS
   an address arithmetically from another symbol unless the original code does
   (array indexing is fine; `&symbol + 0x1234` across objects is not).
 - **A4** Do not depend on link order or on gaps between objects.
+
+## B. Source shape
+
+- **B1** Every function and assembly body must close when each `#if`..`#endif` arm is counted on its own. A brace opened or closed
+  inside only one arm of an `#ifdef` (`#ifdef X  if (a) {  #endif  ...  }`) makes the brace counters of the lint and of the fixup engine
+  lose the end of the body; write the conditional as a macro that expands to the whole statement instead. Arms that each open and close
+  their own braces (`#ifdef X  if (a) {  #else  if (b) {  #endif`) are counted by arm and are not a finding. `fzgx lint` names the
+  file and the line where the body starts.
 
 ## S. Style
 

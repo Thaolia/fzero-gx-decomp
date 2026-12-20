@@ -35,6 +35,8 @@ Run from anywhere (it moves to the repository root). Full gate, in order:
   portflags `portflags.py --check`: the flag list the tools use equals the port's (SKIP without a port checkout).
   triage   `triagecheck.py` (no DEAD triage entry, tumatch's census included, no baseline TU left the census without a hoist) and `auditall.py --wiring` (every audit script wired or
            excluded with a reason, and every file of tools/portable its code reaches held by its cache fingerprint): r720/r730, a few seconds each.
+  hostbytes  (only when tools/portable/hostbytes.py exists, GFZP01 in --versions) right after the GFZP01 ninja/shasum:
+           `hostbytes.py --version GFZP01 --check [--known hostbytes_known.json]`; noted as skipped otherwise.
   linkcheck  `linkcheck.py --staged` when the index is not empty.
   devices  number of "compiler-diff device" lines in src include, working tree against --devices N or HEAD:
            FAIL if it grew; then `devicecheck.py` (r730: every marker inside a comment, none next to `__rlwnm`; its warnings
@@ -42,6 +44,11 @@ Run from anywhere (it moves to the repository root). Full gate, in order:
 
 --quick: no ninja, no full MWCC compile. tree + lint + `portcheck.py --skip reg,frag,gcc,ppc,link` on the files
 that differ from HEAD (portcheck expands a header to every includer and runs unitcheck on them) + devices.
+
+One full gate per work copy (r850): it takes a non-blocking flock on .fzgx/portable/gate/run.lock for its whole run and a second
+full gate in the same tree stops at once (exit 2, the holder named); the kernel releases it when the process dies. --quick does not take it.
+Exit status: 0 pass, 1 a step failed, 2 refused (another full gate runs here), 128+N when stopped by a signal (143 SIGTERM, 130 ^C):
+chain the steps behind a gate with && (or `bgrun.sh --chain-and`), never with `;`, so that a failed or killed gate ends the chain.
 
 Logs of every command go to .fzgx/portable/gate/logs/. Objects of a passing run are removed at the end (the
 gate's own directory .fzgx/portable/gate/objs_*, never anything else); a failing run keeps them
@@ -69,6 +76,7 @@ GATE = STATE / "gate"
 LOGS = GATE / "logs"
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 DEVICE = "compiler-diff device"
+INTERRUPT_RC = {"SIGTERM": 143, "SIGHUP": 129}      # 128 + the signal; ^C (no name) is 130
 T0 = time.time()
 
 
@@ -180,6 +188,28 @@ class FileLock:
             self.f = None
 
 
+class RunLock(FileLock):
+    """One full gate per work copy: a non-blocking flock that the kernel drops with the process (no stale lock). The holder's pid and
+    start time are written into the file for the message of the refused one."""
+
+    def acquire(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.f = self.path.open("a+")
+        try:
+            fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            self.f.seek(0)
+            holder = self.f.read().strip() or "holder not recorded"
+            self.f.close()
+            self.f = None
+            return holder
+        self.f.seek(0)
+        self.f.truncate()
+        self.f.write(f"pid {os.getpid()} since {datetime.now():%F %T} argv {' '.join(sys.argv[1:])}\n")
+        self.f.flush()
+        return None
+
+
 # ------------------------------------------------------------------ steps
 
 class Gate:
@@ -267,8 +297,13 @@ class Gate:
         txt = ANSI.sub("", (LOGS / "lint.log").read_text(errors="replace"))
         m = re.findall(r"(\d+) finding\(s\)", txt)
         ok = rc == 0 and bool(m) and m[-1] == "0"
-        return self.finish_step("lint", rc, secs, "lint.log", "0 finding(s)", ok,
-                                f"rc={rc}, {m[-1] if m else '?'} finding(s)")
+        if m:
+            why = f"rc={rc}, {m[-1]} finding(s)"
+        else:     # no summary line: the lint crashed or was cut short; say where instead of "? finding(s)"
+            lines = [x.strip() for x in txt.strip().splitlines() if x.strip()]
+            crash = [x for x in lines if re.match(r"\w*(Error|Exception)\b", x)]
+            why = f"rc={rc}, lint printed no summary (crashed): " + (crash[-1] if crash else lines[-1] if lines else "no output")
+        return self.finish_step("lint", rc, secs, "lint.log", "0 finding(s)", ok, why)
 
     def step_tucensus(self, prevent_only=False):
         cmd = [sys.executable, "tools/portable/tucensus.py", "--jobs", "4"] + (["--prevent-only"] if prevent_only else [])
@@ -379,7 +414,21 @@ class Gate:
         self.row(f"shasum {version}", "OK" if good else "FAIL", 0,
                  f"{okn}/{want} OK" if good else f"rc={p.returncode}, {okn}/{want} OK\n" + "\n".join(
                      x for x in lines if not x.endswith(": OK")))
-        return good
+        if not good or version != "GFZP01":
+            return good
+        return self.step_hostbytes(version)
+
+    def step_hostbytes(self, version):
+        """The bytes the host build reads from the retail files (tools/portable/hostbytes.py), right after the PAL ninja/shasum while the
+        tree is configured for it; absent tool: skipped with a note."""
+        tool = Path("tools/portable/hostbytes.py")
+        if not tool.exists():
+            self.row("hostbytes", "skipped", 0, f"{tool} does not exist")
+            return True
+        known = Path("tools/portable/hostbytes_known.json")
+        cmd = [sys.executable, str(tool), "--version", version, "--check"] + (["--known", str(known)] if known.exists() else [])
+        rc, secs = self.run("hostbytes", cmd, "hostbytes.log")
+        return self.finish_step("hostbytes", rc, secs, "hostbytes.log", f"{version}: --check passed")
 
     def changed_sources(self):
         out = git("diff", "--name-only", "HEAD", "--", "src", "include").split()
@@ -540,9 +589,21 @@ def main():
     if a.quick and a.accept:
         sys.exit("--accept needs the full gate")
     GATE.mkdir(parents=True, exist_ok=True)
+    if not a.quick:
+        run_lock = RunLock(GATE / "run.lock")
+        holder = run_lock.acquire()
+        if holder is not None:
+            print(f"gate: refused: another full gate runs in this work copy ({ROOT}): {holder}\n"
+                  "  two gates overlap (configure.py rewrites build.ninja under the first); wait for it, or stop its chain with "
+                  "tools/portable/bgrun.sh --kill NAME", file=sys.stderr)
+            sys.exit(2)
     g = Gate(a)
     say("snapshot of the tree ...")
-    g.watch = Watch(a.ignore_glob)
+    try:
+        g.watch = Watch(a.ignore_glob)
+    except KeyboardInterrupt as e:       # a stop during the snapshot (6000 files): nothing ran yet, no traceback
+        say(f"GATE FAIL: interrupted ({e or 'SIGINT'}) while the tree was being read")
+        sys.exit(INTERRUPT_RC.get(str(e), 130))
     say(f"watching {len(g.watch.snap)} files, HEAD {g.watch.head[:8]}" + (f", ignoring {a.ignore_glob}" if a.ignore_glob else ""))
     g.configured = None
     g.built = False
@@ -550,7 +611,9 @@ def main():
         g.quick() if a.quick else g.full()
     except KeyboardInterrupt as e:
         g.rows.append(("gate", "FAIL", time.time() - T0, f"interrupted ({e})" if str(e) else "interrupted"))
-    sys.exit(g.finish())
+        g.signal_rc = INTERRUPT_RC.get(str(e), 130)
+    rc = g.finish()
+    sys.exit(getattr(g, "signal_rc", rc))
 
 
 if __name__ == "__main__":

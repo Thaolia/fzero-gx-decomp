@@ -1,0 +1,20 @@
+{
+  "notes": "PAL title fn_8_2494, the update hook of the 50/60 Hz choice screen (host-only C in src/rel/title/title.c, the A4 lot)",
+  "function": {"host": "fn_8_2494", "args": [], "ret": "void"},
+  "inputs": {
+    "mode": [0, 1, 2, 3, -1, 32767, -32768],
+    "upd": [0, 1, -1, 32768, 65536, -32768]
+  },
+  "objects": {
+    "lbl_1_bss_7031C": {"module": "main_rel", "size": 12, "define": true,
+                        "fields": {"unk_6": {"off": 6, "kind": "s16"}}},
+    "lbl_1_bss_96A": {"module": "main_rel", "size": 2,
+                      "c_decl": "__typeof__(game_mode_state) game_mode_state;",
+                      "fields": {"scene": {"off": 0, "kind": "s16", "host": "$"}}}
+  },
+  "seeds": [{"object": "lbl_1_bss_7031C", "field": "unk_6", "value": "$mode"}],
+  "compare": ["lbl_1_bss_96A"],
+  "callees": {
+    "rgn_fn_1_A728C": {"module": "main_rel", "args": [], "ret": "s16", "returns": "$upd"}
+  }
+}

@@ -21,6 +21,8 @@ Manifest, per version:
   disc_here       orig/<ID> exists in this checkout (the version can be rebuilt and verified here)
   files           one row per C file the version compiles: file (relative to src/), module, kind
                   (data / unit / collapsed / tu_whole / tu_split / asm), fragment (a regional copy), units, functions
+  arm_files       USA translation units that carry arms for this version (`#ifdef VERSION_<ID>`) but are not built for it: the port compiles them with
+                  `defines` instead of the USA fallback object (not counted in coverage / totals)
   coverage        per module: functions the version builds from C, functions of USA, share
 
 What it does NOT say: a USA-only unit is "not verified for that version", not "different": the decomp has not
@@ -76,6 +78,32 @@ def selected(version, versions, units, frags):
     return out
 
 
+VERSION_NAMES = {"GFZE01": "USA", "GFZP01": "PAL", "GFZJ01": "JPN"}
+
+
+def arm_files(version, versions, units, frags, per_tu, compiled):
+    """The USA translation units that are not built for `version` (the retail object is linked instead, so the port would take the USA object as
+    the fallback) but whose C text carries arms for it (`VERSION_<ID>` or `VERSION_<PAL|JPN>`, e.g. the GX library or the PAL title code written
+    under `#ifdef VERSION_GFZP01`). The port compiles these with the version's defines (`defines`) instead of falling back to the USA object, or
+    the arms never reach its link. Not part of `files`: they are not matching for the version, so `coverage` and `totals` do not count them."""
+    pat = re.compile(r"\bVERSION_(%s|%s)\b" % (version, VERSION_NAMES.get(version, version)))
+    chosen = {(u["module"], compile_file(u, per_tu)[0]) for u, _ in selected(version, versions, units, frags)}
+    rows = collections.OrderedDict()
+    for u in units:
+        if u.get("status") != "matching":
+            continue
+        f, kind = compile_file(u, per_tu)
+        if kind == "asm" or (u["module"], f) in chosen or f in compiled:
+            continue
+        path = ROOT / "src" / f
+        if not path.exists():
+            continue
+        n = len(pat.findall(path.read_text(errors="replace")))
+        if n:
+            rows[(u["module"], f)] = {"file": f, "module": u["module"], "kind": kind, "arms": n}
+    return sorted(rows.values(), key=lambda r: (r["module"], r["file"]))
+
+
 def build(versions, units, frags):
     per_tu_all = collections.Counter(u["tu"] for u in units if u.get("tu"))
     usa_funcs = collections.Counter()
@@ -113,6 +141,7 @@ def build(versions, units, frags):
             problems.append("%s: %s unreadable (%s)" % (v, cfg.relative_to(ROOT), e))
         if not (ROOT / "config" / v / "ldscript.tpl").exists():
             problems.append("%s: config/%s/ldscript.tpl is missing" % (v, v))
+        arm_rows = arm_files(v, versions, units, frags, per_tu_all, {r["file"] for r in files}) if v != CANONICAL else []
         manifest["versions"][v] = {
             "index": versions.index(v),
             "defines": ["-DBUILD_VERSION=%d" % versions.index(v), "-DVERSION_%s" % v],
@@ -121,6 +150,7 @@ def build(versions, units, frags):
             "modules": mods,
             "disc_here": (ROOT / "orig" / v).exists(),
             "files": files,
+            "arm_files": arm_rows,
             "coverage": cov,
             "totals": {"files": len(files), "units": sum(r["units"] for r in files),
                        "functions": sum(r["functions"] for r in files),
@@ -136,6 +166,8 @@ def summary(manifest):
         out.append("%s (index %d, %s, disc here: %s): %d files, %d units, %d of %d USA functions (%.1f%%)" % (
             v, d["index"], " ".join(d["defines"]), "yes" if d["disc_here"] else "NO", t["files"], t["units"],
             t["functions"], t["usa_functions"], 100.0 * t["functions"] / t["usa_functions"]))
+        if d.get("arm_files"):
+            out.append("  arm files (USA units with %s arms, not built for it; compile them with its defines): %d" % (v, len(d["arm_files"])))
         frag = sum(1 for r in d["files"] if r["fragment"])
         if frag:
             out.append("  regional fragment files: %d" % frag)

@@ -1,0 +1,17 @@
+{
+  "notes": "PAL title fn_8_2454, the init hook of the 50/60 Hz choice screen: a float argument read from .rodata, a call guarded by a branch",
+  "function": {"host": "fn_8_2454", "args": [], "ret": "void"},
+  "inputs": {"mode": [0, 1, 2, 3, -1, 32767, -32768]},
+  "objects": {
+    "lbl_1_bss_7031C": {"module": "main_rel", "size": 12, "define": true,
+                        "fields": {"unk_6": {"off": 6, "kind": "s16"}}},
+    "lbl_8_rodata_C": {"module": "title", "define": true, "init_from_retail": true, "const": true,
+                       "fields": {"value": {"off": 0, "kind": "f32", "host": "$"}}}
+  },
+  "seeds": [{"object": "lbl_1_bss_7031C", "field": "unk_6", "value": "$mode"}],
+  "compare": [],
+  "callees": {
+    "fn_8006CE1C": {"module": "main", "args": ["f32"]},
+    "fn_1_A721C": {"module": "main_rel", "args": []}
+  }
+}

@@ -1,0 +1,669 @@
+{
+ "_doc": "hostbytes.py known rows: (file, object, member, kind) accepted with a verdict; `untriaged` = reported by the tool, not yet judged",
+ "rows": [
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m14[11]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m14[1]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m14[3]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m14[5]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m14[7]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m14[9]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m16",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m18[0]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m18[16]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m18[6]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m18[8]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m34[13]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m34[15]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m34[19]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m34[39]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m34[41]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m34[43]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m34[45]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m34[47]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
+   "object": "lbl_1_rodata_5074",
+   "member": "m34[49]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_97A0_palonly.c",
+   "object": "lbl_1_rodata_970C",
+   "member": "m8[2]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_BD8_palonly.c",
+   "object": "lbl_1_rodata_E88",
+   "member": "m2[0]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_rodata_F88_palonly.c",
+   "object": "lbl_1_rodata_26B8",
+   "member": "m0[1]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[22]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[28]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[29]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[38]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[4]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[52]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[58]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[62]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[63]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[66]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[68]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[70]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[72]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[76]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[78]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[80]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[82]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[83]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[84]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[85]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[88]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[90]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f1.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[96]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f5c.c",
+   "object": "lbl_1_rodata_90F0",
+   "member": "at_28",
+   "kind": "reloc",
+   "verdict": "open",
+   "why": "the host pointer names a USA-only symbol (lbl_1_data_42078); the retail member points at the PAL object lbl_1_data_4203C (0x4BF08)"
+  },
+  {
+   "file": "src/rel/option/regional/lbl_4_rodata_0_palonly.c",
+   "object": "lbl_4_rodata_4C",
+   "member": "-[3]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/option/regional/lbl_4_rodata_0_palonly.c",
+   "object": "lbl_4_rodata_4C",
+   "member": "-[5]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/option/regional/lbl_4_rodata_0_palonly.c",
+   "object": "lbl_4_rodata_4C",
+   "member": "-[9]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m10[0]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m10[12]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m10[18]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m10[4]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m10[6]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m10[8]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m6[13]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m6[17]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m6[19]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m6[21]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m6[3]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m6[5]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m6[7]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/pilotpoint/regional/lbl_14_rodata_0_palonly.c",
+   "object": "lbl_14_rodata_364",
+   "member": "m6[9]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/story/regional/lbl_7_rodata_0_palonly.c",
+   "object": "lbl_7_rodata_5B4",
+   "member": "m9[41]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/story/regional/lbl_7_rodata_0_palonly.c",
+   "object": "lbl_7_rodata_5B4",
+   "member": "m9[43]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_160",
+   "member": "-[0]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_160",
+   "member": "-[4]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_20",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_28",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_30",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_38",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_40",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_48",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_50",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_58",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_60",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_68",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_90",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/title/data/regional/lbl_8_rodata_0_pal53_C8.c",
+   "object": "lbl_8_rodata_368",
+   "member": "at_98",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/winning/regional/lbl_15_rodata_0_palonly.c",
+   "object": "lbl_15_rodata_114",
+   "member": "m4[22]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/winning/regional/lbl_15_rodata_0_palonly.c",
+   "object": "lbl_15_rodata_64",
+   "member": "-[1]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/winning/regional/lbl_15_rodata_0_palonly.c",
+   "object": "lbl_15_rodata_A4",
+   "member": "m2[1]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "404088ff = the RGBA colour (64, 64, 136, 255) typed f32 in the winning rodata: the PAL text loads it with lwz only, never lfs. The host holds the byte-reversed float, so a colour read as bytes is wrong (the 1e-19 class of the memory-card report, but with a float-plausible value)"
+  }
+ ]
+}

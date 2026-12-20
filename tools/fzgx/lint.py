@@ -10,6 +10,9 @@ Rules (docs/CODING_RULES.md):
       `#ifdef __MWERKS__` branch: `(u8 *)((u32)0x8070 << 16)`, `(void *)((u32)(0x00D0) + (0xC000 << 16))` (A1 wants eight hex digits, A2 a
       literal right after the cast: M-146's reset area passed both). Text only: casts to integer types are folded away, a name or a call
       makes the operand non-constant, a macro is not expanded; tools/portable/rawaddr_audit.py (libclang) does the full job.
+  B1  the braces of a function or assembly body do not close, even when each `#if` arm is counted on its own (a brace inside only one
+      arm of an #ifdef: use a macro). The brace counters of original_assembly.py and the fixup engine read every arm; a body they cannot
+      close is reported here with its file and first line instead of crashing the lint.
   S1  no `goto` without a justification comment on the same or previous line
   S2  no `volatile` / codegen-only `union` without a justification comment
 A line may opt out with `// fzgx-allow: <rule> <reason>`.
