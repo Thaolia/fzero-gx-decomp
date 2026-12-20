@@ -151,6 +151,14 @@ Classes, never invented (`unknown` is the default):
 | `pal_only` | no USA name and the best mnemonic-sequence similarity with a USA function of the module is below 0.60 (**a convention**: a heavily changed USA function can score below it; the number is in the row), or the symbol is in a `pal_split` fragment |
 | `unknown` | everything else: PAL twin not located, data of equal size (bytes are not compared), shapes that match several functions |
 
+Fields of the pairing check (tool version 4, round 12; a pair made by name is not a proof that the two functions are alike):
+
+| field | meaning |
+|---|---|
+| `pair_suspect` (row) | the same-name pair (USA name with the PAL function of that name) has opcode ratio < 0.8 and `paltwin.pairing` found a better partner. `verdict` `repaired`: the name pair was dropped, the USA row pairs with `better` (a mutual best orphan of ratio >= 0.9, no tie, callees and referrers agree) and the PAL function that only shares the name is a `pal_retail_only` row carrying the same field (`fn_1_AB4F4`: PAL loader of 290 insns, the USA callback's twin is `fn_1_ABFD0`; `fn_80022BF4`: PAL 17 insns, the twin is `fn_80023854`); `candidate`: the better partner lacks a proof (`better.why_not_repaired`), the pair is kept; `split`: the function of that name in one version is the two consecutive symbols of the other, the pair is kept |
+| `name_pair_audit` | every same-name pair below opcode ratio 0.8 (module, name, ratio, sizes, size ratio, callees, verdict `repaired` / `split` / `candidate` / `kept`, the row class it has); `kept` = no better partner exists (an SDK function that changed between versions, or a function that is genuinely different) |
+| `pair_candidates` | mutual best pairs of ratio >= 0.8 that no row uses, and, down to 0.6, those whose call graph proves them (`callgraph`: at least two callees all shared, the referrers the same): ratio, sizes, callees and callers agreement, `why` it is not a pair, the class of the two rows, `used_by_a_row`. Information only: no class, count or `differs_without_arm` depends on it |
+
 The PAL twin is found by name (`config/GFZP01` symbols.txt address -> the PAL asm), else by a unique masked shape (mnemonics and registers,
 numbers and symbols masked, unique on both sides, at least 4 instructions: `region_config.py` step 2). A twin by similarity is only recorded
 (`similar`), never used for a class.

@@ -370,6 +370,22 @@ static inline int clamp(int v, int max) { return v < 0 ? 0 : v > max ? max : v; 
 static inline void fade_set(u16 *value, int updated) { *value = clamp(updated, 40); }
 #define fade_add(value, delta) fade_set(value, *(value) + (delta))
 typedef struct { char *line[6]; } MessageRow;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL only (retail fn_3_1C364, no USA twin): the YES / NO button line of the prompts. PAL puts it below the question (y 260.0f,
+   unless the language argument is 5) and takes the scale from its caller; the strings are read with the global language, as in USA. */
+void fn_3_1C364(Obj_3_bss_A2438 *state, f32 scale_x, f32 scale_y, s32 language) {
+    if (language != 5) fn_1_496FC(320.0f, 260.0f);
+    fn_1_495C8(9);
+    fn_1_4955C(scale_x, scale_y);
+    fn_1_4AE0C((char *)"%s%s%s   %s%s%s\n",
+        state->unk_10 ? (char *)"/bcfff200/" : (char *)"/bcffffff/",
+        (char *)lbl_3_data_3C9C[3][lbl_801A66B4],
+        (char *)"/bcffffff/",
+        state->unk_10 ? (char *)"/bcffffff/" : (char *)"/bcfff200/",
+        (char *)lbl_3_data_3C9C[4][lbl_801A66B4],
+        (char *)"/bcffffff/");
+}
+#endif
 void fn_3_18960(u32 arg0) {
 
 Obj_3_bss_A2438 *state;
@@ -455,10 +471,18 @@ if (fn_3_19C94() == 17) {
 p = lbl_1_rodata_26F8 ;
 p.image = 12; p.x = 320.0f; p.y = 248.0f; p.z = 20.0f; p.alpha = 1.0f; p.flags = 10;
 fn_1_50A90(&p,7,7,360,68);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_49410(); fn_1_4955C(0.8f,0.8f);
+if (lbl_801A66B4 == 4) fn_1_496FC(330.0f,240.0f); else fn_1_496FC(320.0f,240.0f);
+#else
 fn_1_49410(); fn_1_4955C(0.8f,0.8f); fn_1_496FC(320.0f,240.0f);
+#endif
 fn_1_495C8(9); fn_1_495B0(0x80000000);
 if (lbl_801A66B4 != 5) fn_1_49590(0.5f);
 fn_1_4AE0C("%s\n" , ((MessageRow *)lbl_3_data_3C9C)[0].line[lbl_801A66B4] );
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_3_1C364(&lbl_3_bss_A2438, 0.8f, 0.8f, lbl_801A66B4);
+#else
 fn_1_4AE0C((char *)"%s%s%s   %s%s%s\n",
 lbl_3_bss_A2438.unk_10 ? (char *)"/bcfff200/" : (char *)"/bcffffff/",
 (char *)lbl_3_data_3C9C[3][lbl_801A66B4],
@@ -466,15 +490,24 @@ lbl_3_bss_A2438.unk_10 ? (char *)"/bcfff200/" : (char *)"/bcffffff/",
 lbl_3_bss_A2438.unk_10 ? (char *)"/bcffffff/" : (char *)"/bcfff200/",
 (char *)lbl_3_data_3C9C[4][lbl_801A66B4],
 (char *)"/bcffffff/");
+#endif
 }
 if (fn_3_19C94() == 12) {
 p = lbl_1_rodata_26F8 ;
 p.image = 12; p.x = 320.0f; p.y = 248.0f; p.z = 20.0f; p.alpha = 1.0f; p.flags = 10;
 fn_1_50A90(&p,7,7,400,68);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_49410(); fn_1_4955C(0.8f,0.8f); fn_1_496FC(320.0f,240.0f); fn_1_495C8(9); fn_1_495B0(0x80000000);
+if (lbl_801A66B4 != 5) fn_1_49590(0.5f);
+#else
 fn_1_49410(); fn_1_4955C(0.8f,0.8f); fn_1_496FC(320.0f,240.0f); fn_1_495B0(0x80000000);
 if (lbl_801A66B4 != 5) fn_1_49590(0.5f);
 fn_1_495C8(9);
+#endif
 fn_1_4AE0C("%s\n" , (char *)lbl_3_data_3C9C[1][lbl_801A66B4] );
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_3_1C364(&lbl_3_bss_A2438, 0.8f, 0.8f, lbl_801A66B4);
+#else
 fn_1_4AE0C((char *)"%s%s%s   %s%s%s\n",
 lbl_3_bss_A2438.unk_10 ? (char *)"/bcfff200/" : (char *)"/bcffffff/",
 (char *)lbl_3_data_3C9C[3][lbl_801A66B4],
@@ -482,6 +515,7 @@ lbl_3_bss_A2438.unk_10 ? (char *)"/bcfff200/" : (char *)"/bcffffff/",
 lbl_3_bss_A2438.unk_10 ? (char *)"/bcffffff/" : (char *)"/bcfff200/",
 (char *)lbl_3_data_3C9C[4][lbl_801A66B4],
 (char *)"/bcffffff/");
+#endif
 }
 if (fn_3_19C94() == 15 || fn_3_19C94() == 16) {
 if (lbl_3_bss_A2458 || *(s32 *)&lbl_3_bss_A179C) lbl_3_bss_A1798 = 0;
@@ -535,8 +569,18 @@ p.image = 12; p.x = 320.0f; p.y = 248.0f; p.z = 18.0f; p.alpha = 1.0f; p.flags =
 fn_1_50A90(&p,7,7,360,68);
 fn_1_49410(); fn_1_4955C(0.8f,0.8f); fn_1_496FC(320.0f,240.0f); fn_1_4954C(12.0f);
 fn_1_495C8(9); fn_1_495B0(0x80000000);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+if (lbl_801A66B4 != 5) {
+fn_1_49590(0.5f);
+if (lbl_801A66B4 == 2) { fn_1_496FC(320.0f,232.0f); fn_1_4955C(0.65f,0.65f); }
+}
+#else
 if (lbl_801A66B4 != 5) fn_1_49590(0.5f);
+#endif
 fn_1_4AE0C("%s\n" ,(char *)lbl_3_data_3C9C[2][lbl_801A66B4] );
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_3_1C364(&lbl_3_bss_A2438, 0.8f, 0.8f, lbl_801A66B4);
+#else
 fn_1_4AE0C((char *)"%s%s%s   %s%s%s\n",
 lbl_3_bss_A2438.unk_10 ? (char *)"/bcfff200/" : (char *)"/bcffffff/",
 (char *)lbl_3_data_3C9C[3][lbl_801A66B4],
@@ -544,6 +588,7 @@ lbl_3_bss_A2438.unk_10 ? (char *)"/bcfff200/" : (char *)"/bcffffff/",
 lbl_3_bss_A2438.unk_10 ? (char *)"/bcffffff/" : (char *)"/bcfff200/",
 (char *)lbl_3_data_3C9C[4][lbl_801A66B4],
 (char *)"/bcffffff/");
+#endif
 }
 }
 }

@@ -232,6 +232,43 @@ NameEntryPage lbl_4_data_2FC8[4] = {
     {0, 0x0C, {lbl_4_rodata_A9C, NULL, NULL}, lbl_4_rodata_A94},
 };
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL character pages (retail data 6CB0..6E40): five sets of four pages (capitals, small letters, signs, numbers), one per language; English and Japanese
+   are the two USA sets above, the other four carry the accented letters of the language after the 26 plain ones. fn_4_D1A8 picks the set by language. */
+#define NE_WIDE_UPPER "\202\140\202\141\202\142\202\143\202\144\202\145\202\146\202\147\202\150\202\151\202\152\202\153\202\154\202\155\202\156\202\157\202\160\202\161\202\162\202\163\202\164\202\165\202\166\202\167\202\170\202\171"
+#define NE_WIDE_LOWER "\202\201\202\202\202\203\202\204\202\205\202\206\202\207\202\210\202\211\202\212\202\213\202\214\202\215\202\216\202\217\202\220\202\221\202\222\202\223\202\224\202\225\202\226\202\227\202\230\202\231\202\232"
+#define NE_ARROWS "\201\347\201\350"
+static NameEntryPage name_entry_pal_pages_de[4] = {
+    {0, 0x1F, {NE_WIDE_UPPER "\206\304\206\326\206\334" NE_ARROWS, NULL, NULL}, "Gro\337buchstaben"},
+    {0, 0x20, {NE_WIDE_LOWER "\206\337\206\344\206\366\206\374" NE_ARROWS, NULL, NULL}, "Kleinbuchstaben"},
+    {0, 0x20, {lbl_4_rodata_A50, NULL, NULL}, "Zeichen"},
+    {0, 0xC, {lbl_4_rodata_A9C, NULL, NULL}, "Zahlen"},
+};
+static NameEntryPage name_entry_pal_pages_fr[4] = {
+    {0, 0x2C, {NE_WIDE_UPPER "\206\302\206\300\206\304\206\307\206\311\206\310\206\312\206\313\206\316\206\317\206\324\206\275\206\326\206\331\206\333\206\334" NE_ARROWS, NULL, NULL}, "Majuscules"},
+    {0, 0x2C, {NE_WIDE_LOWER "\206\342\206\340\206\344\206\347\206\351\206\350\206\352\206\353\206\356\206\357\206\364\206\276\206\366\206\371\206\373\206\374" NE_ARROWS, NULL, NULL}, "Minuscules"},
+    {0, 0x20, {lbl_4_rodata_A50, NULL, NULL}, "Symboles"},
+    {0, 0xC, {lbl_4_rodata_A9C, NULL, NULL}, "Chiffres"},
+};
+static NameEntryPage name_entry_pal_pages_es[4] = {
+    {0, 0x23, {NE_WIDE_UPPER "\206\301\206\311\206\315\206\321\206\323\206\332\206\334" NE_ARROWS, NULL, NULL}, "May\372sculas"},
+    {0, 0x23, {NE_WIDE_LOWER "\206\341\206\351\206\355\206\361\206\363\206\372\206\374" NE_ARROWS, NULL, NULL}, "Min\372sculas"},
+    {0, 0x22, {"\201C\201D\201H\201I\201{\201|\201^\201_\201\201\201\203\201\204\201F\201G\201L\201M\201O\201Q\201b\201i\201j\201m\201n\201o\201p\201\220\201\223\201\224\201\225\201\226\201\227\206\277\206\241" NE_ARROWS, NULL, NULL}, "S\355mbolos"},
+    {0, 0xC, {lbl_4_rodata_A9C, NULL, NULL}, "N\372meros"},
+};
+static NameEntryPage name_entry_pal_pages_it[4] = {
+    {0, 0x22, {NE_WIDE_UPPER "\206\300\206\310\206\311\206\314\206\322\206\331" NE_ARROWS, NULL, NULL}, "Maiuscole"},
+    {0, 0x22, {NE_WIDE_LOWER "\206\340\206\350\206\351\206\354\206\362\206\371" NE_ARROWS, NULL, NULL}, "Minuscole"},
+    {0, 0x20, {lbl_4_rodata_A50, NULL, NULL}, "Simboli"},
+    {0, 0xC, {lbl_4_rodata_A9C, NULL, NULL}, "Numeri"},
+};
+static NameEntryPage *const name_entry_pal_pages[6] = {lbl_4_data_2FC8, name_entry_pal_pages_de, name_entry_pal_pages_fr, name_entry_pal_pages_es, name_entry_pal_pages_it, lbl_4_data_2F78};
+static const u8 name_entry_pal_page_count[6] = {4, 4, 4, 4, 4, 4};
+#undef NE_WIDE_UPPER
+#undef NE_WIDE_LOWER
+#undef NE_ARROWS
+#endif
+
 Obj_4_bss_5680_Target *lbl_4_bss_5680 = NULL;
 u8 lbl_4_bss_5684;
 u8 lbl_4_bss_5685;
@@ -1396,7 +1433,7 @@ Node *n;
 u32 i;
 struct { u32 value; } j; /* WARNING: compiler-diff device, not original code (one-member carrier, carried from main) */
 u16 *clear;
-lbl_4_bss_5680 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", 0x4ef);
+lbl_4_bss_5680 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", NAME_ENTRY_LINE(0x4ef, 0x553));
 fn_800793D4(lbl_4_bss_5680, 0, sizeof(Obj_4_bss_5680_Target));
 lbl_4_bss_5680->unk_4 = arg0;
 lbl_4_bss_5680->unk_8 = arg1;
@@ -1410,6 +1447,10 @@ fn_1_411A4(1);
 }
 fn_1_435C(arg1);
 lbl_4_bss_5680->unk_1C = fn_1_3F8C("name_entry_disp_main", (void *)(uptr)fn_4_C768, 0, 0xa);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+lbl_4_bss_5680->unk_3C = (uptr)name_entry_pal_pages[lbl_801A66B4];
+lbl_4_bss_5680->unk_3B = name_entry_pal_page_count[lbl_801A66B4];
+#else
 if (lbl_801A66B4 == 5) {
 lbl_4_bss_5680->unk_3C = (uptr)lbl_4_data_2F78;
 lbl_4_bss_5680->unk_3B = 4;
@@ -1417,9 +1458,10 @@ lbl_4_bss_5680->unk_3B = 4;
 lbl_4_bss_5680->unk_3C = (uptr)lbl_4_data_2FC8;
 lbl_4_bss_5680->unk_3B = 4;
 }
+#endif
 i = 0;
 while (i < lbl_4_bss_5680->unk_3B) {
-n = (Node *)fn_1_45D0(lbl_801A6410, 0xc, "name_entry.c", 0x1a5);
+n = (Node *)fn_1_45D0(lbl_801A6410, 0xc, "name_entry.c", NAME_ENTRY_LINE(0x1a5, 0x20a));
 fn_800793D4(n, 0, 0xc);
 n->unk_0 = i;
 switch ((u8)i) {

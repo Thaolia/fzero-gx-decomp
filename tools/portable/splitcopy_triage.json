@@ -1,0 +1,8 @@
+[
+ {
+  "file": "src/rel/customize/emb_paste_editor.c",
+  "fn": "fn_3_11FF0_fzgx_pool_native_lbl_3_data_1A40_file",
+  "cls": "C-alias",
+  "why": "harmless: the copy is the 0x2C-byte string `emb_paste_editor.c` (the file name `fn_1_45D0` takes as its assert argument) and retail's `lbl_3_data_32DC` is the same string passed the same way by `copy_row`; both sides only read it (the `t` flag is the array handed to a callee), the bytes are retail's. Round 12 (F10), read, not run."
+ }
+]

@@ -2304,7 +2304,11 @@ static char lbl_1_data_3C810[24] = "avDVDRead: cannot read";
 FZGX_SC
 void fn_1_AAEB0(fn_1_AAB98_Entry *arg0) {
     OSReport("%1d Wrong Submode.\nresult: %d\nsubmode:%s\n", arg0->unk_0, arg0->unk_24->unk_4, lbl_1_data_3C58C[arg0->unk_5]);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    OSPanic("memcard.c", 1395, "halt.\n"); /* PAL retail fn_1_AB97C: its memcard.c source line */
+#else
     OSPanic("memcard.c", 1322, "halt.\n");
+#endif
 }
 #undef FZGX_SC
 #if !FZGX_IN(4)
@@ -2586,10 +2590,18 @@ void fn_1_AB4F4(fn_1_AAB98_Entry *arg) {
     if (arg->unk_24->unk_4 == -3 && arg->unk_1 == -2) {
         arg->unk_24->unk_4 = arg->unk_1;
     }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL retail fn_1_ABFD0: asks again while the card is busy; USA clears the serial on any non-zero result */
+    if (arg->unk_24->unk_4 != -1) {
+        while (CARDGetSerialNo(arg->unk_0, &arg->unk_98) == -1) {
+        }
+    }
+#else
     if (arg->unk_24->unk_4 != -1 &&
         CARDGetSerialNo(arg->unk_0, &arg->unk_98)) {
         arg->unk_98 = 0;
     }
+#endif
     if (arg->unk_24->unk_4 != -1) {
         arg->unk_24->unk_2 = 0;
     }
@@ -4055,11 +4067,72 @@ void fn_1_AD1E4(MemcardRequest *state, fn_1_AAB98_Entry *object) {
 #define lbl_1_bss_960 (*(s16 *)&lbl_1_bss_960)
 #endif
 #define lbl_1_bss_9F8 (*(CardSlotInfo *)&lbl_1_bss_9F8)
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's memcard.c source lines (retail fn_1_ADD34): the __LINE__ words that retail passes to the heap tracker and to OSPanic (USA's differ by 76) */
+#define MC_LINE(usa, pal) pal
+
+/* PAL (retail fn_1_AB4F4, a different function from USA's CARD callback of that name): the card's banner/icon file is picked per language,
+ * where USA builds the path inline at the call site: sys/gho/gar/emb/rep _e (names the header carries) -> _g, _f, _s, _i (languages 1 to 4).
+ * Host-only copy read against the asm, not built by MWCC for PAL. */
+static const char *const fzgx_pal_mc_bin_e[5] = {"sys_e.bin", "gho_e.bin", "gar_e.bin", "emb_e.bin", "rep_e.bin"};
+static const char *const fzgx_pal_mc_bin[4][5] = {
+    {"sys_g.bin", "gho_g.bin", "gar_g.bin", "emb_g.bin", "rep_g.bin"},
+    {"sys_f.bin", "gho_f.bin", "gar_f.bin", "emb_f.bin", "rep_f.bin"},
+    {"sys_s.bin", "gho_s.bin", "gar_s.bin", "emb_s.bin", "rep_s.bin"},
+    {"sys_i.bin", "gho_i.bin", "gar_i.bin", "emb_i.bin", "rep_i.bin"},
+};
+
+static void fzgx_pal_mc_load_banner(MemcardObj *arg0) {
+    MemcardHeader *hdr;
+    DVDFileInfo fileInfo;
+    MemcardPathBuf path;
+    s32 i;
+
+    hdr = arg0->unk_24->unk_8C;
+    *(u8 *)(arg0->unk_24->unk_94 + 2) = arg0->unk_24->unk_0;
+    *(u8 *)(arg0->unk_24->unk_94 + 3) = hdr->name[0x1E];
+    strncpy((void *)((char *)(arg0->unk_24->unk_94 + 4)), (void *)(lbl_1_data_3C7CC), 0x20);
+    strcpy((void *)((char *)path.w), (void *)(lbl_1_data_3C7D8));
+    if (lbl_801A66B4 != 5 && strcmp((void *)((const char *)hdr->name), (void *)(lbl_1_data_3C7E4)) == 0) {
+        strcat((void *)((char *)path.w), (void *)(lbl_1_data_3C7EC));
+    } else {
+        strcat((void *)((char *)path.w), (void *)((const char *)hdr->name));
+    }
+    if (lbl_801A66B4 != 0) {
+        strcpy((void *)((char *)path.w), (void *)(lbl_1_data_3C7D8));
+    }
+    if (lbl_801A66B4 >= 1 && lbl_801A66B4 <= 4) {
+        for (i = 0; i < 5; i++) {
+            if (strcmp((void *)((const char *)hdr->name), (void *)fzgx_pal_mc_bin_e[i]) == 0) {
+                strcat((void *)((char *)path.w), (void *)fzgx_pal_mc_bin[lbl_801A66B4 - 1][i]);
+                break;
+            }
+        }
+    }
+    if (!((s32)DVDOpen((char *)path.w, &fileInfo))) {
+        OSPanic("memcard.c", 1363, lbl_1_data_3C7F8);
+    }
+    if (arg0->unk_24->unk_8 & 0x20) {
+        if (!fn_80006354(&fileInfo, (void *)(arg0->unk_24->unk_94 + 0x1860), 0x800, 0x1800)) {
+            OSPanic("memcard.c", 1368, lbl_1_data_3C810);
+        }
+    } else {
+        if (!fn_80006354(&fileInfo, (void *)(arg0->unk_24->unk_94 + 0x60), 0x2000, 0)) {
+            OSPanic("memcard.c", 1372, lbl_1_data_3C810);
+        }
+    }
+    DVDClose(&fileInfo);
+}
+#else
+#define MC_LINE(usa, pal) usa
+#endif
 FZGX_SC
 void fn_1_AD264(CardTask *a)
 {
     s32 wait;
     s8 timer;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#else
     char path1[0x40];
     DVDFileInfo info1;
     char path2[0x40];
@@ -4070,6 +4143,7 @@ void fn_1_AD264(CardTask *a)
     DVDFileInfo info4;
     char path5[0x40];
     DVDFileInfo info5;
+#endif
 
     if (a->unk_04 == 0xFF) {
         return;
@@ -4079,7 +4153,7 @@ void fn_1_AD264(CardTask *a)
     default:
         OSReport(("submode    : %d\n"), a->unk_04);
         OSReport(("submode req: %d\n"), a->unk_03);
-        OSPanic(("memcard.c"), 2653, ("submode error!!\n"));
+        OSPanic(("memcard.c"), MC_LINE(2653, 2729), ("submode error!!\n"));
         break;
 
     case 1: {
@@ -4100,7 +4174,7 @@ void fn_1_AD264(CardTask *a)
             if (a->unk_0C != 0) {
                 while (CARDUnmount(a->unk_00) == -1) {
                 }
-                fn_1_46B4(lbl_801A6410, (void *)a->unk_0C, ("memcard.c"), 2681);
+                fn_1_46B4(lbl_801A6410, (void *)a->unk_0C, ("memcard.c"), MC_LINE(2681, 2757));
                 a->unk_07 = 0;
                 a->unk_0C = 0;
                 {
@@ -4413,6 +4487,9 @@ void fn_1_AD264(CardTask *a)
             }
             a->unk_03 = 13;
             {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                fzgx_pal_mc_load_banner((MemcardObj *)a);
+#else
                 GhostFileNode *node = a->unk_24->unk_8C;
                 a->unk_24->unk_94[2] = a->unk_24->unk_00;
                 a->unk_24->unk_94[3] = node->unk_3E;
@@ -4436,6 +4513,7 @@ void fn_1_AD264(CardTask *a)
                     }
                 }
                 DVDClose(&info1);
+#endif
                 a->unk_24->unk_08 |= 0x200;
             }
             break;
@@ -4447,6 +4525,9 @@ void fn_1_AD264(CardTask *a)
                 }
                 a->unk_03 = 13;
                 {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                    fzgx_pal_mc_load_banner((MemcardObj *)a);
+#else
                     GhostFileNode *node = a->unk_24->unk_8C;
                     a->unk_24->unk_94[2] = a->unk_24->unk_00;
                     a->unk_24->unk_94[3] = node->unk_3E;
@@ -4470,6 +4551,7 @@ void fn_1_AD264(CardTask *a)
                         }
                     }
                     DVDClose(&info2);
+#endif
                     a->unk_24->unk_08 |= 0x200;
                 }
                 break;
@@ -4515,6 +4597,9 @@ void fn_1_AD264(CardTask *a)
         if (a->unk_24->unk_08 & 0x1000) {
             a->unk_03 = 13;
             {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                fzgx_pal_mc_load_banner((MemcardObj *)a);
+#else
                 GhostFileNode *node = a->unk_24->unk_8C;
                 a->unk_24->unk_94[2] = a->unk_24->unk_00;
                 a->unk_24->unk_94[3] = node->unk_3E;
@@ -4538,11 +4623,15 @@ void fn_1_AD264(CardTask *a)
                     }
                 }
                 DVDClose(&info3);
+#endif
                 a->unk_24->unk_08 |= 0x200;
             }
         } else {
             a->unk_03 = 13;
             {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                fzgx_pal_mc_load_banner((MemcardObj *)a);
+#else
                 GhostFileNode *node = a->unk_24->unk_8C;
                 a->unk_24->unk_94[2] = a->unk_24->unk_00;
                 a->unk_24->unk_94[3] = node->unk_3E;
@@ -4566,6 +4655,7 @@ void fn_1_AD264(CardTask *a)
                     }
                 }
                 DVDClose(&info4);
+#endif
                 a->unk_24->unk_08 |= 0x200;
             }
         }
@@ -4586,6 +4676,9 @@ void fn_1_AD264(CardTask *a)
         case 0:
             a->unk_03 = 13;
             {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                fzgx_pal_mc_load_banner((MemcardObj *)a);
+#else
                 GhostFileNode *node = a->unk_24->unk_8C;
                 a->unk_24->unk_94[2] = a->unk_24->unk_00;
                 a->unk_24->unk_94[3] = node->unk_3E;
@@ -4609,6 +4702,7 @@ void fn_1_AD264(CardTask *a)
                     }
                 }
                 DVDClose(&info5);
+#endif
                 a->unk_24->unk_08 |= 0x200;
             }
             break;
@@ -4896,6 +4990,7 @@ void fn_1_AD264(CardTask *a)
 #undef lbl_1_bss_718E0
 #undef lbl_1_bss_772C8
 #undef lbl_1_bss_7730A
+#undef MC_LINE
 #undef FZGX_SC
 #if !FZGX_IN(86)
 #define FZGX_SC __declspec(section ".fzgxpool")

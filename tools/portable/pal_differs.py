@@ -54,6 +54,17 @@ alike (`paltwin.orphan_pairs`; `--no-orphan-twins` gives the table of tool versi
 renamed twin of a callee (`twin.callees_renamed`) is not cleared while that callee's own row is `differs` without a PAL arm
 (`twin.open_callees`; an `equivalent*` row goes back to `differs`; a `no_arm_needed` entry on it is stale: hold it naming the callees).
 
+PAIRING HONESTY (tool version 4, round 12). A pair made by NAME is checked (`paltwin.pairing`): a same-name pair of opcode ratio < 0.8 is a
+SUSPECT. When a mutual best orphan of ratio >= 0.9 exists on the other side, no function ties with it and the call graph agrees (callees of
+both equal and shared; with no calls, at least 16 instructions), the name pair is DROPPED: the USA row pairs with that twin (`pair_suspect`:
+verdict `repaired`, the ratios, sizes, callees and `better`), and the PAL function that only shares the name becomes a `pal_retail_only` row with
+the same `pair_suspect`. A suspect whose better partner lacks one of those proofs keeps its pair and says why in `pair_suspect` (verdict
+`candidate`, `better.why_not_repaired`); a suspect that is one function cut in two by the other symbols.txt (`lbl_8006E1F0`: USA 4 + 20 insns = PAL 24)
+is verdict `split`. Every suspect is in `name_pair_audit` (also those with no better partner: verdict `kept`). `pair_candidates` lists the mutual best
+pairs of ratio >= 0.8 that no row uses (`used_by_a_row` true when a row already pairs them, e.g. by a triage `pair` hint), and, between 0.6 and 0.8,
+only the pairs a call graph proves (`callgraph`: >= 2 callees all shared, the referrers the same). A candidate is information: no row, class or
+count depends on it. `--no-orphan-twins` turns all of this off.
+
     python3 tools/portable/pal_differs.py --version GFZP01 --out docs/pal_differs.json [--ownership docs/pal_ownership_GFZP01.json]
     python3 tools/portable/pal_differs.py --check docs/pal_differs.json     exit 1 if the file is stale
 
@@ -77,7 +88,7 @@ import pal_ownership as po  # noqa: E402
 import version_manifest as vm  # noqa: E402
 
 ROOT = vm.ROOT
-TOOL_VERSION = 3
+TOOL_VERSION = 4
 # What paltwin.py may count as "the two retail files hold the same values". Never: `-16B` (only a 16-byte prefix compared), regalloc and
 # sched (not proved), line (an assert's line number), same-address (a name at the same offset, no bytes compared).
 EQUIVALENT_KINDS = ("rodata-shift", "data-shift", "pool-shift", "twin-renamed", "nop")                  # constants (.rodata, .sdata2) and twins
@@ -620,17 +631,37 @@ def build(version, ownership_path):
     doc_pal = {k: v for k, v in DOC_TWINS.items()}
     doc_usa = {(m, v): n for (m, n), v in DOC_TWINS.items()}
 
-    orph = {}
+    pairs_of = {}
 
-    def orphan_inv(m):
-        """{USA name: PAL name} of paltwin.orphan_pairs for module m (computed once; empty when paltwin cannot open the module)."""
-        if m not in orph:
+    def pairing(m):
+        """paltwin.pairing_of for module m (computed once; an empty pairing when paltwin cannot open the module)."""
+        if m not in pairs_of:
             import paltwin as pt
             try:
-                orph[m] = {u: p for p, u in pt.orphans_of(BUILD_ROOT.resolve().parent, m, version, vm.CANONICAL).items()}
+                pairs_of[m] = pt.pairing_of(BUILD_ROOT.resolve().parent, m, version, vm.CANONICAL)
             except SystemExit:
-                orph[m] = {}
-        return orph[m]
+                pairs_of[m] = {"orphans": {}, "repaired": {}, "dropped": [], "suspects": [], "candidates": []}
+        return pairs_of[m]
+
+    def orphan_inv(m):
+        """{USA name: PAL name} of the orphan twins of module m, the repaired name pairs included."""
+        return {u: p for p, u in pairing(m)["orphans"].items()}
+
+    def suspect_of(m, name):
+        return next((x for x in pairing(m)["suspects"] if x["name"] == name), None)
+
+    def pair_suspect(m, name, note=None):
+        """The `pair_suspect` field of a row: the same-name pair (USA `name` with PAL `name`) is below opcode ratio 0.8 and paltwin.pairing
+        found a better partner (repaired: the row now pairs it; candidate / split: the pair was kept, the field says why). None when no
+        better partner exists (the low ratio alone is in `name_pair_audit`)."""
+        x = suspect_of(m, name)
+        if x is None or x["verdict"] == "kept":
+            return None
+        d = {"verdict": x["verdict"], "name_ratio": x["ratio"], "usa_insns": x["usa_insns"], "pal_insns": x["pal_insns"],
+             "size_ratio": x["size_ratio"], "callees": x["callees"], "better": x["twin"]}
+        if note:
+            d["note"] = note
+        return d
 
     def judge(row, uf, pf, how):
         """Fill class/evidence from the retail asm of the two functions."""
@@ -657,6 +688,9 @@ def build(version, ownership_path):
         kind = kind_of.get((m, n), "code")
         row = {"module": m, "usa": n, "pal": None, "kind": kind, "class": "unknown", "evidence": [], "fragment": None, "set": "usa_unlisted"}
         us, ps = usym.get(m, {}).get(n), psym.get(m, {}).get(n)
+        name_dropped = ORPHAN_TWINS and kind == "code" and n in pairing(m)["dropped"]      # the same-name pair is not a twin pair: paltwin.pairing found the real twin
+        if name_dropped:
+            ps = None
         if own is not None:
             d = own["defs"].get(n)
             host = {"how": "weak_usa_fallback", "file": None, "role": None, "version_arm": None}
@@ -678,10 +712,13 @@ def build(version, ownership_path):
             uf = uasm.get(m, {}).get(us["addr"])
             if ps is not None and ps["kind"] in ("function", None):
                 pf, how = pasm.get(m, {}).get(ps["addr"]), "name"
-            if pf is None and n in pal_by_asm_name.get(m, {}):
+            if pf is None and n in pal_by_asm_name.get(m, {}) and not name_dropped:
                 pf, how = pal_by_asm_name[m][n], "name (asm)"
             if pf is None and uf is not None and ORPHAN_TWINS and n in orphan_inv(m):
-                pf, how = pal_by_asm_name.get(m, {}).get(orphan_inv(m)[n]), "orphan twin (mutual best opcode ratio >= 0.9 among the functions neither version names alike: paltwin.orphan_pairs)"
+                pf = pal_by_asm_name.get(m, {}).get(orphan_inv(m)[n])
+                how = ("repaired name pair (the PAL function of the same name is not alike; mutual best opcode ratio >= 0.9 with an orphan, call graph agrees: paltwin.pairing)"
+                       if name_dropped else
+                       "orphan twin (mutual best opcode ratio >= 0.9 among the functions neither version names alike: paltwin.orphan_pairs)")
             if pf is None and uf is not None:
                 k = shape(uf)
                 ua, pa = shapes[("usa", m)].get(k, []), shapes[("pal", m)].get(k, [])
@@ -690,6 +727,9 @@ def build(version, ownership_path):
             if pf is not None:
                 used_pal.add((m, pf.addr))
                 row["pal"] = pname_at.get(m, {}).get(pf.addr) or pf.name
+                ps_ = pair_suspect(m, n)
+                if ps_:
+                    row["pair_suspect"] = ps_
                 if uf is None:
                     row["evidence"].append("no USA retail asm at 0x%X" % us["addr"])
                 elif ps and ps["size"] and us["size"] and ps["size"] != us["size"]:
@@ -806,8 +846,14 @@ def build(version, ownership_path):
             row = {"module": m, "usa": None, "pal": cur, "kind": "code", "class": "unknown", "evidence": [], "fragment": None, "set": "pal_retail_only"}
             k = shape(f)
             ua, pa = shapes[("usa", m)].get(k, []), shapes[("pal", m)].get(k, [])
-            if (m, cur) in usa_names or (m, f.name) in usa_names:
+            gave_up = ORPHAN_TWINS and (cur in pairing(m)["dropped"] or f.name in pairing(m)["dropped"])
+            if ((m, cur) in usa_names or (m, f.name) in usa_names) and not gave_up:
                 continue     # a USA symbol: its row is in usa_unlisted
+            if gave_up:
+                ps_ = pair_suspect(m, cur if cur in pairing(m)["dropped"] else f.name,
+                                   "this PAL function only shares its NAME with the USA function: that function is paired with its better twin (see `better`)")
+                if ps_:
+                    row["pair_suspect"] = ps_
             if len(f.insns) >= 4 and len(ua) == 1 and len(pa) == 1:
                 uf = uasm[m][ua[0]]
                 row["usa"] = uname_at.get(m, {}).get(uf.addr) or uf.name
@@ -839,6 +885,26 @@ def build(version, ownership_path):
             triage["stale"].append("%s %s/%s: no_arm_needed, but its renamed callee(s) %s differ without a PAL arm (hold the row naming them)" % (
                 r["module"], r["pal"], r["usa"], ", ".join(oc)))
     rows.sort(key=lambda r: (r["set"], r["module"], r["usa"] or "", r["pal"] or ""))
+    # the honesty of the pairing: every same-name pair below opcode ratio 0.8 and every mutual best pair of ratio >= 0.8 that no row uses
+    by_usa = {(r["module"], r["usa"]): r for r in rows if r["set"] == "usa_unlisted" and r["kind"] == "code"}
+    by_pal = {(r["module"], r["pal"]): r for r in rows if r["pal"] and r["kind"] == "code"}
+    name_pair_audit, pair_candidates = [], []
+    if ORPHAN_TWINS:
+        for m in sorted({r["module"] for r in rows if r["kind"] == "code"}):
+            pr = pairing(m)
+            for x in pr["suspects"]:
+                u = by_usa.get((m, x["name"]))
+                name_pair_audit.append(dict(module=m, **x, row_pal=(u or {}).get("pal"), row_class=(u or {}).get("class")))
+            for c in pr["candidates"]:
+                u, q = by_usa.get((m, c["usa"])), by_pal.get((m, c["pal"]))
+                pair_candidates.append(dict(module=m, **c, usa_row=(u and {"pal": u["pal"], "class": u["class"]}),
+                                            pal_row=(q and {"usa": q["usa"], "class": q["class"], "set": q["set"]}),
+                                            used_by_a_row=bool(u and u["pal"] == c["pal"])))
+    pair_summary = collections.OrderedDict(
+        suspect_name_pairs=len(name_pair_audit),
+        by_verdict=dict(sorted(collections.Counter(x["verdict"] for x in name_pair_audit).items())),
+        pair_candidates=len(pair_candidates),
+        pair_candidates_used_by_a_row=sum(1 for c in pair_candidates if c["used_by_a_row"]))
     newest = max((p.stat().st_mtime for _m, d in asm_dirs(version) for p in d.rglob("*.s")), default=0)
     import datetime
     summary = collections.OrderedDict()
@@ -848,6 +914,7 @@ def build(version, ownership_path):
         summary[st]["total"] = sum(c.values())
     no_arm = [r for r in rows if r["set"] == "usa_unlisted" and r["kind"] == "code" and r["class"] == "differs"
               and (r.get("host") or {}).get("how") == "weak_usa_fallback" and not (r.get("host") or {}).get("version_arm")]
+    summary["pairing"] = pair_summary
     summary["differs_without_arm"] = {"total": len(no_arm), "held": sum(1 for r in no_arm if (r.get("triage") or {}).get("verdict") == "held"),
                                       "untriaged": sum(1 for r in no_arm if "triage" not in r)}
     arm_files = collections.defaultdict(list)
@@ -867,6 +934,8 @@ def build(version, ownership_path):
             "summary": summary,
             "twin_modules": twin_modules,
             "triage": triage,
+            "name_pair_audit": name_pair_audit,
+            "pair_candidates": pair_candidates,
             "arm_files_outside_manifest": {f: sorted(v) for f, v in sorted(arm_files.items()) if f not in manifest_files},
             "host_of_usa_unlisted": {"%s|%s|%s" % (a or "-", b or "-", c): v for (a, b, c), v in sorted(hosts.items(), key=str)},
             "build": {"asm_newest": datetime.datetime.fromtimestamp(newest, datetime.timezone.utc).strftime("%Y-%m-%d"),

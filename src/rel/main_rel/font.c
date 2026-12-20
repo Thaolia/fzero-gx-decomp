@@ -235,6 +235,29 @@ u32 fn_1_49794(u32 c);
 s32 fn_1_499BC(const u8 *value);
 s32 fn_1_49B70(u8 *arg0, FontState *arg1);
 u32 fn_1_49F08(u32 c, FontState *state, const FontInfo *font);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL-only text helpers (retail fn_1_4A140, fn_1_4B14C, fn_1_4E3D0, fn_1_4E408, fn_1_4E440, fn_1_4E478; no USA twin except fn_1_4A140 =
+ * fn_1_49F08). Host C read against the PAL asm, defined after fn_1_4DCB8; fn_1_4A0D8 and fn_1_4B1D4 of PAL call them. */
+/* the overlay record of an accent mark (32 bytes in retail, PAL .data 1CB80 / 1CD40): the texel rectangle of the mark and its placement */
+typedef struct FzgxPalAccent {
+    s16 unk_0;
+    s16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+    f32 unk_8;
+    f32 unk_C;
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
+    s32 unk_1C;
+} FzgxPalAccent;
+u32 fn_1_4A140(u32 c, const FontState *state, const FontInfo *font);
+void fn_1_4B14C(const FontInfo *font, const FontState *state, s32 *image, u16 *code, u32 *advance, const u16 **kana);
+u32 fn_1_4E3D0(u32 c);
+u32 fn_1_4E408(const u8 *text);
+u32 fn_1_4E440(const u8 *text, s32 font);
+const FzgxPalAccent *fn_1_4E478(u32 c, s32 font, s32 slot);
+#endif
 void fn_1_4AC20(FontPacket *value);
 void fn_1_4AEB4(f32 value);
 u32 fn_1_4AEC0(u32 value);
@@ -1501,6 +1524,12 @@ static f32 font_int_to_float(s32 value) {
 
 /* The advance of character c: the font width, scaled for a space; with flag bit 31 the entry of c in the
  * spacing table of the current font, as (x << 16) | width. */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL has no fn_1_49F08: its callers call fn_1_4A140, which adds the accented single bytes and the 0x86xx run (defined after fn_1_4DCB8) */
+u32 fn_1_49F08(u32 c, FontState *state, const FontInfo *font) {
+    return fn_1_4A140(c, state, font);
+}
+#else
 u32 fn_1_49F08(u32 c, FontState *state, const FontInfo *font) {
     static const FontKern lbl_1_rodata_1100[] = {
         {" ", 0, 13}, {"'", 7, 13}, {"\201A", 1, 11}, {"\201B", 1, 12}, {"\201C", 2, 7}, {"\201D", 2, 7},
@@ -1716,6 +1745,7 @@ u32 fn_1_49F08(u32 c, FontState *state, const FontInfo *font) {
     }
     return adv;
 }
+#endif
 /* fzgx:end fn_1_49F08 */
 
 /* fzgx:begin fn_1_4A0D8 */
@@ -1734,6 +1764,316 @@ static s32 get_tex_id(FontInfo *font, u16 ch) {
     return -1;
 }
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL disc: the text renderer of the PAL build (retail fn_1_4A0D8 at 0x4A380, 883 instructions; USA 722). Host-only copy read
+ * against the asm, not built by MWCC for PAL. What changed against USA:
+ *  - the glyph advance, the kana/special-glyph search and the case mapping are functions of their own (fn_1_4A140, fn_1_4B14C,
+ *    fn_1_4E3D0): the character, its advance and the search cursor live in memory because their addresses are passed;
+ *  - bytes 0xA0 and above are single-byte Latin letters (fn_1_4E440 maps them to the font's glyph code, fn_1_4E408 gives the
+ *    accent mark to overlay and fn_1_4E478 the font's record for it), USA reads every byte above 0x7F as a Shift-JIS lead byte;
+ *  - a character outside the font's range advances by the width of a space (USA: by its own advance);
+ *  - the Shift-JIS and glyph searches only run when the font draws glyph images (flag 0x400000).
+ * PAL also inlines fn_1_4955C in the ruby block; the call has the same effect. */
+void fn_1_4A0D8(const char *s) {
+    static const FontColor shadow_color = {0, 0, 0, 0};
+    FontPacket pkt;
+    FontPacket accent_pkt;
+    FontState saved;
+    char buf[32];
+    FontState *state;
+    FontInfo *font;
+    s32 first;
+    const u16 *p;
+    f32 width;
+    f32 spacing;
+    f32 lastX;
+    f32 lastY;
+    f32 x;
+    f32 y;
+    f32 offset;
+    f32 advance;
+    f32 u;
+    f32 v;
+    u16 c;
+    u32 adv;
+    u8 len;
+    s16 count;
+    s32 idx;
+    s32 row;
+    s32 col;
+    s32 n;
+    s32 accent;
+    const FzgxPalAccent *mark;
+    u32 latin;
+    s32 bracket;
+    FontInfo *fs;
+
+    p = NULL;
+    if (s == NULL && lbl_1_bss_4BA28[0] == 0) {
+        lbl_1_bss_4BA28[0] = 1;
+        return;
+    }
+    lastX = 0.0f;
+    lastY = 0.0f;
+    adv = 0;
+    state = &lbl_1_bss_4B9CC;
+    font = &lbl_1_data_1AEA8[state->font];
+    fn_80008BEC(&pkt, 0, sizeof(pkt));
+    pkt.image = font->image;
+    pkt.z = state->z;
+    pkt.alpha = state->alpha;
+    pkt.rotation_z = state->rotation;
+    pkt.color = state->color;
+    pkt.color_add = state->color_add;
+    pkt.flags = state->unk_58 | (state->flags & ~0xF);
+    if (pkt.image == -1) {
+        pkt.flags |= 0x400000;
+    }
+    first = 1;
+    switch (state->align & 0x18) {
+    case 0:
+        break;
+    case 8:
+        state->y -= fn_1_4B090(s) / 2.0f;
+        break;
+    case 0x10:
+        state->y -= fn_1_4B090(s);
+        break;
+    }
+
+    for (; *(const u8 *)s != 0; s++) {
+        accent = 0;
+        mark = NULL;
+        if (state->flags & 0x10000) {
+            pkt.z += 0.01f;
+        }
+        if (first) {
+            first = 0;
+            width = fn_1_4B040(s);
+            count = fn_1_4B1A0(s);
+            if ((state->align & 4) && state->width > width) {
+                spacing = (state->width - width) / (count - 1);
+            } else {
+                spacing = 0.0f;
+            }
+        }
+        c = *(const u8 *)s;
+        if (state->flags & 0x20000000) {
+            c = (u8)fn_1_4E3D0((u8)c);
+        }
+        if (c < 0x80) {
+            if ((pkt.flags & 0x400000) && c != '\n' && c != ' ' &&
+                (lbl_1_bss_3E058 == 0 || (c != '[' && c != ']'))) {
+                c = fn_1_499BC((const u8 *)s);
+                if (c >= 0x80) {
+                    s += 6;
+                } else {
+                    if (c == '/' && (s8)(n = fn_1_49B70((u8 *)s, state)) != 0) {
+                        s += (s8)n;
+                        pkt.color = state->color;
+                        pkt.color_add = state->color_add;
+                        continue;
+                    }
+                    c = fn_1_49794(c);
+                }
+            }
+            if (c < 0x80) {
+                if (c == '/' && (s8)(n = fn_1_49B70((u8 *)s, state)) != 0) {
+                    s += (s8)n;
+                    pkt.color = state->color;
+                    pkt.color_add = state->color_add;
+                    continue;
+                }
+                adv = fn_1_4A140(c, state, font);
+                if (c == '\n') {
+                    first = 1;
+                    state->x = state->home_x;
+                    state->y += state->line_spacing + font->height * state->scale_y;
+                    continue;
+                }
+                if (c == ' ') {
+                    state->x += state->spacing + (s32)(adv & 0xFFFF) * state->scale_x;
+                    continue;
+                }
+                if (lbl_1_bss_3E058 != 0 && c == '[') {
+                    len = 0;
+                    do {
+                        s++;
+                        bracket = fn_1_499BC((const u8 *)s);
+                        if ((u16)bracket >= 0x80) {
+                            fn_80008BA8((void *)&buf[len], (void *)s, 2);
+                            s++;
+                            len += 2;
+                        } else if ((u16)bracket != ']') {
+                            buf[len++] = *(const u8 *)s;
+                        }
+                    } while ((u16)bracket != ']');
+                    buf[len] = 0;
+                    if (lbl_1_data_1BCC4 != 0) {
+                        fn_80008BA8((void *)&saved, (void *)state, sizeof(saved));
+                        fs = &lbl_1_data_1AEA8[saved.font];
+                        state->z = saved.z - 0.01f;
+                        state->spacing = 0.0f;
+                        state->line_spacing = 0.0f;
+                        state->x = lastX;
+                        state->home_x = lastX;
+                        state->align = 0x11;
+                        state->space_scale = 1.0f;
+                        state->y = lastY - 1.0f + lbl_1_bss_3E05C;
+                        fn_1_4955C(0.5f * saved.scale_x / fs->scale, 0.5f * saved.scale_y / fs->scale);
+                        lbl_1_bss_3E058 = 0;
+                        fn_1_4A0D8(buf);
+                        lbl_1_bss_3E058 = 1;
+                        fn_80008BA8((void *)state, (void *)&saved, sizeof(saved));
+                    }
+                    continue;
+                }
+                if (c < font->first || c > font->last) {
+                    adv = fn_1_4A140(' ', state, font);
+                    state->x += state->spacing + (s32)(adv & 0xFFFF) * state->scale_x;
+                    continue;
+                }
+            } else {
+                fn_1_4B14C(font, state, &pkt.image, &c, &adv, &p);
+            }
+        } else if (c >= 0xA0) {
+            /* single-byte Latin letter: map it to the font's glyph code (fn_1_4E440), or draw nothing but a space's width */
+            latin = fn_1_4E440((const u8 *)s, state->font);
+            if (!(pkt.flags & 0x400000) && (latin == ' ' || latin < (u32)font->first || latin > (u32)font->last)) {
+                adv = fn_1_4A140(' ', state, font);
+                state->x += state->spacing + (s32)(adv & 0xFFFF) * state->scale_x;
+                continue;
+            }
+            c = latin;
+            if (state->flags & 0x20000000) {
+                c = (u8)fn_1_4E3D0((u8)c);
+            }
+            adv = fn_1_4A140(c, state, font);
+            accent = fn_1_4E408((const u8 *)s);
+            mark = fn_1_4E478(c, state->font, accent);
+            if (mark == NULL) {
+                accent = 0;
+            }
+            if (pkt.flags & 0x400000) {
+                c = fn_1_49794(c);
+                fn_1_4B14C(font, state, &pkt.image, &c, &adv, &p);
+            }
+        } else {
+            /* Shift-JIS pair (0x81-0x9F lead byte) */
+            c = (c << 8) | *(const u8 *)++s;
+            adv = fn_1_4A140(c, state, font);
+            if (c == 0x8140) {
+                state->x += state->spacing + (s32)(adv & 0xFFFF) * state->scale_x;
+                continue;
+            }
+            if (pkt.flags & 0x400000) {
+                fn_1_4B14C(font, state, &pkt.image, &c, &adv, &p);
+            }
+        }
+
+        if (pkt.image >= 0) {
+            if (pkt.flags & 0x400000) {
+                pkt.image &= 0xFFFF;
+                pkt.image |= (state->font & 0xFF) << 16;
+                pkt.image |= state->page << 24;
+            }
+            idx = c - font->first;
+            row = idx / font->columns;
+            col = idx % font->columns;
+            if ((state->align & 3) == 2) {
+                pkt.x = state->x - width;
+            } else if ((state->align & 3) == 1) {
+                pkt.x = state->x - width / 2.0f;
+            } else {
+                pkt.x = state->x;
+            }
+            pkt.y = state->y;
+            y = state->y;
+            offset = (s16)(adv >> 16) * state->scale_x;
+            advance = (s32)(adv & 0xFFFF);
+            pkt.x -= offset;
+            x = pkt.x + 0.5f * (state->scale_x * (s32)(adv & 0xFFFF));
+            u = font->cell_w * col;
+            v = font->cell_h * row;
+            pkt.u0 = u;
+            pkt.v0 = v;
+            pkt.u1 = u + font->cell_w;
+            pkt.v1 = v + font->cell_h;
+            pkt.scale_x = state->scale_x * font->cell_w;
+            pkt.scale_y = state->scale_y * font->cell_h;
+            if (state->unk_54 != 0) {
+                pkt.vertex_callback = state->unk_54;
+                pkt.unk_54 = state->unk_50;
+                pkt.flags |= 0x4000000;
+            }
+            if (lbl_1_bss_4BA30.enabled != 0) {
+                pkt.x += offset;
+                fn_1_4B6D4(&pkt, state, font, advance);
+                pkt.x -= offset;
+            }
+            if (lbl_1_bss_4BA44.enabled != 0) {
+                pkt.x += offset;
+                fn_1_4B788(&pkt, state, font, advance);
+                pkt.x -= offset;
+            }
+            if (p != NULL && *p >= 0x839F && *p <= 0x83B8) {
+                pkt.flags |= 0x10000000;
+            } else {
+                pkt.flags &= ~0x10000000;
+            }
+            if (accent < 7) {
+                if ((pkt.flags & 0x400000) && (state->flags & 0x40000000)) {
+                    pkt.x += state->shadow_x;
+                    pkt.y += state->shadow_y;
+                    pkt.z += 0.02f;
+                    pkt.alpha = state->alpha * state->shadow_alpha;
+                    pkt.color = shadow_color;
+                    fn_1_4AC20(&pkt);
+                    pkt.x -= state->shadow_x;
+                    pkt.y -= state->shadow_y;
+                    pkt.z -= 0.02f;
+                    pkt.alpha = state->alpha;
+                    pkt.color = state->color;
+                }
+                fn_1_4AC20(&pkt);
+            }
+            lastX = x;
+            lastY = y;
+            if (mark != NULL) {
+                /* the accent mark is a second quad on the letter, a little nearer to the camera */
+                accent_pkt = pkt;
+                accent_pkt.x += state->scale_x * (mark->unk_8 * font->width);
+                if (c >= 'A' && c <= 'Z') {
+                    accent_pkt.y += state->scale_y * (mark->unk_10 * font->height);
+                } else {
+                    accent_pkt.y += state->scale_y * (mark->unk_C * font->height);
+                }
+                accent_pkt.z -= 0.04f;
+                accent_pkt.u0 = mark->unk_0 * font->unk_1C;
+                accent_pkt.v0 = mark->unk_2 * font->unk_20;
+                accent_pkt.u1 = mark->unk_4 * font->unk_1C;
+                accent_pkt.v1 = mark->unk_6 * font->unk_20;
+                accent_pkt.scale_x *= mark->unk_14;
+                accent_pkt.scale_y *= mark->unk_18;
+                accent_pkt.flags |= mark->unk_1C;
+                fn_1_4AC20(&accent_pkt);
+            }
+        }
+        state->x += spacing + (state->spacing + (s32)(adv & 0xFFFF) * state->scale_x);
+    }
+
+    switch (state->align & 0x18) {
+    case 0:
+        break;
+    case 8:
+        state->y += fn_1_4B090(s) / 2.0f;
+        break;
+    case 0x10:
+        state->y += fn_1_4B090(s);
+        break;
+    }
+}
+#else
 void fn_1_4A0D8(const char *s) {
     static const FontColor shadow_color = {0, 0, 0, 0};
     FontPacket pkt;
@@ -2017,6 +2357,7 @@ void fn_1_4A0D8(const char *s) {
         break;
     }
 }
+#endif
 /* fzgx:end fn_1_4A0D8 */
 
 /* fzgx:begin fn_1_4AC20 */
@@ -2194,6 +2535,9 @@ f32 fn_1_4B1D4(s32 mode, const char *str) {
     u32 c;
     u16 ch;
     s32 n;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    u32 latin;
+#endif
 
     s = (u8 *)str;
     p = &lbl_1_bss_4B9CC;
@@ -2240,9 +2584,16 @@ f32 fn_1_4B1D4(s32 mode, const char *str) {
     while ((ch = *(cp = s + i)) != 0) {
         state = &lbl_1_bss_4B9CC;
         c = ch;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        /* PAL maps the case through fn_1_4E3D0 (it also covers the accented letters 0xE0-0xFE) */
+        if (state->flags & 0x20000000) {
+            c = (u8)fn_1_4E3D0((u8)c);
+        }
+#else
         if ((state->flags & 0x20000000) && (u16)c >= 'a' && (u16)c <= 'z') {
             c = ch - 0x20;
         }
+#endif
         if (newline) {
             newline = 0;
             lines++;
@@ -2250,6 +2601,24 @@ f32 fn_1_4B1D4(s32 mode, const char *str) {
         if (doWidth) {
             adv = fn_1_49F08(c, state, font) & 0xFFFF;
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        /* PAL: a byte from 0xA0 is a single-byte Latin letter (as in fn_1_4A0D8); outside the font's range it counts as nothing */
+        if ((u16)c >= 0xA0) {
+            latin = fn_1_4E440(cp, state->font);
+            if (font->image != -1 && (latin == ' ' || latin < (u32)font->first || latin > (u32)font->last)) {
+                adv = fn_1_4A140(' ', state, font) & 0xFFFF;
+                /* Skip glyph accumulation: the byte is not drawn. */
+                goto next;
+            }
+            c = (u16)latin;
+            if (state->flags & 0x20000000) {
+                c = (u8)fn_1_4E3D0((u8)c);
+            }
+            adv = fn_1_4A140(c, state, font) & 0xFFFF;
+            /* Join the width / count accumulation below. */
+            goto accumulate;
+        }
+#endif
         if ((u16)c < 0x80) {
             if (font->image == -1) {
                 c = fn_1_499BC(cp);
@@ -2326,6 +2695,9 @@ f32 fn_1_4B1D4(s32 mode, const char *str) {
                 adv = fn_1_49F08(c, state, font) & 0xFFFF;
             }
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    accumulate:
+#endif
         if (doWidth) {
             width += p->spacing + (f32)(state->scale_x * (adv * font->scale));
         } else if (doCount) {
@@ -3321,3 +3693,395 @@ static void font_test(void) {
     fn_1_4AE0C("%s", "It's Font\nTest.");
 }
 /* fzgx:end fn_1_4DCB8 */
+
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL-only text helpers of fn_1_4A0D8 / fn_1_4B1D4. Host-only C read against the retail PAL asm (asmcheck for each), not built by MWCC for
+ * PAL, so there is no device marker. The tables are PAL .rodata 1100..26A0 (the glyph advance tables, strings in .data) and PAL .data
+ * 1CAC0..1CF00 (the accent tables); the retail names are kept in the comments. */
+
+/* PAL .rodata, one advance table per font (retail: base 0xFD0 plus the offset of the jump table's block). The fonts are the same ones as
+ * the USA tables of fn_1_49F08; PAL adds a '!' and the Latin-1 singles to font 42's table, two spaces to font 8's, and changes one 'b' of
+ * fonts 5 and 6 */
+static const FontKern fzgx_pal_kern_1100[] = {
+    {" ", 0, 13}, {"'", 7, 13}, {"!", 8, 12}, {"\201A", 1, 11}, {"\201B", 1, 12}, {"\201C", 2, 7},
+    {"\201D", 2, 7}, {"\201E", 8, 9}, {"\201L", 8, 9}, {"\201e", 16, 8}, {"\201f", 1, 8}, {"\201g", 13, 11},
+    {"\201h", 1, 11}, {"\201j", 1, 10}, {"\201i", 12, 10}, {"\201|", 6, 14}, {"\201I", 8, 12}, {"\201F", 8, 12},
+    {"\241", 3, 7}, {"\242", 1, 14}, {"\243", 2, 16}, {"\244", 1, 14}, {"\245", 1, 16}, {"\246", 3, 6},
+    {"\251", 1, 18}, {"\252", 1, 10}, {"\253", 2, 14}, {"\254", 1, 14}, {"\255", 1, 13}, {"\256", 1, 18},
+    {"\257", 2, 11}, {"\262", 1, 11}, {"\263", 1, 11}, {"\265", 2, 14}, {"\267", 3, 7}, {"\270", 3, 9},
+    {"\271", 2, 8}, {"\272", 1, 10}, {"\273", 2, 14}, {"\274", 1, 18}, {"\275", 2, 18}, {"\276", 2, 18},
+    {"\277", 2, 15}, {"\300", 1, 17}, {"\301", 1, 17}, {"\302", 1, 17}, {"\303", 1, 17}, {"\304", 1, 17},
+    {"\305", 1, 17}, {"\306", 1, 20}, {"\307", 1, 17}, {"\310", 2, 15}, {"\311", 2, 15}, {"\312", 2, 15},
+    {"\313", 2, 15}, {"\314", 1, 10}, {"\315", 1, 10}, {"\316", 1, 10}, {"\317", 1, 10}, {"\320", 1, 18},
+    {"\321", 2, 16}, {"\322", 2, 17}, {"\323", 2, 17}, {"\324", 2, 17}, {"\325", 2, 17}, {"\326", 2, 17},
+    {"\330", 2, 17}, {"\331", 2, 16}, {"\332", 2, 16}, {"\333", 2, 16}, {"\334", 2, 16}, {"\335", 1, 16},
+    {"\336", 2, 15}, {"\337", 2, 13}, {"\340", 1, 15}, {"\341", 1, 15}, {"\342", 1, 15}, {"\343", 1, 15},
+    {"\344", 1, 15}, {"\345", 1, 15}, {"\346", 1, 20}, {"\347", 1, 14}, {"\350", 1, 15}, {"\351", 1, 15},
+    {"\352", 1, 15}, {"\353", 1, 15}, {"\354", 1, 9}, {"\355", 1, 10}, {"\356", 1, 9}, {"\357", 1, 10},
+    {"\360", 2, 14}, {"\361", 2, 14}, {"\362", 1, 15}, {"\363", 1, 15}, {"\364", 1, 15}, {"\365", 1, 15},
+    {"\366", 1, 15}, {"\370", 1, 15}, {"\371", 2, 14}, {"\372", 2, 14}, {"\373", 2, 14}, {"\374", 2, 14},
+    {"\375", 1, 14}, {"\376", 2, 14}, {"\377", 1, 14}, {"\202\201", 5, 15}, {"\202\202", 5, 15}, {"\202\203", 5, 15},
+    {"\202\204", 4, 16}, {"\202\205", 5, 15}, {"\202\206", 7, 11}, {"\202\207", 4, 16}, {"\202\210", 5, 15}, {"\202\211", 9, 7},
+    {"\202\212", 6, 10}, {"\202\213", 6, 15}, {"\202\214", 9, 7}, {"\202\215", 3, 20}, {"\202\216", 5, 15}, {"\202\217", 4, 16},
+    {"\202\220", 5, 15}, {"\202\221", 4, 16}, {"\202\222", 7, 11}, {"\202\223", 5, 14}, {"\202\224", 7, 11}, {"\202\225", 5, 15},
+    {"\202\226", 5, 15}, {"\202\227", 2, 21}, {"\202\230", 5, 15}, {"\202\231", 5, 15}, {"\202\232", 5, 15}, {"\202`", 4, 17},
+    {"\202a", 5, 16}, {"\202b", 4, 17}, {"\202c", 4, 18}, {"\202d", 5, 15}, {"\202e", 5, 15}, {"\202f", 4, 17},
+    {"\202g", 4, 17}, {"\202h", 9, 7}, {"\202i", 5, 12}, {"\202j", 5, 17}, {"\202k", 6, 14}, {"\202l", 2, 20},
+    {"\202m", 4, 17}, {"\202n", 4, 18}, {"\202o", 5, 16}, {"\202p", 4, 18}, {"\202q", 5, 16}, {"\202r", 6, 15},
+    {"\202s", 6, 14}, {"\202t", 4, 17}, {"\202u", 5, 17}, {"\202v", 1, 23}, {"\202w", 3, 18}, {"\202x", 4, 17},
+    {"\202y", 4, 16}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_15F0[] = {
+    {"0", 0, 22}, {"1", 0, 22}, {"2", 0, 22}, {"3", 0, 22}, {"4", 0, 22}, {"5", 0, 22},
+    {"6", 0, 22}, {"7", 0, 22}, {"8", 0, 22}, {"9", 0, 22}, {":", 0, 22}, {";", 0, 22},
+    {"<", 0, 9}, {"=", 0, 13}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_1668[] = {
+    {"0", 0, 22}, {"1", 0, 22}, {"2", 0, 22}, {"3", 0, 22}, {"4", 0, 22}, {"5", 0, 22},
+    {"6", 0, 22}, {"7", 0, 22}, {"8", 0, 22}, {"9", 0, 22}, {":", 0, 22}, {";", 0, 22},
+    {"<", 0, 9}, {"=", 0, 13}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_16E0[] = {
+    {"A", 1, 14}, {"B", 2, 12}, {"C", 2, 12}, {"D", 2, 12}, {"E", 2, 12}, {"F", 2, 12},
+    {"G", 2, 12}, {"H", 1, 14}, {"I", 4, 8}, {"J", 2, 12}, {"K", 1, 14}, {"L", 2, 12},
+    {"M", 1, 14}, {"N", 1, 14}, {"O", 2, 12}, {"P", 2, 12}, {"Q", 2, 12}, {"R", 2, 12},
+    {"S", 2, 12}, {"T", 2, 12}, {"U", 1, 14}, {"V", 1, 14}, {"W", 1, 14}, {"X", 1, 14},
+    {"Y", 1, 14}, {"Z", 2, 12}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_17B8[] = {
+    {"A", 0, 25}, {"B", 0, 23}, {"C", 0, 23}, {"D", 0, 23}, {"E", 0, 18}, {"F", 0, 17},
+    {"G", 0, 23}, {"H", 0, 23}, {"I", 0, 11}, {"J", 0, 15}, {"K", 0, 24}, {"L", 0, 17},
+    {"M", 0, 29}, {"N", 0, 21}, {"O", 0, 23}, {"P", 0, 21}, {"Q", 0, 23}, {"R", 0, 22},
+    {"S", 0, 24}, {"T", 0, 23}, {"U", 0, 23}, {"V", 0, 25}, {"W", 0, 31}, {"X", 0, 24},
+    {"Y", 0, 23}, {"Z", 0, 19}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_1890[] = {
+    {"A", 0, 11}, {"B", 0, 11}, {"C", 0, 11}, {"D", 0, 11}, {"E", 0, 9}, {"F", 0, 9},
+    {"G", 0, 11}, {"H", 0, 11}, {"I", 0, 6}, {"J", 0, 8}, {"K", 0, 11}, {"L", 0, 8},
+    {"M", 0, 13}, {"N", 0, 11}, {"O", 0, 11}, {"P", 0, 11}, {"Q", 0, 11}, {"R", 0, 11},
+    {"S", 0, 11}, {"T", 0, 11}, {"U", 0, 11}, {"V", 0, 11}, {"W", 0, 15}, {"X", 0, 11},
+    {"Y", 0, 11}, {"Z", 0, 9}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_1968[] = {
+    {"0", 0, 16}, {"1", 0, 16}, {"2", 0, 16}, {"3", 0, 16}, {"4", 0, 16}, {"5", 0, 16},
+    {"6", 0, 16}, {"7", 0, 16}, {"8", 0, 16}, {"9", 0, 16}, {":", 0, 8}, {";", 0, 14},
+    {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_19D0[] = {
+    {",", 0, 13}, {"-", 0, 13}, {".", 0, 13}, {"/", 0, 13}, {"0", 0, 13}, {"1", 0, 13},
+    {"2", 0, 13}, {"3", 0, 13}, {"4", 0, 13}, {"5", 0, 13}, {"6", 0, 13}, {"7", 0, 13},
+    {"8", 0, 13}, {"9", 0, 13}, {":", 0, 13}, {";", 0, 13}, {"[", 0, 13}, {"]", 0, 13},
+    {"_", 0, 13}, {"\?", 0, 13}, {" ", 0, 13}, {"A", 0, 13}, {"B", 0, 13}, {"C", 0, 13},
+    {"D", 0, 13}, {"E", 0, 13}, {"F", 0, 13}, {"G", 0, 13}, {"H", 0, 13}, {"I", 0, 6},
+    {"J", 0, 13}, {"K", 0, 13}, {"L", 0, 13}, {"M", 0, 15}, {"N", 0, 13}, {"O", 0, 13},
+    {"P", 0, 13}, {"Q", 0, 13}, {"R", 0, 13}, {"S", 0, 13}, {"T", 0, 13}, {"U", 0, 13},
+    {"V", 0, 13}, {"W", 0, 15}, {"X", 0, 13}, {"Y", 0, 13}, {"Z", 0, 13}, {"[", 0, 5},
+    {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_1B58[] = {
+    {",", 0, 9}, {"-", 0, 9}, {".", 0, 9}, {"/", 0, 9}, {"0", 0, 9}, {"1", 0, 9},
+    {"2", 0, 9}, {"3", 0, 9}, {"4", 0, 9}, {"5", 0, 9}, {"6", 0, 9}, {"7", 0, 9},
+    {"8", 0, 9}, {"9", 0, 9}, {":", 0, 9}, {";", 0, 9}, {"[", 0, 9}, {"]", 0, 9},
+    {"_", 0, 9}, {"\?", 0, 9}, {" ", 0, 9}, {"A", 0, 9}, {"B", 0, 9}, {"C", 0, 9},
+    {"D", 0, 9}, {"E", 0, 9}, {"F", 0, 9}, {"G", 0, 9}, {"H", 0, 9}, {"I", 0, 5},
+    {"J", 0, 9}, {"K", 0, 9}, {"L", 0, 9}, {"M", 0, 11}, {"N", 0, 9}, {"O", 0, 9},
+    {"P", 0, 9}, {"Q", 0, 9}, {"R", 0, 9}, {"S", 0, 9}, {"T", 0, 9}, {"U", 0, 9},
+    {"V", 0, 9}, {"W", 0, 11}, {"X", 0, 9}, {"Y", 0, 9}, {"Z", 0, 9}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_1CD8[] = {
+    {"0", 0, 25}, {"1", 0, 25}, {"2", 0, 25}, {"3", 0, 25}, {"4", 0, 25}, {"5", 0, 25},
+    {"6", 0, 25}, {"7", 0, 25}, {"8", 0, 25}, {"9", 0, 25}, {":", -3, 7}, {";", -3, 5},
+    {"<", -3, 9}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_1D48[] = {
+    {"0", 0, 17}, {"1", 0, 17}, {"2", 0, 17}, {"3", 0, 17}, {"4", 0, 17}, {"5", 0, 17},
+    {"6", 0, 17}, {"7", 0, 17}, {"8", 0, 17}, {"9", 0, 17}, {":", -2, 5}, {";", -2, 3},
+    {"<", -2, 6}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_1DB8[] = {
+    {"0", 0, 26}, {"1", 0, 26}, {"2", 0, 26}, {"3", 0, 26}, {"4", 0, 26}, {"5", 0, 26},
+    {"6", 0, 26}, {"7", 0, 26}, {"8", 0, 26}, {"9", 0, 26}, {":", -3, 12}, {";", -3, 8},
+    {"<", -3, 10}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_1E28[] = {
+    {" ", 0, 12}, {"!", 0, 2}, {" ", 0, 12}, {" ", 0, 12}, {" ", 0, 12}, {" ", 0, 12},
+    {"&", 0, 10}, {"'", 0, 2}, {"(", 0, 4}, {")", 0, 4}, {" ", 0, 12}, {" ", 0, 12},
+    {",", 0, 2}, {"-", 0, 6}, {".", 0, 2}, {"/", 0, 6}, {"0", 0, 8}, {"1", 0, 6},
+    {"2", 0, 8}, {"3", 0, 8}, {"4", 0, 8}, {"5", 0, 8}, {"6", 0, 8}, {"7", 0, 8},
+    {"8", 0, 8}, {"9", 0, 8}, {":", 0, 2}, {";", 0, 2}, {"[", 0, 4}, {"]", 0, 4},
+    {"_", 0, 6}, {"\?", 0, 6}, {" ", 0, 12}, {"A", 0, 10}, {"B", 0, 8}, {"C", 0, 8},
+    {"D", 0, 8}, {"E", 0, 6}, {"F", 0, 6}, {"G", 0, 8}, {"H", 0, 8}, {"I", 0, 6},
+    {"J", 0, 6}, {"K", 0, 8}, {"L", 0, 6}, {"M", 0, 8}, {"N", 0, 8}, {"O", 0, 8},
+    {"P", 0, 8}, {"Q", 0, 8}, {"R", 0, 8}, {"S", 0, 8}, {"T", 0, 8}, {"U", 0, 8},
+    {"V", 0, 10}, {"W", 0, 10}, {"X", 0, 8}, {"Y", 0, 8}, {"Z", 0, 8}, {" ", 0, 12},
+    {" ", 0, 12}, {" ", 0, 12}, {" ", 0, 12}, {" ", 0, 12}, {" ", 0, 12}, {"a", 0, 8},
+    {"b", 0, 8}, {"c", 0, 8}, {"d", 0, 8}, {"e", 0, 8}, {"f", 0, 6}, {"g", 0, 8},
+    {"h", 0, 6}, {"i", 0, 2}, {"j", 0, 4}, {"k", 0, 8}, {"l", 0, 6}, {"m", 0, 10},
+    {"n", 0, 8}, {"o", 0, 8}, {"p", 0, 8}, {"q", 0, 8}, {"r", 0, 6}, {"s", 0, 6},
+    {"t", 0, 6}, {"u", 0, 6}, {"v", 0, 8}, {"w", 0, 8}, {"x", 0, 8}, {"y", 0, 8},
+    {"z", 0, 6}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_2108[] = {
+    {" ", 0, 12}, {"!", 10, 4}, {" ", 0, 24}, {" ", 0, 24}, {" ", 0, 24}, {" ", 0, 24},
+    {"&", 4, 16}, {"'", 9, 6}, {"(", 8, 8}, {")", 8, 8}, {" ", 0, 24}, {" ", 0, 24},
+    {",", 9, 6}, {"-", 5, 14}, {".", 10, 4}, {"/", 5, 14}, {"0", 4, 16}, {"1", 7, 10},
+    {"2", 3, 18}, {"3", 4, 16}, {"4", 3, 18}, {"5", 4, 16}, {"6", 4, 16}, {"7", 4, 16},
+    {"8", 4, 16}, {"9", 4, 16}, {" ", 10, 4}, {" ", 10, 4}, {" ", 9, 6}, {" ", 9, 6},
+    {" ", 5, 14}, {" ", 4, 16}, {" ", 4, 16}, {"A", 1, 22}, {"B", 2, 20}, {"C", 3, 18},
+    {"D", 2, 20}, {"E", 3, 18}, {"F", 3, 18}, {"G", 2, 20}, {"H", 1, 22}, {"I", 7, 10},
+    {"J", 2, 20}, {"K", 1, 22}, {"L", 3, 18}, {"M", 1, 22}, {"N", 1, 22}, {"O", 3, 18},
+    {"P", 2, 20}, {"Q", 2, 20}, {"R", 1, 22}, {"S", 4, 16}, {"T", 3, 18}, {"U", 1, 22},
+    {"V", 1, 22}, {"W", 1, 22}, {"X", 1, 22}, {"Y", 1, 22}, {"Z", 3, 18}, {" ", 3, 18},
+    {" ", 0, 24}, {" ", 0, 24}, {" ", 0, 24}, {" ", 0, 24}, {" ", 0, 24}, {"a", 3, 18},
+    {"b", 3, 18}, {"c", 5, 14}, {"d", 3, 18}, {"e", 5, 14}, {"f", 5, 14}, {"g", 4, 16},
+    {"h", 2, 20}, {"i", 8, 8}, {"j", 7, 10}, {"k", 3, 18}, {"l", 8, 8}, {"m", 1, 22},
+    {"n", 2, 20}, {"o", 4, 16}, {"p", 3, 18}, {"q", 3, 18}, {"r", 4, 16}, {"s", 6, 14},
+    {"t", 6, 12}, {"u", 2, 20}, {"v", 3, 18}, {"w", 1, 22}, {"x", 2, 20}, {"y", 2, 20},
+    {"z", 5, 14}, {" ", 0, 24}, {" ", 0, 24}, {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_23F8[] = {
+    {" ", 0, 18}, {"!", 6, 6}, {" ", 0, 18}, {" ", 0, 18}, {" ", 0, 18}, {" ", 0, 18},
+    {"&", 1, 15}, {"'", 6, 6}, {"(", 6, 6}, {")", 6, 6}, {" ", 0, 18}, {"+", 3, 12},
+    {",", 0, 18}, {"-", 3, 12}, {".", 0, 14}, {"/", 5, 8}, {"0", 1, 16}, {"1", 6, 6},
+    {"2", 1, 16}, {"3", 1, 16}, {"4", 1, 16}, {"5", 1, 16}, {"6", 1, 16}, {"7", 1, 16},
+    {"8", 1, 16}, {"9", 1, 16}, {":", 6, 6}, {";", 6, 6}, {"[", 6, 6}, {"]", 6, 6},
+    {"_", 2, 14}, {"\?", 1, 16}, {" ", 0, 18}, {"A", 1, 16}, {"B", 1, 16}, {"C", 1, 16},
+    {"D", 1, 16}, {"E", 1, 16}, {"F", 1, 16}, {"G", 1, 16}, {"H", 1, 16}, {"I", 6, 6},
+    {"J", 1, 16}, {"K", 1, 16}, {"L", 1, 16}, {"M", 1, 16}, {"N", 1, 16}, {"O", 1, 16},
+    {"P", 1, 16}, {"Q", 1, 16}, {"R", 1, 16}, {"S", 1, 16}, {"T", 1, 16}, {"U", 1, 16},
+    {"V", 1, 16}, {"W", 1, 16}, {"X", 1, 16}, {"Y", 1, 16}, {"Z", 1, 16}, {" ", 0, 18},
+    {" ", 0, 18}, {" ", 0, 18}, {" ", 0, 18}, {" ", 0, 18}, {" ", 0, 18}, {"a", 0, 18},
+    {"b", 4, 10}, {"c", 4, 10}, {"d", 0, 18}, {"e", 0, 18}, {"f", 0, 18}, {"g", 0, 18},
+    {"h", 0, 18}, {"i", 6, 6}, {"j", 0, 18}, {"k", 0, 18}, {"l", 0, 18}, {"m", 0, 18},
+    {"n", 4, 10}, {"o", 0, 18}, {"p", 0, 18}, {"q", 0, 18}, {"r", 0, 18}, {"s", 0, 18},
+    {"", 0, 0},
+};
+static const FontKern fzgx_pal_kern_26A0[] = {
+    {" ", 0, 18}, {"!", 7, 4}, {"\"", 4, 10}, {" ", 0, 18}, {" ", 0, 18}, {" ", 0, 18},
+    {"&", 1, 15}, {"'", 6, 8}, {"(", 6, 6}, {")", 6, 6}, {" ", 0, 18}, {"+", 3, 12},
+    {",", 0, 18}, {"-", 3, 12}, {".", 0, 14}, {"/", 5, 8}, {"0", 1, 16}, {"1", 1, 16},
+    {"2", 1, 16}, {"3", 1, 16}, {"4", 1, 16}, {"5", 1, 16}, {"6", 1, 16}, {"7", 1, 16},
+    {"8", 1, 16}, {"9", 1, 16}, {":", 7, 4}, {";", 7, 4}, {"[", 6, 6}, {"]", 6, 6},
+    {"_", 2, 14}, {"\?", 1, 16}, {" ", 0, 18}, {"A", 1, 16}, {"B", 1, 16}, {"C", 1, 16},
+    {"D", 1, 16}, {"E", 1, 16}, {"F", 1, 16}, {"G", 1, 16}, {"H", 1, 16}, {"I", 6, 6},
+    {"J", 1, 16}, {"K", 1, 16}, {"L", 1, 16}, {"M", 1, 16}, {"N", 1, 16}, {"O", 1, 16},
+    {"P", 1, 16}, {"Q", 1, 16}, {"R", 1, 16}, {"S", 1, 16}, {"T", 1, 16}, {"U", 1, 16},
+    {"V", 1, 16}, {"W", 1, 16}, {"X", 1, 16}, {"Y", 1, 16}, {"Z", 1, 16}, {" ", 0, 18},
+    {" ", 0, 18}, {" ", 0, 18}, {" ", 0, 18}, {" ", 0, 18}, {" ", 0, 18}, {"a", 0, 18},
+    {"b", 4, 10}, {"c", 4, 10}, {"d", 0, 18}, {"e", 0, 18}, {"f", 0, 18}, {"g", 0, 18},
+    {"h", 0, 18}, {"i", 7, 4}, {"j", 0, 18}, {"k", 0, 18}, {"l", 0, 18}, {"m", 0, 18},
+    {"n", 4, 10}, {"o", 0, 18}, {"p", 0, 18}, {"q", 0, 18}, {"r", 0, 18}, {"s", 0, 18},
+    {"", 0, 0},
+};
+
+/* PAL .data 1CAC0: for a byte 0xA0..0xFF the row (0..13) of the accent record of its mark (0: none); 1CB20: the letter without its mark */
+static const u8 fzgx_pal_accent_slot[96] = {
+    0x00, 0x0D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x0B, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0C, 0x01, 0x02, 0x03, 0x04,
+    0x05, 0x06, 0x00, 0x08, 0x01, 0x02, 0x03, 0x05, 0x01, 0x02, 0x03, 0x05,
+    0x00, 0x04, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x00, 0x01, 0x02, 0x03,
+    0x05, 0x02, 0x00, 0x0A, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x00, 0x09,
+    0x01, 0x02, 0x03, 0x05, 0x01, 0x02, 0x03, 0x05, 0x00, 0x04, 0x01, 0x02,
+    0x03, 0x04, 0x05, 0x00, 0x00, 0x01, 0x02, 0x03, 0x05, 0x02, 0x00, 0x05,
+};
+static const u8 fzgx_pal_accent_base[96] = {
+    0x00, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x2E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3F, 0x41, 0x41, 0x41, 0x41,
+    0x41, 0x41, 0x00, 0x43, 0x45, 0x45, 0x45, 0x45, 0x49, 0x49, 0x49, 0x49,
+    0x44, 0x4E, 0x4F, 0x4F, 0x4F, 0x4F, 0x4F, 0x78, 0x4F, 0x55, 0x55, 0x55,
+    0x55, 0x59, 0x00, 0x53, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x00, 0x63,
+    0x65, 0x65, 0x65, 0x65, 0x69, 0x69, 0x69, 0x69, 0x64, 0x6E, 0x6F, 0x6F,
+    0x6F, 0x6F, 0x6F, 0x78, 0x6F, 0x75, 0x75, 0x75, 0x75, 0x79, 0x00, 0x79,
+};
+static const FzgxPalAccent fzgx_pal_accent_a[14] = {
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0},
+    {96, 120, 120, 144, 0.0f, 0.0f, -0.25f, 1.0f, 1.0f, 0},
+    {96, 120, 120, 144, 0.0f, 0.0f, -0.25f, 1.0f, 1.0f, 524288},
+    {48, 120, 72, 144, 0.0f, 0.0f, -0.25f, 1.0f, 1.0f, 0},
+    {192, 168, 216, 192, 0.0f, 0.0f, -0.25f, 1.0f, 1.0f, 0},
+    {168, 168, 192, 192, 0.0f, 0.0f, -0.25f, 1.0f, 1.0f, 0},
+    {168, 144, 192, 168, 0.28f, -0.1f, -0.35f, 0.3f, 0.3f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0},
+    {168, 48, 192, 72, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1572864},
+    {24, 0, 48, 24, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1048576},
+};
+static const FzgxPalAccent fzgx_pal_accent_b[14] = {
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0},
+    {72, 90, 90, 108, 0.0f, 0.0f, -0.32f, 1.0f, 1.0f, 0},
+    {72, 90, 90, 108, 0.0f, 0.0f, -0.32f, 1.0f, 1.0f, 524288},
+    {0, 90, 18, 108, 0.0f, 0.0f, -0.32f, 1.0f, 1.0f, 0},
+    {90, 90, 108, 108, 0.0f, 0.0f, -0.32f, 1.0f, 1.0f, 0},
+    {36, 0, 54, 18, 0.0f, 0.0f, -0.32f, 1.0f, 1.0f, 0},
+    {198, 54, 216, 72, 0.28f, -0.1f, -0.42f, 0.3f, 0.3f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0},
+    {0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0},
+    {126, 36, 144, 54, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1572864},
+    {18, 0, 36, 18, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1048576},
+};
+
+u32 fn_1_4A140(u32 c, const FontState *state, const FontInfo *font) {
+    const FontKern *entry;
+    u32 adv;
+    s32 found;
+    const u8 *str;
+    u16 ch;
+    u8 b;
+
+    adv = font->width;
+    if ((u16)c == ' ') {
+        return adv * state->space_scale;
+    }
+    if (!(state->flags & 0x80000000)) {
+        return adv;
+    }
+    entry = NULL;
+    found = 0;
+    switch (state->font) {
+    case 5: entry = fzgx_pal_kern_23F8; break;
+    case 6: entry = fzgx_pal_kern_26A0; break;
+    case 42: entry = fzgx_pal_kern_1100; break;
+    case 7: entry = fzgx_pal_kern_1E28; break;
+    case 8: entry = fzgx_pal_kern_2108; break;
+    case 33: entry = fzgx_pal_kern_16E0; break;
+    case 10: entry = fzgx_pal_kern_15F0; break;
+    case 29: entry = fzgx_pal_kern_17B8; break;
+    case 30: entry = fzgx_pal_kern_1890; break;
+    case 18: entry = fzgx_pal_kern_1968; break;
+    case 21: entry = fzgx_pal_kern_19D0; break;
+    case 22: entry = fzgx_pal_kern_1B58; break;
+    case 19: entry = fzgx_pal_kern_1668; break;
+    case 25: entry = fzgx_pal_kern_1CD8; break;
+    case 41: entry = fzgx_pal_kern_1DB8; break;
+    case 36: entry = fzgx_pal_kern_1D48; break;
+    }
+    if (entry != NULL) {
+        ch = (u16)c;
+        /* the 0x86A0..0x86FF run is the PAL font's copy of the single bytes 0xA0..0xFF */
+        if (ch >= 0x86A0 && ch <= 0x86FF) {
+            ch = (u16)(ch - 0x8600);
+        }
+        if (ch >= 0xA0 && ch <= 0xFF) {
+            for (; entry->width != 0; entry++) {
+                b = entry->glyph[0];
+                if (b >= 0xA0 && b == ch) {
+                    found = 1;
+                    break;
+                }
+            }
+        } else if (ch >= 0x80) {
+            /* a two-byte character: match both bytes */
+            for (; entry->width != 0; entry++) {
+                str = (const u8 *)entry->glyph;
+                if (str[0] >= 0x80 && ch == (u16)((str[0] << 8) | str[1])) {
+                    found = 1;
+                    break;
+                }
+            }
+        } else {
+            for (; entry->width != 0; entry++) {
+                b = entry->glyph[0];
+                if (b <= 0x80 && b == ch) {
+                    found = 1;
+                    break;
+                }
+            }
+        }
+        if (found) {
+            adv = ((u32)(s32)entry->x << 16) | (u32)(s32)entry->width;
+        }
+    }
+    return adv;
+}
+
+/* The font's kana (or PAL symbol) table: looks *code up in font->kana. On a hit *advance is its advance (fn_1_4A140) and *image the
+ * texture cell of the glyph; *code is cleared unless the cell is -1. *image starts as -2 (not found); *kana is where the search stopped.
+ * PAL's replacement of the static get_tex_id of fn_1_4A0D8 (which reported the error and returned -1). */
+void fn_1_4B14C(const FontInfo *font, const FontState *state, s32 *image, u16 *code, u32 *advance, const u16 **kana) {
+    const u16 *p;
+    s32 i;
+
+    *image = -2;
+    p = font->kana;
+    i = 0;
+    for (; *p != 0; i++, p++) {
+        if (*p == *code) {
+            *advance = fn_1_4A140(*code, state, font);
+            *image = font->kana_image[i];
+            if (*image != -1) {
+                *code = 0;
+            }
+            break;
+        }
+    }
+    *kana = p;
+}
+
+/* upper case of a byte: 'a'..'z' and 0xE0..0xFE (the Latin-1 letters and 0xF7) lose 0x20; other values are returned as they are (the
+ * result is not masked to a byte: the callers mask it) */
+u32 fn_1_4E3D0(u32 c) {
+    u8 b = (u8)c;
+
+    if (b >= 'a' && b <= 'z') {
+        return c - 0x20;
+    }
+    if (b < 0xE0 || b > 0xFE) {
+        return c;
+    }
+    return c - 0x20;
+}
+
+/* the row (0..13) of the accent record of the mark on the byte at *text (see fn_1_4E478), 0 for a byte below 0xA0 */
+u32 fn_1_4E408(const u8 *text) {
+    u8 b = *text;
+
+    if (b < 0x7A) {
+        return 0;
+    }
+    if (b < 0xA0) {
+        return 0;
+    }
+    return fzgx_pal_accent_slot[b - 0xA0];
+}
+
+/* the character an accented single byte stands for: below 0xA0 the byte itself, in font 42 (the 0x86xx run of the glyph table) the byte
+ * + 0x8600, otherwise the letter without its mark (0 when it has none) */
+u32 fn_1_4E440(const u8 *text, s32 font) {
+    u32 b = *text;
+
+    if (b < 0xA0) {
+        return b;
+    }
+    if (font == 42) {
+        return b + 0x8600;
+    }
+    return fzgx_pal_accent_base[b - 0xA0];
+}
+
+/* the accent record of row `slot` for a font: fonts 5 and 6 use table b, font 8 table a, every other font none (NULL). The character
+ * argument is not used. */
+const FzgxPalAccent *fn_1_4E478(u32 c, s32 font, s32 slot) {
+    (void)c;
+    if (font == 7) {
+        return NULL;
+    }
+    if (font < 7) {
+        if (font >= 5) {
+            return &fzgx_pal_accent_b[slot];
+        }
+        return NULL;
+    }
+    if (font >= 9) {
+        return NULL;
+    }
+    return &fzgx_pal_accent_a[slot];
+}
+#endif

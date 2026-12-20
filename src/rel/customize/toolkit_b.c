@@ -869,6 +869,49 @@ void fzgx_pool_fn_3_1C278_colors(fn_3_1C278_Fn3_1C278_Rgba *c) {
 }
 #pragma section code_type ".text"
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL weight panel (retail fn_3_1C44C / fn_3_1CB0C): other x positions and label scale, the three labels through fn_1_4CF3C with a maximum width of 54 in
+   the console language (language 5 reads the text of language 0), the weight bar through fn_1_136E04. */
+#define TB_PANEL_NAME_X 446.0f
+#define TB_PANEL_LABEL_X 390.0f
+#define TB_PANEL_LABEL_SCALE_X 0.40625f
+extern void fn_1_4CF3C(const char *, f32, ...);
+extern char *fn_1_13F72C(f32 farg0, s16 arg0, char *arg1);
+
+/* PAL only (retail fn_1_136E04): fn_1_136714 plus a maximum width; the weight bar number is printed through fn_1_4CF3C. */
+void fn_1_136E04(f32 arg0, f32 arg1, f32 max_width, f32 alpha, s32 count, s32 x, s32 y, s32 style, void *color) {
+    f32 value;
+    char buffer[64];
+
+    fn_1_49410();
+    fn_1_495FC();
+    fn_1_495B0(0x80000000);
+    fn_1_4965C(2);
+    fn_1_495C8((s8)style);
+    fn_1_496FC(x, y);
+    fn_1_4954C(arg0);
+    value = arg1 / 24.0f;
+    fn_1_4955C(value, value);
+    if (color != 0) {
+        fn_1_49738(color);
+    }
+    fn_1_495A0(alpha);
+    if (((struct fn_3_2BFB4_lbl_801A66B4 *)&lbl_801A66B4)->unk_0 != 5) {
+        fn_1_49590(0.5f);
+        fn_1_4955C(0.9f * arg1 / 24.0f, value);
+    }
+    fn_1_4CF3C(fn_1_13F72C(count, (s16)((struct fn_3_2BFB4_lbl_801A66B4 *)&lbl_801A66B4)->unk_0, buffer), max_width);
+}
+
+static void fn_3_1C278_label(s16 line, s16 mode) {
+    fn_1_4CF3C((const char *)fn_3_2B750(line, mode == 5 ? 0 : mode), 54.0f);
+}
+#else
+#define TB_PANEL_NAME_X 441.0f
+#define TB_PANEL_LABEL_X 395.0f
+#define TB_PANEL_LABEL_SCALE_X 0.48749998f
+#endif
+
 void fn_3_1C278(s16 id, s16 a, s16 b, s16 c, void *color, f32 alpha) {
     char text[0x40];
     fn_3_1C278_Fn3_1C278_Packet packet;
@@ -930,12 +973,12 @@ void fn_3_1C278(s16 id, s16 a, s16 b, s16 c, void *color, f32 alpha) {
     }
     fn_1_495A0(alpha);
 
-    fn_1_496FC(441.0f, 332.0f);
+    fn_1_496FC(TB_PANEL_NAME_X, 332.0f);
     table = (fn_3_1C278_Fn3_1C278_Entry *)((u8 *)&lbl_3_bss_6D8C0 + 8);
     fn_1_4AE0C((const char *)&lbl_3_data_4B70, fn_1_14EE00(table[a].name, text, mode));
-    fn_1_496FC(441.0f, 345.0f);
+    fn_1_496FC(TB_PANEL_NAME_X, 345.0f);
     fn_1_4AE0C((const char *)&lbl_3_data_4B70, fn_1_14EE00(table[c].name, text, mode));
-    fn_1_496FC(441.0f, 358.0f);
+    fn_1_496FC(TB_PANEL_NAME_X, 358.0f);
     fn_1_4AE0C((const char *)&lbl_3_data_4B70, fn_1_14EE00(table[b].name, text, mode));
 
     count = fn_1_14EF40(a, b, c);
@@ -946,17 +989,26 @@ void fn_3_1C278(s16 id, s16 a, s16 b, s16 c, void *color, f32 alpha) {
     fn_1_495B0(0x80000000);
     fn_1_4965C(2);
     fn_1_4954C(100.0f);
-    fn_1_4955C(0.48749998f, 0.5416667f);
+    fn_1_4955C(TB_PANEL_LABEL_SCALE_X, 0.5416667f);
     if (color != NULL) {
         fn_1_49738(color);
     }
     fn_1_495A0(alpha);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_496FC(TB_PANEL_LABEL_X, 331.0f);
+    fn_3_1C278_label(0x1A, mode);
+    fn_1_496FC(TB_PANEL_LABEL_X, 345.0f);
+    fn_3_1C278_label(0x1D, mode);
+    fn_1_496FC(TB_PANEL_LABEL_X, 359.0f);
+    fn_3_1C278_label(0x1B, mode);
+#else
     fn_1_496FC(395.0f, 331.0f);
     fn_1_4AE0C((const char *)fn_3_2B750(0x1A, 0));
     fn_1_496FC(395.0f, 345.0f);
     fn_1_4AE0C((const char *)fn_3_2B750(0x1D, 0));
     fn_1_496FC(395.0f, 359.0f);
     fn_1_4AE0C((const char *)fn_3_2B750(0x1B, 0));
+#endif
 
     packet = (*(fn_3_1C278_Fn3_1C278_Packet *)&lbl_1_rodata_26F8);
     packet.image = 0x8903;
@@ -984,13 +1036,16 @@ void fn_3_1C278(s16 id, s16 a, s16 b, s16 c, void *color, f32 alpha) {
     fn_1_495A0(alpha);
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
     /* PAL (retail fn_3_1C44C): the weight line is "%s %4dkg\n" (lbl_3_data_86C4; USA lbl_3_data_4B74 "Weight %4dkg\n" is not in the PAL data) with the text of line 32 in the
-    console language. Only this line is mirrored: PAL also draws the other labels through fn_1_4CF3C with a maximum width and the weight bar through its own
-    fn_1_136E04, which have no host C yet. */
+    console language. */
     fn_1_4AE0C("%s %4dkg\n", (const char *)fn_3_2B750(32, mode), count);
 #else
     fn_1_4AE0C((const char *)lbl_3_data_4B74, count);
 #endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_136E04(100.0f, 13.0f, 118.0f, alpha, count, 300, 381, 2, color);
+#else
     fn_1_136714(100.0f, 13.0f, alpha, count, 300, 381, 2, color);
+#endif
 
     icon = (*(fn_3_1C278_Fn3_1C278_Packet *)&lbl_1_rodata_26F8);
     icon.image = 0x890F;
@@ -1192,13 +1247,25 @@ void fn_3_1C8D0(s16 id, void *color, f32 alpha) {
         fn_1_495A0(alpha);
 
         SWAP_KIND(lbl_1_data_416B8[idx][0])
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_496FC(446.0f, 331.0f);
+#else
         fn_1_496FC(441.0f, 331.0f);
+#endif
         fn_1_4AE0C((const char *)&lbl_3_data_4B70, fn_1_14EE00(kind, text, mode));
         SWAP_KIND(lbl_1_data_416B8[idx][1])
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_496FC(446.0f, 345.0f);
+#else
         fn_1_496FC(441.0f, 345.0f);
+#endif
         fn_1_4AE0C((const char *)&lbl_3_data_4B70, fn_1_14EE00(kind, text, mode));
         SWAP_KIND(lbl_1_data_416B8[idx][2])
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_496FC(446.0f, 359.0f);
+#else
         fn_1_496FC(441.0f, 359.0f);
+#endif
         fn_1_4AE0C((const char *)&lbl_3_data_4B70, fn_1_14EE00(kind, text, mode));
 
         fn_1_49410();
@@ -1211,12 +1278,21 @@ void fn_3_1C8D0(s16 id, void *color, f32 alpha) {
             fn_1_49738(color);
         }
         fn_1_495A0(alpha);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_496FC(390.0f, 331.0f);
+        fn_3_1C278_label(0x1A, mode);
+        fn_1_496FC(390.0f, 345.0f);
+        fn_3_1C278_label(0x1D, mode);
+        fn_1_496FC(390.0f, 359.0f);
+        fn_3_1C278_label(0x1B, mode);
+#else
         fn_1_496FC(395.0f, 331.0f);
         fn_1_4AE0C((const char *)fn_3_2B750(0x1A, 0));
         fn_1_496FC(395.0f, 345.0f);
         fn_1_4AE0C((const char *)fn_3_2B750(0x1D, 0));
         fn_1_496FC(395.0f, 359.0f);
         fn_1_4AE0C((const char *)fn_3_2B750(0x1B, 0));
+#endif
 
         BAR(0x8903, 320.0f, 362.0f, 200.0f, 10)
 
@@ -1233,13 +1309,16 @@ void fn_3_1C8D0(s16 id, void *color, f32 alpha) {
         fn_1_495A0(alpha);
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
         /* PAL (retail fn_3_1CB0C): the weight line is "%s %4dkg\n" (lbl_3_data_86C4; USA lbl_3_data_4B74 "Weight %4dkg\n" is not in the PAL data) with the text of line 32 in the
-        console language. Only this line is mirrored: PAL also draws the other labels through fn_1_4CF3C with a maximum width and the weight bar through its own
-        fn_1_136E04, which have no host C yet. */
+        console language. */
         fn_1_4AE0C("%s %4dkg\n", (const char *)fn_3_2B750(32, mode), level);
 #else
         fn_1_4AE0C((const char *)lbl_3_data_4B74, level);
 #endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_136E04(100.0f, 13.0f, 118.0f, alpha, level, 300, 381, 2, color);
+#else
         fn_1_136714(100.0f, 13.0f, alpha, level, 300, 381, 2, color);
+#endif
 
         icon = (*(fn_3_1C8D0_Fn3_1C278_Packet *)&lbl_1_rodata_26F8);
         icon.image = 0x890F;

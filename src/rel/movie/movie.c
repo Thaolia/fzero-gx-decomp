@@ -306,64 +306,77 @@ u32 fn_5_3E74(MovieSubtitle *subtitle);
 void fn_5_3F94(void);
 void fn_5_3FF0(void);
 
+/* PAL host: movie_pal64w_regional.c (the strong definer of most functions) and movie_pal47_regional.c reach this
+ * state by name, so it is one set of external objects; under MWCC and for the other versions it stays file-local. */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#define MOVIE_SHARED
+#else
+#define MOVIE_SHARED static
+#endif
 /* .bss: the player state block, then the module variables in first-use order */
-static MoviePlayer *sPlayer = NULL;     /* 0x00 */
-static s32 sBgmId = 0;                  /* 0x04 */
-static s32 sBgmWait = 0;                /* 0x08 */
-static s32 sBgmFade = 0;                /* 0x0C */
-static s8 sBgmMode = 0;                 /* 0x10 */
-static s8 sBgmSync = 0;                 /* 0x11 */
-static u8 sBufIndex = 0;                /* 0x12 */
-static s8 sLineCount = 0;               /* 0x13 */
-static s8 sCmdIndex = 0;                /* 0x14 */
-static s32 sTimer = 0;                  /* 0x18 */
-static u8 sAdvance = 0;                 /* 0x1C */
-static void (*sPrevMain)(void) = NULL;  /* 0x20 */
-static void (*sPrevDisp)(void) = NULL;  /* 0x24 */
-static uptr sHeap0 = 0;                  /* 0x28 */
-static uptr sHeap1 = 0;                  /* 0x2C */
-static uptr sHeap2 = 0;                  /* 0x30 */
-static uptr sHeap3 = 0;                 /* 0x34 */
+MOVIE_SHARED MoviePlayer *sPlayer = NULL;     /* 0x00 */
+MOVIE_SHARED s32 sBgmId = 0;                  /* 0x04 */
+MOVIE_SHARED s32 sBgmWait = 0;                /* 0x08 */
+MOVIE_SHARED s32 sBgmFade = 0;                /* 0x0C */
+MOVIE_SHARED s8 sBgmMode = 0;                 /* 0x10 */
+MOVIE_SHARED s8 sBgmSync = 0;                 /* 0x11 */
+MOVIE_SHARED u8 sBufIndex = 0;                /* 0x12 */
+MOVIE_SHARED s8 sLineCount = 0;               /* 0x13 */
+MOVIE_SHARED s8 sCmdIndex = 0;                /* 0x14 */
+MOVIE_SHARED s32 sTimer = 0;                  /* 0x18 */
+MOVIE_SHARED u8 sAdvance = 0;                 /* 0x1C */
+MOVIE_SHARED void (*sPrevMain)(void) = NULL;  /* 0x20 */
+MOVIE_SHARED void (*sPrevDisp)(void) = NULL;  /* 0x24 */
+MOVIE_SHARED uptr sHeap0 = 0;                  /* 0x28 */
+MOVIE_SHARED uptr sHeap1 = 0;                  /* 0x2C */
+MOVIE_SHARED uptr sHeap2 = 0;                  /* 0x30 */
+MOVIE_SHARED uptr sHeap3 = 0;                 /* 0x34 */
 /* fn_1_A5AA0 stores two pointers here: 16 bytes on LP64, 8 on PowerPC. */
-static void *sRelInfo[2];               /* 0x38 */
-static s8 sMode;            /* 0x40 */
-static s8 sPauseReq;        /* 0x41 */
-static void *sWork;         /* 0x44 */
-static u8 sDeflicker;       /* 0x48 */
-static s16 sWidth;          /* 0x4A */
-static s16 sHeight;         /* 0x4C */
-static s16 sPosX;           /* 0x4E */
-static s16 sPosY;           /* 0x50 */
-static f32 sScaleX;         /* 0x54 */
-static f32 sScaleY;         /* 0x58 */
-static s8 sKind;            /* 0x5C */
-static s8 sLanguage;        /* 0x5D */
-static s8 sFurigana;        /* 0x5E */
-static s8 sBackground;      /* 0x5F */
-static s8 sSkipMask;        /* 0x60 */
-static s8 sLogo;            /* 0x61 */
-static s8 sPadPort;         /* 0x62 */
-static s16 sVolume;         /* 0x64 */
-static s8 sSubtitles;       /* 0x66 */
-static s8 sFadeMode;        /* 0x67 */
-static f32 sFade;           /* 0x68 */
-static f32 sFadeStep;       /* 0x6C */
-static u32 sTexSizeY;       /* 0x70 */
-static u32 sTexSizeUV;      /* 0x74 */
-static void *sPlaneY[2];    /* 0x78 */
-static void *sPlaneUV[2];   /* 0x80 */
-static GXTexObj sTexY;      /* 0x88 */
-static GXTexObj sTexUV;     /* 0xA8 */
-static u32 sCaptureSize;    /* 0xC8 */
-static void *sCapture;      /* 0xCC */
-static MovieFrame sFrame;   /* 0xD0 */
-static MovieCommand sCommands[100];         /* 0x11C */
-static char sMovieFiles[30][64];            /* 0x374 */
-static char *sSubtitleFiles[30];            /* 0xAF4 */
-static s32 sStaffRoll;      /* 0xB6C */
-static ARQRequest sArq;     /* 0xB70 */
-static char *sSubtitleText; /* 0xB90 */
-static u8 lbl_5_bss_B94[0x24];  /* 0xB94 */
+MOVIE_SHARED void *sRelInfo[2];               /* 0x38 */
+MOVIE_SHARED s8 sMode;            /* 0x40 */
+MOVIE_SHARED s8 sPauseReq;        /* 0x41 */
+MOVIE_SHARED void *sWork;         /* 0x44 */
+MOVIE_SHARED u8 sDeflicker;       /* 0x48 */
+MOVIE_SHARED s16 sWidth;          /* 0x4A */
+MOVIE_SHARED s16 sHeight;         /* 0x4C */
+MOVIE_SHARED s16 sPosX;           /* 0x4E */
+MOVIE_SHARED s16 sPosY;           /* 0x50 */
+MOVIE_SHARED f32 sScaleX;         /* 0x54 */
+MOVIE_SHARED f32 sScaleY;         /* 0x58 */
+MOVIE_SHARED s8 sKind;            /* 0x5C */
+MOVIE_SHARED s8 sLanguage;        /* 0x5D */
+MOVIE_SHARED s8 sFurigana;        /* 0x5E */
+MOVIE_SHARED s8 sBackground;      /* 0x5F */
+MOVIE_SHARED s8 sSkipMask;        /* 0x60 */
+MOVIE_SHARED s8 sLogo;            /* 0x61 */
+MOVIE_SHARED s8 sPadPort;         /* 0x62 */
+MOVIE_SHARED s16 sVolume;         /* 0x64 */
+MOVIE_SHARED s8 sSubtitles;       /* 0x66 */
+MOVIE_SHARED s8 sFadeMode;        /* 0x67 */
+MOVIE_SHARED f32 sFade;           /* 0x68 */
+MOVIE_SHARED f32 sFadeStep;       /* 0x6C */
+MOVIE_SHARED u32 sTexSizeY;       /* 0x70 */
+MOVIE_SHARED u32 sTexSizeUV;      /* 0x74 */
+MOVIE_SHARED void *sPlaneY[2];    /* 0x78 */
+MOVIE_SHARED void *sPlaneUV[2];   /* 0x80 */
+MOVIE_SHARED GXTexObj sTexY;      /* 0x88 */
+MOVIE_SHARED GXTexObj sTexUV;     /* 0xA8 */
+MOVIE_SHARED u32 sCaptureSize;    /* 0xC8 */
+MOVIE_SHARED void *sCapture;      /* 0xCC */
+MOVIE_SHARED MovieFrame sFrame;   /* 0xD0 */
+MOVIE_SHARED MovieCommand sCommands[100];         /* 0x11C */
+MOVIE_SHARED char sMovieFiles[30][64];            /* 0x374 */
+MOVIE_SHARED char *sSubtitleFiles[30];            /* 0xAF4 */
+MOVIE_SHARED s32 sStaffRoll;      /* 0xB6C */
+MOVIE_SHARED ARQRequest sArq;     /* 0xB70 */
+MOVIE_SHARED char *sSubtitleText; /* 0xB90 */
+MOVIE_SHARED u8 lbl_5_bss_B94[0x24];  /* 0xB94 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL-only state byte (retail bss 0x66, which moves the later fields up by one): 1 when the console is not in EuRgb60
+ * mode, i.e. the display runs at 50 Hz. Read by the menu line of fn_5_1404; the PAL host runs fn_5_37C / fn_5_6E8 / fn_5_7A0
+ * from movie_pal64w_regional.c, whose arms set and toggle it. */
+MOVIE_SHARED s8 sRefresh50;
+#endif
 
 /* .data */
 u16 lbl_5_data_0[10] = { 0x2E4, 0x19A, 0x1F4, 0x1FE, 0x2DA, 0x140, 0x280, 0x3CA, 0x2D0, 0x000 };
@@ -971,7 +984,12 @@ void fn_5_1404(MovieMenuEntry *menu) {
     fn_1_496FC(80.0f, 360.0f);
     fn_1_4955C(0.6f, 0.6f);
     fn_1_4965C(2);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL shows the refresh rate here instead of the deflicker switch (retail reads the byte at bss 0x66, strings at data 0x1570 / 0x1578) */
+    fn_1_4AE0C("\x83\x8C\x81[\x83g\x81@\x81@\x81@ : %-5s   ( CHANGE:X )\n", sRefresh50 ? "50.00" : "59.94");
+#else
     fn_1_4AE0C("\x83" "f\x83t\x83\x8A\x83" "b\x83J\x81[ : %-3s     ( CHANGE:X )\n", sDeflicker ? "ON" : "OFF");
+#endif
     fn_1_4AE0C("\x83X\x83P\x81[\x83\x8B   : %3.1f     ( CHANGE:L\x83g\x83\x8A\x83K\x81[+\x83p\x83" "b\x83hUD )\n", sScaleX);
     fn_1_4AE0C("\x83|\x83W\x83V\x83\x87\x83\x93  : %3d,%3d ( CHANGE:R\x83g\x83\x8A\x83K\x81[+\x83p\x83" "b\x83h )\n", sPosX, sPosY);
     fn_1_4AE0C("\x82\xB0\x82\xF1\x82\xB2    : %8s( CHANGE:Z )\n",
@@ -1495,7 +1513,8 @@ void fn_5_2E00(void) {
         fn_1_134AD4();
         fn_1_13ABA8(0x20000000);
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-        fn_1_1380F0(fn_5_2E00_title[lbl_801A66B4]);
+        /* retail indexes the table with the language word unchecked; the host falls back to English past the last entry */
+        fn_1_1380F0(fn_5_2E00_title[lbl_801A66B4 < 5 ? lbl_801A66B4 : 0]);
 #else
         fn_1_1380F0("Now Playing a Movie. ");
 #endif

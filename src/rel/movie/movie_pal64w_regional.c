@@ -276,6 +276,69 @@ void fn_5_3E54(s8 index);
 u32 fn_5_3E74(MovieSubtitle *subtitle);
 void fn_5_3F94(void);
 void fn_5_3FF0(void); /* .bss: the player state block, then the module variables in first-use order */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL host: movie.c defines this state once; this file, movie_pal47_regional.c and the movie.c blocks that PAL has no
+ * C for all read and write the same objects. */
+extern MoviePlayer *sPlayer; /* 0x00 */
+extern s32 sBgmId; /* 0x04 */
+extern s32 sBgmWait; /* 0x08 */
+extern s32 sBgmFade; /* 0x0C */
+extern s8 sBgmMode; /* 0x10 */
+extern s8 sBgmSync; /* 0x11 */
+extern u8 sBufIndex; /* 0x12 */
+extern s8 sLineCount; /* 0x13 */
+extern s8 sCmdIndex; /* 0x14 */
+extern s32 sTimer; /* 0x18 */
+extern u8 sAdvance; /* 0x1C */
+extern void (*sPrevMain)(void); /* 0x20 */
+extern void (*sPrevDisp)(void); /* 0x24 */
+extern uptr sHeap0; /* 0x28 */
+extern uptr sHeap1; /* 0x2C */
+extern uptr sHeap2; /* 0x30 */
+extern uptr sHeap3; /* 0x34 */
+/* fn_1_A5AA0 stores two pointers here: 16 bytes on LP64, 8 on PowerPC. */
+extern void *sRelInfo[2]; /* 0x38 */
+extern s8 sMode; /* 0x40 */
+extern s8 sPauseReq; /* 0x41 */
+extern void *sWork; /* 0x44 */
+extern u8 sDeflicker; /* 0x48 */
+extern s16 sWidth; /* 0x4A */
+extern s16 sHeight; /* 0x4C */
+extern s16 sPosX; /* 0x4E */
+extern s16 sPosY; /* 0x50 */
+extern f32 sScaleX; /* 0x54 */
+extern f32 sScaleY; /* 0x58 */
+extern s8 sKind; /* 0x5C */
+extern s8 sLanguage; /* 0x5D */
+extern s8 sFurigana; /* 0x5E */
+extern s8 sBackground; /* 0x5F */
+extern s8 sSkipMask; /* 0x60 */
+extern s8 sLogo; /* 0x61 */
+extern s8 sPadPort; /* 0x62 */
+extern s16 sVolume; /* 0x64 */
+extern s8 sSubtitles; /* 0x66 */
+extern s8 sFadeMode; /* 0x67 */
+extern f32 sFade; /* 0x68 */
+extern f32 sFadeStep; /* 0x6C */
+extern u32 sTexSizeY; /* 0x70 */
+extern u32 sTexSizeUV; /* 0x74 */
+extern void *sPlaneY[2]; /* 0x78 */
+extern void *sPlaneUV[2]; /* 0x80 */
+extern GXTexObj sTexY; /* 0x88 */
+extern GXTexObj sTexUV; /* 0xA8 */
+extern u32 sCaptureSize; /* 0xC8 */
+extern void *sCapture; /* 0xCC */
+extern MovieFrame sFrame; /* 0xD0 */
+extern MovieCommand sCommands[100]; /* 0x11C */
+extern char sMovieFiles[30][64]; /* 0x374 */
+extern char *sSubtitleFiles[30]; /* 0xAF4 */
+extern s32 sStaffRoll; /* 0xB6C */
+extern ARQRequest sArq; /* 0xB70 */
+extern char *sSubtitleText; /* 0xB90 */
+extern u8 lbl_5_bss_B94[0x24]; /* 0xB94 */
+extern s8 sRefresh50; /* PAL-only state byte, defined in movie.c */
+extern u32 OSGetEuRgb60Mode(void);
+#else
 static MoviePlayer *sPlayer = NULL; /* 0x00 */
 static s32 sBgmId = 0; /* 0x04 */
 static s32 sBgmWait = 0; /* 0x08 */
@@ -333,6 +396,7 @@ static s32 sStaffRoll; /* 0xB6C */
 static ARQRequest sArq; /* 0xB70 */
 static char *sSubtitleText; /* 0xB90 */
 static u8 lbl_5_bss_B94[0x24]; /* 0xB94 */
+#endif
 /* .data */
 u16 lbl_5_data_0[10] = { 0x2E4, 0x19A, 0x1F4, 0x1FE, 0x2DA, 0x140, 0x280, 0x3CA, 0x2D0, 0x000 };
 
@@ -558,6 +622,9 @@ void fn_5_37C(void) {
     sLogo = lbl_1_bss_58.unk_16;
     sPadPort = lbl_1_bss_58.unk_17;
     sVolume = lbl_1_bss_58.unk_18;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    sRefresh50 = OSGetEuRgb60Mode() != 1; /* PAL retail 0x428-0x444: the 50 Hz flag the menu line shows */
+#endif
     if (sBackground) {
         fn_1_47F74(0x9a);
         fn_1_47F74(0x9b);
@@ -685,7 +752,11 @@ void fn_5_6E8(void) {
     sDeflicker = 1;
     sBackground = 0;
     sVolume = -1;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    sRefresh50 = OSGetEuRgb60Mode() != 1; /* PAL fn_5_710 0x770-0x794 stores this where USA sets sSubtitles = 1 */
+#else
     sSubtitles = 1;
+#endif
     lbl_1_bss_970.unk_4 = 0;
     fn_1_47F74(154);
     fn_1_47F74(155);
@@ -749,8 +820,12 @@ void fn_5_7A0(void) {
     }
 
     if (__rlwinm(lbl_1_bss_D58.unk_8, 22, 31, 31)) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        sRefresh50 = !sRefresh50; /* PAL fn_5_7E4 0x9E0: the X button flips the 50 Hz flag, no deflicker call */
+#else
         sDeflicker = 1 - sDeflicker;
         fn_80070704(sDeflicker);
+#endif
     }
     if (__rlwinm(lbl_1_bss_D58.unk_8, 21, 31, 31)) {
         sFurigana = 1 - sFurigana;
@@ -929,6 +1004,9 @@ void fn_5_7A0(void) {
             sDeflicker = 1;
             break;
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        sSubtitles = sLanguage == 0 ? (s8)fn_1_FA638() : 1; /* PAL fn_5_7E4 inserts the subtitle default of fn_5_37C here */
+#endif
         fn_5_169C();
     }
 

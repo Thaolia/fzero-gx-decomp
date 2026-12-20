@@ -428,6 +428,343 @@ extern u32 lbl_4_bss_5624;
    Japanese), the scene table and the strings and statics of the functions
    before this one. The retail TU defines them above these functions. */
 /* Where a binding row's prompt is printed, and its text. */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (GFZP01) message tables, host only: the text of the retail fzp.option.rel .data (a row of six pointers per message: English,
+   German, French, Spanish, Italian, Japanese; a NULL where the retail pointer is NULL). The USA tables below have placeholders in the
+   four western columns; MWCC keeps them (the data of this fragment is the retail one). */
+char *lbl_4_data_20[6] = {
+    "Controller",
+    "Controller",
+    "Manette",
+    "Mando",
+    "Controller",
+    "\203R\203\223\203g\203\215\201[\203\211",
+};
+char *lbl_4_data_60[6] = {
+    "Controller Socket",
+    "Anschlussbuchse f\374r Controller",
+    "Port manette",
+    "Puerto del",
+    "Presa per controller",
+    "\203R\203\223\203g\203\215\201[\203\211\203|\201[\203g",
+};
+char *lbl_4_data_80[2][6] = {
+    {"ON", "EIN", "MARCHE", "S\315", "S\315", "ON"},
+    {"OFF", "AUS", "ARRET", "desactivados", "NO", "OFF"},
+};
+char *lbl_4_data_E8[6] = {
+    "Use \203\255 or \203\265 to choose.",
+    "Bewege \203\255 oder \203\265, um auszuw\344hlen.",
+    "Utilisez \203\255 ou \203\265 pour choisir.",
+    "Elige una opci\363n con \203\255 o \203\265.",
+    "Usa \203\255 o \203\265 per scegliere.",
+    "\203\255\202\251\203\265\202\305\215\200\226\332\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_158[6] = {
+    "Move \203\255 or \203\265 Left or Right to change controls.",
+    "Bewege \203\255 oder \203\265 nach links oder rechts, um die Steuerung zu \344ndern.",
+    "Utilisez \203\255 ou \203\265 pour changer les commandes.",
+    "Mueve \203\255 o \203\265 a derecha o izquierda para configurar los controles.",
+    "Muovi \203\255 o \203\265 a sinistra e a destra per cambiare i comandi.",
+    "\203\255\202\251\203\265\202\314\215\266\211E\202\305\221\200\215\354\202\360\225\317\215X\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_1A4[6] = {
+    "Please wait a moment.",
+    "Bitte warten!",
+    "Veuillez patienter un instant.",
+    "Espera un momento.",
+    "Un momento per favore.",
+    "\202\265\202\316\202\347\202\255\202\250\221\322\202\277\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_23C[6] = {
+    "Press the A Button on the Controller you want to adjust.",
+    "Dr\374cke den A-Knopf auf dem Controller, der justiert werden soll.",
+    "Appuyez sur le bouton A de la manette que vous voulez ajuster.",
+    "Pulsa el Bot\363n A del mando que quieras ajustar.",
+    "Premi il pulsante A del controller che vuoi regolare.",
+    "\225\317\215X\202\267\202\351\203R\203\223\203g\203\215\201[\203\211\202\305\203\237\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_2B4[6] = {
+    "Rotate the Control Stick one full revolution.",
+    "Bewege den Control Stick einmal im Kreis.",
+    "R\351alisez un cercle complet avec le Stick directionnel.",
+    "Da un giro completo con el Stick de Control.",
+    "Ruota completamente il Control Stick.",
+    "\203R\203\223\203g\203\215\201[\203\213\203X\203e\203B\203b\203N\202\360\210\352\224t\202\311\211\361\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_314[6] = {
+    "Please adjust the steering wheel.",
+    "Bitte justiere dein Lenkrad.",
+    "Ajustez le volant \340 retour de force.",
+    "Configura el volante.",
+    "Regola il volante.",
+    "\203n\203\223\203h\203\213\202\314\222\262\220\256\202\360\215s\202\310\202\301\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_364[6] = {
+    "Return to the default settings?",
+    "Auf Voreinstellungen zur\374cksetzen?",
+    "Utiliser les param\350tres par d\351faut?",
+    "\277Quieres volver a la configuraci\363n\npredeterminada?",
+    "Torna alle impostazioni originali?",
+    "\217\211\212\372\220\335\222\350\202\311\226\337\202\265\202\334\202\267\202\251\201H",
+};
+char *lbl_4_data_3E8[6] = {
+    "Select the Controller to be changed using either \203\255 or \203\265.",
+    "W\344hle den Controller, dessen Einstellungen ver\344ndert werden sollen, entweder mit \203\255 oder \203\265.",
+    "S\351lectionnez la manette \340 modifier avec \203\255 ou \203\265.",
+    "Selecciona el mando que quieres configurar utilizando \203\255 o \203\265.",
+    "Seleziona il controller da cambiare utilizzando O o \203\265.",
+    "\203\255\202\251\203\265\202\305\225\317\215X\202\267\202\351\203R\203\223\203g\203\215\201[\203\211\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_468[6] = {
+    "Move \203\255 or \203\265 Left or Right to change Rumble settings.",
+    "Bewege \203\255 oder \203\265 nach links oder rechts, um die Rumble-Einstellungen zu \344ndern.",
+    "Utilisez \203\255 ou \203\265 pour param\351trer la fonction vibration.",
+    "Mueve \203\255 o \203\265 a derecha o izquierda para configurar la funci\363n de vibraci\363n.",
+    "Muovi \203\255 o \203\265 a sinistra e a destra per modificare il Rumble.",
+    "\203\255\202\251\203\265\202\314\215\266\211E\202\305\220U\223\256\202\314\220\335\222\350\202\360\225\317\215X\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_560[6] = {
+    "The Controller has been disconnected.\n Reconnect the Controller in Socket %d or\n press the A Button on another.",
+    "Der Controller ist nicht angeschlossen.\nSchlie\337e den Controller an eine der Anschlussbuchsen\nf\374r Controller 1-4 an oder dr\374cke den A-Knopf\neines anderen Controllers.",
+    "La manette a \351t\351 d\351branch\351e.\nRebranchez-la dans un des ports ou appuyez sur le\nbouton A d'une autre manette.",
+    "No se detecta ning\372n mando. Inserta el mando\nen el Puerto del Mando 1 - 4 o bien pulsa el\nBot\363n A de otro mando.",
+    "Il controller \350 scollegato. Collegalo nuovamente\nalla presa per controller 1 -4 o premi il\npulsante A su un altro controller.",
+    "\203R\203\223\203g\203\215\201[\203\211\202\252\212O\202\263\202\352\202\334\202\265\202\275\201B\n\203R\203\223\203g\203\215\201[\203\211\203|\201[\203g%d\202\311\202\263\202\265\202\310\202\250\202\267\202\251\201A\n\221\274\202\314\203R\203\223\203g\203\215\201[\203\211\202\305\203\237\203\173\203^\203\223\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_584[6] = {
+    "YES",
+    "JA",
+    "OUI",
+    "S\315",
+    "S\315",
+    "\202\315\202\242",
+};
+char *lbl_4_data_5A8[6] = {
+    "NO",
+    "NEIN",
+    "NON",
+    "NO",
+    "NO",
+    "\202\242\202\242\202\246",
+};
+char *lbl_4_data_5F8[6] = {
+    "Change Option Settings",
+    "Optionen \344ndern",
+    "Changer les options",
+    "Cambia la configuraci\363n.",
+    "Modifica opzioni",
+    "\203I\203v\203V\203\207\203\223\220\335\222\350\202\360\215s\202\310\202\242\202\334\202\267\201B",
+};
+char *lbl_4_data_6BC[6] = {
+    "Adjust the Calibration.\nPress the A Button on the Controller\nyou want adjusted.",
+    "Kalibrierung einstellen.\nDr\374cke den A-Knopf des Controllers,\nden du justieren m\366chtest.",
+    "Calibrage des manettes.\nAppuyez sur le bouton A de la manette\nque vous voulez calibrer. ",
+    "Calibra el mando. S\363lo tienes que pulsar\nel Bot\363n A del mando que quieras ajustar.",
+    "Regola Calibrazione Premi il\npulsante A del controller da regolare.",
+    "\203R\203\223\203g\203\215\201[\203\211\202\314\203L\203\203\203\212\203u\203\214\201[\203V\203\207\203\223\202\360\215s\202\310\202\242\202\334\202\267\201B\n\225\317\215X\202\267\202\351\203R\203\223\203g\203\215\201[\203\211\202\305\203\237\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_778[6] = {
+    "Customize the Controller.\nPress the A Button on the Controller to be adjusted.",
+    "Stelle den Controller ein. Dr\374cke auf dem Controller,\nder eingestellt werden soll, den A-Knopf.",
+    "Personnaliser la manette. Appuyez sur le bouton A\nde la manette qui doit \352tre modifi\351e.",
+    "Personaliza el mando. Pulsa el Bot\363n A\ndel mando que quieres ajustar.",
+    "Personalizza il controller.\nPremi il pulsante A del controller da regolare.",
+    "\203R\203\223\203g\203\215\201[\203\211\202\314\203J\203X\203^\203\175\203C\203Y\202\360\215s\202\310\202\242\202\334\202\267\201B\n\225\317\215X\202\267\202\351\203R\203\223\203g\203\215\201[\203\211\202\305\203\237\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_82C[6] = {
+    "Controller Rumble settings. Press the A\nButton to adjust the selected controller.",
+    "Rumble-Einstellungen des Controllers.\nDr\374cke den A-Knopf, um den Controller auszuw\344hlen.",
+    "Fonction vibration. Appuyez sur le\nbouton A pour param\351trer la manette s\351lectionn\351e.",
+    "Configura la funci\363n de vibraci\363n. Pulsa el\nbot\363n A para ajustar el mando seleccionado.",
+    "Attiva e disattiva il Rumble. Premi il\npulsante A per regolare il controller selezionato.",
+    "\203R\203\223\203g\203\215\201[\203\211\202\314\220U\223\256\202\314\220\335\222\350\202\360\215s\202\310\202\242\202\334\202\267\201B\n\203R\203\223\203g\203\215\201[\203\211\202\360\221I\202\361\202\305\203\237\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_844[6] = {
+    "Move \203\255 or \203\265 Left or Right to change Rumble settings.",
+    "Bewege \203\255 oder \203\265 nach links oder rechts, um die\nRumble-Einstellungen zu \344ndern.",
+    "Utilisez \203\255 ou \203\265 pour param\351trer la fonction vibration.",
+    "Mueve \203\255 o \203\265 a derecha o izquierda para configurar\nla funci\363n de vibraci\363n.",
+    "Muovi \203\255 o \203\265 a sinistra e a destra per\nmodificare il Rumble.",
+    "\203\255\202\251\203\265\202\314\215\266\211E\202\305\220U\223\256\202\314\220\335\222\350\202\360\225\317\215X\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_884[6] = {
+    "Save changes?",
+    "\304nderungen speichern?",
+    "Sauvegarder les changements?",
+    "\277Quieres guardar los cambios?",
+    "Salva i cambiamenti?",
+    "\225\317\215X\202\360\225\333\221\266\202\265\202\334\202\267\202\251\201H",
+};
+char *lbl_4_data_8C0[6] = {
+    "Is this OK?",
+    "Ist das so in Ordnung?",
+    "OK?",
+    "\277Continuar?",
+    "Va bene cos\354?",
+    "\202\261\202\352\202\305\202\346\202\353\202\265\202\242\202\305\202\267\202\251\201H",
+};
+char *lbl_4_data_8E0[6] = {
+    "\201c\202n\202m",
+    "EIN",
+    "MARCHE",
+    "S\315",
+    "S\354",
+    "\201c\202n\202m",
+};
+char *lbl_4_data_900[6] = {
+    "\202n\202e\202e",
+    "AUS",
+    "ARRET",
+    "NO",
+    "No",
+    "\202n\202e\202e",
+};
+char *lbl_4_data_958[6] = {
+    "Change Controller Settings",
+    "Controller-Einstellungen \344ndern",
+    "Changer les param\350tres de la manette",
+    "Cambia la configuraci\363n del mando",
+    "Cambia impostazioni controller",
+    "\203R\203\223\203g\203\215\201[\203\211\202\314\220\335\222\350\202\360\215s\202\310\202\242\202\334\202\267\201B",
+};
+char *lbl_4_data_9A8[6] = {
+    "Manage Memory Card",
+    "Memory Card (Speicherkarte) verwalten",
+    "G\351rer la Memory Card (carte m\351moire)",
+    "Reorganiza la Memory Card (tarjeta de memoria).",
+    "Organizza Memory Card (Scheda Memoria)",
+    "\203\201\203\202\203\212\201[\203J\201[\203h\202\314\212\307\227\235\202\360\215s\202\310\202\242\202\334\202\267\201B",
+};
+char *lbl_4_data_9F8[6] = {
+    "Select Screen Settings.",
+    "W\344hle Bildschirmeinstellungen.",
+    "Type d'\351cran",
+    "Selecciona una configuraci\363n de pantalla.",
+    "Seleziona impostazioni schermo.",
+    "\211\346\226\312\203\202\201[\203h\202\314\220\335\222\350\202\360\215s\202\310\202\242\202\334\202\267\201B",
+};
+char *lbl_4_data_A58[6] = {
+    "Use \203\255 or \203\265 to choose a mode.",
+    "Mit \203\255 oder \203\265 kannst du den Modus w\344hlen.",
+    "Choisissez avec \203\255 ou \203\265.",
+    "Utiliza \203\255 o \203\265 para seleccionar un modo.",
+    "Usa \203\255 o \203\265 per scegliere una modalit\340.",
+    "\203\255\202\251\203\265\202\314\215\266\211E\202\305\203\202\201[\203h\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_A88[6] = {
+    "Normal",
+    "Normal",
+    "Normal",
+    "Pantalla normal",
+    "Normale",
+    "\203m\201[\203\175\203\213\203e\203\214\203r",
+};
+char *lbl_4_data_ABC[6] = {
+    "Wide Screen",
+    "Breitbild",
+    "Ecran large",
+    "Pantalla panor\341mica",
+    "Panoramica",
+    "\203\217\203C\203h\203e\203\214\203r",
+};
+char *lbl_4_data_C00[6] = {
+    "Move the Control Stick around in a circle until the figures on the left side\ndo not change.Adjust play using the \203\265 Control Pad. Press the X Button\nto return to the default settings.",
+    "Bewege den Control Stick im Kreis bis die Symbole auf der linken Seite sich\nnicht mehr ver\344ndern. Mit \203\265 kannst du weitere Justierungen vornehmen.\nDr\374cke den X-Knopf, um die Einstellungen zur\374ckzusetzen.",
+    "Avec \203\255, agrandissez au maximum le cercle se trouvant \340 gauche.\nAjustez le jeu de la manette avec \203\265. Appuyez sur le bouton X\npour retrouver les valeurs par d\351faut.",
+    "Mueve el Stick de Control en circulo hasta que la figura a la izquierda de\nla pantalla no cambie. Ajusta la sensibilidad utilizando \203\265. Pulsa el\nBot\363n X para restaurar la configuraci\363n predeterminada.",
+    "Muovi in cerchio il Control Stick finch\351 la figura sulla sinistra non\nraggiunge la grandezza massima. Regola la sensibilit\340 con la pulsantiera\ndi comando \203\265. Premi il pulsante X per tornare alle impostazioni originali.",
+    "\215\266\221\244\202\314\220\175\214`\202\252\225\317\211\273\202\265\202\310\202\255\202\310\202\351\202\334\202\305\203\255\202\360\210\352\224t\202\311\211\361\202\265\202\304\202\255\202\276\202\263\202\242\201B\n\203\265\202\305\227V\202\321\202\360\222\262\220\256\202\265\202\304\202\255\202\276\202\263\202\242\201B\n\203\264\202\305\217\211\212\372\220\335\222\350\202\311\226\337\202\271\202\334\202\267\201B",
+};
+char *lbl_4_data_D38[6] = {
+    "Turn the steering wheel Left and Right and press\nthe A Button at the point you want to set as the\n limit. Use the L and R Buttons to adjust game play. ",
+    " Bewege das Lenkrad nach rechts und links und dr\374cke \n den A-Knopf an dem Punkt,  den du als Limit festlegen \n m\366chtest. Mit der L- und der R-Taste kannst du weitere \n Justierungen im Spiel vornehmen. ",
+    "Tournez le volant de gauche \340 droite et appuyez sur \nle bouton A pour choisir le point de limite. Utilisez\nles boutons L et R pour ajuster le jeu \340 la direction. ",
+    "Gira el volante a derecha o izquierda, y pulsa el\nBot\363n A en el punto que quieras establecer como\nl\355mite. Usa los Botones L y R para ajustar la sensibilidad.",
+    "Gira il volante a sinistra e a destra e premi il\npulsante A nel punto che vuoi impostare come limite.\nUsa i pulsanti L e R per regolare il metodo di gioco.",
+    "\203n\203\223\203h\203\213\202\360\215\266\211E\202\311\211\361\202\265\201A\214\300\212E\202\306\202\265\202\275\202\242\210\312\222u\202\305\203\237\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B\n\202k\201\225\202q\203g\203\212\203K\201[\203\173\203^\203\223\202\305\227V\202\321\202\360\222\262\220\256\202\265\202\304\202\255\202\276\202\263\202\242\201B\n\203\264\202\305\217\211\212\372\220\335\222\350\202\311\226\337\202\271\202\334\202\267\201B",
+};
+char *lbl_4_data_D6C[6] = {
+    "Before correction",
+    "Vor der Korrektur",
+    "Calibrage",
+    "Antes del ajuste[9]",
+    "Prima della correzione",
+    "\225\342\220\263\221O",
+};
+char *lbl_4_data_DA0[6] = {
+    "After correction",
+    "Nach der Korrektur",
+    "Effet du calibrage",
+    "Despu\351s del ajuste",
+    "Dopo la correzione",
+    "\225\342\220\263\214\343",
+};
+char *lbl_4_data_E30[6] = {
+    "Game Data Controls\n Insert a Memory Card into Slot A.",
+    "Spielstand-Daten-Verwaltung. Bitte stecke eine\nMemory Card (Speicherkarte) in Steckplatz A.",
+    "Contr\364le des donn\351es de jeu. Ins\351rez une\nMemory Card (carte m\351moire) dans le Slot A.",
+    "Controles de datos del juego.\nInserta una Memory Card (tarjeta\nde memoria) en la Ranura A.",
+    "Gestione dati di gioco della\nMemory Card (Scheda Memoria) nello Slot A.",
+    "\203Q\201[\203\200\203f\201[\203^\202\314\221\200\215\354\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\203X\203\215\203b\203g\202`\202\311\223\374\202\352\202\304\202\255\202\276\202\263\202\242\201B",
+};
+char *lbl_4_data_E70[6] = {
+    "Load Game Data",
+    "Spiel laden",
+    "Charger les donn\351es de jeu",
+    "Cargar los datos del juego",
+    "Carica dati di gioco",
+    "\203Q\201[\203\200\203f\201[\203^\202\314\203\215\201[\203h",
+};
+char *lbl_4_data_EB0[6] = {
+    "Save Game Data",
+    "Spiel speichern",
+    "Sauvegarder les donn\351es de jeu",
+    "Guardar los datos del juego",
+    "Salva dati di gioco",
+    "\203Q\201[\203\200\203f\201[\203^\202\314\203Z\201[\203u",
+};
+char *lbl_4_data_F4C[6] = {
+    "There is no Game Data on the Memory Card\nin Slot A. Saving new data.",
+    "Auf der Memory Card (Speicherkarte) in\nSteckplatz A wurden keine Spielstand-Daten\ngefunden. Es werden neue Spielstand-Daten\nangelegt.",
+    "Il n'y a pas de donn\351es de jeu sur la\nMemory Card (carte m\351moire) dans le\nSlot A. Sauvegarde des nouvelles donn\351es\nen cours. ",
+    "No hay datos del juego en la Memory Card\n(tarjeta de memoria) de la Ranura A.\nGuardando nuevos datos...",
+    "Nella Memory Card (Scheda Memoria) nello\nSlot A non si trovano dati di gioco.",
+    "\203\201\203\202\203\212\201[\203J\201[\203h\202\311\n\203Q\201[\203\200\203f\201[\203^\202\252\214\251\202\302\202\251\202\350\202\334\202\271\202\361\201B\n\220V\213K\203Z\201[\203u\202\265\202\334\202\267\201B",
+};
+char *lbl_4_data_1064[6] = {
+    "There is no Game Data on the Memory Card.\nIf you save, the Game Data currently loaded\nwill all be lost. Is that OK?",
+    "Auf der Memory Card (Speicherkarte) in Steckplatz A\nwurden keine Spielstand-Daten gefunden. Werden neue\nSpielstand-Daten angelegt, gehen die vorhandenen\nDaten verloren. Einverstanden? ",
+    "Il n'y a pas de donn\351es de jeu sur la\nMemory Card (carte m\351moire) dans le Slot A.\nsi vous sauvegardez de nouvelles donn\351es,\ntoutes les donn\351es pr\351c\351dentes\nseront effac\351es. Voulez-vous continuer? ",
+    "No existen datos del juego en la Memory Card\n(tarjeta de memoria) de la Ranura A. Si creas un\nnuevo archivo de datos del juego, se borrar\341n\nlos datos ya cargados. \277Deseas continuar?",
+    "La Memory Card (Scheda Memoria) nello Slot A\nnon contiene dati di gioco. Se salvi nuovi dati\ndi gioco, tutti i dati di gioco precedenti\nandranno persi. Vuoi procedere?",
+    "\203\201\203\202\203\212\201[\203J\201[\203h\202\311\203Q\201[\203\200\203f\201[\203^\202\252\214\251\202\302\202\251\202\350\202\334\202\271\202\361\201B\n\220V\213K\203Z\201[\203u\202\267\202\351\202\306\214\273\215\335\203\215\201[\203h\202\263\202\352\202\304\202\242\202\351\203Q\201[\203\200\203f\201[\203^\202\252\n\221S\202\304\217\301\202\246\202\304\202\265\202\334\202\242\202\334\202\267\202\252\201A\202\346\202\353\202\265\202\242\202\305\202\267\202\251?",
+};
+char *lbl_4_data_10D0[6] = {
+    "There is no Memory Card in Slot A.",
+    "Es befindet sich keine Memory Card\n (Speicherkarte) in Steckplatz A.",
+    "Il n'y a pas de Memory Card\n (carte m\351moire) dans le Slot A.",
+    "No se ha detectado ninguna Memory Card\n (tarjeta de memoria) en la Ranura A.",
+    "Nello Slot A non \350 inserita alcuna\n Memory Card (Scheda Memoria).",
+    "\203X\203\215\203b\203g\202`\202\311\n\203\201\203\202\203\212\201[\203J\201[\203h\202\252\214\251\202\302\202\251\202\350\202\334\202\271\202\361\201B",
+};
+char *lbl_4_data_1154[6] = {
+    "Register this name on the Memory Card in Slot A.",
+    "Registriere diesen Namen auf der\n Memory Card (Speicherkarte) in Steckplatz A.",
+    "Enregistrez ce nom sur la Memory Card\n (carte m\351moire) dans le Slot A. ",
+    "Registrar el nombre en la Memory Card\n (tarjeta de memoria) de la Ranura A.",
+    "Vuoi registrare questo nome nella Memory Card\n (Scheda Memoria) nello Slot A?",
+    "\202\261\202\314\226\274\221O\202\305\203\201\203\202\203\212\201[\203J\201[\203h\202\311\n\223o\230^\202\265\202\304\202\340\202\346\202\353\202\265\202\242\202\305\202\267\202\251?",
+};
+char *lbl_4_data_11F4[6] = {
+    "No Memory Card can be found in Slot A.\nYou cannot save.",
+    "Es befindet sich keine Memory Card\n(Speicherkarte) in Steckplatz A.\nEs kann nicht gespeichert werden.",
+    "Aucune Memory Card (carte m\351moire)\n n'est d\351tect\351e dans le\n Slot A. Vous ne pouvez pas sauvegarder.",
+    "No se ha detectado ninguna Memory Card\n (tarjeta de memoria) en la Ranura A.\n No se guardar\341 los datos del juego.",
+    "Nello Slot A non \350 inserita alcuna\n Memory Card (Scheda Memoria).\n Impossibile salvare il gioco.",
+    "\203X\203\215\203b\203g\202`\202\311\203\201\203\202\203\212\201[\203J\201[\203h\202\252\214\251\202\302\202\251\202\350\202\334\202\271\202\361\201B\n\203Z\201[\203u\202\305\202\253\202\334\202\271\202\361\202\305\202\265\202\275\201B",
+};
+#else
 char *lbl_4_data_20[6] = {
     "Controller", "", "", "", "", "\203R\203\223\203g\203\215\201[\203\211",
 };
@@ -555,6 +892,7 @@ char *lbl_4_data_1154[6] = {
 char *lbl_4_data_11F4[6] = {
     "There is no Memory Card in Slot A.\n The game cannot be saved.", "", "", "", "", "\203X\203\215\203b\203g\202`\202\311\203\201\203\202\203\212\201[\203J\201[\203h\202\252\214\251\202\302\202\251\202\350\202\334\202\271\202\361\201B\n\203Z\201[\203u\202\305\202\253\202\334\202\271\202\361\202\305\202\265\202\275\201B",
 };
+#endif
 u8 lbl_4_data_120C = 0xFFU;
 s16 lbl_4_data_120E = -1;
 char lbl_4_data_1210[3] = "%s";
@@ -586,11 +924,20 @@ void fn_4_800(void);
 
 void _epilog(void);
 void fn_4_9B0(void);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL text; the ids stay the USA ones: the PAL ids are scene numbers of a table with one more scene, the host dispatch is the USA one */
+OptionMenuItem lbl_4_data_144C[3] = {
+    {0x4D, {"Controller", "Controller", "Manette", "Mando", "Controller", "\203R\203\223\203g\203\215\201[\203\211\201["}},
+    {0x4E, {"Memory Card", "Memory Card (Speicherkarte)", "Memory Card (carte m\351moire)", "Memory Card (tarjeta de memoria)", "Memory Card (Scheda Memoria)", "\203\201\203\202\203\212\201[\203J\201[\203h"}},
+    {0x4F, {"Screen Mode", "Bildschirmeinstellung", "Affichage", "Pantalla", "Modalit\340 schermo", "\211\346\226\312\203\202\201[\203h"}},
+};
+#else
 OptionMenuItem lbl_4_data_144C[3] = {
     {0x4D, {"Controller", "", "", "", "", "\203R\203\223\203g\203\215\201[\203\211"}},
     {0x4E, {"Memory Card", "", "", "", "", "\203\201\203\202\203\212\201[\203J\201[\203h"}},
     {0x4F, {"Screen Mode", "", "", "", "", "\211\346\226\312\203\202\201[\203h"}},
 };
+#endif
 f32 option_draw_caption(char *text);
 void fn_4_A0C(void);
 void fn_4_D10(void);
@@ -656,6 +1003,15 @@ u16 lbl_4_data_1520[4] = {
 u32 lbl_4_data_1528[3] = {
     0x803FFF1FU, 0x80303F1FU, 0x80F03F1FU
 };
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+char *lbl_4_data_15E8[5][6] = {
+    {"Not Connected", "Nicht angeschlossen", "N'est pas connect\351", "Desconectado", "Non connesso", "\226\242\220\332\221\261"},
+    {"Controller", "Steuerkreuz", "Manette", "Mando", "Controller", "\203R\203\223\203g\203\215\201[\203\211"},
+    {"Speed Force", "Schubkraft", "Speed Force", "Speed Force", "Speed Force", "\203X\203s\201[\203h\203t\203H\201[\203X"},
+    {"Speed Force and Pedal Unit", "Schubkraft und Pedale", "Speed Force et p\351dalier", "Speed Force y pedales", "Speed Force e Unit\340 Pedali", "\203X\203s\201[\203h\203t\203H\201[\203X\201\225\203y\203_\203\213\203\206\203j\203b\203g"},
+    {"Arcade", "Spielhalle", "Arcade", "Arcade", "Arcade", "\203A\201[\203P\201[\203h"},
+};
+#else
 char *lbl_4_data_15E8[5][6] = {
     {"Not Connected", "\226\242\220\332\221\261", "\226\242\220\332\221\261", "\226\242\220\332\221\261", "\226\242\220\332\221\261", "\226\242\220\332\221\261"},
     {"Controller", "\203R\203\223\203g\203\215\201[\203\211", "\203R\203\223\203g\203\215\201[\203\211", "\203R\203\223\203g\203\215\201[\203\211", "\203R\203\223\203g\203\215\201[\203\211", "\203R\203\223\203g\203\215\201[\203\211"},
@@ -663,6 +1019,7 @@ char *lbl_4_data_15E8[5][6] = {
     {"Speed Force and Pedal Unit", "\203X\203s\201[\203h\203t\203H\201[\203X\201\225\203y\203_\203\213\203\206\203j\203b\203g", "\203X\203s\201[\203h\203t\203H\201[\203X\201\225\203y\203_\203\213\203\206\203j\203b\203g", "\203X\203s\201[\203h\203t\203H\201[\203X\201\225\203y\203_\203\213\203\206\203j\203b\203g", "\203X\203s\201[\203h\203t\203H\201[\203X\201\225\203y\203_\203\213\203\206\203j\203b\203g", "\203X\203s\201[\203h\203t\203H\201[\203X\201\225\203y\203_\203\213\203\206\203j\203b\203g"},
     {"Arcade", "\203A\201[\203P\201[\203h" "\203A\201[\203P\201[\203h" "\203A\201[\203P\201[\203h" "\203A\201[\203P\201[\203h" "\203A\201[\203P\201[\203h"},
 };
+#endif
 OptionLabel lbl_4_data_16B4[9] = {
     {164, 160, "\201c\201c\201c\201c\201c\201c\201c\201c\201c\201c\201c"},
     {248, 180, "\201c\201c\201c\201c\201c\201c"},
@@ -674,6 +1031,147 @@ OptionLabel lbl_4_data_16B4[9] = {
     {214, 300, "\201c\201c\201c\201c\201c\201c\201c\201c"},
     {164, 320, "\201c\201c\201c\201c\201c\201c\201c\201c\201c\201c\201c"},
 };
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+char *lbl_4_data_182C[9][6] = {
+    {"Steer", "Steuern", "Direction", "Conducir", "Manovra", "\203X\203e\203A\203\212\203\223\203O\215\266\211E\201c"},
+    {"Slide Left Right", "Slide Links/Rechts", "Glissade Gauche Droite", "Deslizar izquierda / derecha", "Scivola a sinistra e a destra", "\203X\203\211\203C\203h\215\266\211E\201c\201c\201c"},
+    {"Machine's Center of Gravity ", "Gleitergravitationsmitte", "Centre de gravit\351 de la machine", "Centro de gravedad", "Equilibrio della vettura", "\203W\203\203\203\223\203v\217d\220S\210\332\223\256\201c"},
+    {"Adjust View", "Perspektive einstellen", "Changer la vue", "Cambiar vista", "Regola visuale", "\216\213\223_\225\317\215X\201c\201c\201c\201c\201c"},
+    {"Accelerate", "Beschleunigung", "Acc\351l\351rer", "Acelerar", "Accelera", "\203A\203N\203Z\203\213\201c\201c\201c\201c\201c"},
+    {"Air Brake", "Luftbremse", "A\351rofrein", "Frenar", "Freno pneumatico", "\203G\203A\203u\203\214\201[\203L\201c\201c\201c"},
+    {"Side Attack", "Kreis-Attacke", "Attaque lat\351rale", "Ataque lateral", "Attacco laterale", "\203T\203C\203h\203A\203^\203b\203N"},
+    {"Spin Attack", "Wirbel-Attacke", "Attaque tournante", "Ataque giratorio", "Attacco rotante", "\203X\203s\203\223\203A\203^\203b\203N\201c\201c"},
+    {"Boost", "Turbo", "Boost", "Turbo", "Turbo", "\203u\201[\203X\203^\201[\201c\201c\201c\201c"},
+};
+char *lbl_4_data_1AF8[16][6] = {
+    {"\203\265 Control Pad Left and Right", "Steuerkreuz nach links und rechts", "Manette \203\265 gauche et droite", "\203\265 Panel de control izquierda y derecha", "Pulsantiera di comando \203\265 Sinistra e Destra", "\217\\\216\232\203\173\203^\203\223\215\266\211E"},
+    {"\203\265 Control Pad Up and Down", "Steuerkreuz nach oben und unten", "Manette \203\265 haut et bas", "\203\265 Panel de control arriba y abajo", "Pulsantiera di comando \203\265 Su e Gi\371", "\217\\\216\232\203\173\203^\203\223\217\343\211\272"},
+    {"A and B Button", "A-/ B-Knopf", "Boutons A et B", "Botones A y B", "Pulsante A B", "\202`\201\225\202a\203\173\203^\203\223"},
+    {"X and Y Button", "X-/Y-Knopf", "Boutons X et Y", "Botones X e Y", "Pulsante X Y", "\202w\201\225\202x\203\173\203^\203\223"},
+    {"\203\255 Control Stick Left and Right", "\203\255 Control Stick nach links und rechts", "\203\255 Stick directionnel gauche et droite", "\203\255 Stick de Control derecha e izquierda", "\203\255 Control Stick Sinistra e Destra", "\203R\203\223\203g\203\215\201[\203\213\203X\203e\203B\203b\203N\215\266\211E"},
+    {"\203\255 Control Stick Up and Down", "\203\255 Control Stick nach oben und unten", "\203\255 Stick directionnel haut et bas", "\203\255 Stick de Control arriba y abajo", "\203\255 Control Stick Su e Gi\371", "\203R\203\223\203g\203\215\201[\203\213\203X\203e\203B\203b\203N\217\343\211\272"},
+    {"\203\246 C Stick Left and Right", "\203\246 C-Stick nach links und rechts", "\203\246 Stick C gauche et droite", "\203\246 Stick C izquierda y derecha", "\203\246 Stick C Sinistra e Destra", "\202b\203X\203e\203B\203b\203N\215\266\211E"},
+    {"\203\246 C Stick Up and Down", "\203\246 C-Stick nach oben und unten", "\203\246 Stick C haut et bas", "\203\246 Stick C arriba y abajo", "\203\246 Stick C Su e Gi\371", "\202b\203X\203e\203B\203b\203N\217\343\211\272"},
+    {"L R Button", "L-/R-Taste", "Boutons L et R", "Botones L y R", "Pulsante L R", "\202k\201\225\202q\203g\203\212\203K\201[\203\173\203^\203\223"},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"No Quotas", "Keine Kontingente", "Aucune commande", "No se usa", "Niente virgolette", "\212\204\202\350\223\226\202\304\202\310\202\265"},
+};
+char *lbl_4_data_1CE0[16][6] = {
+    {"\203\265 Control Pad Left and Right", "Steuerkreuz nach links und rechts", "Manette \203\265 gauche et droite", "\203\265 Panel de control izquierda y derecha", "Pulsantiera di comando \203\265 Sinistra e Destra", "\217\\\216\232\203\173\203^\203\223\215\266\211E"},
+    {"\203\265 Control Pad Up and Down", "Steuerkreuz nach oben und unten", "Manette \203\265 haut et bas", "\203\265 Panel de control arriba y abajo", "Pulsantiera di comando \203\265 Su e Gi\371", "\217\\\216\232\203\173\203^\203\223\217\343\211\272"},
+    {"Button A B", "A-/ B-Knopf", "Boutons A et B", "Botones A y B", "Pulsante A B", "\202`\201\225\202a\203\173\203^\203\223"},
+    {"Button X Y", "X-/Y-Knopf", "Boutons X et Y", "Botones X e Y", "Pulsante X Y", "\202w\201\225\202x\203\173\203^\203\223"},
+    {"Wheel Left Right", "Lenken Links / Rechts", "Volant Gauche Droite", "Volante izquierda / derecha", "Ruota a sinistra e destra", "\203n\203\223\203h\203\213\215\266\211E"},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"L R Button", "L-/R-Taste", "Boutons L et R", "Botones L y R", "Pulsante L R", "\202k\201\225\202q\203g\203\212\203K\201[\203\173\203^\203\223"},
+    {"Accelerator Pedal", "Gas- und Bremspedal", "P\351dale d'acc\351l\351rateur", "Pedal del acelerador", "Pedale Acceleratore", "\203A\203N\203Z\203\213\201\225\203u\203\214\201[\203L\203y\203_\203\213"},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"No Quotas", "Keine Kontingente", "Aucune commande", "No se usa", "Niente virgolette", "\212\204\202\350\223\226\202\304\202\310\202\265"},
+};
+char *lbl_4_data_2180[32][6] = {
+    {"\203\265 Control Pad Left", "Steuerkreut nach links", "Manette \203\265 gauche", "\203\265 Panel de control izquierda", "Pulsantiera di comando \203\265 Sinistra", "\217\\\216\232\203\173\203^\203\223\215\266"},
+    {"\203\265 Control Pad Right", "Steuerkreuz nach rechts", "Manette \203\265 droite", "\203\265 Panel de control derecha", "Pulsantiera di comando \203\265 Destra", "\217\\\216\232\203\173\203^\203\223\211E"},
+    {"\203\265 Control Pad Down", "Steuerkreuz nach unten", "Manette \203\265 bas", "\203\265 Panel de control abajo", "Pulsantiera di comando \203\265 Gi\371", "\217\\\216\232\203\173\203^\203\223\211\272"},
+    {"\203\265 Control Pad Up", "Steuerkreuz nach oben", "Manette \203\265 haut", "\203\265 Panel de control arriba", "Pulsantiera di comando \203\265 Su", "\217\\\216\232\203\173\203^\203\223\217\343"},
+    {"Z Button", "Z-Knopf", "Bouton Z", "Bot\363n Z", "Pulsante Z", "\202y\203\173\203^\203\223"},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"A Button", "A-Knopf", "Bouton A", "Bot\363n A", "Pulsante A", "\202`\203\173\203^\203\223"},
+    {"B Button", "B-Knopf", "Bouton B", "Bot\363n B", "Pulsante B", "\202a\203\173\203^\203\223"},
+    {"X Button", "X-Knopf", "Bouton X", "Bot\363n X", "Pulsante X", "\202w\203\173\203^\203\223"},
+    {"Y Button", "Y-Knopf", "Bouton Y", "Bot\363n Y", "Pulsante Y", "\202x\203\173\203^\203\223"},
+    {"Control Stick Left", "Control Stick nach links", "Stick directionnel gauche", "Stick de Control izquierda", "Control Stick Sinistra", "\203R\203\223\203g\203\215\201[\203\213\203X\203e\203B\203b\203N\215\266"},
+    {"Control Stick Right", "Control Stick nach rechts", "Stick directionnel droite", "Stick de Control derecha", "Control Stick Destra", "\203R\203\223\203g\203\215\201[\203\213\203X\203e\203B\203b\203N\211E"},
+    {"\203\255 Control Stick Down", "\203\255 Control Stick nach unten", "\203\255 Stick directionnel bas", "\203\255 Stick de Control abajo", "\203\255 Control Stick Gi\371", "\203R\203\223\203g\203\215\201[\203\213\203X\203e\203B\203b\203N\211\272"},
+    {"\203\255 Control Stick Up", "\203\255 Control Stick nach oben", "\203\255 Stick directionnel haut", "\203\255 Stick de Control arriba", "\203\255 Control Stick Su", "\203R\203\223\203g\203\215\201[\203\213\203X\203e\203B\203b\203N\217\343"},
+    {"\203\246 C Stick Left", "\203\246 C-Stick nach links", "\203\246 Stick C gauche", "\203\246 Stick C izquierda", "\203\246 Stick C Sinistra", "\202b\203X\203e\203B\203b\203N\215\266"},
+    {"\203\246 C Stick Right", "\203\246 C-Stick nach rechts", "\203\246 Stick C droite", "\203\246 Stick C derecha", "\203\246 Stick C Destra", "\202b\203X\203e\203B\203b\203N\211E"},
+    {"\203\246 C Stick Down", "\203\246 C-Stick nach unten", "\203\246 Stick C bas", "\203\246 Stick C abajo", "\203\246 Stick C Gi\371", "\202b\203X\203e\203B\203b\203N\211\272"},
+    {"\203\246 C Stick Up", "\203\246 C-Stick nach oben", "\203\246 Stick C haut", "\203\246 Stick C arriba", "\203\246 Stick C Su", "\202b\203X\203e\203B\203b\203N\217\343"},
+    {"L Button", "L-Taste", "Bouton L", "Bot\363n L", "Pulsante L", "\202k\203g\203\212\203K\201[\203\173\203^\203\223"},
+    {"R Button", "R-Taste", "Bouton R", "Bot\363n R", "Pulsante R", "\202q\203g\203\212\203K\201[\203\173\203^\203\223"},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"No Quotas", "Keine Kontingente", "Aucune commande", "No se usa", "Niente virgolette", "\212\204\202\350\223\226\202\304\202\310\202\265"},
+};
+char *lbl_4_data_2504[32][6] = {
+    {"\203\265 Control Pad Left", "Steuerkreuz nach links", "Manette \203\265 gauche", "\203\265 Panel de control izquierda", "Pulsantiera di comando \203\265 Sinistra", "\217\\\216\232\203\173\203^\203\223\215\266"},
+    {"\203\265 Control Pad Right", "Steuerkreuz nach rechts", "Manette \203\265 droite", "\203\265 Panel de control derecha", "Pulsantiera di comando \203\265 Destra", "\217\\\216\232\203\173\203^\203\223\211E"},
+    {"\203\265 Control Pad Down", "Steuerkreuz nach unten", "Manette \203\265 bas", "\203\265 Panel de control abajo", "Pulsantiera di comando \203\265 Gi\371", "\217\\\216\232\203\173\203^\203\223\211\272"},
+    {"\203\265 Control Pad Up", "Steuerkreuz nach oben", "Manette \203\265 haut", "\203\265 Panel de control arriba", "Pulsantiera di comando \203\265 Su", "\217\\\216\232\203\173\203^\203\223\217\343"},
+    {"Z Button", "Z-Knopf", "Bouton Z", "Bot\363n Z", "Pulsante Z", "\202y\203\173\203^\203\223"},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"A Button", "A-Knopf", "Bouton A", "Bot\363n A", "Pulsante A", "\202`\203\173\203^\203\223"},
+    {"B Button", "B-Knopf", "Bouton B", "Bot\363n B", "Pulsante B", "\202a\203\173\203^\203\223"},
+    {"X Button", "X-Knopf", "Bouton X", "Bot\363n X", "Pulsante X", "\202w\203\173\203^\203\223"},
+    {"Y Button", "Y-Knopf", "Bouton Y", "Bot\363n Y", "Pulsante Y", "\202x\203\173\203^\203\223"},
+    {"Steering Wheel Left", "Lenkrad nach links", "Volant gauche", "Volante izquierda", "Volante Sinistra", 0},
+    {"Steering Wheel Right", "Lenkrad nach rechts", "Volant droite", "Volante derecha", "Volante Destra", "\203n\203\223\203h\203\213\211E"},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"L Button", "L-Taste", "Bouton L", "Bot\363n L", "Pulsante L", "\202k\203g\203\212\203K\201[\203\173\203^\203\223"},
+    {"R Button", "R-Taste", "Bouton R", "Bot\363n R", "Pulsante R", "\202q\203g\203\212\203K\201[\203\173\203^\203\223"},
+    {"Accelerator Pedal", "Gaspedal", "P\351dale d'acc\351l\351rateur", "Pedal del acelerador", "Pedale Acceleratore", "\203A\203N\203Z\203\213\203y\203_\203\213"},
+    {"Brake Pedal", "Bremspedal", "P\351dale de frein", "Pedal de freno", "Pedale Freno", "\203u\203\214\201[\203L\203y\203_\203\213"},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"", "", "", "", "", ""},
+    {"No Quotas", "Keine Kontingente", "Aucune commande", "No se usa", "Niente virgolette", "\212\204\202\350\223\226\202\304\202\310\202\265"},
+};
+char *lbl_4_data_281C[6] = {
+    "AX Controls",
+    "AX-Steuerung",
+    "Commandes AX",
+    "Controles AX",
+    "Comandi AX",
+    "\202`\202w\202\314\221\200\215\354",
+};
+char *lbl_4_data_2858[6] = {
+    "Default Settings",
+    "Voreinstellungen",
+    "Param\350tres par d\351faut",
+    "Configuraci\363n predeterminada",
+    "Impostazioni originali",
+    "\217\211\212\372\220\335\222\350\202\311\226\337\202\267",
+};
+char *lbl_4_data_295C[6] = {
+    "Side Attack: Quickly press the L or R Button\n               twice.\nSpin Attack: Press the L and R Buttons\n               simultaneously and turn the wheel. ",
+    "Wirbel-Attacke: Dr\374cke die L- und die R-Taste\n              gleichzeitig und drehe das Lenkrad.\nKreis-Attacke: Dr\374cke zweimal schnell\n          hintereinander die L- oder die R-Taste.",
+    "Attaque tournante: appuyez simultan\351ment sur\n         les boutons L et R et tournez le volant.\nAttaque lat\351rale: appuyez rapidement deux fois\n                    suite sur les boutons L ou R.",
+    "Ataque giratorio: pulsa los Botones L y R a la\n                     vez, y gira el volante.\nAtaque lateral: pulsa dos veces r\341pidamente el\n                  Bot\363n L o R.",
+    "Attacco rotante: premi contemporaneamente i\n                   pulsanti L e R e gira il volante.\nAttacco laterale: premi velocemente il pulsante\n                   L o R due volte.",
+    "\203T\203C\203h\203A\203^\203b\203N\201c\203g\203\212\203K\201[\202Q\211\361\210\370\202\253\n\203X\203s\203\223\203A\203^\203b\203N\201c\203g\203\212\203K\201[\202k\202q\227\274\210\370\202\253\201\225\203n\203\223\203h\203\213",
+};
+#else
 char *lbl_4_data_182C[9][6] = {
     {"Steer", "", "", "", "", "\203X\203e\203A\203\212\203\223\203O\215\266\211E\201c"},
     {"Slide Left Right", "", "", "", "", "\203X\203\211\203C\203h\215\266\211E\201c\201c\201c"},
@@ -798,6 +1296,7 @@ char *lbl_4_data_2858[6] = {
 char *lbl_4_data_295C[6] = {
     "Side Attack:Quickly press the L or R Button\n               twice.\nSpin Attack:Press the L and R Buttons\n               simultaneously and turn the wheel. ", "", "", "", "", "\203T\203C\203h\203A\203^\203b\203N\201c\203g\203\212\203K\201[\202Q\211\361\210\370\202\253\n\203X\203s\203\223\203A\203^\203b\203N\201c\203g\203\212\203K\201[\202k\202q\227\274\210\370\202\253\201\225\203n\203\223\203h\203\213",
 }; /* Which of the three binding sets a controller kind uses. */
+#endif
 inline s32 option_pad_slot(s32 kind);
 s32 fn_4_4B74(u32 arg0, u32 arg1);
 void fn_4_4CB8(s32 arg0, u32 arg1, u32 arg2);
@@ -824,20 +1323,37 @@ static inline void opt_cfg_set_bit(PadCfg *cfg, s32 type, u8 item, u32 bit);
 void fn_4_6720(void);
 void fn_4_78E0(void);
 u8 fzgx_gap_lbl_4_data_2C58[640] = {1};  /* stands for the strings / literals the other functions of the TU put here */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL text; the ids stay the USA ones: the PAL ids are scene numbers of a table with one more scene, the host dispatch is the USA one */
+OptionMenuItem lbl_4_data_2C58[3] = {
+    {0x50, {"Calibration", "Kalibrierung", "Calibrage", "Calibraci\363n", "Calibrazione", "\203L\203\203\203\212\203u\203\214\201[\203V\203\207\203\223"}},
+    {0x52, {"Customize", "Extras", "Personnalisation", "Personalizar", "Personalizza", "\203J\203X\203^\203\175\203C\203Y"}},
+    {0x51, {"Controller Rumble", "Controller Rumble", "Fonction Vibration", "Funci\363n de vibraci\363n", "Rumble", "\203R\203\223\203g\203\215\201[\203\211\220U\223\256"}},
+};
+#else
 OptionMenuItem lbl_4_data_2C58[3] = {
     {0x50, {"Calibration", "", "", "", "", "\203L\203\203\203\212\203u\203\214\201[\203V\203\207\203\223"}},
     {0x52, {"Customize", "", "", "", "", "\203J\203X\203^\203}\203C\203Y"}},
     {0x51, {"Controller Rumble", "", "", "", "", "\203R\203\223\203g\203\215\201[\203\211\220U\223\256"}},
 };
+#endif
 void fn_4_7938(void);
 void fn_4_7C38(void);
 void fn_4_7CA4(void);
 void fn_4_7D94(void);
 u8 fzgx_gap_lbl_4_data_2D24[24] = {1};  /* stands for the strings / literals the other functions of the TU put here */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL text; the ids stay the USA ones: the PAL ids are scene numbers of a table with one more scene, the host dispatch is the USA one */
+OptionMenuItem lbl_4_data_2D24[2] = {
+    {0x53, {"Manage All Forms of Game Data", "Alle Spiel-Daten verwalten", "G\351rer toutes les donn\351es de jeu", "Reorganizar todo tipo de datos", "Organizza tutti i tipi di dati di gioco", "\212e\216\355\203Z\201[\203u\203f\201[\203^\212\307\227\235"}},
+    {0x54, {"Manage Game Data", "Spielstand-Daten verwalten", "Charger/Sauver les donn\351es de jeu", "Cargar/guardar datos del juego", "Salva/Carica dati di gioco", "\203Q\201[\203\200\203f\201[\203^\212\307\227\235"}},
+};
+#else
 OptionMenuItem lbl_4_data_2D24[2] = {
     {0x53, {"Manage All Forms of Game Data", "", "", "", "", "\212e\216\355\203Z\201[\203u\203f\201[\203^\212\307\227\235"}},
     {0x54, {"Manage Game Data", "", "", "", "", "\203Q\201[\203\200\203f\201[\203^\212\307\227\235"}},
 };
+#endif
 void fn_4_7DEC(void);
 void fn_4_80EC(void);
 void fn_4_8158(void);

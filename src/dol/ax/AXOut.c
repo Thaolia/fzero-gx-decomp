@@ -79,6 +79,19 @@ extern u32 lbl_801A6B28;
 extern volatile u32 lbl_801A6B2C;
 extern u8 lbl_801A6B30[2 * sizeof(void *)];
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL keeps three 0x280-byte output buffers before the extra block (USA two). The retail object lbl_80162F00 (0x4A00 bytes) starts with them and goes on with the two 0x2000-byte DSP images, which the host holds in lbl_80160C80 (AXOutTask). */
+u32 lbl_80162F00[0xA00 / sizeof(u32)] __attribute__((aligned(32)));
+/* PAL-only .sbss words: the second DMA buffer index (lbl_801A6B10, PAL lbl_801A9FD0, is the first) and the buffer mode that fn_80021C7C stores (1 selects three buffers). */
+volatile u32 lbl_801A9FD4;
+u32 lbl_801AA000;
+#define AXOUT_BUFFERS lbl_80162F00
+#define AXOUT_EXTRA_BLOCK 0x780
+#else
+#define AXOUT_BUFFERS lbl_80160500
+#define AXOUT_EXTRA_BLOCK 0x500
+#endif
+
 extern OSTime OSGetTime(void);
 extern u32 DSPCheckMailToDSP(void);
 extern void DSPSendMailToDSP(u32);
@@ -130,7 +143,7 @@ void fn_80021930(u32 arg0) {
     u32 v;
     u32 i;
 
-    p = (fn_80021930_State *)lbl_80160500;
+    p = (fn_80021930_State *)AXOUT_BUFFERS;
     AXOUT_PROFILE(p)->unk_47D0 = OSGetTime();
     fn_80022BF4(arg0);
     fn_80022028();
@@ -150,11 +163,23 @@ void fn_80021930(u32 arg0) {
         ((fn_80021930_Fn0)lbl_801A6B20)();
     }
     AXOUT_PROFILE(p)->unk_47F0 = OSGetTime();
-    fn_8002123C((u8 *)p + 0x500, (u8 *)p + lbl_801A6B10 * 640);
+    fn_8002123C((u8 *)p + AXOUT_EXTRA_BLOCK, (u8 *)p + lbl_801A6B10 * 640);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL: with three buffers the index wraps modulo 3 and the DMA is started by the callback (fn_80021AB8) */
+    v = lbl_801A6B10;
+    lbl_801A6B10 = v + 1;
+    if (lbl_801AA000 == 1) {
+        lbl_801A6B10 = lbl_801A6B10 % 3;
+    } else {
+        lbl_801A6B10 &= 1;
+        AIInitDMA(FZGX_MMU_HANDLE((u8 *)p + lbl_801A6B10 * 640), 640);
+    }
+#else
     v = lbl_801A6B10;
     lbl_801A6B10 = v + 1;
     lbl_801A6B10 &= 1;
     AIInitDMA(FZGX_MMU_HANDLE((u8 *)p + lbl_801A6B10 * 640), 640);
+#endif
     AXOUT_PROFILE(p)->unk_47F8 = OSGetTime();
     AXOUT_PROFILE(p)->unk_4800 = fn_800224E4();
     dst = (u8 *)fn_800235D4();
@@ -166,6 +191,27 @@ void fn_80021930(u32 arg0) {
     }
 }
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_800225E4): with three buffers the callback also starts the DMA of the next one */
+void fn_80021AB8(void) {
+    if (lbl_801A6B14 == 0) {
+        lbl_801A6B18 = OSGetTime();
+    }
+
+    if (lbl_801A6B14 == 1) {
+        lbl_801A6B14 = 0;
+        fn_80021930(0);
+    } else {
+        lbl_801A6B14 = 2;
+        fn_80028E88(&lbl_80160C80);
+    }
+    if (lbl_801AA000 == 1) {
+        AIInitDMA(FZGX_MMU_HANDLE((u8 *)AXOUT_BUFFERS + lbl_801A9FD4 * 640), 640);
+        lbl_801A9FD4 = lbl_801A9FD4 + 1;
+        lbl_801A9FD4 = lbl_801A9FD4 % 3;
+    }
+}
+#else
 void fn_80021AB8(void) {
     if (lbl_801A6B14 == 0) {
         lbl_801A6B18 = OSGetTime();
@@ -179,6 +225,7 @@ void fn_80021AB8(void) {
         fn_80028E88(&lbl_80160C80);
     }
 }
+#endif
 
 void fn_80021B20(void) {
     lbl_801A6B24 = 1;
@@ -236,6 +283,48 @@ u32 lbl_80160500__fzgx_offset_500[160];
 
 /* WARNING: compiler-diff device, not original code: this unit builds with -opt nodeadstore (config/GFZE01/units.json) and this pragma turns dead-store elimination back on for fn_80021C7C only. Without the pragma fn_80021C7C frame 32 -> 16 (10 diff lines); without both the flag and the pragma fn_80021930 frame 24 -> 32 (14 diff lines; ++ on the frame counter instead of the v copy is the same) */
 #pragma opt_dead_assignments on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_800227FC) takes the buffer mode as its argument; its only caller chain (fn_80021240 -> fn_80021264) passes 0, so the host keeps the void prototype of the callers and the three-buffer branches stay unreachable. */
+void fn_80021C7C(void) {
+    u32 i;
+    u32 *p;
+    u32 mode = 0;
+
+    lbl_801A6B10 = 0;
+    lbl_801A9FD4 = 0;
+    lbl_801AA000 = mode;
+    lbl_801A6B2C = 0;
+    p = (u32 *)AXOUT_BUFFERS;
+    for (i = 0; i < 480; i++) {
+        *p = 0;
+        p++;
+    }
+    DCFlushRange(AXOUT_BUFFERS, 0x780);
+    p = (u32 *)((u8 *)AXOUT_BUFFERS + AXOUT_EXTRA_BLOCK);
+    for (i = 0; i < 160; i++) {
+        *p = 0;
+        p++;
+    }
+    DCFlushRange((u8 *)AXOUT_BUFFERS + AXOUT_EXTRA_BLOCK, 0x280);
+    fn_80021BB0();
+    fn_8001DF00(fn_80021AB8);
+    if (lbl_801AA000 == 1) {
+        fn_8002123C((u8 *)AXOUT_BUFFERS + AXOUT_EXTRA_BLOCK, (u8 *)AXOUT_BUFFERS + 0x500);
+    } else {
+        fn_8002123C((u8 *)AXOUT_BUFFERS + AXOUT_EXTRA_BLOCK, (u8 *)AXOUT_BUFFERS + 0x280);
+    }
+    lbl_801A6B14 = 1;
+    lbl_801A6B20 = 0;
+    if (lbl_801AA000 == 1) {
+        AIInitDMA(FZGX_MMU_HANDLE((u8 *)AXOUT_BUFFERS + lbl_801A9FD4 * 640), 640);
+        lbl_801A9FD4 = lbl_801A9FD4 + 1;
+        lbl_801A9FD4 = lbl_801A9FD4 & 1;
+    } else {
+        AIInitDMA(FZGX_MMU_HANDLE((u8 *)AXOUT_BUFFERS + lbl_801A6B10 * 640), 640);
+    }
+    AIStartDMA();
+}
+#else
 void fn_80021C7C(void) {
     u32 i;
     u32 *p;
@@ -262,4 +351,5 @@ void fn_80021C7C(void) {
     AIInitDMA(FZGX_MMU_HANDLE(&fzgx_obj_lbl_80160500[lbl_801A6B10][0]), sizeof(fzgx_obj_lbl_80160500[0]));
     AIStartDMA();
 }
+#endif
 #pragma opt_dead_assignments reset

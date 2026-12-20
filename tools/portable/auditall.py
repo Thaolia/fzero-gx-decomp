@@ -1260,6 +1260,36 @@ ORDER.insert(ORDER.index("idxdomain") + 1, "stridemix")
 _KEY_RULES.append(({"stridemix"}, re.compile(r"^S-mix$"), re.compile(r"\s*<-.*$"), ""))
 KEY_RULES.append(("stridemix", r"^S-mix$", r"\s*<-.*$", ""))
 
+# splitcopy (class 62, M-123 / M-085 / the movie fragment, round 12): wired here in one hunk like stridemix.
+def ad_splitcopy(d):
+    """splitcopy_audit.py (class 62; wired round 12): a PRIVATE COPY OF STATE that the real object never sees. C-alias: an address-named scaffolding copy
+    (`fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_720`, `fzgx_pool_native_lbl_1_data_1DCF0_control`) the host defines as storage of its own over bytes retail
+    names with another symbol (`lbl_1_data_2A7E0`, `lbl_1_data_1DFA4`) that other code reads or writes (high = the copy is written and the symbol read, or the
+    reverse; med = both used, a write on one side; two read-only copies are no row). C-twin: a file-scope name defined in two units the port compiles for one
+    version (a regional fragment and the USA file, or two fragments of one retail TU), the live readers and writers split between the copies (high = a side
+    that reads the name while none of its live code writes it, the other side writes; med = both write). key = C-alias|file|copy|is a copy of retail `symbol`,
+    C-twin|file|other file|objects defined in both units... (the names, the functions and the versions are a witness: KEY_RULES); a row of
+    splitcopy_triage.json is info."""
+    out = []
+    for r in d:
+        if r["rank"] not in ("high", "med"):
+            continue
+        sev = "info" if r.get("triaged") else r["rank"]
+        if r["cls"] == "C-alias":
+            out.append(F("C-alias", r["file"], r["name"], "is a copy of retail `%s` <- copy %s by %s; symbol %s by %d function(s)" % (
+                r["symbol"], r["copy"], ", ".join(r["copy_fns"]), r["sym"], r["n_sym_fns"]), sev, r.get("line")))
+        else:
+            out.append(F("C-twin", r["file"], r["name"], "objects defined in both units, the live readers and writers split between the copies <- %s (%s)" % (
+                ", ".join(n[0] for n in r["names"]), "+".join(r["versions"])), sev, r.get("line")))
+    return out
+
+
+TOOLS["splitcopy"] = ("splitcopy_audit.py", [], ad_splitcopy, None)
+DEPS["splitcopy"] = ["splitcopy_triage.json", "version_manifest.py"]
+ORDER.insert(ORDER.index("stridemix") + 1, "splitcopy")
+_KEY_RULES.append(({"splitcopy"}, re.compile(r"^C-(?:alias|twin)$"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("splitcopy", r"^C-(?:alias|twin)$", r"\s*<-.*$", ""))
+
 # stream S-proved rows name the regional fragment the buffer comes from (`src/rel/title/operation_regional.c`): a generated-path witness, not part of the finding (r810)
 _KEY_RULES.append(({"stream"}, re.compile(r"^S-"), re.compile(r"\s+src/rel/\S+_regional\.c"), ""))
 KEY_RULES.append(("stream", r"^S-", r"\s+src/rel/\S+_regional\.c", ""))

@@ -1931,6 +1931,46 @@
    "min_sev": "med",
    "expect_head_silent": true,
    "note": "memcard.c before 9ea40de (M-040: the two card records `lbl_1_bss_716C8[2]` were read through five views of different LP64 sizes and `+0xA0` / `index * 0xa0` byte strides): `fn_1_AAB98_Entry` (160 / 176) and `fn_1_B4AC0_Channel` (160 / 168) step the same object, the retail size being 0xA0 for both. Typed against typed: med (the byte-stride forms of this fix are not in the object's accesses). Already found by `view` / `stride` / `padview`: a recall check of the new rule, not a new catch. HEAD: no row"
+  },
+  {
+   "id": "splitcopy-M085",
+   "tool": "splitcopy",
+   "class": 62,
+   "request": "M-085",
+   "fix": "7b845f16d5c8a260e4ffa1ef5130ed290b77aa56",
+   "files": [
+    "src/rel/main_rel/background.c"
+   ],
+   "args": [
+    "--rule",
+    "A"
+   ],
+   "keys": [
+    "^splitcopy\\|C-alias\\|src/rel/main_rel/background\\.c\\|fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_720\\|is a copy of retail `lbl_1_data_2A7E0`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "background.c before 7b845f16 (rule A, `C-alias`): the pool copy `fzgx_pool_init_lbl_1_data_2A0C0__fzgx_offset_720` (2A0C0 + 0x720 = retail `lbl_1_data_2A7E0`) is a static the host owns, fn_1_9A508 reads its `index` while the 127 functions that store the stage index write `lbl_1_data_2A7E0`; scaffold's owner scan looks for the pool base `lbl_1_data_2A0C0`, which nobody else names. Fixed text: the copy is a `#define` over the real object under `#else`, so a host parse sees no definition: 0 rows on HEAD. The sibling M-083 copy (`fzgx_pool_init_fzgx_burner_state`, aeff80a) carries no address in its name and is NOT seen. Rule B (`C-twin`, the movie fragment) has no pre-fix witness: its recall is the inline `--self-test` and the open row of HEAD (not pinned: the movie lot fixes it)."
+  },
+  {
+   "id": "splitcopy-M123",
+   "tool": "splitcopy",
+   "class": 62,
+   "request": "M-123",
+   "fix": "2a36d98e01b5dc296c9fc92af0b8f5cc018d0da9",
+   "files": [
+    "src/rel/main_rel/screen_effect_b.c"
+   ],
+   "args": [
+    "--rule",
+    "A"
+   ],
+   "keys": [
+    "^splitcopy\\|C-alias\\|src/rel/main_rel/screen_effect_b\\.c\\|fzgx_pool_native_lbl_1_data_1DCF0_control\\|is a copy of retail `lbl_1_data_1DFA4`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "screen_effect_b.c before 2a36d98e (rule A, `C-alias`): `fzgx_pool_native_lbl_1_data_1DCF0_control` carries no offset in its name; it sits after `..._gap_0[173]` of `uptr` (0x2B4 retail bytes) and before `..._gap_2C0`, i.e. at 1DCF0 + 0x2B4 = retail `lbl_1_data_1DFA4` (0xC bytes, ends at the next anchor). fn_1_7ACDC writes the course id through `CourseState *control = &copy.view` (the local bound to the copy's address is followed), 28 functions read `lbl_1_data_1DFA4`. Fixed text: `FZGX_OWNER` + a `#define` over the real object under `#else`: 0 rows on HEAD."
   }
  ],
  "no_witness": {

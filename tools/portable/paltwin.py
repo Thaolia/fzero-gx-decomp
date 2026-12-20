@@ -47,6 +47,11 @@ load, a store, a copy, a spill or any other form; when a use is not reached with
 when a use lies outside the aligned rows; or when one byte read differs (`pool_base_proved`). Functions that neither version names alike (a
 function dtk names after its address in one version) pair as callee twins when they are mutual best matches at the --min-ratio opcode ratio
 among the unnamed functions of both sides (`orphan_pairs`), also for `--fn` and for `judge_pairs`.
+Pairing honesty (round 12). A same-name pair is a pair of symbols.txt names, not of functions: `pairing()` marks a same-name pair of opcode ratio
+< 0.8 as suspect, drops it when a mutual best orphan of ratio >= 0.9 with an agreeing call graph exists (`repaired`: PAL `fn_1_ABFD0` is the twin of
+USA `fn_1_AB4F4`, not the PAL function of that name), and lists the other mutual best pairs of ratio >= 0.8 as candidates (below 0.8 only with
+a call graph proof). `--suspects [--floor F] [--low-floor F]` prints it; the verdicts of the command line keep the pairing of earlier rounds (their
+counts do not move), `judge_pairs` / `pairing_of` (pal_differs.py) use the repaired one.
 A pointer made from a base by `addi` / `addis` with a constant (`addis r30,r3,8` over `lbl_16_data_0`) is a base too. A store, or the address of
 an object, at base+disp whose displacement differs between the versions and that no value compare settles is `object-shift-mut` when both
 addresses lie in the object of ONE NAME (symbols.txt reuses a USA label at the PAL address of the same thing, same offset inside it) whose
@@ -504,6 +509,22 @@ def reached_uses(fn, d, reg):
     return uses, escapes
 
 
+def best_match(m, pool, exclude=None):
+    """(ratio, name) of the function of `pool` ({name: mnemonics}) whose opcode sequence is closest to `m`, or None: the size filter
+    max(40, 10%) of the old score, ties settled by name (the first in name order wins), `exclude` a name that does not take part."""
+    top = None
+    for n, other in sorted(pool.items()):
+        if n == exclude or abs(len(other) - len(m)) > max(40, len(m) * 0.1):
+            continue
+        sm = difflib.SequenceMatcher(None, other, m, autojunk=False)
+        if top is not None and (sm.real_quick_ratio() <= top[0] or sm.quick_ratio() <= top[0]):
+            continue
+        r = sm.ratio()
+        if top is None or r > top[0]:
+            top = (r, n)
+    return top
+
+
 def orphan_pairs(pal, usa, min_ratio=0.9, min_size=8):
     """PAL function name -> USA function name for the functions neither version shares a name with (a function dtk names after its
     address in one version and that symbols.txt names in the other: `fn_4_17BC` / `fn_4_1444`). Only a mutual best match by opcode
@@ -512,27 +533,199 @@ def orphan_pairs(pal, usa, min_ratio=0.9, min_size=8):
     one of them count as a call to the twin (`twin-renamed`)."""
     po_ = {n: mnemonics(f) for n, f in pal.funcs.items() if n not in usa.funcs and n not in pal.stale_content and len(f.ins) >= min_size}
     uo_ = {n: mnemonics(f) for n, f in usa.funcs.items() if n not in pal.funcs and n not in usa.stale_content and len(f.ins) >= min_size}
-
-    def best(m, pool):
-        top = None
-        for n, other in sorted(pool.items()):
-            if abs(len(other) - len(m)) > max(40, len(m) * 0.1):
-                continue
-            sm = difflib.SequenceMatcher(None, other, m, autojunk=False)
-            if top is not None and (sm.real_quick_ratio() <= top[0] or sm.quick_ratio() <= top[0]):
-                continue
-            r = sm.ratio()
-            if top is None or r > top[0]:
-                top = (r, n)
-        return top
     out = {}
     for pn, m in sorted(po_.items()):
-        hit = best(m, uo_)
+        hit = best_match(m, uo_)
         if hit and hit[0] >= min_ratio:
-            back = best(uo_[hit[1]], po_)
+            back = best_match(uo_[hit[1]], po_)
             if back and back[1] == pn:
                 out[pn] = hit[1]
     return out
+
+
+# --- the honesty of a pairing (round 12, F5) -------------------------------------------------------------------------------------
+#
+# A pair made by NAME says the two symbols.txt agree on the name, not that the functions are alike: dtk names an unlisted function
+# after its address, and PAL's `fn_1_AB4F4` (a 290-instruction loader) is not the USA `fn_1_AB4F4` (a 41-instruction CARD callback;
+# its twin is PAL `fn_1_ABFD0`, opcode ratio 0.962). `pairing()` checks every same-name pair that differs: below SUSPECT_RATIO it is
+# SUSPECT, and when a mutual best match of >= min_ratio exists among the functions the other side does not name alike (an orphan), the
+# name pair is DROPPED and the orphan pair made (`repaired`). Mutual best matches in [CANDIDATE_FLOOR, min_ratio) are listed as
+# `candidates` and never used as a pair. paltwin's own command line keeps the pairing of earlier rounds (its counts do not move);
+# `--suspects` prints this analysis, `judge_pairs` and `orphans_of` (pal_differs.py) use it.
+
+SUSPECT_RATIO = 0.8
+CANDIDATE_FLOOR = 0.8        # a mutual best pair at or above it is listed as a candidate
+CANDIDATE_LOW_FLOOR = 0.6    # between this and CANDIDATE_FLOOR a pair is listed only when the call graph supports it (see `pairing`)
+
+
+def _callee_names(fn):
+    return {i.reloc[1] for i in fn.ins if i.reloc and BRANCH.match(i.mnem)}
+
+
+def _reference_index(ver):
+    """{function name: set of the names of the functions of this version that carry a relocation against it} (a call or an address)."""
+    out = {}
+    for n, f in ver.funcs.items():
+        for i in f.ins:
+            if i.reloc and i.reloc[1] in ver.funcs and i.reloc[1] != n:
+                out.setdefault(i.reloc[1], set()).add(n)
+    return out
+
+
+def _best_wide(m, pool, floor, exclude=None):
+    """best_match without the size filter: only `real_quick_ratio` (the length bound, rigorous) prunes, and nothing below `floor` is
+    returned. -> (ratio, name, tied) with `tied` the number of OTHER functions of the pool that reach exactly the same ratio."""
+    top, ties = None, 0
+    for n, other in sorted(pool.items()):
+        if n == exclude:
+            continue
+        sm = difflib.SequenceMatcher(None, other, m, autojunk=False)
+        if sm.real_quick_ratio() < floor or (top is not None and sm.real_quick_ratio() < top[0]) or sm.quick_ratio() < max(floor, top[0] if top else 0):
+            continue
+        r = sm.ratio()
+        if r < floor:
+            continue
+        if top is None or r > top[0]:
+            top, ties = (r, n), 0
+        elif r == top[0]:
+            ties += 1
+    return None if top is None else (top[0], top[1], ties)
+
+
+def pairing(pal, usa, min_ratio=0.9, min_size=8, suspect_ratio=SUSPECT_RATIO, floor=CANDIDATE_FLOOR, low_floor=CANDIDATE_LOW_FLOOR):
+    """The pairing of a module with its honesty checks (see the comment above).
+    -> {"orphans": {PAL name: USA name} (orphan_pairs plus the repaired pairs),
+        "repaired": {PAL name: info}, "dropped": [names whose same-name pair was given up],
+        "suspects": [one dict per same-name pair below suspect_ratio: name, ratio, sizes, callees, verdict (repaired / split / candidate /
+                     kept), the twin or candidate],
+        "candidates": [mutual best pairs of ratio >= floor that are no pair: usa, pal, ratio, sizes, callees, callers, via, why]}
+    The ratio of a pair is the one orphan_pairs uses (USA sequence against PAL sequence). A pair is REPAIRED when: one side is a
+    suspect name and the other an orphan, the ratio is >= min_ratio, no other function ties with it, and the call graph agrees (every
+    callee of the USA function, named as the PAL side names it, is a callee of the PAL function and both call the same number; with no
+    calls at all the two functions need >= 16 instructions). Anything else of ratio >= floor is a candidate and `why` says what it lacks.
+    Below `floor` (down to `low_floor`) a mutual best pair is a candidate only with a CALL GRAPH PROOF (`callgraph` true): at least two
+    callees, every callee of the USA function (as the PAL side names it) a callee of the PAL function, and every referrer of the two
+    functions the same (at least one, equal counts): the AXOut pair `fn_80021AB8` / `fn_800225E4` (ratio 0.712, 47 against 26 insns) has it,
+    and none of the other 21 mutual best pairs of DOL between 0.6 and 0.8 does."""
+    base = orphan_pairs(pal, usa, min_ratio, min_size)
+    um = {n: mnemonics(f) for n, f in usa.funcs.items() if n not in usa.stale_content}
+    pm = {n: mnemonics(f) for n, f in pal.funcs.items() if n not in pal.stale_content}
+    sus = {}
+    for n in sorted(um):
+        if n in pm and um[n] != pm[n]:
+            sm = difflib.SequenceMatcher(None, um[n], pm[n], autojunk=False)
+            r = sm.quick_ratio()
+            r = sm.ratio() if r >= suspect_ratio else r        # quick_ratio is an upper bound: below the threshold the pair is suspect for certain
+            if r < suspect_ratio:
+                sus[n] = r
+    po_ = {n: pm[n] for n in pm if n not in usa.funcs and len(pm[n]) >= min_size}
+    uo_ = {n: um[n] for n in um if n not in pal.funcs and len(um[n]) >= min_size}
+    bp = dict(po_)
+    bp.update({n: pm[n] for n in sus if len(pm[n]) >= min_size})
+    bu = dict(uo_)
+    bu.update({n: um[n] for n in sus if len(um[n]) >= min_size})
+    # mutual best matches over the FULL pools (orphans and suspect names of each side; a pair of the same name is no candidate)
+    found = []
+    for p, m in sorted(bp.items()):
+        hit = _best_wide(m, bu, low_floor, exclude=p)
+        if hit is None:
+            continue
+        r, u, ties = hit
+        back = _best_wide(bu[u], bp, low_floor, exclude=u)
+        if back and back[1] == p:
+            found.append((p, u, r, ties + back[2]))
+    ref_u, ref_p = _reference_index(usa), _reference_index(pal)
+    base_inv = {u: p for p, u in base.items()}
+
+    def pal_name(c, dropped):
+        return base_inv.get(c, c) if (c not in pal.funcs or c in dropped) else c
+
+    def graph(u, p, dropped):
+        cu, cp = _callee_names(usa.funcs[u]), _callee_names(pal.funcs[p])
+        ru, rp = ref_u.get(u, set()), ref_p.get(p, set())
+        mu = {pal_name(c, dropped) for c in cu}
+        return {"callees": {"usa": len(cu), "pal": len(cp), "shared": len(mu & cp)},
+                "callers": {"usa": len(ru), "pal": len(rp), "shared": len({pal_name(c, dropped) for c in ru} & rp)}}
+
+    def address_of(ver, n):
+        e = ver.symbols.by_name.get(n)
+        return e[1] if e and e[0] == ".text" else None
+
+    def joined(kept, other, orphan_is_usa):
+        """True when the function named `kept` in one version is the TWO symbols of the other version: `kept` and the orphan `other` there
+        are consecutive and their instructions, one after the other, are the whole (symbols.txt cut one function in two: USA `lbl_8006E1F0`
+        4 insns + `fn_8006E200` 20 insns = PAL `lbl_8006E1F0` 24 insns)."""
+        parts, whole, ver = (um, pm, usa) if orphan_is_usa else (pm, um, pal)
+        a, b = parts[kept], parts[other]
+        if whole[kept] not in (a + b, b + a):
+            return False
+        aa, ab = address_of(ver, kept), address_of(ver, other)
+        return aa is None or ab is None or aa + 4 * len(a) == ab or ab + 4 * len(b) == aa
+
+    repaired, dropped, candidates, splits = {}, set(), [], {}
+    for p, u, r, ties in sorted(found, key=lambda x: (-x[2], x[1], x[0])):
+        if p in base or u in base_inv:
+            continue                       # already an orphan pair
+        u_orphan, p_orphan = u in uo_, p in po_
+        info = {"usa": u, "pal": p, "ratio": round(r, 3), "usa_insns": len(um[u]), "pal_insns": len(pm[p])}
+        info.update(graph(u, p, dropped))
+        c, k = info["callees"], info["callers"]
+        info["callgraph"] = bool(c["usa"] >= 2 and c["shared"] == c["usa"] and k["usa"] >= 1 and k["usa"] == k["pal"] == k["shared"])
+        if r < floor and (not info["callgraph"] or ties):
+            continue                       # between low_floor and floor only a call graph proof lists a pair
+        if u_orphan != p_orphan:
+            kept = p if u_orphan else u            # the side whose name is shared with the other version
+            other = u if u_orphan else p
+            if joined(kept, other, u_orphan):
+                info.update(name=kept, name_ratio=round(sus[kept], 3))
+                splits[kept] = info
+                continue
+        lacks = []
+        if r < min_ratio:
+            lacks.append("ratio below %.2f%s" % (min_ratio, " (listed for its call graph)" if r < floor else ""))
+        elif u_orphan == p_orphan:
+            lacks.append("both are orphans" if u_orphan else "both names are shared with the other version")
+        if ties:
+            lacks.append("%d other function(s) reach the same ratio" % ties)
+        if c["usa"] != c["pal"] or c["shared"] != c["usa"]:
+            lacks.append("callees do not agree (usa %d, pal %d, shared %d)" % (c["usa"], c["pal"], c["shared"]))
+        elif not c["usa"] and min(len(um[u]), len(pm[p])) < 16:
+            lacks.append("no calls and under 16 instructions")
+        if lacks:
+            info["why"] = "; ".join(lacks)
+            info["via"] = "orphans" if (u_orphan and p_orphan) else "suspect names" if not (u_orphan or p_orphan) else "orphan and suspect name"
+            candidates.append(info)
+        else:
+            kept = p if u_orphan else u
+            info.update(name=kept, name_ratio=round(sus[kept], 3))
+            repaired[p] = info
+            dropped.add(kept)
+    orphans = dict(base)
+    orphans.update({p: i["usa"] for p, i in repaired.items()})
+    suspects, cand_of = [], {}
+    for i in candidates:
+        cand_of.setdefault(i["usa"], i)
+        cand_of.setdefault(i["pal"], i)
+    for n, r in sorted(sus.items()):
+        rep = next((i for i in repaired.values() if i["name"] == n), None)
+        row = {"name": n, "ratio": round(r, 3), "usa_insns": len(um[n]), "pal_insns": len(pm[n]),
+               "size_ratio": round(min(len(um[n]), len(pm[n])) / max(len(um[n]), len(pm[n])), 3)}
+        cu, cp = _callee_names(usa.funcs[n]), _callee_names(pal.funcs[n])
+        row["callees"] = {"usa": len(cu), "pal": len(cp), "shared": len(cu & cp)}
+        c = rep or cand_of.get(n)
+        sp = splits.get(n)
+        c = c or sp
+        row["verdict"] = "repaired" if rep else "split" if sp else "candidate" if c else "kept"
+        if sp:
+            row["twin"] = {"usa": sp["usa"], "pal": sp["pal"], "ratio": sp["ratio"],
+                           "note": "the function of this name in one version is the two consecutive symbols of the other (symbols.txt cut one function in two): the name pair is kept"}
+        elif c:
+            row["twin"] = {"usa": c["usa"], "pal": c["pal"], "ratio": c["ratio"]}
+            if not rep:
+                row["twin"]["why_not_repaired"] = c["why"]
+        suspects.append(row)
+    return {"orphans": orphans, "repaired": repaired, "dropped": sorted(dropped), "suspects": suspects,
+            "candidates": sorted(candidates, key=lambda c: (-c["ratio"], c["usa"]))}
 
 
 class Judge:
@@ -835,20 +1028,32 @@ def open_image(path, module, order):
     return Dol(path) if module == "main" else Rel(path, order)
 
 
+_OPEN = {}
+
+
+def open_versions(root, module, pal_version, usa_version):
+    """(PAL Version, USA Version) of one module, read once per process (the objdump of every split object is the slow part)."""
+    objdump = root / "build" / "binutils" / "powerpc-eabi-objdump"
+    if not objdump.exists():
+        die(f"{objdump} does not exist")
+    key = (str(root), module, pal_version, usa_version)
+    if key not in _OPEN:
+        _OPEN[key] = (Version(root, pal_version, module, str(objdump), "split"), Version(root, usa_version, module, str(objdump), "split"))
+    return _OPEN[key]
+
+
 def judge_pairs(root, module, pairs, pal_version="GFZP01", usa_version="GFZE01"):
     """The verdict of each (PAL name, USA name) pair of one module, for tools that already know which functions to compare (pal_differs.py).
     -> {PAL name: ("IDENTICAL" | "COSMETIC" | "REAL", Counter of cosmetic kinds, [real findings], [(usa, pal) callees paired as twins], [callees named alike])}; a pair is missing from the result when
     one of the functions is not in the live units, or its object disagrees with symbols.txt (`stale_content`). Same-name functions of the
-    two versions are twins for `twin-renamed`, as in the command line."""
-    objdump = root / "build" / "binutils" / "powerpc-eabi-objdump"
-    if not objdump.exists():
-        die(f"{objdump} does not exist")
-    pal = Version(root, pal_version, module, str(objdump), "split")
-    usa = Version(root, usa_version, module, str(objdump), "split")
+    two versions are twins for `twin-renamed`, as in the command line, except the names `pairing()` dropped (a same-name pair whose
+    functions are not alike: a call to one of them is no call to the twin)."""
+    pal, usa = open_versions(root, module, pal_version, usa_version)
     rel_u, rel_p = find_rel(root, usa_version, module), find_rel(root, pal_version, module)
     rels = (open_image(rel_u, module, usa.order) if rel_u else None, open_image(rel_p, module, pal.order) if rel_p else None)
-    pairmap = {n: n for n in pal.funcs if n in usa.funcs and n not in pal.stale_content and n not in usa.stale_content}
-    pairmap.update(orphan_pairs(pal, usa))
+    pr = pairing_of(root, module, pal_version, usa_version)
+    pairmap = {n: n for n in pal.funcs if n in usa.funcs and n not in pal.stale_content and n not in usa.stale_content and n not in pr["dropped"]}
+    pairmap.update(pr["orphans"])
     pairmap.update({p: u for p, u in pairs})
     judge = Judge(pal, usa, pairmap, rels)
     out = {}
@@ -859,12 +1064,21 @@ def judge_pairs(root, module, pairs, pal_version="GFZP01", usa_version="GFZE01")
     return out
 
 
+_PAIRED = {}
+
+
+def pairing_of(root, module, pal_version="GFZP01", usa_version="GFZE01"):
+    """`pairing()` of one module (orphan twins, the same-name pairs given up, the suspect and candidate pairs), for pal_differs.py; read once per process."""
+    key = (str(root), module, pal_version, usa_version)
+    if key not in _PAIRED:
+        pal, usa = open_versions(root, module, pal_version, usa_version)
+        _PAIRED[key] = pairing(pal, usa)
+    return _PAIRED[key]
+
+
 def orphans_of(root, module, pal_version="GFZP01", usa_version="GFZE01"):
-    """{PAL name: USA name} of `orphan_pairs` for one module (the functions neither version names alike), for pal_differs.py."""
-    objdump = root / "build" / "binutils" / "powerpc-eabi-objdump"
-    if not objdump.exists():
-        die(f"{objdump} does not exist")
-    return orphan_pairs(Version(root, pal_version, module, str(objdump), "split"), Version(root, usa_version, module, str(objdump), "split"))
+    """{PAL name: USA name} of the orphan twins of one module, the repaired pairs included."""
+    return pairing_of(root, module, pal_version, usa_version)["orphans"]
 
 
 def show_diff(uf, pf, context):
@@ -893,6 +1107,19 @@ def show_diff(uf, pf, context):
         print(f"  pal[{ip}] ", fmt(pf.ins[ip]))
 
 
+def show_pairing(pr):
+    print(f"=== {len(pr['suspects'])} same-name pair(s) below ratio {SUSPECT_RATIO}: {len(pr['repaired'])} repaired, "
+          f"{len(pr['dropped'])} name(s) dropped, {len(pr['candidates'])} candidate pair(s)")
+    for s_ in pr["suspects"]:
+        t = s_.get("twin")
+        print(f"{s_['verdict']:9} {s_['name']} ratio {s_['ratio']:.3f} usa {s_['usa_insns']} pal {s_['pal_insns']} insns"
+              + (f" | twin usa {t['usa']} <- pal {t['pal']} {t['ratio']:.3f}" if t else "") + (f" (not repaired: {t['why_not_repaired']})" if t and "why_not_repaired" in t else ""))
+    for c in pr["candidates"]:
+        print(f"candidate usa {c['usa']} ({c['usa_insns']}) <- pal {c['pal']} ({c['pal_insns']}) ratio {c['ratio']:.3f} via {c['via']} | callees {c['callees']} callers {c['callers']} callgraph {c['callgraph']} | {c['why']}")
+    for p_, i in sorted(pr["repaired"].items()):
+        print(f"repaired  usa {i['usa']} ({i['usa_insns']}) <- pal {p_} ({i['pal_insns']}) ratio {i['ratio']:.3f}; name {i['name']} dropped (ratio {i['name_ratio']:.3f}) | callees {i['callees']} callers {i['callers']}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     ap.add_argument("module")
@@ -909,6 +1136,10 @@ def main():
     ap.add_argument("--diff", nargs="+", metavar=("PALNAME", "USANAME"), help="print the differing blocks of one pair")
     ap.add_argument("--context", type=int, default=3)
     ap.add_argument("--units", action="store_true", help="list the live units and the stale files, then stop")
+    ap.add_argument("--floor", type=float, default=CANDIDATE_FLOOR, help="--suspects: the lowest ratio of a candidate pair (default 0.8)")
+    ap.add_argument("--low-floor", type=float, default=CANDIDATE_LOW_FLOOR, help="--suspects: between this and --floor a candidate needs a call graph proof (default 0.6)")
+    ap.add_argument("--suspects", action="store_true", help="the honesty of the pairing: same-name pairs below ratio 0.8 with their better candidate, repaired pairs, "
+                    "mutual best pairs between 0.8 and --min-ratio; then stop (the verdicts below are not run)")
     a = ap.parse_args()
     root = Path(a.root).resolve()
     objdump = root / "build" / "binutils" / "powerpc-eabi-objdump"
@@ -940,6 +1171,10 @@ def main():
             die(f"{pn if pn not in pal.funcs else un} is not a function of the live units")
         print(f"## {pn} ({pal.address(pn)}, {len(pal.funcs[pn].ins)} insns) <- {un} ({usa.address(un)}, {len(usa.funcs[un].ins)} insns)")
         show_diff(usa.funcs[un], pal.funcs[pn], a.context)
+        return
+
+    if a.suspects:
+        show_pairing(pairing(pal, usa, a.min_ratio, a.min_size, floor=a.floor, low_floor=a.low_floor))
         return
 
     table = similarity_table(pal, usa, a.min_size)

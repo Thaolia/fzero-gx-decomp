@@ -1,1 +1,7 @@
-[]
+[
+ {
+  "file": "src/dol/runtime/__ppc_eabi_init.c",
+  "obj": "_ctors",
+  "why": "round 12 (F5), the port's answer relayed by the lead: the port's link does not contain __ppc_eabi_init.c. nm of its NRO has no `_ctors`, `__init_cpp` or `__ppc_eabi_init`, and its link report lists `_ctors` as retail data with no C unit (owner `dol/runtime/__ppc_eabi_init.c:8`), so `__init_cpp`'s walk `(__init_cpp_Fn *)&_ctors; p++` (a `u32[]` stepped through a `u32 (*)(void)` pointer: 4 bytes on retail, 8 on LP64) never runs on the host. The finding is true of the text and stays true if a port build ever links the file; this entry is the object `_ctors` of that file only (an exact name, not a pattern), the schema has no function field. Re-open it (delete the entry) if the port's link starts to contain __ppc_eabi_init.c or defines `_ctors`/`__init_cpp`."
+ }
+]
