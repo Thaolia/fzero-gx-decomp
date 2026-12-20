@@ -1201,6 +1201,44 @@ ORDER.insert(ORDER.index("nullres") + 1, "tblextent")
 _KEY_RULES.append(({"tblextent"}, re.compile(r"^R-"), re.compile(r"\s*<-.*$"), ""))
 KEY_RULES.append(("tblextent", r"^R-", r"\s*<-.*$", ""))
 
+# viewrun (class 59, M-159, round 10): wired here, after TOOLS / DEPS / ORDER / KEY_RULES exist, so that the whole audit is one hunk.
+def ad_viewrun(d):
+    """viewrun_audit.py (class 59; wired round 10): a plain file-scope definition (or `extern`) with a NICKNAME (not a `lbl_*` symbol, not a pad or pool
+    filler) between two views of one struct block (`#ifdef __MWERKS__ <def> #else #define NAME (*(T *)&OWNER.member) #endif`, 3 pairs or more of the
+    same OWNER in the file, only declarations between them): on the host it is storage of its own, zero forever, while the writers fill the block
+    (M-159: 20 plain `ghost*` names of `fn_1_ED540` against `GHOST_BSS`). key = V-run|file|OWNER|`name` (the neighbours are a witness: KEY_RULES);
+    high = a nickname, low = a `lbl_*` symbol (not run by auditall); a row of viewrun_triage.json is info."""
+    return [F("V-run", r["file"], r["owner"], "`%s` is a plain object between views of %s <- between `%s` and `%s`" % (r["name"], r["owner"], r["before"], r["after"]),
+              "info" if r["triaged"] else "high", r.get("line")) for r in d if r["rank"] == "high"]
+
+
+TOOLS["viewrun"] = ("viewrun_audit.py", [], ad_viewrun, None)
+DEPS["viewrun"] = ["viewrun_triage.json"]
+NO_JOBS.add("viewrun")
+ORDER.insert(ORDER.index("tblextent") + 1, "viewrun")
+_KEY_RULES.append(({"viewrun"}, re.compile(r"^V-"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("viewrun", r"^V-", r"\s*<-.*$", ""))
+
+# idxdomain (class 60, M-158, round 10): wired here in one hunk like viewrun.
+def ad_idxdomain(d):
+    """idxdomain_audit.py (class 60; wired round 10): an index whose only bound is the width of its type (a member of an unsigned 8- or 16-bit
+    type, or a local assigned only from such members) into an array of fewer entries, where a literal at or past the entry count is stored into
+    that field ("none" = 0xFF) and the function never compares the index (M-158: `fn_1_A0978` indexes `SoundPair[30]` with the u8 `unk_1` of the
+    sound slots, 0xFF when a slot plays no car). key = I-domain|file|function|`table[..]` indexed by `member` (uN) (the entry count and the seed
+    are a witness: KEY_RULES). high = the seed is in that very field, med = in a field of another record of the file at the same offset and
+    width, a guarded / triaged row is info, a row with no seed (the type alone) is not reported by auditall (--all of the tool)."""
+    sev = {"high": "high", "med": "med", "guarded": "info", "triaged": "info"}
+    return [F("I-domain", r["file"], r["fn"], "`%s[..]` indexed by `%s` (u%d) <- %s: %d entries" % (r["table"], r["member"], r["bits"], r["detail"], r["n"]),
+              sev[r["rank"]], r.get("line")) for r in d if r["rank"] in sev]
+
+
+TOOLS["idxdomain"] = ("idxdomain_audit.py", [], ad_idxdomain, None)
+DEPS["idxdomain"] = ["idxdomain_triage.json", "tblextent_audit.py"]
+REGIONAL.add("idxdomain")
+ORDER.insert(ORDER.index("viewrun") + 1, "idxdomain")
+_KEY_RULES.append(({"idxdomain"}, re.compile(r"^I-domain$"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("idxdomain", r"^I-domain$", r"\s*<-.*$", ""))
+
 # stream S-proved rows name the regional fragment the buffer comes from (`src/rel/title/operation_regional.c`): a generated-path witness, not part of the finding (r810)
 _KEY_RULES.append(({"stream"}, re.compile(r"^S-"), re.compile(r"\s+src/rel/\S+_regional\.c"), ""))
 KEY_RULES.append(("stream", r"^S-", r"\s+src/rel/\S+_regional\.c", ""))

@@ -15,13 +15,22 @@ functions of the retail asm that no C covers, with one class each and the eviden
   equivalent  the retail code differs (it was `differs`), but paltwin.py proves that every differing row is a reference that reads the
               same bytes in the two retail files: a load or an address of an object in .rodata / .sdata2 (the game never writes them)
               with equal bytes (a whole object of known size for an address), a call or reference to the paired twin of the other
-              side's symbol, alignment nops. No PAL arm is needed for those rows. Never given to a row that symbols.txt sizes, a
+              side's symbol, alignment nops, and a literal pool or table base (`pool-shift`: a `lis`/`addi` pair that names another object in
+              each file while every use of the register it makes, on every path, is a plain load that reads equal bytes: paltwin.py
+              `pool_base_proved`). No PAL arm is needed for those rows. Never given to a row that symbols.txt sizes, a
               docs statement or an existing host `version_arm` made `differs`; a mutable section (`-mut`), a 16-byte prefix (`-16B`), a
               register or schedule change, an assert line number (`line`) or a struct-field / immediate difference keeps `differs`
               (the verdict is in `twin`: `kinds`, and the first real findings).
   equivalent_initial  the same, but some of the shifted references are to objects of .data / .sdata (kinds `...-mut`): the INITIAL bytes
               are equal in the two retail files, and the function behaves alike only while both versions evolve those objects alike
               (every other function that writes them has its own row). A weaker claim than `equivalent`: read the function first.
+  reviewed    a person read the two retail functions and recorded that the PAL difference needs no arm: an entry of
+              tools/portable/pal_differs_triage.json (verdict `no_arm_needed`, with its reason, evidence and the round) turned a `differs` row
+              into this class. Only a `differs` row can become `reviewed`, and the entry is checked every run (see below): it names the
+              module, the PAL name and the USA name of the row and carries a digest of the two retail functions' text. The other verdicts
+              leave the class: `held` (the difference is real and the arm needs something that does not exist yet; the row keeps `differs`
+              and carries the reason as `triage`), `arm_written` (a PAL arm exists in the C: the host build must show it). A `reviewed`
+              row is not counted in `summary.differs_without_arm`; a `held` one is counted as held, the rest as untriaged.
   pal_only    no USA symbol of that name and the retail function has no unique masked twin in USA (region_config.py's step 2), or the
               symbol is in a `pal_split` fragment (retail bytes that exist only in PAL: configure.py gives them no USA interval).
   unknown     everything else. In particular: a symbol whose PAL twin cannot be located, data of equal size (bytes are not compared),
@@ -31,6 +40,19 @@ The class never comes from a name alone, and `sweep.json` (version_sweep.py's lo
 reconstructed here. `host` says what the port gets today for the USA symbol: `weak_usa_fallback` (no PAL-compiled file defines it),
 or a strong definition `usa_block` / `copy` / `foreign_version` found in a PAL-compiled file (docs/PAL_OWNERSHIP.md), with `version_arm`
 true when the same file compiled for GFZE01 gives another code section (the PAL arm is host-only C read against the asm, not MWCC-built).
+`version_arm` is also true (`host.arm_by` says which) when the symbol's own code is equal but it reads, through a relocation, a data object
+the file itself defines whose bytes differ between the two builds (`data read: <objects>`: a PAL text table, a string literal, a static
+helper), and when a row's PAL twin has another name (`pal` differs from `usa`: fn_8_1394 / fn_8_1400) and the file defines that twin for the
+version only and refers to it (`twin <name>`: the scene table slot). An extent the object file does not give (an anonymous `.rodata`
+section) is not read, so these checks can miss an arm but never invent one. TRIAGE: tools/portable/pal_differs_triage.json, checked by
+triagecheck.py; a stale entry (no such row, another asm digest, a verdict the host build contradicts) fails the run, `--check` included.
+An entry may carry `depends_on` ([{symbol, version, address, size, value}]: a value of orig/<version>/sys/main.dol the verdict rests on, e.g. a
+read-only mask that makes a PAL branch dead; the run is stale when the bytes or the symbol's address change) and `"pair": true` (the `pal` name
+is the PAL twin of a USA row the tool could not locate: the row is judged against it). RENAMED FUNCTIONS: a USA function that no PAL symbol
+names alike is paired with the PAL function that is its mutual best opcode-ratio match (>= 0.9) among the functions neither version names
+alike (`paltwin.orphan_pairs`; `--no-orphan-twins` gives the table of tool version 2 without them). A caller that only differs by calling the
+renamed twin of a callee (`twin.callees_renamed`) is not cleared while that callee's own row is `differs` without a PAL arm
+(`twin.open_callees`; an `equivalent*` row goes back to `differs`; a `no_arm_needed` entry on it is stale: hold it naming the callees).
 
     python3 tools/portable/pal_differs.py --version GFZP01 --out docs/pal_differs.json [--ownership docs/pal_ownership_GFZP01.json]
     python3 tools/portable/pal_differs.py --check docs/pal_differs.json     exit 1 if the file is stale
@@ -55,11 +77,15 @@ import pal_ownership as po  # noqa: E402
 import version_manifest as vm  # noqa: E402
 
 ROOT = vm.ROOT
-TOOL_VERSION = 2
+TOOL_VERSION = 3
 # What paltwin.py may count as "the two retail files hold the same values". Never: `-16B` (only a 16-byte prefix compared), regalloc and
 # sched (not proved), line (an assert's line number), same-address (a name at the same offset, no bytes compared).
-EQUIVALENT_KINDS = ("rodata-shift", "data-shift", "twin-renamed", "nop")                  # constants (.rodata, .sdata2) and twins
-INITIAL_KINDS = EQUIVALENT_KINDS + ("rodata-shift-mut", "data-shift-mut")                  # the same, with objects of .data / .sdata
+EQUIVALENT_KINDS = ("rodata-shift", "data-shift", "pool-shift", "twin-renamed", "nop")                  # constants (.rodata, .sdata2) and twins
+INITIAL_KINDS = EQUIVALENT_KINDS + ("rodata-shift-mut", "data-shift-mut", "pool-shift-mut")                  # the same, with objects of .data / .sdata
+ORPHAN_TWINS = True      # --no-orphan-twins turns the pairing of renamed functions (paltwin.orphan_pairs) off
+TRIAGE = HERE / "pal_differs_triage.json"
+VERDICTS = ("no_arm_needed", "arm_written", "held")
+LABEL_ANY = re.compile(r"\.L_([0-9A-Fa-f]+)")
 FN_START = re.compile(r"^\.fn\s+(\S+?),")
 FN_END = re.compile(r"^\.endfn\b")
 INSN = re.compile(r"^/\*\s*([0-9A-Fa-f]+)\s+[0-9A-Fa-f]+\s+(?:[0-9A-Fa-f]{2}\s?){4}\*/\s*(.*)$")
@@ -258,9 +284,100 @@ def compare(usa, pal):
 
 # --- the host side: does the file that carries the symbol compile to another code under the PAL define? ----------------------
 
-def version_arms(files_symbols, version):
-    """{(file, symbol): True|False|None}: the section of `symbol` in the PAL object of `file` against the GFZE01 object of the same file
-    (None: the file does not compile for one of them). `files_symbols`: {file: [symbols]}."""
+DEEP_DEPTH = 6
+
+
+def reached_data(elf, name):
+    """{label: digest} of what the code of global symbol `name` reads through its relocations and that the file itself defines: the
+    bytes (and, recursively, the relocations) of every local or file-defined data object it names, the C string or the 4/8/16-byte
+    literal a relocation against an anonymous section picks, and what a static helper reads (not the helper's own code bytes: a
+    `__LINE__` immediate differs between the builds whenever a PAL block sits above it). A relocation to an undefined symbol or to
+    another global function is only a name (symbol_sig has it). po.symbol_sig compares the symbol's own bytes and the NAMES it
+    relocates against, so a PAL table the function reads through a file-local object (`static const char *tab[]`, a string literal)
+    changes nothing there: this reaches those objects. An extent that cannot be told (a relocation against an anonymous `.rodata`
+    section without a size) is left out, which can only miss an arm, never invent one."""
+    out = {}
+
+    def content(shndx, lo, hi, depth, seen):
+        sec = elf["secs"][shndx]
+        # the code of a static helper is not hashed (a `__LINE__` immediate moves with every PAL block above it): only what it reads
+        data = "" if sec["type"] == 8 or sec["name"].startswith(".text") else bytes(elf["b"][sec["off"] + lo:sec["off"] + hi]).hex()
+        rel = []
+        for roff, rinfo, addend in sorted(elf["relas"].get(shndx, ())):
+            if lo <= roff < hi:
+                rel.append((roff - lo, rinfo & 0xFFFFFFFF, target(rinfo >> 32, addend, depth + 1, seen), addend if elf["syms"][rinfo >> 32]["name"] else 0))
+        return hashlib.sha1(repr((data, rel)).encode()).hexdigest()[:16]
+
+    def target(si, addend, depth, seen):
+        t = elf["syms"][si]
+        tsec = elf["secs"][t["shndx"]] if 0 < t["shndx"] < 0xFF00 else None
+        if tsec is None:
+            return t["name"]                       # undefined: its name
+        tname = tsec["name"]
+        if tname.startswith(".text"):
+            if t["bind"] != 0 and t["name"]:
+                return t["name"]                   # another function of the file: its own row
+            a, z = (t["val"], t["val"] + t["size"]) if t["type"] == 2 else (0, tsec["size"])
+            lab = "<localfn %s>" % (t["name"] or hex(a))
+            if lab not in seen and depth <= DEEP_DEPTH:
+                seen.add(lab)
+                out.setdefault(lab, content(t["shndx"], a, z, depth, seen))
+            return lab
+        if t["type"] == 3 or not t["name"]:        # an anonymous section: a literal at `addend`
+            at = addend
+            if tname.startswith(".rodata.str"):
+                raw = bytes(elf["b"][tsec["off"] + at:tsec["off"] + tsec["size"]]).split(b"\0")[0]
+                lab = "<str %s>" % raw.hex()
+                out[lab] = hashlib.sha1(raw).hexdigest()[:16]
+                return lab
+            m = re.match(r"^\.rodata\.cst(\d+)", tname)
+            if m:
+                raw = bytes(elf["b"][tsec["off"] + at:tsec["off"] + at + int(m.group(1))])
+                lab = "<lit %s>" % raw.hex()
+                out[lab] = hashlib.sha1(raw).hexdigest()[:16]
+                return lab
+            cover = [x for x in elf["syms"] if x["shndx"] == t["shndx"] and x["name"] and x["type"] == 1 and x["val"] <= at < x["val"] + x["size"]]
+            if len(cover) != 1:
+                return "<local>"
+            t = cover[0]                           # the object that holds the address (a table behind a section symbol)
+        if t["size"] == 0 or tname.startswith(".bss"):
+            return t["name"] if t["bind"] != 0 else "<local>"
+        lab = t["name"]
+        if lab in seen or depth > DEEP_DEPTH:
+            return lab
+        seen.add(lab)
+        out.setdefault(lab, content(t["shndx"], t["val"], t["val"] + t["size"], depth, seen))
+        return lab
+
+    sym = elf["by_name"].get(name)
+    if sym is not None:
+        content(sym["shndx"], sym["val"], sym["val"] + sym["size"], 0, {name})
+    return out
+
+
+def arm_difference(ea, eb, name):
+    """None when `name` is the same in the two objects, else why: its own signature (code, relocated names) or what it reads that the
+    file defines (reached_data)."""
+    sa, sb = po.symbol_sig(ea, name), po.symbol_sig(eb, name)
+    if sa is None or sb is None:
+        return None if sa == sb else "defined for one version only"
+    if sa != sb:
+        return "code"
+    ra, rb = reached_data(ea, name), reached_data(eb, name)
+    if ra == rb:
+        return None
+    diff = sorted(k for k in set(ra) | set(rb) if ra.get(k) != rb.get(k))
+    diff = [d for d in diff if not d.startswith("<")] or diff
+    return "data read: " + ", ".join(d if len(d) < 40 else d[:37] + "..." for d in diff[:3]) + (" ..." if len(diff) > 3 else "")
+
+
+def version_arms(files_symbols, version, twins=None):
+    """{(file, symbol): (True|False|None, how)}: the symbol in the PAL object of `file` against the GFZE01 object of the same file
+    (None: the file does not compile for one of them). `how` says what differs: its own code, a data object it reads that the file
+    defines (a PAL table), or `twin`: the symbol has a PAL twin under another name (`twins[(file, symbol)]`), the file defines that
+    twin for the version only and something in the file refers to it (a host-only twin in the scene table). `files_symbols`:
+    {file: [symbols]}."""
+    twins = twins or {}
     try:
         import linkcheck as lc
         port = lc.port_dir(None)
@@ -282,11 +399,38 @@ def version_arms(files_symbols, version):
     for f, syms in files_symbols.items():
         a, b = objs.get((version, f)), objs.get(("GFZE01", f))
         for s in syms:
-            out[(f, s)] = None if a is None or b is None else (po.symbol_sig(a, s) != po.symbol_sig(b, s))
+            if a is None or b is None:
+                out[(f, s)] = (None, None)
+                continue
+            why = arm_difference(a, b, s)
+            tw = twins.get((f, s))
+            if why is None and tw and po.symbol_sig(a, tw) is not None and po.symbol_sig(b, tw) is None \
+                    and po.inside_uses(a, tw) > 0 and po.inside_uses(b, tw) == 0:
+                why = "twin %s" % tw
+            out[(f, s)] = (why is not None, why)
     return out
 
 
 # --- the value proof: paltwin.py -----------------------------------------------------------------------------------------
+
+SAME_CALLEES = {}        # id(row) -> callees both versions name alike (for the report, not serialized)
+DATA_FINDINGS = ("data reference differs", "address of other data", "rodata/data value differs")
+
+
+def revoke_data_arm(row, why):
+    """A host build that only differs in DATA the function reads is a PAL arm when the retail difference is that data too (the table
+    the PAL function reads is another table). When the retail code differs in anything else, or there is no retail twin to say, the
+    data difference is a fact about the host build and not an arm for this function: version_arm goes back to false, the names stay
+    in `host.data_differs`."""
+    h = row["host"]
+    h["data_differs"], h["version_arm"], h["arm_by"] = h["arm_by"], False, None
+    row["evidence"] = [e for e in row["evidence"] if not e.startswith("host build:")]
+    if row["class"] == "differs" and not row.get("asm_diff") and not any(
+            e.startswith(("symbols.txt size", "retail asm differs")) or "(a statement" in e for e in row["evidence"]):
+        row["class"] = "unknown"                # the arm was the only reason it said `differs`
+    row["evidence"].append("host build: the file compiled for the version also differs in data the function reads (%s), not counted as an arm: %s" % (
+        h["data_differs"], why))
+
 
 def refine_with_paltwin(rows, version):
     """Give every `differs` row that has both retail functions a paltwin verdict (`twin`), and class `equivalent` (or `equivalent_initial`)
@@ -309,10 +453,15 @@ def refine_with_paltwin(rows, version):
             hit = res.get(r["pal"])
             if hit is None:
                 continue
-            verdict, cos, real = hit
+            verdict, cos, real, renamed, same = hit
             r["twin"] = {"verdict": verdict, "kinds": dict(sorted(cos.items())), "real": len(real)}
+            if renamed:
+                r["twin"]["callees_renamed"] = [list(x) for x in renamed]
+            SAME_CALLEES[id(r)] = same
             if real:
                 r["twin"]["first_real"] = [x[:240] for x in real[:2]]
+            if str((r.get("host") or {}).get("arm_by")).startswith("data read") and not all(x.startswith(DATA_FINDINGS) for x in real):
+                revoke_data_arm(r, "the retail code also differs in more than data references (first: %s)" % (real[0][:80],))
             forced = bool((r.get("host") or {}).get("version_arm")) or any(
                 e.startswith("symbols.txt size") or "(a statement" in e for e in r["evidence"])
             if forced or verdict == "REAL" or not all(k in INITIAL_KINDS for k in cos):
@@ -320,7 +469,123 @@ def refine_with_paltwin(rows, version):
             r["class"] = "equivalent" if all(k in EQUIVALENT_KINDS for k in cos) else "equivalent_initial"
             r["evidence"].append("paltwin: %s; every differing row reads equal retail bytes or pairs a twin" % (
                 ", ".join("%s %d" % kv for kv in sorted(cos.items())) or "no difference by its alignment"))
+    for r in rows:
+        if str((r.get("host") or {}).get("arm_by")).startswith("data read") and "twin" not in r:
+            revoke_data_arm(r, "no retail twin was compared (verdict missing)")
     return status
+
+
+# --- the reviewed verdicts: tools/portable/pal_differs_triage.json -----------------------------------------------------------
+
+def asm_digest(uf, pf):
+    """A fingerprint of the two retail functions of a row (instruction text, branch labels as offsets from the function start): an
+    entry of the triage file is a statement about THIS code and goes stale when either function changes."""
+    def norm(f):
+        return [LABEL_ANY.sub(lambda m, f=f: ".L+%x" % (int(m.group(1), 16) - f.addr), t) for _a, t in f.insns]
+    return hashlib.sha1(("\n".join(norm(uf)) + "\n--\n" + "\n".join(norm(pf))).encode()).hexdigest()[:16]
+
+
+def entry_dep(e):
+    return depends_on_stale(e) if e.get("depends_on") else []
+
+
+def apply_triage(rows, asm_of):
+    """Apply the reviewed verdicts to the rows. -> {"file", "entries", "applied": {verdict: n}, "stale": [message]}. Entries are keyed by
+    (module, PAL name, USA name) and carry `asm_digest`'s value. `no_arm_needed` turns a `differs` row into class `reviewed`; `held`
+    and `arm_written` leave the class and attach the entry as `triage`. An entry is STALE (the run fails) when it names no row, its
+    asm digest is not the row's, its verdict contradicts the host (`arm_written` without a detected arm; `held` or `no_arm_needed`
+    with one), or `no_arm_needed` names a row the tool now classes as something other than `differs` (the entry is redundant)."""
+    out = {"file": os.path.relpath(TRIAGE, ROOT), "entries": 0, "applied": {}, "stale": []}
+    if not TRIAGE.exists():
+        return out
+    entries = json.loads(TRIAGE.read_text())
+    out["entries"] = len(entries)
+    byrow = {(r["module"], r["pal"], r["usa"]): r for r in rows if r["set"] == "usa_unlisted" and r["kind"] == "code"}
+    seen, applied = set(), collections.Counter()
+    for e in entries:
+        key = (e.get("module"), e.get("pal"), e.get("usa"))
+        label = "%s %s/%s" % key
+        if e.get("verdict") not in VERDICTS or not all(e.get(k) for k in ("why", "evidence", "round")):
+            out["stale"].append("%s: verdict must be one of %s and `why`, `evidence`, `round` must be given" % (label, "/".join(VERDICTS)))
+            continue
+        if key in seen:
+            out["stale"].append("%s: listed twice" % label)
+            continue
+        seen.add(key)
+        r = byrow.get(key)
+        if r is None:
+            out["stale"].append("%s: no row of that name pair (the function was renamed, listed by a unit, or no longer differs by name)" % label)
+            continue
+        pair = asm_of.get(id(r))
+        digest = asm_digest(*pair) if pair else None
+        arm = bool((r.get("host") or {}).get("version_arm"))
+        v = e["verdict"]
+        if e.get("asm") != digest:
+            out["stale"].append("%s: the retail asm changed (entry %s, now %s): read the function again" % (label, e.get("asm"), digest))
+        elif v == "arm_written" and not arm:
+            out["stale"].append("%s: verdict arm_written, but the host build shows no PAL arm for it" % label)
+        elif v != "arm_written" and arm:
+            out["stale"].append("%s: verdict %s, but the host build now has a PAL arm (%s): make it arm_written or delete the entry" % (
+                label, v, (r["host"] or {}).get("arm_by")))
+        elif entry_dep(e):
+            out["stale"].extend("%s: %s" % (label, m) for m in entry_dep(e))
+        elif v == "no_arm_needed" and r["class"] != "differs":
+            out["stale"].append("%s: no_arm_needed, but the tool now classes the row as %s: the entry is redundant, delete it" % (label, r["class"]))
+        else:
+            r["triage"] = {k: e[k] for k in ("verdict", "why", "evidence", "round") if k in e}
+            if v == "no_arm_needed":
+                r["class"] = "reviewed"
+            applied[v] += 1
+    out["applied"] = dict(sorted(applied.items()))
+    return out
+
+
+def callee_caveat(rows):
+    """A caller whose retail code only differs by calling the renamed twin of its USA callee (`twin-renamed`) says nothing about that
+    callee. When the callee's own row (USA name) is `differs` and the host has no PAL arm for it, the caller keeps `differs` (an
+    `equivalent*` row goes back to it) and `twin.open_callees` names the callees. -> the rows that were moved back."""
+    by_usa = {(r["module"], r["usa"]): r for r in rows if r["set"] == "usa_unlisted" and r["kind"] == "code"}
+    moved = []
+    for r in rows:
+        pairs = (r.get("twin") or {}).get("callees_renamed")
+        if not pairs:
+            continue
+        opened = []
+        for u, p in pairs:
+            c = by_usa.get((r["module"], u))
+            if c is not None and c is not r and c["class"] == "differs" and not (c.get("host") or {}).get("version_arm"):
+                opened.append(u)
+        if opened:
+            r["twin"]["open_callees"] = opened
+            if r["class"] in ("equivalent", "equivalent_initial"):
+                r["class"] = "differs"
+                r["evidence"].append("its renamed callee(s) %s differ in the retail code and have no PAL arm: this row is not cleared" % ", ".join(opened))
+                moved.append((r["module"], r["usa"]))
+    return moved
+
+
+def depends_on_stale(entry):
+    """The messages for a `depends_on` list (symbol, version, address, size, value): each names a read of orig/<version>/sys/main.dol that a
+    reviewed verdict rests on (a value no code writes); the entry is stale when the bytes or the symbol's address changed."""
+    import paltwin as pt
+    out, dols = [], {}
+    for d in entry.get("depends_on") or ():
+        v = d.get("version", "GFZP01")
+        path = ROOT / "orig" / v / "sys" / "main.dol"
+        if not path.exists():
+            out.append("depends_on %s: %s is missing" % (d.get("symbol"), os.path.relpath(path, ROOT)))
+            continue
+        dol = dols.setdefault(v, pt.Dol(path))
+        sym = load_symbols(v).get("main", {}).get(d["symbol"])
+        addr = int(d["address"], 16)
+        if sym is not None and sym["addr"] != addr:          # a label that symbols.txt does not list (a regional data file defines it) is only the entry's word
+            out.append("depends_on %s: symbols.txt of %s puts it at 0x%X, the entry says 0x%X" % (d["symbol"], v, sym["addr"], addr))
+            continue
+        raw = dol.read(None, addr, int(d["size"]))
+        got = None if raw is None else "0x%X" % int.from_bytes(raw, "big")
+        if got is None or int(got, 16) != int(d["value"], 16):
+            out.append("depends_on %s: main.dol of %s holds %s at 0x%X, the verdict needs %s" % (d["symbol"], v, got, addr, d["value"]))
+    return out
 
 
 # --- the table -----------------------------------------------------------------------------------------------------------
@@ -355,8 +620,21 @@ def build(version, ownership_path):
     doc_pal = {k: v for k, v in DOC_TWINS.items()}
     doc_usa = {(m, v): n for (m, n), v in DOC_TWINS.items()}
 
+    orph = {}
+
+    def orphan_inv(m):
+        """{USA name: PAL name} of paltwin.orphan_pairs for module m (computed once; empty when paltwin cannot open the module)."""
+        if m not in orph:
+            import paltwin as pt
+            try:
+                orph[m] = {u: p for p, u in pt.orphans_of(BUILD_ROOT.resolve().parent, m, version, vm.CANONICAL).items()}
+            except SystemExit:
+                orph[m] = {}
+        return orph[m]
+
     def judge(row, uf, pf, how):
         """Fill class/evidence from the retail asm of the two functions."""
+        asm_of[id(row)] = (uf, pf)
         ok, detail = compare(uf, pf)
         if ok:
             row["class"] = "identical"
@@ -372,7 +650,7 @@ def build(version, ownership_path):
                 "" if detail["same_mnemonics"] else ", mnemonics differ"))
             row["asm_diff"] = detail
 
-    rows, used_pal, arm_todo = [], set(), collections.defaultdict(list)
+    rows, used_pal, arm_todo, asm_of = [], set(), collections.defaultdict(list), {}
     covered_names = set(owners)
     # 1. every USA symbol that no PAL unit or fragment lists
     for (m, n) in sorted(k for k in usa if k not in owners):
@@ -402,6 +680,8 @@ def build(version, ownership_path):
                 pf, how = pasm.get(m, {}).get(ps["addr"]), "name"
             if pf is None and n in pal_by_asm_name.get(m, {}):
                 pf, how = pal_by_asm_name[m][n], "name (asm)"
+            if pf is None and uf is not None and ORPHAN_TWINS and n in orphan_inv(m):
+                pf, how = pal_by_asm_name.get(m, {}).get(orphan_inv(m)[n]), "orphan twin (mutual best opcode ratio >= 0.9 among the functions neither version names alike: paltwin.orphan_pairs)"
             if pf is None and uf is not None:
                 k = shape(uf)
                 ua, pa = shapes[("usa", m)].get(k, []), shapes[("pal", m)].get(k, [])
@@ -454,18 +734,39 @@ def build(version, ownership_path):
             if row["class"] == "unknown" and dpf is None:
                 row["class"] = "differs"
         rows.append(row)
+    if TRIAGE.exists():
+        # an entry with `"pair": true` names the PAL twin of a USA row the tool could not locate (a person read both functions): the row is judged against it
+        for e in json.loads(TRIAGE.read_text()):
+            if not e.get("pair"):
+                continue
+            row = next((r for r in rows if r["set"] == "usa_unlisted" and r["module"] == e["module"] and r["usa"] == e["usa"] and r["kind"] == "code"), None)
+            us = usym.get(e["module"], {}).get(e["usa"])
+            pf = pal_by_asm_name.get(e["module"], {}).get(e["pal"])
+            uf = uasm.get(e["module"], {}).get(us["addr"]) if us else None
+            if row is not None and row["pal"] is None and pf is not None and uf is not None:
+                used_pal.add((e["module"], pf.addr))
+                row["pal"] = e["pal"]
+                judge(row, uf, pf, "a triage pair hint")
+                row["evidence"] = [x for x in row["evidence"] if not x.startswith("PAL twin not located")]
     # 2. the host side: the same file compiled for GFZE01 and for the version
     if arm_todo and own is not None:
-        arms = version_arms(arm_todo, version)
+        twins = {}
+        for r in rows:
+            h = r.get("host")
+            f = h and (h.get("file") or h.get("arm_file"))
+            if f and r["kind"] == "code" and r["usa"] and r["pal"] and r["pal"] != r["usa"]:
+                twins[(f, r["usa"])] = r["pal"]
+        arms = version_arms(arm_todo, version, twins)
         for r in rows:
             h = r.get("host")
             f = h and (h.get("file") or h.get("arm_file"))
             if f and r["kind"] == "code":
-                h["version_arm"] = arms.get((f, r["usa"]))
+                h["version_arm"], why = arms.get((f, r["usa"]), (None, None))
                 if h["version_arm"]:
-                    r["evidence"].append("host build: %s compiled with -DVERSION_%s differs from -DVERSION_GFZE01 (a PAL arm or layout "
-                                         "exists in the C or its headers)%s" % (f, version, "" if h.get("file") else
-                                                                                 "; the file is not in the PAL manifest, it is only the USA fallback"))
+                    h["arm_by"] = why
+                    r["evidence"].append("host build: %s compiled with -DVERSION_%s differs from -DVERSION_GFZE01 (%sa PAL arm or layout "
+                                         "exists in the C or its headers)%s" % (f, version, "" if why == "code" else why + ": ", "" if h.get("file") else
+                                                                                "; the file is not in the PAL manifest, it is only the USA fallback"))
                     if r["class"] in ("unknown",):
                         r["class"] = "differs"
     def pal_host(name):
@@ -530,6 +831,13 @@ def build(version, ownership_path):
                     row["evidence"].append("host: defined in %s (%s; host-only C, not built by MWCC for the version)" % (h["file"], h["role"]))
             rows.append(row)
     twin_modules = refine_with_paltwin(rows, version)
+    triage = apply_triage(rows, asm_of)
+    moved_back = callee_caveat(rows)
+    for r in rows:
+        oc = (r.get("twin") or {}).get("open_callees")
+        if oc and r.get("triage", {}).get("verdict") == "no_arm_needed":
+            triage["stale"].append("%s %s/%s: no_arm_needed, but its renamed callee(s) %s differ without a PAL arm (hold the row naming them)" % (
+                r["module"], r["pal"], r["usa"], ", ".join(oc)))
     rows.sort(key=lambda r: (r["set"], r["module"], r["usa"] or "", r["pal"] or ""))
     newest = max((p.stat().st_mtime for _m, d in asm_dirs(version) for p in d.rglob("*.s")), default=0)
     import datetime
@@ -538,6 +846,10 @@ def build(version, ownership_path):
         c = collections.Counter((r["kind"], r["class"]) for r in rows if r["set"] == st)
         summary[st] = {"%s/%s" % k: v for k, v in sorted(c.items())}
         summary[st]["total"] = sum(c.values())
+    no_arm = [r for r in rows if r["set"] == "usa_unlisted" and r["kind"] == "code" and r["class"] == "differs"
+              and (r.get("host") or {}).get("how") == "weak_usa_fallback" and not (r.get("host") or {}).get("version_arm")]
+    summary["differs_without_arm"] = {"total": len(no_arm), "held": sum(1 for r in no_arm if (r.get("triage") or {}).get("verdict") == "held"),
+                                      "untriaged": sum(1 for r in no_arm if "triage" not in r)}
     arm_files = collections.defaultdict(list)
     for r in rows:
         h = r.get("host") or {}
@@ -554,6 +866,7 @@ def build(version, ownership_path):
                        "usa_unlisted": sum(1 for k in usa if k not in owners), "version_symbols": len(owners)},
             "summary": summary,
             "twin_modules": twin_modules,
+            "triage": triage,
             "arm_files_outside_manifest": {f: sorted(v) for f, v in sorted(arm_files.items()) if f not in manifest_files},
             "host_of_usa_unlisted": {"%s|%s|%s" % (a or "-", b or "-", c): v for (a, b, c), v in sorted(hosts.items(), key=str)},
             "build": {"asm_newest": datetime.datetime.fromtimestamp(newest, datetime.timezone.utc).strftime("%Y-%m-%d"),
@@ -571,9 +884,11 @@ def main():
     ap.add_argument("--ownership", default=None, help="pal_ownership.py --defs table (default docs/pal_ownership_<version>.json)")
     ap.add_argument("--out")
     ap.add_argument("--check", metavar="FILE")
+    ap.add_argument("--no-orphan-twins", action="store_true", help="do not pair USA functions with renamed PAL functions (paltwin.orphan_pairs): the table of tool version 2")
     ap.add_argument("--build-root", help="the build directory holding GFZE01/ and <version>/ with their asm (default: ./build)")
     a = ap.parse_args()
-    global BUILD_ROOT
+    global BUILD_ROOT, ORPHAN_TWINS
+    ORPHAN_TWINS = not a.no_orphan_twins
     if a.build_root:
         BUILD_ROOT = Path(a.build_root)
     own = a.ownership or str(ROOT / "docs" / ("pal_ownership_%s.json" % a.version))
@@ -584,8 +899,13 @@ def main():
         old.pop("build", None)
         new = json.loads(text)
         new.pop("build", None)
+        bad = table["triage"]["stale"]
+        for m in bad:
+            print("pal_differs: STALE triage entry: " + m)
         if old != new:
             print("pal_differs: %s is stale (regenerate it)" % a.check)
+            return 1
+        if bad:
             return 1
         print("pal_differs: %s is current" % a.check)
         return 0
@@ -593,7 +913,9 @@ def main():
         Path(a.out).write_text(text)
     print(json.dumps(table["summary"], indent=1))
     print(json.dumps(table["host_of_usa_unlisted"], indent=1))
-    return 0
+    for m in table["triage"]["stale"]:
+        print("pal_differs: STALE triage entry: " + m)
+    return 1 if table["triage"]["stale"] else 0
 
 
 if __name__ == "__main__":

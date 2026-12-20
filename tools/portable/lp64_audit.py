@@ -108,6 +108,10 @@ import _clang  # noqa: E402  (sets up the libclang library)
 import portflags  # noqa: E402
 from _clang import K, ROOT  # noqa: E402
 
+if __name__ == "__main__":      # -h / --help and an unknown option stop here: before r10 `--help` ran the whole audit (a __main__ block: not in the cache digest)
+    import _usage
+    _usage.check_options(sys.argv, __doc__, [__file__, "_clang.py"])
+
 TK = ci.TypeKind
 BO = ci.BinaryOperator
 INT_KINDS = {TK.BOOL, TK.CHAR_U, TK.UCHAR, TK.CHAR16, TK.CHAR32, TK.USHORT, TK.UINT, TK.ULONG,

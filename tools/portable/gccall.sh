@@ -9,6 +9,7 @@
 # the final line counts them ("N files, F failing, K with warnings"); the exit status ignores warnings.
 # Port-replaced files (the port's PORT_REPLACED list) may fail here without being decomp-side defects:
 # check the list in the port's src/tools/compile_game.py before fixing one.
+case "$1" in -h|--help) sed -n '2,12p' "$0"; exit 0 ;; esac   # r10: --help was taken for a source file
 J=16
 if [ "$1" = -j ]; then J=$2; shift 2; fi
 VER=

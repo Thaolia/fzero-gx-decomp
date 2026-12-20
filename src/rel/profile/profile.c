@@ -23,12 +23,12 @@
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
 /* PAL-only main_rel functions (no USA twin; PAL .text 0x4FF78 / 0x50008). _prolog hands one a region of this module's .bss with the number 2000
    and _epilog calls the other once everything is torn down; they keep a (value, pointer) pair in main_rel's data and panic when it was not
-   cleared. Their bodies are not in the tree: defined elsewhere for the PAL host, or the symbols are undefined. */
+   cleared. Host definitions: sprite_pal56w_regional.c (SprBufChg / SprBufUnChg). */
 extern void fn_1_4FF78(void *region, s32 count);
 extern void fn_1_50008(void);
 /* PAL .bss 0x21C..0x2B198 (rgn_lbl_16_bss_21C, 0x2AF7C bytes) is a buffer of its own in front of the scene word (which PAL moves to 0x2B19C);
-   no PAL data fragment defines it. Its element type is unknown (2000 entries of 88 bytes come to about its size). */
-u8 rgn_lbl_16_bss_21C[0x2AF7C] __attribute__((aligned(4)));
+   no PAL data fragment defines it. It is the sprite packet buffer of 2000 entries (88 bytes in retail; the host's FontDrawPacket is 0x68). */
+FontDrawPacket rgn_lbl_16_bss_21C[2000];
 #endif
 
 struct fn_16_2528_lbl_16_bss_860C0 {

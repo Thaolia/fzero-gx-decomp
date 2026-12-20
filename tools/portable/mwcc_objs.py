@@ -3,6 +3,7 @@
 
   python3 tools/portable/mwcc_objs.py compile OUT [JOBS]   compile every matching C unit into OUT
   python3 tools/portable/mwcc_objs.py compare BEFORE AFTER byte-compare two such trees
+  python3 tools/portable/mwcc_objs.py -h | --help          this text (any other argument starting with `-` is a usage error, nothing is created)
 
 `compile` runs MWCC with the flags configure.py gives each unit: the library cflags (main: base +
 GC/1.2.5n, RELs: base + -sdata 0 -sdata2 0 + GC/1.3.2), a unit's -O override replacing the -O,
@@ -90,13 +91,21 @@ def compare(before, after):
 
 
 def main():
+    args = sys.argv[1:]
+    if any(x in ("-h", "--help") for x in args):
+        print(__doc__)
+        return
+    # a directory argument that starts with `-` is a mistyped option (`compile --help` once created a directory of that name)
+    bad = [x for x in args if x.startswith("-")]
+    if bad:
+        raise SystemExit("mwcc_objs: unknown option %s (directories may not start with '-'; -h prints the usage)" % bad[0])
     if not Path("config/GFZE01/units.json").exists():
         raise SystemExit("run from the decomp root")
-    if len(sys.argv) >= 3 and sys.argv[1] == "compile":
-        out = Path(sys.argv[2]).resolve()
-        compile_all(out, int(sys.argv[3]) if len(sys.argv) > 3 else 16)
-    elif len(sys.argv) == 4 and sys.argv[1] == "compare":
-        sys.exit(compare(Path(sys.argv[2]), Path(sys.argv[3])))
+    if len(args) >= 2 and args[0] == "compile":
+        jobs = int(args[2]) if len(args) > 2 else 16
+        compile_all(Path(args[1]).resolve(), jobs)
+    elif len(args) == 3 and args[0] == "compare":
+        sys.exit(compare(Path(args[1]), Path(args[2])))
     else:
         raise SystemExit(__doc__)
 

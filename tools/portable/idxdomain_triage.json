@@ -1,0 +1,6 @@
+[
+  {"file": "src/rel/main_rel/memcard.c", "fn": "fn_1_AAEB0", "table": "lbl_1_data_3C58C",
+   "why": "r10 reading: the function is the 'Wrong Submode' diagnostic and ends with OSPanic(\"memcard.c\", 1322, \"halt.\\n\"): the game halts whatever string the index reads (unk_5 is 0xFF while the card task is idle, e->unk_5 = 0xFF at memcard.c:2242); a garbage %s argument of OSReport would only change the text before the panic. Not a path of normal play"},
+  {"file": "src/rel/main_rel/memcard_pal56w_regional.c", "fn": "fn_1_AAEB0", "table": "lbl_1_data_3C58C",
+   "why": "r10: the PAL copy of the USA function above (same text, same OSPanic)"}
+]

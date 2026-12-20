@@ -19,8 +19,12 @@ This tool says, for every symbol, which file is the owner and why. Two layers:
            host definition and `basis` the rule that gave it.
 
     python3 tools/portable/pal_ownership.py --version GFZP01 [--defs] [--out docs/pal_ownership_GFZP01.json] [--jobs N]
-    python3 tools/portable/pal_ownership.py --version GFZP01 --defs --check docs/pal_ownership_GFZP01.json   exit 1 if stale
+    python3 tools/portable/pal_ownership.py --version GFZP01 --check docs/pal_ownership_GFZP01.json          exit 1 if stale
     python3 tools/portable/pal_ownership.py --version GFZP01 --symbol AXARTServiceSound      who owns / defines one symbol
+
+--check regenerates in the mode of FILE itself (a table with a top-level "defs" key was made with --defs, one without was not), so no
+--defs is needed to check either committed table; a stale answer says which sections differ. --defs given to --check on a table that
+holds no "defs" is reported stale (the table lacks what was asked for).
 
 --defs needs the port checkout (`.fzgx/portable/port`, FZGX_PORT or --port) and the devkitA64 compiler; run it from the decomp
 root (linkcheck.py caches the objects under .fzgx/portable/linkcheck_cache, keyed by the checkout path: a work copy compiles
@@ -326,15 +330,61 @@ def dump(obj):
     return dump_lines(obj, 3) + "\n"
 
 
+def stale_sections(old, new):
+    """What differs between two tables: the top-level sections, and for owners / defs the number of differing symbol rows."""
+    def rows(k, t):
+        if k == "owners":
+            return {(m, s): v for m, d in t[k].items() for s, v in d.items()}
+        return {("", s): v for s, v in t[k].items()}
+    out = []
+    for k in sorted(set(old) | set(new)):
+        if k not in new:
+            out.append("%s: only in the file" % k)
+        elif k not in old:
+            out.append("%s: only in the regenerated table" % k)
+        elif old[k] != new[k]:
+            if k in ("owners", "defs"):
+                a, b = rows(k, old), rows(k, new)
+                bad = sorted(x for x in set(a) | set(b) if a.get(x) != b.get(x))
+                out.append("%s: %d symbol row(s) differ (first: %s)" % (k, len(bad), ":".join(p for p in bad[0] if p)))
+            else:
+                out.append("%s differs" % k)
+    return out
+
+
+def check_table(a):
+    """--check: regenerate in the mode the file was made in (it carries a top-level "defs" key iff it came from a --defs run)."""
+    try:
+        old_text = Path(a.check).read_text()
+        old = json.loads(old_text)
+    except (OSError, ValueError) as e:
+        print("pal_ownership: cannot read %s: %s" % (a.check, e))
+        return 1
+    with_defs = "defs" in old
+    if a.defs and not with_defs:
+        print("pal_ownership: %s is stale: --defs was given but the file holds no \"defs\" section (generated without --defs)" % a.check)
+        return 1
+    new_text = dump(build(a.version, a.jobs, with_defs))
+    if old_text != new_text:
+        why = stale_sections(old, json.loads(new_text)) or ["same data, different text layout"]
+        print("pal_ownership: %s is stale (regenerate it%s); differs in: %s" % (
+            a.check, " with --defs" if with_defs else "", "; ".join(why)))
+        return 1
+    print("pal_ownership: %s is current (checked %s --defs)" % (a.check, "with" if with_defs else "without"))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--version", default="GFZP01")
     ap.add_argument("--defs", action="store_true", help="also compile the files and classify every definition (needs the port checkout)")
     ap.add_argument("--out", help="write the table as JSON")
-    ap.add_argument("--check", metavar="FILE", help="regenerate and compare with FILE (exit 1 if different)")
+    ap.add_argument("--check", metavar="FILE", help="regenerate (in the mode FILE was made in) and compare with FILE (exit 1 if different)")
     ap.add_argument("--symbol", help="print the owner and the definitions of one symbol")
     ap.add_argument("--jobs", type=int, default=max(2, (os.cpu_count() or 4) // 2))
     a = ap.parse_args()
+    if a.check and not a.symbol:
+        return check_table(a)
     table = build(a.version, a.jobs, a.defs or bool(a.symbol))
     if a.symbol:
         for m, syms in table["owners"].items():
@@ -350,13 +400,6 @@ def main():
                 print("  %-16s %s" % (ROLE_NAMES[ro], table["files"][int(i)]["file"]))
         return 0
     text = dump(table)
-    if a.check:
-        old = Path(a.check).read_text()
-        if old != text:
-            print("pal_ownership: %s is stale (regenerate it)" % a.check)
-            return 1
-        print("pal_ownership: %s is current" % a.check)
-        return 0
     if a.out:
         Path(a.out).write_text(text)
     c = table["counts"]

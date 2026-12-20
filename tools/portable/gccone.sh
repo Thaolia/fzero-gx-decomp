@@ -27,6 +27,7 @@ declare -A FLS
 GCC_ID=
 while [ $# -gt 0 ]; do
   case "$1" in
+    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;   # r10
     --undefined) UNDEF=.; shift ;;
     --whole) WHOLE=1; shift ;;
     --warn) W="-Wint-to-pointer-cast -Wpointer-to-int-cast -Wincompatible-pointer-types -Wint-conversion"; shift ;;

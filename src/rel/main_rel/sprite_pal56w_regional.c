@@ -1248,6 +1248,26 @@ FZGX_SC
 void fn_1_4F724(void) {
     lbl_1_bss_646D2 = 0;
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* Host definitions of PAL's live SprBufChg / SprBufUnChg (retail fn_1_4FF78 / fn_1_50008; USA keeps SprBufChg as a dead static above and has no
+ * SprBufUnChg). The profile module's _prolog gives the sprite packets a buffer of its own and _epilog takes it back. The sprite count is kept next to
+ * the buffer (lbl_1_data_1C500); retail restores 0x600, the host's default buffer holds 0x400 packets. The panic line is retail's (0x379). */
+void fn_1_4FF78(void *region, s32 count) {
+    if (lbl_1_data_1C504 != lbl_1_bss_4E6D0) {
+        OSPanic("sprite.c", 0x379, "You must do SprBufUnChg() before using SprBufChg()");
+    }
+    lbl_1_bss_646D0 = lbl_1_bss_646D2;
+    lbl_1_bss_646D2 = 0;
+    lbl_1_data_1C504 = (FontDrawPacket *)region;
+    lbl_1_data_1C500 = count;
+}
+
+void fn_1_50008(void) {
+    lbl_1_data_1C504 = lbl_1_bss_4E6D0;
+    lbl_1_bss_646D2 = lbl_1_bss_646D0;
+    lbl_1_data_1C500 = sizeof(lbl_1_bss_4E6D0) / sizeof(lbl_1_bss_4E6D0[0]);
+}
+#endif
 #undef FZGX_SC
 #if !FZGX_IN(33)
 #define FZGX_SC __declspec(section ".fzgxpool")

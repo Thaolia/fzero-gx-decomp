@@ -1383,7 +1383,11 @@ void fn_4_1444(u16 depth, s32 left, GXColor border, GXColor fill, const char *te
     fn_1_495C8(1);
     fn_1_49738(fn_1_5233C);
     fn_1_49748(5.0f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL (fn_4_17BC) leaves the default glyph scale for the framed text box */
+#else
     fn_1_4955C(0.8f, 0.8f);
+#endif
     if (lbl_801A66B4 != 5) {
         fn_1_495B0(0x80000000);
         fn_1_49590(0.5f);
@@ -1687,6 +1691,14 @@ fn_1_4A0D8(buf);
 } else {
 fn_1_495C8(8);
 fn_4_2394_shadow();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (rgn_fn_4_2700): the non-English label is drawn narrower (0.6 x 0.8) */
+if (lbl_801A66B4 != 0) {
+fn_1_4955C(0.6f, 0.8f);
+} else {
+fn_1_4955C(0.8f, 0.8f);
+}
+#endif
 lab_t0 = 192.0f;
 fn_1_496FC(lab_t0, x);
 fn_1_4A0D8(buf);

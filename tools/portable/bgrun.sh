@@ -1,7 +1,7 @@
 #!/bin/bash
 # bgrun.sh: a chain of commands that outlives the call that started it, with a log, a witness file and an exit status you can wait for.
 #
-#   tools/portable/bgrun.sh [--dir D] [--nice N] [--detach] [--force] NAME -- 'cmd1 && cmd2 ; cmd3'   run the chain, status in D/NAME.exit
+#   tools/portable/bgrun.sh [--dir D] [--nice N] [--detach] [--force] [--allow-main] NAME -- 'cmd1 && cmd2 ; cmd3'   run the chain, status in D/NAME.exit
 #   tools/portable/bgrun.sh [--dir D] [--nice N] [--detach] [--force] NAME --chain-and -- 'step1' 'step2' ...   steps joined by &&
 #   tools/portable/bgrun.sh --wait NAME [--timeout SECS] [--dir D]                             block until the chain ended, print its status
 #   tools/portable/bgrun.sh --status NAME [--dir D]                                            running (pid) | done (status) | unknown
@@ -31,6 +31,14 @@
 # the chain's own commands do not inherit it. --force starts anyway (and takes no lock).
 # --wait, --status, --kill and --who never take the lock.
 #
+# Main-tree guard (r10). The chain runs in the root of the bgrun.sh file that is called, wherever you stand: calling the MAIN tree's
+# bgrun.sh from a work-copy session once ran ninja in the main tree (never run ninja / configure.py / dtk / gate.py there by hand).
+# bgrun.sh therefore REFUSES (stderr, exit 2, nothing created) a chain whose text contains `ninja`, `configure.py`, `dtk` or `gate.py`
+# when ALL of these hold: the environment variable CLAUDECODE is set (an agent session; a human shell keeps the old behaviour), the root
+# holds no work-copy marker (`.fzgx_workcopy`, or `.fzgx/workcopy` of copies made before r10: both written by mkworkcopy.sh), and
+# --allow-main was not given. The message names the bgrun.sh of the work copy you are standing in, when there is one.
+# The test is on the chain's text only: a script that runs ninja behind another name is not seen.
+#
 # Tail steps (r850). `gate.py ... ; configure.py ; linkcheck` runs the tail after a failed or killed gate. Join the steps with && , or let
 # --chain-and do it: `bgrun.sh --detach g1 --chain-and -- 'python3 tools/portable/gate.py' 'python3 configure.py' 'python3 tools/portable/linkcheck.py'`
 # (each step runs in its own subshell, the chain stops at the first step that fails, its status is that step's).
@@ -49,16 +57,18 @@ NICE=15
 MODE=run
 DETACH=0
 FORCE=0
+ALLOWMAIN=0
 CHAINAND=0
 TIMEOUT=0
 NAME=
-usage() { sed -n '2,46p' "$0" | sed 's/^# \{0,1\}//'; exit 64; }
+usage() { sed -n '2,51p' "$0" | sed 's/^# \{0,1\}//'; exit 64; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --dir) DIR=$2; shift 2 ;;
     --nice) NICE=$2; shift 2 ;;
     --detach) DETACH=1; shift ;;
     --force) FORCE=1; shift ;;
+    --allow-main) ALLOWMAIN=1; shift ;;
     --chain-and) CHAINAND=1; shift ;;
     --timeout) TIMEOUT=$2; shift 2 ;;
     --wait) MODE=wait; NAME=$2; shift 2 ;;
@@ -150,6 +160,19 @@ if [ "$CHAINAND" = 1 ]; then
   for step in "$@"; do CHAIN="${CHAIN:+$CHAIN && }($step)"; done
 else
   CHAIN="$*"
+fi
+
+if [ "$MODE" = run ] && [ "$ALLOWMAIN" = 0 ] && [ -n "${CLAUDECODE:-}" ] && [ ! -e "$ROOT/.fzgx_workcopy" ] && [ ! -e "$ROOT/.fzgx/workcopy" ] \
+   && printf '%s' "$CHAIN" | grep -Eq '(^|[^A-Za-z0-9_])(ninja|dtk)([^A-Za-z0-9_]|$)|configure\.py|gate\.py'; then
+  echo "bgrun: refused: this chain runs ninja / configure.py / dtk / gate.py and $ROOT is not a work copy (no .fzgx_workcopy marker): it would build in the main tree." >&2
+  here=$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || true)
+  if [ -n "$here" ] && [ "$here" != "$ROOT" ] && { [ -e "$here/.fzgx_workcopy" ] || [ -e "$here/.fzgx/workcopy" ]; } && [ -x "$here/tools/portable/bgrun.sh" ]; then
+    echo "  use the bgrun.sh of your work copy: $here/tools/portable/bgrun.sh" >&2
+  else
+    echo "  use the bgrun.sh of your work copy (<copy>/tools/portable/bgrun.sh, a copy made by mkworkcopy.sh)" >&2
+  fi
+  echo "  (a deliberate run in this tree: --allow-main)" >&2
+  exit 2
 fi
 
 if [ "$MODE" = run ] && [ "$FORCE" = 0 ]; then     # the lock is taken BEFORE anything of a running chain is touched (its witness files)

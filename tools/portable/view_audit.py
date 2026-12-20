@@ -75,6 +75,10 @@ import os
 import pickle
 import re
 import sys
+if __name__ == "__main__":      # r10: an audit that ignored --help ran in full (a __main__ block: not in the cache digest)
+    if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
+        print(__doc__ or "usage: see the header of %s" % sys.argv[0])
+        sys.exit(0)
 from pathlib import Path
 
 import clang.cindex as ci

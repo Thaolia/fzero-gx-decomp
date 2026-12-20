@@ -46,6 +46,10 @@ Usage (decomp root): python3 tools/portable/decl_audit.py [--only SUBSTR] [--job
 """
 import json
 import sys
+if __name__ == "__main__":      # r10: an audit that ignored --help ran in full (a __main__ block: not in the cache digest)
+    if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
+        print(__doc__ or "usage: see the header of %s" % sys.argv[0])
+        sys.exit(0)
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import _only  # noqa: E402

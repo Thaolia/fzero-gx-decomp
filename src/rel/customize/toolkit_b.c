@@ -982,7 +982,14 @@ void fn_3_1C278(s16 id, s16 a, s16 b, s16 c, void *color, f32 alpha) {
         fn_1_49738(color);
     }
     fn_1_495A0(alpha);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL (retail fn_3_1C44C): the weight line is "%s %4dkg\n" (lbl_3_data_86C4; USA lbl_3_data_4B74 "Weight %4dkg\n" is not in the PAL data) with the text of line 32 in the
+    console language. Only this line is mirrored: PAL also draws the other labels through fn_1_4CF3C with a maximum width and the weight bar through its own
+    fn_1_136E04, which have no host C yet. */
+    fn_1_4AE0C("%s %4dkg\n", (const char *)fn_3_2B750(32, mode), count);
+#else
     fn_1_4AE0C((const char *)lbl_3_data_4B74, count);
+#endif
     fn_1_136714(100.0f, 13.0f, alpha, count, 300, 381, 2, color);
 
     icon = (*(fn_3_1C278_Fn3_1C278_Packet *)&lbl_1_rodata_26F8);
@@ -1224,7 +1231,14 @@ void fn_3_1C8D0(s16 id, void *color, f32 alpha) {
             fn_1_49738(color);
         }
         fn_1_495A0(alpha);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        /* PAL (retail fn_3_1CB0C): the weight line is "%s %4dkg\n" (lbl_3_data_86C4; USA lbl_3_data_4B74 "Weight %4dkg\n" is not in the PAL data) with the text of line 32 in the
+        console language. Only this line is mirrored: PAL also draws the other labels through fn_1_4CF3C with a maximum width and the weight bar through its own
+        fn_1_136E04, which have no host C yet. */
+        fn_1_4AE0C("%s %4dkg\n", (const char *)fn_3_2B750(32, mode), level);
+#else
         fn_1_4AE0C((const char *)lbl_3_data_4B74, level);
+#endif
         fn_1_136714(100.0f, 13.0f, alpha, level, 300, 381, 2, color);
 
         icon = (*(fn_3_1C8D0_Fn3_1C278_Packet *)&lbl_1_rodata_26F8);
@@ -4706,6 +4720,14 @@ f32 fzgx_pool_primer_3d4(void) { return 0.4166666567325592f; }
 #pragma section code_type ".text"
 
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_3_23D84): "%s" is lbl_3_data_86D8 (USA lbl_3_data_4B84, which the PAL data does not define); the label text goes through fn_1_4CF3C with a
+   maximum width of 99; a language other than 5 takes the case-0 text scale. */
+extern void fn_1_4CF3C(const char *, f32, ...);
+#define FN_3_23A1C_FMT_S "%s"
+#else
+#define FN_3_23A1C_FMT_S lbl_3_data_4B84
+#endif
 void fn_3_23A1C(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4) {
  struct fn_3_23A1C_lbl_3_rodata_768 *p_lbl_3_rodata_768 = &(*(struct fn_3_23A1C_lbl_3_rodata_768 *)&lbl_3_rodata_768);
  Obj_3_bss_F0 *p_lbl_3_bss_F0 = &lbl_3_bss_F0;
@@ -4755,10 +4777,17 @@ void fn_3_23A1C(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4) {
   }
   fn_1_49410();
   fn_1_495C8(1);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+  switch(p_lbl_3_bss_F0->unk_A) {
+  case 5: fn_1_4955C(0.5416666865348816f,0.5416666865348816f); break;
+  default: fn_1_4955C(0.4583333432674408f,0.5416666865348816f); break;
+  }
+#else
   switch(p_lbl_3_bss_F0->unk_A) {
   case 5: default: fn_1_4955C(0.5416666865348816f,0.5416666865348816f); break;
   case 0: fn_1_4955C(0.4583333432674408f,0.5416666865348816f); break;
   }
+#endif
   fn_1_4966C(-2.0f,0.0f);
   color1=fn_3_23A1C__fzgx_pool_table_3bc[0];
   fn_1_49514(FONT_COLOR_WORD_AT(&color1));
@@ -4770,7 +4799,11 @@ void fn_3_23A1C(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4) {
   case 0: default: fn_1_49590(0.5f); break;
   case 5: break;
   }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+  fn_1_4CF3C((char *)fn_3_2B750(FZGX_BE16S_LOAD((s16 *)loc_10.a + v4),v1), 99.0f);
+#else
   fn_1_4AE0C((char *)fn_3_2B750(FZGX_BE16S_LOAD((s16 *)loc_10.a + v4),v1));
+#endif
   fn_1_49410();
   fn_1_495C8(1);
   fn_1_495B0(0x80000000);
@@ -4794,7 +4827,7 @@ void fn_3_23A1C(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4) {
    default: fn_1_4AE0C((char *)&lbl_3_data_4B70,lbl_1_data_212A8[fn_1_12C930(id)]); break;
    }
   } else {
-   fn_1_4AE0C((char *)lbl_3_data_4B84,fn_1_14EA74(((s16 (*)[8])&lbl_3_bss_6D8C0)[((u8 *)p_lbl_3_bss_20)[v4*8]][0],buffer,v1));
+   fn_1_4AE0C((char *)FN_3_23A1C_FMT_S,fn_1_14EA74(((s16 (*)[8])&lbl_3_bss_6D8C0)[((u8 *)p_lbl_3_bss_20)[v4*8]][0],buffer,v1));
   }
   v7+=v3;
   v4++;
@@ -4968,6 +5001,14 @@ static inline void fn_3_24138_print_weight(const char *format, const s32 *value)
     fn_1_4AE0C(format, converted.halves.low);
 }
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_3_244A0): "%s" is lbl_3_data_86D8 (USA lbl_3_data_4B84, which the PAL data does not define); the text of line 33 goes through fn_1_4CF3C with
+   a maximum width of 50; a language other than 5 takes the case-0 position. */
+extern void fn_1_4CF3C(const char *, f32, ...);
+#define FN_3_24138_FMT_S "%s"
+#else
+#define FN_3_24138_FMT_S lbl_3_data_4B84
+#endif
 void fn_3_24138(u32 arg0, u32 arg1, u32 arg2) {
     Obj_3_bss_F0 *p_lbl_3_bss_F0;
     s16 v0;
@@ -5012,15 +5053,22 @@ void fn_3_24138(u32 arg0, u32 arg1, u32 arg2) {
             struct fn_3_24138_Color color0 = {25, 255, 25, 0};
             fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&color0));
         }
-        fn_1_4AE0C((char *)lbl_3_data_4B84, fn_1_14EEC4(category_state->unk_18, &text, v0));
+        fn_1_4AE0C((char *)FN_3_24138_FMT_S, fn_1_14EEC4(category_state->unk_18, &text, v0));
         fn_1_49410();
         fn_1_495B0(0x80000000);
         fn_1_4965C(2);
         fn_1_4955C(0.4583333432674408f, 0.4583333432674408f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        switch (p_lbl_3_bss_F0->unk_A) {
+        case 5: fn_1_496FC(216.0f, 127.0f); break;
+        default: fn_1_496FC(197.0f, 127.0f); break;
+        }
+#else
         switch (p_lbl_3_bss_F0->unk_A) {
         case 5: default: fn_1_496FC(216.0f, 127.0f); break;
         case 0: fn_1_496FC(197.0f, 127.0f); break;
         }
+#endif
         fn_1_4954C(10.0f);
         fn_1_49738(fn_1_5233C);
         fn_1_49748(1.0f);
@@ -5033,10 +5081,17 @@ void fn_3_24138(u32 arg0, u32 arg1, u32 arg2) {
         fn_1_495B0(0x80000000);
         fn_1_4965C(2);
         fn_1_4955C(0.4583333432674408f, 0.4583333432674408f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        switch (p_lbl_3_bss_F0->unk_A) {
+        case 5: fn_1_496FC(269.0f, 127.0f); break;
+        default: fn_1_496FC(250.0f, 127.0f); break;
+        }
+#else
         switch (p_lbl_3_bss_F0->unk_A) {
         case 5: default: fn_1_496FC(269.0f, 127.0f); break;
         case 0: fn_1_496FC(250.0f, 127.0f); break;
         }
+#endif
         fn_1_4954C(10.0f);
         fn_1_49738(fn_1_5233C);
         fn_1_49748(1.0f);
@@ -5044,7 +5099,11 @@ void fn_3_24138(u32 arg0, u32 arg1, u32 arg2) {
             struct fn_3_24138_Color color2 = {25, 255, 25, 0};
             fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&color2));
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_4CF3C((char *)fn_3_2B750(33, v0), 50.0f);
+#else
         fn_1_4AE0C((char *)fn_3_2B750(33, v0));
+#endif
     }
     fn_3_7A08(&first, &last, 6);
     if (first > 0) {
@@ -5111,7 +5170,7 @@ void fn_3_24138(u32 arg0, u32 arg1, u32 arg2) {
         fn_1_4954C(10.0f);
         fn_1_49738(fn_3_240DC);
         fn_1_49748(1.0f);
-        fn_1_4AE0C((char *)lbl_3_data_4B84, fn_1_14EA74(item, (char *)&text, v0));
+        fn_1_4AE0C((char *)FN_3_24138_FMT_S, fn_1_14EA74(item, (char *)&text, v0));
         fn_1_49410();
         fn_1_495B0(0x80000000);
         fn_1_4965C(2);
@@ -5133,7 +5192,7 @@ void fn_3_24138(u32 arg0, u32 arg1, u32 arg2) {
             struct fn_3_24138_Color color3 = {255, 255, 0, 0};
             fn_1_49514(FONT_COLOR_BYTES_AT((u32 *)&color3));
         }
-        fn_1_4AE0C((char *)lbl_3_data_4B84, fn_1_14EE00(kind, &text, v0));
+        fn_1_4AE0C((char *)FN_3_24138_FMT_S, fn_1_14EE00(kind, &text, v0));
     }
 }
 /* fzgx:end fn_3_24138 */
@@ -6147,6 +6206,18 @@ extern const f32 lbl_3_rodata_B80;
 #define FN_3_273F4_POOL_unk_5C8 lbl_3_rodata_D30
 #define FN_3_273F4_POOL_unk_5CC lbl_3_rodata_D34
 #endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_3_27768): "%s" is lbl_3_data_86D8 (USA lbl_3_data_4B84, which the PAL data does not define); the flags of the list window are 0x2408 /
+   0x2400 << 16; the text of line 0x21 goes through fn_1_4CF3C with a maximum width of 52; a language other than 5 takes the case-0 position. */
+extern void fn_1_4CF3C(const char *, f32, ...);
+#define FN_3_273F4_FMT_S "%s"
+#define FN_3_273F4_FLAGS_A 0x24080000
+#define FN_3_273F4_FLAGS_B 0x24000000
+#else
+#define FN_3_273F4_FMT_S lbl_3_data_4B84
+#define FN_3_273F4_FLAGS_A 0x28100000
+#define FN_3_273F4_FLAGS_B 0x28000000
+#endif
 void fn_3_273F4(void) {
 f32 h;
 f32 w;
@@ -6182,9 +6253,9 @@ lbl_3_bss_241E0.unk_C = h;
 fn_1_8D1EC( ((struct Sig_fn_1_8D1EC_fn_1_8D210_car *)&lbl_3_bss_241E0), (s32 (*)(u32))fn_3_1FF7C, 0);
 fn_1_134AD4();
 if (fn_3_837C(lbl_3_bss_F0.unk_8) == 1) {
-fn_1_13ABA8(0x28100000);
+fn_1_13ABA8(FN_3_273F4_FLAGS_A);
 } else {
-fn_1_13ABA8(0x28000000);
+fn_1_13ABA8(FN_3_273F4_FLAGS_B);
 }
 fn_1_138120((void *)fn_3_2B750(45, state->unk_A));
 fn_3_23A1C(90, 90, 10, 151, 1);
@@ -6207,8 +6278,18 @@ fn_1_496FC(FN_3_273F4_POOL(pool, unk_418), FN_3_273F4_POOL(pool, unk_5B4));
 fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
 color0 = FN_3_273F4_POOL(pool, unk_59C);
 fn_1_49514(FONT_COLOR_WORD_AT(&color0));
-fn_1_4AE0C((const char *)lbl_3_data_4B84, fn_1_14EEC4(cfg->unk_18, buf, mode));
+fn_1_4AE0C((const char *)FN_3_273F4_FMT_S, fn_1_14EEC4(cfg->unk_18, buf, mode));
 fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+switch (state->unk_A) {
+case 5:
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_5BC), FN_3_273F4_POOL(pool, unk_5B4));
+break;
+default:
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_5C0), FN_3_273F4_POOL(pool, unk_5B4));
+break;
+}
+#else
 switch (state->unk_A) {
 default:
 case 5:
@@ -6218,11 +6299,22 @@ case 0:
 fn_1_496FC(FN_3_273F4_POOL(pool, unk_5C0), FN_3_273F4_POOL(pool, unk_5B4));
 break;
 }
+#endif
 fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
 color1 = FN_3_273F4_POOL(pool, unk_5A0);
 fn_1_49514(FONT_COLOR_WORD_AT(&color1));
 fn_1_4AE0C((const char *)fn_3_2B750(0x20, mode));
 fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+switch (state->unk_A) {
+case 5:
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_404), FN_3_273F4_POOL(pool, unk_5B4));
+break;
+default:
+fn_1_496FC(FN_3_273F4_POOL(pool, unk_5C4), FN_3_273F4_POOL(pool, unk_5B4));
+break;
+}
+#else
 switch (state->unk_A) {
 default:
 case 5:
@@ -6232,14 +6324,19 @@ case 0:
 fn_1_496FC(FN_3_273F4_POOL(pool, unk_5C4), FN_3_273F4_POOL(pool, unk_5B4));
 break;
 }
+#endif
 fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
 color2 = FN_3_273F4_POOL(pool, unk_5A4);
 fn_1_49514(FONT_COLOR_WORD_AT(&color2));
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_4CF3C((const char *)fn_3_2B750(0x21, mode), 52.0f);
+#else
 fn_1_4AE0C((const char *)fn_3_2B750(0x21, mode));
+#endif
 fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
 fn_1_496FC(FN_3_273F4_POOL(pool, unk_418), FN_3_273F4_POOL(pool, unk_5C8));
 fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
-fn_1_4AE0C((const char *)lbl_3_data_4B84, fn_1_14EA74(slot, buf, mode));
+fn_1_4AE0C((const char *)FN_3_273F4_FMT_S, fn_1_14EA74(slot, buf, mode));
 fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
 fn_1_496FC(FN_3_273F4_POOL(pool, unk_5BC), FN_3_273F4_POOL(pool, unk_5C8));
 fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
@@ -6249,7 +6346,7 @@ fn_1_496FC(FN_3_273F4_POOL(pool, unk_5CC), FN_3_273F4_POOL(pool, unk_5C8));
 fn_1_4954C(FN_3_273F4_POOL(pool, unk_5B8)); fn_1_49738(fn_1_5233C); fn_1_49748(FN_3_273F4_POOL(pool, unk_188)) ;
 color3 = FN_3_273F4_POOL(pool, unk_5A8);
 fn_1_49514(FONT_COLOR_WORD_AT(&color3));
-fn_1_4AE0C((const char *)lbl_3_data_4B84, fn_1_14EE00(id, buf, mode));
+fn_1_4AE0C((const char *)FN_3_273F4_FMT_S, fn_1_14EE00(id, buf, mode));
 }
 fn_3_26A34(0xa6, 0xf8, 0xc8);
 pkt = (*((const FontDrawPacket *)&lbl_1_rodata_26F8));

@@ -1810,6 +1810,45 @@
    "min_sev": "high",
    "expect_head_silent": true,
    "note": "M-157 (class 57, r830): fn_12_24924 calls `fn_12_331A8(0x20, lbl_12_bss_7A50)` with the prototype `(s32, u8 *)` of its own file; the definition (sfh_main.c) clears `capacity` SFHHandle records through the static inline `sfh_ClearHn`: 32 x 24 = 0x300 bytes on the host, 32 x 16 = 0x200 on retail, over the 0x208-byte object. The pre-fix text is the three files of the commit before the fix (0d2b2535~1); `--scope` parses only them (the walker, its caller and the object are in these files), so the entry costs seconds; the whole-tree run reports the same row. On HEAD the object is sized COUNT * sizeof(SFHHandle) + 8 and the audit is silent."
+  },
+  {
+   "id": "viewrun-M159",
+   "tool": "viewrun",
+   "class": 59,
+   "request": "M-159",
+   "fix": "b34ee693",
+   "files": [
+    "src/rel/main_rel/ghost.c",
+    "src/rel/main_rel/ghost_pal44_regional.c"
+   ],
+   "args": [],
+   "keys": [
+    "^viewrun\\|V-run\\|src/rel/main_rel/ghost\\.c\\|GHOST_BSS\\|`ghostActive`",
+    "^viewrun\\|V-run\\|src/rel/main_rel/ghost_pal44_regional\\.c\\|GHOST_BSS\\|`ghostActive`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "ghost.c and ghost_pal44_regional.c before b34ee693: 19 of the 20 plain ghost* names (ghostActive ... ghostTimes) sit between views of GHOST_BSS; ghostDiff, the last of the run, is not seen. 0 rows on the fixed texts and on HEAD. A fix-only entry: every rule of the audit is text, so the throwaway tree is only the file overlay"
+  },
+  {
+   "id": "idxdomain-M158",
+   "tool": "idxdomain",
+   "class": 60,
+   "request": "M-158",
+   "fix": "d9a66023",
+   "files": [
+    "src/rel/main_rel/sound.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^idxdomain\\|I-domain\\|src/rel/main_rel/sound\\.c\\|fn_1_A0978\\|`lbl_1_bss_6F244\\.recent\\[\\.\\.\\]` indexed by `unk_1`",
+    "^idxdomain\\|I-domain\\|src/rel/main_rel/sound\\.c\\|fn_1_A3A1C\\|`lbl_1_bss_6F31C\\.counters"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "sound.c before d9a66023 (fn_1_A0978: u8 unk_1 of the sound slots, 0xFF = no car, into SoundPair[30]; high) and before cfb377b0 (fn_1_A3A1C, same defect, counters[id] with a record that names the field `id`: med, the seed is another record's unk_1 at the same offset). HEAD: the host `(u32)id >= 30` tests make all three rows guarded (info)"
   }
  ],
  "no_witness": {

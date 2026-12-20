@@ -3,7 +3,8 @@
 
   python3 tools/portable/paltwin.py MODULE [--root R] [--pal GFZP01] [--usa GFZE01] [--min-ratio 0.9] [--min-size 8]
                                     [--usa-objects split|compiled] [--fn PALNAME ...] [--all-twins] [--examples N]
-  python3 tools/portable/paltwin.py MODULE --diff PALNAME [USANAME] [--context 3]     the differing blocks, as paldiff.py printed them
+  python3 tools/portable/paltwin.py MODULE --diff PALNAME [USANAME] [--context 3]     the differing blocks, as paldiff.py printed them, then
+                                                                                       every row of the same mnemonic whose operands or relocation differ
   python3 tools/portable/paltwin.py MODULE --units                                     live units and the files ignored as stale
 
 MODULE is a module name of build/<V>/config.json (title, sel, main_rel, ...). Read-only: nothing is written under --root (default: the
@@ -35,6 +36,22 @@ Verdict per pair, from an alignment of the mnemonics (difflib):
              rodata/data load whose value differs, a call to something that is not the twin of the other callee, a reference to a
              different object (a bss/data symbol of another name is REAL here, with the delta of the two addresses printed: PAL
              moved most bss/data objects by a constant per region, this tool does not assume that)
+Base registers (round 10). A register "holds a base" when EVERY path from the entry made it with `addi rD,rS,lo(sym)` (a flow analysis over
+the function's branches; a register written on one path only, or made two ways at a join, is not a base; a register jump gives every case label
+an edge, a case label reached by fallthrough only is not modelled). Loads through a base are compared by the bytes they read. `pool-shift`: a
+`lis` / `addi` pair that names another object in each file and whose whole-object bytes differ (a literal pool or a table each version keeps with
+another extent) is still equal when every use of the register it makes, on every path, is the same row in the two functions and a plain load
+(lbz lhz lha lwz lfs lfd) whose bytes are equal at base+displacement (for `lis`: an instruction carrying the low half of the same symbol, judged
+on its own). It stays REAL when the register can leave through a call argument, a return, a switch or a tail branch; when a use is an indexed
+load, a store, a copy, a spill or any other form; when a use is not reached with the base held on every path (it may read a struct field);
+when a use lies outside the aligned rows; or when one byte read differs (`pool_base_proved`). Functions that neither version names alike (a
+function dtk names after its address in one version) pair as callee twins when they are mutual best matches at the --min-ratio opcode ratio
+among the unnamed functions of both sides (`orphan_pairs`), also for `--fn` and for `judge_pairs`.
+A pointer made from a base by `addi` / `addis` with a constant (`addis r30,r3,8` over `lbl_16_data_0`) is a base too. A store, or the address of
+an object, at base+disp whose displacement differs between the versions and that no value compare settles is `object-shift-mut` when both
+addresses lie in the object of ONE NAME (symbols.txt reuses a USA label at the PAL address of the same thing, same offset inside it) whose
+whole bytes are equal in the two files (`same_object`): a statement about names and initial bytes (an object the loader fills with pointers is
+zeros in the file), so pal_differs.py does not count that kind as equivalent. An object of another name, another size or other bytes stays REAL.
 Branch targets are not compared one by one (the offsets differ whenever sizes do): a structural difference shows as an opcode difference.
 Register differences are counted, not proved equivalent: `regalloc` can hide a value-flow change, as docs/MWCC_IDIOMS.md says of
 register-only near-misses; read it with the instruction count in mind.
@@ -55,6 +72,7 @@ from pathlib import Path
 BRANCH = re.compile(r"^b(?!lr$|ctr$|ctrl$|lrl$)")
 ASSERT_SYMBOL = re.compile(r"Panic|assert", re.I)
 REG = re.compile(r"\b(?:r\d+|f\d+|cr\d|ps\d+)\b")
+STORES = ("stb", "sth", "stw", "stfs", "stfd")
 LOAD_SIZE = {"lfs": 4, "lfd": 8, "lwz": 4, "lha": 2, "lhz": 2, "lbz": 1, "lwzu": 4, "lfsu": 4, "lfdu": 8, "psq_l": 8, "lmw": 4}
 NO_DEST = re.compile(r"^(st|cmp|b|mt|tw|dcb|icb|sync|isync|eieio|psq_st)")
 SECTION_ORDER = [".text", ".ctors", ".dtors", ".rodata", ".data", ".bss"]      # fallback; splits.txt lists the real order
@@ -139,6 +157,14 @@ class Symbols:
             return e
         m = re.match(r"^(?:lbl|jumptable|gap)_\d+_(text|rodata|data|bss)_([0-9A-F]+)$", name)
         return (f".{m[1]}", int(m[2], 16), None) if m else None
+
+    def object_containing(self, section, offset, limit=65536):
+        """(name, start, size) of the innermost symbol of symbols.txt with a known size that holds `offset` of `section`, else None."""
+        best = None
+        for n, (sec, a, size) in self.by_name.items():
+            if sec == section and size and a <= offset < a + size and size <= limit and (best is None or size < best[2]):
+                best = (n, a, size)
+        return best
 
     def section_offset(self, name, addend):
         e = self.entry(name)
@@ -308,6 +334,207 @@ def similarity_table(pal, usa, min_size):
     return sorted(res, key=lambda x: -x[1])
 
 
+# --- control flow of one function (used for the base registers and for the proof of a pool base) -----------------------------
+
+CALLS = ("bl", "bla", "bctrl", "blrl")
+VOLATILE = {"r0"} | {f"r{n}" for n in range(3, 13)}
+ARG_REGS = {f"r{n}" for n in range(3, 11)}
+REG_TOKEN = re.compile(r"\br\d+\b")
+UPDATE_FORM = re.compile(r"^(?:l(?:bz|hz|ha|wz|fs|fd)|st(?:b|h|w|fs|fd))ux?$")
+READS_DEST = {"rlwimi"}
+PLAIN_LOADS = ("lbz", "lhz", "lha", "lwz", "lfs", "lfd")           # the forms whose value a pool-base proof reads
+
+
+def branch_target(fn, ins):
+    """The instruction index a direct branch inside `fn` goes to, else None (a call or tail call to another symbol, a register branch)."""
+    if ins.reloc:
+        return None
+    m = re.search(r"<([^>+]+)(?:\+0x([0-9a-f]+))?>\s*$", ins.text)
+    if not m or m[1] != fn.name:
+        return None
+    off = int(m[2], 16) if m[2] else 0
+    return off // 4 if off % 4 == 0 and off // 4 < len(fn.ins) else None
+
+
+def cfg_of(fn):
+    """(successors per instruction index, indexes of the register jumps `bctr`). Calls fall through; `blr` and a branch out of the
+    function end the path. A register jump (a switch) is given an edge to every instruction that is a branch target or follows an
+    unconditional branch: the case labels the compiler places there. A case label reached by fallthrough only is not modelled."""
+    cached = getattr(fn, "_cfg", None)
+    if cached is not None:
+        return cached
+    n = len(fn.ins)
+    succ, jumps, targets, after_term = [[] for _ in range(n)], [], set(), set()
+    for i, ins in enumerate(fn.ins):
+        mn, nxt = ins.mnem, ([i + 1] if i + 1 < n else [])
+        if mn in CALLS or mn.endswith("lrl") or mn.endswith("ctrl"):
+            succ[i] = nxt
+        elif mn == "blr":
+            after_term.add(i + 1)
+        elif mn == "bctr":
+            jumps.append(i)
+            after_term.add(i + 1)
+        elif BRANCH.match(mn):
+            if mn.endswith("lr"):
+                succ[i] = nxt           # conditional return
+            elif mn.endswith("ctr"):
+                succ[i] = nxt
+                jumps.append(i)
+            else:
+                t = branch_target(fn, ins)
+                if mn == "b":
+                    succ[i] = [t] if t is not None else []
+                    after_term.add(i + 1)
+                else:
+                    succ[i] = nxt + ([t] if t is not None else [])
+                if t is not None:
+                    targets.add(t)
+        else:
+            succ[i] = nxt
+    for j in jumps:
+        succ[j] = succ[j] + sorted(x for x in (targets | after_term) if x < n)
+    fn._cfg = (succ, jumps)
+    return fn._cfg
+
+
+def writes_of(ins):
+    """The general registers an instruction may write (its first operand unless it is a store, compare, branch or move to a special
+    register; the base of an update form; r0 and r3..r12 for a call; r(d)..r31 for lmw)."""
+    mn, w = ins.mnem.rstrip("."), set()
+    toks = REG_TOKEN.findall(ins.ops)
+    if mn in CALLS or mn.endswith("lrl") or mn.endswith("ctrl"):
+        return set(VOLATILE)
+    if mn == "lmw" and toks:
+        return {f"r{k}" for k in range(int(toks[0][1:]), 32)}
+    if not NO_DEST.match(mn) and re.match(r"^r\d+\b", ins.ops):
+        w.add(toks[0])
+    if UPDATE_FORM.match(mn):
+        m = re.match(r"^\S+,-?\d+\((r\d+)\)$", ins.ops)
+        if m:
+            w.add(m[1])
+        elif len(toks) >= 2:
+            w.add(toks[1] if re.match(r"^r\d+\b", ins.ops) else toks[0])
+    return w
+
+
+def reads_reg(ins, reg):
+    """True when the instruction reads `reg` (a mention of it anywhere but the destination of a plain write)."""
+    toks = REG_TOKEN.findall(ins.ops)
+    if reg not in toks:
+        return False
+    mn = ins.mnem.rstrip(".")
+    if toks[0] == reg and re.match(r"^r\d+\b", ins.ops) and not NO_DEST.match(mn) and mn not in READS_DEST:
+        return reg in toks[1:]
+    return True
+
+
+def flow_bases(fn):
+    """For each instruction index, {register: (symbol, addend)} that the register MUST hold there because every path from the entry
+    made it with `addi rD,rS,lo(sym)`. Calls clobber r0 and r3..r12; any other write kills; a join keeps a register only when both
+    paths agree. (-> list of dicts; an instruction no path reaches gets {}.)"""
+    cached = getattr(fn, "_bases", None)
+    if cached is not None:
+        return cached
+    succ, _jumps = cfg_of(fn)
+    n = len(fn.ins)
+    preds = [0] * n
+    for i in range(n):
+        for s in succ[i]:
+            preds[s] += 1
+    state = [None] * n
+    work = [i for i in range(n) if i == 0 or preds[i] == 0]
+    for i in work:
+        state[i] = {}
+    while work:
+        i = work.pop()
+        ins, before = fn.ins[i], state[i]
+        held = dict(before)
+        for r in writes_of(ins):
+            held.pop(r, None)
+        m = re.match(r"^(r\d+),(r\d+|0),", ins.ops) if ins.ops else None
+        if ins.mnem == "addi" and ins.reloc and ins.reloc[0] == "R_PPC_ADDR16_LO" and m:
+            held[m[1]] = (ins.reloc[1], ins.reloc[2])
+        elif ins.mnem in ("addi", "addis") and not ins.reloc:
+            d = re.match(r"^(r\d+),(r\d+),(-?\d+)$", ins.ops)       # a pointer made from a base by a constant: still a base
+            if d and d[2] in before:
+                sym, add = before[d[2]]
+                held[d[1]] = (sym, add + int(d[3]) * (65536 if ins.mnem == "addis" else 1))
+        for s in succ[i]:
+            if state[s] is None:
+                state[s] = dict(held)
+                work.append(s)
+            else:
+                new = {r: v for r, v in state[s].items() if held.get(r) == v}
+                if len(new) != len(state[s]):
+                    state[s] = new
+                    work.append(s)
+    fn._bases = [s if s is not None else {} for s in state]
+    return fn._bases
+
+
+def reached_uses(fn, d, reg):
+    """The instructions that may read the value `reg` holds right after instruction d, following every path until the register is
+    written. -> (set of indexes, escapes): `escapes` is True when the value may leave through a call argument (r3..r10), a return
+    (r3, r4), a register jump or a tail branch, which a use-by-use proof cannot follow."""
+    succ, _jumps = cfg_of(fn)
+    seen, uses, escapes = set(), set(), False
+    work = list(succ[d])
+    while work:
+        i = work.pop()
+        if i in seen:
+            continue
+        seen.add(i)
+        ins = fn.ins[i]
+        if reads_reg(ins, reg):
+            uses.add(i)
+        mn = ins.mnem
+        if mn in CALLS or mn.endswith("lrl") or mn.endswith("ctrl"):
+            if reg in ARG_REGS:
+                escapes = True
+        elif mn in ("blr",) or (mn.endswith("lr") and BRANCH.match(mn)):
+            if reg in ("r3", "r4"):
+                escapes = True
+        elif mn == "bctr" or (BRANCH.match(mn) and mn.endswith("ctr")):
+            escapes = True
+        elif mn == "b" and branch_target(fn, ins) is None and reg in ARG_REGS:
+            escapes = True
+        if reg in writes_of(ins):
+            continue
+        work.extend(succ[i])
+    return uses, escapes
+
+
+def orphan_pairs(pal, usa, min_ratio=0.9, min_size=8):
+    """PAL function name -> USA function name for the functions neither version shares a name with (a function dtk names after its
+    address in one version and that symbols.txt names in the other: `fn_4_17BC` / `fn_4_1444`). Only a mutual best match by opcode
+    ratio of at least `min_ratio` counts, among the orphans of the two sides alone. The pairing is as strong as the function-level
+    pairing the verdicts already trust, and it says nothing about the callee's own difference (its row judges that): it lets a call to
+    one of them count as a call to the twin (`twin-renamed`)."""
+    po_ = {n: mnemonics(f) for n, f in pal.funcs.items() if n not in usa.funcs and n not in pal.stale_content and len(f.ins) >= min_size}
+    uo_ = {n: mnemonics(f) for n, f in usa.funcs.items() if n not in pal.funcs and n not in usa.stale_content and len(f.ins) >= min_size}
+
+    def best(m, pool):
+        top = None
+        for n, other in sorted(pool.items()):
+            if abs(len(other) - len(m)) > max(40, len(m) * 0.1):
+                continue
+            sm = difflib.SequenceMatcher(None, other, m, autojunk=False)
+            if top is not None and (sm.real_quick_ratio() <= top[0] or sm.quick_ratio() <= top[0]):
+                continue
+            r = sm.ratio()
+            if top is None or r > top[0]:
+                top = (r, n)
+        return top
+    out = {}
+    for pn, m in sorted(po_.items()):
+        hit = best(m, uo_)
+        if hit and hit[0] >= min_ratio:
+            back = best(uo_[hit[1]], po_)
+            if back and back[1] == pn:
+                out[pn] = hit[1]
+    return out
+
+
 class Judge:
     """Compares two paired functions and collects the findings."""
 
@@ -330,19 +557,9 @@ class Judge:
         return name + ("" if all(p is not None and p[0] in CONSTANT for p in places) else "-mut")
 
     def bases(self, ver, fn):
-        """For each instruction index, the (symbol, addend) a register holds when it was made by `addi rD,rS,lo(sym)`."""
-        held, out = {}, []
-        for i in fn.ins:
-            m = re.match(r"^(r\d+),(r\d+|0),", i.ops) if i.ops else None
-            snap = dict(held)
-            out.append(snap)
-            if i.mnem == "addi" and i.reloc and i.reloc[0] == "R_PPC_ADDR16_LO" and m:
-                held[m[1]] = (i.reloc[1], i.reloc[2])
-            elif i.ops and not NO_DEST.match(i.mnem):
-                d = re.match(r"^(r\d+)\b", i.ops)
-                if d:
-                    held.pop(d[1], None)
-        return out
+        """For each instruction index, the (symbol, addend) a register MUST hold when every path made it by `addi rD,rS,lo(sym)`
+        (flow_bases: a register written on one path only, or made two ways, is not a base)."""
+        return flow_bases(fn)
 
     def size_of(self, ins):
         return LOAD_SIZE.get(ins.mnem, 4)
@@ -358,11 +575,15 @@ class Judge:
     def judge(self, uf, pf):
         """-> (counter of cosmetic kinds, list of real findings)"""
         cos, real = Counter(), []
+        self.same_callees = set()       # callees both versions name alike
+        self.renamed = set()            # (usa name, pal name) of every callee / reference credited as `twin-renamed` in this call
         um, pm = mnemonics(uf), mnemonics(pf)
         ub, pb = self.bases(self.usa, uf), self.bases(self.pal, pf)
         rel_u, rel_p = self.rels
         sm = difflib.SequenceMatcher(None, um, pm, autojunk=False)
         left = []
+        self._row = {a0 + k: b0 + k for tag, a0, a1, b0, b1 in sm.get_opcodes() if tag == "equal" for k in range(a1 - a0)}
+        self._fns = (uf, pf)
         for tag, a0, a1, b0, b1 in sm.get_opcodes():
             if tag == "equal":
                 for k in range(a1 - a0):
@@ -386,6 +607,7 @@ class Judge:
         return cos, real
 
     def compare(self, u, p, bu, bp, uf, pf, iu, ip, cos, real, rel_u, rel_p):
+        self._at = (iu, ip)
         if BRANCH.match(u.mnem):
             self.compare_reloc(u, p, cos, real, callee=True)
             return
@@ -419,6 +641,11 @@ class Judge:
                 else:
                     real.append(f"rodata/data value differs: {u.text} reads {vu.hex()}  =>  {p.text} reads {vp.hex()}")
                 return
+        if u.mnem in STORES and u.mnem == p.mnem and rel_u and rel_p and mu_ and mp_ and mu_[2] in bu and mp_[2] in bp:
+            su, sp = bu[mu_[2]], bp[mp_[2]]
+            if self.same_object(su[0], su[1] + int(mu_[1]), sp[0], sp[1] + int(mp_[1]), rel_u, rel_p):
+                cos["object-shift-mut"] += 1
+                return
         au_ = re.match(r"^r\d+,(r\d+),(-?\d+)$", u.ops) if u.mnem == "addi" else None
         ap_ = re.match(r"^r\d+,(r\d+),(-?\d+)$", p.ops) if p.mnem == "addi" else None
         if au_ and ap_ and au_[1] in bu and ap_[1] in bp and rel_u and rel_p:
@@ -433,10 +660,28 @@ class Judge:
                     cos[self.kind("rodata-shift", *where)] += 1
                 elif ru[:16] == rp[:16] and not cu:
                     cos[self.kind("rodata-shift", *where) + "-16B"] += 1
+                elif self.same_object(su[0], su[1] + int(au_[2]), sp[0], sp[1] + int(ap_[2]), rel_u, rel_p):
+                    cos["object-shift-mut"] += 1
                 else:
                     real.append(f"address of other data: {u.text} -> {ru[:16].hex()}  =>  {p.text} -> {rp[:16].hex()}")
                 return
         real.append(f"immediate differs: {u.text}  =>  {p.text}")
+
+    def same_object(self, su, au, sp, ap, rel_u, rel_p):
+        """The address su+au of the USA file and sp+ap of the PAL file lie in the object of one NAME (symbols.txt reuses a USA label at the
+        PAL address of the same thing), at the same offset inside it, and the whole object (its USA size, at most 64 KiB; the PAL size too
+        when given) reads equal bytes in the two files. A name is the project's statement that the two are one object; equal bytes of an
+        object the loader fills with pointers are zeros, so this is weaker than a value proof: its kind `object-shift-mut` is not one
+        pal_differs.py counts as equivalent."""
+        eu, ep = self.usa.symbols.section_offset(su, au), self.pal.symbols.section_offset(sp, ap)
+        if not (eu and ep and eu[0] == ep[0] and eu[0] in READABLE and rel_u and rel_p):
+            return False
+        ob = self.usa.symbols.object_containing(*eu)
+        pe = self.pal.symbols.by_name.get(ob[0]) if ob else None
+        if not pe or pe[0] != eu[0] or pe[1] + (eu[1] - ob[1]) != ep[1] or (pe[2] is not None and pe[2] != ob[2]):
+            return False
+        a, b = rel_u.read(eu[0], ob[1], ob[2]), rel_p.read(ep[0], pe[1], ob[2])
+        return a is not None and a == b
 
     def object_bytes(self, ver, rel, sym, add, hint=None):
         """The bytes of the object a symbol names (whole object when its size is known here or on the other side, at most 4 KiB), else its
@@ -480,6 +725,50 @@ class Judge:
                     return True
         return False
 
+    def pool_base_proved(self, u, p):
+        """The `lis`/`addi` pair at self._at names another object in each version and the whole-object compare did not equate them (a
+        literal pool or a table of which each version keeps another extent). The pair is still the same program when EVERY use of the
+        register it makes is accounted for on both sides: each use is the same row of the two functions (the instructions of an
+        `equal` block), and is a plain load whose bytes are equal in the two retail files at base+displacement (`lis`: an
+        instruction that carries the low half of the same symbol, which compare_reloc judges by itself). Unproved, so False, when
+        the register can leave through a call argument, a return, a switch or a tail branch; when a use is anything but such a
+        load (an indexed load, a store, an address copy `addi`/`mr`, a spill); when a use is not reached with the base held on every
+        path (it may read another value of the register: a struct field, for instance); or when a use lies outside the aligned
+        rows or has no partner."""
+        iu, ip = self._at
+        uf, pf = self._fns
+        du, dp = re.match(r"^(r\d+)\b", u.ops), re.match(r"^(r\d+)\b", p.ops)
+        if not (du and dp) or u.reloc is None or p.reloc is None:
+            return False
+        ru, rp = du[1], dp[1]
+        uses_u, esc_u = reached_uses(uf, iu, ru)
+        uses_p, esc_p = reached_uses(pf, ip, rp)
+        if u.mnem == "lis":
+            esc_u = esc_p = False       # the high half alone is no value a callee or caller could use: only its low-half consumers count
+        if esc_u or esc_p or len(uses_u) != len(uses_p) or not uses_u:
+            return False
+        if {self._row.get(x) for x in uses_u} != uses_p:
+            return False
+        if u.mnem == "lis":
+            return all(uf.ins[x].reloc and pf.ins[self._row[x]].reloc and uf.ins[x].reloc[0] == pf.ins[self._row[x]].reloc[0] == "R_PPC_ADDR16_LO"
+                       and uf.ins[x].reloc[1:] == u.reloc[1:] and pf.ins[self._row[x]].reloc[1:] == p.reloc[1:] for x in uses_u)
+        bu_all, bp_all = flow_bases(uf), flow_bases(pf)
+        rel_u, rel_p = self.rels
+        for x in uses_u:
+            y = self._row[x]
+            iu_, ip_ = uf.ins[x], pf.ins[y]
+            mu, mp = re.match(r"^\S+,(-?\d+)\((r\d+)\)$", iu_.ops), re.match(r"^\S+,(-?\d+)\((r\d+)\)$", ip_.ops)
+            if iu_.mnem not in PLAIN_LOADS or iu_.mnem != ip_.mnem or not (mu and mp) or mu[2] != ru or mp[2] != rp or iu_.reloc or ip_.reloc:
+                return False
+            if bu_all[x].get(ru) != u.reloc[1:] or bp_all[y].get(rp) != p.reloc[1:]:
+                return False
+            n = self.size_of(iu_)
+            vu = self.value(self.usa, rel_u, u.reloc[1], u.reloc[2] + int(mu[1]), n)
+            vp = self.value(self.pal, rel_p, p.reloc[1], p.reloc[2] + int(mp[1]), n)
+            if vu is None or vp is None or vu != vp:
+                return False
+        return True
+
     def compare_reloc(self, u, p, cos, real, callee=False, rel_u=None, rel_p=None):
         """True when the relocations agree and the caller still has to compare the operands."""
         if u.reloc is None and p.reloc is None:
@@ -492,9 +781,12 @@ class Judge:
             real.append(f"relocation kind differs: {u.text} {ku}  =>  {p.text} {kp}")
             return False
         if su == sp and au == ap:
+            if callee:
+                self.same_callees.add(su)
             return True
         if au == ap and self.twin_callee(su, sp):
             cos["twin-renamed"] += 1
+            self.renamed.add((su, sp))
             return True
         if callee:
             real.append(f"call target differs: {su}{au or ''} (usa)  =>  {sp}{ap or ''} (pal), not twins")
@@ -517,6 +809,9 @@ class Judge:
             if bu is not None and bp is not None and bu == bp:
                 cos[self.kind("data-shift", eu, ep) + ("" if exact_u and exact_p else "-16B")] += 1
                 return True
+        if u.mnem in ("lis", "addi") and rel_u and rel_p and eu and ep and self.pool_base_proved(u, p):
+            cos[self.kind("pool-shift", eu, ep)] += 1
+            return True
         where = f" [usa {eu[0]}:{eu[1]:#x}, pal {ep[0]}:{ep[1]:#x}, delta {ep[1] - eu[1]:+#x}]" if eu and ep and eu[0] == ep[0] else ""
         real.append(f"data reference differs: {u.text} {su}+{au:#x}  =>  {p.text} {sp}+{ap:#x}{where}"
                     + (f" (bytes {vu.hex()} vs {vp.hex()})" if vu is not None and vp is not None else ""))
@@ -542,7 +837,7 @@ def open_image(path, module, order):
 
 def judge_pairs(root, module, pairs, pal_version="GFZP01", usa_version="GFZE01"):
     """The verdict of each (PAL name, USA name) pair of one module, for tools that already know which functions to compare (pal_differs.py).
-    -> {PAL name: ("IDENTICAL" | "COSMETIC" | "REAL", Counter of cosmetic kinds, [real findings])}; a pair is missing from the result when
+    -> {PAL name: ("IDENTICAL" | "COSMETIC" | "REAL", Counter of cosmetic kinds, [real findings], [(usa, pal) callees paired as twins], [callees named alike])}; a pair is missing from the result when
     one of the functions is not in the live units, or its object disagrees with symbols.txt (`stale_content`). Same-name functions of the
     two versions are twins for `twin-renamed`, as in the command line."""
     objdump = root / "build" / "binutils" / "powerpc-eabi-objdump"
@@ -553,22 +848,35 @@ def judge_pairs(root, module, pairs, pal_version="GFZP01", usa_version="GFZE01")
     rel_u, rel_p = find_rel(root, usa_version, module), find_rel(root, pal_version, module)
     rels = (open_image(rel_u, module, usa.order) if rel_u else None, open_image(rel_p, module, pal.order) if rel_p else None)
     pairmap = {n: n for n in pal.funcs if n in usa.funcs and n not in pal.stale_content and n not in usa.stale_content}
+    pairmap.update(orphan_pairs(pal, usa))
     pairmap.update({p: u for p, u in pairs})
     judge = Judge(pal, usa, pairmap, rels)
     out = {}
     for pn, un in pairs:
         if pn in pal.funcs and un in usa.funcs and pn not in pal.stale_content and un not in usa.stale_content:
             cos, real = judge.judge(usa.funcs[un], pal.funcs[pn])
-            out[pn] = ("REAL" if real else "COSMETIC" if cos else "IDENTICAL", cos, real)
+            out[pn] = ("REAL" if real else "COSMETIC" if cos else "IDENTICAL", cos, real, sorted(judge.renamed), sorted(judge.same_callees))
     return out
+
+
+def orphans_of(root, module, pal_version="GFZP01", usa_version="GFZE01"):
+    """{PAL name: USA name} of `orphan_pairs` for one module (the functions neither version names alike), for pal_differs.py."""
+    objdump = root / "build" / "binutils" / "powerpc-eabi-objdump"
+    if not objdump.exists():
+        die(f"{objdump} does not exist")
+    return orphan_pairs(Version(root, pal_version, module, str(objdump), "split"), Version(root, usa_version, module, str(objdump), "split"))
 
 
 def show_diff(uf, pf, context):
     mu, pm = mnemonics(uf), mnemonics(pf)
     sm = difflib.SequenceMatcher(None, mu, pm, autojunk=False)
     fmt = lambda i: i.text + (f"   <{i.reloc[1]}{'+%#x' % i.reloc[2] if i.reloc[2] else ''}>" if i.reloc else "")
+    rows = []
+    # a branch's absolute target (and the <name+off> after it) moves with the function and with every inserted row: only its relocation says where a call goes
+    norm = lambda t: re.sub(r"\s*[0-9a-f]+ <[^>]*>\s*$", "", t)
     for tag, a0, a1, b0, b1 in sm.get_opcodes():
         if tag == "equal":
+            rows += [(a0 + k, b0 + k) for k in range(a1 - a0) if norm(uf.ins[a0 + k].text) != norm(pf.ins[b0 + k].text) or uf.ins[a0 + k].reloc != pf.ins[b0 + k].reloc]
             continue
         print(f"-- {tag} usa {a0}:{a1} pal {b0}:{b1}")
         for i in uf.ins[max(a0 - context, 0):a0]:
@@ -579,6 +887,10 @@ def show_diff(uf, pf, context):
             print("  P  ", fmt(i))
         for i in pf.ins[b1:b1 + context]:
             print("     ", fmt(i))
+    print(f"-- {len(rows)} operand row(s): same mnemonic, another operand, displacement or relocation (U = usa, P = pal)")
+    for iu, ip in rows:
+        print(f"  usa[{iu}] ", fmt(uf.ins[iu]))
+        print(f"  pal[{ip}] ", fmt(pf.ins[ip]))
 
 
 def main():
@@ -648,7 +960,7 @@ def main():
             pairs[pn], how[pn] = pn, "name"
         elif best and best[0] >= a.min_ratio:
             pairs[pn], how[pn] = best[1], f"score {best[0]:.3f}"
-    judge = Judge(pal, usa, pairs, rels)
+    judge = Judge(pal, usa, {**orphan_pairs(pal, usa, a.min_ratio), **pairs}, rels)
     print("=== verdicts")
     counts = Counter()
     for pn, n, best in table:
