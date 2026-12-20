@@ -12,6 +12,16 @@ functions of the retail asm that no C covers, with one class each and the eviden
               (`rows` of it); the host build of the file that carries the symbol compiled with -DVERSION_GFZE01 and with
               -DVERSION_GFZP01 giving different code (a PAL arm exists in the C: `host.version_arm`); or a statement of
               docs/NRO_REGIONS.md (`evidence` cites it).
+  equivalent  the retail code differs (it was `differs`), but paltwin.py proves that every differing row is a reference that reads the
+              same bytes in the two retail files: a load or an address of an object in .rodata / .sdata2 (the game never writes them)
+              with equal bytes (a whole object of known size for an address), a call or reference to the paired twin of the other
+              side's symbol, alignment nops. No PAL arm is needed for those rows. Never given to a row that symbols.txt sizes, a
+              docs statement or an existing host `version_arm` made `differs`; a mutable section (`-mut`), a 16-byte prefix (`-16B`), a
+              register or schedule change, an assert line number (`line`) or a struct-field / immediate difference keeps `differs`
+              (the verdict is in `twin`: `kinds`, and the first real findings).
+  equivalent_initial  the same, but some of the shifted references are to objects of .data / .sdata (kinds `...-mut`): the INITIAL bytes
+              are equal in the two retail files, and the function behaves alike only while both versions evolve those objects alike
+              (every other function that writes them has its own row). A weaker claim than `equivalent`: read the function first.
   pal_only    no USA symbol of that name and the retail function has no unique masked twin in USA (region_config.py's step 2), or the
               symbol is in a `pal_split` fragment (retail bytes that exist only in PAL: configure.py gives them no USA interval).
   unknown     everything else. In particular: a symbol whose PAL twin cannot be located, data of equal size (bytes are not compared),
@@ -45,7 +55,11 @@ import pal_ownership as po  # noqa: E402
 import version_manifest as vm  # noqa: E402
 
 ROOT = vm.ROOT
-TOOL_VERSION = 1
+TOOL_VERSION = 2
+# What paltwin.py may count as "the two retail files hold the same values". Never: `-16B` (only a 16-byte prefix compared), regalloc and
+# sched (not proved), line (an assert's line number), same-address (a name at the same offset, no bytes compared).
+EQUIVALENT_KINDS = ("rodata-shift", "data-shift", "twin-renamed", "nop")                  # constants (.rodata, .sdata2) and twins
+INITIAL_KINDS = EQUIVALENT_KINDS + ("rodata-shift-mut", "data-shift-mut")                  # the same, with objects of .data / .sdata
 FN_START = re.compile(r"^\.fn\s+(\S+?),")
 FN_END = re.compile(r"^\.endfn\b")
 INSN = re.compile(r"^/\*\s*([0-9A-Fa-f]+)\s+[0-9A-Fa-f]+\s+(?:[0-9A-Fa-f]{2}\s?){4}\*/\s*(.*)$")
@@ -205,6 +219,8 @@ def compare(usa, pal):
         umn, _, uops = ut.partition(" ")
         pmn, _, pops = pt.partition(" ")
         val = sym = False
+        if umn.startswith(".") and ut == pt:
+            continue        # a raw data directive (`.4byte 0x... /* illegal: lmw ... */`): the comment is not an operand to tokenize
         if umn != pmn:
             val, same_mn = True, False
         else:
@@ -268,6 +284,43 @@ def version_arms(files_symbols, version):
         for s in syms:
             out[(f, s)] = None if a is None or b is None else (po.symbol_sig(a, s) != po.symbol_sig(b, s))
     return out
+
+
+# --- the value proof: paltwin.py -----------------------------------------------------------------------------------------
+
+def refine_with_paltwin(rows, version):
+    """Give every `differs` row that has both retail functions a paltwin verdict (`twin`), and class `equivalent` (or `equivalent_initial`)
+    to those whose differing rows are all of EQUIVALENT_KINDS (or INITIAL_KINDS). -> {module: "judged" | reason it was not}."""
+    import paltwin as pt
+    root = BUILD_ROOT.resolve().parent
+    by_mod = collections.defaultdict(list)
+    for r in rows:
+        if r["kind"] == "code" and r["class"] == "differs" and r.get("asm_diff") and r["usa"] and r["pal"]:
+            by_mod[r["module"]].append(r)
+    status = {}
+    for m, rs in sorted(by_mod.items()):
+        try:
+            res = pt.judge_pairs(root, m, [(r["pal"], r["usa"]) for r in rs], version, vm.CANONICAL)
+        except SystemExit:
+            status[m] = "paltwin cannot open the module (config.json, objects or objdump missing)"
+            continue
+        status[m] = "judged"
+        for r in rs:
+            hit = res.get(r["pal"])
+            if hit is None:
+                continue
+            verdict, cos, real = hit
+            r["twin"] = {"verdict": verdict, "kinds": dict(sorted(cos.items())), "real": len(real)}
+            if real:
+                r["twin"]["first_real"] = [x[:240] for x in real[:2]]
+            forced = bool((r.get("host") or {}).get("version_arm")) or any(
+                e.startswith("symbols.txt size") or "(a statement" in e for e in r["evidence"])
+            if forced or verdict == "REAL" or not all(k in INITIAL_KINDS for k in cos):
+                continue
+            r["class"] = "equivalent" if all(k in EQUIVALENT_KINDS for k in cos) else "equivalent_initial"
+            r["evidence"].append("paltwin: %s; every differing row reads equal retail bytes or pairs a twin" % (
+                ", ".join("%s %d" % kv for kv in sorted(cos.items())) or "no difference by its alignment"))
+    return status
 
 
 # --- the table -----------------------------------------------------------------------------------------------------------
@@ -476,6 +529,7 @@ def build(version, ownership_path):
                 if h["file"]:
                     row["evidence"].append("host: defined in %s (%s; host-only C, not built by MWCC for the version)" % (h["file"], h["role"]))
             rows.append(row)
+    twin_modules = refine_with_paltwin(rows, version)
     rows.sort(key=lambda r: (r["set"], r["module"], r["usa"] or "", r["pal"] or ""))
     newest = max((p.stat().st_mtime for _m, d in asm_dirs(version) for p in d.rglob("*.s")), default=0)
     import datetime
@@ -499,6 +553,7 @@ def build(version, ownership_path):
             "totals": {"usa_symbols": len(usa), "usa_listed_for_version": sum(1 for k in usa if k in owners),
                        "usa_unlisted": sum(1 for k in usa if k not in owners), "version_symbols": len(owners)},
             "summary": summary,
+            "twin_modules": twin_modules,
             "arm_files_outside_manifest": {f: sorted(v) for f, v in sorted(arm_files.items()) if f not in manifest_files},
             "host_of_usa_unlisted": {"%s|%s|%s" % (a or "-", b or "-", c): v for (a, b, c), v in sorted(hosts.items(), key=str)},
             "build": {"asm_newest": datetime.datetime.fromtimestamp(newest, datetime.timezone.utc).strftime("%Y-%m-%d"),
