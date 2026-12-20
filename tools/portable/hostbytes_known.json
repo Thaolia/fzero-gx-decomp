@@ -370,14 +370,6 @@
    "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
   },
   {
-   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f5c.c",
-   "object": "lbl_1_rodata_90F0",
-   "member": "at_28",
-   "kind": "reloc",
-   "verdict": "open",
-   "why": "the host pointer names a USA-only symbol (lbl_1_data_42078); the retail member points at the PAL object lbl_1_data_4203C (0x4BF08)"
-  },
-  {
    "file": "src/rel/option/regional/lbl_4_rodata_0_palonly.c",
    "object": "lbl_4_rodata_4C",
    "member": "-[3]",
@@ -656,14 +648,6 @@
    "kind": "typing",
    "verdict": "open",
    "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
-  },
-  {
-   "file": "src/rel/winning/regional/lbl_15_rodata_0_palonly.c",
-   "object": "lbl_15_rodata_A4",
-   "member": "m2[1]",
-   "kind": "typing",
-   "verdict": "open",
-   "why": "404088ff = the RGBA colour (64, 64, 136, 255) typed f32 in the winning rodata: the PAL text loads it with lwz only, never lfs. The host holds the byte-reversed float, so a colour read as bytes is wrong (the 1e-19 class of the memory-card report, but with a float-plausible value)"
   }
  ]
 }

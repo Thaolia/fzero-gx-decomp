@@ -22489,8 +22489,7 @@
       "GFZP01"
     ],
     "pool": {
-      "lbl_1_rodata_90F0": "=lbl_1_rodata_90F0",
-      "lbl_1_data_42078": "lbl_1_data_4203C"
+      "lbl_1_rodata_90F0": "=lbl_1_rodata_90F0"
     },
     "pal_split": [
       "\t.rodata      start:0x000094A0 end:0x00009528 align:8"

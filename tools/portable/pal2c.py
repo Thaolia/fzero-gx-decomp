@@ -370,7 +370,9 @@ def ro_reads(module):
 # byte-order sensitive words the consumers prove: the shadow table of fn_1_5233C reads `FontColor color` first in each 12-byte entry
 RO_BYTES = {"lbl_1_rodata_2A98": set(range(0, 120, 12)),
             # colour words (RGB, zero alpha) whose bits are also a plausible float (-6.02, -1.86e-09): the port's memory-card text read them as bytes
-            "lbl_1_rodata_5080": {0x44}, "lbl_1_rodata_93F0": {0x30}, "lbl_1_rodata_970C": {0x34}}
+            "lbl_1_rodata_5080": {0x44}, "lbl_1_rodata_93F0": {0x30}, "lbl_1_rodata_970C": {0x34},
+            # winning: the RGBA colour 404088ff (64, 64, 136, 255) that the PAL text loads with lwz only
+            "lbl_15_rodata_A4": {0xC}}
 
 
 def ro_sane64(dword):
@@ -466,6 +468,9 @@ def gen_ro(asm_path, obj_path, base, defined_elsewhere=lambda n: False, module="
         off = addr - base
         chunk = data[off:off + size]
         dbl_abs, flt_abs = reads
+        # (a - addr) % 8: a word pair 8-aligned in the REL but at offset 4 mod 8 of its object stays two words. MWCC places every object that
+        # holds an f64 member at 8, whatever pack / aligned(4) / `options align=packed` say (measured, GC/1.3.2: the object is placed 4 bytes later and
+        # everything after it moves), so such an object cannot keep its retail address
         dbl = {a - addr for a in dbl_abs if addr <= a and a + 8 <= addr + size and (a - addr) % 8 == 0 and a % 8 == 0
                and a not in flt_abs and a + 4 not in flt_abs}
         runs = ro_refine(runs, chunk, RO_BYTES.get(name, ()), dbl)

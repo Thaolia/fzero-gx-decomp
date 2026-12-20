@@ -388,7 +388,6 @@ extern char lbl_1_data_4203C[];
 extern char lbl_1_data_42048[];
 extern char lbl_1_data_42058[];
 extern char lbl_1_data_42068[];
-extern char lbl_1_data_42078[];
 extern char lbl_1_data_42098[];
 extern char lbl_1_data_420A0[];
 extern char lbl_1_data_420AC[];
@@ -415,7 +414,7 @@ __declspec(section ".rodata") const Data_lbl_1_rodata_90F0 lbl_1_rodata_90F0 __a
     (u8 *)&lbl_1_data_42048,
     (u8 *)&lbl_1_data_42058,
     (u8 *)&lbl_1_data_42068,
-    (u8 *)&lbl_1_data_42078,
+    (u8 *)&lbl_1_data_4203C,
     (u8 *)&lbl_1_data_42088,
     (u8 *)&lbl_1_data_42098,
     (u8 *)&lbl_1_data_420A0,
