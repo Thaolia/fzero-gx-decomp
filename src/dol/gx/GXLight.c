@@ -278,6 +278,16 @@ void fn_80035960(s32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, s32
     u32 b2;
     u32 v;
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL's GXSetChanCtrl inserts every field with its width (rlwimi): enable, mat_src and amb_src keep one bit, diff_fn two */
+    if (arg6 == 0)
+        arg5 = 0;
+    b1 = (arg6 != 2);
+    b2 = (arg6 != 0);
+    v = ((arg1 & 1) << 1) | (arg3 & 1) | ((arg2 & 1) << 6) | ((arg5 & 3) << 7) | (b1 << 9) | (b2 << 10);
+    v = (v & 0xFFFFFFC3) | ((arg4 << 2) & 0x3C);
+    v = (v & 0xFFFF87FF) | ((arg4 << 7) & 0x7800);
+#else
     v = ((arg1 & 0xFF) << 1) | arg3;
     v = (v & 0xFFFFFFBF) | (arg2 << 6);
     if (arg6 == 0) {
@@ -290,6 +300,7 @@ void fn_80035960(s32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, s32
     v = (v & 0xFFFFFBFF) | (b2 << 10);
     v = (v & 0xFFFFFFC3) | ((arg4 << 2) & 0x3C);
     v = (v & 0xFFFF87FF) | ((arg4 << 7) & 0x7800);
+#endif
     GX_FIFO_LITERAL_U8(0x10);
     GX_FIFO_LITERAL_U32(idx + 0x100E);
     GX_FIFO_LITERAL_U32(v);

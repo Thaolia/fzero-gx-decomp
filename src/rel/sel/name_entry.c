@@ -286,6 +286,12 @@ p->unk_1--;
 /* fzgx:end fn_10_2325C */
 
 /* fzgx:begin fn_10_23990 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* line argument of the heap tag (fn_1_45D0 / fn_1_46B4): PAL's source is a hundred lines longer, debug bookkeeping only */
+#define NAME_ENTRY_LINE(usa, pal) pal
+#else
+#define NAME_ENTRY_LINE(usa, pal) usa
+#endif
 typedef signed char fn_10_23990_s8;
 typedef sptr fn_10_23990_s32;
 
@@ -393,7 +399,7 @@ v2 = (fn_10_23990_s32)(arg0);
 v1 = (fn_10_23990_u32)&(*(fn_10_23990_u32 *)&lbl_801A6410);
 v3 = (fn_10_23990_u32)"name_entry.c";
 v1 = *(u32 *)((fn_10_23990_u8 *)v1);
-v4 = 465;
+v4 = NAME_ENTRY_LINE(465, 566);
 fn_1_46B4((u32)v1, (void *)(uptr)v2, (const char *)v3, v4);
 v1 = fn_1_4060();
 } else {
@@ -879,7 +885,7 @@ lbl_10_bss_55CD8->unk_17 = 8;
 }
 if (flA != 0) {
 MenuColor v68 = {0x00, 0xFF, 0xFF, 0x00};
-rp = fn_1_45D0(lbl_801A6410, 0x12, "name_entry.c", 0xd4);
+rp = fn_1_45D0(lbl_801A6410, 0x12, "name_entry.c", NAME_ENTRY_LINE(0xd4, 312));
 *(u16 *)((u8 *)rp + 8) = (u16)((u32)(cnt & 0xFF) * 56 + 0x7e);
 *(u16 *)((u8 *)rp + 10) = 0x17a;
 *(u8 *)((u8 *)rp + 0) = 1;
@@ -1241,7 +1247,7 @@ void fn_10_24BD0(void) {
 static void name_entry_add_letter(u8 index, const u8 *ch, NameEntryRGBA color) {
     struct NameEntryLetter *e;
 
-    e = fn_1_45D0(lbl_801A6410, 0x12, "name_entry.c", 0xD4);
+    e = fn_1_45D0(lbl_801A6410, 0x12, "name_entry.c", NAME_ENTRY_LINE(0xD4, 312));
     e->unk_8 = index * 0x38 + 0x7E;
     e->unk_A = 0x17A;
     e->unk_0 = 2;
@@ -1308,6 +1314,70 @@ u8 pad_20[0x1b];
 u8 unk_3b;
 u32 unk_3c;
 } Node;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail .data:0x6AE0..0x6CD0): one character-page table per language; English and Japanese are USA's tables (equal bytes),
+ * the other four are PAL's own. Languages are English, German, French, Spanish, Italian, Japanese. */
+static const char pal_name_str_1BF0[] = "Gro\337buchstaben";
+static const char pal_name_str_1C00[] = "\202`\202a\202b\202c\202d\202e\202f\202g\202h\202i\202j\202k\202l\202m\202n\202o\202p\202q\202r\202s\202t\202u\202v\202w\202x\202y\206\304\206\326\206\334\201\347\201\350";
+static const char pal_name_str_1C40[] = "Kleinbuchstaben";
+static const char pal_name_str_1C50[] = "\202\201\202\202\202\203\202\204\202\205\202\206\202\207\202\210\202\211\202\212\202\213\202\214\202\215\202\216\202\217\202\220\202\221\202\222\202\223\202\224\202\225\202\226\202\227\202\230\202\231\202\232\206\337\206\344\206\366\206\374\201\347\201\350";
+static const char pal_name_str_1C94[] = "Zeichen";
+static const char pal_name_str_1C9C[] = "\201C\201D\201H\201I\201{\201|\201^\201_\201\201\201\203\201\204\201F\201G\201L\201M\201O\201Q\201b\201i\201j\201m\201n\201o\201p\201\220\201\223\201\224\201\225\201\226\201\227\201\347\201\350";
+static const char pal_name_str_1CE0[] = "Zahlen";
+static const char pal_name_str_1CE8[] = "\202O\202P\202Q\202R\202S\202T\202U\202V\202W\202X\201\347\201\350";
+static const char pal_name_str_1D04[] = "Majuscules";
+static const char pal_name_str_1D10[] = "\202`\202a\202b\202c\202d\202e\202f\202g\202h\202i\202j\202k\202l\202m\202n\202o\202p\202q\202r\202s\202t\202u\202v\202w\202x\202y\206\302\206\300\206\304\206\307\206\311\206\310\206\312\206\313\206\316\206\317\206\324\206\275\206\326\206\331\206\333\206\334\201\347\201\350";
+static const char pal_name_str_1D6C[] = "Minuscules";
+static const char pal_name_str_1D78[] = "\202\201\202\202\202\203\202\204\202\205\202\206\202\207\202\210\202\211\202\212\202\213\202\214\202\215\202\216\202\217\202\220\202\221\202\222\202\223\202\224\202\225\202\226\202\227\202\230\202\231\202\232\206\342\206\340\206\344\206\347\206\351\206\350\206\352\206\353\206\356\206\357\206\364\206\276\206\366\206\371\206\373\206\374\201\347\201\350";
+static const char pal_name_str_1DD4[] = "Symboles";
+static const char pal_name_str_1DE0[] = "\201C\201D\201H\201I\201{\201|\201^\201_\201\201\201\203\201\204\201F\201G\201L\201M\201O\201Q\201b\201i\201j\201m\201n\201o\201p\201\220\201\223\201\224\201\225\201\226\201\227\201\347\201\350";
+static const char pal_name_str_1E24[] = "Chiffres";
+static const char pal_name_str_1E30[] = "\202O\202P\202Q\202R\202S\202T\202U\202V\202W\202X\201\347\201\350";
+static const char pal_name_str_1E4C[] = "May\372sculas";
+static const char pal_name_str_1E58[] = "\202`\202a\202b\202c\202d\202e\202f\202g\202h\202i\202j\202k\202l\202m\202n\202o\202p\202q\202r\202s\202t\202u\202v\202w\202x\202y\206\301\206\311\206\315\206\321\206\323\206\332\206\334\201\347\201\350";
+static const char pal_name_str_1EA0[] = "Min\372sculas";
+static const char pal_name_str_1EAC[] = "\202\201\202\202\202\203\202\204\202\205\202\206\202\207\202\210\202\211\202\212\202\213\202\214\202\215\202\216\202\217\202\220\202\221\202\222\202\223\202\224\202\225\202\226\202\227\202\230\202\231\202\232\206\341\206\351\206\355\206\361\206\363\206\372\206\374\201\347\201\350";
+static const char pal_name_str_1EF4[] = "S\355mbolos";
+static const char pal_name_str_1F00[] = "\201C\201D\201H\201I\201{\201|\201^\201_\201\201\201\203\201\204\201F\201G\201L\201M\201O\201Q\201b\201i\201j\201m\201n\201o\201p\201\220\201\223\201\224\201\225\201\226\201\227\206\277\206\241\201\347\201\350";
+static const char pal_name_str_1F48[] = "N\372meros";
+static const char pal_name_str_1F50[] = "\202O\202P\202Q\202R\202S\202T\202U\202V\202W\202X\201\347\201\350";
+static const char pal_name_str_1F6C[] = "Maiuscole";
+static const char pal_name_str_1F78[] = "\202`\202a\202b\202c\202d\202e\202f\202g\202h\202i\202j\202k\202l\202m\202n\202o\202p\202q\202r\202s\202t\202u\202v\202w\202x\202y\206\300\206\310\206\311\206\314\206\322\206\331\201\347\201\350";
+static const char pal_name_str_1FC0[] = "Minuscole";
+static const char pal_name_str_1FCC[] = "\202\201\202\202\202\203\202\204\202\205\202\206\202\207\202\210\202\211\202\212\202\213\202\214\202\215\202\216\202\217\202\220\202\221\202\222\202\223\202\224\202\225\202\226\202\227\202\230\202\231\202\232\206\340\206\350\206\351\206\354\206\362\206\371\201\347\201\350";
+static const char pal_name_str_2014[] = "Simboli";
+static const char pal_name_str_201C[] = "\201C\201D\201H\201I\201{\201|\201^\201_\201\201\201\203\201\204\201F\201G\201L\201M\201O\201Q\201b\201i\201j\201m\201n\201o\201p\201\220\201\223\201\224\201\225\201\226\201\227\201\347\201\350";
+static const char pal_name_str_2060[] = "Numeri";
+static const char pal_name_str_2068[] = "\202O\202P\202Q\202R\202S\202T\202U\202V\202W\202X\201\347\201\350";
+static NameEntryAlphabet pal_name_alphabet_de[4] = {
+    { 0, 0x1F, pal_name_str_1C00, NULL, NULL, pal_name_str_1BF0 },
+    { 0, 0x20, pal_name_str_1C50, NULL, NULL, pal_name_str_1C40 },
+    { 0, 0x20, pal_name_str_1C9C, NULL, NULL, pal_name_str_1C94 },
+    { 0, 0xC, pal_name_str_1CE8, NULL, NULL, pal_name_str_1CE0 },
+};
+static NameEntryAlphabet pal_name_alphabet_fr[4] = {
+    { 0, 0x2C, pal_name_str_1D10, NULL, NULL, pal_name_str_1D04 },
+    { 0, 0x2C, pal_name_str_1D78, NULL, NULL, pal_name_str_1D6C },
+    { 0, 0x20, pal_name_str_1DE0, NULL, NULL, pal_name_str_1DD4 },
+    { 0, 0xC, pal_name_str_1E30, NULL, NULL, pal_name_str_1E24 },
+};
+static NameEntryAlphabet pal_name_alphabet_es[4] = {
+    { 0, 0x23, pal_name_str_1E58, NULL, NULL, pal_name_str_1E4C },
+    { 0, 0x23, pal_name_str_1EAC, NULL, NULL, pal_name_str_1EA0 },
+    { 0, 0x22, pal_name_str_1F00, NULL, NULL, pal_name_str_1EF4 },
+    { 0, 0xC, pal_name_str_1F50, NULL, NULL, pal_name_str_1F48 },
+};
+static NameEntryAlphabet pal_name_alphabet_it[4] = {
+    { 0, 0x22, pal_name_str_1F78, NULL, NULL, pal_name_str_1F6C },
+    { 0, 0x22, pal_name_str_1FCC, NULL, NULL, pal_name_str_1FC0 },
+    { 0, 0x20, pal_name_str_201C, NULL, NULL, pal_name_str_2014 },
+    { 0, 0xC, pal_name_str_2068, NULL, NULL, pal_name_str_2060 },
+};
+static NameEntryAlphabet *const pal_name_alphabets[6] = {
+    lbl_10_data_6930, pal_name_alphabet_de, pal_name_alphabet_fr, pal_name_alphabet_es, pal_name_alphabet_it, lbl_10_data_68E0,
+};
+static const u32 pal_name_alphabet_pages[6] = {4, 4, 4, 4, 4, 4};
+#endif
 /* Carried from main: this function matches only with the optimizer settings below. */
 #pragma opt_loop_invariants off
 void fn_10_25610(uptr arg0, uptr arg1, u8 arg2) {
@@ -1315,7 +1385,7 @@ Node *n;
 u32 i;
 struct { u32 value; } j;
 u16 *clear;
-lbl_10_bss_55CD8 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", 0x4ef);
+lbl_10_bss_55CD8 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", NAME_ENTRY_LINE(0x4ef, 1363));
 fn_800793D4(lbl_10_bss_55CD8, 0, sizeof(Obj_4_bss_5680_Target));
 lbl_10_bss_55CD8->unk_4 = arg0;
 lbl_10_bss_55CD8->unk_8 = arg1;
@@ -1329,6 +1399,10 @@ fn_1_411A4(1);
 }
 fn_1_435C(arg1);
 lbl_10_bss_55CD8->unk_1C = fn_1_3F8C("name_entry_disp_main", (void *)fn_10_24BD0, 0, 0xa);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+lbl_10_bss_55CD8->unk_3C = (uptr)pal_name_alphabets[lbl_801A66B4];
+lbl_10_bss_55CD8->unk_3B = pal_name_alphabet_pages[lbl_801A66B4];
+#else
 if (lbl_801A66B4 == 5) {
 lbl_10_bss_55CD8->unk_3C = (uptr)lbl_10_data_68E0;
 lbl_10_bss_55CD8->unk_3B = 4;
@@ -1336,9 +1410,10 @@ lbl_10_bss_55CD8->unk_3B = 4;
 lbl_10_bss_55CD8->unk_3C = (uptr)lbl_10_data_6930;
 lbl_10_bss_55CD8->unk_3B = 4;
 }
+#endif
 i = 0;
 while (i < lbl_10_bss_55CD8->unk_3B) {
-n = (Node *)fn_1_45D0(lbl_801A6410, 0xc, "name_entry.c", 0x1a5);
+n = (Node *)fn_1_45D0(lbl_801A6410, 0xc, "name_entry.c", NAME_ENTRY_LINE(0x1a5, 522));
 fn_800793D4(n, 0, 0xc);
 n->unk_0 = i;
 switch ((u8)i) {
@@ -1465,7 +1540,7 @@ void fn_10_25BC8(void) {
 
     fn_1_435C(lbl_10_bss_55CD8->unk_8);
     fn_1_426C(lbl_10_bss_55CD8->unk_1C);
-    fn_1_46B4(lbl_801A6410, (void *)lbl_10_bss_55CD8, "name_entry.c", 0x562);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_10_bss_55CD8, "name_entry.c", NAME_ENTRY_LINE(0x562, 1482));
     lbl_10_bss_55CD8 = 0;
 }
 /* fzgx:end fn_10_25BC8 */

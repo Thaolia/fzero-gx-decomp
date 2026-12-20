@@ -7,6 +7,13 @@
 #include "font.h"
 #include "rel/main_rel/game_mode.h"
 
+/* PAL differs from USA by single constants here and there. PAL_VALUE keeps the USA spelling and gives PAL's value on the PAL host. */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#define PAL_VALUE(usa, pal) pal
+#else
+#define PAL_VALUE(usa, pal) usa
+#endif
+
 /* one scenario trigger: type 0..3 are conditions, 4 is an action, 5 ends the list */
 typedef struct StoryTrigger {
     u16 type;
@@ -5188,6 +5195,29 @@ s32 fn_7_2514(void) {
 /* fzgx:end fn_7_2514 */
 
 /* fzgx:begin fn_7_2538 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL: the chapter / level hints, the NEW! mark and the difficulty names are per language (English, German, French, Spanish, Italian: PAL has
+   no Japanese entry), copied by retail to the stack from .rodata 0x5B8 (hints), 0x630 (NEW!) and 0x65C (names, three per language) */
+static const char *const story_pal_chapter[5] = {"Select a chapter.", "W\344hle ein Kapitel!", "S\351lectionnez un chapitre.", "Elige un cap\355tulo.", "Seleziona capitolo."};
+static const char *const story_pal_level[5] = {"Select a difficulty level.", "W\344hle einen Schwierigkeitsgrad!", "S\351lectionnez un niveau de difficult\351.", "Elige un nivel de dificultad.", "Seleziona difficolt\340."};
+static const char *const story_pal_new[5] = {"New!", "Neu!", "Nouveau!", "\241Nuevo!", "Nuovo!"};
+static const char *const story_pal_difficulty[5][3] = {
+    {"NORMAL", "HARD", "VERY HARD"},
+    {"NORMAL", "SCHWER", "EXTREM"},
+    {"NORMAL", "DIFFICILE", "TRES DIFFICILE"},
+    {"NORMAL", "DIF\315CIL", "MUY DIF\315CIL"},
+    {"NORMALE", "DIFFICILE", "MOLTO DIFFICILE"},
+};
+#define STORY_TEXT_CHAPTER story_pal_chapter[lbl_801A66B4]
+#define STORY_TEXT_LEVEL story_pal_level[lbl_801A66B4]
+#define STORY_TEXT_NEW story_pal_new[lbl_801A66B4]
+#define STORY_TEXT_DIFFICULTY(i, usa) story_pal_difficulty[lbl_801A66B4][i]
+#else
+#define STORY_TEXT_CHAPTER "Select a chapter."
+#define STORY_TEXT_LEVEL "Select a level."
+#define STORY_TEXT_NEW "NEW!"
+#define STORY_TEXT_DIFFICULTY(i, usa) usa
+#endif
 void fn_7_2538(void) {
     FontDrawPacket pkt1;
     FontDrawPacket pkt2;
@@ -5208,10 +5238,10 @@ void fn_7_2538(void) {
     fn_1_13ABA8(0x28000000);
     switch (lbl_7_bss_30) {
     case 1:
-        fn_1_1380F0("Select a chapter.");
+        fn_1_1380F0(STORY_TEXT_CHAPTER);
         break;
     case 2:
-        fn_1_1380F0("Select a level.");
+        fn_1_1380F0(STORY_TEXT_LEVEL);
         break;
     }
     pkt1 = lbl_1_rodata_26F8;
@@ -5294,19 +5324,22 @@ void fn_7_2538(void) {
     fn_1_49738(fn_1_5233C);
     fn_1_49748(8.0f);
     fn_1_4955C(1.0f, 1.1666666f);
-    fn_1_49590(0.25f);
+    fn_1_49590(PAL_VALUE(0.25f, 0.5f));
     fn_1_496FC(320.0f, 200.0f);
     fn_1_4CF3C("%s", 480.0f, lbl_7_rodata_0[chapter].title[lbl_801A66B4]);
     if (!(lbl_1_data_414 & (0x8000 >> chapter)) && fn_1_F9CA0(0, chapter)) {
         fn_1_49410();
         fn_1_4965C(2);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_495B0(0x80000000);
+#endif
         fn_1_495C8(1);
         fn_1_49738(fn_1_5233C);
         fn_1_49748(2.0f);
         fn_1_4955C(0.75f, 0.75f);
         fn_1_496FC(320.0f, 250.0f);
         fn_1_495A0(0.75f + 0.25f * lbl_8006D188((65536.0f * (lbl_801A66A0 % 30) / 30.0f)));
-        fn_1_4AE0C("NEW!");
+        fn_1_4AE0C(STORY_TEXT_NEW);
     }
     if (chapter > 0) {
         pkt3 = lbl_1_rodata_26F8;
@@ -5357,16 +5390,20 @@ void fn_7_2538(void) {
             fn_1_4966C(0.0f, 16.0f);
             fn_1_496FC(320.0f, 328.0f);
             fn_1_49590(0.5f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            fn_1_4CF3C("%s", 600.0f, lbl_7_rodata_0[chapter].story[lbl_801A66B4]);
+#else
             fn_1_4AF64("%s", lbl_7_rodata_0[chapter].story[lbl_801A66B4]);
+#endif
             break;
         case 2:
             if (!hard) {
-                fn_7_31F4(0x10000 - 17897, "NORMAL", lbl_7_bss_10->difficulty == 0, xs[0][0], 345.0f);
-                fn_7_31F4(0x10000 - 17896, "HARD", lbl_7_bss_10->difficulty == 1, xs[0][1], 345.0f);
+                fn_7_31F4(0x10000 - 17897, STORY_TEXT_DIFFICULTY(0, "NORMAL"), lbl_7_bss_10->difficulty == 0, xs[0][0], 345.0f);
+                fn_7_31F4(0x10000 - 17896, STORY_TEXT_DIFFICULTY(1, "HARD"), lbl_7_bss_10->difficulty == 1, xs[0][1], 345.0f);
             } else {
-                fn_7_31F4(0x10000 - 17897, "NORMAL", lbl_7_bss_10->difficulty == 0, xs[1][0], 345.0f);
-                fn_7_31F4(0x10000 - 17896, "HARD", lbl_7_bss_10->difficulty == 1, xs[1][1], 345.0f);
-                fn_7_31F4(0x10000 - 17895, "VERY HARD", lbl_7_bss_10->difficulty == 2, xs[1][2], 345.0f);
+                fn_7_31F4(0x10000 - 17897, STORY_TEXT_DIFFICULTY(0, "NORMAL"), lbl_7_bss_10->difficulty == 0, xs[1][0], 345.0f);
+                fn_7_31F4(0x10000 - 17896, STORY_TEXT_DIFFICULTY(1, "HARD"), lbl_7_bss_10->difficulty == 1, xs[1][1], 345.0f);
+                fn_7_31F4(0x10000 - 17895, STORY_TEXT_DIFFICULTY(2, "VERY HARD"), lbl_7_bss_10->difficulty == 2, xs[1][2], 345.0f);
             }
             pkt5 = lbl_1_rodata_26F8;
             pkt5.x = xs[hard][lbl_7_bss_10->difficulty];
@@ -5411,6 +5448,10 @@ void fn_7_2538(void) {
         }
     }
 }
+#undef STORY_TEXT_CHAPTER
+#undef STORY_TEXT_LEVEL
+#undef STORY_TEXT_NEW
+#undef STORY_TEXT_DIFFICULTY
 /* fzgx:end fn_7_2538 */
 
 /* fzgx:begin fn_7_31F4 */

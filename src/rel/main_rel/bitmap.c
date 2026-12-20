@@ -62,6 +62,12 @@ extern u8 lbl_1_bss_3E000[32];
 __declspec(section ".data") u8 lbl_1_bss_3E000[32] __attribute__((aligned(32)));
 
 /* fzgx:begin fn_1_47AD4 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's bitmap.c source lines: the __LINE__ words that retail passes to the heap tracker (fn_1_45D0) */
+#define BITMAP_LINE(usa, pal) pal
+#else
+#define BITMAP_LINE(usa, pal) usa
+#endif
 s32 fn_1_47AD4(BitmapResource *arg0,s32 arg1,s32 arg2,s32 arg3) {
  BitmapImageInfo *entry;
  LoadFile info;
@@ -79,7 +85,15 @@ s32 fn_1_47AD4(BitmapResource *arg0,s32 arg1,s32 arg2,s32 arg3) {
  s32 tmp_fn_1_45850;
  fn_8006FDEC();
  name=arg0->paths[lbl_801A66B4];
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+ /* PAL: a language whose file is missing falls back to the first path (English) */
+ if(fn_1_45730(name,&info)==0) {
+  name=arg0->paths[0];
+  if(fn_1_45730(name,&info)==0) return 0;
+ }
+#else
  if(fn_1_45730(name,&info)==0) return 0;
+#endif
  if(arg1==0) lbl_1_data_6CA0.slot[arg1].handle=lbl_801A6410;
  handle=lbl_1_data_6CA0.slot[arg1].handle;
  len=strlen(name);
@@ -92,7 +106,7 @@ s32 fn_1_47AD4(BitmapResource *arg0,s32 arg1,s32 arg2,s32 arg3) {
     arena=(uptr)OSGetArenaHi();
     dst=OSAllocFromArenaLo(sizeB+0x10,0x20);
     tmp=(uptr)OSAllocFromArenaHi(sizeA,0x20);
-   } else dst=fn_1_45D0(handle,sizeB+0x10,(const char *)lbl_1_data_1A368,0x12F);
+   } else dst=fn_1_45D0(handle,sizeB+0x10,(const char *)lbl_1_data_1A368,BITMAP_LINE(0x12F, 307));
   } else dst=arg0->images;
   hdr=(u8 *)(((uptr)dst+0x2F)&~0x1F);
   if(arg2!=0) {
@@ -107,15 +121,23 @@ s32 fn_1_47AD4(BitmapResource *arg0,s32 arg1,s32 arg2,s32 arg3) {
   sizeC=(fn_1_45B2C(&info)+0x1F)&~0x1F;
   if(arg3!=0) {
    if(arg2!=0) dst=OSAllocFromArenaLo(sizeC+0x20,0x20);
-   else dst=fn_1_45D0(handle,sizeC+0x20,(const char *)lbl_1_data_1A368,0x156);
+   else dst=fn_1_45D0(handle,sizeC+0x20,(const char *)lbl_1_data_1A368,BITMAP_LINE(0x156, 346));
   } else dst=arg0->images;
   hdr=(u8 *)(((uptr)dst+0x2F)&~0x1F);
   fn_1_458A0(&info,hdr,sizeC,0);
   tmp_fn_1_45850 = fn_1_45850(&info);
   tmp_fn_1_45850;
  }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+ /* PAL: the header words of an image bank that is reloaded in place (arg3 == 0) are kept */
+ if(arg3!=0) {
+  dst->count=FZGX_BE32_LOAD(hdr);
+  dst->info=(BitmapImageInfo *)(hdr+4);
+ }
+#else
  dst->count=FZGX_BE32_LOAD(hdr);
  dst->info=(BitmapImageInfo *)(hdr+4);
+#endif
 #ifndef __MWERKS__
  /* The bank's 16-byte texture headers are big-endian disc data; every reader goes through
   * dst->info, so they are put in host order once, here. */
@@ -128,8 +150,15 @@ s32 fn_1_47AD4(BitmapResource *arg0,s32 arg1,s32 arg2,s32 arg3) {
   entry->unk_C=FZGX_BE32_LOAD(&entry->unk_C);
  }
 #endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+ if(arg3!=0) {
+  if(arg2!=0) dst->textures=OSAllocFromArenaLo(dst->count<<5,0x20);
+  else dst->textures=fn_1_45D0(handle,dst->count<<5,(const char *)lbl_1_data_1A368,365);
+ }
+#else
  if(arg2!=0) dst->textures=OSAllocFromArenaLo(dst->count<<5,0x20);
  else dst->textures=fn_1_45D0(handle,dst->count<<5,(const char *)lbl_1_data_1A368,0x168);
+#endif
  for(i=0;i<dst->count;i++) {
   u32 flags;
   u8 *data;
@@ -146,6 +175,7 @@ s32 fn_1_47AD4(BitmapResource *arg0,s32 arg1,s32 arg2,s32 arg3) {
  fn_1_4877C();
  return 1;
 }
+#undef BITMAP_LINE
 /* fzgx:end fn_1_47AD4 */
 
 /* fzgx:begin fn_1_47E54 */

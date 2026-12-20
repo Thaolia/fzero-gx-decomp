@@ -92,6 +92,10 @@ extern u8 lbl_801A6DB4;
 
 extern u32 fn_80075908(uptr, uptr);
 extern u32 fn_80078344(uptr, u32);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's GX spins on WPAR bit 0 (the write-gather pipe is not empty) around the calls that touch the FIFO */
+extern u32 PPCMfwpar(void);
+#endif
 extern void fn_8003458C(void);
 extern void fn_8007245C(u32);
 extern void u_gxutil_upload_some_mtx(uptr, s32);
@@ -151,11 +155,31 @@ void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry,
         v3 = 1;
     }
     if (v3) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        while (PPCMfwpar() & 1u)
+            ;
+#endif
         fn_8003458C();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        while (PPCMfwpar() & 1u)
+            ;
+#endif
         for (v5 = 0; v5 < 2; v5++) {
             if (*((u8 *)arg1 + 19) & (1 << v5)) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                while (PPCMfwpar() & 1u)
+                    ;
+#endif
                 fn_80078D60(v4);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                while (PPCMfwpar() & 1u)
+                    ;
+#endif
                 fn_80078344(v7, FZGX_BE32_LOAD((u8 *)arg1 + 40 + v5 * 4));
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                while (PPCMfwpar() & 1u)
+                    ;
+#endif
                 v7 += FZGX_BE32_LOAD((u8 *)arg1 + 40 + v5 * 4);
             }
             if (v4 != 0) v4 = lbl_801A6D98 ^ 1;
@@ -165,9 +189,21 @@ void *fn_800789D8(struct fn_800789D8_Arg0 *arg0, struct fn_800789D8_Arg1 *entry,
             v9 = v7;
             v7 += 32;
             for (v10 = 0; v10 < 2; v10++) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                while (PPCMfwpar() & 1u)
+                    ;
+#endif
                 if (v10 == 0) fn_80078D60(lbl_801A6D98 ^ 2);
                 else fn_80078D60(lbl_801A6D98 ^ 1);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                while (PPCMfwpar() & 1u)
+                    ;
+#endif
                 fn_80078344(v7, FZGX_BE32_LOAD((void *)(v9 + 8)));
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                while (PPCMfwpar() & 1u)
+                    ;
+#endif
                 v7 += FZGX_BE32_LOAD((void *)(v9 + 8));
                 v9 += 4;
             }

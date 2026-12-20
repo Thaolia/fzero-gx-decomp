@@ -15,6 +15,15 @@
 #undef lbl_3_bss_7EE40
 #include "font.h"
 
+/* PAL differs from USA by single constants here and there. PAL_VALUE keeps the USA spelling and gives PAL's value on the PAL host:
+   the mode word of fn_1_13ABA8 has its field one bit lower in PAL (0x28000000 -> 0x24000000, 0x100000 -> 0x80000, 0x20000 -> 0x10000,
+   0x28040000 -> 0x24020000; 0x20000000 stays). */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#define PAL_VALUE(usa, pal) pal
+#else
+#define PAL_VALUE(usa, pal) usa
+#endif
+
 /* the memory card request of the emblem save and load menu, passed to the main_rel card routines */
 typedef struct MemcardWork {
     u32 flags;
@@ -1043,6 +1052,90 @@ static union { u8 v[20]; u32 w[5]; } fn_3_C400__fzgx_pool_native_lbl_3_data_1A40
 #define fzgx_text_44C fzgx_pool_init_fzgx_text_44C.v
 #define fzgx_data_464 fzgx_pool_init_fzgx_data_464.v
 #define fzgx_format fzgx_pool_init_fzgx_format.v
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL fills the German, French, Spanish and Italian entries of the eight part-name tables (USA has "" there) and writes a full-width 1 after
+   the Japanese name of Fire Stingray Parts 1. Retail tables: PAL .data 0x3B7C, 0x3BD4, 0x3C20, 0x3CDC, 0x3D9C, 0x3E64, 0x3F28, 0x3FEC. */
+static const char *const emb_pal_text_240[6] = {
+    "Body Parts",
+    "Panzerung",
+    "Carrosserie",
+    "Carrocer\355a",
+    "Scocca",
+    "\203{\203f\203B\203p\201[\203c",
+};
+static const char *const emb_pal_text_27C[6] = {
+    "Cockpit Parts",
+    "Cockpit",
+    "Cockpit",
+    "Cabina",
+    "Abitacolo",
+    "\203R\203N\203r\203b\203g\203p\201[\203c",
+};
+static const char *const emb_pal_text_2B8[6] = {
+    "Booster Parts",
+    "Turbo",
+    "Booster",
+    "Turbo",
+    "Turbo",
+    "\203u\201[\203X\203^\201[\203p\201[\203c",
+};
+static const char *const emb_pal_text_304[6] = {
+    "Fire Stingray Body",
+    "Panzerung Fire Stingray",
+    "Carrosserie du Fire Stingray",
+    "Carrocer\355a de la Fire Stingray",
+    "Fire Stingray Scocca",
+    "\203t\203@\203C\203A\203X\203e\203B\203\223\203O\203\214\203C\202\314\203{\203f\203B",
+};
+static const char *const emb_pal_text_354[6] = {
+    "Fire Stingray Parts 1",
+    "Fire Stingray Teile 1",
+    "El\351ments du Fire Stingray 1",
+    "M\363dulos de la Fire Stingray 1",
+    "Fire Stingray Pezzi 1",
+    "\203t\203@\203C\203A\203X\203e\203B\203\223\203O\203\214\203C\202\314\203p\201[\203c\202P",
+};
+static const char *const emb_pal_text_3A4[6] = {
+    "Rainbow Phoenix Body",
+    "Panzerung Rainbow Phoenix",
+    "Carrosserie du Rainbow Phoenix",
+    "Carrocer\355a de la Rainbow Phoenix",
+    "Rainbow Phoenix Scocca",
+    "\203\214\203C\203\223\203{\201[\203t\203F\203j\203b\203N\203X\202\314\203{\203f\203B",
+};
+static const char *const emb_pal_text_3F8[6] = {
+    "Rainbow Phoenix Parts 1",
+    "Rainbow Phoenix Teile 1",
+    "El\351ments du Rainbow Phoenix 1",
+    "M\363dulos de la Rainbow Phoenix 1",
+    "Rainbow Phoenix Pezzi 1",
+    "\203\214\203C\203\223\203{\201[\203t\203F\203j\203b\203N\203X\202\314\203p\201[\203c\202P",
+};
+static const char *const emb_pal_text_44C[6] = {
+    "Rainbow Phoenix Parts 2",
+    "Rainbow Phoenix Teile 2",
+    "El\351ments du Rainbow Phoenix 2",
+    "M\363dulos de la Rainbow Phoenix 2",
+    "Rainbow Phoenix Pezzi 2",
+    "\203\214\203C\203\223\203{\201[\203t\203F\203j\203b\203N\203X\202\314\203p\201[\203c\202Q",
+};
+#undef fzgx_text_240
+#define fzgx_text_240 emb_pal_text_240
+#undef fzgx_text_27C
+#define fzgx_text_27C emb_pal_text_27C
+#undef fzgx_text_2B8
+#define fzgx_text_2B8 emb_pal_text_2B8
+#undef fzgx_text_304
+#define fzgx_text_304 emb_pal_text_304
+#undef fzgx_text_354
+#define fzgx_text_354 emb_pal_text_354
+#undef fzgx_text_3A4
+#define fzgx_text_3A4 emb_pal_text_3A4
+#undef fzgx_text_3F8
+#define fzgx_text_3F8 emb_pal_text_3F8
+#undef fzgx_text_44C
+#define fzgx_text_44C emb_pal_text_44C
+#endif
 static inline Obj_3_bss_7EDC0_At0 *card_slot(u32 offset) { return (Obj_3_bss_7EDC0_At0 *)((u8 *)lbl_3_bss_7EDC0.unk_0 + offset); }
 #pragma opt_pointer_analysis on
 static inline s32 clamp_menu(s32 n) { return n < 0 ? 0 : n > 10 ? 10 : n; }
@@ -1642,6 +1735,18 @@ void fn_3_E5D4() {
 /* fzgx:end fn_3_E5D4 */
 
 /* fzgx:begin fn_3_E6F8 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL help line of the screen state 0x20000000 (retail table at PAL .data 0x3628 over the strings 0x35A8..0x3620, in the order of
+   lbl_801A66B4: English, German, French, Spanish, Italian, Japanese); USA reads fn_3_11FD0's table for that state. Not in any PAL data fragment yet. */
+static const char *const emb_pal_remove_help[6] = {
+    "Remove the Emblem.",
+    "Abzeichen entfernen.",
+    "Retirer l'embl\350me.",
+    "Quitar el escudo.",
+    "Rimuovi simbolo.",
+    "\203G\203\223\203u\203\214\203\200\202\360\202\315\202\252\202\265\202\334\202\267",
+};
+#endif
 typedef struct { f32 v[4][4]; } Matrix44;
 typedef struct { f32 v[3][4]; } Matrix34;
 
@@ -1744,17 +1849,22 @@ void fn_3_E6F8(void) {
     if (!(state->unk_C & 0x01000000)) {
         fn_1_134AD4();
         if (state->unk_C & 0x40000000) {
-            flags = 0x28000000;
-            if (fn_3_11930()) flags |= 0x100000;
-            if (BIT(lbl_3_bss_7EE40[STATE->unk_15].flags,1)) flags |= 0x20000;
+            flags = PAL_VALUE(0x28000000, 0x24000000);
+            if (fn_3_11930()) flags |= PAL_VALUE(0x100000, 0x80000);
+            if (BIT(lbl_3_bss_7EE40[STATE->unk_15].flags,1)) flags |= PAL_VALUE(0x20000, 0x10000);
             fn_1_13ABA8(flags);
         } else if (state->unk_C & 0x02000000) {
             fn_1_13ABA8(0x20000000);
         } else if (state->unk_C & 0x08000000) {
-            fn_1_13ABA8(0x28040000);
+            fn_1_13ABA8(PAL_VALUE(0x28040000, 0x24020000));
         } else {
-            fn_1_13ABA8(0x28000000);
+            fn_1_13ABA8(PAL_VALUE(0x28000000, 0x24000000));
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        if (state->unk_C & 0x20000000)
+            fn_1_138120((void *)emb_pal_remove_help[lbl_801A66B4]);
+        else
+#endif
         fn_1_138120(fn_3_11FD0(lbl_801A66B4, state->unk_C));
         packet1 = *(const FontDrawPacket *)&lbl_1_rodata_26F8;
         packet1.image = 0x890c;

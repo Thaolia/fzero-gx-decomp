@@ -9,6 +9,14 @@
 #include "rel/main_rel/rob_offsets.h"
 #include "rel/main_rel/rob_size.h"
 
+/* PAL differs from USA by single constants here and there. PAL_VALUE keeps the USA spelling and gives PAL's value on the PAL host:
+   the scene ids from 0xB7 up are one higher in PAL, which inserts one scene (the 50 / 60 Hz screen) before them. */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#define PAL_VALUE(usa, pal) pal
+#else
+#define PAL_VALUE(usa, pal) usa
+#endif
+
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
 
 typedef struct GXColor {
@@ -225,6 +233,19 @@ typedef struct InputStatus {
     u8 skip;
 } InputStatus;
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's result rows are 128 bytes: the label buffer holds 50 characters (the localised names), USA's 20. The regional PAL files define the
+   USA-named rows and tables with 96-byte rows and USA texts, and the port takes those, so the PAL host of this TU keeps its own under other names. */
+#define RESULT_LABEL_SIZE 50
+#define lbl_15_bss_158 winning_pal_rows
+#define lbl_15_data_36C winning_pal_data_36C
+#define lbl_15_data_132C winning_pal_data_132C
+#define lbl_15_data_1C80 winning_pal_data_1C80
+#define lbl_15_data_1D50 winning_pal_data_1D50
+#define lbl_15_data_1DB4 winning_pal_data_1DB4
+#else
+#define RESULT_LABEL_SIZE 20
+#endif
 typedef struct ResultAnimation {
     f32 ease;
     f32 acceleration;
@@ -232,7 +253,7 @@ typedef struct ResultAnimation {
     f32 x;
     f32 y;
     s16 unk_14;
-    char label[20];
+    char label[RESULT_LABEL_SIZE];
     char value[50];
 } ResultAnimation;
 
@@ -328,6 +349,9 @@ extern void fn_1_495B0(u32);
 extern void fn_1_495C8(u8);
 extern void fn_1_495FC(void);
 extern void fn_1_4962C(void);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern void fn_1_49644(void);
+#endif
 extern void fn_1_496FC(f32, f32);
 extern void fn_1_50A90(FontDrawPacket *, s32, s32, s32, s32);
 extern void fn_1_52070(u32);
@@ -881,14 +905,14 @@ void fn_15_644(void) {
         case 1:
             lbl_15_bss_14 = flags.value | 9;
             lbl_1_bss_525C.unk_191 |= 1;
-            lbl_1_bss_96A = 0xB8;
+            lbl_1_bss_96A = PAL_VALUE(0xB8, 0xB9);
             lbl_15_bss_20 = 1;
             break;
         case 2:
             lbl_15_bss_14 = flags.value | 0x81;
             lbl_1_bss_525C.unk_191 |= 2;
             lbl_15_bss_38 = lbl_15_bss_2C->unk_192;
-            lbl_1_bss_96A = 0xB8;
+            lbl_1_bss_96A = PAL_VALUE(0xB8, 0xB9);
             lbl_15_bss_20 = 1;
             for (j.value = 0; j.value < lbl_15_bss_38; j.value++) {
                 lbl_15_bss_2C->unk_194[j.value] = j.value;
@@ -896,13 +920,13 @@ void fn_15_644(void) {
             break;
         case 3:
             lbl_15_bss_14 = flags.value | 5;
-            lbl_1_bss_96A = 0xB8;
+            lbl_1_bss_96A = PAL_VALUE(0xB8, 0xB9);
             lbl_15_bss_20 = 1;
             break;
         case 4:
             lbl_15_bss_14 = flags.value | 3;
             lbl_1_bss_525C.unk_191 |= 1;
-            lbl_1_bss_96A = 0xB8;
+            lbl_1_bss_96A = PAL_VALUE(0xB8, 0xB9);
             lbl_15_bss_20 = 0;
             break;
         default:
@@ -915,10 +939,10 @@ void fn_15_644(void) {
         } else {
             fn_1_4A00(0, 0, (void *)lbl_15_bss_10);
         }
-        lbl_1_bss_96A = 0xB8;
+        lbl_1_bss_96A = PAL_VALUE(0xB8, 0xB9);
     }
     if (((lbl_1_bss_D58.unk_8 >> 12) & 1) && !fn_1_B7C00() && lbl_15_bss_20 &&
-        (lbl_15_bss_14 & 0x20000000) && lbl_1_bss_962 == 0xB7) {
+        (lbl_15_bss_14 & 0x20000000) && lbl_1_bss_962 == PAL_VALUE(0xB7, 0xB8)) {
         lbl_1_bss_968 = 10;
     }
 }
@@ -1337,7 +1361,7 @@ void fn_15_11DC(void) {
             fn_1_4F734(&packet);
             if (lbl_15_bss_18 == timeline->results_start + 60) {
                 fn_8004BF0C(lbl_1_bss_6EAD0->adxt1, 0);
-                fn_800674FC(3, 0xA0100000, 0x7F);
+                fn_800674FC(PAL_VALUE(3, 1), 0xA0100000, 0x7F);
                 fn_1_A2D84(0xA91A0600);
             }
         } else {
@@ -2540,6 +2564,103 @@ void fn_15_4568(void) {
 /* fzgx:end fn_15_4568 */
 
 /* fzgx:begin fn_15_4578 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL tables: retail PAL .data 0x36C and 0x186C, 128-byte rows, each language has its own texts */
+ResultRow lbl_15_data_36C[6][7] = {
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "MUTECITY", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "RANK", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "TIME", "01'59\"980"}},
+        {0xFFFFFFFF, {0.075f, 0.1f, 0.0f, 700.0f, 120.0f, -1, "BEST LAP", "00'12\"882"}},
+        {0xFFFFFFFF, {0.07f, 0.11f, 0.0f, 700.0f, 150.0f, -1, "MAX SPEED", "1024"}},
+        {0xFFFFFFFF, {0.065f, 0.13f, 0.0f, 700.0f, 180.0f, -1, "POINTS", "98"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 210.0f, -1, "ATTACK", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "MUTECITY", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "PLATZ", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "ZEIT", "01'59\"980"}},
+        {0xFFFFFFFF, {0.075f, 0.1f, 0.0f, 700.0f, 120.0f, -1, "BESTE RUNDE", "00'12\"882"}},
+        {0xFFFFFFFF, {0.07f, 0.11f, 0.0f, 700.0f, 150.0f, -1, "MAX. TEMPO", "1024"}},
+        {0xFFFFFFFF, {0.065f, 0.13f, 0.0f, 700.0f, 180.0f, -1, "PUNKTE", "98"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 210.0f, -1, "ATTACKEN", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "MUTECITY", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "POSITION", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "TEMPS", "01'59\"980"}},
+        {0xFFFFFFFF, {0.075f, 0.1f, 0.0f, 700.0f, 120.0f, -1, "MEILLEUR TOUR", "00'12\"882"}},
+        {0xFFFFFFFF, {0.07f, 0.11f, 0.0f, 700.0f, 150.0f, -1, "VITESSE MAX.", "1024"}},
+        {0xFFFFFFFF, {0.065f, 0.13f, 0.0f, 700.0f, 180.0f, -1, "POINTS", "98"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 210.0f, -1, "ATTAQUE", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "MUTECITY", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "PUESTO", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "TIEMPO", "01'59\"980"}},
+        {0xFFFFFFFF, {0.075f, 0.1f, 0.0f, 700.0f, 120.0f, -1, "MEJOR VUELTA", "00'12\"882"}},
+        {0xFFFFFFFF, {0.07f, 0.11f, 0.0f, 700.0f, 150.0f, -1, "VELOCIDAD M\301X", "1024"}},
+        {0xFFFFFFFF, {0.065f, 0.13f, 0.0f, 700.0f, 180.0f, -1, "PUNTOS", "98"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 210.0f, -1, "ATAQUES", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "MUTECITY", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "POSIZIONE", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "TEMPO", "01'59\"980"}},
+        {0xFFFFFFFF, {0.075f, 0.1f, 0.0f, 700.0f, 120.0f, -1, "MIGLIOR GIRO", "00'12\"882"}},
+        {0xFFFFFFFF, {0.07f, 0.11f, 0.0f, 700.0f, 150.0f, -1, "VELOCIT\300 MAX", "1024"}},
+        {0xFFFFFFFF, {0.065f, 0.13f, 0.0f, 700.0f, 180.0f, -1, "PUNTI", "98"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 210.0f, -1, "ATTACCHI", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "MUTECITY", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "RANK", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "TIME", "01'59\"980"}},
+        {0xFFFFFFFF, {0.075f, 0.1f, 0.0f, 700.0f, 120.0f, -1, "BEST LAP", "00'12\"882"}},
+        {0xFFFFFFFF, {0.07f, 0.11f, 0.0f, 700.0f, 150.0f, -1, "MAX SPEED", "1024"}},
+        {0xFFFFFFFF, {0.065f, 0.13f, 0.0f, 700.0f, 180.0f, -1, "POINTS", "98"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 210.0f, -1, "ATTACK", "NONE"}},
+    },
+};
+ResultRow lbl_15_data_132C[6][4] = {
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "RUBY CUP", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "TOTAL RANK", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "TOTAL POINTS", "230"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 120.0f, -1, "TOTAL ATTACK", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "RUBY CUP", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "GES.-RESULTAT", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "GESAMTPUNKTE", "230"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 120.0f, -1, "ATTACKEN-ANZ.", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "RUBY CUP", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "CLASSEMENT", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "TOTAL DES POINTS", "230"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 120.0f, -1, "ATT. TOTALE", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "RUBY CUP", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "PUESTO FINAL", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "TOTAL PUNTOS", "230"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 120.0f, -1, "TOTAL ATAQUES", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "RUBY CUP", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "CLASSIFICA GP", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "PUNTI TOTALI", "230"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 120.0f, -1, "ATTACCHI TOTALI", "NONE"}},
+    },
+    {
+        {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "RUBY CUP", ""}},
+        {0xFFFFFFFF, {0.09f, 0.08f, 0.0f, 700.0f, 60.0f, -1, "TOTAL RANK", "1"}},
+        {0xFFFFFFFF, {0.08f, 0.09f, 0.0f, 700.0f, 90.0f, -1, "TOTAL POINTS", "230"}},
+        {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 120.0f, -1, "TOTAL ATTACK", "NONE"}},
+    },
+};
+#else
 ResultRow lbl_15_data_36C[6][7] = {
     {
         {0x006400C8, {0.1f, 0.07f, 0.0f, 700.0f, 0.0f, -1, "MUTECITY", ""}},
@@ -2634,6 +2755,27 @@ ResultRow lbl_15_data_132C[6][4] = {
         {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 120.0f, -1, "TOTAL ATTACK", "NONE"}},
     },
 };
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL tables (retail PAL .data 0x25EC, 0x2734, 0x27AC): the other languages carry real texts */
+char *lbl_15_data_1C80[6][6] = {
+    {"ALL CUP", "RUBY CUP", "SAPPHIRE CUP", "EMERALD CUP", "DIAMOND CUP", "AX CUP"},
+    {"ALL CUP GER", "Rubin-Cup", "Saphir-Cup", "Smaragd-Cup", "Diamant-Cup", "AX-Cup"},
+    {"ALL CUP FRA", "Coupe Rubis", "Coupe Saphir", "Coupe Emeraude", "Coupe Diamant", "Coupe AX"},
+    {"ALL CUP SPA", "Copa Rub\355", "Copa Zafiro", "Copa Esmeralda", "Copa Diamante", "Copa AX"},
+    {"ALL CUP ITA", "Coppa Rubino", "Coppa Zaffiro", "Coppa Smeraldo", "Coppa Diamante", "Coppa AX"},
+    {"ALL CUP", "RUBY CUP", "SAPPHIRE CUP", "EMERALD CUP", "DIAMOND CUP", "AX CUP"},
+};
+char *lbl_15_data_1D50[6][4] = {
+    {"NOVICE", "STANDARD", "EXPERT", "MASTER"},
+    {"Einsteiger", "Fortgeschrittener", "Profi", "Experte"},
+    {"D\351butant", "Standard", "Expert", "Ma\356tre"},
+    {"Principiante", "Normal", "Experto", "Campe\363n"},
+    {"Principiante", "Standard", "Esperto", "Campione"},
+    {"NOVICE", "STANDARD", "EXPERT", "MASTER"},
+};
+char *lbl_15_data_1DB4[6] = {"PTS", "PKT.", "PTS", "PUNTOS", "PT.", "PTS"};
+#else
 char *lbl_15_data_1C80[6][6] = {
     {"ALL CUP", "RUBY CUP", "SAPPHIRE CUP", "EMERALD CUP", "DIAMOND CUP", "AX CUP"},
     {"GER", "GER", "GER", "GER", "GER", NULL},
@@ -2651,6 +2793,7 @@ char *lbl_15_data_1D50[6][4] = {
     {"NOVICE CLASS", "STANDARD CLASS", "EXPERT CLASS", "MASTER CLASS"},
 };
 char *lbl_15_data_1DB4[6] = {"PTS", "PTS", "PTS", "PTS", "PTS", "PTS"};
+#endif
 char *lbl_15_data_1DD4[6] = {"KM/H", "KM/H", "KM/H", "KM/H", "KM/H", "KM/H"};
 s16 lbl_15_data_1DEC[6] = {700, 1100, 1500, 1900, 2300, 2700};
 char *lbl_15_data_1E6C[6] = {"CONGRATULATIONS!!", "CONGRATULATIONS!!(GER)", "CONGRATULATIONS!!(FRA)", "CONGRATULATIONS!!(SPA)", "CONGRATULATIONS!!(ITA)", "CONGRATULATIONS!!"};
@@ -2739,10 +2882,16 @@ void fn_15_4578(void) {
         fn_1_4A0D8("F-ZERO GRAND PRIX\n");
         fn_1_496FC(320.0f, 296.0f);
         fn_1_4955C(1.5f, 1.5f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_4962C();
+#endif
         fn_1_4AE0C("%s\n", lbl_15_data_1C80[lbl_801A66B4][racer]);
         fn_1_496FC(320.0f, 324.0f);
         fn_1_4955C(0.8f, 0.8f);
         fn_1_4AE0C("%s", lbl_15_data_1D50[lbl_801A66B4][lbl_15_bss_3C]);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_49644();
+#endif
         packet = lbl_1_rodata_26F8;
         packet.x = 320.0f;
         packet.y = 240.0f;
@@ -2813,6 +2962,9 @@ void fn_15_4578(void) {
             height = anim->x;
             if (lbl_15_bss_154 == 5) {
                 fn_1_49410();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                fn_1_4962C();
+#endif
                 fn_1_494DC(6);
                 fn_1_495B0(0xC0000000U); 
                 fn_1_495C8(9);
@@ -2827,6 +2979,9 @@ void fn_15_4578(void) {
                 fn_1_4955C(0.84f, 0.84f);
                 fn_1_496FC(offset_2,x);
                 fn_1_4AE0C("%s", lbl_15_data_1D50[lbl_801A66B4][lbl_15_bss_3C]);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                fn_1_49644();
+#endif
             } else {
                 switch (lbl_1_data_2B0D4[fn_1_12EF24(racer,lbl_15_bss_154)]) {
                 case 1: case 17: case 18: icon = 0; break;

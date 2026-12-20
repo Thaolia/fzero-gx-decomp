@@ -404,6 +404,12 @@ p->unk_1--;
 /* fzgx:end fn_4_ADF4 */
 
 /* fzgx:begin fn_4_B528 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* line argument of the heap tag (fn_1_45D0 / fn_1_46B4): PAL's source is a hundred lines longer, debug bookkeeping only */
+#define NAME_ENTRY_LINE(usa, pal) pal
+#else
+#define NAME_ENTRY_LINE(usa, pal) usa
+#endif
 typedef struct Sig_fn_800081C8_Color { u8 r, g, b, a; } Sig_fn_800081C8_Color;
 /* WARNING: compiler-diff device, not original code: MWCC returns the blend as a packed word, AAPCS64 returns the 4-byte colour in a register only as a struct. */
 #ifdef __MWERKS__
@@ -485,7 +491,7 @@ v2 = arg0;
 v1 = (uptr)&lbl_801A6410;
 v3 = (sptr)"name_entry.c";
 v1 = *(u32 *)(v1);
-v4 = 465;
+v4 = NAME_ENTRY_LINE(465, 566);
 fn_1_46B4(v1, (void *)(uptr)v2, (const char *)v3, v4);
 v1 = fn_1_4060();
 } else {
@@ -977,7 +983,7 @@ lbl_4_bss_5680->unk_17 = 8;
 }
 if (flA != 0) {
 MenuColor v68 = {0, 255, 255, 0};
-rp = fn_1_45D0 (lbl_801A6410, 0x12, "name_entry.c", 0xd4);
+rp = fn_1_45D0 (lbl_801A6410, 0x12, "name_entry.c", NAME_ENTRY_LINE(0xd4, 312));
 *(u16 *)((u8 *)rp + 8) = (u16)((u32)(cnt & 0xFF) * 56 + 0x7e);
 *(u16 *)((u8 *)rp + 10) = 0x17a;
 *(u8 *)((u8 *)rp + 0) = 1;
@@ -1306,7 +1312,7 @@ u32 unk_3c;
 static inline void name_entry_add_letter(u8 index, const u8 *ch, MenuColor color) {
     struct fn_8_D630_obj *e;
 
-    e = fn_1_45D0(lbl_801A6410, 0x12, "name_entry.c", 0xD4);
+    e = fn_1_45D0(lbl_801A6410, 0x12, "name_entry.c", NAME_ENTRY_LINE(0xD4, 312));
     e->unk_8 = index * 0x38 + 0x7E;
     e->unk_A = 0x17A;
     e->unk_0 = 2;
@@ -1485,7 +1491,7 @@ void fn_4_D760(void) {
 
     fn_1_435C(lbl_4_bss_5680->unk_8);
     fn_1_426C(lbl_4_bss_5680->unk_1C);
-    fn_1_46B4(lbl_801A6410, (void *)lbl_4_bss_5680, "name_entry.c", 1378);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_4_bss_5680, "name_entry.c", NAME_ENTRY_LINE(1378, 1482));
     lbl_4_bss_5680 = 0;
 }
 /* fzgx:end fn_4_D760 */

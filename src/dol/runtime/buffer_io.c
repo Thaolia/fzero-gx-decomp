@@ -14,6 +14,23 @@ int __flush_buffer(FILE *file, size_t *bytes_flushed);
 s32 fn_8007EC80(FILE *arg0, u32 *arg1, s32 arg2);
 void __prep_buffer(FILE *buffer);
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's MSL adds one to the file position per '\n' read into the buffer of a text (not binary) stream */
+static inline void pal_text_newlines(FILE *file) {
+    const u8 *p;
+    size_t count;
+
+    if (file->mode.bits.binary_io) {
+        return;
+    }
+    for (p = file->buffer, count = file->buffer_length; count != 0; count--, p++) {
+        if (*p == '\n') {
+            file->position++;
+        }
+    }
+}
+#endif
+
 void __prep_buffer(FILE *buffer) {
     buffer->buffer_ptr = buffer->buffer;
     buffer->buffer_length = buffer->buffer_size;
@@ -42,6 +59,9 @@ s32 fn_8007EC80(FILE *arg0, u32 *arg1, s32 arg2) {
         return result;
     }
     arg0->position += arg0->buffer_length;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    pal_text_newlines(arg0);
+#endif
     return 0;
 }
 

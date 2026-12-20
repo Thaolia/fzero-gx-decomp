@@ -126,6 +126,11 @@ extern void fn_8003462C(u32, u32, u32);
 
 void fn_80005660(void);
 void fn_80005738(void);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern s32 lbl_801A9B54;
+extern u32 OSGetEuRgb60Mode(void);
+extern void OSSetEuRgb60Mode(u32 mode);
+#endif
 void fn_800057CC(void);
 void fn_800057F8(void);
 void fn_80005858(void);
@@ -206,6 +211,136 @@ void fn_80005660(void) {
     fn_80005858();
 }
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL video mode selection after the EuRGB60 setting was reset (retail fn_80005A1C and its two helpers; fn_800366E8 is the SDK's GXGetYScaleFactor of PAL's build).
+ * The render-mode view is the one of avsystem.c. */
+typedef struct PalRenderMode {
+    u32 unk_0;
+    u16 unk_4;
+    u16 unk_6;
+    u16 unk_8;
+    u8 pad_A[0xF];
+    u8 unk_19;
+    u8 unk_1A[0x18];
+    u8 unk_32[0];
+} PalRenderMode;
+
+extern PalRenderMode *lbl_801A6CF4;
+extern uptr *lbl_801A6D30;
+extern u8 lbl_8012AFB8[60];
+extern u32 lbl_8012B030[];
+extern u32 lbl_8012B06C[];
+extern u32 lbl_8012B0A8[];
+extern u32 lbl_8012B0E4[];
+extern u32 lbl_8019E150[];
+extern void GXAdjustForOverscan(void *, void *, u16, u16);
+extern u32 GXSetDispCopyYScale(f32);
+extern void fn_80035110(void *, u8);
+extern u32 fn_80038EEC(f32, f32, f32, f32, f32, f32);
+extern void fn_80074188(u32, u32, u32, u32);
+extern void fn_8007423C(u32, u32, u32, u32);
+extern void fn_800743C4(s32, u32);
+extern void fn_80034ECC(u8, u8 *, u32, u8 *);
+extern void OSPanic(const char *, int, const char *, ...);
+
+/* the fraction of efb lines per xfb line the copy filter can do: the scale whose resulting height is the xfb height */
+static u32 gx_scaled_height(u32 efbHeight, f32 scale) {
+    u32 iScale = (u32)(256.0f / scale) & 0x1FF;
+    u32 height = ((efbHeight - 1) << 8) / iScale + 1;
+
+    if (iScale > 0x80 && iScale < 0x100) {
+        while (!(iScale & 1)) {
+            iScale >>= 1;
+        }
+        if (efbHeight % iScale == 0) {
+            height++;
+        }
+    }
+    if (height > 0x400) {
+        height = 0x400;
+    }
+    return height;
+}
+
+f32 fn_800366E8(u32 efbHeight, u32 xfbHeight) {
+    u32 efb = efbHeight & 0xFFFF;
+    u32 xfb = xfbHeight & 0xFFFF;
+    u32 cur = xfb;
+    u32 height;
+    f32 scale;
+    f32 prev;
+
+    scale = (f32)cur / (f32)efb;
+    height = gx_scaled_height(efb, scale);
+    while (height > xfb) {
+        cur--;
+        scale = (f32)cur / (f32)efb;
+        height = gx_scaled_height(efb, scale);
+    }
+    prev = scale;
+    while (height < xfb) {
+        cur++;
+        prev = scale;
+        scale = (f32)cur / (f32)efb;
+        height = gx_scaled_height(efb, scale);
+    }
+    return prev;
+}
+
+static void fn_80005BF0(void) {
+    GXAdjustForOverscan(lbl_801A6CF4, lbl_8019E150, 0, 0x10);
+}
+
+static void fn_80005C24(void) {
+    GXAdjustForOverscan(lbl_801A6CF4, lbl_8019E150, 0, 0);
+    ((PalRenderMode *)lbl_8019E150)->unk_6 = 0x1C0;
+}
+
+void fn_80005A1C(void) {
+    switch (VIGetTvFormat()) {
+    case 0:
+        if (OSGetProgressiveMode() != 0) {
+            lbl_801A6CF4 = (PalRenderMode *)lbl_8012B030;
+        } else {
+            lbl_801A6CF4 = (PalRenderMode *)lbl_8012AFB8;
+        }
+        fn_80005BF0();
+        break;
+    case 2:
+        lbl_801A6CF4 = (PalRenderMode *)lbl_8012B06C;
+        fn_80005BF0();
+        break;
+    case 1:
+    case 5:
+        if (OSGetEuRgb60Mode() == 1) {
+            lbl_801A6CF4 = (PalRenderMode *)lbl_8012B0E4;
+            fn_80005BF0();
+        } else {
+            lbl_801A6CF4 = (PalRenderMode *)lbl_8012B0A8;
+            fn_80005C24();
+        }
+        break;
+    default:
+        OSPanic("mainmain.c", 0x19E, "init_system: invalid TV format\n");
+        break;
+    }
+    lbl_801A6CF4 = (PalRenderMode *)lbl_8019E150;
+    fn_8007423C(0, 0, lbl_801A6CF4->unk_4, lbl_801A6CF4->unk_6);
+    fn_800743C4(lbl_801A6CF4->unk_4, lbl_801A6CF4->unk_8);
+    GXSetDispCopyYScale(fn_800366E8(lbl_801A6CF4->unk_6, lbl_801A6CF4->unk_8));
+    fn_80035110((void *)lbl_801A6D30[1], 1);
+    fn_80035110((void *)lbl_801A6D30[2], 0);
+    fn_80035110((void *)lbl_801A6D30[1], 0);
+    VIConfigure((const struct _GXRenderModeObj *)lbl_801A6CF4);
+    VIWaitForRetrace();
+    VIWaitForRetrace();
+    VIFlush();
+    fn_80038EEC(0.0f, 0.0f, lbl_801A6CF4->unk_4, lbl_801A6CF4->unk_6, 0.0f, 1.0f);
+    fn_80074188(0, 0, lbl_801A6CF4->unk_4, lbl_801A6CF4->unk_6);
+    fn_80034ECC(lbl_801A6CF4->unk_19, lbl_801A6CF4->unk_1A, 1, lbl_801A6CF4->unk_32);
+}
+#endif
+
 void fn_80005738(void) {
     u32 value[2];
 
@@ -219,6 +354,13 @@ void fn_80005738(void) {
     value[0] = value[1];
     fn_8006CDFC(&value[0]);
     fn_8006CE1C(lbl_801A6E54);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL: keeps the console's EuRGB60 setting for the 50 / 60 Hz screen (lbl_801A9B54, defined in main_rel/prog.c), then forces 50 Hz mode and
+     * selects the video mode again; fn_80005A1C is PAL-only retail code with no C of its own yet */
+    lbl_801A9B54 = OSGetEuRgb60Mode();
+    OSSetEuRgb60Mode(0);
+    fn_80005A1C();
+#endif
 }
 
 void fn_800057CC(void) {

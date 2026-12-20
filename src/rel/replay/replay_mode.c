@@ -5,6 +5,15 @@
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/game_task.h"
 
+/* PAL differs from USA by single constants here and there. PAL_VALUE keeps the USA spelling and gives PAL's value on the PAL host:
+   the scene ids from 168 up are one higher in PAL (it inserts one scene, the 50 / 60 Hz screen, before them) and the mode word of
+   fn_1_13ABA8 has its field one bit lower (0x2800 -> 0x2400 in the high half). */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#define PAL_VALUE(usa, pal) pal
+#else
+#define PAL_VALUE(usa, pal) usa
+#endif
+
 /* replay_mode.c: the replay scene (fze.replay.rel, one translation unit) */
 
 typedef struct GXColor {
@@ -542,7 +551,7 @@ void fn_13_CDC(void) {
     fn_1_134AD4();
     menu_panel();
     fn_1_1380F0(lbl_13_data_98[lbl_801A66B4]);
-    fn_1_13ABA8(0x28000000);
+    fn_1_13ABA8(PAL_VALUE(0x28000000, 0x24000000));
     fn_1_435C(lbl_13_bss_44);
     fn_1_407C();
     if (fn_1_154C84() == 0) {
@@ -561,8 +570,8 @@ void fn_13_CDC(void) {
             lbl_13_bss_48 -= 1;
             return;
         } else {
-            lbl_1_bss_96A = 0xA9;
-            lbl_13_bss_40 = 0xA8;
+            lbl_1_bss_96A = PAL_VALUE(0xA9, 0xAA);
+            lbl_13_bss_40 = PAL_VALUE(0xA8, 0xA9);
         }
         fn_1_3CC4();
         fn_1_435C(lbl_13_bss_44);

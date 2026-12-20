@@ -13,6 +13,24 @@
 #include "rel/profile/profile_slot.h"
 #include "rel/main_rel/rob_offsets.h"
 
+/* PAL differs from USA by single constants here and there. PAL_VALUE keeps the USA spelling and gives PAL's value on the PAL host:
+   the scene ids seen here (0xBF..0xC0) are one higher in PAL, which inserts one scene (the 50 / 60 Hz screen) before them. */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#define PAL_VALUE(usa, pal) pal
+#else
+#define PAL_VALUE(usa, pal) usa
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL-only main_rel functions (no USA twin; PAL .text 0x4FF78 / 0x50008). _prolog hands one a region of this module's .bss with the number 2000
+   and _epilog calls the other once everything is torn down; they keep a (value, pointer) pair in main_rel's data and panic when it was not
+   cleared. Their bodies are not in the tree: defined elsewhere for the PAL host, or the symbols are undefined. */
+extern void fn_1_4FF78(void *region, s32 count);
+extern void fn_1_50008(void);
+/* PAL .bss 0x21C..0x2B198 (rgn_lbl_16_bss_21C, 0x2AF7C bytes) is a buffer of its own in front of the scene word (which PAL moves to 0x2B19C);
+   no PAL data fragment defines it. Its element type is unknown (2000 entries of 88 bytes come to about its size). */
+u8 rgn_lbl_16_bss_21C[0x2AF7C] __attribute__((aligned(4)));
+#endif
+
 struct fn_16_2528_lbl_16_bss_860C0 {
     s16 unk_0;
     s16 unk_2;
@@ -2806,7 +2824,7 @@ void _prolog(void) {
     lbl_1_bss_7167C = (void (*)(void))fn_16_96C;
     lbl_1_bss_71680 = fn_16_9EC;
     lbl_1_bss_71684 = fn_16_910;
-    lbl_1_bss_96A = 0xBF;
+    lbl_1_bss_96A = PAL_VALUE(0xBF, 0xC0);
     if (!(lbl_1_bss_8B614.unk_04 & 0x20000000)) {
         fn_80008BEC(&lbl_1_bss_8B614, 0, sizeof(lbl_1_bss_8B614));
         lbl_1_bss_8B614.unk_08 = lbl_1_bss_8B3A0.unk_9E;
@@ -2814,7 +2832,7 @@ void _prolog(void) {
         lbl_1_bss_8B614.unk_0c = -1;
     } else {
         lbl_1_bss_8B614.unk_04 &= ~0x20000000;
-        lbl_1_bss_96A = 0xC0;
+        lbl_1_bss_96A = PAL_VALUE(0xC0, 0xC1);
     }
     lbl_1_bss_8B614.unk_58 = 0;
     lbl_1_bss_8B614.unk_5c = 0x80000000;
@@ -2971,6 +2989,9 @@ void _prolog(void) {
         fn_1_8D0A4(&slots[i]);
     }
     fn_16_A34();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_4FF78(rgn_lbl_16_bss_21C, 2000);
+#endif
 }
 /* fzgx:end _prolog */
 
@@ -3037,7 +3058,7 @@ void _epilog(void) {
     fn_1_41A8();
     fn_1_435C(p_lbl_16_bss_0->unk_150);
     fn_1_41A8();
-    fn_1_46B4(lbl_801A6410, (void *)(uptr)p_lbl_16_bss_0->unk_0, (const char *)&lbl_16_data_82BF8, 0xda);
+    fn_1_46B4(lbl_801A6410, (void *)(uptr)p_lbl_16_bss_0->unk_0, (const char *)&lbl_16_data_82BF8, PAL_VALUE(0xda, 221));
     fn_1_469BC();
     while ((s32)fn_1_467F4() != 0) {
         fn_1_451E4();
@@ -3045,6 +3066,9 @@ void _epilog(void) {
         fn_1_D3214();
         VIWaitForRetrace();
     }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_50008();
+#endif
 }
 /* fzgx:end _epilog */
 
@@ -37698,7 +37722,7 @@ void fn_16_1F1C(void) {
                 lbl_1_bss_8B614.unk_54 = 15;
             }
             if ((s16)v == -1) {
-                lbl_16_bss_21C = 192;
+                lbl_16_bss_21C = PAL_VALUE(192, 193);
             }
         }
     }
@@ -37836,7 +37860,7 @@ void fn_16_23A8(void) {
                 lbl_16_bss_B0B4 = 0;
             }
             if ((s16)r == -1) {
-                lbl_16_bss_21C = 192;
+                lbl_16_bss_21C = PAL_VALUE(192, 193);
             }
         }
     }

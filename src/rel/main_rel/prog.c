@@ -166,6 +166,11 @@ void fn_1_A5DEC(void) {
 /* fzgx:end fn_1_A5DEC */
 
 /* fzgx:begin fn_1_A5EFC */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL retail: the progressive scan prompt does not exist (the 50 / 60 Hz screen of the title takes its place): a bare blr */
+void fn_1_A5EFC(void) {
+}
+#else
 void fn_1_A5EFC(void) {
     lbl_1_bss_6F5F0 = 0;
     if ((s32)lbl_1_data_341B8->enabled != 0) {
@@ -174,6 +179,7 @@ void fn_1_A5EFC(void) {
         lbl_1_data_341B8->timer = 600;
     }
 }
+#endif
 /* fzgx:end fn_1_A5EFC */
 
 /* fzgx:begin fn_1_A5F44 */
@@ -312,6 +318,13 @@ s32 fn_1_A6480(void) {
 /* fzgx:end fn_1_A6480 */
 
 /* fzgx:begin fn_1_A66FC */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL retail: `li r3, 1; blr`. The reset code is not looked at and the argument is not stored; the caller always goes on. */
+s32 fn_1_A66FC(uptr value) {
+    (void)value;
+    return 1;
+}
+#else
 // Records the reset state and performs the appropriate relocation startup or recovery.
 s32 fn_1_A66FC(uptr value) {
     s32 result;
@@ -339,6 +352,7 @@ s32 fn_1_A66FC(uptr value) {
     }
     return result;
 }
+#endif
 /* fzgx:end fn_1_A66FC */
 
 /* fzgx:begin fn_1_A67E8 */
@@ -371,6 +385,110 @@ void fn_1_A6840(u32 value) {
 /* fzgx:end fn_1_A6840 */
 
 /* fzgx:begin fn_1_A6870 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL retail fn_1_A6870: the render mode objects are used in place (a pointer, not a struct copy), the TV format 5 (EuRGB60) joins 1 (PAL),
+ * the PAL 50 Hz mode (avPal528Mode) is always adjusted without overscan and gets an EFB height of 448, and the Y scale of the display copy is
+ * set from the new mode. Read against the retail asm, not built by MWCC for PAL. */
+extern u32 OSGetEuRgb60Mode(void);
+extern u32 GXSetDispCopyYScale(f32 vscale);
+extern f32 fn_800366E8(u16 efbHeight, u16 xfbHeight);
+
+static void fzgx_prog_overscan(u32 mode) {
+    switch (mode) {
+    case 0:
+    case 1:
+        GXAdjustForOverscan(lbl_801A6CF4, &lbl_8019E150, 0, 16);
+        break;
+    case 2:
+        lbl_801A6CF4->xfbHeight = 360;
+        lbl_801A6CF4->viHeight = 360;
+        lbl_801A6CF4->viXOrigin = 40;
+        lbl_801A6CF4->viYOrigin = 60;
+        GXAdjustForOverscan(lbl_801A6CF4, &lbl_8019E150, 0, 12);
+        break;
+    case 3:
+        GXAdjustForOverscan(lbl_801A6CF4, &lbl_8019E150, 0, 0);
+        break;
+    }
+}
+
+void fn_1_A6870(u32 *mode) {
+    GXRenderModeObj *rmode;
+    s32 tv;
+    s8 flag;
+    struct {
+        u8 unk_0[0x6c];
+        f32 unk_6c[6];
+    } loc_18;
+    f32 loc_14;
+    f32 loc_10;
+    f32 loc_C;
+    f32 loc_8;
+
+    switch (VIGetTvFormat()) {
+    case 0:
+        if (OSGetProgressiveMode() != 0) {
+            lbl_801A6CF4 = &lbl_8012B030;
+        } else {
+            lbl_801A6CF4 = &lbl_8012AFB8;
+        }
+        fzgx_prog_overscan(*mode);
+        break;
+    case 1:
+    case 5:
+        if (OSGetEuRgb60Mode() == 1) {
+            lbl_801A6CF4 = &lbl_8012B0E4;
+            fzgx_prog_overscan(*mode);
+        } else {
+            lbl_801A6CF4 = &lbl_8012B0A8;
+            GXAdjustForOverscan(lbl_801A6CF4, &lbl_8019E150, 0, 0);
+            lbl_8019E150.efbHeight = 448;
+        }
+        break;
+    case 2:
+        lbl_801A6CF4 = &lbl_8012B06C;
+        fzgx_prog_overscan(*mode);
+        break;
+    default:
+        OSPanic("prog.c", 650, "init_system: invalid TV format\n");
+        break;
+    }
+
+    lbl_801A6CF4 = &lbl_8019E150;
+    fn_8007423C(0, 0, lbl_801A6CF4->fbWidth, lbl_801A6CF4->efbHeight);
+    fn_800743C4(lbl_801A6CF4->fbWidth, lbl_801A6CF4->xfbHeight);
+    GXSetDispCopyYScale(fn_800366E8(lbl_801A6CF4->efbHeight, lbl_801A6CF4->xfbHeight));
+    fn_80035110((void *)lbl_801A6D30->unk_4, 1);
+    fn_80035110((void *)lbl_801A6D30->unk_8, 0);
+    fn_80035110((void *)lbl_801A6D30->unk_4, 0);
+    VIConfigure(lbl_801A6CF4);
+    VIWaitForRetrace();
+    VIWaitForRetrace();
+    VIFlush();
+
+    fn_1_54DCC(loc_18.unk_0);
+    fn_1_549F4(loc_18.unk_0, loc_18.unk_6c, loc_18.unk_6c[2], fn_1_A6FE8(), loc_18.unk_6c[4], loc_18.unk_6c[5]);
+    fn_1_A714C(&loc_14, &loc_10, &loc_C, &loc_8);
+    fn_1_A7024(loc_14, fn_1_A6FE8(), loc_C, loc_8);
+
+    rmode = lbl_801A6CF4;
+    fn_80038EEC(0.0f, 0.0f, rmode->fbWidth, rmode->efbHeight, 0.0f, 1.0f);
+    fn_80074188(0, 0, lbl_801A6CF4->fbWidth, lbl_801A6CF4->efbHeight);
+    fn_80034ECC(lbl_801A6CF4->aa, lbl_801A6CF4->sample_pattern[0], 1, lbl_801A6CF4->vfilter);
+
+    tv = lbl_1_bss_6F5F0;
+    if (tv == 1 || tv == 2) {
+        flag = 1;
+    } else {
+        flag = 0;
+    }
+    if (flag) {
+        lbl_801A66B0[3] = 1;
+    } else {
+        lbl_801A66B0[3] = 0;
+    }
+}
+#else
 void fn_1_A6870(u32 *mode) {
     GXRenderModeObj *rmode;
     s32 tv;
@@ -474,6 +592,7 @@ void fn_1_A6870(u32 *mode) {
         lbl_801A66B0[3] = 0;
     }
 }
+#endif
 /* fzgx:end fn_1_A6870 */
 
 /* fzgx:begin fn_1_A6E68 */

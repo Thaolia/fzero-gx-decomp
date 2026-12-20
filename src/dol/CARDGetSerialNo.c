@@ -53,6 +53,33 @@ struct fn_80030754_Local {
 };
 extern s32 fn_80030380(s32 chan, s32 fileNo, void *stat);
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's __CARDPermMask (retail lbl_801A99CA, 0x1C, read only), defined by the PAL data fragment of dol/data/lbl_801A64A0.c as a u16 whose high byte is the mask */
+extern u16 lbl_801A99CA[3];
+
+/* PAL (CARDSetAttributes): refuses attribute bits outside the permission mask and any combination of bits 0x20 / 0x40 with the stored ones, NOPERM */
+s32 fn_80030754(s32 chan, s32 fileNo, u8 attr, CARDCallback callback) {
+    struct fn_80030754_Local local;
+    s32 result;
+    u8 stored;
+
+    if (attr & ~(u32)(lbl_801A99CA[0] >> 8)) {
+        return -10;
+    }
+    result = fn_80030380(chan, fileNo, &local);
+    if (result < 0) {
+        return result;
+    }
+    stored = local.unk_34;
+    if (((stored & 0x20) && !(attr & 0x20)) || ((stored & 0x40) && !(attr & 0x40)) ||
+        ((attr & 0x20) && (attr & 0x40)) || ((attr & 0x20) && (stored & 0x40)) ||
+        ((attr & 0x40) && (stored & 0x20))) {
+        return -10;
+    }
+    local.unk_34 = attr;
+    return fn_8003043C(chan, fileNo, (fn_8003043C_Entry *)&local, callback);
+}
+#else
 s32 fn_80030754(s32 chan, s32 fileNo, u8 attr, CARDCallback callback) {
     struct fn_80030754_Local local;
     s32 result;
@@ -63,3 +90,4 @@ s32 fn_80030754(s32 chan, s32 fileNo, u8 attr, CARDCallback callback) {
     local.unk_34 = attr;
     return fn_8003043C(chan, fileNo, (fn_8003043C_Entry *)&local, callback);
 }
+#endif

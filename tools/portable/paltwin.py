@@ -475,7 +475,12 @@ class Judge:
 
 
 def find_rel(root, version, module):
-    hits = sorted(glob.glob(str(root / "orig" / version / "files" / f"*.{module}.rel")))
+    files = root / "orig" / version / "files"
+    if module == "main_rel":
+        # tools/prepare_orig.py derives main.rel from enemy_line/line__.bin; the module has no `<id>.main_rel.rel`
+        p = files / "enemy_line" / "main.rel"
+        return str(p) if p.exists() else None
+    hits = sorted(glob.glob(str(files / f"*.{module}.rel")))
     return hits[0] if hits else None
 
 

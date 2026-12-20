@@ -3,6 +3,15 @@
 #include "font.h"
 #include "rel/main_rel/game_mode.h"
 
+/* PAL differs from USA by single constants here and there. PAL_VALUE keeps the USA spelling and gives PAL's value on the PAL host:
+   the mode word of fn_1_13ABA8 has its field one bit lower in PAL (0x2A20 -> 0x2510, 0x2820 -> 0x2410, 0x2920 -> 0x2490, 0x2800 -> 0x2400
+   in the high half; 0x2000 stays). */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#define PAL_VALUE(usa, pal) pal
+#else
+#define PAL_VALUE(usa, pal) usa
+#endif
+
 typedef struct EmbColor {
     u8 r;
     u8 g;
@@ -369,21 +378,21 @@ void fn_3_137AC(void) {
     } else {
         if (fn_3_19C94() == 9) {
             if ((u8)fn_3_19CE0() == 0) {
-                fn_1_13ABA8(0x2A200000);
+                fn_1_13ABA8(PAL_VALUE(0x2A200000, 0x25100000));
             } else {
-                fn_1_13ABA8(0x28200000);
+                fn_1_13ABA8(PAL_VALUE(0x28200000, 0x24100000));
             }
         } else if (fn_3_19C94() == 10) {
             if ((u8)fn_3_19CE0() == 0) {
-                fn_1_13ABA8(0x29200000);
+                fn_1_13ABA8(PAL_VALUE(0x29200000, 0x24900000));
             } else {
-                fn_1_13ABA8(0x28200000);
+                fn_1_13ABA8(PAL_VALUE(0x28200000, 0x24100000));
             }
         } else if (fn_3_19C94() == 16 || fn_3_19C94() == 15
                    || fn_3_19C94() == 12 || fn_3_19C94() == 17) {
-            fn_1_13ABA8(0x28000000);
+            fn_1_13ABA8(PAL_VALUE(0x28000000, 0x24000000));
         } else {
-            fn_1_13ABA8(0x28200000);
+            fn_1_13ABA8(PAL_VALUE(0x28200000, 0x24100000));
         }
     }
 

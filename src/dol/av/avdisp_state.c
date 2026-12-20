@@ -24,6 +24,10 @@ extern void GXSetTevIndirect(s32, s32, s32, s32, s32, s32, s32, u8, u8, s32);
 extern void fn_800794F0(void *, void *, int);
 extern int memcmp(void *, void *, int);
 extern void fn_80072A50(u32, u32, u32, u32, u32);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's GX spins on WPAR bit 0 (the write-gather pipe is not empty) before and after the FIFO writes of fn_800725DC / fn_80072614 */
+extern u32 PPCMfwpar(void);
+#endif
 
 /* === dol/fn_800725DC.c === */
 
@@ -58,9 +62,17 @@ void fn_800725DC(AVDISP_COLOR_PARAM) {
         return;
     }
     p->unk_30 = value;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    while (PPCMfwpar() & 1u)
+        ;
+#endif
     GX_FIFO_PTR_U8(fifo, 16);
     GX_FIFO_PTR_U32(fifo, 0x100c);
     GX_FIFO_PTR_U32(fifo, value);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    while (PPCMfwpar() & 1u)
+        ;
+#endif
 }
 #pragma opt_dead_assignments reset
 
@@ -86,9 +98,17 @@ void fn_80072614(AVDISP_COLOR_PARAM) {
         return;
     }
     p->unk_34 = value;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    while (PPCMfwpar() & 1u)
+        ;
+#endif
     GX_FIFO_PTR_U8(fifo, 16);
     GX_FIFO_PTR_U32(fifo, 0x100a);
     GX_FIFO_PTR_U32(fifo, value);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    while (PPCMfwpar() & 1u)
+        ;
+#endif
 }
 #pragma opt_dead_assignments reset
 

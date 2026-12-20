@@ -865,9 +865,15 @@ void fn_4_2D4(u32 arg0, char *arg1) {
 /* fzgx:end fn_4_2D4 */
 
 /* fzgx:begin _prolog */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* line argument of the heap tag (fn_1_45D0): PAL's option.c is 153 lines longer, debug bookkeeping only */
+#define OPTION_LINE(usa, pal) pal
+#else
+#define OPTION_LINE(usa, pal) usa
+#endif
 void _prolog(void) {
-    lbl_4_bss_4 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x40), "option.c", 0x320);
-    lbl_4_bss_8 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x40), "option.c", 0x321);
+    lbl_4_bss_4 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x40), "option.c", OPTION_LINE(0x320, 0x3B9));
+    lbl_4_bss_8 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x40), "option.c", OPTION_LINE(0x321, 0x3BA));
     fn_1_3CF0((void *)(uptr)lbl_4_bss_4, 0x40);
     fn_1_3CF0((void *)(uptr)lbl_4_bss_8, 0x40);
     fn_1_435C(lbl_4_bss_4);
@@ -1027,6 +1033,15 @@ static f32 option_draw_caption(char *text) {
     return width;
 }
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL guide-bar flag words (fn_1_13ABA8): the bit 0x08000000 of USA is 0x04000000 in PAL's retail callers */
+#define OPTION_GUIDE_FLAGS_28 0x24000000
+#define OPTION_GUIDE_FLAGS_48 0x44000000
+#else
+#define OPTION_GUIDE_FLAGS_28 0x28000000
+#define OPTION_GUIDE_FLAGS_48 0x48000000
+#endif
+
 void fn_4_A0C(void) {
     fn_1_49410();
     fn_1_49738(fn_1_5233C);
@@ -1038,7 +1053,7 @@ void fn_4_A0C(void) {
     option_draw_title(110.0f, 1.0f, lbl_4_data_5F8[lbl_801A66B4]);
     option_draw_menu(lbl_4_data_144C, 3, &lbl_1_bss_970.unk_4);
     fn_1_1380F0(lbl_4_data_E8[lbl_801A66B4]);
-    fn_1_13ABA8(0x28000000);
+    fn_1_13ABA8(OPTION_GUIDE_FLAGS_28);
 }
 /* fzgx:end fn_4_A0C */
 
@@ -1963,6 +1978,15 @@ void fn_4_28FC(void) {
  * 4 "The Controller has been disconnected. Reconnect the Controller in Socket %d ...", 5 "Return to the default
  * settings?". The guide text and flags go to fn_1_1380F0 and fn_1_13ABA8 at the end. */
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL: the title scale of the two adjustment steps depends on the language (German, French narrower) */
+#define OPTION_CALIB_SCALE_0 (lbl_801A66B4 == 1 ? 0.55f : lbl_801A66B4 == 2 ? 0.65f : 0.62f)
+#define OPTION_CALIB_SCALE_1 (lbl_801A66B4 == 1 ? 0.7f : 0.8f)
+#else
+#define OPTION_CALIB_SCALE_0 0.7f
+#define OPTION_CALIB_SCALE_1 0.8f
+#endif
+
 void fn_4_3128(void) {
     char *guide;
     u32 flags;
@@ -1981,7 +2005,7 @@ void fn_4_3128(void) {
     }
     switch (lbl_4_bss_5A) {
     case 0:
-        flags = 0x28000000;
+        flags = OPTION_GUIDE_FLAGS_28;
         guide = lbl_4_data_23C[lbl_801A66B4];
         option_draw_title(240.0f, 1.0f, lbl_4_data_6BC[lbl_801A66B4]);
         break;
@@ -1990,7 +2014,7 @@ void fn_4_3128(void) {
             flags = 0;
             guide = lbl_4_data_1A4[lbl_801A66B4];
         } else {
-            flags = 0x48000000;
+            flags = OPTION_GUIDE_FLAGS_48;
             guide = lbl_4_data_E8[lbl_801A66B4];
             fn_4_2D4(lbl_4_bss_5C & 1, lbl_4_data_884[lbl_801A66B4]);
         }
@@ -1998,29 +2022,29 @@ void fn_4_3128(void) {
     case 2:
         switch (lbl_4_bss_12) {
         case 0:
-            flags = 0x48000000;
+            flags = OPTION_GUIDE_FLAGS_48;
             guide = lbl_4_data_2B4[lbl_801A66B4];
 #ifdef __MWERKS__
-            fn_1_53E40(0, 320.0f, 368.8f, 0.05f, 38.4f, 0.7f, lbl_4_data_C00[lbl_801A66B4]);
+            fn_1_53E40(0, 320.0f, 368.8f, 0.05f, 38.4f, OPTION_CALIB_SCALE_0, lbl_4_data_C00[lbl_801A66B4]);
 #else
-            fn_1_53E40(0, lbl_4_data_C00[lbl_801A66B4], 320.0f, 368.8f, 0.05f, 38.4f, 0.7f);
+            fn_1_53E40(0, lbl_4_data_C00[lbl_801A66B4], 320.0f, 368.8f, 0.05f, 38.4f, OPTION_CALIB_SCALE_0);
 #endif
             fn_4_18B8();
             break;
         case 1:
-            flags = 0x28000000;
+            flags = OPTION_GUIDE_FLAGS_28;
             guide = lbl_4_data_314[lbl_801A66B4];
 #ifdef __MWERKS__
-            fn_1_53E40(0, 320.0f, 136.7f, 0.05f, 38.4f, 0.8f, lbl_4_data_D38[lbl_801A66B4]);
+            fn_1_53E40(0, 320.0f, 136.7f, 0.05f, 38.4f, OPTION_CALIB_SCALE_1, lbl_4_data_D38[lbl_801A66B4]);
 #else
-            fn_1_53E40(0, lbl_4_data_D38[lbl_801A66B4], 320.0f, 136.7f, 0.05f, 38.4f, 0.8f);
+            fn_1_53E40(0, lbl_4_data_D38[lbl_801A66B4], 320.0f, 136.7f, 0.05f, 38.4f, OPTION_CALIB_SCALE_1);
 #endif
             fn_4_28FC();
             break;
         }
         break;
     case 3:
-        flags = 0x48000000;
+        flags = OPTION_GUIDE_FLAGS_48;
         guide = lbl_4_data_E8[lbl_801A66B4];
         fn_4_2D4(lbl_4_bss_5C, lbl_4_data_8C0[lbl_801A66B4]);
         switch (lbl_4_bss_12) {
@@ -2047,7 +2071,7 @@ void fn_4_3128(void) {
         option_draw_title(240.0f, 0.8f, buf);
         break;
     case 5:
-        flags = 0x48000000;
+        flags = OPTION_GUIDE_FLAGS_48;
         guide = lbl_4_data_E8[lbl_801A66B4];
         fn_4_2D4(lbl_4_bss_5C, lbl_4_data_364[lbl_801A66B4]);
         switch (lbl_4_bss_12) {
@@ -4258,6 +4282,9 @@ void fn_4_8B3C(void) {
                 fn_1_495B0(0x80000000);
                 fn_1_49590(0.5f);
             }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            fn_1_4955C(0.75f, 0.75f);
+#endif
             fn_1_4D0A0();
             fn_1_496FC(320.0f, 110.0f);
             fn_1_4A0D8(lbl_4_data_E30[lbl_801A66B4]);
@@ -4266,6 +4293,14 @@ void fn_4_8B3C(void) {
                 fn_1_4D274(FONT_COLOR_ARG(shadow), 40.0f);
             }
             if (lbl_4_bss_285 == 0) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                /* PAL: French and Spanish choice texts are drawn smaller */
+                if (lbl_801A66B4 == 2 || lbl_801A66B4 == 3) {
+                    fn_1_4955C(0.75f, 0.75f);
+                } else {
+                    fn_1_4955C(0.8f, 0.8f);
+                }
+#endif
                 fn_1_496FC(320.0f, 220.0f);
                 fn_1_4A0D8(lbl_4_data_E70[lbl_801A66B4]);
                 fn_1_496FC(320.0f, 260.0f);
@@ -4274,7 +4309,7 @@ void fn_4_8B3C(void) {
                 option_card_select(&lbl_4_bss_286);
                 option_draw_cursor(320.0f, lbl_4_bss_286 * 40 + 220, 0.09f, 254.0f, 0.0f, 1.0f);
                 message = lbl_4_data_E8[lbl_801A66B4];
-                flags = 0x28000000;
+                flags = OPTION_GUIDE_FLAGS_28;
             }
         }
     }

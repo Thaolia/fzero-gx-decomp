@@ -10226,6 +10226,13 @@ s32 fn_1_B8338(s32 chan)
 
 /* end rel/main_rel/memcard.h */
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's memcard.c source lines: the __LINE__ words that retail passes to the heap tracker (fn_1_45D0 / fn_1_46B4) */
+#define MC_LINE(usa, pal) pal
+#else
+#define MC_LINE(usa, pal) usa
+#endif
+
 static inline int valid(fn_1_AAB98_Entry *slots, s32 chan) { int v=0; s8 state = slots[chan].unk_1; if(state!=-1 && state!=-3) v=1; return v; }
 
 static inline void cleanup(fn_1_AAB98_Entry *p,int line) { if(p->unk_C) { fn_1_46B4(lbl_801A6410,(void *)p->unk_C,"memcard.c",line); p->unk_C=0; } }
@@ -10265,13 +10272,13 @@ int fn_1_B88C4(void) {
  chan.value=lbl_1_bss_718B1;
  if((u32)chan.value>1)return 0;
  p=lbl_1_bss_716C8; p+=chan.value;
- p->unk_C=fn_1_45D0(lbl_801A6410,0xa000,"memcard.c",0x256d);
+ p->unk_C=fn_1_45D0(lbl_801A6410,0xa000,"memcard.c",MC_LINE(0x256d, 9657));
  do {result=fn_8002DFE0(chan.value,p->unk_C,0);}while(result==-1);
- if(result!=0 && result!=-6) {cleanup(p,0x2573);}
+ if(result!=0 && result!=-6) {cleanup(p,MC_LINE(0x2573, 9663));}
  else { s32 check; do{check=CARDCheck(chan.value);}while(check==-1); result=check; }
  if(result!=0) {
  do{result=CARDUnmount(chan.value);}while(result==-1);
- cleanup(p,0x258c); return 0;
+ cleanup(p,MC_LINE(0x258c, 9688)); return 0;
  }
  do{result=CARDFreeBlocks(chan.value,(s32 *)&p->unk_3C,(s32 *)&p->unk_40);}while(result==-1);
  if(result!=0) {p->unk_3C=-1;p->unk_40=-1;}else p->unk_3C/=8192;
@@ -10282,7 +10289,7 @@ int fn_1_B88C4(void) {
  lbl_1_bss_77344[chan.value][4]=need_large(0x14c,p);
  lbl_1_bss_77344[chan.value][5]=need_large(0x198,p);
  do{result=CARDUnmount(chan.value);}while(result==-1);
- cleanup(p,0x258c);
+ cleanup(p,MC_LINE(0x258c, 9688));
  if(lbl_1_bss_962==100) {
  if((lbl_1_bss_77344[chan.value][4]<0 && !(lbl_1_bss_7733C[chan.value]&16)) || p->unk_40<=0)return 1;
  return 0;
@@ -10296,6 +10303,7 @@ int fn_1_B88C4(void) {
 }
 #undef REL_MAIN_REL_MEMCARD_H
 #undef REL_MAIN_REL_GLOBALS_H
+#undef MC_LINE
 /* fzgx:end fn_1_B88C4 */
 
 /* fzgx:begin fn_1_B8E84 */
@@ -12758,6 +12766,13 @@ void fn_1_BF9C4(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4) {
 #define lbl_801A66B4 (*(u32 *)&lbl_801A66B4)
 /* fzgx-allow: S2 pool primer sink */
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL: the course-name text is drawn in a 70.0 wide box (USA 100.0) */
+#define MC_BFBF4_WIDTH 70.0f
+#else
+#define MC_BFBF4_WIDTH 100.0f
+#endif
+
 /* parameter order from the callers (BC310 passes the two ints in r4/r5 and the floats in f1/f2) */
 void fn_1_BFBF4(s32 arg0, s32 arg3, s32 arg4, f32 arg1, f32 arg2)
 {
@@ -12771,10 +12786,11 @@ void fn_1_BFBF4(s32 arg0, s32 arg3, s32 arg4, f32 arg1, f32 arg2)
 
     fn_1_4954C(arg2);
 
-    fn_1_4CE48(100.0f, *(const char **)(lbl_1_data_2BD54 + arg0 * (6 * sizeof(void *))
+    fn_1_4CE48(MC_BFBF4_WIDTH, *(const char **)(lbl_1_data_2BD54 + arg0 * (6 * sizeof(void *))
                                     + (sizeof(void *) * lbl_801A66B4)));
 }
 #undef lbl_801A66B4
+#undef MC_BFBF4_WIDTH
 /* fzgx:end fn_1_BFBF4 */
 
 /* fzgx:begin fn_1_BFCF8 */
@@ -12886,6 +12902,14 @@ void fn_1_C00EC(u8 a, u8 b, s32 x, s32 y, f32 scale) {
 
 /* fzgx:begin fn_1_C023C */
 /* fzgx-allow: S2 pool primer sink */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL: the text boxes of the two name paths are 95.0 (fn_1_14FEAC) and 92.0 (fn_1_7F49C) wide (USA 100.0 for both) */
+#define MC_C023C_WIDTH_A 95.0f
+#define MC_C023C_WIDTH_B 92.0f
+#else
+#define MC_C023C_WIDTH_A 100.0f
+#define MC_C023C_WIDTH_B 100.0f
+#endif
 
 void fn_1_C023C(s32 a, s32 b, f32 value, s32 c, s32 d, s32 e, s32 f, s32 g, f32 unused) {
     static const u32 color_t29[1] = {0xFFFFA0FF};
@@ -12901,12 +12925,14 @@ void fn_1_C023C(s32 a, s32 b, f32 value, s32 c, s32 d, s32 e, s32 f, s32 g, f32 
 
     if ((u8)c >= 0x29 && (u8)d != 0) {
         fn_1_14FEAC((u8)e, (u8)f, (u8)g, (void *)local_b.w, lbl_801A66B4);
-        fn_1_4CF3C((void *)local_b.w, 100.0f);
+        fn_1_4CF3C((void *)local_b.w, MC_C023C_WIDTH_A);
     } else {
         fn_1_7F49C((u8)c, lbl_801A66B4, local_b.w);
-        fn_1_4CF3C((void *)local_b.w, 100.0f);
+        fn_1_4CF3C((void *)local_b.w, MC_C023C_WIDTH_B);
     }
 }
+#undef MC_C023C_WIDTH_A
+#undef MC_C023C_WIDTH_B
 /* fzgx:end fn_1_C023C */
 
 /* fzgx:begin fn_1_C0374 */
@@ -13271,6 +13297,12 @@ void fn_1_C132C(Fn1C132CObject *object, u8 *data, void *unused2) {
 /* VIEWS */
 #define lbl_1_bss_7A380 (*(void * *)&lbl_1_bss_7A380)
 #define lbl_1_bss_7A39C (*(McName (*)[2][127])&lbl_1_bss_7A39C)
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's memcard.c source lines: the __LINE__ words that retail passes to the heap tracker (fn_1_45D0 / fn_1_46B4) */
+#define MC_LINE(usa, pal) pal
+#else
+#define MC_LINE(usa, pal) usa
+#endif
 /* sort the used entries of one card by their unk_28 key (bubble sort), names alongside */
 
 static inline void SortEntries(McFile *entries, McName *names) {
@@ -13324,7 +13356,7 @@ void fn_1_C1394(McState *state) {
     state->unk_22 = 3;
 
     if (lbl_1_bss_7A380 != NULL) {
-        fn_1_46B4((int)lbl_801A6410, (void *)lbl_1_bss_7A380, "memcard.c", 0x3291);
+        fn_1_46B4((int)lbl_801A6410, (void *)lbl_1_bss_7A380, "memcard.c", MC_LINE(0x3291, 13103));
         lbl_1_bss_7A380 = NULL;
     }
 
@@ -13334,7 +13366,7 @@ void fn_1_C1394(McState *state) {
             card.value = state->unk_16;
             for (slot.value = 0; (s32)slot.value < 127; slot.value++) {
                 if (lbl_1_bss_77380[card.value][slot.value].info != 0) {
-                    fn_1_46B4((int)lbl_801A6410, (void *)(lbl_1_bss_77380[card.value][slot.value].info), "memcard.c", 0x2776);
+                    fn_1_46B4((int)lbl_801A6410, (void *)(lbl_1_bss_77380[card.value][slot.value].info), "memcard.c", MC_LINE(0x2776, 10181));
                 }
                 lbl_1_bss_77380[card.value][slot.value].type = 0;
                 lbl_1_bss_77380[card.value][slot.value].name[0] = 0;
@@ -13381,6 +13413,7 @@ void fn_1_C1394(McState *state) {
 }
 #undef lbl_1_bss_7A380
 #undef lbl_1_bss_7A39C
+#undef MC_LINE
 /* fzgx:end fn_1_C1394 */
 
 /* fzgx:begin fn_1_C17CC */

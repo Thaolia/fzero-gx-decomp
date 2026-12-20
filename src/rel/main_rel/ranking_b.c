@@ -210,6 +210,31 @@ void fn_1_157950(void) {
                 color = v4->unk_14; fn_1_49514(FONT_COLOR_WORD_AT(&color));
                 break;
             }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            /* PAL jump table has two more line types, drawn like case 2 with the glyph size 9.0 and 7.0 */
+            case 7: {
+                u32 color;
+                fn_1_495B0(FONT_DRAW_FLAGS);
+                fn_1_49738(fn_1_5233C);
+                fn_1_49748(9.0f);
+                fn_1_495C8((s8)v4->unk_8);
+                fn_1_49590(0.5f);
+                fn_1_4955C(v4->unk_C/24.0f,v4->unk_E/24.0f);
+                color = v4->unk_14; fn_1_49514(FONT_COLOR_WORD_AT(&color));
+                break;
+            }
+            case 8: {
+                u32 color;
+                fn_1_495B0(FONT_DRAW_FLAGS);
+                fn_1_49738(fn_1_5233C);
+                fn_1_49748(7.0f);
+                fn_1_495C8((s8)v4->unk_8);
+                fn_1_49590(0.5f);
+                fn_1_4955C(v4->unk_C/24.0f,v4->unk_E/24.0f);
+                color = v4->unk_14; fn_1_49514(FONT_COLOR_WORD_AT(&color));
+                break;
+            }
+#endif
             case 3: {
                 FontDrawPacket packet = lbl_1_rodata_26F8;
                 packet.x = v4->unk_4;
@@ -253,7 +278,13 @@ void fn_1_157950(void) {
         }
         v4++;
     }
-    if (v4->unk_2 < lbl_1_bss_8F56C)
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL compares the closing entry's time with the scroll position times the scroll speed over 0.75 (single precision, in this order) */
+#define RANKING_ROLL_END_LIMIT (lbl_1_bss_8F56C * lbl_1_bss_8F570 / 0.75f)
+#else
+#define RANKING_ROLL_END_LIMIT lbl_1_bss_8F56C
+#endif
+    if (v4->unk_2 < RANKING_ROLL_END_LIMIT)
         lbl_1_bss_8F57C = 1;
 }
 /* fzgx:end fn_1_157950 */

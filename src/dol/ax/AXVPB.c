@@ -288,6 +288,16 @@ extern uptr fn_800207E8(u32);
 extern u32 fn_800211F8(void);
 extern void fn_80022450(struct Sig_fn_80022450_fn_80022450_Arg0 *);
 extern void fn_800209FC(struct Sig_fn_800209FC_fn_800209FC_Arg0 *);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's AX parameter block is 0xF4 bytes (the fn_80023854 twin of this function: stride 0xF4, tables at +0x3D00 and +0x4D00) */
+#define AXVPB_PB_STRIDE 0xf4
+#define AXVPB_PB_TABLE 0x3d00
+#define AXVPB_BUF_TABLE 0x4d00
+#else
+#define AXVPB_PB_STRIDE 0xec
+#define AXVPB_PB_TABLE 0x3b00
+#define AXVPB_BUF_TABLE 0x4b00
+#endif
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 void fn_80022BF4(u32 arg0) {
@@ -308,17 +318,22 @@ void fn_80022BF4(u32 arg0) {
     base.value = (u8 *)&lbl_80164D60;
     tbl = (u8 *)&lbl_80124710;
     lbl_801A6B68 = 0;
-    DCInvalidateRange(base.value, 0x3b00);
-    DCInvalidateRange(base.value + 0x3b00, 0x1000);
+    DCInvalidateRange(base.value, AXVPB_PB_TABLE);
+    DCInvalidateRange(base.value + AXVPB_PB_TABLE, 0x1000);
     acc = fn_800211F8() + 0x10000 + arg0 - 0x55f0;
     for (i = 31; i != 0; i--) {
         node = fn_800207E8(i);
         while (node != 0) {
             if (*(u32 *)(node + 0x20) != 0)
-                fn_80022450((struct Sig_fn_80022450_fn_80022450_Arg0 *)(base.value + *(u32 *)(0x18 + node) * 0xec));
+                fn_80022450((struct Sig_fn_80022450_fn_80022450_Arg0 *)(base.value + *(u32 *)(0x18 + node) * AXVPB_PB_STRIDE));
             if (*(u16 *)(node + 0x146) == 1 || *(u32 *)(node + 0x28) != 0) {
                 if (*(u16 *)(node + 0x140) != 2)
                     acc += FZGX_BE32_FIELD(((u32 *)tbl)[*(u16 *)(node + 0x1de)]);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                /* PAL charges a voice 555 more cycles while its low-pass filter is on (lpf.on, AXPB +0xBA) */
+                if (*(u16 *)(node + 0x1f2) != 0)
+                    acc += 555;
+#endif
                 f = *(u16 *)(node + 0x144);
                 pa = (struct Table54 *)(tbl + ((f >> 7) & 0x7c));
                 pb = (struct Table54 *)(tbl + ((f >> 2) & 0x7c));
@@ -329,7 +344,7 @@ void fn_80022BF4(u32 arg0) {
                 if (lbl_801A6B60 > acc) {
                     fn_800224EC((struct fn_800224EC_Arg0 *)node);
                 } else {
-                    u8 *e = base.value + *(u32 *)(node + 0x18) * 0xec;
+                    u8 *e = base.value + *(u32 *)(node + 0x18) * AXVPB_PB_STRIDE;
                     if (*(u16 *)(e + 0xe) == 1)
                         fn_80022450((struct Sig_fn_80022450_fn_80022450_Arg0 *)e);
                     *(u16 *)(e + 0x4c) = 0;
@@ -360,19 +375,19 @@ void fn_80022BF4(u32 arg0) {
     node2 = v6;
     while (node2 != 0) {
         if (*(u32 *)(node2 + 0x20) != 0)
-            fn_80022450((struct Sig_fn_80022450_fn_80022450_Arg0 *)(base.value + *(u32 *)(node2 + 0x18) * 0xec));
+            fn_80022450((struct Sig_fn_80022450_fn_80022450_Arg0 *)(base.value + *(u32 *)(node2 + 0x18) * AXVPB_PB_STRIDE));
         *(u32 *)(node2 + 0x20) = 0;
-        *(u16 *)((((base.value) + (*(u32 *)(node2 + 0x18) * 0xec)) + (0x4c))) = 0;
-        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * 0xec + 0x4a) = 0;
-        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * 0xec + 0x48) = 0;
-        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * 0xec + 0x46) = 0;
-        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * 0xec + 0x44) = 0;
-        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * 0xec + 0xe) = 0;
+        *(u16 *)((((base.value) + (*(u32 *)(node2 + 0x18) * AXVPB_PB_STRIDE)) + (0x4c))) = 0;
+        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * AXVPB_PB_STRIDE + 0x4a) = 0;
+        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * AXVPB_PB_STRIDE + 0x48) = 0;
+        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * AXVPB_PB_STRIDE + 0x46) = 0;
+        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * AXVPB_PB_STRIDE + 0x44) = 0;
+        *(u16 *)(base.value + *(u32 *)(node2 + 0x18) * AXVPB_PB_STRIDE + 0xe) = 0;
         node2 = FZGX_MMU_ADDR(*(u32 *)node2);
     }
-    DCFlushRange(base.value, 0x3b00);
-    DCFlushRange(base.value + 0x3b00, 0x1000);
-    DCFlushRange(base.value + 0x4b00, 0x4000);
+    DCFlushRange(base.value, AXVPB_PB_TABLE);
+    DCFlushRange(base.value + AXVPB_PB_TABLE, 0x1000);
+    DCFlushRange(base.value + AXVPB_BUF_TABLE, 0x4000);
 }
 #pragma opt_lifetimes reset
 

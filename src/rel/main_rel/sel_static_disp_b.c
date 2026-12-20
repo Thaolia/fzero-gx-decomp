@@ -2484,6 +2484,18 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
         }
         fn_1_4A0D8(loc_34);
         if (lbl_1_bss_8E51D == 6 && arg1->unk_20 == (s32)((u32)fn_1_155F8C())) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL retail: the help line is localised (English, German, French, Spanish, Italian, Japanese) */
+            const char *loc_48[4][6] = {
+                { "Capital Letters", "Gro\337buchstaben", "Majuscules", "May\372sculas", "Maiuscole", "\211p\220\224" },
+                { " Small Letters ", "Kleinbuchstaben", "Minuscules", "Min\372sculas", "Minuscole", "\213L\215\206" },
+                { "     Signs     ", "Zeichen", "Symboles", "S\355mbolos", "Simboli", "\202\251\202\310" },
+                { "    Numbers   ", "Zahlen", "Chiffres", "N\372meros", "Numeri", "\203J\203i" },
+            };
+            const char *loc_1C[6] = {
+                "\203\240 Delete \203\237 Enter \203\264[%s]", "\203\240 L\366schen \203\237 Auswahl \203\264[%s]", "\203\240 Effacer \203\237 S\351lectionner \203\264[%s]", "\203\240 Borrar \203\237 Seleccionar \203\264[%s]", "\203\240 Cancella \203\237 Seleziona \203\264[%s]", "\203\240 \217\301\202\267 \203\237 \214\210\222\350 \203\264[%s]",
+            };
+#else
             const char *loc_48[4][6] = {
                 { "Capital Letters", "GER Capital Letters", "FRE Capital Letters", "SPA Capital Letters", "ITA Capital Letters", "\x89p\x90\x94" },
                 { " Small Letters ", "GER Small Letters", "FRE Small Letters", "SPA Small Letters", "ITA Small Letters", "\x8BL\x8D\x86" },
@@ -2495,6 +2507,7 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
                 "FRE \x83\xA0 Delete \x83\x9F Enter \x83\xB4[%s]", "SPA \x83\xA0 Delete \x83\x9F Enter \x83\xB4[%s]",
                 "ITA \x83\xA0 Delete \x83\x9F Enter \x83\xB4[%s]", "\x83\xA0 \x8F\xC1\x82\xB7 \x83\x9F \x8C\x88\x92\xE8 \x83\xB4[%s]",
             };
+#endif
             if (arg1->unk_78 > 45.0f) {
                 v6 = lbl_1_bss_8E570;
                 sprintf(loc_A8, loc_1C[lbl_801A66B4], loc_48[v6 < 0 ? 0 : v6 > 3 ? 3 : v6][lbl_801A66B4]);
@@ -2513,8 +2526,14 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
                     fn_1_4955C(0.6666667f, 0.6666667f);
                     fn_1_495C8(8);
                     fn_1_4A0D8(v16);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                    /* PAL retail: the box is as wide as the text (fn_1_4B068) and centred on it */
+                    v7 = 13.333334f + fn_1_4B068(v16);
+                    fn_1_53B14(0, v23 + v7 * 0.5f - 10.0f, v24, v7, 13.333334f + fn_1_4B090(v16), 0.01f);
+#else
                     v7 = 13.333334f + fn_1_4B090(v16);
                     fn_1_53B14(0, 166.0f + v23, v24, 348.33334f, v7, 0.01f);
+#endif
                 }
             } else {
                 fn_1_53C9C(0, loc_A8, (arg1->unk_68 + 290), (arg1->unk_64 + 46), 0.01f, 20.0f,

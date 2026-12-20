@@ -295,7 +295,12 @@ void fn_800060D8(f32 x, f32 y, f32 z, u8 *str) {
 }
 
 s32 fn_80006334(u8 *arg0) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL: a byte is the first of a two-byte character only for the Japanese font encoding; the Latin-1 bytes above 0x7F are single glyphs */
+    return (OSGetFontEncode() & 0xFFFF) == 1 && (*arg0 & 0x80) ? 1 : 0;
+#else
     return ((*arg0 >> 7) & 0x1);
+#endif
 }
 
 void fn_80006340(s32 result, DVDFileInfo *fileInfo) {
@@ -312,6 +317,266 @@ u32 fn_80006354(DVDFileInfo *fileInfo, void *addr, u32 length, u32 offset) {
     return fileInfo->length;
 }
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's disc messages: five languages (OSGetLanguage order: English, German, French, Spanish, Italian) of six groups, one per message
+ * (cover open, no disc, wrong disc, read error, fatal error, reading), the text is Latin-1 */
+static u8 *pal_disc_en_0[] = {
+    (u8 *)"The Disc Cover is open.",
+    (u8 *)"If you want to continue the game,",
+    (u8 *)"please close the Disc Cover.",
+};
+static u8 *pal_disc_en_1[] = {
+    (u8 *)"Please insert",
+    (u8 *)"the F-ZERO GX Game Disc.",
+};
+static u8 *pal_disc_en_2[] = {
+    (u8 *)"Please insert",
+    (u8 *)"the F-ZERO GX Game Disc.",
+};
+static u8 *pal_disc_en_3[] = {
+    (u8 *)"The Game Disc could not be read.",
+    (u8 *)"",
+    (u8 *)"Please read",
+    (u8 *)"the Nintendo GameCube Instruction Booklet",
+    (u8 *)"for more information.",
+};
+static u8 *pal_disc_en_4[] = {
+    (u8 *)"An error has occurred.",
+    (u8 *)"",
+    (u8 *)"Turn the power off and refer to",
+    (u8 *)"the Nintendo GameCube Instruction Booklet",
+    (u8 *)"for further instructions.",
+};
+static u8 *pal_disc_en_5[] = {
+    (u8 *)"Reading the Game Disc...",
+};
+static u8 *pal_disc_de_0[] = {
+    (u8 *)"Der Disc-Deckel ist ge\366ffnet.",
+    (u8 *)"Bitte den Disc-Deckel schlie\337en,",
+    (u8 *)"um mit dem Spiel fortzufahren.",
+};
+static u8 *pal_disc_de_1[] = {
+    (u8 *)"Bitte lege die",
+    (u8 *)"F-ZERO GX Game Disc ein.",
+};
+static u8 *pal_disc_de_2[] = {
+    (u8 *)"Bitte lege die",
+    (u8 *)"F-ZERO GX Game Disc ein.",
+};
+static u8 *pal_disc_de_3[] = {
+    (u8 *)"Die Game Disc kann nicht gelesen werden.",
+    (u8 *)"",
+    (u8 *)"Bitte lesen Sie die Bedienungsanleitung, um",
+    (u8 *)"weitere Informationen zu erhalten.",
+};
+static u8 *pal_disc_de_4[] = {
+    (u8 *)"Ein Fehler ist aufgetreten.",
+    (u8 *)"Bitte schalten Sie den Nintendo GameCube aus",
+    (u8 *)"und lesen Sie die Bedienungsanleitung,",
+    (u8 *)"um weitere Informationen zu erhalten.",
+};
+static u8 *pal_disc_de_5[] = {
+    (u8 *)"Game Disc wird gelesen...",
+};
+static u8 *pal_disc_fr_0[] = {
+    (u8 *)"Le couvercle est ouvert.",
+    (u8 *)"Pour continuer \340 jouer,",
+    (u8 *)"veuillez fermer le couvercle.",
+};
+static u8 *pal_disc_fr_1[] = {
+    (u8 *)"Veuillez ins\351rer le disque F-ZERO GX.",
+};
+static u8 *pal_disc_fr_2[] = {
+    (u8 *)"Veuillez ins\351rer le disque F-ZERO GX.",
+};
+static u8 *pal_disc_fr_3[] = {
+    (u8 *)"La lecture du disque a \351chou\351.",
+    (u8 *)"",
+    (u8 *)"Veuillez vous r\351f\351rer au manuel",
+    (u8 *)"d'instructions Nintendo GameCube",
+    (u8 *)"pour de plus amples informations.",
+};
+static u8 *pal_disc_fr_4[] = {
+    (u8 *)"Une erreur est survenue.",
+    (u8 *)"Eteignez la console et r\351f\351rez-vous",
+    (u8 *)"au manuel d'instructions Nintendo GameCube",
+    (u8 *)"pour de plus amples informations.",
+};
+static u8 *pal_disc_fr_5[] = {
+    (u8 *)"Lecture du disque en cours...",
+};
+static u8 *pal_disc_es_0[] = {
+    (u8 *)"La tapa est\341 abierta.",
+    (u8 *)"Si quieres seguir jugando,",
+    (u8 *)"debes cerrar la tapa.",
+};
+static u8 *pal_disc_es_1[] = {
+    (u8 *)"Coloca el disco de F-ZERO GX.",
+};
+static u8 *pal_disc_es_2[] = {
+    (u8 *)"Coloca el disco de F-ZERO GX.",
+};
+static u8 *pal_disc_es_3[] = {
+    (u8 *)"No se puede leer el disco.",
+    (u8 *)"",
+    (u8 *)"Consulta el manual de instrucciones",
+    (u8 *)"de Nintendo GameCube para",
+    (u8 *)"obtener m\341s informaci\363n.",
+};
+static u8 *pal_disc_es_4[] = {
+    (u8 *)"Se ha producido un error.",
+    (u8 *)"Apaga la consola y consulta",
+    (u8 *)"el manual de instrucciones de Nintendo GameCube",
+    (u8 *)"para obtener m\341s informaci\363n.",
+};
+static u8 *pal_disc_es_5[] = {
+    (u8 *)"Leyendo el disco...",
+};
+static u8 *pal_disc_it_0[] = {
+    (u8 *)"Il coperchio del disco \350 aperto.",
+    (u8 *)"Per continuare a giocare chiudi",
+    (u8 *)"il coperchio del disco.",
+};
+static u8 *pal_disc_it_1[] = {
+    (u8 *)"Inserisci il disco di gioco F-ZERO GX.",
+};
+static u8 *pal_disc_it_2[] = {
+    (u8 *)"Inserisci il disco di gioco F-ZERO GX.",
+};
+static u8 *pal_disc_it_3[] = {
+    (u8 *)"Impossibile leggere il disco di gioco.",
+    (u8 *)"",
+    (u8 *)"Per ulteriori indicazioni consulta",
+    (u8 *)"il manuale di istruzioni",
+    (u8 *)"del Nintendo GameCube.",
+};
+static u8 *pal_disc_it_4[] = {
+    (u8 *)"Si \350 verificato un errore.",
+    (u8 *)"Spegni e consulta il manuale",
+    (u8 *)"di istruzioni del Nintendo GameCube",
+    (u8 *)"per ulteriori indicazioni.",
+};
+static u8 *pal_disc_it_5[] = {
+    (u8 *)"Lettura del disco di gioco in corso\205",
+};
+
+static StringGroup pal_disc_messages[5][6] = {
+    {
+        {pal_disc_en_0, 3},
+        {pal_disc_en_1, 2},
+        {pal_disc_en_2, 2},
+        {pal_disc_en_3, 5},
+        {pal_disc_en_4, 5},
+        {pal_disc_en_5, 1},
+    },
+    {
+        {pal_disc_de_0, 3},
+        {pal_disc_de_1, 2},
+        {pal_disc_de_2, 2},
+        {pal_disc_de_3, 4},
+        {pal_disc_de_4, 4},
+        {pal_disc_de_5, 1},
+    },
+    {
+        {pal_disc_fr_0, 3},
+        {pal_disc_fr_1, 1},
+        {pal_disc_fr_2, 1},
+        {pal_disc_fr_3, 5},
+        {pal_disc_fr_4, 4},
+        {pal_disc_fr_5, 1},
+    },
+    {
+        {pal_disc_es_0, 3},
+        {pal_disc_es_1, 1},
+        {pal_disc_es_2, 1},
+        {pal_disc_es_3, 5},
+        {pal_disc_es_4, 4},
+        {pal_disc_es_5, 1},
+    },
+    {
+        {pal_disc_it_0, 3},
+        {pal_disc_it_1, 1},
+        {pal_disc_it_2, 1},
+        {pal_disc_it_3, 5},
+        {pal_disc_it_4, 4},
+        {pal_disc_it_5, 1},
+    },
+};
+
+/* PAL-only (retail fn_8000613C): preloads the glyphs of every text of the five languages, with the Latin font (no Japanese branch) */
+void fn_8000613C(void) {
+    void *arena;
+    void *font;
+    void *temp;
+    s32 language;
+    s32 groupIndex;
+    s32 stringIndex;
+    s32 i;
+    s32 count;
+    u32 code;
+    u32 width;
+    StringGroup *group;
+    u8 **strings;
+    u8 *text;
+    u8 *start;
+    FontGlyph *glyph;
+
+    arena = OSGetArenaHi();
+    font = OSAllocFromArenaHi(0x10120, 32);
+    temp = OSAllocFromArenaHi(0x3000, 32);
+    fn_8000CEBC((OSFontHeader *)font, temp);
+    for (language = 0; language <= 4; language++) {
+        lbl_801A66F4 = pal_disc_messages[language];
+        lbl_801A66F0 = 6;
+        group = lbl_801A66F4;
+        for (groupIndex = 0; groupIndex < (s32)lbl_801A66F0; groupIndex++, group++) {
+            strings = group->lines;
+            for (stringIndex = 0; stringIndex < group->numStrings; stringIndex++, strings++) {
+                text = *strings;
+                count = lbl_801A66EC;
+                while (*text != 0) {
+                    start = text;
+                    if (fn_80006334(text)) {
+                        code = *(u16 *)text;
+                        text += 2;
+                    } else {
+                        code = *text;
+                        text += 1;
+                    }
+                    if (code == 32) {
+                        continue;
+                    }
+                    for (i = 0; i < count; i++) {
+                        if (lbl_8015B940[i].code == code) {
+                            break;
+                        }
+                    }
+                    if (i < count) {
+                        continue;
+                    }
+                    glyph = &lbl_8015B940[i];
+                    glyph->code = code;
+                    glyph->image = OSAllocFromArenaLo(0x120, 32);
+                    fn_8000D1F0((char *)start, glyph->image, 0, 6, (s32 *)&width);
+                    DCStoreRange(glyph->image, 0x120);
+                    count++;
+                    glyph->width = width;
+                }
+                lbl_801A66EC = count;
+            }
+        }
+    }
+    OSSetArenaHi(arena);
+}
+
+void fn_800063AC(void) {
+    lbl_801A66F0 = 6;
+    lbl_801A66F4 = pal_disc_messages[0];
+    fn_8000613C();
+    fn_80006914(fn_8000691C);
+    fn_80006AEC(0);
+}
+#else
 void fn_800063AC(void) {
     /* WARNING: compiler-diff device, not original code: locals struct with #define aliases is a carrier: plain locals give 27 instructions of diff in fn_800063AC and 2 in fn_8000659C (with or without opt_propagation) */
     struct {
@@ -410,11 +675,16 @@ void fn_800063AC(void) {
 #undef count
 #undef text
 }
+#endif
 
 /* WARNING: compiler-diff device, not original code: without fp_contract off fn_8000659C differs by 44 instructions (the double text-layout arithmetic fuses to fmadd/fnmsub) */
 #pragma fp_contract off
 static inline u32 is_wide(u8 *str) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    return (OSGetFontEncode() & 0xFFFF) == 1 && ((*str >> 7) & 1);
+#else
     return (*str >> 7) & 1;
+#endif
 }
 
 static inline s32 get_text_width(u8 *str) {
@@ -448,6 +718,34 @@ static inline s32 get_text_width(u8 *str) {
     return width;
 }
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern u32 lbl_801A66B4;
+
+/* PAL-only (retail fn_800067B0): the message is picked from the table of the game language (lbl_801A66B4, set by the language screen) */
+void fn_800067B0(s32 msg) {
+    StringGroup *group;
+    s32 i;
+
+    fn_80007B68();
+    if ((s32)lbl_801A66B4 >= 0 && (s32)lbl_801A66B4 <= 4) {
+        lbl_801A66F4 = pal_disc_messages[lbl_801A66B4];
+        lbl_801A66F0 = 6;
+    }
+    if (msg >= 0) {
+        fn_80005EDC();
+        group = &lbl_801A66F4[msg];
+        for (i = 0; i < group->numStrings; i++) {
+            fn_800060D8(320.0 - 0.5 * get_text_width(group->lines[i]),
+                        240.0 - 0.5 * (24.0 * group->numStrings) + 24.0 * i,
+                        10.0f, group->lines[i]);
+        }
+    }
+    fn_8006FDEC();
+    fn_8006FEFC();
+    fn_8006FD1C();
+}
+#define show_message fn_800067B0
+#else
 static inline void show_message(s32 msg) {
     StringGroup *group;
     s32 i;
@@ -466,6 +764,7 @@ static inline void show_message(s32 msg) {
     fn_8006FEFC();
     fn_8006FD1C();
 }
+#endif
 
 static inline BOOL is_done(s32 status, s32 shown) {
     if (status == 0) {

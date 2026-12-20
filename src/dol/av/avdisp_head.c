@@ -264,14 +264,26 @@ void fn_80071ED4(f32 arg0, f32 arg1, s32 arg2) {
 
 #define SET_REG_FIELD(reg, size, shift, val) ((reg) = ((u32)(val) << (shift)) | ((reg) & ~(((1 << (size)) - 1) << (shift))))
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's GX spins on WPAR bit 0 (the write-gather pipe is not empty) before and after every BP register write */
+extern u32 PPCMfwpar(void);
+#endif
 /* WARNING: compiler-diff device, not original code: without opt_lifetimes off / opt_propagation off fn_80072014 differs by 20 / 14 instructions */
 #pragma opt_lifetimes off
 #pragma opt_propagation off
 static inline void WriteBPReg(u32 value) {
     u8 command = 0x61; /* GX_LOAD_BP_REG */
     gx->bpSentNot = 0;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    while (PPCMfwpar() & 1u)
+        ;
+#endif
     GX_WRITE_U8(command);
     GX_WRITE_U32(value);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    while (PPCMfwpar() & 1u)
+        ;
+#endif
 }
 
 void fn_80072014(AvDispColor color) {

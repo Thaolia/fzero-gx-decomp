@@ -37,6 +37,20 @@ extern void fn_80008BEC(void *, int, u32);
 extern u32 OSGetTick(void);
 extern u32 fn_1_156754(u32);
 extern u32 fn_1_A5864(void);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL only: the 12-byte state of the 50 / 60 Hz screen (defined in prog.c), unk_8 gets OSGetEuRgb60Mode(). The console language
+ * (retail fn_8001058C) is not read yet: the host keeps English until the PAL text tables exist (they are still the USA placeholders). */
+struct fn_8_2454_lbl_1_bss_7031C {
+    s16 unk_0;
+    s16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+    s16 unk_8;
+    s16 unk_A;
+};
+extern struct fn_8_2454_lbl_1_bss_7031C lbl_1_bss_7031C;
+extern u32 OSGetEuRgb60Mode(void);
+#endif
 extern u32 fn_1_F7578(void);
 extern u8 lbl_1_bss_8E6B0[308];
 extern void fn_1_14FCE4(void *data, s32 value);
@@ -299,6 +313,9 @@ void _prolog(void) {
 
     fn_1_A7024(55.0f, fn_1_A6FE8(), 0.1f, 90000.0f);
     fn_8006F774(640.0f, 480.0f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    lbl_1_bss_7031C.unk_8 = (s16)OSGetEuRgb60Mode();
+#endif
     fn_1_668();
     fn_1_A8D84();
     fn_80006914(fn_1_D3214);
@@ -364,6 +381,29 @@ void _prolog(void) {
     lbl_801A66B8 = 0;
     _prolog__fzgx_obj_lbl_1_bss_54 = 1;
     fn_8006FFC4(1);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL retail calls its own fn_1_888 here (language codes en gr fr sp it ja, no argument); the host passes the code to the USA twin of the loader */
+    switch (lbl_801A66B4) {
+    case 1:
+        fn_1_814((struct fn_1_814_Arg0 *)"gr");
+        break;
+    case 2:
+        fn_1_814((struct fn_1_814_Arg0 *)"fr");
+        break;
+    case 3:
+        fn_1_814((struct fn_1_814_Arg0 *)"sp");
+        break;
+    case 4:
+        fn_1_814((struct fn_1_814_Arg0 *)"it");
+        break;
+    case 5:
+        fn_1_814((struct fn_1_814_Arg0 *)"ja");
+        break;
+    default:
+        fn_1_814((struct fn_1_814_Arg0 *)"en");
+        break;
+    }
+#else
     switch (lbl_801A66B4) {
     case 0:
         fn_1_814((struct fn_1_814_Arg0 *)"en");
@@ -373,6 +413,7 @@ void _prolog(void) {
         fn_1_814((struct fn_1_814_Arg0 *)"ja");
         break;
     }
+#endif
     fn_80008BEC(_prolog__fzgx_obj_lbl_1_bss_58, 0, 0x20);
     fn_1_44B4();
     fn_1_9FFD8();

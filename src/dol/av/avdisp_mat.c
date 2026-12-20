@@ -1727,6 +1727,10 @@ extern void fn_800723B8(void *list, u32 size);
 extern u32 fn_800723D8(void);
 extern void fn_8007245C(u32);
 extern void fn_80078D60(s32);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's GX spins on WPAR bit 0 (the write-gather pipe is not empty) around the calls that touch the FIFO */
+extern u32 PPCMfwpar(void);
+#endif
 
 /* WARNING: compiler-diff device, not original code: without opt_loop_invariants off fn_80078360 differs by 47 instructions (callee-saved order of p/arg3/i) */
 #pragma opt_loop_invariants off
@@ -1764,7 +1768,15 @@ void *fn_80078360(fn_80078360_Arg0 *arg0, u8 *arg1, fn_80078360_Arg2 *arg2, u8 *
         cond = 1;
     }
     if (cond != 0) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        while (PPCMfwpar() & 1u)
+            ;
+#endif
         fn_8003458C();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        while (PPCMfwpar() & 1u)
+            ;
+#endif
         p = (u8 *)arg0;
         for (i = 0, p = (u8 *)arg0; i < 2; i++, p += 4) {
             if ((arg0->unk_13 & (1 << i)) != 0) {
