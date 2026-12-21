@@ -1782,6 +1782,13 @@ void fn_1_7AA50(f32 time) {
     f32 len;
 
     c = (fn_1_7AA50_Curve *)lbl_1_bss_3BE0->unk_80;
+#ifndef __MWERKS__
+    /* A curve with no key (count 0; why a stage has one is not established, M-163) makes `count - 1` 0xFFFFFFFF: PPC32 wraps it to keys[-1],
+       LP64 reads 16 GiB past keys. No key, no update of the effect state. */
+    if (c[0].count == 0 || c[1].count == 0 || c[2].count == 0 || c[3].count == 0 || c[4].count == 0) {
+        return;
+    }
+#endif
     lo = lbl_1_data_4;
     hi = 0.0f;
     if (lo > c[0].keys[0].time) {
