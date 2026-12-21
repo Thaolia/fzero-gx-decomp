@@ -142,10 +142,19 @@ void fn_80005660(void);
 
 void fn_80005738(void);
 
+#ifndef __MWERKS__
+extern void OSReport(const char *, ...);
+extern uptr lbl_801A6CF0;
+#endif
+
 void fn_800057CC(void) {
     uptr t0;
     t0 = fn_800702E4(3);
     lbl_801A66CC = t0;
+#ifndef __MWERKS__
+    /* M-168: the PAL run faulted on a work block pointer that was not a pool address; one line says what this call stored and where the pool and the arena are */
+    OSReport("fn_800057CC: work block %p, pool base %p, arena lo %p hi %p\n", (void *)t0, (void *)lbl_801A6CF0, OSGetArenaLo(), OSGetArenaHi());
+#endif
     fn_800791A4();
 }
 

@@ -14,6 +14,11 @@ extern OrdTblWork *lbl_801A66CC;
 /* ord_tbl.c: the node pool is sized in PowerPC bytes (0x18000) and holds a half to three quarters of the nodes here;
  * the host keeps its own, twice as large pool and reports the first refusal */
 extern void OSReport(const char *, ...);
+/* The two objects of the USA ord_tbl.c that this PAL/JP unit's callers use: sprite's draw order list (kept out of the shared cache
+ * block, ord_tbl_work.h) and the table _prolog.c hands to fn_1_542C4. Without them here the host link has to pull the USA ord_tbl.o
+ * for them, which brings a second copy of every function of this unit (M-168). */
+u16 fzgx_ord_tbl_order[0x400];
+OrdTblNode lbl_1_bss_64710[0x1000] __attribute__((aligned(16)));
 static u8 fzgx_ord_tbl_pool[0x30000] __attribute__((aligned(16)));
 static u32 fzgx_ord_tbl_full;
 
@@ -446,6 +451,10 @@ void * fn_1_548AC(u32 amount) {
     state->currPtr = previous + amount;
     state = lbl_801A66CC;
     state->currSize -= amount;
+#if !FZGX_RETAIL_LAYOUT
+    /* the pool is rewound every frame and keeps old pointers in node padding, which differ between machines (M-166, ord_tbl.c) */
+    __builtin_memset(previous, 0, amount);
+#endif
     return (void *)(previous);
 }
 /* fzgx:end fn_1_548AC */

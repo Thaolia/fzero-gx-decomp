@@ -1,0 +1,78 @@
+{
+ "name": "fn_1_548AC",
+ "about": "M-166 / M-168: the node allocator of the depth-ordering table hands out 8-aligned memory from a pool that is rewound every frame; the host-only memset gives each node zeroed padding (a node's padding would otherwise carry the high bytes of an old pointer). The PAL/JP unit (font_c_regional.c) is the copy the PAL link uses; it had no memset because the PAL link took the USA ord_tbl.o's fn_1_548AC. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/rel/main_rel/ord_tbl.c",
+   "marker": "fn_1_548AC"
+  },
+  {
+   "label": "pal",
+   "file": "src/rel/main_rel/font_c_regional.c",
+   "marker": "fn_1_548AC"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint32_t u32;",
+   "typedef unsigned char u8;",
+   "#define FZGX_RETAIL_LAYOUT 0",
+   "typedef struct OrdTblWork { u8 *currPtr; u32 currSize; } OrdTblWork;"
+  ],
+  "globals": [
+   "static OrdTblWork work;",
+   "OrdTblWork *lbl_801A66CC = &work;",
+   "static u8 pool[0x400] __attribute__((aligned(16)));",
+   "static int full_calls;"
+  ],
+  "stubs": [
+   "void fzgx_ord_tbl_report_full(u32 size) { (void)size; full_calls++; }"
+  ]
+ },
+ "main": [
+  "    memset(pool, 0xAB, sizeof pool);",
+  "    work.currPtr = pool; work.currSize = sizeof pool;",
+  "    u8 *p = fn_1_548AC(0x9A);",
+  "    int bad = 0;",
+  "    for (int i = 0; i < 0xA0; i++) if (p[i] != 0) bad++;",
+  "    u8 *q = fn_1_548AC(0x1000);",
+  "    printf(\"first=%d stale=%d second=%s full_calls=%d size_left=%u\\n\", (int)(p == pool), bad, q ? \"non-null\" : \"null\", full_calls, work.currSize);",
+  "    return 0;"
+ ],
+ "variants": {
+  "nomemset": {
+   "strip": [
+    "#if !FZGX_RETAIL_LAYOUT\\n(?:(?!#endif).)*__builtin_memset(?:(?!#endif).)*#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "zeroed",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "first=1 stale=0 second=null full_calls=1 size_left=864"
+    ]
+   }
+  },
+  {
+   "name": "nomemset",
+   "variant": "nomemset",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "first=1 stale=160 second=null full_calls=1 size_left=864"
+    ]
+   }
+  }
+ ]
+}

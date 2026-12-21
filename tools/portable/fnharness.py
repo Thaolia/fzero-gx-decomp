@@ -332,6 +332,23 @@ def selftest(root):
              "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res))
     except SpecError as e:
         case("fixture fn_1_7AA50 loads and runs", False, str(e))
+
+    fx = FIXTURES / "fn_1_548AC.json"
+    try:
+        spec = load_spec(fx)
+        res = run_spec(spec, root)
+        case("fixture fn_1_548AC: every run (USA ord_tbl.c + PAL font_c_regional.c, zeroed / no memset) is as expected in the tree",
+             all(r[2] for r in res) and len(res) >= 4, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
+        old = json.loads(json.dumps(spec))
+        for r in old["runs"]:
+            if r.get("variant", "as-is") == "as-is":
+                r["variant"] = "nomemset"
+        res = run_spec(old, root)
+        shown = [r for r in res if not r[2]]
+        case("fixture fn_1_548AC on the text without the memset: the zeroed expectation FAILS (160 stale bytes)",
+             len(shown) >= 2 and all("lacks 'first=1 stale=0 " in r[3] for r in shown), "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res))
+    except SpecError as e:
+        case("fixture fn_1_548AC loads and runs", False, str(e))
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "-h"], capture_output=True, text=True)
     case("-h exits 0", r.returncode == 0 and "fnharness" in r.stdout, r.stdout + r.stderr)
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "--nope"], capture_output=True, text=True)
