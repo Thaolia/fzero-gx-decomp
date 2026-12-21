@@ -213,8 +213,16 @@ static BOOL IsInitialized;
 static vu32 retraceCount; // fzgx-allow: S2 SDK asynchronous state
 static vu32 flushFlag; // fzgx-allow: S2 SDK asynchronous state
 static OSThreadQueue retraceQueue;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL host: the four VI_pal42_r* files are whole copies of vi.c and their live functions are split between them (the callback setters in r1,
+ * VIInit in r2, getCurrentFieldEvenOdd in r3, VIGetTvFormat in r4), so the state they hand to each other is ONE common object: the linker merges the
+ * tentative definitions whichever subset of the four the link takes. Retail has one object (lbl_801A6934 ..). */
+__attribute__((common)) VIRetraceCallback PreCB;
+__attribute__((common)) VIRetraceCallback PostCB;
+#else
 static VIRetraceCallback PreCB;
 static VIRetraceCallback PostCB;
+#endif
 static u32 encoderType;
 static s16 displayOffsetH;
 static s16 displayOffsetV;
@@ -222,8 +230,14 @@ static vu32 changeMode; // fzgx-allow: S2 SDK asynchronous state
 static vu64 changed; // fzgx-allow: S2 SDK asynchronous state
 static vu32 shdwChangeMode; // fzgx-allow: S2 SDK asynchronous state
 static vu64 shdwChanged; // fzgx-allow: S2 SDK asynchronous state
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL host: shared with the other VI_pal42_r* files, see PreCB (written by VIInit / the retrace handler of r2, read by r3 and r4) */
+__attribute__((common)) timing_s *CurrTiming;
+__attribute__((common)) u32 CurrTvMode;
+#else
 static timing_s *CurrTiming;
 static u32 CurrTvMode;
+#endif
 static u32 NextBufAddr;
 static u32 CurrBufAddr;
 static u32 FBSet;

@@ -1,0 +1,106 @@
+{
+ "notes": "PAL main_rel fn_1_72980 vs host_frame_demo.c: _savegpr_27 / _restgpr_27 only (r3 must survive the helper)",
+ "function": {
+  "host": "fn_1_72980",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "obj"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "sel": [
+   0,
+   1,
+   2
+  ],
+  "n0": [
+   0,
+   1,
+   3
+  ],
+  "n1": [
+   0,
+   2
+  ],
+  "n2": [
+   1,
+   4
+  ]
+ },
+ "objects": {
+  "obj": {
+   "scratch": true,
+   "size": 256,
+   "c_decl": "FrameObj obj;",
+   "host": "obj",
+   "fields": {
+    "sel": {
+     "off": 220,
+     "kind": "s32",
+     "host": "$.sel"
+    }
+   }
+  },
+  "tab": {
+   "retail": "lbl_1_data_1D9B8",
+   "size": 18,
+   "host": "lbl_1_data_1D9B8",
+   "define": true,
+   "fields": {
+    "n0": {
+     "off": 5,
+     "kind": "u8",
+     "host": "$[5]"
+    },
+    "n1": {
+     "off": 11,
+     "kind": "u8",
+     "host": "$[11]"
+    },
+    "n2": {
+     "off": 17,
+     "kind": "u8",
+     "host": "$[17]"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "obj",
+   "field": "sel",
+   "value": "$sel"
+  },
+  {
+   "object": "tab",
+   "field": "n0",
+   "value": "$n0"
+  },
+  {
+   "object": "tab",
+   "field": "n1",
+   "value": "$n1"
+  },
+  {
+   "object": "tab",
+   "field": "n2",
+   "value": "$n2"
+  }
+ ],
+ "compare": [],
+ "callees": {
+  "fn_80073778": {
+   "module": "main",
+   "args": [
+    "ptr",
+    "s32"
+   ],
+   "ret": "void"
+  }
+ }
+}

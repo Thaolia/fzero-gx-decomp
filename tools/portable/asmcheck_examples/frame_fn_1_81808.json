@@ -1,0 +1,111 @@
+{
+ "notes": "PAL main_rel fn_1_81808 vs host_frame_demo.c: callee effect memcpy (the DOL's fn_80008BA8, host name memcpy)",
+ "function": {
+  "host": "fn_1_81808",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "dst"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "a": [
+   0,
+   127,
+   255
+  ],
+  "b": [
+   1,
+   128
+  ]
+ },
+ "objects": {
+  "dst": {
+   "scratch": true,
+   "size": 4,
+   "c_decl": "unsigned char dst[4];",
+   "host": "dst",
+   "fields": {
+    "b": {
+     "off": 0,
+     "kind": "bytes",
+     "len": 4
+    }
+   }
+  },
+  "tab": {
+   "retail": "lbl_1_data_2065C",
+   "size": 1024,
+   "host": "lbl_1_data_2065C",
+   "define": true,
+   "init_from_retail": true,
+   "check_initial": true,
+   "fields": {
+    "n0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$[0]"
+    },
+    "n1": {
+     "off": 1,
+     "kind": "u8",
+     "host": "$[1]"
+    },
+    "n2": {
+     "off": 2,
+     "kind": "u8",
+     "host": "$[2]"
+    },
+    "n3": {
+     "off": 3,
+     "kind": "u8",
+     "host": "$[3]"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "tab",
+   "field": "n0",
+   "value": "$a"
+  },
+  {
+   "object": "tab",
+   "field": "n1",
+   "value": "$b"
+  },
+  {
+   "object": "tab",
+   "field": "n2",
+   "value": "$a"
+  },
+  {
+   "object": "tab",
+   "field": "n3",
+   "value": "$b"
+  }
+ ],
+ "compare": [
+  "dst",
+  "tab"
+ ],
+ "callees": {
+  "fn_80008BA8": {
+   "module": "main",
+   "host": "memcpy",
+   "proto": "void *memcpy(void *d, const void *s, unsigned long n)",
+   "args": [
+    "ptr",
+    "ptr",
+    "u32"
+   ],
+   "ret": "ptr",
+   "effect": "memcpy"
+  }
+ }
+}

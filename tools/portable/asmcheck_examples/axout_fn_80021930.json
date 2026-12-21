@@ -1,0 +1,188 @@
+{
+ "notes": "PAL AXOut fn_80021930 (host fn_80021930)",
+ "function": {
+  "host": "fn_80021930",
+  "args": [
+   {
+    "kind": "u32",
+    "value": "$arg"
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "idx": [
+   0,
+   1,
+   2
+  ],
+  "mode": [
+   0,
+   1
+  ],
+  "arg": [
+   0,
+   7
+  ]
+ },
+ "host_prelude": "u32 fzgx_platform_mmu_handle(const void *p) { unsigned long a = (unsigned long)p, b = (unsigned long)lbl_80162F00; return (a >= b && a < b + 0xA00) ? (u32)(0x80162F00 + (a - b)) : (u32)a; }",
+ "objects": {
+  "lbl_80162F00": {
+   "at": "main:0x80162F00",
+   "size": 2560,
+   "module": "main",
+   "host": "lbl_80162F00"
+  },
+  "lbl_801A9FD0": {
+   "at": "main:0x801A9FD0",
+   "size": 4,
+   "module": "main",
+   "host": "lbl_801A6B10",
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_801AA000": {
+   "at": "main:0x801AA000",
+   "size": 4,
+   "module": "main",
+   "host": "lbl_801AA000",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_801A6B20": {
+   "at": "main:0x801A9FE8",
+   "size": 4,
+   "module": "main",
+   "host": "lbl_801A6B20",
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_801A9FD0",
+   "field": "v",
+   "value": "$idx"
+  },
+  {
+   "object": "lbl_801AA000",
+   "field": "v",
+   "value": "$mode"
+  }
+ ],
+ "compare": [
+  "lbl_801A9FD0",
+  "lbl_801AA000",
+  "lbl_801A6B20"
+ ],
+ "callees": {
+  "OSGetTime": {
+   "module": "main",
+   "args": [],
+   "ret": "s32",
+   "proto": "OSTime OSGetTime(void)",
+   "returns": {
+    "counter": [
+     1,
+     1
+    ]
+   }
+  },
+  "fn_80023854": {
+   "module": "main",
+   "host": "fn_80022BF4",
+   "args": [
+    "u32"
+   ],
+   "ret": "u32",
+   "returns": 0,
+   "proto": "u32 fn_80023854(u32 a0)"
+  },
+  "fn_80022028": {
+   "module": "main",
+   "args": [],
+   "ret": "u32",
+   "returns": 0
+  },
+  "fn_80021200": {
+   "module": "main",
+   "args": [],
+   "ret": "ptr",
+   "returns": "0x12345600",
+   "proto": "u8 *fn_80021200(void)"
+  },
+  "DSPSendMailToDSP": {
+   "module": "main",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "DSPCheckMailToDSP": {
+   "module": "main",
+   "args": [],
+   "ret": "u32",
+   "returns": 0
+  },
+  "fn_80020800": {
+   "module": "main",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_80020FA4": {
+   "module": "main",
+   "args": [],
+   "ret": "u32",
+   "returns": 0
+  },
+  "fn_8002123C": {
+   "module": "main",
+   "args": [
+    "ptr",
+    "ptr"
+   ],
+   "ret": "void"
+  },
+  "AIInitDMA": {
+   "module": "main",
+   "args": [
+    "u32",
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_800224E4": {
+   "module": "main",
+   "args": [],
+   "ret": "u32",
+   "returns": 0
+  },
+  "fn_800235D4": {
+   "module": "main",
+   "args": [],
+   "ret": "u32",
+   "returns": 0,
+   "proto": "uptr fn_800235D4(void)"
+  }
+ },
+ "ignore_writes": [
+  "lbl_80160C80"
+ ]
+}

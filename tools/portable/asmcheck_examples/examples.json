@@ -1,0 +1,668 @@
+[
+ {
+  "name": "title_fn_8_2494",
+  "about": "PAL title: update hook of the 50/60 Hz screen (the worked example of docs/ASMCHECK.md)",
+  "function": "fn_8_2494",
+  "module": "title",
+  "host": "src/rel/title/title.c",
+  "include": [
+   "src/rel/title"
+  ],
+  "spec": "title_fn_8_2494.json",
+  "mutations": [
+   {
+    "name": "constant_9A_9B",
+    "replace": [
+     [
+      "lbl_1_bss_96A = 0x9A;",
+      "lbl_1_bss_96A = 0x9B;"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "split_roots_title_fn_8_2494",
+  "about": "--root = the tree that has config/, orig/ and build/ (the main tree), --host-root = the work copy whose host C and headers are compiled (gap 6); without --build-root it runs with the default roots",
+  "function": "fn_8_2494",
+  "module": "title",
+  "host": "src/rel/title/title.c",
+  "include": [
+   "src/rel/title"
+  ],
+  "spec": "title_fn_8_2494.json",
+  "mutations": [
+   {
+    "name": "constant_9A_9B",
+    "replace": [
+     [
+      "lbl_1_bss_96A = 0x9A;",
+      "lbl_1_bss_96A = 0x9B;"
+     ]
+    ]
+   }
+  ],
+  "gaps": [
+   6
+  ],
+  "split_roots": true
+ },
+ {
+  "name": "title_fn_8_2454",
+  "about": "PAL title: float argument from .rodata, a call guarded by a branch",
+  "function": "fn_8_2454",
+  "module": "title",
+  "host": "src/rel/title/title.c",
+  "include": [
+   "src/rel/title"
+  ],
+  "spec": "title_fn_8_2454.json",
+  "mutations": [
+   {
+    "name": "guard_2_3",
+    "replace": [
+     [
+      "fn_8006CE1C(lbl_8_rodata_C);\n    if (lbl_1_bss_7031C.unk_6 != 2) {",
+      "fn_8006CE1C(lbl_8_rodata_C);\n    if (lbl_1_bss_7031C.unk_6 != 3) {"
+     ]
+    ]
+   },
+   {
+    "name": "float_argument",
+    "replace": [
+     [
+      "fn_8006CE1C(lbl_8_rodata_C);\n    if (lbl_1_bss_7031C.unk_6 != 2) {",
+      "fn_8006CE1C(lbl_8_rodata_C + 1.0f);\n    if (lbl_1_bss_7031C.unk_6 != 2) {"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "title_fn_8_5C14",
+  "about": "PAL title: language code tables, 209 instructions with loops, 8 x ~1200 cases",
+  "function": "fn_8_5C14",
+  "module": "title",
+  "host": "src/rel/title/title.c",
+  "include": [
+   "src/rel/title"
+  ],
+  "spec_script": "make_title_fn_8_5C14_spec.py",
+  "script_args": [
+   "--random",
+   "100"
+  ],
+  "script_roots": true,
+  "mutations": [
+   {
+    "name": "german_table_a_shorter",
+    "replace": [
+     [
+      "63, 65},",
+      "61, 65},"
+     ]
+    ]
+   },
+   {
+    "name": "symbol_table_shorter",
+    "replace": [
+     [
+      "FIND_CODE(key, title_pal_code_f, 22, title_pal_res_f)",
+      "FIND_CODE(key, title_pal_code_f, 18, title_pal_res_f)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "font_fn_1_4A140",
+  "about": "PAL main_rel: character advance; in no symbols.txt (found through the asm listing); retail-only __cvt_fp2unsigned call dropped by normalize (gaps 3, 4)",
+  "gaps": [
+   3,
+   4
+  ],
+  "function": "fn_1_4A140",
+  "module": "main_rel",
+  "host": "src/rel/main_rel/font.c",
+  "include": [
+   "src/rel/main_rel"
+  ],
+  "spec_script": "make_font_fn_1_4A140_spec.py",
+  "mutations": [
+   {
+    "name": "run_0x86FF_0x86FE",
+    "replace": [
+     [
+      "if (ch >= 0x86A0 && ch <= 0x86FF) {",
+      "if (ch >= 0x86A0 && ch <= 0x86FE) {"
+     ]
+    ]
+   },
+   {
+    "name": "font_33_wrong_table",
+    "replace": [
+     [
+      "case 33: entry = fzgx_pal_kern_16E0; break;",
+      "case 33: entry = fzgx_pal_kern_17B8; break;"
+     ]
+    ]
+   },
+   {
+    "name": "kern_shift_16_15",
+    "replace": [
+     [
+      "adv = ((u32)(s32)entry->x << 16) | (u32)(s32)entry->width;",
+      "adv = ((u32)(s32)entry->x << 15) | (u32)(s32)entry->width;"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "font_fn_1_4B1D4",
+  "about": "PAL main_rel: text measuring, 348 instructions, psq frame saves of f26..f31, _savegpr_22 with live arguments, callees that symbols.txt lacks (`at`); round 12's F4 proof (gaps 1, 2, 3)",
+  "gaps": [
+   1,
+   2,
+   3
+  ],
+  "function": "fn_1_4B1D4",
+  "module": "main_rel",
+  "gen_script": "make_font_fn_1_4B1D4.py",
+  "gen_args": [
+   "--font-c",
+   "{host_root}/src/rel/main_rel/font.c",
+   "--rot",
+   "1"
+  ],
+  "tool_args": [
+   "--max-cases",
+   "20000"
+  ],
+  "mutations": [
+   {
+    "name": "latin_0xA0_0xA1",
+    "replace": [
+     [
+      "if ((u16)c >= 0xA0) {",
+      "if ((u16)c >= 0xA1) {"
+     ]
+    ]
+   },
+   {
+    "name": "latin_below_first",
+    "replace": [
+     [
+      "latin < (u32)font->first",
+      "latin <= (u32)font->first"
+     ]
+    ]
+   },
+   {
+    "name": "image_test_inverted",
+    "replace": [
+     [
+      "font->image != -1 && (latin",
+      "font->image == -1 && (latin"
+     ]
+    ]
+   },
+   {
+    "name": "upper_plus_one",
+    "replace": [
+     [
+      "c = (u8)fn_1_4E3D0((u8)c);\n        }\n#else",
+      "c = (u8)fn_1_4E3D0((u8)c) + 1;\n        }\n#else"
+     ]
+    ]
+   },
+   {
+    "name": "result_minus_two",
+    "replace": [
+     [
+      "return -1.0f;",
+      "return -2.0f;"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "font_fn_1_4B1D4_branch_names",
+  "about": "the same, without the \"at\" keys: fn_1_4A140 / fn_1_4E3D0 / fn_1_4E440 are in no PAL symbols.txt and are found through the `bl` instructions (gap 3)",
+  "gaps": [
+   3
+  ],
+  "function": "fn_1_4B1D4",
+  "module": "main_rel",
+  "gen_script": "make_font_fn_1_4B1D4.py",
+  "gen_args": [
+   "--font-c",
+   "{host_root}/src/rel/main_rel/font.c",
+   "--rot",
+   "1"
+  ],
+  "tool_args": [
+   "--max-cases",
+   "20000"
+  ],
+  "mutations": [
+   {
+    "name": "latin_0xA0_0xA1",
+    "replace": [
+     [
+      "if ((u16)c >= 0xA0) {",
+      "if ((u16)c >= 0xA1) {"
+     ]
+    ]
+   }
+  ],
+  "spec_patch": {
+   "callees": {
+    "fn_1_4A140": {
+     "at": null
+    },
+    "fn_1_4E3D0": {
+     "at": null
+    },
+    "fn_1_4E440": {
+     "at": null
+    }
+   }
+  },
+  "expect": {
+   "rc": 0,
+   "text": "callee fn_1_4A140 .*\\[branch\\][\\s\\S]*asmcheck: PASS"
+  }
+ },
+ {
+  "name": "axout_fn_80021930",
+  "about": "PAL DOL function (module main): SDA base derived from __init_registers, callee fn_80023854 resolved from the branch (gap 5)",
+  "gaps": [
+   3,
+   5
+  ],
+  "function": "fn_80021930",
+  "module": "main",
+  "host": "src/dol/ax/AXOut.c",
+  "spec": "axout_fn_80021930.json",
+  "mutations": [
+   {
+    "name": "wrap_3_2",
+    "replace": [
+     [
+      "lbl_801A6B10 = lbl_801A6B10 % 3;",
+      "lbl_801A6B10 = lbl_801A6B10 % 2;"
+     ]
+    ]
+   },
+   {
+    "name": "extra_block_0x780_0x500",
+    "replace": [
+     [
+      "define AXOUT_EXTRA_BLOCK 0x780",
+      "define AXOUT_EXTRA_BLOCK 0x500"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "skeleton_main_and_intra_rel",
+  "type": "skeleton",
+  "about": "--skeleton lists callees that have no relocation record and leaves out frame helpers; accepts module main (gaps 1, 3, 5)",
+  "gaps": [
+   1,
+   3,
+   5
+  ],
+  "function": "fn_1_7C1E8",
+  "module": "main_rel",
+  "callees": [
+   "fn_1_4630",
+   "memset"
+  ],
+  "absent_callees": [
+   "_savegpr_26",
+   "_restgpr_26"
+  ]
+ },
+ {
+  "name": "skeleton_main",
+  "type": "skeleton",
+  "function": "fn_80021930",
+  "module": "main",
+  "callees": [
+   "OSGetTime",
+   "fn_80023854",
+   "AIInitDMA"
+  ],
+  "gaps": [
+   5
+  ]
+ },
+ {
+  "name": "frame_fn_1_7C1E8",
+  "about": "PAL main_rel: stfd+psq_st frame save, bl _savegpr_26 / _restgpr_26 keeping r3, intra-module bl, memset effect, a 3-field pkt (5 logged values for 4 arguments) and an ign argument (gaps 1, 2, 7)",
+  "gaps": [
+   1,
+   2,
+   3,
+   7
+  ],
+  "function": "fn_1_7C1E8",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "spec": "frame_fn_1_7C1E8.json",
+  "mutations": [
+   {
+    "name": "memset_value",
+    "replace": [
+     [
+      "memset(p->block, 0xFF, 4)",
+      "memset(p->block, 0xFE, 4)"
+     ]
+    ]
+   },
+   {
+    "name": "memset_size",
+    "replace": [
+     [
+      "memset(p->block, 0xFF, 4)",
+      "memset(p->block, 0xFF, 3)"
+     ]
+    ]
+   },
+   {
+    "name": "half_word_store",
+    "replace": [
+     [
+      "p->b = 0x2000;",
+      "p->b = 0x2001;"
+     ]
+    ]
+   },
+   {
+    "name": "pkt_wrong_offset",
+    "replace": [
+     [
+      "4, &lbl_1_data_1EF5C, 0x68",
+      "4, (char *)&lbl_1_data_1EF5C + 4, 0x68"
+     ]
+    ]
+   },
+   {
+    "name": "handle_argument",
+    "replace": [
+     [
+      "fn_1_4630(lbl_801A6410, 4,",
+      "fn_1_4630(lbl_801A6410 + 1, 4,"
+     ]
+    ]
+   },
+   {
+    "name": "ignored_argument_may_change",
+    "replace": [
+     [
+      "&lbl_1_data_1EF5C, 0x68",
+      "&lbl_1_data_1EF5C, 0x69"
+     ]
+    ],
+    "expect": {
+     "rc": 0
+    }
+   }
+  ]
+ },
+ {
+  "name": "refuse_paired_single_data",
+  "about": "a function that uses paired singles as DATA (psq_l f2, 0x7c(r3) ...) is still refused (gap 2)",
+  "gaps": [
+   2
+  ],
+  "function": "fn_1_27DE4",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "expect": {
+   "rc": 2,
+   "text": "UNSUPPORTED opcode[\\s\\S]*psq_l[\\s\\S]*not a frame save"
+  }
+ },
+ {
+  "name": "memcpy_fn_1_81808",
+  "about": "callee effect memcpy: the DOL memcpy is the spec's stub (host name memcpy); its copy must reach both sides' objects",
+  "gaps": [
+   7
+  ],
+  "function": "fn_1_81808",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "spec": "frame_fn_1_81808.json",
+  "mutations": [
+   {
+    "name": "size_4_3",
+    "replace": [
+     [
+      "memcpy(dst, lbl_1_data_2065C, 4)",
+      "memcpy(dst, lbl_1_data_2065C, 3)"
+     ]
+    ]
+   },
+   {
+    "name": "source_plus_1",
+    "replace": [
+     [
+      "memcpy(dst, lbl_1_data_2065C, 4)",
+      "memcpy(dst, lbl_1_data_2065C + 1, 4)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "frame_fn_1_72980",
+  "about": "PAL main_rel: only bl _savegpr_27 / _restgpr_27, r3 kept in r27 (gap 1 in isolation)",
+  "gaps": [
+   1
+  ],
+  "function": "fn_1_72980",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "spec": "frame_fn_1_72980.json",
+  "mutations": [
+   {
+    "name": "stride_0x20_0x24",
+    "replace": [
+     [
+      "(char *)p + 0x20 * i",
+      "(char *)p + 0x24 * i"
+     ]
+    ]
+   },
+   {
+    "name": "bound_index",
+    "replace": [
+     [
+      "p->sel * 6 + 5",
+      "p->sel * 6 + 11"
+     ]
+    ]
+   },
+   {
+    "name": "index_argument",
+    "replace": [
+     [
+      "0x20 * i, i)",
+      "0x20 * i, i + 1)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "host_named_proto_fn_1_72980",
+  "about": "a callee whose HOST function has another name than the retail one, with a prototype that names the host function (gap 7)",
+  "gaps": [
+   7
+  ],
+  "function": "fn_1_72980",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "spec": "frame_fn_1_72980.json",
+  "host_edit": [
+   [
+    "fn_80073778",
+    "fn_host_73778"
+   ]
+  ],
+  "spec_patch": {
+   "callees": {
+    "fn_80073778": {
+     "host": "fn_host_73778",
+     "proto": "void fn_host_73778(void *element, int index)"
+    }
+   }
+  },
+  "mutations": [
+   {
+    "name": "index_argument",
+    "replace": [
+     [
+      "0x20 * i, i)",
+      "0x20 * i, i + 1)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "function": "fn_1_7C1E8",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "spec": "frame_fn_1_7C1E8.json",
+  "spec_patch": {
+   "callees": {
+    "fn_1_4630": {
+     "returns": {
+      "values": [
+       1610616832,
+       1610616848
+      ],
+      "alloc": null
+     }
+    },
+    "memset": {
+     "effect": null,
+     "returns": 0
+    }
+   },
+   "objects": {
+    "blk1": null,
+    "blk2": null
+   },
+   "compare": [
+    "ent",
+    "d"
+   ]
+  },
+  "name": "frame_fn_1_7C1E8_unregistered_error",
+  "about": "a returned pointer into no registered object is a difference by default (gap 7)",
+  "gaps": [
+   7
+  ],
+  "expect": {
+   "rc": 1,
+   "text": "points into no registered object"
+  }
+ },
+ {
+  "function": "fn_1_7C1E8",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "spec": "frame_fn_1_7C1E8.json",
+  "spec_patch": {
+   "callees": {
+    "fn_1_4630": {
+     "returns": {
+      "values": [
+       1610616832,
+       1610616848
+      ],
+      "alloc": null
+     }
+    },
+    "memset": {
+     "effect": null,
+     "returns": 0
+    }
+   },
+   "objects": {
+    "blk1": null,
+    "blk2": null
+   },
+   "compare": [
+    "ent",
+    "d"
+   ],
+   "unregistered": "ok"
+  },
+  "name": "frame_fn_1_7C1E8_unregistered_ok",
+  "about": "\"unregistered\": \"ok\": not compared by value, counted in the report (gap 7)",
+  "gaps": [
+   7
+  ],
+  "expect": {
+   "rc": 0,
+   "text": "not compared by value"
+  },
+  "mutations": [
+   {
+    "name": "memset_value",
+    "replace": [
+     [
+      "memset(p->block, 0xFF, 4)",
+      "memset(p->block, 0xFE, 4)"
+     ]
+    ]
+   },
+   {
+    "name": "null_instead_of_pointer",
+    "replace": [
+     [
+      "p->block = fn_1_4630(lbl_801A6410, 4, &lbl_1_data_1EF5C, 0x68);",
+      "p->block = 0; fn_1_4630(lbl_801A6410, 4, &lbl_1_data_1EF5C, 0x68);"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sda_bases",
+  "type": "sda",
+  "about": "r2 / r13 of the DOL, derived from __init_registers, against the @sda21 references (gap 5)",
+  "versions": [
+   "GFZE01",
+   "GFZP01",
+   "GFZJ01"
+  ],
+  "refused": [
+   "GFZJ01"
+  ]
+ },
+ {
+  "name": "ppc_selftest",
+  "type": "selftest",
+  "about": "asmcheck_ppc.py --selftest: the recognisers of paired-single frame saves and MWCC frame helpers accept the real shapes and refuse hand-made near misses (gaps 1, 2)",
+  "gaps": [
+   1,
+   2
+  ]
+ }
+]

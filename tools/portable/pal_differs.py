@@ -88,7 +88,7 @@ import pal_ownership as po  # noqa: E402
 import version_manifest as vm  # noqa: E402
 
 ROOT = vm.ROOT
-TOOL_VERSION = 4
+TOOL_VERSION = 5
 # What paltwin.py may count as "the two retail files hold the same values". Never: `-16B` (only a 16-byte prefix compared), regalloc and
 # sched (not proved), line (an assert's line number), same-address (a name at the same offset, no bytes compared).
 EQUIVALENT_KINDS = ("rodata-shift", "data-shift", "pool-shift", "twin-renamed", "nop")                  # constants (.rodata, .sdata2) and twins
@@ -425,7 +425,7 @@ def version_arms(files_symbols, version, twins=None):
 # --- the value proof: paltwin.py -----------------------------------------------------------------------------------------
 
 SAME_CALLEES = {}        # id(row) -> callees both versions name alike (for the report, not serialized)
-DATA_FINDINGS = ("data reference differs", "address of other data", "rodata/data value differs")
+DATA_FINDINGS = ("data reference differs", "address of other data", "rodata/data value differs", "pool-value")
 
 
 def revoke_data_arm(row, why):
@@ -450,7 +450,9 @@ def refine_with_paltwin(rows, version):
     root = BUILD_ROOT.resolve().parent
     by_mod = collections.defaultdict(list)
     for r in rows:
-        if r["kind"] == "code" and r["class"] == "differs" and r.get("asm_diff") and r["usa"] and r["pal"]:
+        # an `identical` row has the same instruction TEXT, which says nothing about the constants behind a pool base register: it is judged too,
+        # and only a `pool-value` finding (another constant read at the same displacement) takes it back to `differs`
+        if r["kind"] == "code" and r["usa"] and r["pal"] and (r["class"] == "differs" and r.get("asm_diff") or r["class"] == "identical"):
             by_mod[r["module"]].append(r)
     status = {}
     for m, rs in sorted(by_mod.items()):
@@ -465,6 +467,13 @@ def refine_with_paltwin(rows, version):
             if hit is None:
                 continue
             verdict, cos, real, renamed, same = hit
+            if r["class"] == "identical":
+                values = [x for x in real if x.startswith("pool-value")]
+                if values:
+                    r["class"] = "differs"
+                    r["twin"] = {"verdict": verdict, "kinds": dict(sorted(cos.items())), "real": len(real), "first_real": [x[:240] for x in values[:2]]}
+                    r["evidence"].append("paltwin: the retail instruction text is equal but %d load(s) read another value (first: %s)" % (len(values), values[0][:200]))
+                continue
             r["twin"] = {"verdict": verdict, "kinds": dict(sorted(cos.items())), "real": len(real)}
             if renamed:
                 r["twin"]["callees_renamed"] = [list(x) for x in renamed]

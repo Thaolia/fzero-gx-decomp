@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PowerPC (Gekko, no paired singles) interpreter for asmcheck.py: decodes the retail words of one function and runs them.
+"""PowerPC (Gekko; paired singles only as MWCC frame saves) interpreter for asmcheck.py: decodes the retail words of one function and runs them.
 
 Instructions are decoded from the 32-bit words of the REL; the relocation records patch the immediate (@ha/@l/@h) or the branch
 target (REL24/REL14) exactly as the loader does, so no symbol name is ever interpreted. Everything is decoded before the first
@@ -17,14 +17,18 @@ Supported (everything else raises Unsupported with the opcode name and address):
             stfd stfdu stfdx stfdux stfiwx
   float     fmr fneg fabs fnabs frsp fctiw fctiwz fadd fsub fmul fdiv (+ the s forms) fmadd fmsub fnmadd fnmsub (+ s) fsel
   special   mflr mtlr mfctr mtctr mfxer mtxer mfcr mtcrf; sync isync eieio (no-ops: one thread)
-Not supported (named, address given): paired singles (psq_l/psq_st/ps_*), fres/frsqrte (Gekko's table, a port function), sc/rfi,
+  paired    psq_l / psq_st ONLY as MWCC's frame saves of f14..f31 (qr0, W=0, off r1, each paired with an stfd / lfd of the same register 8
+            bytes lower: checked over the whole function, anything else is refused); ps1 is not modelled (stored as 0.0f, read back unused)
+  helpers   `bl` to MWCC's _savegpr_N / _restgpr_N / _savefpr_N / _restfpr_N (recognised by the words at the call target in the DOL: only
+            `stw|lwz|stfd|lfd rK, (K-32)*size(r11)` for K = N..31 and `blr`) run inline as the real code: no log event, no register is poisoned
+Not supported (named, address given): other paired singles (ps_*, psq_lx, psq_lu...), fres/frsqrte (Gekko's table, a port function), sc/rfi,
 mfmsr/mtmsr, mftb, mfspr/mtspr other than LR/CTR/XER, lwarx/stwcx., dcbz/dcbf/dcbst/icbi, lswi/stswi, mffs/mtfs*, mcrxr, fsqrt.
 
 Model notes (what is NOT modelled): XER.SO/OV (always 0), FPSCR, exceptions and alignment traps, floating-point rounding
 modes (round to nearest), denormal flush; fmadds/fnmadds round once to double then once to single (the hardware rounds once);
 division by zero and the INT_MIN/-1 case stop the run (undefined on PowerPC). Registers not set by the spec hold poison values;
 after a stub call r0, r4-r12, f0, f(n>=1 not used for the return), cr0-cr1, cr5-cr7 and ctr are poisoned, as a real callee may
-clobber them.
+clobber them (not after a frame helper, which only moves the saved registers).
 """
 import math
 import struct
@@ -164,11 +168,12 @@ def decode(words, start, func_off, relocs, target_of, asm=None):
     offset: Reloc}, and of `asm`, {text offset: (text, bytes)}); target_of(Reloc) -> fake address. Returns {address: closure(State)}."""
     code, bad = {}, []
     lo, hi = start, start + 4 * len(words)
+    psq = _frame_psq(words)
     for idx, w in enumerate(words):
         pc = start + 4 * idx
         off = func_off + 4 * idx
         try:
-            code[pc] = _one(w, pc, relocs.get(off), relocs.get(off + 2), target_of, lo, hi)
+            code[pc] = _one(w, pc, relocs.get(off), relocs.get(off + 2), target_of, lo, hi, psq.get(idx))
         except Unsupported as e:
             bad.extend((pc if a == 0 else a, w, m, r) for a, _, m, r in e.items)
     if bad:
@@ -202,7 +207,7 @@ def _setcrf(st, n, bits):
     st.cr = (st.cr & ~(0xF << sh) & M32) | (bits << sh)
 
 
-def _one(w, pc, rb, rh, target_of, lo, hi):
+def _one(w, pc, rb, rh, target_of, lo, hi, psq=None):
     op = w >> 26
     D = (w >> 21) & 31
     A = (w >> 16) & 31
@@ -289,8 +294,12 @@ def _one(w, pc, rb, rh, target_of, lo, hi):
         return _dform(op, w, D, A, simm, pc, nope)
     if 48 <= op <= 55:
         return _fdform(op, D, A, simm)
-    if op in (56, 57, 60, 61, 4):
-        nope("psq_l/psq_st/paired single", "paired singles are not modelled")
+    if op in (56, 57, 60, 61):
+        if psq is not True:
+            nope("psq_l" if op in (56, 57) else "psq_st", psq or "not an MWCC frame save of f14..f31")
+        return _psq_frame(op == 56, D, A, w & 0xFFF)
+    if op == 4:
+        nope("paired single", "paired singles are not modelled")
 
     # ---------------------------------------------------------------- rotate
     if op in (20, 21, 23):
@@ -369,6 +378,60 @@ def _one(w, pc, rb, rh, target_of, lo, hi):
     if op == 17:
         nope("sc")
     nope("opcode %d" % op)
+
+
+
+def _frame_psq(words):
+    """{word index: True | reason}: which psq_l / psq_st words are MWCC paired-single FRAME SAVES. A frame save is `psq_st fK, d(r1), 0, qr0`
+    (W=0, I=0, 14 <= K <= 31) with `stfd fK, d-8(r1)` earlier in the function, and `psq_l fK, d(r1), 0, qr0` with `lfd fK, d-8(r1)` later and
+    the same-offset psq_st. Anything else is refused with the reason: paired singles used as data are not modelled."""
+    out = {}
+    stfd, lfd, st = {}, {}, set()
+    for i, w in enumerate(words):
+        op, d, a = w >> 26, (w >> 21) & 31, (w >> 16) & 31
+        if op == 54 and a == 1:
+            stfd.setdefault((d, sx16(w)), i)
+        elif op == 50 and a == 1:
+            lfd.setdefault((d, sx16(w)), []).append(i)
+        elif op == 60 and a == 1 and not (w >> 15) & 1 and not (w >> 12) & 7 and 14 <= d <= 31:
+            st.add((d, _sx12(w & 0xFFF)))
+    for i, w in enumerate(words):
+        op = w >> 26
+        if op not in (56, 57, 60, 61):
+            continue
+        d, a, wbit, gq, disp = (w >> 21) & 31, (w >> 16) & 31, (w >> 15) & 1, (w >> 12) & 7, _sx12(w & 0xFFF)
+        name = {56: "psq_l", 57: "psq_lu", 60: "psq_st", 61: "psq_stu"}[op]
+        if op in (57, 61):
+            out[i] = "%s (update form) is not an MWCC frame save" % name
+        elif a != 1 or wbit or gq or not 14 <= d <= 31:
+            out[i] = "%s f%d, %d(r%d), W=%d, qr%d is not a frame save (needs fK with 14<=K<=31, off r1, W=0, qr0)" % (name, d, disp, a, wbit, gq)
+        elif op == 60:
+            j = stfd.get((d, disp - 8))
+            out[i] = True if j is not None and j < i else "psq_st f%d, %#x(r1) has no earlier stfd f%d, %#x(r1): not a frame save" % (d, disp, d, disp - 8)
+        else:
+            later = [j for j in lfd.get((d, disp - 8), []) if j > i]
+            out[i] = True if later and (d, disp) in st else "psq_l f%d, %#x(r1) is not paired with a psq_st of the same slot and a later lfd f%d, %#x(r1): not a frame save" % (d, disp, d, disp - 8)
+    return out
+
+
+def _sx12(v):
+    v &= 0xFFF
+    return v - 0x1000 if v & 0x800 else v
+
+
+def _psq_frame(load, K, A, d12):
+    """psq_l / psq_st fK, d(r1), 0, qr0 as a frame save: ps0 as a single, ps1 (never used by a function that passes _frame_psq) as 0.0f."""
+    d = _sx12(d12)
+    if load:
+        def f(st, K=K, d=d):
+            ea = (st.r[1] + d) & M32
+            st.f[K] = f2b(struct.unpack(">f", st.mem.rd(ea, 4).to_bytes(4, "big"))[0])
+    else:
+        def f(st, K=K, d=d):
+            ea = (st.r[1] + d) & M32
+            st.mem.wr(ea, 4, struct.unpack(">I", struct.pack(">f", to_single(b2f(st.f[K]))))[0])
+            st.mem.wr(ea + 4, 4, 0)
+    return f
 
 
 def _dform(op, w, D, A, d, pc, nope):
@@ -803,17 +866,59 @@ def _fma(a, c, b, xo5):
     return -v if neg else v
 
 
+def frame_helper(mem, target):
+    """[(op, K, disp)] if the words at `target` are an MWCC frame helper, else None: `stw|lwz|stfd|lfd rK, (K-32)*size(r11)` for K = N..31
+    (N >= 14) then `blr` (_savegpr_N, _restgpr_N, _savefpr_N, _restfpr_N). Recognised by the bytes, never by a name: symbols.txt has
+    `__save_gpr+0x8` where the asm says `_savegpr_16`."""
+    try:
+        w = mem.rd(target, 4)
+        op, k = w >> 26, (w >> 21) & 31
+        size = {36: 4, 32: 4, 54: 8, 50: 8}.get(op)
+        if size is None or k < 14:
+            return None
+        out = []
+        for j in range(k, 32):
+            w = mem.rd(target + 4 * (j - k), 4)
+            if w >> 26 != op or (w >> 21) & 31 != j or (w >> 16) & 31 != 11 or sx16(w) != (j - 32) * size:
+                return None
+            out.append((op, j, sx16(w)))
+        return out if mem.rd(target + 4 * (32 - k), 4) == 0x4E800020 else None
+    except EmuError:
+        return None
+
+
 class Callbacks:
     """Interface the runner gives the interpreter: stubs for calls, the return path."""
     SENTINEL = 0xFFFFFFFC
 
     def __init__(self, stubs, lo, hi):
         self.stubs, self.lo, self.hi = stubs, lo, hi
+        self.helpers = {}
 
     def inside(self, addr):
         return self.lo <= addr < self.hi
 
+    def helper(self, st, target):
+        if target not in self.helpers:
+            self.helpers[target] = frame_helper(st.mem, target)
+        return self.helpers[target]
+
     def call(self, st, target, ret):
+        h = self.helper(st, target)
+        if h is not None:      # a frame helper moves registers to / from the frame at r11: it is part of the function, not a call
+            for op, k, d in h:
+                ea = (st.r[11] + d) & M32
+                if op == 36:
+                    st.mem.wr(ea, 4, st.r[k])
+                elif op == 32:
+                    st.r[k] = st.mem.rd(ea, 4)
+                elif op == 54:
+                    st.mem.wr(ea, 8, st.f[k])
+                else:
+                    st.f[k] = st.mem.rd(ea, 8)
+            if ret is not None:
+                st.lr = ret
+            return
         fn = self.stubs.get(target)
         if fn is None:
             raise EmuError("call to %#x (%s) which the spec has no stub for: add it to \"callees\"" % (target, st.mem.retail.name_at(target)))
@@ -862,3 +967,69 @@ def run(st, code, entry, cb, max_steps=2_000_000):
         else:
             pc = n
 
+
+
+def _selftest():
+    """Negative and positive cases of the two recognisers that decide what is NOT a call / NOT a paired single (hand-assembled words)."""
+    def d_form(op, rt, ra, d):
+        return (op << 26) | (rt << 21) | (ra << 16) | (d & 0xFFFF)
+
+    def psq(op, fr, ra, d, w=0, i=0):
+        return (op << 26) | (fr << 21) | (ra << 16) | (w << 15) | (i << 12) | (d & 0xFFF)
+    fails = []
+
+    def check(name, got, want):
+        if got != want:
+            fails.append("%s: got %r, wanted %r" % (name, got, want))
+    stfd, lfd = d_form(54, 31, 1, 0x1E0), d_form(50, 31, 1, 0x1E0)
+    good = [stfd, psq(60, 31, 1, 0x1E8), 0x60000000, psq(56, 31, 1, 0x1E8), lfd]
+    r = _frame_psq(good)
+    check("frame save pair accepted", (r.get(1), r.get(3)), (True, True))
+    check("psq_st without an earlier stfd", _frame_psq([psq(60, 31, 1, 0x1E8)])[0] is True, False)
+    check("psq_st stfd after it", _frame_psq([psq(60, 31, 1, 0x1E8), stfd])[0] is True, False)
+    check("psq_l without a later lfd", _frame_psq([stfd, psq(60, 31, 1, 0x1E8), psq(56, 31, 1, 0x1E8)])[2] is True, False)
+    check("psq_l without the psq_st", _frame_psq([psq(56, 31, 1, 0x1E8), lfd])[0] is True, False)
+    check("psq_l lfd 16 bytes apart", _frame_psq([stfd, psq(60, 31, 1, 0x1F0), psq(56, 31, 1, 0x1F0), lfd])[1] is True, False)
+    check("W=1 (single float)", _frame_psq([stfd, psq(60, 31, 1, 0x1E8, w=1)])[1] is True, False)
+    check("GQR 1", _frame_psq([stfd, psq(60, 31, 1, 0x1E8, i=1)])[1] is True, False)
+    check("base r3 (data, not the frame)", _frame_psq([d_form(54, 31, 3, 0x1E0), psq(60, 31, 3, 0x1E8)])[1] is True, False)
+    check("f13 (a volatile register)", _frame_psq([d_form(54, 13, 1, 0x1E0), psq(60, 13, 1, 0x1E8)])[1] is True, False)
+    check("update form", _frame_psq([stfd, psq(61, 31, 1, 0x1E8)])[1] is True, False)
+
+    class FakeMem:
+        def __init__(self, words):
+            self.w = words
+
+        def rd(self, a, n):
+            i = a // 4
+            if a % 4 or not 0 <= i < len(self.w):
+                raise EmuError("unmapped")
+            return self.w[i]
+    blr = 0x4E800020
+    save26 = [d_form(36, k, 11, (k - 32) * 4) for k in range(26, 32)] + [blr]
+    rest26 = [d_form(32, k, 11, (k - 32) * 4) for k in range(26, 32)] + [blr]
+    fsave29 = [d_form(54, k, 11, (k - 32) * 8) for k in range(29, 32)] + [blr]
+    check("_savegpr_26 shape", frame_helper(FakeMem(save26), 0), [(36, k, (k - 32) * 4) for k in range(26, 32)])
+    check("_restgpr_26 shape", len(frame_helper(FakeMem(rest26), 0) or []), 6)
+    check("_savefpr_29 shape", len(frame_helper(FakeMem(fsave29), 0) or []), 3)
+    check("entry in the middle of the helper", len(frame_helper(FakeMem(save26), 8) or []), 4)
+    bad_disp = list(save26)
+    bad_disp[2] = d_form(36, 28, 11, -8)
+    check("wrong displacement", frame_helper(FakeMem(bad_disp), 0), None)
+    check("base r12", frame_helper(FakeMem([d_form(36, k, 12, (k - 32) * 4) for k in range(26, 32)] + [blr]), 0), None)
+    check("no blr", frame_helper(FakeMem(save26[:-1] + [0x60000000]), 0), None)
+    check("a store that stops at r30", frame_helper(FakeMem([d_form(36, k, 11, (k - 32) * 4) for k in range(26, 31)] + [blr]), 0), None)
+    check("below r14", frame_helper(FakeMem([d_form(36, k, 11, (k - 32) * 4) for k in range(13, 32)] + [blr]), 0), None)
+    check("unmapped target", frame_helper(FakeMem([]), 0), None)
+    for f in fails:
+        print("FAIL " + f)
+    print("asmcheck_ppc selftest: %d check(s) failed" % len(fails) if fails else "asmcheck_ppc selftest: ok")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    import sys
+    if "--selftest" in sys.argv[1:]:
+        sys.exit(_selftest())
+    print("asmcheck_ppc.py is the interpreter module of asmcheck.py (see its docstring); `--selftest` checks the frame-save and frame-helper recognisers")
+    sys.exit(0 if "-h" in sys.argv[1:] or "--help" in sys.argv[1:] else 2)

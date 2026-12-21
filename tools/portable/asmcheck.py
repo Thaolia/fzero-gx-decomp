@@ -16,8 +16,18 @@ version, so nothing proves it equals the asm. This tool does. It
      outside the stack, the spec objects and the allocated blocks (an effect the spec does not compare).
 
   python3 tools/portable/asmcheck.py FUNCTION --module M --version GFZP01 --host-source SRC.c [--spec spec.json]
-      [--root DIR] [--build-root DIR] [--cc gcc] [--workdir DIR] [--sample N] [--max-cases N] [--show N] [--trace CASE] [--dump CASE] [--aarch64]
+      [--root DIR] [--build-root DIR] [--orig-root DIR] [--host-root DIR] [--cc gcc] [--workdir DIR] [--sample N] [--max-cases N] [--show N]
+      [--trace CASE] [--dump CASE] [--aarch64]
   python3 tools/portable/asmcheck.py FUNCTION --module M --version V --skeleton     print a spec skeleton (callees, objects) from the asm
+
+Roots (all read-only; each defaults to the one before): --root = the tree with config/<V>/ (symbols.txt), default the current directory;
+--build-root = the build/ directory with <V>/config.json and the asm listings (default ROOT/build; a work copy has none: name the main
+tree's); --orig-root = the orig/ directory (default ROOT/orig); --host-root = the tree whose include/, .fzgx/portable and build/<V>/include
+the host C is compiled with (default ROOT). A checkout that holds the retail inputs can be --root while the host C and its headers are a
+work copy: `--root MAIN_TREE --host-root WORKCOPY --host-source WORKCOPY/src/...`.
+
+Module "main" (the DOL) is accepted for the function itself: its words come from orig/<V>/sys/main.dol, r2 / r13 (the SDA bases) from the
+`lis/ori` of __init_registers in that DOL (never a constant of the tool); a version whose DOL is not there is refused with a message.
 
 Exit status: 0 every case equal; 1 a difference (or an unmodelled write); 2 the tool could not run (spec error, the host does not
 compile, an unmapped read, a callee without a stub, a function-pointer call the spec does not know) or the function uses an opcode
@@ -58,7 +68,14 @@ SPEC (JSON; every key but "function" is optional; unknown keys are an error)
   "compare": ["label", ...]                      objects whose fields are compared after the call (default: all with fields)
   "callees": {"retail_symbol": {                 every function the asm calls (a call with no entry stops the tool)
         "module": "main_rel" | "main", "host": "c_name" (default: the symbol),
-        "args": ["s32", "f32", "ptr", "str", "func", ...],   logged on both sides; ints from r3.., floats from f1..
+        "at": "main_rel:.text:0x4A140"           place of a callee that symbols.txt and the relocations lack (a PAL function that only the asm
+                                                 listing names; an intra-REL `bl` has no relocation: its target and name are read from the
+                                                 branch itself, then from the `# .text:0x.. | 0xADDR |` comments of the module's listings)
+        "args": ["s32", "f32", "ptr", "str", "func", "ign", {"kind": "pkt", "fields": [{"off": 0, "kind": "s32", "host_off": 0}, ...]}, ...],
+                 logged on both sides; ints from r3.., floats from f1..; "ign": the register is skipped (not logged); "pkt": the argument is
+                 a pointer to a struct and the listed fields (retail "off", host "host_off" defaults to "off"; kinds s8..u32 f32 f64 ptr
+                 func) are logged in order, NULL as one "NULL"
+        "effect": "memset" | "memcpy"            the stub also does it (args: dst, value | src, size; returns dst), on both sides
         "ret": "void" | kind,  "returns": 5 | "$var" | {"values": [..]} (cycled) | {"counter": [start, step]}
                  | {"alloc": {"size_arg": 1, "host_min": 128}}  (a zeroed block; later objects with "alloc": N see it)
         "proto": "void f(int a, ...)"            C prototype when the TU's own declaration is not what the kinds give
@@ -66,7 +83,11 @@ SPEC (JSON; every key but "function" is optional; unknown keys are an error)
   "funcs":   {"label": {"host": "fn_8_E440", "retail": "fn_8_E440", "module": "title"}}   function addresses that are logged or
                                                  stored (kind "func"); printed as the label
   "normalize": [{"side": "host"|"retail"|"both", "pattern": "size=80", "replace": "size=64"}]   regexes on the logged call lines
-                                                 (the host sizeof differences)
+                                                 (the host sizeof differences); a line that becomes "" is DROPPED (retail-only helper calls:
+                                                 `__cvt_fp2unsigned`)
+  "unregistered": "error" | "ok"                 a pointer into no spec object / func / block (a stack buffer, a returned text pointer) is a
+                                                 difference ("error", default); "ok": it prints as <unregistered> on both sides, is not compared
+                                                 by value and is counted in the report (NULL against non-NULL still differs)
   "ignore_writes": ["lbl_x", ...]                symbols.txt names whose writes (the symbol the written address falls in) are known and not
                                                  compared; the report names the symbol to write here
   "includes": ["path.h"], "host_prelude": "C code", "float_tol": 0, "max_steps": 2000000
@@ -74,9 +95,11 @@ SPEC (JSON; every key but "function" is optional; unknown keys are an error)
 What is NOT proven (state it when you report a pass): only the listed cases; callees are stubs, so their effects are only what the
 spec's returns and logs say; floats compare exactly unless float_tol; host x86-64 SSE, not the Switch's AArch64 (an fma contraction
 there is not tested); memory the spec does not name is not compared on the host side; interpreter model limits are in
-asmcheck_ppc.py (no XER.SO/OV, no paired singles, no fres/frsqrte, no stack arguments); a host callee the spec does not stub traps
-the harness and stops the run; object contents other than the spec's seeds come from the retail files (a REL's .data, the DOL),
-zeros for .bss.
+asmcheck_ppc.py (no XER.SO/OV, no paired singles except MWCC's f14..f31 frame saves, no fres/frsqrte, no stack arguments); a host callee
+the spec does not stub traps the harness and stops the run; a callee that the host TU itself DEFINES cannot be stubbed (the stub and the
+definition would collide: cut the TU, as asmcheck_examples/make_font_fn_1_4B1D4.py does); object contents other than the spec's seeds come from
+the retail files (a REL's .data, the DOL), zeros for .bss. The frame helpers (_savegpr_N ...) are executed, not stubbed: a function that
+calls them is checked with the real register saves.
 """
 import argparse
 import difflib
@@ -107,10 +130,11 @@ class SpecError(Exception):
 INT_KINDS = {"s8": (1, True, "signed char"), "u8": (1, False, "unsigned char"), "s16": (2, True, "short"), "u16": (2, False, "unsigned short"),
              "s32": (4, True, "int"), "u32": (4, False, "unsigned int")}
 FLT_KINDS = {"f32": (4, "float"), "f64": (8, "double")}
-ARG_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "str", "func"}
+ARG_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "str", "func", "ign", "pkt"}
+PKT_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "func"}
 FIELD_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "func", "bytes", "cstr"}
 TOP_KEYS = {"function", "inputs", "cases", "objects", "seeds", "compare", "callees", "funcs", "normalize", "ignore_writes", "includes",
-            "host_prelude", "float_tol", "max_steps", "notes"}
+            "host_prelude", "float_tol", "max_steps", "notes", "unregistered"}
 
 
 def cint(kind):
@@ -182,40 +206,80 @@ class Obj:
         self.addr = None
 
 
+class PktField:
+    def __init__(self, d, ctx):
+        chk_keys(d, {"off", "kind", "host_off"}, ctx)
+        self.kind = d.get("kind")
+        if self.kind not in PKT_KINDS:
+            raise SpecError("%s: kind %r (one of %s)" % (ctx, self.kind, ", ".join(sorted(PKT_KINDS))))
+        self.off = num(d.get("off", 0))
+        self.host_off = num(d["host_off"]) if "host_off" in d else self.off
+
+
 class Callee:
     def __init__(self, name, d, default_module):
-        chk_keys(d, {"module", "host", "args", "ret", "returns", "proto"}, "callee " + name)
+        chk_keys(d, {"module", "host", "args", "ret", "returns", "proto", "at", "effect"}, "callee " + name)
         self.name = name
         self.module = d.get("module", default_module)
         self.host = d.get("host", name)
-        self.args = d.get("args", [])
-        for k in self.args:
-            if k not in ARG_KINDS:
-                raise SpecError("callee %s: arg kind %r (one of %s)" % (name, k, ", ".join(sorted(ARG_KINDS))))
+        self.at = d.get("at")
+        self.effect = d.get("effect")
+        if self.effect not in (None, "memset", "memcpy"):
+            raise SpecError("callee %s: effect %r (memset or memcpy)" % (name, self.effect))
+        self.args, self.pkts = [], {}
+        for i, k in enumerate(d.get("args", [])):
+            if isinstance(k, dict):
+                chk_keys(k, {"kind", "fields"}, "callee %s arg %d" % (name, i))
+                if k.get("kind") != "pkt" or not k.get("fields"):
+                    raise SpecError("callee %s arg %d: a struct argument is {\"kind\": \"pkt\", \"fields\": [{\"off\", \"kind\"}, ...]}" % (name, i))
+                self.pkts[i] = [PktField(f, "callee %s arg %d field" % (name, i)) for f in k["fields"]]
+                k = "pkt"
+            if k not in ARG_KINDS or (k == "pkt" and i not in self.pkts):
+                raise SpecError("callee %s: arg kind %r (one of %s; \"pkt\" only as {\"kind\": \"pkt\", \"fields\": [...]})" % (name, k, ", ".join(sorted(ARG_KINDS))))
+            self.args.append(k)
         self.ret = d.get("ret", "void")
         if self.ret != "void" and self.ret not in INT_KINDS and self.ret not in FLT_KINDS and self.ret != "ptr":
             raise SpecError("callee %s: ret kind %r" % (name, self.ret))
         self.returns = d.get("returns")
         self.proto = d.get("proto")
-        if self.ret != "void" and self.returns is None:
+        if self.effect:
+            if len(self.args) < 3 or self.ret not in ("void", "ptr"):
+                raise SpecError("callee %s: effect %s needs three arguments (dst, value|src, size) and ret void or ptr (it returns dst)" % (name, self.effect))
+        elif self.ret != "void" and self.returns is None:
             raise SpecError("callee %s: ret %s needs \"returns\"" % (name, self.ret))
         if isinstance(self.returns, dict):
             chk_keys(self.returns, {"values", "counter", "alloc"}, "callee %s returns" % name)
         self.addr = None
         self.nfixed = None
         if self.proto:
-            self.fixed_names, self.variadic = parse_proto(self.proto, name)
+            self.fixed_names, self.variadic = parse_proto(self.proto, (self.host, name))
             self.nfixed = len(self.fixed_names)
             if not self.variadic and len(self.args) != self.nfixed:
                 raise SpecError("callee %s: proto has %d parameters, args lists %d" % (name, self.nfixed, len(self.args)))
             if self.variadic and len(self.args) < self.nfixed:
                 raise SpecError("callee %s: variadic proto with %d fixed parameters, args lists %d" % (name, self.nfixed, len(self.args)))
 
+    def flat_kinds(self):
+        """Kinds of the logged values after the name: one per argument, none for "ign", one per field of a "pkt" (NULL logs one "NULL")."""
+        out = []
+        for i, k in enumerate(self.args):
+            if k == "pkt":
+                out.extend(f.kind for f in self.pkts[i])
+            elif k != "ign":
+                out.append(k)
+        return out
 
-def parse_proto(proto, name):
-    m = re.match(r"^\s*(.*?)\b%s\s*\((.*)\)\s*$" % re.escape(name), proto, re.S)
+
+def parse_proto(proto, names):
+    """Fixed parameter names of a C prototype that names the callee's HOST function (or, for older specs, its retail name)."""
+    names = (names,) if isinstance(names, str) else names
+    m = None
+    for nm in names:
+        m = re.match(r"^\s*(.*?)\b%s\s*\((.*)\)\s*$" % re.escape(nm), proto, re.S)
+        if m:
+            break
     if not m:
-        raise SpecError("callee %s: proto must be a C prototype naming the host function with named parameters (%r)" % (name, proto))
+        raise SpecError("callee %s: proto must be a C prototype naming the host function with named parameters (%r)" % (names[0], proto))
     inner = m.group(2).strip()
     if inner in ("", "void"):
         return [], False
@@ -254,7 +318,7 @@ class Spec:
         self.args = fd.get("args", [])
         for a in self.args:
             chk_keys(a, {"kind", "value"}, "function arg")
-            if a.get("kind") not in ARG_KINDS - {"str", "func"}:
+            if a.get("kind") not in ARG_KINDS - {"str", "func", "ign", "pkt"}:
                 raise SpecError("function arg kind %r: s8..u32, f32, f64 or ptr" % a.get("kind"))
         self.ret = fd.get("ret", "void")
         if self.ret != "void" and self.ret not in INT_KINDS and self.ret not in FLT_KINDS and self.ret != "ptr":
@@ -285,6 +349,10 @@ class Spec:
         for n in self.normalize:
             chk_keys(n, {"side", "pattern", "replace"}, "normalize")
         self.ignore_writes = set(d.get("ignore_writes", []))
+        self.unregistered = d.get("unregistered", "error")
+        if self.unregistered not in ("error", "ok"):
+            raise SpecError("unregistered: \"error\" or \"ok\"")
+        self.unreg_cases = 0
         self.includes = d.get("includes", [])
         self.prelude = d.get("host_prelude", "")
         self.tol = float(d.get("float_tol", 0))
@@ -344,14 +412,47 @@ class Spec:
 REF = re.compile(r"([A-Za-z_][\w$]*)(?:\+0x([0-9A-Fa-f]+))?@(?:ha|l|h)\b|^b[a-z.+-]*\s+([A-Za-z_][\w$]*)(?:\+0x([0-9A-Fa-f]+))?\s*$")
 
 
+BRANCH = re.compile(r"^bl?\s+([A-Za-z_][\w$]*)\s*$")
+
+
+def plain_branch_target(info, off, txt):
+    """(name, text offset or DOL address) of a `b` / `bl` NAME of the function's asm that leaves the function, read from the instruction
+    itself: a branch inside one module has no relocation record. None for anything else."""
+    m = BRANCH.match(txt)
+    if not m:
+        return None
+    w = info["words"][(off - info["start"]) // 4]
+    if w >> 26 != 18 or (w >> 1) & 1:
+        return None
+    disp = w & 0x03FFFFFC
+    if disp & 0x02000000:
+        disp -= 0x04000000
+    tgt = off + disp
+    if info["start"] <= tgt < info["start"] + info["size"]:
+        return None
+    return m.group(1), tgt
+
+
+class Names(dict):
+    """reloc_names result; `plain` = the names whose target came from the branch instruction, not from a relocation record."""
+    def __init__(self):
+        super().__init__()
+        self.plain = set()
+
+
 def reloc_names(info, mod):
-    """{operand name in the asm: set of fake target addresses}: the join of the asm operands with the relocation records of the function."""
-    out = {}
-    start = info["start"]
+    """{operand name in the asm: set of fake target addresses}: the join of the asm operands with the relocation records of the function,
+    and, for a `bl` / `b` that has no record (a call inside the module, every call of a DOL function), the target the branch itself encodes."""
+    out = Names()
+    base = 0 if info["module"] == "main" else R.base_of(mod.id, 1)
     for off, (txt, _) in info.get("asm", {}).items():
         rb, rh = mod.text_relocs.get(off), mod.text_relocs.get(off + 2)
         r = rb if (rb is not None and rb.type in (10, 11)) else rh
         if r is None:
+            pb = plain_branch_target(info, off, txt) if rb is None else None
+            if pb:
+                out.setdefault(pb[0], set()).add((base + pb[1]) & P.M32)
+                out.plain.add(pb[0])
             continue
         m = REF.search(txt)
         if not m:
@@ -392,10 +493,14 @@ def resolve_symbol(retail, module, name, at, rnames, ctx):
             raise SpecError("%s: STALE NAME: symbols.txt/at place %s at %s, but the function's relocations refer to %s through that name" %
                             (ctx, name, retail.name_at(got), retail.name_at(t)))
         got = t
-        via.append("relocation")
+        via.append("branch" if name in getattr(rnames, "plain", ()) else "relocation")
     if got is None:
-        raise SpecError("%s: %r is not in config/%s/%s/symbols.txt and the function's asm does not refer to it: give \"retail\": the symbol name "
-                        "or \"at\": \"module:.section:0xOFFSET\"" % (ctx, name, retail.version, module))
+        got = retail.listing_addr(module, name)     # a PAL name that only the asm listing carries
+        if got is not None:
+            via.append("asm listing")
+    if got is None:
+        raise SpecError("%s: %r is not in config/%s/%s/symbols.txt, the function's asm does not refer to it and no asm listing of the module "
+                        "defines it: give \"retail\": the symbol name or \"at\": \"module:.section:0xOFFSET\"" % (ctx, name, retail.version, module))
     return got, sz, "+".join(via)
 
 
@@ -424,6 +529,7 @@ class RetailSide:
         self.cb = P.Callbacks(self._stubs(), fn_start, fn_start + 4 * len(info["words"]))
         self.asm_by_pc = {fn_start + (o - info["start"]): t for o, (t, _) in info.get("asm", {}).items()}
         self.spec_ranges = [(o.addr, o.addr + o.size) for o in spec.objects.values() if o.alloc is None]
+        self.sda = retail.sda_bases() if info["module"] == "main" else None   # a REL addresses its data through relocations, not r2 / r13
         self.trace = False
 
     # -- stubs
@@ -437,32 +543,54 @@ class RetailSide:
         def stub(st):
             run = self.run
             vals, gi, fi = [], 3, 1
-            for k in c.args:
+            byarg = []      # the value of each ARGUMENT (a "pkt" logs several values, "ign" none): "alloc" names an argument
+            for ai, k in enumerate(c.args):
                 if k in FLT_KINDS:
                     if fi > 8:
                         raise P.EmuError("callee %s: more than 8 float arguments (stack arguments are not modelled)" % c.name)
                     x = P.b2f(st.f[fi])
                     fi += 1
                     vals.append(P.to_single(x) if k == "f32" else x)
+                    byarg.append(vals[-1])
                 else:
                     if gi > 10:
                         raise P.EmuError("callee %s: more than 8 integer arguments (stack arguments are not modelled)" % c.name)
                     raw = st.r[gi]
                     gi += 1
-                    if k in INT_KINDS:
+                    if k == "ign":
+                        byarg.append(raw)
+                    elif k == "pkt":
+                        vals.extend(self.pktvals(st.mem, raw, c.pkts[ai]))
+                        byarg.append(raw)
+                    elif k in INT_KINDS:
                         vals.append(wrap(k, raw))
+                        byarg.append(vals[-1])
                     elif k == "str":
                         vals.append(None if raw == 0 else st.mem.cstr(raw).decode("latin1"))
+                        byarg.append(raw)
                     else:
                         vals.append(self.plabel(raw))
+                        byarg.append(raw)
             run["events"].append([c.name] + vals)
             n = run["calls"].get(c.name, 0)
             run["calls"][c.name] = n + 1
+            if c.effect:
+                dst, v, size = st.r[3], st.r[4], st.r[5]
+                if size > 1 << 20:
+                    raise P.EmuError("callee %s: %s of %d bytes" % (c.name, c.effect, size))
+                if c.effect == "memset":
+                    for i in range(size):
+                        st.mem.wr((dst + i) & P.M32, 1, v & 0xFF)
+                else:
+                    data = st.mem.bytes_at(v, size)
+                    for i in range(size):
+                        st.mem.wr((dst + i) & P.M32, 1, data[i])
+                return None if c.ret == "void" else ("i", dst)
             if c.ret == "void":
                 return None
             r = c.returns
             if isinstance(r, dict) and "alloc" in r:
-                size = vals[r["alloc"]["size_arg"]]
+                size = byarg[r["alloc"]["size_arg"]]
                 a = (run["heap"] + 31) & ~31
                 run["heap"] = a + max(size, 1)
                 run["blocks"].append((a, size))
@@ -481,6 +609,12 @@ class RetailSide:
                 return ("i", int(v))
             return ("i", wrap(c.ret, v) & P.M32)
         return stub
+
+    def pktvals(self, mem, a, fields):
+        """Values of the fields of the struct at `a` (a "pkt" argument), in order; a NULL pointer is the single value "NULL"."""
+        if a == 0:
+            return ["NULL"]
+        return [self.rd_kind(mem, f.kind, (a + f.off) & P.M32) for f in fields]
 
     # -- pointer labels (the C harness implements the same rules)
     def plabel(self, a):
@@ -572,6 +706,8 @@ class RetailSide:
         self.run = run = {"blocks": [], "events": [], "calls": {}, "heap": R.HEAP_BASE, "case": case}
         st = P.State(mem)
         st.r[1] = R.STACK_TOP - 0x200
+        if self.sda:
+            st.r[2], st.r[13] = self.sda
         mem.wr(st.r[1], 4, 0)
         st.trace = trace
         for s in self.spec.seeds:
@@ -628,10 +764,19 @@ LIBC = r'''
 extern int ac_printf(const char *, ...) __asm__("printf");
 extern int ac_vsnprintf(char *, unsigned long, const char *, __builtin_va_list) __asm__("vsnprintf");
 extern void *ac_calloc(unsigned long, unsigned long) __asm__("calloc");
-extern void *ac_memcpy(void *, const void *, unsigned long) __asm__("memcpy");
 extern double ac_strtod(const char *, char **) __asm__("strtod");
 extern void *ac_fopen(const char *, const char *) __asm__("fopen");
 extern char *ac_fgets(char *, int, void *) __asm__("fgets");
+/* byte loops through volatile pointers, not libc: a spec callee may be named memset / memcpy and then IS the stub in this program */
+static void ac_fill(void *d, int v, unsigned long n) { volatile unsigned char *p = (volatile unsigned char *)d; while (n--) *p++ = (unsigned char)v; }
+static void ac_copy(void *d, const void *s, unsigned long n) {
+    if (!(((unsigned long)d | (unsigned long)s) & 7)) {
+        volatile unsigned long *w = (volatile unsigned long *)d; const volatile unsigned long *r = (const volatile unsigned long *)s;
+        for (; n >= 8; n -= 8) *w++ = *r++;
+        d = (void *)w; s = (const void *)r;
+    }
+    { volatile unsigned char *p = (volatile unsigned char *)d; const volatile unsigned char *q = (const volatile unsigned char *)s; while (n--) *p++ = *q++; }
+}
 static char ac_ob[1 << 20];
 static unsigned long ac_on;
 static void ac_ap(const char *fmt, ...) {
@@ -773,7 +918,10 @@ class HostSide:
         ct.update({k: v[1] for k, v in FLT_KINDS.items()})
         ptype = {k: cint(k) for k in INT_KINDS}
         ptype.update({k: v[1] for k, v in FLT_KINDS.items()})
-        ptype.update({"ptr": "void *", "func": "void *", "str": "const char *"})
+        ptype.update({"ptr": "void *", "func": "void *", "str": "const char *", "pkt": "const void *", "ign": "long"})
+        pre = ""
+        for ai, fl in c.pkts.items():
+            pre += self.pkt_c(c, ai, fl)
         if proto:
             head = proto.strip()
             names = list(c.fixed_names)
@@ -792,11 +940,15 @@ class HostSide:
                 n = names[i]
             else:
                 n = "ac_x%d" % i
-                t = {"f32": "double", "f64": "double", "ptr": "void *", "func": "void *", "str": "const char *"}.get(k, "int")
+                t = {"f32": "double", "f64": "double", "ptr": "void *", "func": "void *", "str": "const char *", "pkt": "void *", "ign": "long"}.get(k, "int")
                 if i == len(names):
                     body += "    __builtin_va_start(ac_ap_, %s);\n" % names[-1]
                 body += "    %s %s = __builtin_va_arg(ac_ap_, %s);\n" % (t, n, t)
-            if k in INT_KINDS:
+            if k == "ign":
+                pass
+            elif k == "pkt":
+                body += "    ac_pkt_%s_%d((const void *)%s);\n" % (re.sub(r"\W", "_", c.name), i, n)
+            elif k in INT_KINDS:
                 body += "    ac_ev_i((long long)(%s)%s);\n" % (cint(k), n)
             elif k == "f32":
                 body += "    ac_ev_f((double)(float)%s, 9);\n" % n
@@ -812,7 +964,14 @@ class HostSide:
         r = c.returns
         cn = "ac_cc_" + re.sub(r"\W", "_", c.name)
         body += "    %s++;\n" % cn
-        if c.ret != "void":
+        if c.effect == "memset":
+            body += "    ac_fill((void *)%s, (int)(long)%s, (unsigned long)(unsigned)(long)%s);\n" % tuple(names[:3])
+        elif c.effect == "memcpy":
+            body += "    ac_copy((void *)%s, (const void *)%s, (unsigned long)(unsigned)(long)%s);\n" % tuple(names[:3])
+        if c.effect:
+            if c.ret != "void":
+                body += "    return (void *)%s;\n" % names[0]
+        elif c.ret != "void":
             T = ct[c.ret]
             if isinstance(r, dict) and "alloc" in r:
                 si = r["alloc"]["size_arg"]
@@ -830,7 +989,17 @@ class HostSide:
             else:
                 v = num(r)
                 body += "    return (%s)%s;\n" % (T, (float(v).hex() if isinstance(v, float) or c.ret in FLT_KINDS else "%dLL" % v))
-        return "static unsigned %s;\n%s {\n%s}\n" % (cn, head, body), cn
+        return "%sstatic unsigned %s;\n%s {\n%s}\n" % (pre, cn, head, body), cn
+
+    def pkt_c(self, c, ai, fields):
+        """C logger of one "pkt" argument: the listed fields read at their HOST offsets, logged like the retail side's values."""
+        out = "static void ac_pkt_%s_%d(const void *p) {\n    if (!p) { ac_ev_p(0); return; }\n" % (re.sub(r"\W", "_", c.name), ai)
+        for f in fields:
+            k = f.kind
+            t = cint(k) if k in INT_KINDS else FLT_KINDS[k][1] if k in FLT_KINDS else "void *"
+            out += "    { %s v; __builtin_memcpy(&v, (const char *)p + %d, sizeof v); " % (t, f.host_off)
+            out += ("ac_ev_i((long long)v);" if k in INT_KINDS else "ac_ev_f((double)v, %d);" % (9 if k == "f32" else 17) if k in FLT_KINDS else "ac_ev_p(v);") + " }\n"
+        return out + "}\n"
 
     def harness(self, source_path, includes, init_vals):
         spec = self.spec
@@ -868,11 +1037,11 @@ class HostSide:
             o.append("static unsigned char ac_snap%d[sizeof(%s)];\n" % (i, x.host))
         o.append("static void ac_restore(void) {\n")
         for i, x in enumerate(restore):
-            o.append("    ac_memcpy((void *)&(%s), ac_snap%d, sizeof(%s));\n" % (x.host, i, x.host))
+            o.append("    ac_copy((void *)&(%s), ac_snap%d, sizeof(%s));\n" % (x.host, i, x.host))
         o.append("}\n")
         o.append("static void ac_snapshot(void) {\n")
         for i, x in enumerate(restore):
-            o.append("    ac_memcpy(ac_snap%d, (const void *)&(%s), sizeof(%s));\n" % (i, x.host, x.host))
+            o.append("    ac_copy(ac_snap%d, (const void *)&(%s), sizeof(%s));\n" % (i, x.host, x.host))
         o.append("}\n")
         o.append("static void ac_dump_objs(int init) {\n    int first = 1; (void)first;\n    ac_ap(\"{\");\n")
         o.append("    if (init) {\n")
@@ -953,6 +1122,7 @@ def host_flags(root, version, port, arch=False):
 
 
 def build_host(a, harness_c, work, root, srcdir):
+    root = os.path.abspath(a.host_root or root)      # the tree whose headers and port flags the host C sees (the work copy), not the retail one
     port = os.environ.get("FZGX_PORT") or os.path.join(root, ".fzgx", "portable", "port")
     fl = host_flags(root, a.version, port)
     inc = ["-I", os.path.join(root, "include"), "-I", os.path.join(root, ".fzgx", "portable", "port_include", a.version),
@@ -1019,15 +1189,16 @@ def norm_host(spec, res):
     """Host values to the retail representation (typed): f32 rounded to single, ints wrapped, "nan"/"inf" strings to floats."""
     def fl(x, k):
         if isinstance(x, str):
+            if x not in ("nan", "inf", "-inf"):
+                return x      # "NULL" of a pkt argument
             x = float(x)
         return P.to_single(x) if k == "f32" else x
     ev = []
     for e in res["ev"]:
         c = spec.callees[e[0]]
-        out = [e[0]]
-        for k, v in zip(c.args, e[1:]):
-            out.append(fl(v, k) if k in FLT_KINDS else v)
-        ev.append(out)
+        kinds = c.flat_kinds()
+        # every logged value is kept: an event longer than the spec's kinds shows as a difference, it is not cut to the argument count
+        ev.append([e[0]] + [fl(v, kinds[i]) if i < len(kinds) and kinds[i] in FLT_KINDS else v for i, v in enumerate(e[1:])])
     ret = res["ret"]
     if spec.ret in FLT_KINDS and ret is not None:
         ret = fl(ret, spec.ret)
@@ -1062,7 +1233,8 @@ def lines_of(spec, evs, side):
         for n in spec.normalize:
             if n.get("side", "both") in (side, "both"):
                 s = re.sub(n["pattern"], n["replace"], s)
-        out.append(s)
+        if s != "":      # a rule that empties the line removes the event (a retail-only helper call has no host counterpart)
+            out.append(s)
     return out
 
 
@@ -1082,10 +1254,15 @@ def compare_case(spec, case, rs, hs):
         for fn in spec.objects[lab].fields:
             if not feq(a[fn], b[fn], spec.tol):
                 diffs.append(("field", lab, fn, a[fn], b[fn]))
+    unreg = False
     for side, d in (("retail", rs), ("host", hs)):
         text = json.dumps([d["ev"], d["ret"], d["o"]])
         if "<unregistered>" in text:
-            diffs.append(("unregistered", side))
+            if spec.unregistered == "error":
+                diffs.append(("unregistered", side))
+            else:
+                unreg = True
+    spec.unreg_cases += unreg
     return diffs
 
 
@@ -1121,33 +1298,48 @@ def report_case(spec, idx, case, diffs, out):
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 def skeleton(retail, module, name, info, mod):
-    rn = reloc_names(info, mod)
     callees, objs = {}, {}
+    base = 0 if module == "main" else R.base_of(mod.id, 1)
+    mem = P.Mem(retail)
     for off, (txt, _) in info["asm"].items():
         rb, rh = mod.text_relocs.get(off), mod.text_relocs.get(off + 2)
+        tgt = None
         if rb is not None and rb.type in (10, 11):
             m = re.search(r"^b\S*\s+([A-Za-z_][\w$]*)", txt)
             if m:
-                tmn = retail.names_by_id.get(rb.tmod, "?")
-                callees[m.group(1)] = {"module": tmn, "args": ["TODO"], "ret": "void", "_at": retail.name_at(mod.target(rb))}
+                tgt, nm = mod.target(rb), m.group(1)
+        elif rb is None:
+            pb = plain_branch_target(info, off, txt)
+            if pb:
+                nm, tgt = pb[0], (base + pb[1]) & P.M32
+        if tgt is not None:
+            if P.frame_helper(mem, tgt):      # an MWCC frame helper is executed inline: not a callee
+                continue
+            w = R.window_of(tgt)
+            tmn = retail.names_by_id.get(w[0], "?") if w else "main"
+            callees[nm] = {"module": tmn, "args": ["TODO"], "ret": "void", "_at": retail.name_at(tgt)}
         elif rh is not None:
             m = REF.search(txt)
             if m and m.group(1):
                 objs[m.group(1)] = {"retail": m.group(1), "module": retail.names_by_id.get(rh.tmod, "main"), "_at": retail.name_at(mod.target(rh) - int(m.group(2) or "0", 16)),
                                     "size": "TODO", "host": m.group(1), "fields": {"TODO": {"off": 0, "kind": "u32"}}}
-    return {"function": {"host": name, "args": [], "ret": "void"}, "inputs": {"TODO": [0]}, "objects": objs, "callees": callees,
-            "notes": "skeleton: '_at' keys show where the relocation records place each name (symbols.txt names can be stale); fill in TODOs"}
+    note = "skeleton: '_at' keys show where the relocation records place each name (symbols.txt names can be stale); fill in TODOs"
+    if module == "main":
+        note += "; the DOL has no relocation records: objects are not listed (their addresses are in the words), name them from symbols.txt or \"at\""
+    return {"function": {"host": name, "args": [], "ret": "void"}, "inputs": {"TODO": [0]}, "objects": objs, "callees": callees, "notes": note}
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="run retail asm and host C on the same inputs (see the module docstring for the spec)")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("function")
     ap.add_argument("--module", required=True)
     ap.add_argument("--version", required=True, choices=["GFZE01", "GFZP01", "GFZJ01"])
     ap.add_argument("--host-source")
     ap.add_argument("--spec")
-    ap.add_argument("--root", default=os.getcwd())
-    ap.add_argument("--build-root")
+    ap.add_argument("--root", default=os.getcwd(), help="the tree with config/<V>/ (default: the current directory)")
+    ap.add_argument("--build-root", help="the build/ directory that holds <V>/config.json and the asm listings (default ROOT/build)")
+    ap.add_argument("--orig-root", help="the orig/ directory that holds <V>/files/*.rel and <V>/sys/main.dol (default ROOT/orig)")
+    ap.add_argument("--host-root", help="the tree whose include/, .fzgx/portable and build/<V>/include the host C is compiled with (default ROOT)")
     ap.add_argument("--cc", default="gcc")
     ap.add_argument("--include", action="append", default=[])
     ap.add_argument("--workdir")
@@ -1170,7 +1362,7 @@ def main(argv=None):
     except P.Unsupported as e:
         print("asmcheck: UNSUPPORTED opcode(s) in %s: the interpreter does not model them, so this function cannot be verified yet:" % a.function, file=sys.stderr)
         for addr, w, m, why in e.items:
-            print("  text+%#x  word %08X  %s -- %s" % (addr - R.base_of(_MODID["id"], 1), w, m, why), file=sys.stderr)
+            print("  %s%#x  word %08X  %s -- %s" % ("" if a.module == "main" else "text+", addr if a.module == "main" else addr - R.base_of(_MODID["id"], 1), w, m, why), file=sys.stderr)
         return 2
     except P.EmuError as e:
         print("asmcheck: the asm run stopped: %s" % e, file=sys.stderr)
@@ -1185,15 +1377,14 @@ _MODID = {}
 
 def _main(a, work):
     root = os.path.abspath(a.root)
-    retail = R.Retail(root, a.version, a.build_root)
-    if a.module == "main":
-        raise SpecError("the DOL is not supported as the function's module (REL modules only)")
+    retail = R.Retail(root, a.version, a.build_root, a.orig_root)
+    dol = a.module == "main"
     _MODID["id"] = retail.ids_of(a.module)
     info = retail.locate(a.module, a.function)
     mod = retail.module(a.module)
-    fn_start = R.base_of(retail.ids_of(a.module), 1) + info["start"]
-    print("asmcheck: %s %s %s: .text+%#x size %#x, unit %s (%s), found by %s" % (a.version, a.module, a.function, info["start"], info["size"],
-                                                                         info.get("unit"), info.get("source"), info["how"]))
+    fn_start = info["start"] if dol else R.base_of(retail.ids_of(a.module), 1) + info["start"]
+    print("asmcheck: %s %s %s: %s%#x size %#x, unit %s (%s), found by %s" % (a.version, a.module, a.function, "" if dol else ".text+", info["start"],
+                                                                        info["size"], info.get("unit"), info.get("source"), info["how"]))
     if a.skeleton:
         print(json.dumps(skeleton(retail, a.module, a.function, info, mod), indent=2))
         return 0
@@ -1221,17 +1412,23 @@ def _main(a, work):
         if o.size is None:
             raise SpecError("object %s: no size (symbols.txt has none for %s): give \"size\"" % (o.label, o.retail))
         print("  object %-24s %-34s %s [%s]" % (o.label, retail.name_at(o.addr), "%d bytes" % o.size, via))
+    mem0 = P.Mem(retail)
     for c in spec.callees.values():
-        c.addr, _, via = resolve_symbol(retail, c.module, c.name, None, rn, "callee %s" % c.name)
+        c.addr, _, via = resolve_symbol(retail, c.module, c.name, c.at, rn, "callee %s" % c.name)
         print("  callee %-24s %-34s [%s]" % (c.name, retail.name_at(c.addr), via))
+        if P.frame_helper(mem0, c.addr):
+            print("  note: callee %s is an MWCC frame helper: it is executed inline (no log event, no register is poisoned); its spec entry is unused" % c.name)
     for k, f in spec.funcs.items():
         f["addr"], _, via = resolve_symbol(retail, f["module"], f["retail"], None, rn, "func %s" % k)
+        print("  func   %-24s %-34s [%s]" % (k, retail.name_at(f["addr"]), via))
     for name, tg in rn.items():
+        if all(P.frame_helper(mem0, t) for t in tg):
+            continue        # _savegpr_N / _restgpr_N...: part of the function, nothing to name
         if not any(c.addr in tg for c in spec.callees.values()) and not any(o.addr is not None and any(o.addr <= t < o.addr + o.size for t in tg) for o in spec.objects.values()) \
                 and not any(f["addr"] in tg for f in spec.funcs.values()):
             print("  note: the asm refers to %s (%s), which the spec does not name" % (name, ", ".join(retail.name_at(t) for t in tg)))
     for o in spec.objects.values():
-        if o.alloc is None and not o.scratch and not any(o.addr <= t < o.addr + o.size for tg in rn.values() for t in tg) and o.fields:
+        if not dol and o.alloc is None and not o.scratch and not any(o.addr <= t < o.addr + o.size for tg in rn.values() for t in tg) and o.fields:
             print("  note: no relocation of %s refers to object %s (a pointer taken elsewhere, or a stale name?)" % (a.function, o.label))
     cases = spec.gen_cases(a.sample, a.max_cases)
     vars_ = spec.case_vars()
@@ -1276,8 +1473,10 @@ def _main(a, work):
         hv = hinit.get(lab)
         for fn in spec.objects[lab].fields:
             hvv = hv[fn]
-            if spec.objects[lab].fields[fn].kind in FLT_KINDS:
+            k = spec.objects[lab].fields[fn].kind
+            if k in FLT_KINDS:      # the host prints an f32 with 9 digits: back to the single the retail side holds
                 hvv = float(hvv) if isinstance(hvv, str) else hvv
+                hvv = P.to_single(hvv) if k == "f32" else hvv
             if not feq(rv[fn], hvv, spec.tol):
                 bad += 1
                 out.append("INITIAL %s.%s: retail %s   host %s" % (lab, fn, fmt_val(rv[fn]), fmt_val(hvv)))
@@ -1313,10 +1512,12 @@ def _main(a, work):
             out.append("  %s +%#x..+%#x, %d byte(s) (first case that wrote it: %d)" % (nm, e[0], e[1], e[2], i))
     if nbad > shown:
         out.append("... %d more differing case(s) not shown (--show N)" % (nbad - shown))
+    if spec.unreg_cases:
+        out.append("note: %d case(s) log a pointer into no registered object (unregistered: ok): those pointers are not compared by value" % spec.unreg_cases)
     print("\n".join(out))
     verdict = "PASS" if not nbad and not bad and not extra_total else "FAIL"
-    print("asmcheck: %s: %s (%s %s %s): %d case(s), %d differ, %d initial-image difference(s), %d unmodelled write target(s); host C %s, retail asm .text+%#x"
-          % (verdict, a.function, a.version, a.module, spec.host_fn, len(cases), nbad, bad, len(extra_total), os.path.basename(src), info["start"]))
+    print("asmcheck: %s: %s (%s %s %s): %d case(s), %d differ, %d initial-image difference(s), %d unmodelled write target(s); host C %s, retail asm %s%#x"
+          % (verdict, a.function, a.version, a.module, spec.host_fn, len(cases), nbad, bad, len(extra_total), os.path.basename(src), "" if dol else ".text+", info["start"]))
     return 0 if verdict == "PASS" else 1
 
 

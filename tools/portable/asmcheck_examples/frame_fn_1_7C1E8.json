@@ -1,0 +1,216 @@
+{
+ "notes": "PAL main_rel fn_1_7C1E8 vs host_frame_demo.c: frame helpers + psq frame saves + an intra-module bl + memset effect + pkt / ign arguments",
+ "function": {
+  "host": "fn_1_7C1E8",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "ent"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "hv": [
+   0,
+   5,
+   -1
+  ],
+  "w0": [
+   0,
+   305419896,
+   4294967295
+  ],
+  "f1": [
+   0.0,
+   1.5,
+   -2.25
+  ]
+ },
+ "objects": {
+  "ent": {
+   "scratch": true,
+   "size": 24,
+   "c_decl": "FrameEnt ent[2];",
+   "host": "ent",
+   "fields": {
+    "blk0": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "$[0].block"
+    },
+    "f0": {
+     "off": 4,
+     "kind": "f32",
+     "host": "$[0].f"
+    },
+    "a0": {
+     "off": 8,
+     "kind": "s16",
+     "host": "$[0].a"
+    },
+    "b0": {
+     "off": 10,
+     "kind": "s16",
+     "host": "$[0].b"
+    },
+    "blk1": {
+     "off": 12,
+     "kind": "ptr",
+     "host": "$[1].block"
+    },
+    "f1": {
+     "off": 16,
+     "kind": "f32",
+     "host": "$[1].f"
+    },
+    "a1": {
+     "off": 20,
+     "kind": "s16",
+     "host": "$[1].a"
+    },
+    "b1": {
+     "off": 22,
+     "kind": "s16",
+     "host": "$[1].b"
+    }
+   }
+  },
+  "h": {
+   "retail": "lbl_801A6410",
+   "module": "main",
+   "size": 4,
+   "host": "lbl_801A6410",
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "d": {
+   "retail": "lbl_1_data_1EF5C",
+   "size": 12,
+   "host": "lbl_1_data_1EF5C",
+   "define": true,
+   "init_from_retail": true,
+   "check_initial": true,
+   "fields": {
+    "w0": {
+     "off": 0,
+     "kind": "u32"
+    },
+    "f1": {
+     "off": 4,
+     "kind": "f32"
+    },
+    "w2": {
+     "off": 8,
+     "kind": "u32"
+    }
+   }
+  },
+  "blk1": {
+   "alloc": 1,
+   "host": "(*(unsigned char (*)[4])@)",
+   "fields": {
+    "b": {
+     "off": 0,
+     "kind": "bytes",
+     "len": 4
+    }
+   }
+  },
+  "blk2": {
+   "alloc": 2,
+   "host": "(*(unsigned char (*)[4])@)",
+   "fields": {
+    "b": {
+     "off": 0,
+     "kind": "bytes",
+     "len": 4
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "h",
+   "field": "v",
+   "value": "$hv"
+  },
+  {
+   "object": "d",
+   "field": "w0",
+   "value": "$w0"
+  },
+  {
+   "object": "d",
+   "field": "f1",
+   "value": "$f1"
+  }
+ ],
+ "compare": [
+  "ent",
+  "d",
+  "blk1",
+  "blk2"
+ ],
+ "callees": {
+  "fn_1_4630": {
+   "module": "main_rel",
+   "at": "main_rel:.text:0x478C",
+   "proto": "void *fn_1_4630(int handle, int count, const void *desc, int size)",
+   "args": [
+    "s32",
+    "s32",
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "u32"
+      }
+     ]
+    },
+    "ign"
+   ],
+   "ret": "ptr",
+   "returns": {
+    "alloc": {
+     "size_arg": 1
+    }
+   }
+  },
+  "memset": {
+   "module": "main",
+   "proto": "void *memset(void *p, int c, unsigned long n)",
+   "args": [
+    "ptr",
+    "s32",
+    "u32"
+   ],
+   "ret": "ptr",
+   "effect": "memset"
+  }
+ },
+ "funcs": {
+  "stubbed_helper": {
+   "retail": "fn_1_4A140",
+   "module": "main_rel",
+   "host": "fn_1_7C1E8"
+  }
+ }
+}

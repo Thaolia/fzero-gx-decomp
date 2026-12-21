@@ -6,7 +6,8 @@ Read-only on the repository. Everything here is a function of
   config/<V>/<module>/symbols.txt  name -> section:offset (the DOL's is config/<V>/symbols.txt, absolute addresses)
   config/<V>/<module>/splits.txt   section order of a REL
   build/<V>/config.json            module ids and the live units (their objects name the asm files)
-  build/<V>/<module>/asm/**.s      dtk's disassembly: the bounds of a function and its listing (names in it can be stale)
+  build/<V>/<module>/asm/**.s      dtk's disassembly: the bounds of a function and its listing (names in it can be stale); the DOL's is
+                                   build/<V>/asm/**.s
   orig/<V>/files/*.rel, sys/main.dol   the bytes
 
 Names are never read from a suffix: `fn_8_2124` of PAL is at .text+0x24E0, `lbl_801A66B4` at 0x801A9B58. A name is looked up in
@@ -168,14 +169,16 @@ class Module:
 
 
 class Retail:
-    def __init__(self, root, version, build_root=None):
+    def __init__(self, root, version, build_root=None, orig_root=None):
         self.root = os.path.abspath(root)
         self.version = version
         self.build = os.path.join(build_root or os.path.join(self.root, "build"), version)
         self.config = os.path.join(self.root, "config", version)
         if not os.path.isdir(self.config):
             raise RetailError("no config/%s under %s" % (version, self.root))
-        self.orig = os.path.join(self.root, "orig", version)
+        self.orig = os.path.join(orig_root or os.path.join(self.root, "orig"), version)
+        self._listing = {}
+        self._sda = None
         self._mods = None
         self._syms = {}
         self._loaded = {}
@@ -241,7 +244,10 @@ class Retail:
         if module == "main":
             return 0
         if module not in self.ids:
-            raise RetailError("module %r has no id in build/%s/config.json" % (module, self.version))
+            cj = os.path.join(self.build, "config.json")
+            raise RetailError("module %r has no id in %s%s" % (module, cj, "" if os.path.exists(cj) else
+                              ": that file does not exist; --build-root names the build/ directory that holds <V>/config.json and the asm "
+                              "listings (a work copy has only build/<V>/{config.yml,include,splits}: use the main tree's)"))
         return self.ids[module]
 
     def sym_of(self, addr):
@@ -330,22 +336,84 @@ class Retail:
         self._regions = {}
 
     # ---- function location --------------------------------------------------------------------------------------------------
-    ASM_FN = re.compile(r"^# \.text:0x[0-9A-Fa-f]+ \| 0x([0-9A-Fa-f]+) \| size: 0x([0-9A-Fa-f]+)\n\.fn (\S+), \w+\n", re.M)
+    ASM_FN = re.compile(r"^# \.\w+:0x[0-9A-Fa-f]+ \| 0x([0-9A-Fa-f]+) \| size: 0x([0-9A-Fa-f]+)\n\.fn (\S+), \w+\n", re.M)
     ASM_LINE = re.compile(r"^/\* ([0-9A-F]{8}) [0-9A-F]{8}\s+((?:[0-9A-F]{2} ?){4}) \*/\t(.*)$")
+    # any symbol the listing defines: "# .section:0xOFF-IN-UNIT | 0xADDR | size: 0xN" then ".fn|.obj|.sym NAME, scope"
+    ASM_SYM = re.compile(r"^# \.(\w+):0x[0-9A-Fa-f]+ \| 0x([0-9A-Fa-f]+) \| size: 0x[0-9A-Fa-f]+\n\.(?:fn|obj|sym) ([^\s,]+),", re.M)
 
-    def locate(self, module, name):
-        """Function `name` of REL `module`: dict(start (text offset), size, words, asm {offset: text}, source, unit, how)."""
-        info = {"name": name, "module": module}
-        asm_dir = os.path.join(self.build, module, "asm")
-        found = None
-        live = []
+    def live_asm(self, module):
+        """[(asm file, unit)] of the live units of `module` that have a listing (stale orphan listings are not in config.json)."""
         marker = "build/%s/" % self.version
+        out = []
         for obj, u in self.units.get(module, {}).items():
             if marker not in obj:
                 continue
-            f = os.path.join(self.build, re.sub(r"/obj/", "/asm/", obj.split(marker, 1)[1], count=1)[:-2] + ".s")
+            f = os.path.join(self.build, re.sub(r"(^|/)obj/", r"\1asm/", obj.split(marker, 1)[1], count=1)[:-2] + ".s")
             if os.path.exists(f):
-                live.append((f, u))
+                out.append((f, u))
+        return out
+
+    def listing_addr(self, module, name):
+        """Address of `name` from the `# .sec:0x.. | 0xADDR |` comments of the module's live listings (REL: fake address, DOL: real
+        address), for a name that symbols.txt lacks (PAL `fn_1_4A140`). None if the name is not there, RetailError if two different
+        addresses carry it (dtk's `@123` locals): then use "at"."""
+        if module not in self._listing:
+            idx = {}
+            for f, _ in self.live_asm(module):
+                t = open(f, encoding="utf-8", errors="replace").read()
+                for m in self.ASM_SYM.finditer(t):
+                    sec, off, nm = m.group(1), int(m.group(2), 16), m.group(3)
+                    if module == "main":
+                        a = off
+                    elif sec in SEC_BY_SHORT:
+                        a = base_of(self.ids_of(module), SEC_BY_SHORT[sec]) + off
+                    else:
+                        continue
+                    idx.setdefault(nm, set()).add(a)
+            self._listing[module] = idx
+        got = self._listing[module].get(name)
+        if not got:
+            return None
+        if len(got) > 1:
+            raise RetailError("%s: the asm listings of %s give %d different addresses (%s): give \"at\"" %
+                              (name, module, len(got), ", ".join("%#x" % a for a in sorted(got))))
+        return next(iter(got))
+
+    def sda_bases(self):
+        """(r2, r13) the game sets in __init_registers, read from the DOL's own words (`lis rD, hi; ori rD, rD, lo` for D = 2 and 13 in the
+        symbol __init_registers of config/<V>/symbols.txt), so no base is a constant of this tool. RetailError when the version's DOL or the
+        symbol is missing: asmcheck then refuses the DOL function instead of guessing."""
+        if self._sda is not None:
+            return self._sda
+        r = self.resolve("main", "__init_registers")
+        p = os.path.join(self.orig, "sys", "main.dol")
+        if r is None or r[1] is None:
+            raise RetailError("config/%s/symbols.txt has no sized __init_registers: the SDA bases (r2, r13) of the DOL cannot be derived" % self.version)
+        if not os.path.exists(p):
+            raise RetailError("%s is missing: the SDA bases (r2, r13) of the DOL cannot be derived, so a DOL function of %s is refused" % (p, self.version))
+        reg = self._dol_region()
+        a, n = r[0] - DOL_BASE, r[1]
+        words = struct.unpack(">%dI" % (n // 4), bytes(reg.data[a:a + n]))
+        hi, val = {}, {}
+        for w in words:
+            op, d, s = w >> 26, (w >> 21) & 31, (w >> 16) & 31
+            if op == 15 and s == 0 and d in (2, 13):          # lis rD, imm
+                hi[d] = (w & 0xFFFF) << 16
+            elif op == 24 and d == s and d in hi:             # ori rD, rD, imm
+                val[d] = hi[d] | (w & 0xFFFF)
+        if 2 not in val or 13 not in val:
+            raise RetailError("__init_registers of %s does not load r2 and r13 with lis/ori: the SDA bases cannot be derived" % self.version)
+        self._sda = (val[2], val[13])
+        return self._sda
+
+    def locate(self, module, name):
+        """Function `name` of `module` (a REL or "main", the DOL): dict(start (REL: text offset, DOL: address), size, words, asm {offset:
+        (text, bytes)}, source, unit, how)."""
+        info = {"name": name, "module": module}
+        dol = module == "main"
+        asm_dir = os.path.join(self.build, "asm" if dol else os.path.join(module, "asm"))
+        found = None
+        live = self.live_asm(module)
         if not live:
             raise RetailError("build/%s/config.json lists no unit of module %s with an asm file under %s" % (self.version, module, asm_dir))
         for f, u in live:
@@ -362,7 +430,7 @@ class Retail:
         start = size = None
         if name in syms.by_name:
             sec, off, sz, ty = syms.by_name[name]
-            if sec != "text":
+            if sec not in (("text", "init") if dol else ("text",)):
                 raise RetailError("%s is in .%s, not .text" % (name, sec))
             start, size = off, sz
             info["how"] = "symbols.txt"
@@ -370,7 +438,7 @@ class Retail:
             f, t, m, unit = found
             a_start, a_size = int(m.group(1), 16), int(m.group(2), 16)
             if start is not None and start != a_start:
-                raise RetailError("%s: symbols.txt says .text+%#x, the asm says .text+%#x (%s)" % (name, start, a_start, f))
+                raise RetailError("%s: symbols.txt says %s%#x, the asm says %s%#x (%s)" % (name, "" if dol else ".text+", start, "" if dol else ".text+", a_start, f))
             if start is None:
                 info["how"] = "asm (not in symbols.txt)"
             start, size = a_start, a_size
@@ -383,19 +451,30 @@ class Retail:
             info["source"] = os.path.relpath(f, self.build)
             info["unit"] = unit["name"]
         elif start is None:
-            raise RetailError("function %r is in neither config/%s/%s/symbols.txt nor an asm file of build/%s/%s/asm (the asm tree is "
-                              "build/<V>/<module>/asm; --build-root names another one)" % (name, self.version, module, self.version, module))
+            raise RetailError("function %r is in neither config/%s/%s symbols.txt nor an asm file of build/%s/%s (the asm tree is "
+                              "build/<V>/%s; --build-root names another one)" % (name, self.version, "main" if dol else module, self.version,
+                                                                              "asm" if dol else module + "/asm", "asm" if dol else "<module>/asm"))
         if size is None:
-            raise RetailError("%s: no size (symbols.txt has none and there is no asm listing under build/%s/%s/asm)" % (name, self.version, module))
-        mod = self.module(module)
-        buf = mod.sections[1][0]
-        if start + size > len(buf):
-            raise RetailError("%s: .text+%#x..%#x is outside the section" % (name, start, start + size))
+            raise RetailError("%s: no size (symbols.txt has none and there is no asm listing under %s)" % (name, asm_dir))
+        if dol:
+            p = os.path.join(self.orig, "sys", "main.dol")
+            if not os.path.exists(p):
+                raise RetailError("%s is missing (orig/%s is read-only input): the DOL function cannot be read" % (p, self.version))
+            reg = self._dol_region()
+            if not (DOL_BASE <= start and start + size <= DOL_BASE + DOL_SIZE):
+                raise RetailError("%s: %#x..%#x is outside the DOL address space" % (name, start, start + size))
+            buf, base = reg.data, DOL_BASE
+            mod = None
+        else:
+            mod = self.module(module)
+            buf, base = mod.sections[1][0], 0
+            if start + size > len(buf):
+                raise RetailError("%s: .text+%#x..%#x is outside the section" % (name, start, start + size))
         info["start"], info["size"] = start, size
-        info["words"] = struct.unpack(">%dI" % (size // 4), bytes(buf[start:start + size]))
+        info["words"] = struct.unpack(">%dI" % (size // 4), bytes(buf[start - base:start - base + size]))
         if "asm" in info:
             for off, (txt, b) in info["asm"].items():
                 i = (off - start) // 4
                 if not 0 <= i < size // 4 or struct.pack(">I", info["words"][i]) != b:
-                    raise RetailError("%s: the asm listing and %s disagree at .text+%#x (%s)" % (name, mod.path, off, txt))
+                    raise RetailError("%s: the asm listing and %s disagree at %s%#x (%s)" % (name, mod.path if mod else "main.dol", "" if dol else ".text+", off, txt))
         return info

@@ -6,7 +6,7 @@
 "equivalent":2239,
 "foreign_only":6,
 "listed":1230,
-"local_state":76,
+"local_state":72,
 "multiply_defined":3603,
 "only_definer":2549,
 "owner_no_object":17,
@@ -842,7 +842,6 @@
 "basis":"equivalent",
 "definers":["3229:c","3230:c","3231:c","3232:c"],
 "equivalent":true,
-"local_state":true,
 "pick":3229,
 "referenced_by":1
 },
@@ -865,7 +864,6 @@
 "basis":"listed",
 "definers":["3229:s","3230:s","3231:s","3232:o"],
 "equivalent":true,
-"local_state":true,
 "pick":3232,
 "referenced_by":2
 },
@@ -14032,7 +14030,6 @@
 "basis":"listed",
 "definers":["3229:o","3230:s","3231:s","3232:s"],
 "equivalent":true,
-"local_state":true,
 "pick":3229,
 "referenced_by":1
 },
@@ -14040,7 +14037,6 @@
 "basis":"listed",
 "definers":["3229:o","3230:s","3231:s","3232:s"],
 "equivalent":true,
-"local_state":true,
 "pick":3229,
 "referenced_by":1
 },
