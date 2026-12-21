@@ -366,6 +366,19 @@ void fn_80005738(void) {
 #ifndef __MWERKS__
 extern void OSReport(const char *, ...);
 extern uptr lbl_801A6CF0;
+extern u32 lbl_801A66C8;
+static uptr fzgx_work_block;
+static int fzgx_work_block_reported;
+
+/* M-168: the PAL run faulted on a work block pointer that had been overwritten after fn_800057CC stored it; this names the first frame step
+ * of main_rel's _prolog after which lbl_801A66CC differs (a source line of _prolog.c), once */
+void fzgx_work_block_check(int line) {
+    if (fzgx_work_block != 0 && lbl_801A66CC != fzgx_work_block && !fzgx_work_block_reported) {
+        fzgx_work_block_reported = 1;
+        OSReport("fzgx_work_block_check: lbl_801A66CC (at %p, lbl_801A66C8 at %p) is 0x%llx, fn_800057CC stored %p; first seen after _prolog.c line %d, frame counter %u\n",
+                 (void *)&lbl_801A66CC, (void *)&lbl_801A66C8, (unsigned long long)lbl_801A66CC, (void *)fzgx_work_block, line, lbl_801A66C8);
+    }
+}
 #endif
 
 void fn_800057CC(void) {
@@ -373,6 +386,7 @@ void fn_800057CC(void) {
     t0 = fn_800702E4(3);
     lbl_801A66CC = t0;
 #ifndef __MWERKS__
+    fzgx_work_block = t0;
     /* M-168: the PAL run faulted on a work block pointer that was not a pool address; one line says what this call stored and where the pool and the arena are */
     OSReport("fn_800057CC: work block %p, pool base %p, arena lo %p hi %p\n", (void *)t0, (void *)lbl_801A6CF0, OSGetArenaLo(), OSGetArenaHi());
 #endif

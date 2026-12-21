@@ -209,6 +209,13 @@ extern u8 lbl_801A66BB;
 extern u32 lbl_801A66C0;
 extern u32 lbl_801A66C4;
 extern u32 lbl_801A66C8;
+#ifdef __MWERKS__
+#define FZGX_WORK_CHECK()
+#else
+/* M-168: reports the first frame step after which lbl_801A66CC (the work block) is no longer what fn_800057CC stored */
+extern void fzgx_work_block_check(int line);
+#define FZGX_WORK_CHECK() fzgx_work_block_check(__LINE__)
+#endif
 
 extern f32 fn_1_A6FE8(void);
 extern void fn_1_A7024(f32, f32, f32, f32);
@@ -422,27 +429,36 @@ void _prolog(void) {
     fn_1_107900();
     for (;;) {
         GXClearGPMetric();
+        FZGX_WORK_CHECK();
         fn_8006FD1C();
         fn_1_D31AC();
         fn_1_A8FA0();
         fn_1_4F724();
         fn_1_54320();
+        FZGX_WORK_CHECK();
         fn_8000659C();
         fn_1_3308();
+        FZGX_WORK_CHECK();
         if (lbl_1_bss_7180C != 0) {
             fn_1_B4AC0();
         }
         fn_1_D3214();
+        FZGX_WORK_CHECK();
         fn_1_4FFC();
         fn_1_451E4();
+        FZGX_WORK_CHECK();
         lbl_801A66BB = 0;
         fn_1_ECC();
+        FZGX_WORK_CHECK();
         fn_1_545B8();
+        FZGX_WORK_CHECK();
         t1 = fn_8006FFDC();
         fn_1_A0214();
+        FZGX_WORK_CHECK();
         if (lbl_801A66BB == 0) {
             fn_1_76218(0);
             fn_1_728B0();
+            FZGX_WORK_CHECK();
             fn_1_76218(1);
         }
         if (lbl_801A66BB == 0 && lbl_1_bss_7180C != 0) {
@@ -456,10 +472,12 @@ void _prolog(void) {
             fn_1_79654();
         }
         fn_1_4DE44();
+        FZGX_WORK_CHECK();
         if (lbl_801A66BB == 0) {
             fn_1_4DEC0();
         }
         fn_1_4FD64();
+        FZGX_WORK_CHECK();
         fn_8006CD50();
         fn_8006CDA8();
         t2 = fn_8006FFDC();
@@ -467,6 +485,7 @@ void _prolog(void) {
         fn_1_4FD64();
         fn_1_D3144();
         fn_1_D3178();
+        FZGX_WORK_CHECK();
         if (lbl_1_bss_6F600 != 0) {
             fn_1_A6E68();
         }
@@ -477,15 +496,18 @@ void _prolog(void) {
         }
         fn_80007C60(lbl_1_bss_968 != -1 || lbl_1_bss_96A != -1);
         t3 = fn_8006FFDC();
+        FZGX_WORK_CHECK();
         if (fn_8006FDEC() != 0) {
             OSReport("Ord ID: %d\n2D ID: %d\nLast ID: %d\n", t1, t2, t3);
             fn_1_D3474();
         }
         fn_1_4928();
         fn_1_9E1D0();
+        FZGX_WORK_CHECK();
         start = OSGetTick();
         fn_8006FEFC();
         fn_80039954(&_prolog__lbl_1_bss_58__fzgx_offset_20, &_prolog__lbl_1_bss_58__fzgx_offset_24);
+        FZGX_WORK_CHECK();
         _prolog__fzgx_obj_lbl_1_bss_4 = ((OSGetTick() - start) * 8) / (OS_TIMER_CLOCK / 125000);
         _prolog__lbl_1_bss_4__fzgx_offset_4 = 0xC0000 - fn_8006FFBC();
         now = fn_1_A8DC4();

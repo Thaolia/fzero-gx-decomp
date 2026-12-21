@@ -1,0 +1,30 @@
+{
+ "name": "fzgx_work_block_check",
+ "about": "M-168 detector: lbl_801A66CC (the work block pointer) was overwritten after fn_800057CC stored it in the PAL run. The check, called between the steps of main_rel's frame loop, reports once the first step after which the pointer differs, and nothing while it is intact. Not executed on hardware.",
+ "targets": [
+  {"label": "usa", "file": "src/dol/av/game_main.c", "start": "^void fzgx_work_block_check\\(", "end": "^\\}$"},
+  {"label": "pal", "file": "src/dol/av/regional/game_main_r2.c", "start": "^void fzgx_work_block_check\\(", "end": "^\\}$"}
+ ],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "stdarg.h"],
+  "types": ["typedef uintptr_t uptr; typedef uint32_t u32;"],
+  "globals": [
+   "uptr lbl_801A66CC; u32 lbl_801A66C8;",
+   "static uptr fzgx_work_block; static int fzgx_work_block_reported; static int reports;"
+  ],
+  "stubs": [
+   "void OSReport(const char *format, ...) { va_list ap; reports++; va_start(ap, format); vprintf(format, ap); va_end(ap); }"
+  ]
+ },
+ "main": [
+  "    fzgx_work_block = 0xa5c2ca0; lbl_801A66CC = 0xa5c2ca0; lbl_801A66C8 = 77;",
+  "    fzgx_work_block_check(10); fzgx_work_block_check(11);",
+  "    lbl_801A66CC = 0x3F7FF6C8;",
+  "    fzgx_work_block_check(12); fzgx_work_block_check(13);",
+  "    printf(\"reports=%d\\n\", reports);",
+  "    return 0;"
+ ],
+ "runs": [
+  {"name": "reports-once", "args": [], "expect": {"exit": 0, "stdout": ["is 0x3f7ff6c8, fn_800057CC stored 0xa5c2ca0; first seen after _prolog.c line 12, frame counter 77", "reports=1"]}}
+ ]
+}

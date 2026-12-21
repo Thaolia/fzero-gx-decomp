@@ -357,6 +357,14 @@ def selftest(root):
              all(r[2] for r in res) and len(res) >= 2, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
     except SpecError as e:
         case("fixture axrna_transfer loads and runs", False, str(e))
+
+    fx = FIXTURES / "fzgx_work_block_check.json"
+    try:
+        res = run_spec(load_spec(fx), root)
+        case("fixture fzgx_work_block_check: the detector reports an overwritten work block once and stays silent while it is intact",
+             all(r[2] for r in res) and len(res) >= 2, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
+    except SpecError as e:
+        case("fixture fzgx_work_block_check loads and runs", False, str(e))
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "-h"], capture_output=True, text=True)
     case("-h exits 0", r.returncode == 0 and "fnharness" in r.stdout, r.stdout + r.stderr)
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "--nope"], capture_output=True, text=True)
