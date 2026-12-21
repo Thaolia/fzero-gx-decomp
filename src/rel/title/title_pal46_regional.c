@@ -94,7 +94,26 @@ extern void fn_1_F4794(u16);
 extern u32 fn_1_D0790(void);
 extern void fn_8_8C80(void);
 #include "font.h"
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's scene table has a thirteenth record (the 50 / 60 Hz screen, defined below); the generated header declares the USA layout, so its extern
+ * is set aside under another name and PAL declares its own (as title.c does; M-167: the link took this unit's 12-record table) */
+#define lbl_8_data_318 lbl_8_data_318_usa_layout
+#endif
 #include "rel/title/data/lbl_8_data_318.h"
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#undef lbl_8_data_318
+typedef struct {
+    u8 *name;
+    void (*init)(void);
+    void (*update)(void);
+    void (*end)(void);
+} TitleSceneRecord;
+typedef struct {
+    TitleSceneRecord record[13];
+    u32 trailer[23];
+} Data_lbl_8_data_318_pal;
+extern Data_lbl_8_data_318_pal lbl_8_data_318;
+#endif
 struct TitleRodata {
     f32 unk0;
     f32 unk4;
@@ -629,7 +648,16 @@ extern void fn_8_BE0(void);
 extern void fn_8_BE4(void);
 extern void fn_8_EC4(void);
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL .data 0x318: the name of the thirteenth record */
+char rgn_lbl_8_data_318[12] __attribute__((aligned(4))) = "sel50_60";
+extern void fn_8_2454(void);
+extern void fn_8_2494(void);
+extern void fn_8_24DC(void);
+Data_lbl_8_data_318_pal lbl_8_data_318 __attribute__((aligned(8))) = {
+#else
 Data_lbl_8_data_318 lbl_8_data_318 __attribute__((aligned(8))) = {
+#endif
     (u8 *)&lbl_8_data_2B4,
     fn_8_1F74,
     (void (*)(void))fn_8_1FB0,
@@ -678,6 +706,12 @@ Data_lbl_8_data_318 lbl_8_data_318 __attribute__((aligned(8))) = {
     fn_8_5B44,
     fn_8_5C4C,
     fn_8_5C50,
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    (u8 *)&rgn_lbl_8_data_318,
+    fn_8_2454,
+    fn_8_2494,
+    fn_8_24DC,
+#endif
     TITLE_HALF_WORDS(0x2B200000U),
     TITLE_HALF_WORDS(0x012C0006U),
     TITLE_TEXT_WORD(0x4E494E54U),
