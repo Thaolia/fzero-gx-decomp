@@ -79,6 +79,11 @@ extern uptr __memReg;
 extern uptr __peReg;
 extern uptr __piReg;
 extern u8 gxData[];
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's GXData is 0xB8 bytes longer than USA's (GXPriv.h): dol/data/gxData.c, which the port would otherwise take from the USA files, sizes
+ * gxData for USA (0x500), so PAL's viewport and projection stores past it landed on the next objects, among them lbl_801A66CC (M-168) */
+u8 gxData[sizeof(GXData)] __attribute__((aligned(8), nocommon));
+#endif
 /* The FIFO object GXInit returns: FifoObj, which follows gxData in retail's .bss. Retail addresses it
    off gxData; the 0x4F8 offset only holds for retail's layout. */
 #ifdef __MWERKS__
