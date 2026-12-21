@@ -349,6 +349,14 @@ def selftest(root):
              len(shown) >= 2 and all("lacks 'first=1 stale=0 " in r[3] for r in shown), "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res))
     except SpecError as e:
         case("fixture fn_1_548AC loads and runs", False, str(e))
+
+    fx = FIXTURES / "axrna_transfer.json"
+    try:
+        res = run_spec(load_spec(fx), root)
+        case("fixture axrna_transfer: the member-wise store leaves the padding at 0, the whole-struct text (wholecopy) leaves the stack bytes",
+             all(r[2] for r in res) and len(res) >= 2, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
+    except SpecError as e:
+        case("fixture axrna_transfer loads and runs", False, str(e))
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "-h"], capture_output=True, text=True)
     case("-h exits 0", r.returncode == 0 and "fnharness" in r.stdout, r.stdout + r.stderr)
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "--nope"], capture_output=True, text=True)

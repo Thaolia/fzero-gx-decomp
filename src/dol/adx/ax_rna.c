@@ -274,6 +274,14 @@ static inline int axrna_get_transfer_switch(const AXRNAHandle *handle) {
     return handle->switches & 1;
 }
 
+/* The chunk locals are filled through get_chunk (data and len only) and fn_800589BC; on LP64 the 4 bytes after len are never written, so a
+ * whole-struct store into the static AXRNA objects would copy stack garbage that differs between machines (M-169). */
+#ifdef __MWERKS__
+#define AXRNA_STORE_CHUNK(dst, src) ((dst) = (src))
+#else
+#define AXRNA_STORE_CHUNK(dst, src) ((dst).data = (src).data, (dst).len = (src).len)
+#endif
+
 static inline void axrna_transfer(AXRNAHandle *handle) {
     SJCK input_chunk;
     SJCK input_remainder;
@@ -306,8 +314,8 @@ static inline void axrna_transfer(AXRNAHandle *handle) {
             for (;;) {
             }
         }
-        handle->input_chunks[channel] = input_chunk;
-        handle->buffer_chunks[channel] = buffer_chunk;
+        AXRNA_STORE_CHUNK(handle->input_chunks[channel], input_chunk);
+        AXRNA_STORE_CHUNK(handle->buffer_chunks[channel], buffer_chunk);
         handle->transfer_samples = (unsigned int)transfer_size >> 1;
         DCFlushRange(handle->input_chunks[channel].data, handle->input_chunks[channel].len);
         handle->transfer_pending[channel] = 1;
@@ -336,7 +344,7 @@ static inline void axrna_flash(AXRNAHandle *handle) {
         if (transfer_size == 0) {
             return;
         }
-        handle->buffer_chunks[channel] = flash_chunk;
+        AXRNA_STORE_CHUNK(handle->buffer_chunks[channel], flash_chunk);
         handle->flash_samples = (unsigned int)transfer_size >> 1;
         DCFlushRange(lbl_80190C7C, 0x1000);
         handle->flash_pending[channel] = 1;

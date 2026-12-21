@@ -1,0 +1,92 @@
+{
+ "name": "axrna_transfer",
+ "about": "M-169: axrna_transfer copied whole SJCK stack locals into the static AXRNA handle; on LP64 the 4 bytes after `len` are never written, so the handle carried stack garbage that differs between the console and Ryujinx. The host-only AXRNA_STORE_CHUNK stores data and len only; the `wholecopy` variant is the text before M-169 (the MWCC macro arm). Not executed on hardware. -O0: at -O2 GCC scalar-replaces the locals and the padding is not carried, so the old text only shows its stale bytes when the struct copy is a real one.",
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/dol/adx/ax_rna.c",
+   "start": "^/\\* The chunk locals are filled",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef uintptr_t uptr;",
+   "typedef struct SJCK { unsigned char *data; int len; } SJCK;",
+   "typedef struct SJ SJ;",
+   "typedef struct SJInterface { void (*get_chunk)(SJ *sj, int channel, int max_size, SJCK *chunk); void (*unget_chunk)(SJ *sj, int channel, SJCK *chunk); } SJInterface;",
+   "struct SJ { const SJInterface *interface; };",
+   "typedef struct AXVPB { int pad; } AXVPB;",
+   "typedef struct ARQRequest { int pad; } ARQRequest;",
+   "typedef struct AXRNAHandle { signed char num_channels; AXVPB *voices[2]; u32 request_owners[2]; SJ *inputs[2]; SJ *buffers[2]; SJCK input_chunks[2]; SJCK buffer_chunks[2]; volatile int transfer_pending[2]; int transfer_samples; ARQRequest requests[2]; } AXRNAHandle;"
+  ],
+  "globals": [
+   "static unsigned char store[0x4000];",
+   "static void get_chunk(SJ *sj, int channel, int max_size, SJCK *chunk) { (void)sj; (void)channel; chunk->data = store; chunk->len = max_size < 0x100 ? max_size : 0x100; }",
+   "static void unget_chunk(SJ *sj, int channel, SJCK *chunk) { (void)sj; (void)channel; (void)chunk; }",
+   "static const SJInterface iface = { get_chunk, unget_chunk };"
+  ],
+  "stubs": [
+   "unsigned long fn_800589BC(const SJCK *a0, u32 a1, SJCK *a2, SJCK *a3) { *a2 = *a0; a3->len = a2->len; if (a2->len > (int)a1) a2->len = a1; a3->len -= a2->len; a3->data = a2->data + a2->len; return a2->len; }",
+   "void DCFlushRange(void *address, unsigned long length) { (void)address; (void)length; }",
+   "void axrna_end_trans(uptr request_address) { (void)request_address; }",
+   "int ARQPostRequest(ARQRequest *r, u32 owner, u32 type, u32 priority, uptr src, uptr dst, u32 len, void (*cb)(uptr)) { (void)r; (void)owner; (void)type; (void)priority; (void)src; (void)dst; (void)len; (void)cb; return 0; }",
+   "static void dirty_stack(void) { volatile unsigned char b[4096]; memset((void *)b, 0xAB, sizeof b); }"
+  ]
+ },
+ "main": [
+  "    static SJ in = { &iface }, buf = { &iface };",
+  "    static AXRNAHandle h;",
+  "    static AXVPB voice;",
+  "    h.num_channels = 1; h.voices[0] = &voice; h.inputs[0] = &in; h.buffers[0] = &buf;",
+  "    dirty_stack();",
+  "    axrna_transfer(&h);",
+  "    unsigned char *p = (unsigned char *)&h.input_chunks[0], *q = (unsigned char *)&h.buffer_chunks[0];",
+  "    printf(\"len=%d,%d pad=%02x%02x%02x%02x %02x%02x%02x%02x pending=%d\\n\", h.input_chunks[0].len, h.buffer_chunks[0].len, p[12], p[13], p[14], p[15], q[12], q[13], q[14], q[15], h.transfer_pending[0]);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "padding-zero",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "len=256,256 pad=00000000 00000000 pending=1"
+    ]
+   }
+  },
+  {
+   "name": "wholecopy-stale",
+   "variant": "wholecopy",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "len=256,256 pad=abababab abababab pending=1"
+    ]
+   }
+  }
+ ],
+ "variants": {
+  "wholecopy": {
+   "strip": [
+    "#ifdef __MWERKS__\\n",
+    "#else\\n#define AXRNA_STORE_CHUNK[^\\n]*\\n#endif\\n"
+   ]
+  }
+ },
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ]
+}
