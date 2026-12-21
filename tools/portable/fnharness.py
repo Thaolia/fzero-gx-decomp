@@ -373,6 +373,14 @@ def selftest(root):
              all(r[2] for r in res) and len(res) >= 2, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
     except SpecError as e:
         case("fixture fn_80009830 loads and runs", False, str(e))
+
+    fx = FIXTURES / "fn_800678E4.json"
+    try:
+        res = run_spec(load_spec(fx), root)
+        case("fixture fn_800678E4: the bank addresses keep their upper half (uptr end), the u32 text of the old function truncates them",
+             all(r[2] for r in res) and len(res) >= 4, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
+    except SpecError as e:
+        case("fixture fn_800678E4 loads and runs", False, str(e))
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "-h"], capture_output=True, text=True)
     case("-h exits 0", r.returncode == 0 and "fnharness" in r.stdout, r.stdout + r.stderr)
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "--nope"], capture_output=True, text=True)

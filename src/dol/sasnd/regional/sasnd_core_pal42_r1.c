@@ -983,7 +983,7 @@ s32 fn_800678E4(u32 *arg0, u32 *arg1) {
     s32 diff;
     s32 i;
     s32 diff2;
-    u32 end;
+    uptr end;
     s32 j;
 
     ret = 0;

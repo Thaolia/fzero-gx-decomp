@@ -1,0 +1,73 @@
+{
+ "name": "fn_800678E4",
+ "about": "M-171: fn_800678E4 (the sound bank pool layout) computed each bank's main-memory address in a u32 `end`, so unk_104[i] (uptr) lost the upper half of an arena address; the PAL run then memcpy'd a bank header to 0x2f0260 and faulted. `end` is uptr. The `narrow` variant is the text before M-171. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/dol/sasnd/sasnd_core.c",
+   "start": "^s32 fn_800678E4\\(u32 \\*arg0, u32 \\*arg1\\) \\{",
+   "end": "^\\}$"
+  },
+  {
+   "label": "pal",
+   "file": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c",
+   "start": "^s32 fn_800678E4\\(u32 \\*arg0, u32 \\*arg1\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint8_t u8; typedef uintptr_t uptr;",
+   "typedef struct SndState { uptr unk_104[16]; u32 unk_144[16]; u8 unk_184[16]; u32 unk_194; u8 *unk_198; s32 unk_19C; u32 unk_1AC[16]; u32 unk_1EC[16]; u32 unk_23C; u8 unk_45F; } SndState;"
+  ],
+  "globals": [
+   "static SndState state; SndState *lbl_801A6C80 = &state;",
+   "static u32 end; /* what the function sees when its own `uptr end` is stripped (the `narrow` variant): the u32 of the old text */"
+  ],
+  "stubs": []
+ },
+ "main": [
+  "    u32 ram[16], aram[16];",
+  "    for (int i = 0; i < 16; i++) { ram[i] = 0x20; aram[i] = 0x40; }",
+  "    state.unk_104[0] = 0x2002f0260ull;",
+  "    state.unk_194 = 0x28000; state.unk_23C = 0x6be000 - 0x21e0; state.unk_1AC[0] = 0x1000;",
+  "    s32 r = fn_800678E4(ram, aram);",
+  "    printf(\"ret=%d bank1=0x%llx bank15=0x%llx aram1=0x%x\\n\", r, (unsigned long long)state.unk_104[1], (unsigned long long)state.unk_104[15], state.unk_1AC[1]);",
+  "    return 0;"
+ ],
+ "variants": {
+  "narrow": {
+   "strip": [
+    "(?m)^    uptr end;\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "wide",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "ret=0 bank1=0x2002f0280 bank15=0x2002f0440 aram1=0x1040"
+    ]
+   }
+  },
+  {
+   "name": "narrow",
+   "variant": "narrow",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "ret=0 bank1=0x2f0280 bank15=0x2f0440 aram1=0x1040"
+    ]
+   }
+  }
+ ]
+}
