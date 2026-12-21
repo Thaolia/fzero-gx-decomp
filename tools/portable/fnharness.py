@@ -365,6 +365,14 @@ def selftest(root):
              all(r[2] for r in res) and len(res) >= 2, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
     except SpecError as e:
         case("fixture fzgx_work_block_check loads and runs", False, str(e))
+
+    fx = FIXTURES / "fn_80009830.json"
+    try:
+        res = run_spec(load_spec(fx), root)
+        case("fixture fn_80009830: the heap hands out zeroed blocks, the text without the memset hands out the stale bytes",
+             all(r[2] for r in res) and len(res) >= 2, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
+    except SpecError as e:
+        case("fixture fn_80009830 loads and runs", False, str(e))
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "-h"], capture_output=True, text=True)
     case("-h exits 0", r.returncode == 0 and "fnharness" in r.stdout, r.stdout + r.stderr)
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "--nope"], capture_output=True, text=True)

@@ -1,0 +1,75 @@
+{
+ "name": "fn_80009830",
+ "about": "M-170: the game heap handed out blocks with what their last owner wrote (host addresses, different on each machine). The host-only memset in fn_80009830 returns zeroed blocks; the `nomemset` variant is the text before M-170. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/dol/os/heap.c",
+   "start": "^void \\*fn_80009830\\(int heap, u32 size, const char \\*file, int line\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef uint8_t u8; typedef uintptr_t uptr;",
+   "#define ALIGNMENT 32",
+   "typedef struct Cell { struct Cell *prev; struct Cell *next; long size; u8 pad_C[0x20 - 2 * sizeof(struct Cell *) - sizeof(long)]; } Cell;",
+   "#define HEADERSIZE ((sizeof(Cell) + ALIGNMENT - 1) & ~(ALIGNMENT - 1))",
+   "#define MINOBJSIZE (HEADERSIZE + ALIGNMENT)",
+   "#define NULL ((void *)0)",
+   "typedef struct HeapDesc { long size; Cell *free; Cell *allocated; } HeapDesc;"
+  ],
+  "globals": [
+   "static HeapDesc heaps[2]; HeapDesc *HeapArray = heaps;",
+   "static u8 arena[0x4000] __attribute__((aligned(32)));"
+  ],
+  "stubs": [
+   "void fn_8000951C(long heap) { (void)heap; }",
+   "void fn_800095A4(void) {}"
+  ]
+ },
+ "main": [
+  "    memset(arena, 0xAB, sizeof arena);",
+  "    Cell *c = (Cell *)arena; c->prev = NULL; c->next = NULL; c->size = sizeof arena;",
+  "    heaps[1].free = c; heaps[1].allocated = NULL;",
+  "    u8 *p = fn_80009830(1, 0x100, \"\", 0);",
+  "    int bad = 0; for (int i = 0; i < 0x100; i++) if (p[i] != 0) bad++;",
+  "    printf(\"block=%ld stale=%d free_size=%ld\\n\", (long)(p - arena), bad, heaps[1].free->size);",
+  "    return 0;"
+ ],
+ "variants": {
+  "nomemset": {
+   "strip": [
+    "#ifndef __MWERKS__\\n.*?#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "zeroed",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "block=32 stale=0 free_size=16096"
+    ]
+   }
+  },
+  {
+   "name": "nomemset",
+   "variant": "nomemset",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "block=32 stale=256 free_size=16096"
+    ]
+   }
+  }
+ ]
+}

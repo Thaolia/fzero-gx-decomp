@@ -391,6 +391,12 @@ void *fn_80009830(int heap, u32 size, const char *file, int line) {
         hd->allocated = cell;
     }
     fn_800095A4();
+#ifndef __MWERKS__
+    /* A heap block keeps what its last owner wrote, and on the host those words are addresses that differ by machine (M-170: arena slice 309 of the
+     * console / emulator comparison). Zero what is handed out, as M-166 does for the ordering table pool; zero is a state the game has to accept
+     * from a block it has not written yet. */
+    __builtin_memset((u8 *)cell + HEADERSIZE, 0, size);
+#endif
     return (u8 *)cell + HEADERSIZE;
 }
 
