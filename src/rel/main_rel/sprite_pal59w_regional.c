@@ -429,7 +429,11 @@ GXTexObj lbl_1_bss_4E688;
 s32 lbl_1_bss_4E6A8;
 s32 lbl_1_bss_4E6AC;
 GXTexObj lbl_1_bss_4E6B0;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+FontDrawPacket lbl_1_bss_4E6D0[0x600]; /* PAL retail .bss 0x44408..0x65408 = 0x21000 bytes = 0x600 packets of 0x58 (USA: 0x400) */
+#else
 FontDrawPacket lbl_1_bss_4E6D0[0x400];
+#endif
 u16 lbl_1_bss_646D0;
 u16 lbl_1_bss_646D2;
 s16 lbl_1_bss_646D4;
@@ -1231,8 +1235,13 @@ void fn_1_4EDAC(FontDrawPacket *arg0, f32 arg1, f32 arg2) {
 #else
 #define FZGX_SC
 #endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern FontDrawPacket lbl_1_bss_4E6D0[0x600];
+u32 lbl_1_data_1C500 = 0x600; /* retail .data 0x1CF00 starts at 0x600; the array above holds exactly that many packets */
+#else
 extern FontDrawPacket lbl_1_bss_4E6D0[0x400];
 u32 lbl_1_data_1C500 = 0x400;
+#endif
 FontDrawPacket *lbl_1_data_1C504 = lbl_1_bss_4E6D0;
 f32 lbl_1_data_1C508 = 1.0f;
 extern u16 lbl_1_bss_646D0;

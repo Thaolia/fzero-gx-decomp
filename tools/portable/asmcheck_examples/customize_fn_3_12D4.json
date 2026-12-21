@@ -1,0 +1,48 @@
+{
+ "notes": "PAL customize fn_3_12D4: the white-colour call fn_1_53BD8 (500 / 300 in USA, 600 / 350 in PAL); no inputs, one case",
+ "function": {
+  "host": "fn_3_12D4",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "unused": [
+   0
+  ]
+ },
+ "callees": {
+  "fn_1_53BD8": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u8"
+      },
+      {
+       "off": 1,
+       "kind": "u8"
+      },
+      {
+       "off": 2,
+       "kind": "u8"
+      },
+      {
+       "off": 3,
+       "kind": "u8"
+      }
+     ]
+    },
+    "f32",
+    "f32",
+    "f32",
+    "f32",
+    "f32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_53BD8(void *a0, float a1, float a2, float a3, float a4, float a5)"
+  }
+ }
+}

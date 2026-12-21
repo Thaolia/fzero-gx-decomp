@@ -1,0 +1,60 @@
+{
+ "notes": "PAL DOL OSReport without a variadic argument: CR1.EQ clear, no FPR is saved",
+ "function": {
+  "host": "OSReport",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "fmt"
+    }
+   }
+  ],
+  "ret": "void",
+  "variadic": true
+ },
+ "cases": [
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {}
+ ],
+ "objects": {
+  "fmt": {
+   "scratch": true,
+   "size": 16,
+   "c_decl": "char fmt[16];",
+   "host": "fmt",
+   "fields": {
+    "c0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$[0]"
+    }
+   }
+  }
+ },
+ "callees": {
+  "vprintf": {
+   "module": "main",
+   "args": [
+    "str",
+    {
+     "kind": "va",
+     "args": []
+    }
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int vprintf(const char *fmt, __builtin_va_list ap)"
+  }
+ }
+}

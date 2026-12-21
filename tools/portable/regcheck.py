@@ -258,7 +258,8 @@ def main():
         elif a == "--json":
             jout, i = args[i + 1], i + 2
         elif a in ("-h", "--help"):
-            sys.exit(__doc__)
+            print(__doc__)
+            sys.exit(0)
         else:
             files.append(a)
             i += 1

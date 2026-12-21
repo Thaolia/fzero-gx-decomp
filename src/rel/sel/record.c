@@ -206,7 +206,22 @@ void fn_10_266AC(void) {
     packet.z = p->unk_40;
     packet.flags = 10;
     fn_1_50164(&packet, p->unk_44, p->unk_48, p->unk_4C, p->unk_50);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    {
+        /* PAL retail's table (lbl_10_data_6B2C, PAL 0x6F0C) names these five questions and the Japanese text of the USA table (equal bytes). */
+        const char *erase_question_pal[6] = {
+            "OK to erase this course record?",
+            "Streckenrekord l\366schen?",
+            "Voulez-vous effacer le\ntemps de cette course?",
+            "\277Quieres borrar el\nr\351cord de este circuito?",
+            "Cancellare il record\ndella pista?",
+            (const char *)((u8 **)lbl_10_data_6B2C)[5],
+        };
+        str = (uptr)erase_question_pal[lbl_801A66B4];
+    }
+#else
     str = (uptr)((u8 **)lbl_10_data_6B2C)[lbl_801A66B4];
+#endif
     fn_1_4AEC0(1);
     fn_1_4AEB4(p->unk_54);
     fn_1_49410();

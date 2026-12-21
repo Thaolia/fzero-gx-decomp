@@ -980,6 +980,10 @@ extern volatile u32 lbl_801A6410;
 static inline void game_heap_report(u32 heap) { }
 extern u32 lbl_801A66A0;
 extern u32 lbl_801A66B4;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* Host only: PAL's chapter titles (50 pointers, chapter * 5 + language) are lbl_1_rodata_C08.m2, defined with this layout in data/regional/lbl_1_rodata_BD8_palonly.c. */
+extern const struct { f32 m0[8]; f64 m1; u8 *m2[52]; f32 m3[4]; } lbl_1_rodata_C08;
+#endif
 extern Obj_801A66CC *lbl_801A66CC;
 extern u8 *lbl_801A6D00;
 extern void mathutil_mtxA_rotate_x(u32);
@@ -2057,6 +2061,9 @@ void fn_1_2D524(Obj5138 *arg0) {
         sprintf(arg0->unk_20, fn_1_15BA78(lbl_1_data_5D18), s);
         fn_1_F2008(lbl_1_bss_3C30.unk_6);
     } else if (v0 == 2) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        sprintf(arg0->unk_20, fn_1_15BA78(lbl_1_data_5DC4), (char *)lbl_1_rodata_C08.m2[(arg0->unk_E5 & 0xF) * 5 + lbl_801A66B4]);
+#else
         char *tbl[10][5] = {
             {"/bc7fffff/Prologue/bcffffff/     Black Shadow's Disgrace", "/bc7fffff/Prologue/bcffffff/     Black Shadow's Disgrace", "/bc7fffff/Prologue/bcffffff/     Black Shadow's Disgrace", "/bc7fffff/Prologue/bcffffff/     Black Shadow's Disgrace", "/bc7fffff/Prologue/bcffffff/     Black Shadow's Disgrace"},
             {"/bc7fffff/Chapter 1/bcffffff/     Captain Falcon Trains", "/bc7fffff/Chapter 1/bcffffff/     Captain Falcon Trains", "/bc7fffff/Chapter 1/bcffffff/     Captain Falcon Trains", "/bc7fffff/Chapter 1/bcffffff/     Captain Falcon Trains", "/bc7fffff/Chapter 1/bcffffff/     Captain Falcon Trains"},
@@ -2071,6 +2078,7 @@ void fn_1_2D524(Obj5138 *arg0) {
         };
 
         sprintf(arg0->unk_20, fn_1_15BA78(lbl_1_data_5DC4), tbl[arg0->unk_E5 & 0xF][lbl_801A66B4]);
+#endif
         fn_1_F9D68(arg0->unk_E5 & 0xF);
         fn_1_F9DE8(arg0->unk_E5 & 0xF);
     } else if (v0 == 3) {

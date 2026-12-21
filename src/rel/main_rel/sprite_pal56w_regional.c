@@ -429,7 +429,11 @@ GXTexObj lbl_1_bss_4E688;
 s32 lbl_1_bss_4E6A8;
 s32 lbl_1_bss_4E6AC;
 GXTexObj lbl_1_bss_4E6B0;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+FontDrawPacket lbl_1_bss_4E6D0[0x600]; /* PAL retail .bss 0x44408..0x65408 = 0x21000 bytes = 0x600 packets of 0x58 (USA: 0x400) */
+#else
 FontDrawPacket lbl_1_bss_4E6D0[0x400];
+#endif
 u16 lbl_1_bss_646D0;
 u16 lbl_1_bss_646D2;
 s16 lbl_1_bss_646D4;
@@ -1231,8 +1235,13 @@ void fn_1_4EDAC(FontDrawPacket *arg0, f32 arg1, f32 arg2) {
 #else
 #define FZGX_SC
 #endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern FontDrawPacket lbl_1_bss_4E6D0[0x600];
+u32 lbl_1_data_1C500 = 0x600; /* retail .data 0x1CF00 starts at 0x600; the array above holds exactly that many packets */
+#else
 extern FontDrawPacket lbl_1_bss_4E6D0[0x400];
 u32 lbl_1_data_1C500 = 0x400;
+#endif
 FontDrawPacket *lbl_1_data_1C504 = lbl_1_bss_4E6D0;
 f32 lbl_1_data_1C508 = 1.0f;
 extern u16 lbl_1_bss_646D0;
@@ -1251,7 +1260,7 @@ void fn_1_4F724(void) {
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
 /* Host definitions of PAL's live SprBufChg / SprBufUnChg (retail fn_1_4FF78 / fn_1_50008; USA keeps SprBufChg as a dead static above and has no
  * SprBufUnChg). The profile module's _prolog gives the sprite packets a buffer of its own and _epilog takes it back. The sprite count is kept next to
- * the buffer (lbl_1_data_1C500); retail restores 0x600, the host's default buffer holds 0x400 packets. The panic line is retail's (0x379). */
+ * the buffer (lbl_1_data_1C500); retail restores 0x600 and the host's default buffer holds 0x600 packets. The panic line is retail's (0x379). */
 void fn_1_4FF78(void *region, s32 count) {
     if (lbl_1_data_1C504 != lbl_1_bss_4E6D0) {
         OSPanic("sprite.c", 0x379, "You must do SprBufUnChg() before using SprBufChg()");

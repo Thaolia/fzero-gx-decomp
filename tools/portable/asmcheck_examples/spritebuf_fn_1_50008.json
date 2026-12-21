@@ -1,0 +1,28 @@
+{
+  "notes": "PAL main_rel fn_1_50008 (SprBufUnChg): puts the default packet buffer back and restores the count and the capacity (retail li 0x600). Host: sprite_pal56w_regional.c",
+  "function": {"host": "fn_1_50008", "args": [], "ret": "void"},
+  "inputs": {
+    "cnt": [0, 1, 5, 65535],
+    "cur": [0, 2, 65535],
+    "capv": [0, 1024, 1536, 2000]
+  },
+  "objects": {
+    "cap": {"retail": "lbl_1_data_1CF00", "module": "main_rel", "size": 4, "host": "lbl_1_data_1C500", "check_initial": true,
+            "fields": {"v": {"off": 0, "kind": "u32", "host": "$"}}},
+    "ptr": {"retail": "lbl_1_data_1C504", "module": "main_rel", "size": 4, "host": "lbl_1_data_1C504", "check_initial": true,
+            "fields": {"p": {"off": 0, "kind": "ptr", "host": "$"}}},
+    "buf": {"retail": "lbl_1_bss_44408", "module": "main_rel", "size": 135168, "host": "lbl_1_bss_4E6D0",
+            "stride": {"retail": 88, "host": "sizeof(FontDrawPacket)"},
+            "fields": {"b0": {"off": 0, "kind": "u8", "host": "*(unsigned char *)&$"}}},
+    "saved": {"retail": "lbl_1_bss_65408", "module": "main_rel", "size": 2, "host": "lbl_1_bss_646D0",
+              "fields": {"v": {"off": 0, "kind": "u16", "host": "$"}}},
+    "count": {"retail": "lbl_1_bss_6540A", "module": "main_rel", "size": 2, "host": "lbl_1_bss_646D2",
+              "fields": {"v": {"off": 0, "kind": "u16", "host": "$"}}}
+  },
+  "seeds": [
+    {"object": "saved", "field": "v", "value": "$cnt"},
+    {"object": "count", "field": "v", "value": "$cur"},
+    {"object": "cap", "field": "v", "value": "$capv"}
+  ],
+  "callees": {}
+}

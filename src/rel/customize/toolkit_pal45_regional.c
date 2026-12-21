@@ -133,6 +133,39 @@ Obj_3_data_3618 lbl_3_data_3618 = {
 };
 extern void (*lbl_3_data_3738[18])(void);
 u8 fzgx_gap_lbl_3_data_3A3C[72] = {1};  /* stands for the strings / literals the other functions of the TU put here */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's own text tables (host-only; retail lbl_3_data_6848 and lbl_3_data_6BE8 at +0x18 / +0x8, read by the PAL twin of fn_3_18960 with the same 24-byte
+   rows and the language index scaled by 4): the languages in the order English, German, French, Spanish, Italian, Japanese. USA leaves four of the six
+   cells empty; the bytes are the PAL retail strings (Latin-1, Shift-JIS for the sixth column). */
+char *lbl_3_data_3A3C[18][6] = {
+    {"Draw", "Zeichnen", "Dessiner", "Dibujar", "Disegna", "\223_\202\360\225`\202\253\202\334\202\267"},
+    {"Erase", "L\366schen", "Effacer", "Borrar", "Cancella", "\223_\202\360\217\301\202\265\202\334\202\267"},
+    {"Fill", "Ausf\374llen", "Remplir", "Rellenar", "Riempi", "\202\312\202\350\202\302\202\324\202\265\202\334\202\267"},
+    {"Draw a Line", "Linie zeichnen", "Tracer une ligne", "Dibujar una l\355nea", "Disegna una linea", "\220\374\202\360\210\370\202\253\202\334\202\267"},
+    {"Draw a Circle", "Kreis zeichnen", "Tracer un cercle", "Dibujar un c\355rculo", "Disegna un cerchio", "\211~\202\360\202\251\202\253\202\334\202\267"},
+    {"Draw a Rectangle", "Rechteck zeichnen", "Tracer un rectangle", "Dibujar un rect\341ngulo", "Disegna un rettangolo", "\216l\212p\214`\202\360\202\251\202\253\202\334\202\267"},
+    {"Enlarge the Edit Screen", "Entwurfsfenster vergr\366\337ern", "Agrandir l'\351cran de l'\351diteur", "Acercar pantalla", "Zooma sulla finestra di lavoro", "\203G\203f\203B\203b\203g\211\346\226\312\202\360\212g\221\345\202\265\202\334\202\267"},
+    {"Draw and Fill a Circle", "Kreis zeichnen und ausf\374llen", "Tracer et remplir un cercle", "Dibujar y rellenar un c\355rculo", "Disegna e Riempi un cerchio", "\211~\202\360\202\251\202\242\202\304\202\312\202\350\202\302\202\324\202\265\202\334\202\267"},
+    {"Draw and Fill a Rectangle", "Rechteck zeichnen und ausf\374llen", "Tracer et remplir un rectangle", "Dibujar y rellenar un rect\341ngulo", "Disegna e Riempi un rettangolo", "\216l\212p\214`\202\360\202\251\202\242\202\304\202\312\202\350\202\302\202\324\202\265\202\334\202\267"},
+    {"Rotate Emblem", "Abzeichen drehen", "Pivoter l'embl\350me", "Girar el escudo", "Ruota simbolo", "\203G\203\223\203u\203\214\203\200\202\360\211\361\223]\202\265\202\334\202\267"},
+    {"Invert Emblem", "Abzeichen umdrehen", "Inverser l'embl\350me", "Invertir escudo", "Rovescia simbolo", "\203G\203\223\203u\203\214\203\200\202\360\224\275\223]\202\265\202\334\202\267"},
+    {"Load a Sample", "Beispiel laden", "Charger un embl\350me original", "Cargar una muestra", "Carica un campione", "\203T\203\223\203v\203\213\202\360\203\215\201[\203h\202\265\202\334\202\267"},
+    {"Clear Emblem", "Abzeichen l\366schen", "Effacer l'embl\350me", "Borrar escudo", "Cancella simbolo", "\203G\203\223\203u\203\214\203\200\202\360\217\301\202\265\202\334\202\267"},
+    {"Undo Operation", "R\374ckg\344ngig machen", "Annuler l'op\351ration", "Deshacer", "Annulla operazione", "\221\200\215\354\202\360\216\346\202\350\217\301\202\265\202\334\202\267"},
+    {"Redo Operation", "Neu", "Refaire l'op\351ration", "Rehacer", "Ripeti operazione", "\221\200\215\354\216\346\202\350\217\301\202\265\202\360\226\337\202\265\202\334\202\267"},
+    {"Load Emblem", "Abzeichen laden", "Charger un embl\350me", "Cargar escudo", "Carica simbolo", "\203G\203\223\203u\203\214\203\200\202\360\203\215\201[\203h\202\265\202\334\202\267"},
+    {"Save Emblem", "Abzeichen speichern", "Sauvegarder l'embl\350me", "Guardar escudo", "Salva simbolo", "\203G\203\223\203u\203\214\203\200\202\360\203Z\201[\203u\202\265\202\334\202\267"},
+    {"Close the Editor", "Editor schlie\337en", "Quitter l'\351diteur", "Cerrar el editor", "Esci dall'Editor", "\203G\203f\203B\203^\202\360\217I\227\271\202\265\202\334\202\267"}
+};
+
+char *lbl_3_data_3C9C[5][6] = {
+    {"Is it OK to quit?", "Editor verlassen?", "Voulez-vous vraiment quitter?", "\277Quieres salir?", "Uscire?", "\217I\227\271\202\265\202\304\202\340\202\346\202\353\202\265\202\242\202\305\202\267\202\251\201H"},
+    {"OK to erase the emblem?", "Abzeichen l\366schen?", "Voulez-vous effacer l'embl\350me?", "\277Quieres borrar el escudo?", "Cancellare simbolo?", "\203G\203\223\203u\203\214\203\200\202\360\217\301\202\265\202\304\202\346\202\353\202\265\202\242\202\305\202\267\202\251\201H"},
+    {"Load a sample?", "Beispiel laden?", "Voulez-vous charger cet embl\350me?", "\277Quieres cargar una muestra?", "Carica un campione?", "\203T\203\223\203v\203\213\202\360\203\215\201[\203h\202\265\202\334\202\267\202\251\201H"},
+    {"YES", "JA", "OUI", "S\315", "S\315", "\202\315\202\242"},
+    {"NO", "NEIN", "NON", "NO", "NO", "\202\242\202\242\202\246"}
+};
+#else
 char *lbl_3_data_3A3C[18][6] = {
     {"Draw", "", "", "", "", "\223_\202\360\202\251\202\253\202\334\202\267"},
     {"Erase", "", "", "", "", "\223_\202\360\217\301\202\265\202\334\202\267"},
@@ -160,6 +193,7 @@ char *lbl_3_data_3C9C[5][6] = {
     {"YES", "", "", "", "", "\202\315\202\242"},
     {"NO", "", "", "", "", "\202\242\202\242\202\246"}
 };
+#endif
 extern Obj_3_bss_A2438 lbl_3_bss_A2438;
 extern uptr lbl_3_bss_A2454;
 extern u8 lbl_3_bss_A2458;

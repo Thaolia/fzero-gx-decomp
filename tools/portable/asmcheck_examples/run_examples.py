@@ -189,6 +189,8 @@ def main():
                 bad += 1
                 continue
             spec, host = os.path.join(gdir, "spec.json"), os.path.join(gdir, "host.c")
+            if ex.get("host_real"):      # the repository's own TU instead of the generator's cut copy (its callees then need "host_defined")
+                host = os.path.join(a.host_base, ex["host"])
             if "spec_patch" in ex:
                 json.dump(merge(json.load(open(spec)), ex["spec_patch"]), open(spec, "w"))
         elif "spec_script" in ex:

@@ -372,4 +372,5 @@ def write_known(jobs=4, timeout=1800):
 if __name__ == "__main__":
     if "--write-known" in sys.argv:
         sys.exit(write_known())
-    sys.exit(__doc__)
+    print(__doc__)
+    sys.exit(0 if any(a in ("-h", "--help") for a in sys.argv[1:]) else 1)

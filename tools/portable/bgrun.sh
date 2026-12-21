@@ -61,7 +61,7 @@ ALLOWMAIN=0
 CHAINAND=0
 TIMEOUT=0
 NAME=
-usage() { sed -n '2,51p' "$0" | sed 's/^# \{0,1\}//'; exit 64; }
+usage() { sed -n '2,51p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-64}"; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --dir) DIR=$2; shift 2 ;;
@@ -76,7 +76,7 @@ while [ $# -gt 0 ]; do
     --kill) MODE=kill; NAME=$2; shift 2 ;;
     --who) MODE=who; shift ;;
     --child) MODE=child; shift ;;
-    -h|--help) usage ;;
+    -h|--help) usage 0 ;;
     --) shift; break ;;
     -*) echo "bgrun: unknown option $1" >&2; exit 64 ;;
     *) if [ -z "$NAME" ]; then NAME=$1; shift; else break; fi ;;

@@ -236,7 +236,7 @@ s32 fn_1_499BC(const u8 *value);
 s32 fn_1_49B70(u8 *arg0, FontState *arg1);
 u32 fn_1_49F08(u32 c, FontState *state, const FontInfo *font);
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-/* PAL-only text helpers (retail fn_1_4A140, fn_1_4B14C, fn_1_4E3D0, fn_1_4E408, fn_1_4E440, fn_1_4E478; no USA twin except fn_1_4A140 =
+/* PAL-only text helpers (retail fn_1_4A140, fn_1_4B14C, fn_1_4E3D0, fn_1_4E408, fn_1_4E440, fn_1_4E478, fn_1_4E4C8; no USA twin except fn_1_4A140 =
  * fn_1_49F08). Host C read against the PAL asm, defined after fn_1_4DCB8; fn_1_4A0D8 and fn_1_4B1D4 of PAL call them. */
 /* the overlay record of an accent mark (32 bytes in retail, PAL .data 1CB80 / 1CD40): the texel rectangle of the mark and its placement */
 typedef struct FzgxPalAccent {
@@ -257,6 +257,7 @@ u32 fn_1_4E3D0(u32 c);
 u32 fn_1_4E408(const u8 *text);
 u32 fn_1_4E440(const u8 *text, s32 font);
 const FzgxPalAccent *fn_1_4E478(u32 c, s32 font, s32 slot);
+void fn_1_4E4C8(const u8 *src, u8 *dst);
 #endif
 void fn_1_4AC20(FontPacket *value);
 void fn_1_4AEB4(f32 value);
@@ -4083,5 +4084,24 @@ const FzgxPalAccent *fn_1_4E478(u32 c, s32 font, s32 slot) {
         return NULL;
     }
     return &fzgx_pal_accent_a[slot];
+}
+
+/* copies a string up to and including its terminator, turning each `\ddd` escape (a backslash and three octal digits: bits 7-6 from the
+ * first digit, 5-3 from the second, 2-0 from the third) into one byte; PAL fn_5_2184 passes every subtitle line through it before
+ * drawing. The digits are not validated: retail takes (digit - '0') as it is. */
+void fn_1_4E4C8(const u8 *src, u8 *dst) {
+    u32 c;
+
+    do {
+        c = src[0];
+        if (c == '\\') {
+            *dst = (u8)((((src[1] - '0') & 3) << 6) + (((src[2] - '0') & 0x1F) << 3) + (u8)(src[3] - '0'));
+            src += 4;
+        } else {
+            *dst = (u8)c;
+            src++;
+        }
+        dst++;
+    } while (c != 0);
 }
 #endif

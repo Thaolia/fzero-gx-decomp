@@ -1,0 +1,181 @@
+{
+ "notes": "PAL main_rel fn_1_4FC50 (SprToBufEx-style packet add): the count is compared with the capacity lbl_1_data_1CF00 (retail initial 0x600). cur straddles the old host capacity 0x400 and retail's 0x600. Host: sprite_pal56w_regional.c / sprite_pal59w_regional.c",
+ "function": {
+  "host": "fn_1_4FC50",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "pk",
+     "off": 0
+    }
+   },
+   {
+    "kind": "u32",
+    "value": "$fmt"
+   },
+   {
+    "kind": "u16",
+    "value": "$w"
+   },
+   {
+    "kind": "u16",
+    "value": "$h"
+   },
+   {
+    "kind": "ptr",
+    "value": null
+   }
+  ],
+  "ret": "s32"
+ },
+ "inputs": {
+  "img": [
+   0,
+   4294901760
+  ],
+  "cur": [
+   0,
+   1,
+   1023,
+   1024,
+   1535,
+   1536,
+   1537,
+   65535
+  ],
+  "fmt": [
+   5
+  ],
+  "w": [
+   64
+  ],
+  "h": [
+   32
+  ]
+ },
+ "objects": {
+  "pk": {
+   "scratch": true,
+   "size": 88,
+   "c_decl": "FontDrawPacket pk;",
+   "host": "pk",
+   "fields": {
+    "image": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$.image"
+    }
+   }
+  },
+  "cap": {
+   "retail": "lbl_1_data_1CF00",
+   "module": "main_rel",
+   "size": 4,
+   "host": "lbl_1_data_1C500",
+   "check_initial": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  },
+  "ptr": {
+   "retail": "lbl_1_data_1C504",
+   "module": "main_rel",
+   "size": 4,
+   "host": "lbl_1_data_1C504",
+   "check_initial": true,
+   "fields": {
+    "p": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "$"
+    }
+   }
+  },
+  "buf": {
+   "retail": "lbl_1_bss_44408",
+   "module": "main_rel",
+   "size": 135168,
+   "host": "lbl_1_bss_4E6D0",
+   "stride": {
+    "retail": 88,
+    "host": "sizeof(FontDrawPacket)"
+   },
+   "fields": {
+    "b0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "*(unsigned char *)&$"
+    }
+   }
+  },
+  "count": {
+   "retail": "lbl_1_bss_6540A",
+   "module": "main_rel",
+   "size": 2,
+   "host": "lbl_1_bss_646D2",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u16",
+     "host": "$"
+    }
+   }
+  },
+  "depthon": {
+   "retail": "lbl_1_bss_4E6A8",
+   "module": "main_rel",
+   "size": 4,
+   "host": "lbl_1_bss_4E6A8",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "pk",
+   "field": "image",
+   "value": "$img"
+  },
+  {
+   "object": "count",
+   "field": "v",
+   "value": "$cur"
+  }
+ ],
+ "compare": [
+  "cap",
+  "ptr",
+  "count",
+  "pk"
+ ],
+ "callees": {
+  "fn_80008BA8": {
+   "module": "main",
+   "args": [
+    "ptr",
+    "ptr",
+    "s32"
+   ],
+   "ret": "ptr",
+   "effect": "memcpy",
+   "proto": "void *fn_80008BA8(void *dst, const void *src, u32 n)"
+  }
+ },
+ "normalize": [
+  {
+   "side": "host",
+   "pattern": ", 104\\)",
+   "replace": ", 88)"
+  }
+ ]
+}

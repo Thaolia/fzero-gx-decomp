@@ -20,11 +20,15 @@ This tool says, for every symbol, which file is the owner and why. Two layers:
 
     python3 tools/portable/pal_ownership.py --version GFZP01 [--defs] [--out docs/pal_ownership_GFZP01.json] [--jobs N]
     python3 tools/portable/pal_ownership.py --version GFZP01 --check docs/pal_ownership_GFZP01.json          exit 1 if stale
+    python3 tools/portable/pal_ownership.py --check docs/pal_ownership_GFZJ01.json                            same, version read from the file
     python3 tools/portable/pal_ownership.py --version GFZP01 --symbol AXARTServiceSound      who owns / defines one symbol
+    python3 tools/portable/pal_ownership.py --selftest                      the --check version inference on the committed JP table (config only, ~2 s)
 
 --check regenerates in the mode of FILE itself (a table with a top-level "defs" key was made with --defs, one without was not), so no
 --defs is needed to check either committed table; a stale answer says which sections differ. --defs given to --check on a table that
-holds no "defs" is reported stale (the table lacks what was asked for).
+holds no "defs" is reported stale (the table lacks what was asked for). Without --version, --check takes the version from the file's
+own top-level "version" key (the file name `pal_ownership_<VERSION>.json` is the fallback when the key is missing, GFZP01 when neither
+says; the run prints which one it used); an explicit --version that disagrees with the file is a clear error, not a stale table.
 
 --defs needs the port checkout (`.fzgx/portable/port`, FZGX_PORT or --port) and the devkitA64 compiler; run it from the decomp
 root (linkcheck.py caches the objects under .fzgx/portable/linkcheck_cache, keyed by the checkout path: a work copy compiles
@@ -54,6 +58,7 @@ import version_manifest as vm  # noqa: E402
 
 ROOT = vm.ROOT
 TOOL_VERSION = 1
+DEFAULT_VERSION = "GFZP01"
 STRONG = set("TDBRGSI")
 ENTRY_POINTS = {"_prolog", "_epilog", "_unresolved", "main"}
 SCAFFOLD_FN = re.compile(r"^(fn_\d+_[0-9A-F]+)(?:_gap_|__fzgx_)")
@@ -352,6 +357,17 @@ def stale_sections(old, new):
     return out
 
 
+def infer_version(path, table):
+    """(version, where it came from) for --check without --version: the file's "version" key, else its name, else the default."""
+    v = table.get("version")
+    if isinstance(v, str) and v:
+        return v, "the \"version\" key of the file"
+    m = re.search(r"pal_ownership_([A-Z0-9]+)\.json$", Path(path).name)
+    if m:
+        return m.group(1), "the file name"
+    return DEFAULT_VERSION, "the default (no version key, no pal_ownership_<VERSION>.json name)"
+
+
 def check_table(a):
     """--check: regenerate in the mode the file was made in (it carries a top-level "defs" key iff it came from a --defs run)."""
     try:
@@ -360,7 +376,17 @@ def check_table(a):
     except (OSError, ValueError) as e:
         print("pal_ownership: cannot read %s: %s" % (a.check, e))
         return 1
+    if not isinstance(old, dict):
+        print("pal_ownership: %s is not a pal_ownership table (a JSON object was expected)" % a.check)
+        return 1
     with_defs = "defs" in old
+    if a.version is None:
+        a.version, src = infer_version(a.check, old)
+        print("pal_ownership: --version not given, using %s from %s" % (a.version, src))
+    elif old.get("version") not in (None, a.version):
+        print("pal_ownership: %s is the table of %s but --version says %s (leave --version out to take it from the file)" % (
+            a.check, old["version"], a.version))
+        return 1
     if a.defs and not with_defs:
         print("pal_ownership: %s is stale: --defs was given but the file holds no \"defs\" section (generated without --defs)" % a.check)
         return 1
@@ -374,17 +400,59 @@ def check_table(a):
     return 0
 
 
+def selftest():
+    """Regression test of --check's version handling. PAL_OWNERSHIP_UNDER_TEST=SCRIPT runs the same cases on another copy of the tool
+    (the old one: it called the JP table stale when --version GFZJ01 was left out, and its usage error did not name the FILE)."""
+    import subprocess
+    import tempfile
+    tool = os.environ.get("PAL_OWNERSHIP_UNDER_TEST") or __file__
+    jp = ROOT / "docs" / "pal_ownership_GFZJ01.json"
+    if not jp.exists():
+        print("pal_ownership selftest: %s is missing" % jp)
+        return 2
+    scratch = tempfile.mkdtemp(prefix="pal_ownership_selftest.")
+    keyless = Path(scratch) / "pal_ownership_GFZJ01.json"
+    table = json.loads(jp.read_text())
+    del table["version"]
+    keyless.write_text(dump(table))
+    fails = []
+
+    def run(label, args, want_rc, want_text):
+        r = subprocess.run([sys.executable, tool] + args, cwd=ROOT, capture_output=True, text=True)
+        out = r.stdout + r.stderr
+        ok = r.returncode == want_rc and all(t in out for t in want_text)
+        print("%s %s" % ("ok  " if ok else "FAIL", label))
+        if not ok:
+            fails.append(label)
+            print("     rc %d (wanted %d), wanted text %s, got: %s" % (r.returncode, want_rc, want_text, out.strip().splitlines()[-1:] or ""))
+    run("--check JP table, no --version: current (version read from the file)", ["--check", str(jp)], 0, ["is current", "GFZJ01"])
+    run("--check JP table with --version GFZJ01: current", ["--version", "GFZJ01", "--check", str(jp)], 0, ["is current"])
+    run("--check JP table with --version GFZP01: names the mismatch, not a stale table", ["--version", "GFZP01", "--check", str(jp)], 1,
+        ["is the table of GFZJ01", "--version says GFZP01"])
+    run("--check without FILE: the usage error names FILE", ["--check", "--version", "GFZJ01"], 2, ["FILE is missing"])
+    run("--check a file without a version key: the file name gives GFZJ01", ["--check", str(keyless)], 1, ["from the file name", "GFZJ01"])
+    print("pal_ownership selftest: %s (scratch %s, delete it with your own tools)" % ("FAIL" if fails else "PASS", scratch))
+    return 1 if fails else 0
+
+
 def main():
+    if "--selftest" in sys.argv[1:]:
+        return selftest()
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--version", default="GFZP01")
+    ap.add_argument("--version", default=None, help="region build (default GFZP01; with --check: the version of FILE)")
     ap.add_argument("--defs", action="store_true", help="also compile the files and classify every definition (needs the port checkout)")
     ap.add_argument("--out", help="write the table as JSON")
-    ap.add_argument("--check", metavar="FILE", help="regenerate (in the mode FILE was made in) and compare with FILE (exit 1 if different)")
+    ap.add_argument("--check", metavar="FILE", nargs="?", const="",
+                    help="regenerate (in the mode FILE was made in, for the version FILE names) and compare with FILE (exit 1 if different)")
     ap.add_argument("--symbol", help="print the owner and the definitions of one symbol")
+    ap.add_argument("--selftest", action="store_true", help="regression test of --check's version handling (config only)")
     ap.add_argument("--jobs", type=int, default=max(2, (os.cpu_count() or 4) // 2))
     a = ap.parse_args()
-    if a.check and not a.symbol:
+    if a.check == "":
+        ap.error("argument --check: the table FILE is missing (e.g. --check docs/pal_ownership_GFZP01.json; the version is read from it)")
+    if a.check is not None and not a.symbol:
         return check_table(a)
+    a.version = a.version or DEFAULT_VERSION
     table = build(a.version, a.jobs, a.defs or bool(a.symbol))
     if a.symbol:
         for m, syms in table["owners"].items():

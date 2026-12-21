@@ -276,6 +276,98 @@
   }
  },
  {
+  "name": "font_fn_1_4B1D4_whole_tu",
+  "about": "the same function against the WHOLE repository TU src/rel/main_rel/font.c (no cut copy): its six callees are defined by that TU (two of them in #if arms), so each spec entry is \"host_defined\"; 300 cases (H8 gap 1)",
+  "gaps": [
+   "h8:1"
+  ],
+  "function": "fn_1_4B1D4",
+  "module": "main_rel",
+  "host": "src/rel/main_rel/font.c",
+  "host_real": true,
+  "include": [
+   "src/rel/main_rel"
+  ],
+  "gen_script": "make_font_fn_1_4B1D4.py",
+  "gen_args": [
+   "--font-c",
+   "{host_root}/src/rel/main_rel/font.c",
+   "--rot",
+   "1",
+   "--cases",
+   "300"
+  ],
+  "tool_args": [
+   "--max-cases",
+   "20000"
+  ],
+  "spec_patch": {
+   "objects": {
+    "rodata": {
+     "c_decl": null
+    }
+   },
+   "callees": {
+    "fn_1_499BC": {
+     "host_defined": true
+    },
+    "fn_1_49B70": {
+     "host_defined": true
+    },
+    "fn_1_49794": {
+     "host_defined": true
+    },
+    "fn_1_4A140": {
+     "host_defined": true
+    },
+    "fn_1_4E3D0": {
+     "host_defined": true
+    },
+    "fn_1_4E440": {
+     "host_defined": true
+    }
+   }
+  },
+  "mutations": [
+   {
+    "name": "latin_0xA0_0xA1",
+    "replace": [
+     [
+      "if ((u16)c >= 0xA0) {",
+      "if ((u16)c >= 0xA1) {"
+     ]
+    ]
+   },
+   {
+    "name": "image_test_inverted",
+    "replace": [
+     [
+      "font->image != -1 && (latin",
+      "font->image == -1 && (latin"
+     ]
+    ]
+   },
+   {
+    "name": "upper_plus_one",
+    "replace": [
+     [
+      "c = (u8)fn_1_4E3D0((u8)c);\n        }\n#else",
+      "c = (u8)fn_1_4E3D0((u8)c) + 1;\n        }\n#else"
+     ]
+    ]
+   },
+   {
+    "name": "result_minus_two",
+    "replace": [
+     [
+      "return -1.0f;",
+      "return -2.0f;"
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "name": "axout_fn_80021930",
   "about": "PAL DOL function (module main): SDA base derived from __init_registers, callee fn_80023854 resolved from the branch (gap 5)",
   "gaps": [
@@ -302,6 +394,37 @@
      [
       "define AXOUT_EXTRA_BLOCK 0x780",
       "define AXOUT_EXTRA_BLOCK 0x500"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "customize_fn_3_12D4",
+  "about": "PAL customize: the white-colour call of fn_3_12D4 passes 600 / 350 where USA passes 500 / 300 (round 14, lot H1); the host C is the USA unit with a host-only arm",
+  "function": "fn_3_12D4",
+  "module": "customize",
+  "host": "src/rel/customize/_prolog.c",
+  "include": [
+   "src/rel/customize"
+  ],
+  "spec": "customize_fn_3_12D4.json",
+  "mutations": [
+   {
+    "name": "width_600_500",
+    "replace": [
+     [
+      "320.0f, 240.0f, 600.0f, 350.0f, 0.1f",
+      "320.0f, 240.0f, 500.0f, 350.0f, 0.1f"
+     ]
+    ]
+   },
+   {
+    "name": "height_350_300",
+    "replace": [
+     [
+      "320.0f, 240.0f, 600.0f, 350.0f, 0.1f",
+      "320.0f, 240.0f, 600.0f, 300.0f, 0.1f"
      ]
     ]
    }
@@ -417,17 +540,18 @@
  },
  {
   "name": "refuse_paired_single_data",
-  "about": "a function that uses paired singles as DATA (psq_l f2, 0x7c(r3) ...) is still refused (gap 2)",
+  "about": "a function with a QUANTIZED paired-single load (psq_l f1, 0x1ac(r3), 0, qr2: GQR2 is set by the game's OSInitFastCast, not modelled) is still refused with the reason (H8 gap 3 retargets this example: its former subject, fn_1_27DE4, is now run: example ps_fn_1_27DE4)",
   "gaps": [
-   2
+   2,
+   "h8:3"
   ],
-  "function": "fn_1_27DE4",
-  "module": "main_rel",
+  "function": "lbl_8006D758",
+  "module": "main",
   "host": "host_frame_demo.c",
   "host_in_examples": true,
   "expect": {
    "rc": 2,
-   "text": "UNSUPPORTED opcode[\\s\\S]*psq_l[\\s\\S]*not a frame save"
+   "text": "UNSUPPORTED opcode[\\s\\S]*psq_l[\\s\\S]*GQR2"
   }
  },
  {
@@ -644,6 +768,535 @@
   ]
  },
  {
+  "name": "out_fn_1_156198",
+  "about": "PAL main_rel: the callee fn_1_156218 stores a 32-byte record through a pointer argument (spec arg kind \"out\") and the host TU defines the callee itself (\"host_defined\"); the returned pointer is a bss object (H8 gaps 2, 1)",
+  "gaps": [
+   "h8:2",
+   "h8:1"
+  ],
+  "function": "fn_1_156198",
+  "module": "main_rel",
+  "host": "host_out_demo.c",
+  "host_in_examples": true,
+  "spec": "out_fn_1_156198.json",
+  "mutations": [
+   {
+    "name": "result_test_inverted",
+    "replace": [
+     [
+      "fn_1_156218(arg, &rec, b40, b8) == 0",
+      "fn_1_156218(arg, &rec, b40, b8) != 0"
+     ]
+    ]
+   },
+   {
+    "name": "one_word_changed",
+    "replace": [
+     [
+      "lbl_1_bss_8F3FC = rec;",
+      "lbl_1_bss_8F3FC = rec;\n    lbl_1_bss_8F3FC.w[3] ^= 1;"
+     ]
+    ]
+   },
+   {
+    "name": "argument_changed",
+    "replace": [
+     [
+      "fn_1_156218(arg, &rec",
+      "fn_1_156218(arg + 1, &rec"
+     ]
+    ]
+   },
+   {
+    "name": "returns_null",
+    "replace": [
+     [
+      "return &lbl_1_bss_8F3FC;",
+      "return 0;"
+     ]
+    ]
+   },
+   {
+    "name": "copy_one_word_short",
+    "replace": [
+     [
+      "lbl_1_bss_8F3FC = rec;",
+      "__builtin_memcpy(&lbl_1_bss_8F3FC, &rec, 28);"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "stack_fn_1_2A500",
+  "about": "PAL main_rel (78 instructions): a ten-argument callee whose last two arguments are on the stack (8(r1), 12(r1)), a record stored through the first argument (\"out\" with log \"old\": in and out) and a float through the third, DOL callees, psq/stfd frame save; the host TU defines two callees (H8 gaps 4, 2, 1)",
+  "gaps": [
+   "h8:4",
+   "h8:2",
+   "h8:1"
+  ],
+  "function": "fn_1_2A500",
+  "module": "main_rel",
+  "host": "host_out_demo.c",
+  "host_in_examples": true,
+  "spec": "stack_fn_1_2A500.json",
+  "mutations": [
+   {
+    "name": "stack_word_0",
+    "replace": [
+     [
+      "base->w98, 0, obj->w498, obj)",
+      "base->w98, 0, obj->w498 + 1, obj)"
+     ]
+    ]
+   },
+   {
+    "name": "stack_word_1_null",
+    "replace": [
+     [
+      "base->w98, 0, obj->w498, obj)",
+      "base->w98, 0, obj->w498, 0)"
+     ]
+    ]
+   },
+   {
+    "name": "register_arg_9",
+    "replace": [
+     [
+      "base->area, base->w98, 0,",
+      "base->area, base->w98 + 1, 0,"
+     ]
+    ]
+   },
+   {
+    "name": "constant_854_84C",
+    "replace": [
+     [
+      "(lbl_1_rodata_854 - o10)",
+      "(lbl_1_rodata_84C - o10)"
+     ]
+    ]
+   },
+   {
+    "name": "miss_constant",
+    "replace": [
+     [
+      "res = lbl_1_rodata_84C;",
+      "res = lbl_1_rodata_854;"
+     ]
+    ]
+   },
+   {
+    "name": "record_copy_back_short",
+    "replace": [
+     [
+      "__builtin_memcpy(a, rec, 12);",
+      "__builtin_memcpy(a, rec, 8);"
+     ]
+    ]
+   },
+   {
+    "name": "length_without_z",
+    "replace": [
+     [
+      "dx * dx + dy * dy + dz * dz",
+      "dx * dx + dy * dy"
+     ]
+    ]
+   },
+   {
+    "name": "hit_value",
+    "replace": [
+     [
+      "hit = 1;",
+      "hit = 2;"
+     ]
+    ]
+   },
+   {
+    "name": "result_scale",
+    "replace": [
+     [
+      "* len;",
+      "* len * 2.0f;"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "host_defined_fn_1_72980",
+  "about": "gap 1 in isolation: the host TU DEFINES the callee fn_80073778 (the example's own edit of host_frame_demo.c); with \"host_defined\" the stub replaces it (H8 gap 1)",
+  "gaps": [
+   "h8:1"
+  ],
+  "function": "fn_1_72980",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "spec": "frame_fn_1_72980.json",
+  "host_edit": [
+   [
+    "extern void fn_80073778(void *element, int index);",
+    "extern void fn_80073778(void *element, int index);\nvoid fn_80073778(void *element, int index) { *(int *)element = index; }"
+   ]
+  ],
+  "spec_patch": {
+   "callees": {
+    "fn_80073778": {
+     "host_defined": true,
+     "proto": "void fn_80073778(void *element, int index)"
+    }
+   }
+  },
+  "mutations": [
+   {
+    "name": "stride_0x20_0x24",
+    "replace": [
+     [
+      "(char *)p + 0x20 * i",
+      "(char *)p + 0x24 * i"
+     ]
+    ]
+   },
+   {
+    "name": "index_argument",
+    "replace": [
+     [
+      "0x20 * i, i)",
+      "0x20 * i, i + 1)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "host_defined_flag_missing",
+  "about": "the same host C without \"host_defined\": the stub collides with the TU's definition; the tool says why (exit 2, hint naming the callee)",
+  "gaps": [
+   "h8:1"
+  ],
+  "function": "fn_1_72980",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "spec": "frame_fn_1_72980.json",
+  "host_edit": [
+   [
+    "extern void fn_80073778(void *element, int index);",
+    "extern void fn_80073778(void *element, int index);\nvoid fn_80073778(void *element, int index) { *(int *)element = index; }"
+   ]
+  ],
+  "expect": {
+   "rc": 2,
+   "text": "hint: if fn_80073778 is a callee of the spec that the host source defines itself"
+  }
+ },
+ {
+  "name": "host_defined_static_helper",
+  "about": "the usual TU shape: a static helper defined above its caller with NO prototype of its own; renaming its definition would leave the caller with an implicit declaration, so the tool declares the spec's proto first (H8 gap 1)",
+  "gaps": [
+   "h8:1"
+  ],
+  "function": "fn_1_72980",
+  "module": "main_rel",
+  "host": "host_frame_demo.c",
+  "host_in_examples": true,
+  "spec": "frame_fn_1_72980.json",
+  "host_edit": [
+   [
+    "extern void fn_80073778(void *element, int index);",
+    "static void fn_80073778(void *element, int index) { *(int *)element = index; }"
+   ]
+  ],
+  "spec_patch": {
+   "callees": {
+    "fn_80073778": {
+     "host_defined": true,
+     "proto": "void fn_80073778(void *element, int index)"
+    }
+   }
+  },
+  "mutations": [
+   {
+    "name": "index_argument",
+    "replace": [
+     [
+      "0x20 * i, i)",
+      "0x20 * i, i + 1)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "stack_in_fn_1_128B60",
+  "about": "PAL main_rel: the FUNCTION has ten pointer arguments, the last two arrive in the caller's parameter area (8(r1), 12(r1)); LCG at a DOL object (H8 gap 4)",
+  "gaps": [
+   "h8:4"
+  ],
+  "function": "fn_1_128B60",
+  "module": "main_rel",
+  "host": "host_stack_demo.c",
+  "host_in_examples": true,
+  "spec": "stack_in_fn_1_128B60.json",
+  "mutations": [
+   {
+    "name": "mod_20_19",
+    "replace": [
+     [
+      "rng_next15() % 20",
+      "rng_next15() % 19"
+     ]
+    ]
+   },
+   {
+    "name": "stack_args_swapped",
+    "replace": [
+     [
+      "*a8 = (*a6 + 2) % 10;",
+      "*a9 = (*a6 + 2) % 10;"
+     ],
+     [
+      "*a9 = rng_next15() % 20;",
+      "*a8 = rng_next15() % 20;"
+     ]
+    ]
+   },
+   {
+    "name": "third_flag_14",
+    "replace": [
+     [
+      "*a8 = 15;",
+      "*a8 = 14;"
+     ]
+    ]
+   },
+   {
+    "name": "flag_bit_2",
+    "replace": [
+     [
+      "if (rng_next15() & 1) {\n        *a5",
+      "if (rng_next15() & 2) {\n        *a5"
+     ]
+    ]
+   },
+   {
+    "name": "digit_plus_3",
+    "replace": [
+     [
+      "*a2 = (*a0 + 2) % 10;",
+      "*a2 = (*a0 + 3) % 10;"
+     ]
+    ]
+   },
+   {
+    "name": "lcg_increment",
+    "replace": [
+     [
+      "+ 0x33CB",
+      "+ 0x33CC"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "va_OSReport_regs",
+  "about": "PAL DOL OSReport (variadic, 30 instructions): the va_list the function builds is read by the vprintf stub (kind \"va\"): 3 integers + 2 doubles from the register save area; CR1.EQ set because a double is passed (H8 gap 4)",
+  "gaps": [
+   "h8:4"
+  ],
+  "function": "OSReport",
+  "module": "main",
+  "host": "host_stack_demo.c",
+  "host_in_examples": true,
+  "spec": "va_OSReport_regs.json",
+  "mutations": [
+   {
+    "name": "format_null",
+    "replace": [
+     [
+      "vprintf(msg, ap);",
+      "vprintf(0, ap);"
+     ]
+    ]
+   },
+   {
+    "name": "one_more_fixed_parameter",
+    "replace": [
+     [
+      "const char *msg, ...",
+      "const char *msg, int skip, ..."
+     ],
+     [
+      "__builtin_va_start(ap, msg)",
+      "__builtin_va_start(ap, skip)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "va_OSReport_overflow",
+  "about": "the same with 9 integers and 9 doubles: the 8th/9th integer and the 9th double come from the overflow area = the caller's stack arguments (H8 gap 4)",
+  "gaps": [
+   "h8:4"
+  ],
+  "function": "OSReport",
+  "module": "main",
+  "host": "host_stack_demo.c",
+  "host_in_examples": true,
+  "spec": "va_OSReport_overflow.json",
+  "mutations": [
+   {
+    "name": "format_null",
+    "replace": [
+     [
+      "vprintf(msg, ap);",
+      "vprintf(0, ap);"
+     ]
+    ]
+   },
+   {
+    "name": "one_more_fixed_parameter",
+    "replace": [
+     [
+      "const char *msg, ...",
+      "const char *msg, int skip, ..."
+     ],
+     [
+      "__builtin_va_start(ap, msg)",
+      "__builtin_va_start(ap, skip)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "va_OSReport_none",
+  "about": "the same without a variadic argument: CR1.EQ clear, the prologue skips the f1..f8 saves (H8 gap 4)",
+  "gaps": [
+   "h8:4"
+  ],
+  "function": "OSReport",
+  "module": "main",
+  "host": "host_stack_demo.c",
+  "host_in_examples": true,
+  "spec": "va_OSReport_none.json",
+  "mutations": [
+   {
+    "name": "format_null",
+    "replace": [
+     [
+      "vprintf(msg, ap);",
+      "vprintf(0, ap);"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ps_fn_1_27DE4",
+  "about": "PAL main_rel: paired singles as DATA (psq_l / ps_sub / ps_add / psq_st on Vec fields, scalar z); the host C is plain float arithmetic (H8 gap 3)",
+  "gaps": [
+   "h8:3"
+  ],
+  "function": "fn_1_27DE4",
+  "module": "main_rel",
+  "host": "host_stack_demo.c",
+  "host_in_examples": true,
+  "spec": "ps_fn_1_27DE4.json",
+  "mutations": [
+   {
+    "name": "flag_mask_8000_4000",
+    "replace": [
+     [
+      "p->flags & 0x8000",
+      "p->flags & 0x4000"
+     ]
+    ]
+   },
+   {
+    "name": "y_subtracted",
+    "replace": [
+     [
+      "p->acc.y += d.y;",
+      "p->acc.y -= d.y;"
+     ]
+    ]
+   },
+   {
+    "name": "z_sum",
+    "replace": [
+     [
+      "d.z = p->a.z - p->b.z;",
+      "d.z = p->a.z + p->b.z;"
+     ]
+    ]
+   },
+   {
+    "name": "x_swapped",
+    "replace": [
+     [
+      "d.x = p->a.x - p->b.x;",
+      "d.x = p->b.x - p->a.x;"
+     ]
+    ]
+   },
+   {
+    "name": "y_dropped",
+    "replace": [
+     [
+      "    p->acc.y += d.y;\n",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ps_PSMTXIdentity",
+  "about": "PAL DOL: the 3x4 identity from lfs of two SDA constants (lfs fills ps1 too), psq_st pairs, ps_merge01 / ps_merge10; the host C is the textbook loop (H8 gap 3)",
+  "gaps": [
+   "h8:3"
+  ],
+  "function": "PSMTXIdentity",
+  "module": "main",
+  "host": "host_stack_demo.c",
+  "host_in_examples": true,
+  "spec": "ps_PSMTXIdentity.json",
+  "mutations": [
+   {
+    "name": "diagonal_shifted",
+    "replace": [
+     [
+      "(i == j) ?",
+      "(i == j + 1) ?"
+     ]
+    ]
+   },
+   {
+    "name": "last_column_skipped",
+    "replace": [
+     [
+      "j < 4",
+      "j < 3"
+     ]
+    ]
+   },
+   {
+    "name": "one_is_two",
+    "replace": [
+     [
+      "? 1.0f :",
+      "? 2.0f :"
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "name": "sda_bases",
   "type": "sda",
   "about": "r2 / r13 of the DOL, derived from __init_registers, against the @sda21 references (gap 5)",
@@ -659,10 +1312,128 @@
  {
   "name": "ppc_selftest",
   "type": "selftest",
-  "about": "asmcheck_ppc.py --selftest: the recognisers of paired-single frame saves and MWCC frame helpers accept the real shapes and refuse hand-made near misses (gaps 1, 2)",
+  "about": "asmcheck_ppc.py --selftest: paired-single semantics (both slots, W, merges, sum, muls / madds, fused forms, moves, compares, undefined ps1, quantized forms refused) checked against values written out by hand, and the MWCC frame-helper recogniser accepts the real shapes and refuses hand-made near misses (gaps 1, 2; H8 gap 3)",
   "gaps": [
    1,
-   2
+   2,
+   "h8:3"
+  ]
+ },
+ {
+  "name": "sprite_buf_fn_1_50008",
+  "about": "PAL SprBufUnChg: restores the default sprite-packet buffer and its capacity; the capacity starts at and returns to retail's 0x600 (round 14, H3)",
+  "function": "fn_1_50008",
+  "module": "main_rel",
+  "host": "src/rel/main_rel/sprite_pal56w_regional.c",
+  "include": [
+   "src/rel/main_rel"
+  ],
+  "spec": "spritebuf_fn_1_50008.json",
+  "mutations": [
+   {
+    "name": "initial_capacity_0x601",
+    "replace": [
+     [
+      "u32 lbl_1_data_1C500 = 0x600;",
+      "u32 lbl_1_data_1C500 = 0x601;"
+     ]
+    ],
+    "expect": {
+     "rc": 1,
+     "text": "INITIAL cap.v: retail 1536   host 1537"
+    }
+   },
+   {
+    "name": "restore_0x5ff",
+    "replace": [
+     [
+      "lbl_1_data_1C500 = sizeof(lbl_1_bss_4E6D0) / sizeof(lbl_1_bss_4E6D0[0]);",
+      "lbl_1_data_1C500 = 0x5ff;"
+     ]
+    ],
+    "expect": {
+     "rc": 1,
+     "text": "cap.v: retail 1536 \\(0x600\\)   host 1535 \\(0x5ff\\)"
+    }
+   }
+  ]
+ },
+ {
+  "name": "sprite_buf_fn_1_4FF78",
+  "about": "PAL SprBufChg: swaps in a caller buffer and its capacity (the OSPanic path is not reached)",
+  "function": "fn_1_4FF78",
+  "module": "main_rel",
+  "host": "src/rel/main_rel/sprite_pal56w_regional.c",
+  "include": [
+   "src/rel/main_rel"
+  ],
+  "spec": "spritebuf_fn_1_4FF78.json",
+  "mutations": [
+   {
+    "name": "initial_capacity_0x601",
+    "replace": [
+     [
+      "u32 lbl_1_data_1C500 = 0x600;",
+      "u32 lbl_1_data_1C500 = 0x601;"
+     ]
+    ],
+    "expect": {
+     "rc": 1,
+     "text": "INITIAL cap.v: retail 1536   host 1537"
+    }
+   }
+  ]
+ },
+ {
+  "name": "sprite_buf_fn_1_4FC50_56w",
+  "about": "PAL fn_1_4FC50 (packet add with an explicit format): the count is compared with the capacity; the host accepts the packets 0x400..0x5FF like retail",
+  "function": "fn_1_4FC50",
+  "module": "main_rel",
+  "host": "src/rel/main_rel/sprite_pal56w_regional.c",
+  "include": [
+   "src/rel/main_rel"
+  ],
+  "spec": "spritebuf_fn_1_4FC50.json",
+  "mutations": [
+   {
+    "name": "initial_capacity_0x400",
+    "replace": [
+     [
+      "u32 lbl_1_data_1C500 = 0x600;",
+      "u32 lbl_1_data_1C500 = 0x400;"
+     ]
+    ],
+    "expect": {
+     "rc": 1,
+     "text": "INITIAL cap.v: retail 1536   host 1024"
+    }
+   }
+  ]
+ },
+ {
+  "name": "sprite_buf_fn_1_4FC50_59w",
+  "about": "the same on the sprite_pal59w fragment's copy",
+  "function": "fn_1_4FC50",
+  "module": "main_rel",
+  "host": "src/rel/main_rel/sprite_pal59w_regional.c",
+  "include": [
+   "src/rel/main_rel"
+  ],
+  "spec": "spritebuf_fn_1_4FC50.json",
+  "mutations": [
+   {
+    "name": "initial_capacity_0x400",
+    "replace": [
+     [
+      "u32 lbl_1_data_1C500 = 0x600;",
+      "u32 lbl_1_data_1C500 = 0x400;"
+     ]
+    ],
+    "expect": {
+     "rc": 1,
+     "text": "INITIAL cap.v: retail 1536   host 1024"
+    }
+   }
   ]
  }
 ]

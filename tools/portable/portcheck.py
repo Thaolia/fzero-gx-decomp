@@ -346,7 +346,8 @@ def frag_compare(f, units, head_inc):
 def main():
     args = sys.argv[1:]
     if "-h" in args or "--help" in args:
-        sys.exit(__doc__)
+        print(__doc__)
+        sys.exit(0)
     dry = "--dry-run" in args
     lint = "--lint" in args
     jobs = int(args[args.index("--jobs") + 1]) if "--jobs" in args else (os.cpu_count() or 4)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PowerPC (Gekko; paired singles only as MWCC frame saves) interpreter for asmcheck.py: decodes the retail words of one function and runs them.
+"""PowerPC (Gekko, paired singles with qr0) interpreter for asmcheck.py: decodes the retail words of one function and runs them.
 
 Instructions are decoded from the 32-bit words of the REL; the relocation records patch the immediate (@ha/@l/@h) or the branch
 target (REL24/REL14) exactly as the loader does, so no symbol name is ever interpreted. Everything is decoded before the first
@@ -17,11 +17,15 @@ Supported (everything else raises Unsupported with the opcode name and address):
             stfd stfdu stfdx stfdux stfiwx
   float     fmr fneg fabs fnabs frsp fctiw fctiwz fadd fsub fmul fdiv (+ the s forms) fmadd fmsub fnmadd fnmsub (+ s) fsel
   special   mflr mtlr mfctr mtctr mfxer mtxer mfcr mtcrf; sync isync eieio (no-ops: one thread)
-  paired    psq_l / psq_st ONLY as MWCC's frame saves of f14..f31 (qr0, W=0, off r1, each paired with an stfd / lfd of the same register 8
-            bytes lower: checked over the whole function, anything else is refused); ps1 is not modelled (stored as 0.0f, read back unused)
+  paired    psq_l psq_lu psq_st psq_stu psq_lx psq_lux psq_stx psq_stux with qr0 (W = 0: two singles; W = 1: one, ps1 = 1.0 on a load), ps_add
+            ps_sub ps_mul ps_div ps_madd ps_msub ps_nmadd ps_nmsub ps_muls0/1 ps_madds0/1 ps_sum0/1 ps_sel ps_merge00/01/10/11 ps_mr ps_neg
+            ps_abs ps_nabs ps_cmpu0/o0/u1/o1. Every FPR has ps0 (a double, as for the scalar instructions) and ps1 (a single or None =
+            undefined). Defined by: lfs family (both slots), psq_l, the ps ops. Left alone by lfd; undefined after a scalar arithmetic result and
+            in a callee's volatile registers. Arithmetic / compares that read an undefined ps1 stop the run; a psq_st of one writes 0x7FC0DEAD.
   helpers   `bl` to MWCC's _savegpr_N / _restgpr_N / _savefpr_N / _restfpr_N (recognised by the words at the call target in the DOL: only
             `stw|lwz|stfd|lfd rK, (K-32)*size(r11)` for K = N..31 and `blr`) run inline as the real code: no log event, no register is poisoned
-Not supported (named, address given): other paired singles (ps_*, psq_lx, psq_lu...), fres/frsqrte (Gekko's table, a port function), sc/rfi,
+Not supported (named, address given): quantized paired singles (psq_* with qr1..qr7: GQR2..5 are set by OSInitFastCast), ps_res / ps_rsqrte,
+fres/frsqrte (Gekko's estimate tables), record forms of the ps ops, sc/rfi,
 mfmsr/mtmsr, mftb, mfspr/mtspr other than LR/CTR/XER, lwarx/stwcx., dcbz/dcbf/dcbst/icbi, lswi/stswi, mffs/mtfs*, mcrxr, fsqrt.
 
 Model notes (what is NOT modelled): XER.SO/OV (always 0), FPSCR, exceptions and alignment traps, floating-point rounding
@@ -152,6 +156,7 @@ class State:
         self.mem = mem
         self.r = [POISON_R + i for i in range(32)]
         self.f = [POISON_F + i for i in range(32)]
+        self.p1 = [None] * 32      # ps1 of each FPR (a single as a float); None = no instruction defined it (the caller's value)
         self.cr = 0
         self.lr = 0
         self.ctr = 0
@@ -168,12 +173,11 @@ def decode(words, start, func_off, relocs, target_of, asm=None):
     offset: Reloc}, and of `asm`, {text offset: (text, bytes)}); target_of(Reloc) -> fake address. Returns {address: closure(State)}."""
     code, bad = {}, []
     lo, hi = start, start + 4 * len(words)
-    psq = _frame_psq(words)
     for idx, w in enumerate(words):
         pc = start + 4 * idx
         off = func_off + 4 * idx
         try:
-            code[pc] = _one(w, pc, relocs.get(off), relocs.get(off + 2), target_of, lo, hi, psq.get(idx))
+            code[pc] = _one(w, pc, relocs.get(off), relocs.get(off + 2), target_of, lo, hi)
         except Unsupported as e:
             bad.extend((pc if a == 0 else a, w, m, r) for a, _, m, r in e.items)
     if bad:
@@ -207,7 +211,7 @@ def _setcrf(st, n, bits):
     st.cr = (st.cr & ~(0xF << sh) & M32) | (bits << sh)
 
 
-def _one(w, pc, rb, rh, target_of, lo, hi, psq=None):
+def _one(w, pc, rb, rh, target_of, lo, hi):
     op = w >> 26
     D = (w >> 21) & 31
     A = (w >> 16) & 31
@@ -295,11 +299,9 @@ def _one(w, pc, rb, rh, target_of, lo, hi, psq=None):
     if 48 <= op <= 55:
         return _fdform(op, D, A, simm)
     if op in (56, 57, 60, 61):
-        if psq is not True:
-            nope("psq_l" if op in (56, 57) else "psq_st", psq or "not an MWCC frame save of f14..f31")
-        return _psq_frame(op == 56, D, A, w & 0xFFF)
+        return _psq_d(w, op, D, A, nope)
     if op == 4:
-        nope("paired single", "paired singles are not modelled")
+        return _ps(w, pc, D, A, B, Rc, nope)
 
     # ---------------------------------------------------------------- rotate
     if op in (20, 21, 23):
@@ -381,57 +383,171 @@ def _one(w, pc, rb, rh, target_of, lo, hi, psq=None):
 
 
 
-def _frame_psq(words):
-    """{word index: True | reason}: which psq_l / psq_st words are MWCC paired-single FRAME SAVES. A frame save is `psq_st fK, d(r1), 0, qr0`
-    (W=0, I=0, 14 <= K <= 31) with `stfd fK, d-8(r1)` earlier in the function, and `psq_l fK, d(r1), 0, qr0` with `lfd fK, d-8(r1)` later and
-    the same-offset psq_st. Anything else is refused with the reason: paired singles used as data are not modelled."""
-    out = {}
-    stfd, lfd, st = {}, {}, set()
-    for i, w in enumerate(words):
-        op, d, a = w >> 26, (w >> 21) & 31, (w >> 16) & 31
-        if op == 54 and a == 1:
-            stfd.setdefault((d, sx16(w)), i)
-        elif op == 50 and a == 1:
-            lfd.setdefault((d, sx16(w)), []).append(i)
-        elif op == 60 and a == 1 and not (w >> 15) & 1 and not (w >> 12) & 7 and 14 <= d <= 31:
-            st.add((d, _sx12(w & 0xFFF)))
-    for i, w in enumerate(words):
-        op = w >> 26
-        if op not in (56, 57, 60, 61):
-            continue
-        d, a, wbit, gq, disp = (w >> 21) & 31, (w >> 16) & 31, (w >> 15) & 1, (w >> 12) & 7, _sx12(w & 0xFFF)
-        name = {56: "psq_l", 57: "psq_lu", 60: "psq_st", 61: "psq_stu"}[op]
-        if op in (57, 61):
-            out[i] = "%s (update form) is not an MWCC frame save" % name
-        elif a != 1 or wbit or gq or not 14 <= d <= 31:
-            out[i] = "%s f%d, %d(r%d), W=%d, qr%d is not a frame save (needs fK with 14<=K<=31, off r1, W=0, qr0)" % (name, d, disp, a, wbit, gq)
-        elif op == 60:
-            j = stfd.get((d, disp - 8))
-            out[i] = True if j is not None and j < i else "psq_st f%d, %#x(r1) has no earlier stfd f%d, %#x(r1): not a frame save" % (d, disp, d, disp - 8)
-        else:
-            later = [j for j in lfd.get((d, disp - 8), []) if j > i]
-            out[i] = True if later and (d, disp) in st else "psq_l f%d, %#x(r1) is not paired with a psq_st of the same slot and a later lfd f%d, %#x(r1): not a frame save" % (d, disp, d, disp - 8)
-    return out
-
-
 def _sx12(v):
     v &= 0xFFF
     return v - 0x1000 if v & 0x800 else v
 
 
-def _psq_frame(load, K, A, d12):
-    """psq_l / psq_st fK, d(r1), 0, qr0 as a frame save: ps0 as a single, ps1 (never used by a function that passes _frame_psq) as 0.0f."""
-    d = _sx12(d12)
-    if load:
-        def f(st, K=K, d=d):
-            ea = (st.r[1] + d) & M32
-            st.f[K] = f2b(struct.unpack(">f", st.mem.rd(ea, 4).to_bytes(4, "big"))[0])
-    else:
-        def f(st, K=K, d=d):
-            ea = (st.r[1] + d) & M32
-            st.mem.wr(ea, 4, struct.unpack(">I", struct.pack(">f", to_single(b2f(st.f[K]))))[0])
-            st.mem.wr(ea + 4, 4, 0)
+def _qsingle(mem, ea):
+    return struct.unpack(">f", mem.rd(ea, 4).to_bytes(4, "big"))[0]
+
+
+def _wsingle(mem, ea, x):
+    mem.wr(ea, 4, struct.unpack(">I", struct.pack(">f", to_single(x)))[0])
+
+
+PS1_POISON = 0x7FC0DEAD      # what a store of an undefined ps1 writes: a quiet NaN that no real value equals
+
+
+def _psq_load(st, ea, K, w1):
+    """psq_l / psq_lx with qr0 (unquantized singles): ps0 and ps1 from two words, or ps0 from one and ps1 = 1.0 (W = 1)."""
+    st.f[K] = f2b(_qsingle(st.mem, ea))
+    st.p1[K] = 1.0 if w1 else _qsingle(st.mem, (ea + 4) & M32)
+
+
+def _psq_store(st, ea, K, w1):
+    _wsingle(st.mem, ea, b2f(st.f[K]))
+    if not w1:
+        if st.p1[K] is None:
+            st.mem.wr((ea + 4) & M32, 4, PS1_POISON)
+        else:
+            _wsingle(st.mem, (ea + 4) & M32, st.p1[K])
+
+
+def _psq_d(w, op, D, A, nope):
+    """psq_l psq_lu psq_st psq_stu (D-form): W = bit 15, I = bits 12-14 (the GQR), 12-bit displacement. Only qr0 is modelled: PAL's __OSPSInit and
+    mathutil_init set GQR0 to 0 (unquantized singles) and nothing else writes it but OSLoadContext's restore of a saved value; GQR2..5 hold the
+    u8 / u16 / s8 / s16 pairs mathutil_init loads (0x00040004 ...): not modelled."""
+    name = {56: "psq_l", 57: "psq_lu", 60: "psq_st", 61: "psq_stu"}[op]
+    w1, gq, d = (w >> 15) & 1, (w >> 12) & 7, _sx12(w & 0xFFF)
+    if gq:
+        nope(name, "%s f%d, %d(r%d), %d, qr%d: a quantized pair depends on GQR%d (set by mathutil_init to a u8 / u16 / s8 / s16 pair); only qr0 (unquantized singles) is modelled" % (name, D, d, A, w1, gq, gq))
+    upd = op in (57, 61)
+    if upd and A == 0:
+        nope(name, "update form with rA = 0")
+    load = op in (56, 57)
+
+    def f(st, K=D, A=A, d=d, w1=w1, upd=upd, load=load):
+        ea = ((st.r[A] if (A or upd) else 0) + d) & M32
+        (_psq_load if load else _psq_store)(st, ea, K, w1)
+        if upd:
+            st.r[A] = ea
     return f
+
+
+def _psq_x(w, xo6, D, A, B, nope):
+    """psq_lx psq_stx psq_lux psq_stux (X-form, in opcode 4): W = bit 10, I = bits 7-9."""
+    name = {6: "psq_lx", 7: "psq_stx", 38: "psq_lux", 39: "psq_stux"}[xo6]
+    w1, gq = (w >> 10) & 1, (w >> 7) & 7
+    if gq:
+        nope(name, "%s with qr%d: only qr0 (unquantized singles) is modelled" % (name, gq))
+    upd = xo6 in (38, 39)
+    if upd and A == 0:
+        nope(name, "update form with rA = 0")
+    load = xo6 in (6, 38)
+
+    def f(st, K=D, A=A, B=B, w1=w1, upd=upd, load=load):
+        ea = ((st.r[A] if (A or upd) else 0) + st.r[B]) & M32
+        (_psq_load if load else _psq_store)(st, ea, K, w1)
+        if upd:
+            st.r[A] = ea
+    return f
+
+
+def _ps_operand(st, i, which, pc):
+    """ps0 / ps1 of FPR i as a float; an undefined ps1 stops the run (the value is whatever the caller left in the register)."""
+    if which == 0:
+        return b2f(st.f[i])
+    v = st.p1[i]
+    if v is None:
+        raise EmuError("the paired-single instruction at %#x reads ps1 of f%d, which no instruction of the function defined (the caller's value is not modelled)" % (pc, i))
+    return v
+
+
+def _ps(w, pc, D, A, B, Rc, nope):
+    """Opcode 4: paired-single arithmetic (A-form), moves / merges / compares (X-form) and the indexed psq forms. Every result is rounded to
+    single, per slot; fused forms use the exact product (as the scalar fmadds). ps_res and ps_rsqrte (Gekko's estimate tables) are refused."""
+    C = (w >> 6) & 31
+    xo5 = (w >> 1) & 0x1F
+    xo6 = (w >> 1) & 0x3F
+    xo10 = (w >> 1) & 0x3FF
+    if xo6 in (6, 7, 38, 39):
+        return _psq_x(w, xo6, D, A, B, nope)
+    aform = {10: "ps_sum0", 11: "ps_sum1", 12: "ps_muls0", 13: "ps_muls1", 14: "ps_madds0", 15: "ps_madds1", 18: "ps_div", 20: "ps_sub", 21: "ps_add",
+             23: "ps_sel", 24: "ps_res", 25: "ps_mul", 26: "ps_rsqrte", 28: "ps_msub", 29: "ps_madd", 30: "ps_nmsub", 31: "ps_nmadd"}
+    xform = {0: "ps_cmpu0", 32: "ps_cmpo0", 64: "ps_cmpu1", 96: "ps_cmpo1", 40: "ps_neg", 72: "ps_mr", 136: "ps_nabs", 264: "ps_abs",
+             528: "ps_merge00", 560: "ps_merge01", 592: "ps_merge10", 624: "ps_merge11"}
+    if xo5 in aform:
+        nm = aform[xo5]
+        if nm in ("ps_res", "ps_rsqrte"):
+            nope(nm, "Gekko's estimate table is not modelled")
+        if Rc:
+            nope(nm, "record form (CR1) is not modelled")
+
+        def f(st, D=D, A=A, B=B, C=C, nm=nm, pc=pc, xo5=xo5):
+            def g(i, s):
+                return _ps_operand(st, i, s, pc)
+            res = []
+            for s in (0, 1):
+                if nm in ("ps_sum0", "ps_sum1"):
+                    # ps_sum0: d0 = a0 + b1, d1 = c1.  ps_sum1: d0 = c0, d1 = a0 + b1
+                    if (nm == "ps_sum0") == (s == 0):
+                        v = g(A, 0) + g(B, 1)
+                    else:
+                        v = g(C, s)
+                elif nm in ("ps_muls0", "ps_muls1"):
+                    v = g(A, s) * g(C, 0 if nm == "ps_muls0" else 1)
+                elif nm in ("ps_madds0", "ps_madds1"):
+                    v = _fma(g(A, s), g(C, 0 if nm == "ps_madds0" else 1), g(B, s), 29)
+                elif nm == "ps_div":
+                    a, b = g(A, s), g(B, s)
+                    v = a / b if b != 0 else (math.nan if a == 0 or a != a else math.copysign(math.inf, a) * math.copysign(1, b))
+                elif nm == "ps_sub":
+                    v = g(A, s) - g(B, s)
+                elif nm == "ps_add":
+                    v = g(A, s) + g(B, s)
+                elif nm == "ps_sel":
+                    v = g(C, s) if g(A, s) >= 0 else g(B, s)
+                elif nm == "ps_mul":
+                    v = g(A, s) * g(C, s)
+                else:
+                    v = _fma(g(A, s), g(C, s), g(B, s), xo5)
+                res.append(to_single(v))
+            st.f[D] = f2b(res[0])
+            st.p1[D] = res[1]
+        return f
+    if xo10 in xform:
+        nm = xform[xo10]
+        if Rc:
+            nope(nm, "record form (CR1) is not modelled")
+        if nm.startswith("ps_cmp"):
+            s = 0 if nm.endswith("0") else 1
+            crf = (w >> 23) & 7
+
+            def f(st, A=A, B=B, crf=crf, s=s, pc=pc):
+                a, b = _ps_operand(st, A, s, pc), _ps_operand(st, B, s, pc)
+                _setcrf(st, crf, 1 if (a != a or b != b) else (8 if a < b else (4 if a > b else 2)))
+            return f
+        if nm in ("ps_neg", "ps_mr", "ps_nabs", "ps_abs"):
+            def f(st, D=D, B=B, nm=nm):
+                b0, b1 = st.f[B], st.p1[B]
+                if nm == "ps_neg":
+                    b0, b1 = b0 ^ (1 << 63), None if b1 is None else -b1
+                elif nm == "ps_abs":
+                    b0, b1 = b0 & ~(1 << 63), None if b1 is None else abs(b1)
+                elif nm == "ps_nabs":
+                    b0, b1 = b0 | (1 << 63), None if b1 is None else -abs(b1)
+                st.f[D], st.p1[D] = b0, b1
+            return f
+        pick_a, pick_b = int(nm[-2]), int(nm[-1])       # ps_mergeXY: d0 = slot X of a, d1 = slot Y of b (a moved value may be undefined)
+
+        def f(st, D=D, A=A, B=B, pa=pick_a, pb=pick_b, pc=pc):
+            v0 = _ps_operand(st, A, pa, pc)      # slot pa of a becomes ps0 (data): an undefined ps1 stops the run
+            v1 = b2f(st.f[B]) if pb == 0 else st.p1[B]      # slot pb of b becomes ps1: an undefined one just moves
+            st.f[D] = f2b(to_single(v0))
+            st.p1[D] = v1
+        return f
+    nope("op4 xo=%d" % xo10)
 
 
 def _dform(op, w, D, A, d, pc, nope):
@@ -490,6 +606,8 @@ def _fdform(op, D, A, d):
             ea = ((st.r[A] if (A or upd) else 0) + d) & M32
             v = st.mem.rd(ea, n)
             st.f[D] = v if dbl else f2b(struct.unpack(">f", struct.pack(">I", v))[0])
+            if not dbl:
+                st.p1[D] = b2f(st.f[D])      # lfs fills both slots (the SDK's PSMTXIdentity relies on it); lfd leaves ps1 alone (MWCC's frame restore does)
             if upd:
                 st.r[A] = ea
     else:
@@ -739,6 +857,8 @@ def _op31(w, pc, D, A, B, Rc, nope):
             if ls == "l":
                 v = st.mem.rd(ea, n)
                 st.f[D] = v if n == 8 else f2b(struct.unpack(">f", struct.pack(">I", v))[0])
+                if n == 4:
+                    st.p1[D] = b2f(st.f[D])
             elif ls == "w":
                 st.mem.wr(ea, 4, st.f[D] & M32)
             else:
@@ -823,6 +943,7 @@ def _fp(w, op, pc, D, A, B, Rc, nope):
             except (OverflowError, ZeroDivisionError):
                 v = math.inf
             st.f[D] = f2b(rnd(v))
+            st.p1[D] = None      # whether a scalar result also fills ps1 is not modelled: reading it later stops the run
         return f
     if op == 63 and xo10 == 0 or op == 63 and xo10 == 32:   # fcmpu fcmpo
         crf = (w >> 23) & 7
@@ -834,19 +955,24 @@ def _fp(w, op, pc, D, A, B, Rc, nope):
     if op == 63:
         if Rc:
             nope("fp record form")
-        if xo10 == 72:
-            return lambda st, D=D, B=B: st.f.__setitem__(D, st.f[B])
-        if xo10 == 40:
-            return lambda st, D=D, B=B: st.f.__setitem__(D, st.f[B] ^ (1 << 63))
-        if xo10 == 264:
-            return lambda st, D=D, B=B: st.f.__setitem__(D, st.f[B] & ~(1 << 63))
-        if xo10 == 136:
-            return lambda st, D=D, B=B: st.f.__setitem__(D, st.f[B] | (1 << 63))
-        if xo10 == 12:
-            return lambda st, D=D, B=B: st.f.__setitem__(D, f2b(to_single(b2f(st.f[B]))))
-        if xo10 in (14, 15):
-            tr = xo10 == 15
-            return lambda st, D=D, B=B, tr=tr: st.f.__setitem__(D, 0xFFF8000000000000 | ctiw(b2f(st.f[B]), tr))
+        if xo10 in (72, 40, 264, 136, 12, 14, 15):
+            def f(st, D=D, B=B, xo10=xo10):
+                b = st.f[B]
+                if xo10 == 72:
+                    v = b
+                elif xo10 == 40:
+                    v = b ^ (1 << 63)
+                elif xo10 == 264:
+                    v = b & ~(1 << 63)
+                elif xo10 == 136:
+                    v = b | (1 << 63)
+                elif xo10 == 12:
+                    v = f2b(to_single(b2f(b)))
+                else:
+                    v = 0xFFF8000000000000 | ctiw(b2f(b), xo10 == 15)
+                st.f[D] = v
+                st.p1[D] = None
+            return f
         nope({583: "mffs", 711: "mtfsf", 134: "mtfsfi", 38: "mtfsb1", 70: "mtfsb0", 64: "mcrfs"}.get(xo10, "op63 xo=%d" % xo10))
     nope("op59 xo=%d" % xo5)
 
@@ -929,6 +1055,7 @@ class Callbacks:
             st.r[i] = POISON_R + 0x100 + i
         for i in range(0, 14):
             st.f[i] = POISON_F + 0x100 + i
+            st.p1[i] = None
         for fld in (0, 1, 5, 6, 7):
             _setcrf(st, fld, 0x5)
         st.ctr = POISON_R + 0x200
@@ -970,32 +1097,122 @@ def run(st, code, entry, cb, max_steps=2_000_000):
 
 
 def _selftest():
-    """Negative and positive cases of the two recognisers that decide what is NOT a call / NOT a paired single (hand-assembled words)."""
+    """Hand-assembled checks of what the interpreter decides without a retail image: paired-single semantics (both slots, W, the merges, sum,
+    muls / madds, fused forms, moves, compares, an undefined ps1, quantized forms refused) and the MWCC frame-helper recogniser. The expected
+    values are written out by hand from the Gekko manual, not computed by the code under test."""
     def d_form(op, rt, ra, d):
         return (op << 26) | (rt << 21) | (ra << 16) | (d & 0xFFFF)
 
     def psq(op, fr, ra, d, w=0, i=0):
         return (op << 26) | (fr << 21) | (ra << 16) | (w << 15) | (i << 12) | (d & 0xFFF)
+
+    def pa(xo5, d, a, b, c=0):
+        return (4 << 26) | (d << 21) | (a << 16) | (b << 11) | (c << 6) | (xo5 << 1)
+
+    def px(xo10, d, a, b):
+        return (4 << 26) | (d << 21) | (a << 16) | (b << 11) | (xo10 << 1)
+
+    def pxx(xo6, d, a, b, w=0, i=0):
+        return (4 << 26) | (d << 21) | (a << 16) | (b << 11) | (w << 10) | (i << 7) | (xo6 << 1)
+    BLR = 0x4E800020
     fails = []
 
     def check(name, got, want):
         if got != want:
             fails.append("%s: got %r, wanted %r" % (name, got, want))
-    stfd, lfd = d_form(54, 31, 1, 0x1E0), d_form(50, 31, 1, 0x1E0)
-    good = [stfd, psq(60, 31, 1, 0x1E8), 0x60000000, psq(56, 31, 1, 0x1E8), lfd]
-    r = _frame_psq(good)
-    check("frame save pair accepted", (r.get(1), r.get(3)), (True, True))
-    check("psq_st without an earlier stfd", _frame_psq([psq(60, 31, 1, 0x1E8)])[0] is True, False)
-    check("psq_st stfd after it", _frame_psq([psq(60, 31, 1, 0x1E8), stfd])[0] is True, False)
-    check("psq_l without a later lfd", _frame_psq([stfd, psq(60, 31, 1, 0x1E8), psq(56, 31, 1, 0x1E8)])[2] is True, False)
-    check("psq_l without the psq_st", _frame_psq([psq(56, 31, 1, 0x1E8), lfd])[0] is True, False)
-    check("psq_l lfd 16 bytes apart", _frame_psq([stfd, psq(60, 31, 1, 0x1F0), psq(56, 31, 1, 0x1F0), lfd])[1] is True, False)
-    check("W=1 (single float)", _frame_psq([stfd, psq(60, 31, 1, 0x1E8, w=1)])[1] is True, False)
-    check("GQR 1", _frame_psq([stfd, psq(60, 31, 1, 0x1E8, i=1)])[1] is True, False)
-    check("base r3 (data, not the frame)", _frame_psq([d_form(54, 31, 3, 0x1E0), psq(60, 31, 3, 0x1E8)])[1] is True, False)
-    check("f13 (a volatile register)", _frame_psq([d_form(54, 13, 1, 0x1E0), psq(60, 13, 1, 0x1E8)])[1] is True, False)
-    check("update form", _frame_psq([stfd, psq(61, 31, 1, 0x1E8)])[1] is True, False)
 
+    class Region:
+        start, end = 0, 0x10000
+
+        def __init__(self):
+            self.data = bytearray(0x10000)
+
+    class Retail:
+        def __init__(self):
+            self.r = Region()
+
+        def region_for(self, a):
+            return self.r
+
+        def name_at(self, a):
+            return "%#x" % a
+
+    def go(words, floats=(), regs=None, setup=None):
+        """run `words` (+ blr) at 0x2000 on memory holding `floats` (singles) from 0x100; returns (state, [floats read back from 0x200..])."""
+        rt = Retail()
+        for i, x in enumerate(floats):
+            rt.r.data[0x100 + 4 * i:0x104 + 4 * i] = struct.pack(">f", x)
+        st = State(Mem(rt))
+        st.r[3], st.r[4] = 0x100, 0x200
+        for k, v in (regs or {}).items():
+            st.r[k] = v
+        if setup:
+            setup(st)
+        code = decode(list(words) + [BLR], 0x2000, 0, {}, lambda r: 0)
+        run(st, code, 0x2000, Callbacks({}, 0x2000, 0x2000 + 4 * (len(words) + 1)))
+        out = [struct.unpack(">f", st.mem.rd(0x200 + 4 * i, 4).to_bytes(4, "big"))[0] for i in range(8)]
+        return st, out
+    # psq_l / psq_st of qr0: both slots; W = 1 loads one float and ps1 = 1.0, stores one
+    check("psq_l + psq_st copy the pair", go([psq(56, 1, 3, 0), psq(60, 1, 4, 0)], [1.5, -2.5])[1][:2], [1.5, -2.5])
+    check("psq_l W=1: ps1 is 1.0", go([psq(56, 1, 3, 0, w=1), psq(60, 1, 4, 0)], [1.5, -2.5])[1][:2], [1.5, 1.0])
+    check("psq_st W=1 stores one word", go([psq(56, 1, 3, 0), psq(60, 1, 4, 0, w=1)], [1.5, -2.5])[1][:2], [1.5, 0.0])
+    check("lfs fills both slots", go([d_form(48, 1, 3, 0), psq(60, 1, 4, 0)], [7.25])[1][:2], [7.25, 7.25])
+    st, _ = go([psq(57, 1, 3, 4)], [0.0, 0.0, 0.0, 9.0, 3.5])      # psq_lu f1, 4(r3): r3 += 4, loads (0.0 at +4, 0.0 at +8)
+    check("psq_lu updates rA", st.r[3], 0x104)
+    check("psq_lx / psq_stx pair", go([pxx(6, 1, 3, 5), pxx(7, 1, 4, 5)], regs={5: 0}, floats=[1.0, 2.0])[1][:2], [1.0, 2.0])
+    # arithmetic, per slot, every result a single: ps_add 3.0 / -5.0 ...
+    f0 = [1.5, -2.5, 4.0, 0.5]       # f1 = (1.5, -2.5), f2 = (4.0, 0.5)
+    pre = [psq(56, 1, 3, 0), psq(56, 2, 3, 8)]
+    for name, ins, want in (
+            ("ps_add", pa(21, 3, 1, 2), [5.5, -2.0]), ("ps_sub", pa(20, 3, 1, 2), [-2.5, -3.0]), ("ps_mul", pa(25, 3, 1, 0, 2), [6.0, -1.25]),
+            ("ps_div", pa(18, 3, 1, 2), [0.375, -5.0]),
+            ("ps_madd (a*c + b)", pa(29, 3, 1, 1, 2), [7.5, -3.75]), ("ps_msub (a*c - b)", pa(28, 3, 1, 1, 2), [4.5, 1.25]),
+            ("ps_nmadd", pa(31, 3, 1, 1, 2), [-7.5, 3.75]), ("ps_nmsub", pa(30, 3, 1, 1, 2), [-4.5, -1.25]),
+            ("ps_muls0 (c0 in both)", pa(12, 3, 1, 0, 2), [6.0, -10.0]), ("ps_muls1 (c1 in both)", pa(13, 3, 1, 0, 2), [0.75, -1.25]),
+            ("ps_madds0", pa(14, 3, 1, 1, 2), [7.5, -12.5]), ("ps_madds1", pa(15, 3, 1, 1, 2), [2.25, -3.75]),
+            ("ps_sum0 (a0 + b1, c1)", pa(10, 3, 1, 2, 1), [2.0, -2.5]),
+            ("ps_sum1 (c0, a0 + b1)", pa(11, 3, 1, 2, 2), [4.0, 2.0]),
+            ("ps_sel (a >= 0 ? c : b)", pa(23, 3, 1, 2, 1), [1.5, 0.5]),
+            ("ps_merge00", px(528, 3, 1, 2), [1.5, 4.0]), ("ps_merge01", px(560, 3, 1, 2), [1.5, 0.5]),
+            ("ps_merge10", px(592, 3, 1, 2), [-2.5, 4.0]), ("ps_merge11", px(624, 3, 1, 2), [-2.5, 0.5]),
+            ("ps_mr", px(72, 3, 0, 2), [4.0, 0.5]), ("ps_neg", px(40, 3, 0, 1), [-1.5, 2.5]), ("ps_abs", px(264, 3, 0, 1), [1.5, 2.5]),
+            ("ps_nabs", px(136, 3, 0, 1), [-1.5, -2.5])):
+        check(name, go(pre + [ins, psq(60, 3, 4, 0)], f0)[1][:2], want)
+    check("ps_sel takes c when a == 0.0", go(pre + [pa(23, 3, 1, 2, 1), psq(60, 3, 4, 0)], [0.0, 1.0, 4.0, 0.5])[1][:2], [0.0, 1.0])
+    # an undefined ps1 moved into ps0 stops the run; into ps1 it just moves (and is still undefined)
+    for name, ins in (("ps_merge10", px(592, 3, 1, 2)), ("ps_merge11", px(624, 3, 1, 2))):
+        try:
+            go([d_form(50, 1, 3, 0), d_form(50, 2, 3, 0), ins])
+            fails.append("%s of an undefined a1 into ps0 did not stop" % name)
+        except EmuError as e:
+            check(name + " message", "reads ps1 of f1" in str(e), True)
+    st, _ = go([d_form(48, 1, 3, 0), d_form(50, 2, 3, 0), px(560, 3, 1, 2), psq(60, 3, 4, 0)], [2.0, 2.0])      # ps_merge01: (a0, b1), b1 undefined
+    check("ps_merge01 moves an undefined b1 into ps1", (st.p1[3] is None, st.mem.rd(0x204, 4)), (True, PS1_POISON))
+    # a result is rounded to single in both slots (the exact double product of two singles is not a single)
+    st, _ = go([psq(56, 1, 3, 0), pa(25, 2, 1, 0, 1)], [0.1, 0.3])
+    prod = [struct.unpack(">f", struct.pack(">f", 0.1))[0] ** 2, struct.unpack(">f", struct.pack(">f", 0.3))[0] ** 2]
+    check("ps_mul result is a single (ps0)", (b2f(st.f[2]) == to_single(prod[0]), b2f(st.f[2]) != prod[0]), (True, True))
+    check("ps_mul result is a single (ps1)", (st.p1[2] == to_single(prod[1]), st.p1[2] != prod[1]), (True, True))
+    # compares: ps_cmpu0 sets CR field from ps0, ps_cmpu1 from ps1
+    st, _ = go(pre + [px(0, 0, 1, 2), px(64, 4, 1, 2)], f0)
+    check("ps_cmpu0 (1.5 < 4.0) -> cr0 LT", (st.cr >> 28) & 0xF, 8)
+    check("ps_cmpu1 (-2.5 < 0.5) -> cr1 LT", (st.cr >> 24) & 0xF, 8)
+    # ps1 that nothing defined: arithmetic on it stops the run, a store writes a poison word
+    try:
+        go([d_form(50, 1, 3, 0), pa(21, 2, 1, 1)], [0.0, 0.0])        # lfd leaves ps1 alone: undefined
+        fails.append("ps_add on an undefined ps1 did not stop")
+    except EmuError as e:
+        check("undefined ps1 message", "reads ps1 of f1" in str(e), True)
+    check("a store of an undefined ps1 writes the poison word", go([d_form(50, 1, 3, 0), psq(60, 1, 4, 0)], [0.0, 0.0])[0].mem.rd(0x204, 4), PS1_POISON)
+    check("a scalar result leaves ps1 undefined", go([d_form(48, 1, 3, 0), d_form(48, 2, 3, 4), 0xEC22082A, psq(60, 1, 4, 0)], [1.0, 2.0])[0].mem.rd(0x204, 4), PS1_POISON)    # fadds f1, f2, f1
+    # refused: quantized, estimate tables, records
+    for name, words, why in (("psq_l qr2", [psq(56, 1, 3, 0, i=2)], "GQR2"), ("psq_st qr3", [psq(60, 1, 3, 0, i=3)], "qr3"), ("psq_lx qr2", [pxx(6, 1, 3, 4, i=2)], "qr2"),
+                             ("ps_res", [pa(24, 1, 0, 2)], "estimate table"), ("ps_rsqrte", [pa(26, 1, 0, 2)], "estimate table"), ("ps_add.", [pa(21, 1, 1, 2) | 1], "record form")):
+        try:
+            decode(words + [BLR], 0x2000, 0, {}, lambda r: 0)
+            fails.append("%s was accepted" % name)
+        except Unsupported as e:
+            check(name + " reason", why in str(e), True)
     class FakeMem:
         def __init__(self, words):
             self.w = words
@@ -1031,5 +1248,5 @@ if __name__ == "__main__":
     import sys
     if "--selftest" in sys.argv[1:]:
         sys.exit(_selftest())
-    print("asmcheck_ppc.py is the interpreter module of asmcheck.py (see its docstring); `--selftest` checks the frame-save and frame-helper recognisers")
+    print("asmcheck_ppc.py is the interpreter module of asmcheck.py (see its docstring); `--selftest` checks the paired-single semantics and the frame-helper recogniser")
     sys.exit(0 if "-h" in sys.argv[1:] or "--help" in sys.argv[1:] else 2)

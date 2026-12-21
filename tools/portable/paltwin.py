@@ -2,7 +2,7 @@
 """paltwin.py: pair the functions of a PAL (GFZP01) module with their USA (GFZE01) twins and say what differs, instruction by instruction.
 
   python3 tools/portable/paltwin.py MODULE [--root R] [--pal GFZP01] [--usa GFZE01] [--min-ratio 0.9] [--min-size 8]
-                                    [--usa-objects split|compiled] [--fn PALNAME ...] [--all-twins] [--examples N]
+                                    [--usa-objects split|compiled] [--fn PALNAME ...] [--all-twins] [--examples N] [--rows]
   python3 tools/portable/paltwin.py MODULE --diff PALNAME [USANAME] [--context 3]     the differing blocks, as paldiff.py printed them, then
                                                                                        every row of the same mnemonic whose operands or relocation differ
   python3 tools/portable/paltwin.py MODULE --units                                     live units and the files ignored as stale
@@ -65,6 +65,18 @@ version re-laid the pool (PAL reads 446, 390 and 0.40625 where USA reads 441, 39
 REAL (`pool-value: ... reads X => ... reads Y`, `--diff` lists the rows); a value that cannot be read (the label is not in symbols.txt, the address
 is outside the file's section) is the cosmetic kind `pool-unread`, which pal_differs.py does not count as equivalent. A load whose label lies in
 .bss or another section the files hold no bytes of (a variable, not a constant) is not compared. `--selftest` runs the regression cases.
+More loads (round 14). The value rule also covers: indexed loads (`lwzx lfsx lbzx lhzx lhax lfdx lwbrx ...`) through a base register, whose index is
+unknown, so the WHOLE object the base points into is compared (each version's own size from symbols.txt, else the other's; objects
+of another size, or of no known size, are `pool-unread`); update forms (`lwzu lfsu ...`: the base moves by the displacement afterwards); `psq_l` / `psq_lx`
+(GQR0 = 0 as OSInit sets it: two singles for W=0, one for W=1; through another GQR the format is unknown, so equal bytes in the whole span are equal and
+unequal ones are `pool-unread`); `lmw` (the words r_n..r31). `lswi`/`lswx` do not occur in the retail asm (checked). A word that is a pointer (a REL
+relocation, a DOL address) compares by its target's NAME, word by word in a multi-word read. `addi rX,base,disp` (a struct or array copy, an argument)
+also compares the relocated words of the window it opens (up to 0x100 bytes, the object's end; 0x80 bytes from a 4-byte label): another target is a `pool-value`.
+Labels (round 14). A name `lbl_N_<section>_<offset>` with N the id of ANOTHER module (main_rel reading title, pilotpoint, winning) is read in that module's
+files (its pointer words are not named: `pool-unread`). A name that symbols.txt of a version omits (dtk names SDK objects such as `__EXIVersion` from
+signatures; `--no-update` never lists them) is located in the split objects of config.json (`split_data_symbols`: unit range start + symbol offset) and
+the row is `recovered`: equal reads add the cosmetic `recovered` (never counted as equivalent by pal_differs.py), unequal reads are a `pool-value`
+marked `(recovered)`. `--rows` prints, under each verdict, the load rows judged different or unreadable.
 Branch targets are not compared one by one (the offsets differ whenever sizes do): a structural difference shows as an opcode difference.
 Register differences are counted, not proved equivalent: `regalloc` can hide a value-flow change, as docs/MWCC_IDIOMS.md says of
 register-only near-misses; read it with the instruction count in mind.
@@ -79,14 +91,23 @@ import re
 import struct
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, namedtuple
 from pathlib import Path
 
 BRANCH = re.compile(r"^b(?!lr$|ctr$|ctrl$|lrl$)")
 ASSERT_SYMBOL = re.compile(r"Panic|assert", re.I)
 REG = re.compile(r"\b(?:r\d+|f\d+|cr\d|ps\d+)\b")
 STORES = ("stb", "sth", "stw", "stfs", "stfd")
-LOAD_SIZE = {"lfs": 4, "lfd": 8, "lwz": 4, "lha": 2, "lhz": 2, "lbz": 1, "lwzu": 4, "lfsu": 4, "lfdu": 8, "psq_l": 8, "lmw": 4}
+D_LOADS = {"lbz": 1, "lhz": 2, "lha": 2, "lwz": 4, "lfs": 4, "lfd": 8, "lbzu": 1, "lhzu": 2, "lhau": 2, "lwzu": 4, "lfsu": 4, "lfdu": 8}      # rD,d(rA): bytes read
+X_LOADS = {"lbzx": 1, "lhzx": 2, "lhax": 2, "lwzx": 4, "lfsx": 4, "lfdx": 8, "lbzux": 1, "lhzux": 2, "lhaux": 2, "lwzux": 4, "lfsux": 4, "lfdux": 8,
+           "lwbrx": 4, "lhbrx": 2}                                                                                                                # rD,rA,rB
+PSQ_LOADS = {"psq_l": "d", "psq_lu": "d", "psq_lx": "x", "psq_lux": "x"}      # fD,d(rA),W,I or fD,rA,rB,W,I
+WORD_LOADS = ("lwz", "lwzu", "lwzx", "lwzux", "lmw")                          # the loads whose words may be pointers (a REL word the loader relocates, a DOL address)
+LoadForm = namedtuple("LoadForm", "kind size base index disp weak")
+_D_OPS = re.compile(r"^[rf]\d+,(-?\d+)\((r\d+|0)\)$")
+_X_OPS = re.compile(r"^[rf]\d+,(r\d+|0),(r\d+)$")
+_PSQ_D = re.compile(r"^f\d+,(-?\d+)\((r\d+|0)\),([01]),(?:qr)?([0-7])$")
+_PSQ_X = re.compile(r"^f\d+,(r\d+|0),(r\d+),([01]),(?:qr)?([0-7])$")
 NO_DEST = re.compile(r"^(st|cmp|b|mt|tw|dcb|icb|sync|isync|eieio|psq_st)")
 SECTION_ORDER = [".text", ".ctors", ".dtors", ".rodata", ".data", ".bss"]      # fallback; splits.txt lists the real order
 READABLE = (".rodata", ".data", ".sdata", ".sdata2")      # sections whose bytes a retail file holds and a verdict can read (bss has none)
@@ -154,6 +175,7 @@ class Symbols:
 
     def __init__(self, path):
         self.by_name = {}
+        self.recover = None         # callable -> {name: (section, address, size or None)}, set by Version / open_ext; read once, on the first miss
         if not path.exists():
             return
         for line in path.read_text(errors="replace").splitlines():
@@ -171,6 +193,13 @@ class Symbols:
             return e
         m = re.match(r"^(?:lbl|jumptable|gap)_\d+_(text|rodata|data|bss)_([0-9A-F]+)$", name)
         return (f".{m[1]}", int(m[2], 16), None) if m else None
+
+    def recovered_entry(self, name):
+        """(section, address, size or None) of a name symbols.txt does not list but a retail split object defines (see split_data_symbols), else None.
+        Only a fallback of the value compare: a name found this way is reported as `recovered`, never as proof of a shift."""
+        if callable(self.recover):
+            self.recover = self.recover()
+        return self.recover.get(name) if self.recover else None
 
     def object_containing(self, section, offset, limit=65536):
         """(name, start, size) of the innermost symbol of symbols.txt with a known size that holds `offset` of `section`, else None."""
@@ -291,6 +320,53 @@ class Dol:
                 return a + n - offset
         return None
 
+    def contains(self, address):
+        """True when `address` lies in the image of the game: a section of the file or its .bss (header words 0xD8 / 0xDC). A word that is not an
+        address of the image is data (0x80808080 in a byte table), not a pointer."""
+        bss = getattr(self, "bss", None)
+        if bss is None:
+            bss = self.bss = struct.unpack(">II", self.d[0xD8:0xE0]) if len(self.d) >= 0xE0 else (0, 0)
+        return any(a <= address < a + n for o, a, n in self.sec) or bss[0] <= address < bss[0] + bss[1]
+
+
+SYMTAB_LINE = re.compile(r"^([0-9a-f]{8})\s+([gw])\s+(?:\S\s+)?(\.[\w.]+)\s+([0-9a-f]{8})\s+(?:\.hidden\s+)?(\S+)$")      # objdump -t, a global symbol
+SPLIT_RANGE = re.compile(r"^\s+(\.\w+)\s+start:0x([0-9A-Fa-f]+)")
+CODE_SECTIONS = (".text", ".init")
+
+
+def split_data_symbols(root, version, module, objdump):
+    """{name: (section, address, size or None)} of the global objects that the split objects of `module` define in data sections (every unit of
+    build/<V>/config.json with data bytes, the compiled C data units included: the PAL link is byte-identical to retail). Why: dtk names an SDK
+    object from its signature (`__EXIVersion`, `__SIVersion`) and the carved C sources keep the name, while PAL's symbols.txt, written with
+    `--no-update`, never lists it, so the pointed-to value could not be located. The address is the unit's range start of that section
+    (build/<V>/splits/[<module>/]splits.txt) plus the symbol's offset in the object; gap_ names and `.`-names are not objects."""
+    cfg = root / "build" / version / "config.json"
+    splits = root / "build" / version / "splits" / (("" if module == "main" else module + "/") + "splits.txt")
+    if not cfg.exists() or not splits.exists():
+        return {}
+    data = json.loads(cfg.read_text())
+    units = data["units"] if module == "main" else next((m["units"] for m in data["modules"] if m["name"] == module), [])
+    starts, cur = {}, None
+    for line in splits.read_text(errors="replace").splitlines():
+        if line and not line[0].isspace() and line.rstrip().endswith(":"):
+            cur = starts.setdefault(line.rstrip()[:-1], {})
+        elif cur is not None and SPLIT_RANGE.match(line):
+            m = SPLIT_RANGE.match(line)
+            cur[m[1]] = int(m[2], 16)
+    wanted = {str(root / u["object"]): starts[u["name"]] for u in units if u["data_size"] and u["name"] in starts and (root / u["object"]).exists()}
+    paths, out = sorted(wanted), {}
+    for k in range(0, len(paths), 100):         # one objdump per hundred objects: a process each costs more than the parse
+        base = None
+        for line in subprocess.run([objdump, "-t", *paths[k:k + 100]], capture_output=True, text=True).stdout.splitlines():
+            h = re.match(r"^(\S.*):\s+file format ", line)
+            if h:
+                base = wanted.get(h[1])
+                continue
+            t = SYMTAB_LINE.match(line)
+            if t and base is not None and t[3] in base and t[3] not in CODE_SECTIONS and not t[5].startswith((".", "gap_")):
+                out.setdefault(t[5], (t[3], base[t[3]] + int(t[1], 16), int(t[4], 16) or None))
+    return out
+
 
 def splits_order(path):
     if not path.exists():
@@ -325,6 +401,7 @@ class Version:
             units, cdir = mods[0]["units"], root / "config" / version / module
         self.units = [u for u in units if u["code_size"]]
         self.symbols = Symbols(cdir / "symbols.txt")
+        self.symbols.recover = lambda: split_data_symbols(root, version, module, objdump)
         self.order = splits_order(cdir / "splits.txt")
         self.live, self.missing, self.funcs, self.where = set(), [], {}, {}
         for u in self.units:
@@ -406,9 +483,33 @@ CALLS = ("bl", "bla", "bctrl", "blrl")
 VOLATILE = {"r0"} | {f"r{n}" for n in range(3, 13)}
 ARG_REGS = {f"r{n}" for n in range(3, 11)}
 REG_TOKEN = re.compile(r"\br\d+\b")
-UPDATE_FORM = re.compile(r"^(?:l(?:bz|hz|ha|wz|fs|fd)|st(?:b|h|w|fs|fd))ux?$")
+UPDATE_FORM = re.compile(r"^(?:l(?:bz|hz|ha|wz|fs|fd)|st(?:b|h|w|fs|fd)|psq_l)ux?$")
 READS_DEST = {"rlwimi"}
-PLAIN_LOADS = ("lbz", "lhz", "lha", "lwz", "lfs", "lfd")           # the forms whose value a pool-base proof reads
+
+
+def load_form(ins):
+    """The memory read of a load instruction, as LoadForm(kind, size, base, index, disp, weak), else None. kind `d`: rD,disp(base) (plain, update
+    form, psq_l, lmw); kind `x`: rD,base,index (indexed forms: the element is unknown). `size` is the bytes the instruction reads at most: lmw
+    reads the words r_D..r31; psq_l reads two singles (W=0) or one (W=1) with GQR0 = 0 (OSInit writes `li r3,0; mtspr GQR0,r3`; the
+    unquantized float format). `weak`: a psq_l through another GQR (I != 0), whose format is unknown: the bytes it reads are somewhere in the
+    span `size`, so equal bytes there prove equality and unequal ones prove nothing."""
+    mn = ins.mnem
+    if mn in D_LOADS:
+        m = _D_OPS.match(ins.ops)
+        return LoadForm("d", D_LOADS[mn], m[2], None, int(m[1]), False) if m else None
+    if mn in X_LOADS:
+        m = _X_OPS.match(ins.ops)
+        return LoadForm("x", X_LOADS[mn], m[1], m[2], None, False) if m else None
+    if mn == "lmw":
+        m = _D_OPS.match(ins.ops)
+        return LoadForm("d", 4 * (32 - int(ins.ops.split(",")[0][1:])), m[2], None, int(m[1]), False) if m else None
+    if PSQ_LOADS.get(mn) == "d":
+        m = _PSQ_D.match(ins.ops)
+        return LoadForm("d", 8 if m[3] == "0" else 4, m[2], None, int(m[1]), m[4] != "0") if m else None
+    if PSQ_LOADS.get(mn) == "x":
+        m = _PSQ_X.match(ins.ops)
+        return LoadForm("x", 8 if m[3] == "0" else 4, m[1], m[2], None, m[4] != "0") if m else None
+    return None
 
 
 def branch_target(fn, ins):
@@ -475,8 +576,11 @@ def writes_of(ins):
     if not NO_DEST.match(mn) and re.match(r"^r\d+\b", ins.ops):
         w.add(toks[0])
     if UPDATE_FORM.match(mn):
+        f = load_form(ins)
         m = re.match(r"^\S+,-?\d+\((r\d+)\)$", ins.ops)
-        if m:
+        if f and f.base != "0":
+            w.add(f.base)
+        elif m:
             w.add(m[1])
         elif len(toks) >= 2:
             w.add(toks[1] if re.match(r"^r\d+\b", ins.ops) else toks[0])
@@ -525,6 +629,11 @@ def flow_bases(fn):
             if d and d[2] in before:
                 sym, add = before[d[2]]
                 held[d[1]] = (sym, add + int(d[3]) * (65536 if ins.mnem == "addis" else 1))
+        else:
+            f = load_form(ins) if UPDATE_FORM.match(ins.mnem) else None      # `lwzu rD,d(rA)`: rA is rA + d afterwards, still inside the same object
+            if f and f.kind == "d" and f.base in before:
+                sym, add = before[f.base]
+                held[f.base] = (sym, add + f.disp)
         for s in succ[i]:
             if state[s] is None:
                 state[s] = dict(held)
@@ -856,8 +965,9 @@ def tiny_pairs(pal, usa, twin, min_size=8):
 class Judge:
     """Compares two paired functions and collects the findings."""
 
-    def __init__(self, pal, usa, pairmap, rels, ext=None):
+    def __init__(self, pal, usa, pairmap, rels, ext=None, foreign=None):
         self.pal, self.usa, self.pairmap, self.rels = pal, usa, pairmap, rels      # pairmap: PAL name -> USA name
+        self.foreign = foreign or {}    # {"usa" | "pal": name -> (Symbols, image) of the OTHER module a `lbl_N_...` name belongs to, else None} (open_foreign)
         self._anchors = {}
         self.skipped = 0                # loads through a label in .bss (or another section with no bytes) that load_value did not compare
         self.ext = ext or {}            # {"usa" | "pal": (Symbols, Dol) of main.dol of that version}: where a REL's reference to an object it does not list is read
@@ -883,7 +993,8 @@ class Judge:
         return flow_bases(fn)
 
     def size_of(self, ins):
-        return LOAD_SIZE.get(ins.mnem, 4)
+        f = load_form(ins)
+        return f.size if f else 4
 
     @staticmethod
     def same_multiset(xs, ys):
@@ -950,6 +1061,15 @@ class Judge:
             if mu_ and mp_ and mu_[2] in bu and mp_[2] in bp:      # the same displacement from a base that both versions hold
                 su, sp = bu[mu_[2]], bp[mp_[2]]
                 self.load_value(u, p, (su[0], su[1] + int(mu_[1])), (sp[0], sp[1] + int(mp_[1])), cos, real, rel_u, rel_p)
+            elif u.mnem == "addi":
+                self.window_pointers(u, p, bu, bp, rel_u, rel_p, real)
+            else:
+                fu, fp = load_form(u), load_form(p)
+                if fu and fp and fu.kind == fp.kind == "x":
+                    self.table_load(u, p, fu, fp, bu, bp, cos, real, rel_u, rel_p)
+                elif fu and fp and fu.kind == fp.kind == "d" and fu.base in bu and fp.base in bp and u.mnem in ("psq_l", "psq_lu"):
+                    su, sp = bu[fu.base], bp[fp.base]        # `psq_l f1,8(r3),0,0` / `lmw`: the operands do not end at `)`
+                    self.load_value(u, p, (su[0], su[1] + fu.disp), (sp[0], sp[1] + fp.disp), cos, real, rel_u, rel_p)
             return
         # an immediate or displacement differs
         if u.mnem == p.mnem == "li" and self.line_immediate(pf, ip, rel_p):
@@ -957,17 +1077,20 @@ class Judge:
             return
         mu_ = re.match(r"^\S+,(-?\d+)\((r\d+)\)$", u.ops)
         mp_ = re.match(r"^\S+,(-?\d+)\((r\d+)\)$", p.ops)
-        if u.mnem in LOAD_SIZE and rel_u and rel_p and mu_ and mp_ and mu_[2] in bu and mp_[2] in bp:
-            su, sp = bu[mu_[2]], bp[mp_[2]]
-            vu = self.value(self.usa, rel_u, su[0], su[1] + int(mu_[1]), self.size_of(u))
-            vp = self.value(self.pal, rel_p, sp[0], sp[1] + int(mp_[1]), self.size_of(p))
+        fu, fp = load_form(u), load_form(p)
+        if fu and fp and fu.kind == fp.kind == "d" and rel_u and rel_p and fu.base in bu and fp.base in bp:
+            su, sp = bu[fu.base], bp[fp.base]
+            vu = self.value(self.usa, rel_u, su[0], su[1] + fu.disp, self.size_of(u))
+            vp = self.value(self.pal, rel_p, sp[0], sp[1] + fp.disp, self.size_of(p))
             if vu is not None and vp is not None:
                 if vu == vp:
-                    at_u, at_p = (su[0], su[1] + int(mu_[1])), (sp[0], sp[1] + int(mp_[1]))
+                    at_u, at_p = (su[0], su[1] + fu.disp), (sp[0], sp[1] + fp.disp)
                     if self.equal_word(u, p, at_u, at_p, rel_u, rel_p):
                         cos[self.kind("rodata-shift", self.usa.symbols.section_offset(*at_u), self.pal.symbols.section_offset(*at_p))] += 1
                     else:
                         self.load_value(u, p, at_u, at_p, cos, real, rel_u, rel_p)
+                elif fu.weak or fp.weak:
+                    self.load_value(u, p, (su[0], su[1] + fu.disp), (sp[0], sp[1] + fp.disp), cos, real, rel_u, rel_p)      # another GQR: judged there
                 else:
                     self.value_rows.append((iu, ip, ("ok", None, None, vu), ("ok", None, None, vp), "pool-value"))
                     real.append(f"rodata/data value differs: {u.text} reads {vu.hex()}  =>  {p.text} reads {vp.hex()}")
@@ -982,6 +1105,8 @@ class Judge:
         if au_ and ap_ and au_[1] in bu and ap_[1] in bp and rel_u and rel_p:
             # the address of an object at base+disp: a string compares whole, anything else on its first 16 bytes
             su, sp = bu[au_[1]], bp[ap_[1]]
+            if self.window_pointers(u, p, bu, bp, rel_u, rel_p, real):
+                return
             ru = self.read_upto(self.usa, rel_u, su[0], su[1] + int(au_[2]), 128)
             rp = self.read_upto(self.pal, rel_p, sp[0], sp[1] + int(ap_[2]), 128)
             if ru is not None and rp is not None:
@@ -998,25 +1123,55 @@ class Judge:
                 return
         real.append(f"immediate differs: {u.text}  =>  {p.text}")
 
+    def locate(self, side, ver, rel, at):
+        """Where the label of `at` = (symbol, addend) lies in one version: (location (section, offset), image, symbols, recovered, size of the label's
+        object or None, foreign), else None. A name `lbl_N_<section>_<offset>` of ANOTHER module (N is its module id: main_rel reads objects of title,
+        pilotpoint, winning...) is looked up in that module's own files (`foreign`: its pointer words are not named, see read_at). Else the module's symbols.txt,
+        then main.dol's (a REL reaching an object of the DOL), then the names symbols.txt omits but the retail split objects define
+        (`Symbols.recovered_entry`), which is `recovered`: a weaker proof, always reported as such."""
+        ext = self.ext.get(side)
+        other = self.foreign.get(side)
+        if other:
+            hit = other(at[0])
+            if hit is not None:
+                syms, img = hit
+                e = syms.entry(at[0])
+                if e is not None:
+                    return (e[0], e[1] + at[1]), img, syms, False, e[2], True
+        places = [(ver.symbols, rel)] + ([(ext[0], ext[1])] if ext else [])
+        for recovered in (False, True):
+            for syms, img in places:
+                e = syms.recovered_entry(at[0]) if recovered else syms.entry(at[0])
+                if e is not None:
+                    return (e[0], e[1] + at[1]), img, syms, recovered, e[2], False
+        return None
+
     def read_at(self, side, ver, rel, at, n):
         """What a load of `n` bytes at (symbol, addend) `at` reads in one version: ("skip", ...) for a label in a section the files hold no bytes
-        of (.bss: a variable), ("unread", loc) when the bytes are not in the file, else ("ok", loc, shape, data). A label this module does not
+        of (.bss: a variable), ("unread", loc) when the bytes are not in the file, else ("ok", loc, shape, data, recovered). A label this module does not
         list is looked up in the DOL's symbols.txt (a REL reaching an object of main.dol). `shape` is what the word stands for: a pointer
         (the loader relocates a REL word, a DOL word is an absolute address) is the NAME of its target and the offset inside it, any other
-        value its bytes."""
-        img, syms = rel, ver.symbols
-        loc = syms.section_offset(*at)
-        ext = self.ext.get(side)
-        if loc is None and ext:
-            loc, img, syms = ext[0].section_offset(*at), ext[1], ext[0]
-        if loc is None:
+        value its bytes; a read of several words that holds a pointer is the tuple of its words' shapes."""
+        got = self.locate(side, ver, rel, at)
+        if got is None:
             return ("unread", None)
+        loc, img, syms, recovered, _size, foreign = got
         if loc[0] not in READABLE:
             return ("skip", loc)
         data = img.read(loc[0], loc[1], n)
         if data is None:
             return ("unread", loc)
-        return ("ok", loc, self.shape(ver, img, syms, ext, loc, data), data)
+        return ("ok", loc, self.foreign_shape(img, loc, data) if foreign else self.shape(ver, img, syms, self.ext.get(side), loc, data), data, recovered,
+                None if foreign else (side, ver, img))
+
+    def foreign_shape(self, img, loc, data):
+        """The shape of a read in another module's file: a relocated word is a pointer whose target this module cannot name (`pointer?`: unread), any
+        other word its bytes."""
+        if len(data) != 4:
+            if len(data) < 8 or len(data) % 4 or loc[1] % 4 or not self.has_pointer_word(img, loc, data):
+                return ("bytes", data)
+            return ("words", tuple(self.foreign_shape(img, (loc[0], loc[1] + k), data[k:k + 4]) for k in range(0, len(data), 4)))
+        return ("pointer?", "foreign") if hasattr(img, "pointer") and img.pointer(loc[0], loc[1]) is not None else ("bytes", data)
 
     def anchors(self, which):
         """The names both versions list, for `which` = "own" (the module's symbols.txt) or "dol" (main.dol's, for the references of a REL)."""
@@ -1025,12 +1180,21 @@ class Judge:
             self._anchors[which] = frozenset.intersection(*(frozenset(x.by_name) for x in pairs)) if len(pairs) == 2 else frozenset()
         return self._anchors[which]
 
+    @staticmethod
+    def has_pointer_word(img, loc, data):
+        """True when one of the words of `data` (read at `loc` of `img`) is a pointer: a relocated word of a REL, an address of main.dol."""
+        if isinstance(img, Dol) or hasattr(img, "_find"):
+            return any(img.contains(w) for w in struct.unpack(">%dI" % (len(data) // 4), data))
+        return hasattr(img, "pointer") and any(img.pointer(loc[0], loc[1] + k) is not None for k in range(0, len(data), 4))
+
     def shape(self, ver, img, syms, ext, loc, data):
         if len(data) != 4:
-            return ("bytes", data)
+            if len(data) < 8 or len(data) % 4 or loc[1] % 4 or not self.has_pointer_word(img, loc, data):
+                return ("bytes", data)
+            return ("words", tuple(self.shape(ver, img, syms, ext, (loc[0], loc[1] + k), data[k:k + 4]) for k in range(0, len(data), 4)))
         if isinstance(img, Dol):
             addr = struct.unpack(">I", data)[0]
-            if not 0x80000000 <= addr < 0x81800000:
+            if not img.contains(addr):
                 return ("bytes", data)
             hit = syms.at(None, addr, self.anchors("own" if ver.module == "main" else "dol"))
             return ("pointer", hit) if hit else ("pointer?", addr)
@@ -1046,32 +1210,96 @@ class Judge:
             return ("pointer", hit) if hit else ("pointer?", add)
         return ("pointer?", mod, tsec, add)
 
+    @staticmethod
+    def words_of(shape):
+        """The shape of a read as a list of word shapes: a `words` read as it is, bytes in chunks of four."""
+        if shape[0] == "words":
+            return list(shape[1])
+        if shape[0] == "bytes" and len(shape[1]) > 4 and len(shape[1]) % 4 == 0:
+            return [("bytes", shape[1][k:k + 4]) for k in range(0, len(shape[1]), 4)]
+        return [shape]
+
+    @classmethod
+    def shape_verdict(cls, su, sp):
+        """`same`, `differ` or `unread` for two shapes of read_at: word by word for a read of several words (one `differ` word decides; else one
+        `unread` word); a pointer compares by the name of its target: another name at offset 0 on both sides is `differ`, the same name and offset
+        `same`, any other pair (an offset into a label that PAL's symbols.txt may have cut differently) `unread`."""
+        if "words" in (su[0], sp[0]):
+            wu, wp = cls.words_of(su), cls.words_of(sp)
+            if len(wu) != len(wp):
+                return "differ"
+            got = {cls.shape_verdict(a, b) for a, b in zip(wu, wp)}
+            return "differ" if "differ" in got else "unread" if "unread" in got else "same"
+        if su == sp:
+            return "same"
+        if su[0] == sp[0] == "pointer" and not (su[1][1] == sp[1][1] == 0):
+            return "unread"     # an offset into an anchor: PAL's symbols.txt omits objects, so the distance may be a layout change, not a retarget
+        return "unread" if "pointer?" in (su[0], sp[0]) else "differ"
+
+    def pointee(self, side, ver, img, ptr):
+        """The first 64 bytes (less at the end of the section) of what a relocation (module id, section index, addend) of a REL file points at, in the
+        module's own sections, else None."""
+        mod, tsec, add = ptr
+        if mod == getattr(img, "module_id", None) and 0 < tsec <= len(ver.order):
+            sec, off, src = ver.order[tsec - 1], add, img
+        else:
+            return None         # a pointer into main.dol reaches bytes that hold addresses, which move with the layout: not compared
+        room = src.limit(sec, off)
+        return src.read(sec, off, min(64, room)) if room and (sec is None or sec in READABLE) else None
+
+    def pointee_differs(self, ru, rp, k):
+        """True when the relocated words at byte `k` of two reads point at different bytes: a string up to its NUL, else the first 16 bytes. Why: PAL's
+        symbols.txt omits objects, so two pointers into one label at other offsets cannot be named (`unread`), but the data they reach can be read (the
+        chapter titles of main_rel fn_1_2D524). Equal data proves nothing about the objects, so it stays `unread`."""
+        if len(ru) < 6 or len(rp) < 6 or not ru[5] or not rp[5] or not (hasattr(ru[5][2], "pointer") and hasattr(rp[5][2], "pointer")):
+            return False
+        pu, pp = ru[5][2].pointer(ru[1][0], ru[1][1] + k), rp[5][2].pointer(rp[1][0], rp[1][1] + k)
+        if pu is None or pp is None:
+            return False
+        wu, wp = self.words_of(ru[2]), self.words_of(rp[2])
+        if k // 4 < min(len(wu), len(wp)) and self.shape_verdict(wu[k // 4], wp[k // 4]) == "same":
+            return False        # the same label at the same offset in both: the project names them one object, whatever the bytes behind say
+        a, b = self.pointee(ru[5][0], ru[5][1], ru[5][2], pu), self.pointee(rp[5][0], rp[5][1], rp[5][2], pp)
+        if a is None or b is None:
+            return False
+        ca, cb = a.split(b"\0")[0], b.split(b"\0")[0]
+        return (ca != cb) if (ca and cb) else (a[:16] != b[:16])
+
+    def pointees_differ(self, ru, rp):
+        """True when some relocated word of the read points at other bytes in the two versions (pointee_differs)."""
+        return any(self.pointee_differs(ru, rp, k) for k in range(0, len(ru[3]) - 3, 4))
+
+    def verdict_of(self, mnem, ru, rp):
+        """`same` / `differ` / `unread` of two reads of read_at that both succeeded. Only the word loads follow a pointer; any other load compares bytes.
+        A pointer read that cannot be named but whose targets hold other bytes is `differ`."""
+        if mnem in WORD_LOADS:
+            status = self.shape_verdict(ru[2], rp[2])
+            return "differ" if status == "unread" and self.pointees_differ(ru, rp) else status
+        return "same" if ru[3] == rp[3] else "differ"
+
     def word_verdict(self, u, p, at_u, at_p, rel_u, rel_p):
-        """What the two loads read, by value: -> (status, usa read, pal read) with status `n/a` (not a plain load, or no file to read), `skip` (a
+        """What the two loads read, by value: -> (status, usa read, pal read) with status `n/a` (not a load with a displacement, or no file to read), `skip` (a
         label in .bss or another section the files hold no bytes of, on both sides: a variable, not a constant), `unread` (a side that is not
-        in the files, a section on one side only, or a pointer whose target no symbols.txt names), `same` or `differ`. A word load of a
-        relocated word (a pointer) compares by the name of its target: another name at offset 0 on both sides is `differ`, the same name and offset `same`,
-        any other pair (an offset into a label that PAL's symbols.txt may have cut differently) `unread`; anything else compares by its bytes."""
-        if not (rel_u and rel_p and at_u and at_p) or u.mnem != p.mnem or u.mnem not in PLAIN_LOADS:
+        in the files, a section on one side only, a pointer whose target no symbols.txt names, a psq_l through a GQR other than 0 whose bytes differ,
+        or reads of another length), `same` or `differ`. A word load of a relocated word (a pointer) compares by the name of its target (shape_verdict);
+        anything else compares by its bytes. A read through a label recovered from the split objects is flagged in its tuple (`recovered`)."""
+        fu, fp = load_form(u), load_form(p)
+        if not (rel_u and rel_p and at_u and at_p) or u.mnem != p.mnem or fu is None or fp is None or fu.kind != "d":
             return "n/a", None, None
-        n = self.size_of(u)
-        ru, rp = self.read_at("usa", self.usa, rel_u, at_u, n), self.read_at("pal", self.pal, rel_p, at_p, n)
+        ru, rp = self.read_at("usa", self.usa, rel_u, at_u, fu.size), self.read_at("pal", self.pal, rel_p, at_p, fp.size)
         if ru[0] == rp[0] == "skip":
             return "skip", ru, rp
-        if ru[0] != "ok" or rp[0] != "ok":
+        if ru[0] != "ok" or rp[0] != "ok" or fu.size != fp.size:
             return "unread", ru, rp
-        su, sp = (ru[2], rp[2]) if u.mnem == "lwz" else (("bytes", ru[3]), ("bytes", rp[3]))      # only a word load follows a pointer
-        if su == sp:
-            return "same", ru, rp
-        if su[0] == sp[0] == "pointer" and not (su[1][1] == sp[1][1] == 0):
-            return "unread", ru, rp     # an offset into an anchor: PAL's symbols.txt omits objects, so the distance may be a layout change, not a retarget
-        return ("unread" if "pointer?" in (su[0], sp[0]) else "differ"), ru, rp
+        status = self.verdict_of(u.mnem, ru, rp)
+        return ("unread" if status == "differ" and (fu.weak or fp.weak) else status), ru, rp
 
     def load_value(self, u, p, at_u, at_p, cos, real, rel_u, rel_p):
-        """The bytes a plain load reads at (symbol, addend) `at_u` of the USA file and `at_p` of the PAL file (either from its relocation or from a
-        held base plus displacement), whatever the displacements say: equal reads add nothing (the other checks already named a shift);
-        unequal reads are a REAL `pool-value`; a read that cannot be made is the cosmetic `pool-unread` (nothing was compared); a label in
-        .bss or another section with no bytes is a variable and is not compared (`skipped`, counted)."""
+        """The bytes a load reads at (symbol, addend) `at_u` of the USA file and `at_p` of the PAL file (either from its relocation or from a
+        held base plus displacement), whatever the displacements say: equal reads add nothing (the other checks already named a shift), except
+        through a recovered label (the cosmetic `recovered`: the address came from the split objects, not from symbols.txt); unequal reads are a
+        REAL `pool-value`; a read that cannot be made is the cosmetic `pool-unread` (nothing was compared); a label in .bss or another section
+        with no bytes is a variable and is not compared (`skipped`, counted)."""
         status, ru, rp = self.word_verdict(u, p, at_u, at_p, rel_u, rel_p)
         if status == "skip":
             self.skipped += 1
@@ -1080,12 +1308,133 @@ class Judge:
             cos["pool-unread"] += 1
         elif status == "differ":
             self.value_rows.append((self._at[0], self._at[1], ru, rp, "pool-value"))
-            real.append(f"pool-value: {u.text} reads {self.show_read(u.mnem, ru)} [usa {self.where(ru[1])}]  =>  {p.text} reads {self.show_read(p.mnem, rp)} [pal {self.where(rp[1])}]")
+            real.append(f"pool-value: {u.text} reads {self.show_read(u.mnem, ru)} [usa {self.where(ru[1])}]  =>  {p.text} reads {self.show_read(p.mnem, rp)} [pal {self.where(rp[1])}]"
+                        + (" (recovered)" if ru[4] or rp[4] else "")
+                        + (" [the bytes the pointers reach differ]" if u.mnem in WORD_LOADS and self.shape_verdict(ru[2], rp[2]) == "unread" else ""))
+        elif status == "same" and (ru[4] or rp[4]):
+            cos["recovered"] += 1
 
     def equal_word(self, u, p, at_u, at_p, rel_u, rel_p):
         """False when two loads whose raw bytes are equal read a pointer word (the file holds 0 where the loader writes the target) whose targets
-        differ or cannot be named: the equal bytes then prove nothing and the caller must not credit a shift."""
-        return self.word_verdict(u, p, at_u, at_p, rel_u, rel_p)[0] in ("n/a", "skip", "same")
+        differ or cannot be named, or through a label that was recovered: the equal bytes then prove nothing, or too little, and the caller must not
+        credit a shift."""
+        status, ru, rp = self.word_verdict(u, p, at_u, at_p, rel_u, rel_p)
+        return status in ("n/a", "skip") or (status == "same" and not (ru[4] or rp[4]))
+
+    def table_extent(self, syms, loc, at, size):
+        """Bytes from `loc` to the end of the object that holds it: the size symbols.txt gives the label (less the addend), else the innermost sized
+        symbol around the address; None when neither exists."""
+        if size and 0 <= at[1] < size:
+            return size - at[1]
+        hit = syms.object_containing(loc[0], loc[1])
+        return hit[1] + hit[2] - loc[1] if hit else None
+
+    def table_verdict(self, at_u, at_p, rel_u, rel_p):
+        """The whole object an indexed load can reach, compared by value: -> (status, usa read, pal read, first difference) as word_verdict, with the
+        reads narrowed to the first differing element when `differ`. The extent is each version's own object size from the base on; reads of another
+        extent are `unread` even when the common part is equal (the elements past it are not comparable)."""
+        key = (at_u, at_p)
+        cache = self.__dict__.setdefault("_tables", {})
+        if key in cache:
+            return cache[key]
+        lu, lp = self.locate("usa", self.usa, rel_u, at_u), self.locate("pal", self.pal, rel_p, at_p)
+        if lu is None or lp is None:
+            out = ("unread", ("unread", None), ("unread", None), None)
+        elif lu[0][0] not in READABLE and lp[0][0] not in READABLE:
+            out = ("skip", ("skip", lu[0]), ("skip", lp[0]), None)
+        else:
+            nu, np_ = self.table_extent(lu[2], lu[0], at_u, lu[4]), self.table_extent(lp[2], lp[0], at_p, lp[4])
+            nu, np_ = (nu or np_), (np_ or nu)      # one symbols.txt sizes the object, the other does not (PAL names it after its address): that size is used on both sides
+            ru = self.read_at("usa", self.usa, rel_u, at_u, min(nu, np_)) if nu else ("unread", lu[0])
+            rp = self.read_at("pal", self.pal, rel_p, at_p, min(nu, np_)) if nu else ("unread", lp[0])
+            if ru[0] != "ok" or rp[0] != "ok":
+                out = ("unread", ru, rp, None)
+            else:
+                status = self.shape_verdict(ru[2], rp[2])
+                by_pointee = status == "unread" and self.pointees_differ(ru, rp)
+                if by_pointee:
+                    status = "differ"
+                out = ("unread" if status == "same" and nu != np_ else status, ru, rp, "pointee" if by_pointee else None)
+        cache[key] = out
+        return out
+
+    def first_difference(self, ru, rp, size):
+        """The first element of `size` bytes where two equally long reads of read_at differ (pointer words by their shape): -> (offset, usa read, pal read)."""
+        wu, wp = self.words_of(ru[2]), self.words_of(rp[2])
+        if len(wu) == len(wp) and (ru[2][0] == "words" or rp[2][0] == "words" or ru[2][0] == "pointer" or rp[2][0] == "pointer"):
+            for k, (a, b) in enumerate(zip(wu, wp)):
+                if self.shape_verdict(a, b) == "differ" or self.pointee_differs(ru, rp, 4 * k):
+                    return 4 * k, a, b
+        for k in range(0, len(ru[3]), size):
+            if ru[3][k:k + size] != rp[3][k:k + size]:
+                return k, ("bytes", ru[3][k:k + size]), ("bytes", rp[3][k:k + size])
+        return 0, ru[2], rp[2]
+
+    def window_pointers(self, u, p, bu, bp, rel_u, rel_p, real):
+        """`addi rX,base,disp` makes a pointer into an object (a struct or array copy, an argument): whatever reads through it is out of sight, and a
+        relocated word of the window (the file holds 0 where the loader writes a pointer) hides in equal bytes. The relocated words of the window (up to
+        0x100 bytes, the object's end, or 128 bytes when no size is known; 0x80 bytes when the label is a 4-byte symbol, an element of an array of pointers) are compared by the NAME of their targets (shape_verdict); a word that
+        points at another target is a REAL `pool-value`. -> True when it found one."""
+        au, ap = re.match(r"^r\d+,(r\d+),(-?\d+)$", u.ops), re.match(r"^r\d+,(r\d+),(-?\d+)$", p.ops)
+        if u.mnem != "addi" or p.mnem != "addi" or not (au and ap and au[1] in bu and ap[1] in bp and rel_u and rel_p):
+            return False
+        at_u, at_p = (bu[au[1]][0], bu[au[1]][1] + int(au[2])), (bp[ap[1]][0], bp[ap[1]][1] + int(ap[2]))
+        lu, lp = self.locate("usa", self.usa, rel_u, at_u), self.locate("pal", self.pal, rel_p, at_p)
+        if lu is None or lp is None or lu[0][0] not in READABLE or lp[0][0] not in READABLE:
+            return False
+        sizes = [x for x in (self.table_extent(lu[2], lu[0], at_u, lu[4]), self.table_extent(lp[2], lp[0], at_p, lp[4])) if x]
+        room = [img.limit(loc[0], loc[1]) for img, loc in ((lu[1], lu[0]), (lp[1], lp[0]))]
+        if None in room:
+            return False
+        element = bool(sizes) and min(sizes) == 4       # an array of pointers is often one 4-byte symbol per element: that size says where the array starts, not how much is copied
+        n = min([0x80 if element else min([0x100, *(sizes or [128])]), *room]) & ~3
+        if n < 4:
+            return False
+        ru, rp = self.read_at("usa", self.usa, rel_u, at_u, n), self.read_at("pal", self.pal, rel_p, at_p, n)
+        if ru[0] != "ok" or rp[0] != "ok":
+            return False
+        ispointer = lambda sh: sh[0] in ("pointer", "pointer?")
+        for k, (a, b) in enumerate(zip(self.words_of(ru[2]), self.words_of(rp[2]))):
+            if ispointer(a) != ispointer(b):
+                return False        # a pointer on one side only: the window has run into a neighbour whose layout differs, not into the struct that is passed
+            if ispointer(a) and (self.shape_verdict(a, b) == "differ" or self.pointee_differs(ru, rp, 4 * k)):
+                off, su, sp = 4 * k, a, b
+                by_pointee = self.shape_verdict(a, b) != "differ"
+                break
+        else:
+            return False
+        du = ("ok", (ru[1][0], ru[1][1] + off), su, ru[3][off:off + 4], ru[4])
+        dp = ("ok", (rp[1][0], rp[1][1] + off), sp, rp[3][off:off + 4], rp[4])
+        self.value_rows.append((self._at[0], self._at[1], du, dp, "pool-value"))
+        real.append(f"pool-value: {u.text} points into {at_u[0]}+{at_u[1]:#x} (usa) / {at_p[0]}+{at_p[1]:#x} (pal), a window of {n:#x} bytes with a relocated word that points elsewhere; "
+                    f"first at +{off:#x}: usa {self.show_read('lwz', du)}  =>  pal {self.show_read('lwz', dp)}" + (" [the bytes the pointers reach differ]" if by_pointee else ""))
+        return True
+
+    def table_load(self, u, p, fu, fp, bu, bp, cos, real, rel_u, rel_p):
+        """An indexed load (`lwzx`, `lfsx`, `psq_lx`...) through a register both versions hold as the address of a label: the index is not known, so
+        any element of the object the label starts or points into can be read, and the whole object is compared (table_verdict). Nothing is
+        said when the load has no held base, or two (an address added to an address)."""
+        cu = [r for r in (fu.base, fu.index) if r in bu]
+        cp = [r for r in (fp.base, fp.index) if r in bp]
+        if not (rel_u and rel_p) or len(cu) != 1 or len(cp) != 1:
+            return
+        at_u, at_p = bu[cu[0]], bp[cp[0]]
+        status, ru, rp, how = self.table_verdict(at_u, at_p, rel_u, rel_p)
+        if status == "skip":
+            self.skipped += 1
+        elif status == "unread" or (status == "differ" and (fu.weak or fp.weak)):
+            self.value_rows.append((self._at[0], self._at[1], ru, rp, "pool-unread"))
+            cos["pool-unread"] += 1
+        elif status == "differ":
+            off, su, sp = self.first_difference(ru, rp, fu.size)
+            du = ("ok", (ru[1][0], ru[1][1] + off), su, su[1] if su[0] == "bytes" else ru[3][off:off + 4], ru[4])
+            dp = ("ok", (rp[1][0], rp[1][1] + off), sp, sp[1] if sp[0] == "bytes" else rp[3][off:off + 4], rp[4])
+            self.value_rows.append((self._at[0], self._at[1], du, dp, "pool-value"))
+            real.append(f"pool-value: {u.text} indexes a table of {len(ru[3]):#x} bytes at {at_u[0]}+{at_u[1]:#x} (usa) / {at_p[0]}+{at_p[1]:#x} (pal); first difference at +{off:#x}: "
+                        f"usa {self.show_read(u.mnem, du)} [{self.where(du[1])}]  =>  pal {self.show_read(p.mnem, dp)} [{self.where(dp[1])}]"
+                        + (" (recovered)" if ru[4] or rp[4] else "") + (" [the bytes the pointers reach differ]" if how else ""))
+        elif status == "same" and (ru[4] or rp[4]):
+            cos["recovered"] += 1
 
     @staticmethod
     def where(loc):
@@ -1096,7 +1445,7 @@ class Judge:
         """A read of read_at() for the report: the value, or `&name+off` for a pointer, or `?` when it was not read."""
         if read[0] != "ok":
             return "?"
-        shape = read[2] if mnem == "lwz" and read[2] else ("bytes", read[3])
+        shape = read[2] if mnem in WORD_LOADS and read[2] else ("bytes", read[3])
         if shape[0] == "pointer":
             return f"&{shape[1][0]}{'+%#x' % shape[1][1] if shape[1][1] else ''} ({read[3].hex()})"
         return cls.show_value(mnem, read[3])
@@ -1196,15 +1545,16 @@ class Judge:
         for x in uses_u:
             y = self._row[x]
             iu_, ip_ = uf.ins[x], pf.ins[y]
-            mu, mp = re.match(r"^\S+,(-?\d+)\((r\d+)\)$", iu_.ops), re.match(r"^\S+,(-?\d+)\((r\d+)\)$", ip_.ops)
-            if iu_.mnem not in PLAIN_LOADS or iu_.mnem != ip_.mnem or not (mu and mp) or mu[2] != ru or mp[2] != rp or iu_.reloc or ip_.reloc:
+            fu, fp = load_form(iu_), load_form(ip_)
+            if (fu is None or fp is None or fu.kind != "d" or iu_.mnem != ip_.mnem or UPDATE_FORM.match(iu_.mnem) or fu.weak or fp.weak
+                    or fu.base != ru or fp.base != rp or fu.size != fp.size or iu_.reloc or ip_.reloc):
                 return False
             if bu_all[x].get(ru) != u.reloc[1:] or bp_all[y].get(rp) != p.reloc[1:]:
                 return False
             n = self.size_of(iu_)
-            vu = self.value(self.usa, rel_u, u.reloc[1], u.reloc[2] + int(mu[1]), n)
-            vp = self.value(self.pal, rel_p, p.reloc[1], p.reloc[2] + int(mp[1]), n)
-            if vu is None or vp is None or vu != vp or not self.equal_word(iu_, ip_, (u.reloc[1], u.reloc[2] + int(mu[1])), (p.reloc[1], p.reloc[2] + int(mp[1])), rel_u, rel_p):
+            vu = self.value(self.usa, rel_u, u.reloc[1], u.reloc[2] + fu.disp, n)
+            vp = self.value(self.pal, rel_p, p.reloc[1], p.reloc[2] + fp.disp, n)
+            if vu is None or vp is None or vu != vp or not self.equal_word(iu_, ip_, (u.reloc[1], u.reloc[2] + fu.disp), (p.reloc[1], p.reloc[2] + fp.disp), rel_u, rel_p):
                 return False
         return True
 
@@ -1234,7 +1584,7 @@ class Judge:
         size = self.size_of(u)
         vu = self.value(self.usa, rel_u, su, au, size) if rel_u else None
         vp = self.value(self.pal, rel_p, sp, ap, size) if rel_p else None
-        if vu is not None and vp is not None and vu == vp and u.mnem in LOAD_SIZE and self.equal_word(u, p, (su, au), (sp, ap), rel_u, rel_p):
+        if vu is not None and vp is not None and vu == vp and load_form(u) is not None and self.equal_word(u, p, (su, au), (sp, ap), rel_u, rel_p):
             cos[self.kind("rodata-shift", self.usa.symbols.section_offset(su, au), self.pal.symbols.section_offset(sp, ap))] += 1
             return True
         eu, ep = self.usa.symbols.section_offset(su, au), self.pal.symbols.section_offset(sp, ap)
@@ -1278,7 +1628,37 @@ def open_ext(root, module, pal_version, usa_version):
     for side, version in (("usa", usa_version), ("pal", pal_version)):
         path = find_rel(root, version, "main")
         if path:
-            out[side] = (Symbols(root / "config" / version / "symbols.txt"), Dol(path))
+            syms = Symbols(root / "config" / version / "symbols.txt")
+            objdump = str(root / "build" / "binutils" / "powerpc-eabi-objdump")
+            syms.recover = lambda v=version, o=objdump: split_data_symbols(root, v, "main", o)
+            out[side] = (syms, Dol(path))
+    return out
+
+
+def open_foreign(root, module, pal_version, usa_version):
+    """{"usa" | "pal": resolver} for a REL module: resolver(name) -> (Symbols, image) of the module a name `lbl_N_<section>_<offset>` belongs to when N is the
+    module id of another module of that version (main_rel's code reads objects of title, pilotpoint...), else None. Read lazily, once per module."""
+    if module == "main":
+        return {}
+    out = {}
+    for side, version in (("usa", usa_version), ("pal", pal_version)):
+        cfg = root / "build" / version / "config.json"
+        if not cfg.exists():
+            continue
+        mods = {m["module_id"]: m["name"] for m in json.loads(cfg.read_text())["modules"]}
+        own, cache = next((i for i, n in mods.items() if n == module), None), {}
+
+        def resolve(name, version=version, mods=mods, own=own, cache=cache):
+            m = re.match(r"^lbl_(\d+)_(?:text|rodata|data|bss)_[0-9A-F]+$", name)
+            n = int(m[1]) if m else None
+            if n is None or n == own or n not in mods:
+                return None
+            if n not in cache:
+                cdir = root / "config" / version / mods[n]
+                path = find_rel(root, version, mods[n])
+                cache[n] = (Symbols(cdir / "symbols.txt"), open_image(path, mods[n], splits_order(cdir / "splits.txt"))) if path else None
+            return cache[n]
+        out[side] = resolve
     return out
 
 
@@ -1313,7 +1693,7 @@ def judge_pairs(root, module, pairs, pal_version="GFZP01", usa_version="GFZE01")
     pairmap = {n: n for n in pal.funcs if n in usa.funcs and n not in pal.stale_content and n not in usa.stale_content and n not in pr["dropped"]}
     pairmap.update(pr["orphans"])
     pairmap.update({p: u for p, u in pairs})
-    judge = Judge(pal, usa, pairmap, rels, open_ext(root, module, pal_version, usa_version))
+    judge = Judge(pal, usa, pairmap, rels, open_ext(root, module, pal_version, usa_version), open_foreign(root, module, pal_version, usa_version))
     out = {}
     for pn, un in pairs:
         if pn in pal.funcs and un in usa.funcs and pn not in pal.stale_content and un not in usa.stale_content:
@@ -1386,7 +1766,7 @@ def show_pairing(pr):
         print(f"repaired  usa {i['usa']} ({i['usa_insns']}) <- pal {p_} ({i['pal_insns']}) ratio {i['ratio']:.3f}; name {i['name']} dropped (ratio {i['name_ratio']:.3f}) | callees {i['callees']} callers {i['callers']}")
 
 
-# --- regression cases of the value compare (round 13) ------------------------------------------------------------------------
+# --- regression cases of the value compare (rounds 13 and 14) ------------------------------------------------------------------------
 
 class _Image:
     """A stand-in for Rel / Dol: {section: bytes}, read by (section, offset)."""
@@ -1401,6 +1781,17 @@ class _Image:
     def limit(self, section, offset):
         d = self.sections.get(section)
         return len(d) - offset if d is not None and 0 <= offset < len(d) else None
+
+
+class _PImage(_Image):
+    """_Image with relocated words: {(section, offset): (module id, target section index, addend)}, as Rel.pointer answers."""
+
+    def __init__(self, sections, relocs, module_id=1):
+        super().__init__(sections)
+        self.relocs, self.module_id = relocs, module_id
+
+    def pointer(self, section, offset):
+        return self.relocs.get((section, offset))
 
 
 def _image_dol(m, base, data):
@@ -1426,15 +1817,22 @@ def _synthetic_cases(m):
             self.symbols = m.Symbols(Path("/nonexistent/symbols.txt"))
             self.symbols.by_name = names
             self.module = module
+            self.order = [".text", ".rodata", ".data"]
 
     pool = lambda sym, disp: [("lis r30,0", ("R_PPC_ADDR16_HA", sym, 0)), ("addi r30,r30,0", ("R_PPC_ADDR16_LO", sym, 0)),
                               (f"lfs f1,{disp}(r30)", None), ("blr", None)]
     f32 = lambda *xs: b"".join(struct.pack(">f", x) for x in xs)
     cases = []
 
-    def run(name, rows_u, rows_p, names_u, names_p, data_u, data_p, expect, needle, module="synthetic"):
-        img = lambda d: d if hasattr(d, "_find") else _Image(d)
-        judge = m.Judge(Ver(names_p, module), Ver(names_u, module), {}, (img(data_u), img(data_p)))
+    def run(name, rows_u, rows_p, names_u, names_p, data_u, data_p, expect, needle, module="synthetic", recover_p=None, foreign=None):
+        img = lambda d: d if hasattr(d, "_find") or hasattr(d, "pointer") else _Image(d)
+        ver_p = Ver(names_p, module)
+        ver_p.symbols.recover = recover_p       # names symbols.txt omits that a split object defines (Symbols.recovered_entry)
+        args = (ver_p, Ver(names_u, module), {}, (img(data_u), img(data_p)))
+        try:
+            judge = m.Judge(*args, None, foreign)       # foreign: {"usa" | "pal": name -> (Symbols, image)}, an older copy of the tool has no such parameter
+        except TypeError:
+            judge = m.Judge(*args)
         cos, real = judge.judge(fn("u", rows_u), fn("p", rows_p))
         verdict = "REAL" if real else "COSMETIC" if cos else "IDENTICAL"
         text = " ".join(real) + " " + " ".join(cos)
@@ -1472,6 +1870,96 @@ def _synthetic_cases(m):
     # a variable in .bss has no bytes in the files: not a constant, never compared
     bss = lambda: [("lis r30,0", ("R_PPC_ADDR16_HA", "lbl_var", 0)), ("addi r30,r30,0", ("R_PPC_ADDR16_LO", "lbl_var", 0)), ("lwz r0,4(r30)", None), ("blr", None)]
     run("bss base", bss(), bss(), {"lbl_var": (".bss", 0, 8)}, {"lbl_var": (".bss", 0, 8)}, {}, {}, "IDENTICAL", "")
+    # round 14: the forms round 13 did not read. Each differs in an element the first-word / displacement-0 reads never see.
+    w32 = lambda *xs: b"".join(struct.pack(">I", x) for x in xs)
+    head = [("lis r30,0", ("R_PPC_ADDR16_HA", "lbl_tab", 0)), ("addi r30,r30,0", ("R_PPC_ADDR16_LO", "lbl_tab", 0))]
+    tab = lambda *rows: head + [(r, None) for r in rows] + [("blr", None)]
+    tabs = lambda size: {"lbl_tab": (".rodata", 0x10, size)}
+    rod = lambda *xs: {".rodata": b"\0" * 0x10 + w32(*xs) + b"\0" * 0x20}
+    # an indexed load reaches any element of its table: the whole object is compared (the element is unknown)
+    run("indexed load, table differs past the first word", tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tabs(16), tabs(16),
+        rod(1, 2, 3, 4), rod(1, 2, 3, 5), "REAL", "first difference at +0xc")
+    run("indexed load, equal table", tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tabs(16), tabs(16),
+        rod(1, 2, 3, 4), rod(1, 2, 3, 4), "IDENTICAL", "")
+    run("indexed load, the extent of the table is unknown", tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tab("slwi r0,r4,2", "lwzx r3,r30,r0"),
+        {"lbl_tab": (".rodata", 0x10, None)}, {"lbl_tab": (".rodata", 0x10, None)}, rod(1, 2, 3, 4), rod(1, 2, 3, 5), "COSMETIC", "pool-unread")
+    run("indexed load, PAL gives no size: the USA extent is used", tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tabs(16), tabs(None),
+        rod(1, 2, 3, 4), rod(1, 2, 3, 4), "IDENTICAL", "")
+    run("indexed load, PAL gives no size, a difference inside the USA extent", tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tabs(16), tabs(None),
+        rod(1, 2, 3, 4), rod(1, 2, 3, 5), "REAL", "first difference at +0xc")
+    run("indexed load, equal common part, tables of another extent", tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tabs(16), tabs(20),
+        rod(1, 2, 3, 4, 5), rod(1, 2, 3, 4, 6), "COSMETIC", "pool-unread")
+    run("indexed float load, table differs", tab("slwi r0,r4,2", "lfsx f1,r30,r0"), tab("slwi r0,r4,2", "lfsx f1,r30,r0"), tabs(16), tabs(16),
+        {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.0, 4.0)}, {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.0, 4.5)}, "REAL", "first difference at +0xc")
+    run("indexed byte load through a derived base, table differs", tab("addi r31,r30,4", "lbzx r3,r31,r4"), tab("addi r31,r30,4", "lbzx r3,r31,r4"), tabs(16), tabs(16),
+        rod(1, 2, 3, 4), rod(1, 2, 9, 4), "REAL", "pool-value")
+    # a pointer table in the DOL: PAL's addresses move, the targets (by name) do not
+    dol_tab = lambda *targets: _image_dol(m, 0x80000000, b"\0" * 0x10 + w32(*targets) + b"\0" * 0x3e0)
+    tnames = lambda a, b: {"lbl_tab": (".data", 0x80000010, 8), "lbl_t": (".data", a, 16), "lbl_v": (".data", b, 16)}
+    run("indexed load, pointer table, same targets by name", tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tnames(0x80000100, 0x80000200),
+        tnames(0x80000300, 0x80000380), dol_tab(0x80000100, 0x80000200), dol_tab(0x80000300, 0x80000380), "IDENTICAL", "", module="main")
+    run("indexed load, pointer table, another target", tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tnames(0x80000100, 0x80000200),
+        tnames(0x80000300, 0x80000380), dol_tab(0x80000100, 0x80000200), dol_tab(0x80000300, 0x80000300), "REAL", "pool-value", module="main")
+    # a byte table whose bytes read as an address (0x80808080, the ctype table of the SDK) is data, not a pointer: equal bytes are equal
+    ctype = lambda b: _image_dol(m, 0x80000000, b"\0" * 0x10 + b"\x80" * 8 + b"\1\2\3\4\5\6\7" + bytes([b]) + b"\0" * 0x3d0)
+    cnames = lambda a: {"lbl_tab": (".data", 0x80000010, 16), "lbl_t": (".data", a, 16)}
+    run("indexed byte table with address-looking bytes, equal", tab("lbzx r3,r30,r4"), tab("lbzx r3,r30,r4"), cnames(0x80000100), cnames(0x80000300),
+        ctype(8), ctype(8), "IDENTICAL", "", module="main")
+    run("indexed byte table with address-looking bytes, one byte differs", tab("lbzx r3,r30,r4"), tab("lbzx r3,r30,r4"), cnames(0x80000100), cnames(0x80000300),
+        ctype(8), ctype(9), "REAL", "first difference at +0xf", module="main")
+    # psq_l reads two singles (W=0) or one (W=1) through GQR0 (unquantized floats)
+    run("psq_l pair, second single differs", tab("psq_l f1,4(r30),0,0"), tab("psq_l f1,4(r30),0,0"), tabs(16), tabs(16),
+        {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.0, 4.0)}, {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.5, 4.0)}, "REAL", "pool-value")
+    run("psq_l single, the next single differs: not read", tab("psq_l f1,4(r30),1,0"), tab("psq_l f1,4(r30),1,0"), tabs(16), tabs(16),
+        {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.0, 4.0)}, {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.5, 4.0)}, "IDENTICAL", "")
+    run("psq_l through another GQR, bytes differ: format unknown", tab("psq_l f1,4(r30),0,2"), tab("psq_l f1,4(r30),0,2"), tabs(16), tabs(16),
+        {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.0, 4.0)}, {".rodata": b"\0" * 0x10 + f32(1.0, 2.5, 3.0, 4.0)}, "COSMETIC", "pool-unread")
+    run("psq_lx table, differs", tab("psq_lx f1,r30,r4,0,0"), tab("psq_lx f1,r30,r4,0,0"), tabs(16), tabs(16),
+        {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.0, 4.0)}, {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.0, 4.5)}, "REAL", "first difference at +0x8")
+    # update forms: the base moves with the load
+    run("lwzu reads base+disp", tab("lwzu r3,8(r30)"), tab("lwzu r3,8(r30)"), tabs(16), tabs(16), rod(1, 2, 3, 4), rod(1, 2, 9, 4), "REAL", "pool-value")
+    run("load after lwzu reads the moved base", tab("lwzu r3,4(r30)", "lwz r4,4(r30)"), tab("lwzu r3,4(r30)", "lwz r4,4(r30)"), tabs(16), tabs(16),
+        rod(1, 2, 3, 4), rod(1, 2, 9, 4), "REAL", "pool-value")
+    run("lfsu reads base+disp", tab("lfsu f1,12(r30)"), tab("lfsu f1,12(r30)"), tabs(16), tabs(16),
+        {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.0, 4.0)}, {".rodata": b"\0" * 0x10 + f32(1.0, 2.0, 3.0, 4.5)}, "REAL", "pool-value")
+    # lmw reads r_n..r31: 3 words here
+    run("lmw reads three words, the third differs", tab("lmw r29,0(r30)"), tab("lmw r29,0(r30)"), tabs(16), tabs(16), rod(1, 2, 3, 4), rod(1, 2, 9, 4), "REAL", "pool-value")
+    run("lmw reads three words, the fourth differs: not read", tab("lmw r29,0(r30)"), tab("lmw r29,0(r30)"), tabs(16), tabs(16), rod(1, 2, 3, 4), rod(1, 2, 3, 9), "IDENTICAL", "")
+    # a label PAL's symbols.txt omits: located through the split objects of PAL (`recovered`), a weaker proof than a name in symbols.txt
+    sd = lambda *xs: {".sdata": b"\0" * 4 + w32(*xs)}
+    var = lambda: [("lwz r3,0(0)", ("R_PPC_EMB_SDA21", "lbl_ver", 0)), ("blr", None)]
+    run("label missing from PAL symbols.txt, recovered, value differs", var(), var(), {"lbl_ver": (".sdata", 4, 4)}, {}, sd(7), sd(8), "REAL", "(recovered)",
+        recover_p={"lbl_ver": (".sdata", 4, 4)})
+    run("label missing from PAL symbols.txt, recovered, value equal", var(), var(), {"lbl_ver": (".sdata", 4, 4)}, {}, sd(7), sd(7), "COSMETIC", "recovered",
+        recover_p={"lbl_ver": (".sdata", 4, 4)})
+    run("label missing from PAL symbols.txt, not recoverable", var(), var(), {"lbl_ver": (".sdata", 4, 4)}, {}, sd(7), sd(8), "COSMETIC", "pool-unread")
+    # a struct copy through `addi rX,base,disp`: the window's words are relocated pointers (zeros in the file), whose TARGETS decide (main_rel fn_1_2D524)
+    pw = lambda tgt: _PImage({".rodata": b"\0" * 0x60}, {(".rodata", 0x10 + 4 * k): (1, 2, t) for k, t in enumerate(tgt)})
+    pnames = {"lbl_tab": (".rodata", 0x10, 0x20), "lbl_t1": (".rodata", 0x40, 16), "lbl_t2": (".rodata", 0x50, 16)}
+    cp = lambda: head + [("addi r4,r30,0", None), ("bl 0 <copy>", ("R_PPC_REL24", "copy", 0)), ("blr", None)]
+    run("window copy, pointers to the same targets", cp(), cp(), pnames, pnames, pw([0x40, 0x50]), pw([0x40, 0x50]), "IDENTICAL", "")
+    run("window copy, one pointer retargeted", cp(), cp(), pnames, pnames, pw([0x40, 0x50]), pw([0x40, 0x40]), "REAL", "relocated word that points elsewhere")
+    # pointers PAL's symbols.txt cannot name (another offset into one label): the data they reach decides (main_rel fn_1_2D524, the chapter titles)
+    pstr = lambda text, at=0x40: _PImage({".rodata": b"\0" * at + text + b"\0" * 0x20}, {(".rodata", 0x14): (1, 2, at)})      # one pointer, at 0x14, to `text` at offset `at`
+    pone = {"lbl_tab": (".rodata", 0x10, 0x20)}
+    ptr1 = lambda: head + [("lwz r5,4(r30)", None), ("blr", None)]
+    run("pointer to unnamed data, other text", ptr1(), ptr1(), pone, pone, pstr(b"Chapter one"), pstr(b"Chapter ONE", 0x50), "REAL", "pool-value")
+    run("pointer to unnamed data, same text: nothing proved", ptr1(), ptr1(), pone, pone, pstr(b"Chapter one"), pstr(b"Chapter one", 0x50), "COSMETIC", "pool-unread")
+    run("indexed load, pointer table to unnamed data, other text", tab("slwi r0,r4,2", "lwzx r3,r30,r0"), tab("slwi r0,r4,2", "lwzx r3,r30,r0"), pone, pone,
+        pstr(b"Chapter one"), pstr(b"Chapter ONE", 0x50), "REAL", "first difference at +0x4")
+    # the window runs past the copied array into a neighbour that is a pointer on one side only: the layouts diverge there, nothing is claimed
+    pn = lambda t, extra: _PImage({".rodata": b"\0" * 0x60}, {(".rodata", 0x10 + 4 * k): (1, 2, a) for k, a in enumerate(t)} | extra)
+    run("window copy, equal pointers then a neighbour that is a pointer on one side only", cp(), cp(), pnames, pnames, pn([0x40, 0x50], {(".rodata", 0x18): (1, 2, 0x40)}),
+        pn([0x40, 0x50], {}), "IDENTICAL", "")
+    # a label of another module (`lbl_8_...` read from module 1): its own files decide, not this module's file at the same offset
+    other = lambda d: (lambda: (m.Symbols(Path("/nonexistent/symbols.txt")), _Image(d)))
+    fr = lambda d: {"usa": (lambda n: other(d)() if n.startswith("lbl_8_") else None), "pal": (lambda n: other(d)() if n.startswith("lbl_8_") else None)}
+    fvar = lambda: [("lis r30,0", ("R_PPC_ADDR16_HA", "lbl_8_data_10", 0)), ("addi r30,r30,0", ("R_PPC_ADDR16_LO", "lbl_8_data_10", 0)), ("lwz r0,0(r30)", None), ("blr", None)]
+    own = {".data": b"\0" * 0x10 + w32(5)}
+    run("label of another module, its own value differs", fvar(), fvar(), {}, {}, own, own, "REAL", "pool-value",
+        foreign={"usa": fr({".data": b"\0" * 0x10 + w32(5)})["usa"], "pal": fr({".data": b"\0" * 0x10 + w32(6)})["pal"]})
+    run("label of another module, equal value", fvar(), fvar(), {}, {}, own, own, "IDENTICAL", "",
+        foreign={"usa": fr({".data": b"\0" * 0x10 + w32(5)})["usa"], "pal": fr({".data": b"\0" * 0x10 + w32(5)})["pal"]})
     # a lone `blr` that dtk names after its address: placed between twins, never by its own (empty) evidence
     def tiny(pal_rows, usa_rows, twin):
         def ver(rows):
@@ -1509,6 +1997,14 @@ _RETAIL_CASES = [
     ("main_rel", "fn_1_A6F2C", "fn_1_A6F2C", "COSMETIC", "pool-unread", "pool-value"),                              # IDENTICAL before: a pointer word, target not provable
     ("option", "fn_4_3568", "fn_4_3568", "COSMETIC", "rodata-shift", "pool-"),                                     # moved pool, equal values: stays harmless
     ("sel", "fn_10_1E9CC", "fn_10_1E9CC", "COSMETIC", "rodata-shift", "pool-"),
+    # round 14. Before it: the first was COSMETIC (pool-unread: the 25 relocated words copied by `addi r4,r30,84` are zeros in the file), the second COSMETIC
+    # (pool-unread: __EXIVersion is not in PAL's symbols.txt), the third IDENTICAL (a table read by `lhax` was never compared), the fourth COSMETIC (pool-unread: a
+    # label of module 1 read as a label of this module), the fifth IDENTICAL (the ctype table of the SDK: bytes that read as an address are data)
+    ("main_rel", "fn_1_2D524", "fn_1_2D524", "REAL", "pool-value: addi r4,r30,84 points into", ""),
+    ("main", "EXIInit", "EXIInit", "COSMETIC", "recovered", "pool-"),
+    ("option", "fn_4_7CA4", "fn_4_7CA4", "REAL", "lhax r0,r3,r0 indexes a table of 0x54 bytes at lbl_4_data_2C58", ""),
+    ("pilotpoint", "fn_14_4008", "fn_14_4008", "IDENTICAL", "", "pool-"),
+    ("main", "fn_8007ED90", "fn_8007ED90", "IDENTICAL", "", "pool-"),
 ]
 
 
@@ -1558,6 +2054,7 @@ def main():
     ap.add_argument("--fn", action="append", default=[], help="only these PAL functions (repeatable)")
     ap.add_argument("--all-twins", action="store_true", help="also give a verdict to the same-name twins below --min-ratio")
     ap.add_argument("--examples", type=int, default=4, help="real differences printed per function (default 4)")
+    ap.add_argument("--rows", action="store_true", help="under each verdict, the load rows the value compare found different (pool-value) or could not read (pool-unread), with both reads")
     ap.add_argument("--diff", nargs="+", metavar=("PALNAME", "USANAME"), help="print the differing blocks of one pair")
     ap.add_argument("--context", type=int, default=3)
     ap.add_argument("--units", action="store_true", help="list the live units and the stale files, then stop")
@@ -1604,7 +2101,7 @@ def main():
         rel_u, rel_p = find_rel(root, usa.version, a.module), find_rel(root, pal.version, a.module)
         if rel_u and rel_p:
             judge = Judge(pal, usa, {**orphan_pairs(pal, usa, a.min_ratio), pn: un}, (open_image(rel_u, a.module, usa.order), open_image(rel_p, a.module, pal.order)),
-                          open_ext(root, a.module, a.pal, a.usa))
+                          open_ext(root, a.module, a.pal, a.usa), open_foreign(root, a.module, a.pal, a.usa))
             judge.judge(usa.funcs[un], pal.funcs[pn])
             show_values(usa.funcs[un], pal.funcs[pn], judge.value_rows)
         return
@@ -1631,7 +2128,7 @@ def main():
             pairs[pn], how[pn] = pn, "name"
         elif best and best[0] >= a.min_ratio:
             pairs[pn], how[pn] = best[1], f"score {best[0]:.3f}"
-    judge = Judge(pal, usa, {**orphan_pairs(pal, usa, a.min_ratio), **pairs}, rels, open_ext(root, a.module, a.pal, a.usa))
+    judge = Judge(pal, usa, {**orphan_pairs(pal, usa, a.min_ratio), **pairs}, rels, open_ext(root, a.module, a.pal, a.usa), open_foreign(root, a.module, a.pal, a.usa))
     print("=== verdicts")
     counts = Counter()
     for pn, n, best in table:
@@ -1651,6 +2148,11 @@ def main():
             print("    R", r)
         if len(real) > a.examples:
             print(f"    ... {len(real) - a.examples} more")
+        if a.rows:
+            for iu, ip, ru, rp, kind in judge.value_rows:
+                u, p = usa.funcs[un].ins[iu], pal.funcs[pn].ins[ip]
+                print(f"    V {kind} usa[{iu}] {u.text} reads {Judge.show_read(u.mnem, ru)}{' (recovered)' if len(ru) > 4 and ru[4] else ''}   "
+                      f"pal[{ip}] {p.text} reads {Judge.show_read(p.mnem, rp)}{' (recovered)' if len(rp) > 4 and rp[4] else ''}")
     if judge.skipped:
         print(f"# {judge.skipped} load(s) through a label in .bss (no bytes in the files: a variable) were not value-compared")
     print("=== " + ", ".join(f"{k} {counts[k]}" for k in ("IDENTICAL", "COSMETIC", "REAL")))

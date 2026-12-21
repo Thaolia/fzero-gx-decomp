@@ -174,7 +174,11 @@ static DVDDriveInfo DriveInfo;
 
 static DVDCommandBlock __OSDriveBlock;
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+const char *__OSVersion = "<< Dolphin SDK - OS\trelease build: Jul 23 2003 11:27:16 (0x2301) >>";
+#else
 const char *__OSVersion = "<< Dolphin SDK - OS\trelease build: Mar 17 2003 04:20:41 (0x2301) >>";
+#endif
 
 extern f64 ZeroF;
 extern f32 ZeroPS[2];
@@ -372,7 +376,11 @@ void OSInit(void) {
             __OSInitMemoryProtection();
         }
         OSReport("\nDolphin OS\n");
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        OSReport("Kernel built : %s %s\n", "Jul 23 2003", "11:27:16");
+#else
         OSReport("Kernel built : %s %s\n", "Mar 17 2003", "04:20:41");
+#endif
         OSReport("Console Type : ");
         if (BootInfo_801A6748 == ((void *)0) ||
             (inputConsoleType = BootInfo_801A6748->consoleType) == 0) {

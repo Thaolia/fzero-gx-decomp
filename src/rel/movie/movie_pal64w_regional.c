@@ -338,6 +338,7 @@ extern char *sSubtitleText; /* 0xB90 */
 extern u8 lbl_5_bss_B94[0x24]; /* 0xB94 */
 extern s8 sRefresh50; /* PAL-only state byte, defined in movie.c */
 extern u32 OSGetEuRgb60Mode(void);
+extern void fn_1_4E4C8(const u8 *src, u8 *dst); /* PAL-only `\ddd` unescape copy, defined in main_rel font.c */
 #else
 static MoviePlayer *sPlayer = NULL; /* 0x00 */
 static s32 sBgmId = 0; /* 0x04 */
@@ -1070,6 +1071,12 @@ __declspec(section ".fzgxpool") static void fzgx_fill_B_fn_5_1404_3(void) {
     s = 360.0f;
     s = 0.6f;
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* the source line that the heap-tag and OSPanic calls of fn_5_169C carry (PAL fn_5_1700 li 1103, 1104, 1118, 1146, 1257, 1258): a diagnostic only */
+#define MOVIE_LINE(usa, pal) pal
+#else
+#define MOVIE_LINE(usa, pal) usa
+#endif
 #undef FZGX_SC
 #if !FZGX_IN(12)
 #define FZGX_SC __declspec(section ".fzgxpool")
@@ -1095,8 +1102,8 @@ void fn_5_169C(void) {
     sTexSizeY = (GXGetTexBufferSize(sWidth, sHeight, 1, 0, 0) + 31) & ~31;
     sTexSizeUV = (GXGetTexBufferSize(sWidth / 2, sHeight / 2, 3, 0, 0) + 31) & ~31;
     for (i = 0; i < 2; i++) {
-        sPlaneY[i] = fn_1_45D0(lbl_801A6410, sTexSizeY, "movie.c", 0x432);
-        sPlaneUV[i] = fn_1_45D0(lbl_801A6410, sTexSizeUV, "movie.c", 0x433);
+        sPlaneY[i] = fn_1_45D0(lbl_801A6410, sTexSizeY, "movie.c", MOVIE_LINE(0x432, 0x44F));
+        sPlaneUV[i] = fn_1_45D0(lbl_801A6410, sTexSizeUV, "movie.c", MOVIE_LINE(0x433, 0x450));
         DCInvalidateRange(sPlaneY[i], sTexSizeY);
         DCInvalidateRange(sPlaneUV[i], sTexSizeUV);
         fn_80008BEC(sPlaneY[i], 0, sTexSizeY);
@@ -1108,13 +1115,17 @@ void fn_5_169C(void) {
     GXInitTexObjLOD(&sTexUV, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     if (lbl_1_bss_964 != 15) {
         sCaptureSize = (GXGetTexBufferSize(320, 224, 1, 0, 0) + 31) & ~31;
-        sCapture = fn_1_45D0(lbl_801A6410, sCaptureSize, "movie.c", 0x441);
+        sCapture = fn_1_45D0(lbl_801A6410, sCaptureSize, "movie.c", MOVIE_LINE(0x441, 0x45E));
         DCInvalidateRange(sCapture, sCaptureSize);
     } else {
         sCapture = 0;
     }
     fn_80008BEC(&init, 0, 0x20);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    init.rate = sRefresh50 ? 50.0f : 59.94f; /* PAL fn_5_1700 0x288-0x29C: the 50 Hz flag picks rodata 0x4C (50.0) or 0x48 (59.94) */
+#else
     init.rate = 59.94f;
+#endif
     init.unk_4 = 1;
     init.unk_8 = 1;
     init.unk_C = 0;
@@ -1128,7 +1139,7 @@ void fn_5_169C(void) {
     config.unk_10 = 3;
     config.unk_14 = 4;
     config.unk_1C = lbl_1_bss_18C(&config);
-    config.unk_18 = fn_1_45D0(lbl_801A6410, config.unk_1C, "movie.c", 0x459);
+    config.unk_18 = fn_1_45D0(lbl_801A6410, config.unk_1C, "movie.c", MOVIE_LINE(0x459, 0x47A));
     sPlayer = lbl_1_bss_188(&config);
     sWork = config.unk_18;
     fn_80008BEC(&sFrame, 0, sizeof(sFrame));
@@ -1199,6 +1210,9 @@ void fn_5_169C(void) {
                 case 0: language[0] = 'e'; break;
                 case 1: language[0] = 'g'; break;
                 case 2: language[0] = 'f'; break;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                case 3: language[0] = 's'; break; /* PAL fn_5_1700 0x1FAC: the fifth language (Spanish) */
+#endif
                 case 4: language[0] = 'i'; break;
                 default: language[0] = 0; break;
                 }
@@ -1208,9 +1222,9 @@ void fn_5_169C(void) {
                 } else {
                     size = (fn_1_45B2C(&result) + 31) & ~31;
                     if (sSubtitleFiles[sLineCount] != NULL) {
-                        OSPanic("movie.c", 0x4C7, "QA");
+                        OSPanic("movie.c", MOVIE_LINE(0x4C7, 0x4E9), "QA");
                     }
-                    sSubtitleFiles[sLineCount] = fn_1_4630(lbl_801A6410, size, "movie.c", 0x4C8);
+                    sSubtitleFiles[sLineCount] = fn_1_4630(lbl_801A6410, size, "movie.c", MOVIE_LINE(0x4C8, 0x4EA));
                     fn_1_458A0(&result, sSubtitleFiles[sLineCount], size, 0);
                 }
             }
@@ -1253,6 +1267,9 @@ void fn_5_20FC(void) {
     f32 frameScale;
     f32 textY;
     s16 start, end;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    u8 text[0x100]; /* PAL fn_5_2184 frame +0x100: the decoded subtitle line (r1 + 8) */
+#endif
 
     maxDuration = 0;
 
@@ -1281,7 +1298,11 @@ void fn_5_20FC(void) {
             break;
         case 10:
             if (sStaffRoll == 0) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                fn_1_1577D0(0, 0, OSGetEuRgb60Mode() == 1 ? 0.79f : 0.86f); /* PAL fn_5_2184 0xD4-0xE8: rodata 0x50 at 60 Hz, 0x54 otherwise (read from the mode, not sRefresh50) */
+#else
                 fn_1_1577D0(0, 0, 0.75f);
+#endif
                 fn_1_435C(sHeap0);
                 fn_1_3F8C("StaffRollMain", (void *)fn_1_157820, 0, 2);
                 fn_1_435C(sHeap1);
@@ -1438,6 +1459,14 @@ void fn_5_20FC(void) {
             }
             fn_1_495C8(1);
             fn_1_49590(0.5f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            /* PAL fn_5_2184 0x660-0x6FC: no furigana switches (fn_1_4AEE8 / fn_1_4AEC0 are not called); the line is decoded first */
+            fn_1_4E4C8(subtitle.text, text);
+            fn_1_496FC(320.0f, textY + ((subtitle.size + 14) * subtitle.line));
+            fn_1_4AE0C("%s", text);
+            fn_1_496FC(321.0f, textY + ((subtitle.size + 14) * subtitle.line));
+            fn_1_4AE0C("%s", text);
+#else
             fn_1_4AEE8(sFurigana);
             fn_1_4AEC0(1);
             fn_1_496FC(320.0f, textY + ((subtitle.size + 14) * subtitle.line));
@@ -1445,6 +1474,7 @@ void fn_5_20FC(void) {
             fn_1_496FC(321.0f, textY + ((subtitle.size + 14) * subtitle.line));
             fn_1_4AE0C("%s", subtitle.text);
             fn_1_4AEC0(0);
+#endif
         }
         if (sFrame.valid != 0) {
             GXInvalidateTexAll();

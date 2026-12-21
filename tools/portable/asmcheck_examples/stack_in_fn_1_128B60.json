@@ -1,0 +1,182 @@
+{
+ "notes": "PAL main_rel fn_1_128B60: ten pointer arguments, the last two on the stack at 8(r1) and 12(r1) of the caller",
+ "function": {
+  "host": "fn_1_128B60",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 0
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 1
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 2
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 3
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 4
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 5
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 6
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 7
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 8
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "buf",
+     "off": 9
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "s": {
+   "random": 64,
+   "min": 0,
+   "max": 4294967295,
+   "seed": 14
+  }
+ },
+ "cases": [
+  {
+   "s": 0
+  },
+  {
+   "s": 4294967295
+  },
+  {
+   "s": 1
+  }
+ ],
+ "objects": {
+  "buf": {
+   "scratch": true,
+   "size": 16,
+   "c_decl": "u8 buf[16];",
+   "host": "buf",
+   "fields": {
+    "b0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$[0]"
+    },
+    "b1": {
+     "off": 1,
+     "kind": "u8",
+     "host": "$[1]"
+    },
+    "b2": {
+     "off": 2,
+     "kind": "u8",
+     "host": "$[2]"
+    },
+    "b3": {
+     "off": 3,
+     "kind": "u8",
+     "host": "$[3]"
+    },
+    "b4": {
+     "off": 4,
+     "kind": "u8",
+     "host": "$[4]"
+    },
+    "b5": {
+     "off": 5,
+     "kind": "u8",
+     "host": "$[5]"
+    },
+    "b6": {
+     "off": 6,
+     "kind": "u8",
+     "host": "$[6]"
+    },
+    "b7": {
+     "off": 7,
+     "kind": "u8",
+     "host": "$[7]"
+    },
+    "b8": {
+     "off": 8,
+     "kind": "u8",
+     "host": "$[8]"
+    },
+    "b9": {
+     "off": 9,
+     "kind": "u8",
+     "host": "$[9]"
+    }
+   }
+  },
+  "seed": {
+   "retail": "lbl_801A63C0",
+   "module": "main",
+   "size": 4,
+   "host": "lbl_801A63C0",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "seed",
+   "field": "v",
+   "value": "$s"
+  }
+ ],
+ "compare": [
+  "buf",
+  "seed"
+ ]
+}

@@ -622,7 +622,10 @@ def neutral_check(files, base, header_text, port, tmp):
 
 def main():
     args = sys.argv[1:]
-    if not args or "-h" in args or "--help" in args:
+    if "-h" in args or "--help" in args:
+        print(__doc__)
+        sys.exit(0)
+    if not args:
         sys.exit(__doc__)
 
     def opt(name, default=None):

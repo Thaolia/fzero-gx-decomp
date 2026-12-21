@@ -65,8 +65,30 @@ pairs of ratio >= 0.8 that no row uses (`used_by_a_row` true when a row already 
 only the pairs a call graph proves (`callgraph`: >= 2 callees all shared, the referrers the same). A candidate is information: no row, class or
 count depends on it. `--no-orphan-twins` turns all of this off.
 
+TWIN_UNLISTED (tool version 6, round 14). The rows above judge the symbols the table lists. A function that a unit or fragment of the version
+lists (so it has no row) can still have a PAL retail twin whose code or constants differ: customize `fn_3_12D4` reads 500 / 300 in USA and
+600 / 350 in PAL, its unit is listed for PAL, the C says 500.0f, and nothing judged it. The section `twin_unlisted` lists every pair that paltwin.py
+(`judge_pairs`, the pairing of the rows: same name unless `paltwin.pairing` dropped it, plus the orphan twins; PAL functions of at least 8
+instructions) calls REAL, a `pool-value` finding included, and that no row covers (no row names the PAL name or the USA name). An entry has
+`module`, `usa`, `pal`, `paired_by`, `twin` (the paltwin verdict, kinds, first findings), `class` (`differs`, `reviewed` once a triage entry says
+so) and `host`, which says what the port compiles for the USA symbol: `strong:<basis>` (the ownership table picked a definition: file, role),
+`listed_by_unit` (the file of a unit selected for the version: the USA text under -DVERSION_GFZP01), `listed_by_fragment` (a regional file of
+the version: PAL text of its own, which a compile compare against the USA build cannot judge), `weak_usa_fallback` (a unit lists the USA symbol for
+another version only) or `no_unit` (no unit lists the name); `listed_by` names the listing file; `version_arm` is the same compile compare as a
+row's. The host decides what is owed: an entry on `weak_usa_fallback` or `listed_by_unit` with no arm runs USA text on PAL while the retail
+twin differs, and needs a triage verdict exactly like a row (same file, same keys, same digest, same `held` / `arm_written` / `no_arm_needed`
+rules); it is counted in `summary.differs_without_arm` (`by_set` says which set). `strong:*` and `listed_by_fragment` entries are PAL text of
+their own and are only counted in `summary.twin_unlisted` and `host_of_twin_unlisted` (that text is not compared with the retail constants here).
+The digest of an entry is made from paltwin's disassembly of the two retail split objects (the retail asm of a function that C builds is not in
+build/<V>/asm), branch targets as `<name+off>`. A module paltwin cannot open is named in `twin_unlisted_modules` and gives no entry.
+`callee_caveat` and the `"pair": true` hint do not look at the entries (an entry is `differs` already, and its twin comes from paltwin).
+
     python3 tools/portable/pal_differs.py --version GFZP01 --out docs/pal_differs.json [--ownership docs/pal_ownership_GFZP01.json]
-    python3 tools/portable/pal_differs.py --check docs/pal_differs.json     exit 1 if the file is stale
+    python3 tools/portable/pal_differs.py --check docs/pal_differs.json     exit 1 if the file is stale (a file of another tool version too)
+    python3 tools/portable/pal_differs.py --fill-digests OUT [--triage FILE]   write the triage file with the `asm` digest of every entry that has
+                                                                              none (missing, "" or "0"); nothing else of the file changes; each
+                                                                              entry filled is printed; OUT is never written silently
+    python3 tools/portable/pal_differs.py --selftest [gap A|gap B]            the synthetic regression cases (no tree needed), exit 1 on a failure
 
 Needs build/GFZE01 and build/GFZP01 (their `asm` directories: the retail asm dtk wrote; PAL asm exists only for the ranges that were not C
 when the build last ran, so `build.asm_age` says how old it is: a symbol that became C since is listed by a unit and leaves the list on
@@ -88,7 +110,7 @@ import pal_ownership as po  # noqa: E402
 import version_manifest as vm  # noqa: E402
 
 ROOT = vm.ROOT
-TOOL_VERSION = 5
+TOOL_VERSION = 6      # 6: section twin_unlisted, summary.differs_without_arm.by_set, summary.twin_unlisted, --fill-digests
 # What paltwin.py may count as "the two retail files hold the same values". Never: `-16B` (only a 16-byte prefix compared), regalloc and
 # sched (not proved), line (an assert's line number), same-address (a name at the same offset, no bytes compared).
 EQUIVALENT_KINDS = ("rodata-shift", "data-shift", "pool-shift", "twin-renamed", "nop")                  # constants (.rodata, .sdata2) and twins
@@ -497,10 +519,16 @@ def refine_with_paltwin(rows, version):
 
 # --- the reviewed verdicts: tools/portable/pal_differs_triage.json -----------------------------------------------------------
 
+BRANCH_ADDR = re.compile(r"\b[0-9a-f]+ (<[^>]*>)")
+
+
 def asm_digest(uf, pf):
     """A fingerprint of the two retail functions of a row (instruction text, branch labels as offsets from the function start): an
-    entry of the triage file is a statement about THIS code and goes stale when either function changes."""
+    entry of the triage file is a statement about THIS code and goes stale when either function changes. A `twin_unlisted` entry has no
+    dtk asm (C builds the function): its two functions are paltwin's (`.ins`: text and relocation), branch targets as `<name+off>`."""
     def norm(f):
+        if hasattr(f, "ins"):
+            return [BRANCH_ADDR.sub(r"\1", i.text) + (" @%s %s%+d" % i.reloc if i.reloc else "") for i in f.ins]
         return [LABEL_ANY.sub(lambda m, f=f: ".L+%x" % (int(m.group(1), 16) - f.addr), t) for _a, t in f.insns]
     return hashlib.sha1(("\n".join(norm(uf)) + "\n--\n" + "\n".join(norm(pf))).encode()).hexdigest()[:16]
 
@@ -509,18 +537,27 @@ def entry_dep(e):
     return depends_on_stale(e) if e.get("depends_on") else []
 
 
+FILL_DIGESTS = False     # --fill-digests: an entry with no digest takes the one the run computes (and is judged with it)
+DIGESTS = {}             # (module, PAL name, USA name) -> digest of the row's two retail functions, filled by apply_triage
+BLANK_DIGESTS = (None, "", "0", 0)
+TRIAGE_SETS = ("usa_unlisted", "twin_unlisted")
+
+
 def apply_triage(rows, asm_of):
     """Apply the reviewed verdicts to the rows. -> {"file", "entries", "applied": {verdict: n}, "stale": [message]}. Entries are keyed by
     (module, PAL name, USA name) and carry `asm_digest`'s value. `no_arm_needed` turns a `differs` row into class `reviewed`; `held`
     and `arm_written` leave the class and attach the entry as `triage`. An entry is STALE (the run fails) when it names no row, its
     asm digest is not the row's, its verdict contradicts the host (`arm_written` without a detected arm; `held` or `no_arm_needed`
-    with one), or `no_arm_needed` names a row the tool now classes as something other than `differs` (the entry is redundant)."""
+    with one), or `no_arm_needed` names a row the tool now classes as something other than `differs` (the entry is redundant).
+    The rows are those of `usa_unlisted` and the entries of `twin_unlisted` (round 14). With FILL_DIGESTS an entry whose digest is blank is
+    judged with the digest computed here (DIGESTS holds it for the caller that writes the file)."""
     out = {"file": os.path.relpath(TRIAGE, ROOT), "entries": 0, "applied": {}, "stale": []}
+    DIGESTS.clear()
     if not TRIAGE.exists():
         return out
     entries = json.loads(TRIAGE.read_text())
     out["entries"] = len(entries)
-    byrow = {(r["module"], r["pal"], r["usa"]): r for r in rows if r["set"] == "usa_unlisted" and r["kind"] == "code"}
+    byrow = {(r["module"], r["pal"], r["usa"]): r for r in rows if r["set"] in TRIAGE_SETS and r["kind"] == "code"}
     seen, applied = set(), collections.Counter()
     for e in entries:
         key = (e.get("module"), e.get("pal"), e.get("usa"))
@@ -538,10 +575,14 @@ def apply_triage(rows, asm_of):
             continue
         pair = asm_of.get(id(r))
         digest = asm_digest(*pair) if pair else None
+        if digest:
+            DIGESTS[key] = digest
         arm = bool((r.get("host") or {}).get("version_arm"))
         v = e["verdict"]
-        if e.get("asm") != digest:
-            out["stale"].append("%s: the retail asm changed (entry %s, now %s): read the function again" % (label, e.get("asm"), digest))
+        blank = e.get("asm") in BLANK_DIGESTS
+        if e.get("asm") != digest and not (FILL_DIGESTS and blank and digest):
+            out["stale"].append("%s: the retail asm changed (entry %s, now %s): read the function again%s" % (
+                label, e.get("asm"), digest, " (or, for an entry with no digest yet, run --fill-digests OUT)" if blank and digest else ""))
         elif v == "arm_written" and not arm:
             out["stale"].append("%s: verdict arm_written, but the host build shows no PAL arm for it" % label)
         elif v != "arm_written" and arm:
@@ -558,6 +599,35 @@ def apply_triage(rows, asm_of):
             applied[v] += 1
     out["applied"] = dict(sorted(applied.items()))
     return out
+
+
+def fill_digests(text, digests):
+    """The triage file `text` with the `asm` field of every entry whose digest is blank set to digests[(module, PAL name, USA name)], and
+    nothing else changed. -> (new text, [(key, digest)] filled, [key] with no digest to give). The file must be in the form this tool
+    writes (json, indent 1, one entry per object): a file that json would lay out another way is refused (ValueError) rather than
+    rewritten with other differences. A missing `asm` is added after `round`."""
+    entries = json.loads(text)
+    form = next((a for a in (False, True) if json.dumps(entries, indent=1, ensure_ascii=a) + "\n" == text), None)
+    if form is None:
+        raise ValueError("the triage file is not in the layout json.dumps(indent=1) writes: filling it would change more than `asm`")
+    filled, missing = [], []
+    for i, e in enumerate(entries):
+        if e.get("asm") not in BLANK_DIGESTS:
+            continue
+        key = (e.get("module"), e.get("pal"), e.get("usa"))
+        d = digests.get(key)
+        if d is None:
+            missing.append(key)
+            continue
+        new = {}
+        for k, v in e.items():
+            new[k] = d if k == "asm" else v
+            if k == "round" and "asm" not in e:
+                new["asm"] = d
+        new.setdefault("asm", d)
+        entries[i] = new
+        filled.append((key, d))
+    return json.dumps(entries, indent=1, ensure_ascii=form) + "\n", filled, missing
 
 
 def callee_caveat(rows):
@@ -608,7 +678,128 @@ def depends_on_stale(entry):
     return out
 
 
+# --- twin_unlisted: REAL twin pairs that no row covers (round 14) ------------------------------------------------------------
+
+TWIN_MIN_SIZE = 8        # paltwin.py's own --min-size: a PAL function of fewer instructions is not compared
+TWIN_MODULES = None      # a list restricts the section to these modules (a scratch driver; a table written with it is not the table)
+
+
+def twin_module_names(version):
+    """The modules paltwin can compare: the DOL and the modules of build/<version>/config.json."""
+    cfg = BUILD_ROOT / version / "config.json"
+    return ["main"] + [m["name"] for m in json.loads(cfg.read_text())["modules"]] if cfg.exists() else []
+
+
+def twin_candidates(pal_n, usa_n, pal_bad, usa_bad, dropped, orphans, covered, min_size=TWIN_MIN_SIZE):
+    """[(PAL name, USA name, how)] of the twin pairs of one module that paltwin would judge and that no row covers. `pal_n` / `usa_n`:
+    {name: instruction count}; `*_bad`: names whose object disagrees with symbols.txt (left out); `dropped`: same-name pairs `paltwin.pairing`
+    gave up; `orphans`: {PAL name: USA name} (the repaired pairs included); `covered`: the names (either version) that a row of the table names.
+    A pair is covered when the row names its PAL name or its USA name."""
+    out = []
+    for pn, n in sorted(pal_n.items()):
+        if n < min_size or pn in pal_bad:
+            continue
+        if pn in usa_n and pn not in usa_bad and pn not in dropped:
+            un, how = pn, "name"
+        elif orphans.get(pn) in usa_n and usa_n[orphans[pn]] >= min_size:
+            un, how = orphans[pn], "orphan twin"
+        else:
+            continue
+        if pn not in covered and un not in covered:
+            out.append((pn, un, how))
+    return out
+
+
+def twin_entry(m, pn, un, how, hit):
+    """The `twin_unlisted` entry of one pair paltwin judged REAL (`hit` is judge_pairs's tuple for it)."""
+    verdict, cos, real, renamed, _same = hit
+    twin = {"verdict": verdict, "kinds": dict(sorted(cos.items())), "real": len(real), "first_real": [x[:240] for x in real[:2]]}
+    if renamed:
+        twin["callees_renamed"] = [list(x) for x in renamed]
+    return {"module": m, "usa": un, "pal": pn, "kind": "code", "class": "differs", "set": "twin_unlisted", "paired_by": how,
+            "evidence": ["paltwin: %s (twin by %s), %d finding(s), first: %s; no row of this table covers the pair" % (verdict, how, len(real), real[0][:200])],
+            "twin": twin}
+
+
+USA_TEXT_HOSTS = {"usa_unlisted": ("weak_usa_fallback",), "twin_unlisted": ("weak_usa_fallback", "listed_by_unit")}
+
+
+def needs_verdict(r):
+    """A row or entry that differs, runs USA text on the PAL host and has no PAL arm: it must carry a triage verdict (held, or the arm). For a
+    row that is the weak USA fallback (no PAL-compiled definition). For a `twin_unlisted` entry it is also the file of a unit that lists the
+    symbol for the version (`listed_by_unit`): the port compiles the USA text of that file under -DVERSION_GFZP01, and `version_arm` says
+    whether the file carries a PAL arm for this symbol. A fragment (`listed_by_fragment`) or a definition the ownership table picked
+    (`strong:*`) is PAL text of its own and is not counted here, as for the rows."""
+    return r["set"] in TRIAGE_SETS and r["kind"] == "code" and r["class"] == "differs" and \
+        (r.get("host") or {}).get("how") in USA_TEXT_HOSTS[r["set"]] and not (r.get("host") or {}).get("version_arm")
+
+
+def without_arm(rows):
+    """summary.differs_without_arm of the rows and entries (both sets)."""
+    no_arm = [r for r in rows if needs_verdict(r)]
+    return {"total": len(no_arm), "held": sum(1 for r in no_arm if (r.get("triage") or {}).get("verdict") == "held"),
+            "untriaged": sum(1 for r in no_arm if "triage" not in r),
+            "by_set": {s: sum(1 for r in no_arm if r["set"] == s) for s in TRIAGE_SETS}}
+
+
+def format_problem(old, path):
+    """None when the table `old` was written by this tool version, else the message of the stale check (a file of another version has
+    other keys and another meaning: it is stale before any compare)."""
+    v = old.get("tool_version") if isinstance(old, dict) else None
+    if v == TOOL_VERSION:
+        return None
+    return "pal_differs: %s is from tool version %s, this tool writes version %d: stale (regenerate it)" % (path, v, TOOL_VERSION)
+
+
 # --- the table -----------------------------------------------------------------------------------------------------------
+
+def unlisted_twins(rows, twin_host, arm_pass, asm_of, version):
+    """Step 5 of build(): the `twin_unlisted` entries and the per-module status. Judges, with paltwin.judge_pairs, the pairs no row covers
+    (`twin_candidates`); an entry per REAL pair gets its host (`twin_host`, the arm compare through `arm_pass`) and the asm pair its digest is
+    made of (`asm_of`, paltwin's two functions)."""
+    import paltwin as pt
+    root = BUILD_ROOT.resolve().parent
+    covered = collections.defaultdict(set)
+    for r in rows:
+        if r["kind"] == "code":
+            for k in ("usa", "pal"):
+                if r[k]:
+                    covered[r["module"]].add(r[k])
+    entries, status, todo, real_of = [], {}, collections.defaultdict(list), {}
+    for m in (TWIN_MODULES if TWIN_MODULES is not None else twin_module_names(version)):
+        try:
+            pal, usa_v = pt.open_versions(root, m, version, vm.CANONICAL)
+            pr = pt.pairing_of(root, m, version, vm.CANONICAL)
+        except SystemExit:
+            status[m] = "paltwin cannot open the module (config.json, objects or objdump missing)"
+            continue
+        cands = twin_candidates({n: len(f.ins) for n, f in pal.funcs.items()}, {n: len(f.ins) for n, f in usa_v.funcs.items()},
+                                set(pal.stale_content), set(usa_v.stale_content), set(pr["dropped"]) if ORPHAN_TWINS else set(),
+                                pr["orphans"] if ORPHAN_TWINS else {}, covered[m])
+        res = pt.judge_pairs(root, m, [(p, u) for p, u, _how in cands], version, vm.CANONICAL) if cands else {}
+        n_real = 0
+        for p, u, how in cands:
+            hit = res.get(p)
+            if hit is None or hit[0] != "REAL":
+                continue
+            n_real += 1
+            e = twin_entry(m, p, u, how, hit)
+            real_of[id(e)] = hit[2]
+            asm_of[id(e)] = (usa_v.funcs[u], pal.funcs[p])
+            h = twin_host(m, u, p, todo)
+            if h is not None:
+                e["host"] = h
+            entries.append(e)
+        status[m] = {"pairs_judged": len(cands), "real": n_real}
+    arm_pass(entries, todo)
+    for e in entries:
+        if str((e.get("host") or {}).get("arm_by")).startswith("data read") and not all(x.startswith(DATA_FINDINGS) for x in real_of[id(e)]):
+            cls = e["class"]
+            revoke_data_arm(e, "the retail code also differs in more than data references (first: %s)" % (real_of[id(e)][0][:80],))
+            e["class"] = cls         # an entry is `differs` by paltwin's verdict, not by the arm
+    entries.sort(key=lambda e: (e["module"], e["usa"], e["pal"]))
+    return entries, status
+
 
 def build(version, ownership_path):
     versions, units, frags = vm.load()
@@ -690,6 +881,52 @@ def build(version, ownership_path):
                 "" if detail["same_mnemonics"] else ", mnemonics differ"))
             row["asm_diff"] = detail
 
+    def host_for(m, n, kind, todo):
+        """What the port compiles for USA symbol n: the weak USA fallback, or the strong definition the ownership table picks (file, role); the
+        file to compile twice (version and GFZE01) for the arm compare goes into `todo` {file: [symbols]}."""
+        if own is None:
+            return None
+        d = own["defs"].get(n)
+        host = {"how": "weak_usa_fallback", "file": None, "role": None, "version_arm": None}
+        if d:
+            pick = d["pick"]
+            roles = dict(x.split(":") for x in d["definers"])
+            host.update(how="strong:" + d["basis"], file=own["files"][pick]["file"] if pick is not None else None,
+                        role=po.ROLE_NAMES[roles.get(str(pick), "c")] if pick is not None else None)
+            if pick is not None and kind == "code":
+                todo[own["files"][pick]["file"]].append(n)
+        if kind == "code" and not host.get("file"):
+            cand = sorted(f for f in usa.get((m, n), ()) if (ROOT / "src" / f).exists() and f.endswith(".c"))
+            if cand:
+                host["arm_file"] = cand[0]
+                todo[cand[0]].append(n)
+        return host
+
+    def twin_host(m, un, pn, todo):
+        """The host state of a `twin_unlisted` entry. host_for's weak fallback means "nothing the port compiles defines the symbol", which is
+        not what these functions are: the USA symbol is almost always LISTED for the version (a unit of units.json selected for it, or a regional
+        fragment), so the port compiles the file that lists it. `how`: `strong:<basis>` (the ownership table picked a definition: file, role),
+        `listed_by_unit` (the unit's file as the PAL manifest compiles it: the USA text under -DVERSION_GFZP01), `listed_by_fragment` (a regional
+        file of the version: PAL text of its own, which an arm compare against the USA build cannot judge), `weak_usa_fallback` (a unit lists
+        the USA symbol for another version only), `no_unit` (no unit of any version lists the name: no C in either build). `listed_by` names the
+        listing file. The file to compile twice for the arm compare goes into `todo`."""
+        if own is None:
+            return None
+        lb = owners.get((m, un)) or owners.get((m, pn))
+        mine = collections.defaultdict(list)
+        h = host_for(m, un, "code", mine)
+        h["listed_by"] = {"file": files[lb[0]]["file"], "fragment": lb[1] == "f"} if lb else None
+        if h["how"] == "weak_usa_fallback":
+            if lb:
+                h.update(how="listed_by_fragment" if lb[1] == "f" else "listed_by_unit", file=files[lb[0]]["file"])
+                h.pop("arm_file", None)
+                mine = {h["file"]: [un]}
+            elif not h.get("arm_file"):
+                h["how"] = "no_unit"
+        for f, names in mine.items():
+            todo[f].extend(names)
+        return h
+
     rows, used_pal, arm_todo, asm_of = [], set(), collections.defaultdict(list), {}
     covered_names = set(owners)
     # 1. every USA symbol that no PAL unit or fragment lists
@@ -701,21 +938,7 @@ def build(version, ownership_path):
         if name_dropped:
             ps = None
         if own is not None:
-            d = own["defs"].get(n)
-            host = {"how": "weak_usa_fallback", "file": None, "role": None, "version_arm": None}
-            if d:
-                pick = d["pick"]
-                roles = dict(x.split(":") for x in d["definers"])
-                host.update(how="strong:" + d["basis"], file=own["files"][pick]["file"] if pick is not None else None,
-                            role=po.ROLE_NAMES[roles.get(str(pick), "c")] if pick is not None else None)
-                if pick is not None and kind == "code":
-                    arm_todo[own["files"][pick]["file"]].append(n)
-            row["host"] = host
-        if kind == "code" and own is not None and not (row.get("host") or {}).get("file"):
-            cand = sorted(f for f in usa.get((m, n), ()) if (ROOT / "src" / f).exists() and f.endswith(".c"))
-            if cand:
-                row["host"]["arm_file"] = cand[0]
-                arm_todo[cand[0]].append(n)
+            row["host"] = host_for(m, n, kind, arm_todo)
         pf, how = None, None
         if kind == "code" and us is not None and us["kind"] in ("function", None):
             uf = uasm.get(m, {}).get(us["addr"])
@@ -798,15 +1021,18 @@ def build(version, ownership_path):
                 judge(row, uf, pf, "a triage pair hint")
                 row["evidence"] = [x for x in row["evidence"] if not x.startswith("PAL twin not located")]
     # 2. the host side: the same file compiled for GFZE01 and for the version
-    if arm_todo and own is not None:
+    def arm_pass(items, todo):
+        """Set host.version_arm / arm_by of the rows (or entries) `items` from the compile compare of the files in `todo`."""
+        if not (todo and own is not None):
+            return
         twins = {}
-        for r in rows:
+        for r in items:
             h = r.get("host")
             f = h and (h.get("file") or h.get("arm_file"))
             if f and r["kind"] == "code" and r["usa"] and r["pal"] and r["pal"] != r["usa"]:
                 twins[(f, r["usa"])] = r["pal"]
-        arms = version_arms(arm_todo, version, twins)
-        for r in rows:
+        arms = version_arms(todo, version, twins)
+        for r in items:
             h = r.get("host")
             f = h and (h.get("file") or h.get("arm_file"))
             if f and r["kind"] == "code":
@@ -818,6 +1044,8 @@ def build(version, ownership_path):
                                                                                 "; the file is not in the PAL manifest, it is only the USA fallback"))
                     if r["class"] in ("unknown",):
                         r["class"] = "differs"
+
+    arm_pass(rows, arm_todo)
     def pal_host(name):
         if own is None:
             return None
@@ -886,7 +1114,9 @@ def build(version, ownership_path):
                     row["evidence"].append("host: defined in %s (%s; host-only C, not built by MWCC for the version)" % (h["file"], h["role"]))
             rows.append(row)
     twin_modules = refine_with_paltwin(rows, version)
-    triage = apply_triage(rows, asm_of)
+    # 5. REAL twin pairs that no row covers (a function a unit or fragment lists for the version, or a PAL name no row has)
+    twin_rows, twin_status = unlisted_twins(rows, twin_host, arm_pass, asm_of, version)
+    triage = apply_triage(rows + twin_rows, asm_of)
     moved_back = callee_caveat(rows)
     for r in rows:
         oc = (r.get("twin") or {}).get("open_callees")
@@ -921,11 +1151,11 @@ def build(version, ownership_path):
         c = collections.Counter((r["kind"], r["class"]) for r in rows if r["set"] == st)
         summary[st] = {"%s/%s" % k: v for k, v in sorted(c.items())}
         summary[st]["total"] = sum(c.values())
-    no_arm = [r for r in rows if r["set"] == "usa_unlisted" and r["kind"] == "code" and r["class"] == "differs"
-              and (r.get("host") or {}).get("how") == "weak_usa_fallback" and not (r.get("host") or {}).get("version_arm")]
+    c = collections.Counter((r["kind"], r["class"]) for r in twin_rows)
+    summary["twin_unlisted"] = {"%s/%s" % k: v for k, v in sorted(c.items())}
+    summary["twin_unlisted"]["total"] = len(twin_rows)
     summary["pairing"] = pair_summary
-    summary["differs_without_arm"] = {"total": len(no_arm), "held": sum(1 for r in no_arm if (r.get("triage") or {}).get("verdict") == "held"),
-                                      "untriaged": sum(1 for r in no_arm if "triage" not in r)}
+    summary["differs_without_arm"] = without_arm(rows + twin_rows)
     arm_files = collections.defaultdict(list)
     for r in rows:
         h = r.get("host") or {}
@@ -933,27 +1163,209 @@ def build(version, ownership_path):
             arm_files[h["arm_file"]].append(r["usa"])
     manifest_files = {f["file"] for f in files}
     hosts = collections.Counter(((r.get("host") or {}).get("how"), (r.get("host") or {}).get("role"), r["kind"]) for r in rows if r["set"] == "usa_unlisted")
+    def twin_host_key(e):
+        h = e.get("host") or {}
+        lb = h.get("listed_by")
+        return (e["module"], h.get("how"), ("fragment" if lb["fragment"] else "unit") if lb else "unlisted", "arm" if h.get("version_arm") else "no-arm")
+    twin_hosts = collections.Counter(twin_host_key(e) for e in twin_rows)
     return {"tool": "tools/portable/pal_differs.py", "tool_version": TOOL_VERSION, "version": version, "canonical": vm.CANONICAL,
             "ownership_table": (os.path.relpath(ownership_path, ROOT) if own is not None else None),
             "sets": {"usa_unlisted": "USA symbols that no unit or fragment selected for the version lists (the port's USA fallback)",
                      "pal_listed_only": "symbols a selected unit or fragment lists that have no USA symbol of that name (C exists)",
-                     "pal_retail_only": "PAL retail functions (asm) that no unit lists and no USA name pairs with (no C, no fallback)"},
+                     "pal_retail_only": "PAL retail functions (asm) that no unit lists and no USA name pairs with (no C, no fallback)",
+                     "twin_unlisted": "twin pairs paltwin.py judges REAL that no row names (section twin_unlisted, not part of `rows`)"},
             "totals": {"usa_symbols": len(usa), "usa_listed_for_version": sum(1 for k in usa if k in owners),
                        "usa_unlisted": sum(1 for k in usa if k not in owners), "version_symbols": len(owners)},
             "summary": summary,
             "twin_modules": twin_modules,
+            "twin_unlisted_modules": twin_status,
             "triage": triage,
             "name_pair_audit": name_pair_audit,
             "pair_candidates": pair_candidates,
             "arm_files_outside_manifest": {f: sorted(v) for f, v in sorted(arm_files.items()) if f not in manifest_files},
             "host_of_usa_unlisted": {"%s|%s|%s" % (a or "-", b or "-", c): v for (a, b, c), v in sorted(hosts.items(), key=str)},
+            "host_of_twin_unlisted": {"%s|%s|%s|%s" % (m, a or "-", b, c): v for (m, a, b, c), v in sorted(twin_hosts.items(), key=str)},
             "build": {"asm_newest": datetime.datetime.fromtimestamp(newest, datetime.timezone.utc).strftime("%Y-%m-%d"),
                       "note": "PAL asm exists only for the ranges that were not C when build/%s last ran" % version},
-            "rows": rows}
+            "rows": rows,
+            "twin_unlisted": twin_rows}
 
 
 def dump(obj):
     return po.dump_lines(obj, 2) + "\n"
+
+
+def selftest(only=None):
+    """The synthetic regression cases of round 14 (no tree, a few seconds). Each one fails on the tool of round 13 (tool version 5): the
+    cases of the triage look the entries of the new set up and fill a blank digest, `twin_candidates` / `format_problem` / `fill_digests` did
+    not exist. -> True when all pass."""
+    import tempfile
+    results = []
+
+    def case(name, fn):
+        try:
+            fn()
+            results.append((name, True, ""))
+        except Exception as ex:                                    # a missing function of the old tool is a failure too
+            results.append((name, False, "%s: %s" % (type(ex).__name__, ex)))
+
+    def func(name, addr, n):
+        return Func(name, addr, [(addr + 4 * i, "addi r3, r3, %d" % i) for i in range(n)])
+
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError(msg)
+
+    def pair_cands():
+        pal_n = {"a": 10, "b": 10, "c": 10, "d": 4, "e": 10, "f": 10, "p_orph": 12, "p_low": 12, "u_only_name": 9}
+        usa_n = {"a": 10, "b": 10, "c": 10, "d": 4, "e": 10, "f": 10, "u_orph": 12, "u_low": 3, "u_cov": 10}
+        got = twin_candidates(pal_n, usa_n, set(), set(), {"e"}, {"p_orph": "u_orph", "e": "u_cov", "p_low": "u_low"}, {"b", "f"})
+        # a: same name, no row. b: a row names it. c: no row. d: below 8 instructions. e: the name pair was dropped, its orphan twin u_cov
+        # has 10 instructions and is not named by a row (so it pairs with `e`). f: a row names the PAL side only. p_low: the USA twin is too small.
+        check(got == [("a", "a", "name"), ("c", "c", "name"), ("e", "u_cov", "orphan twin"), ("p_orph", "u_orph", "orphan twin")], repr(got))
+
+    def pair_cands_bad():
+        got = twin_candidates({"a": 10, "g": 10}, {"a": 10, "g": 10}, {"a"}, {"g"}, set(), {}, set())
+        check(got == [], "a name whose object disagrees with symbols.txt must be left out: %r" % (got,))
+
+    def entry_shape():
+        hit = ("REAL", {}, ["pool-value: lfs f3,76(r4) reads 43fa0000 (500) => reads 44160000 (600)"], [], [])
+        e = twin_entry("customize", "fn_3_12D4", "fn_3_12D4", "name", hit)
+        check(e["set"] == "twin_unlisted" and e["class"] == "differs" and e["twin"]["verdict"] == "REAL" and "pool-value" in e["twin"]["first_real"][0], repr(e))
+
+    def triage_of(entries_text):
+        d = tempfile.mkdtemp(prefix="pal_differs_selftest_")
+        path = Path(d) / "triage.json"
+        path.write_text(entries_text)
+        return path
+
+    uf, pf = func("fn_x", 0x100, 6), func("fn_x", 0x120, 7)
+    digest = asm_digest(uf, pf)
+    base_entry = {"module": "m", "pal": "fn_x", "usa": "fn_x", "verdict": "held", "why": "w", "evidence": "e", "round": "r"}
+
+    def run_triage(rows, text, fill=False):
+        global TRIAGE, FILL_DIGESTS
+        keep = (TRIAGE, FILL_DIGESTS)
+        try:
+            TRIAGE, FILL_DIGESTS = triage_of(text), fill
+            asm_of = {id(r): (uf, pf) for r in rows}
+            return apply_triage(rows, asm_of)
+        finally:
+            TRIAGE, FILL_DIGESTS = keep
+
+    def entry_row(**kw):
+        r = {"module": "m", "usa": "fn_x", "pal": "fn_x", "kind": "code", "class": "differs", "set": "twin_unlisted", "evidence": [],
+             "host": {"how": "weak_usa_fallback", "version_arm": False}}
+        r.update(kw)
+        return r
+
+    def triage_twin_entry():
+        r = entry_row()
+        out = run_triage([r], json.dumps([dict(base_entry, asm=digest)], indent=1) + "\n")
+        check(not out["stale"] and r.get("triage", {}).get("verdict") == "held", "a twin_unlisted entry must be found by its triage entry: %r" % (out["stale"],))
+        r2 = entry_row()
+        out = run_triage([r2], json.dumps([dict(base_entry, verdict="no_arm_needed", asm=digest)], indent=1) + "\n")
+        check(not out["stale"] and r2["class"] == "reviewed", "no_arm_needed must turn the entry into `reviewed`: %r" % (out["stale"],))
+
+    def triage_twin_stale():
+        r = entry_row()
+        out = run_triage([r], json.dumps([dict(base_entry, asm="0123456789abcdef")], indent=1) + "\n")
+        check(len(out["stale"]) == 1 and "retail asm changed" in out["stale"][0], "a wrong digest on an entry is stale: %r" % (out["stale"],))
+        out = run_triage([entry_row(host={"how": "weak_usa_fallback", "version_arm": True, "arm_by": "code"})], json.dumps([dict(base_entry, asm=digest)], indent=1) + "\n")
+        check(len(out["stale"]) == 1 and "PAL arm" in out["stale"][0], "`held` on an entry with an arm is stale: %r" % (out["stale"],))
+
+    def no_arm_counts():
+        weak = entry_row(triage={"verdict": "held"})
+        weak2 = entry_row(usa="fn_y", pal="fn_y")
+        arm = entry_row(usa="fn_z", pal="fn_z", host={"how": "weak_usa_fallback", "version_arm": True})
+        strong = entry_row(usa="fn_w", pal="fn_w", host={"how": "strong:listed", "version_arm": False})
+        row = entry_row(set="usa_unlisted", usa="fn_v", pal="fn_v")
+        same = entry_row(usa="fn_u", pal="fn_u", **{"class": "reviewed"})
+        unit = entry_row(usa="fn_t", pal="fn_t", host={"how": "listed_by_unit", "version_arm": False})      # USA text of a listed unit, no arm: counted
+        unit_arm = entry_row(usa="fn_s", pal="fn_s", host={"how": "listed_by_unit", "version_arm": True})
+        frag = entry_row(usa="fn_r", pal="fn_r", host={"how": "listed_by_fragment", "version_arm": False})   # PAL text of its own: not counted
+        row_unit = entry_row(set="usa_unlisted", usa="fn_q", pal="fn_q", host={"how": "listed_by_unit", "version_arm": False})   # a row's host is never that
+        got = without_arm([weak, weak2, arm, strong, row, same, unit, unit_arm, frag, row_unit])
+        check(got == {"total": 4, "held": 1, "untriaged": 3, "by_set": {"usa_unlisted": 1, "twin_unlisted": 3}}, repr(got))
+
+    blank = [dict(base_entry, asm="0"), dict(base_entry, pal="fn_n", usa="fn_n", asm=""), {k: v for k, v in dict(base_entry, pal="fn_q", usa="fn_q").items()},
+             dict(base_entry, pal="fn_k", usa="fn_k", asm="aaaaaaaaaaaaaaaa")]
+    blank_text = json.dumps(blank, indent=1) + "\n"
+
+    def fill_mode():
+        rows = [entry_row(set="usa_unlisted", pal=p, usa=p) for p in ("fn_x", "fn_n", "fn_q")]
+        out = run_triage(rows, blank_text)
+        check(any("entry 0, now %s" % digest in m for m in out["stale"]), "without --fill-digests a blank digest is stale and names the digest: %r" % (out["stale"],))
+        check(any("--fill-digests" in m for m in out["stale"]), "the stale message must name the option: %r" % (out["stale"],))
+        rows = [entry_row(set="usa_unlisted", pal=p, usa=p) for p in ("fn_x", "fn_n", "fn_q")]
+        out = run_triage(rows, blank_text, fill=True)
+        check(out["stale"] == ["m fn_k/fn_k: no row of that name pair (the function was renamed, listed by a unit, or no longer differs by name)"],
+              "with FILL_DIGESTS the three blank entries are judged with the computed digest (the unknown fourth is the only problem): %r" % (out["stale"],))
+        check(len(DIGESTS) == 3, "DIGESTS must hold the three digests: %r" % (DIGESTS,))
+
+    def fill_text():
+        digs = {("m", "fn_x", "fn_x"): digest, ("m", "fn_n", "fn_n"): "1" * 16, ("m", "fn_q", "fn_q"): "2" * 16}
+        new, filled, missing = fill_digests(blank_text, digs)
+        old_e, new_e = json.loads(blank_text), json.loads(new)
+        check(len(filled) == 3 and missing == [], "3 entries to fill: %r %r" % (filled, missing))
+        check([e["asm"] for e in new_e] == [digest, "1" * 16, "2" * 16, "aaaaaaaaaaaaaaaa"], "digests: %r" % ([e.get("asm") for e in new_e],))
+        for o, n in zip(old_e, new_e):
+            check({k: v for k, v in o.items() if k != "asm"} == {k: v for k, v in n.items() if k != "asm"}, "only `asm` may change: %r -> %r" % (o, n))
+        check(list(new_e[2]) == ["module", "pal", "usa", "verdict", "why", "evidence", "round", "asm"], "a missing asm is added at the end of the entry")
+        again, filled2, _m = fill_digests(new, digs)
+        check(again == new and filled2 == [], "a filled file is a fixed point")
+        _t, _f, miss = fill_digests(blank_text, {("m", "fn_x", "fn_x"): digest})
+        check(miss == [("m", "fn_n", "fn_n"), ("m", "fn_q", "fn_q")], "entries with no row are reported, not invented: %r" % (miss,))
+
+    def fill_refuses_layout():
+        try:
+            fill_digests(json.dumps(blank, indent=4) + "\n", {})
+        except ValueError:
+            return
+        raise AssertionError("a triage file in another layout must be refused")
+
+    def old_format():
+        check(format_problem({"tool_version": TOOL_VERSION - 1, "rows": []}, "t.json") is not None, "an older table is stale")
+        check("stale" in format_problem({"tool_version": TOOL_VERSION - 1}, "t.json"), "the message says stale")
+        check(format_problem({"rows": []}, "t.json") is not None, "a table without a version is stale")
+        check(format_problem({"tool_version": TOOL_VERSION}, "t.json") is None, "a current table is not")
+
+    def digest_of_paltwin():
+        class I:
+            def __init__(self, text, reloc=None):
+                self.text, self.reloc = text, reloc
+
+        class F:
+            def __init__(self, ins):
+                self.ins = ins
+        a = F([I("lfs f3,76(r4)", ("R_PPC_EMB_SDA21", "lbl", 0)), I("bne 1c <fn_x+0x1c>"), I("blr")])
+        b = F([I("lfs f3,76(r4)", ("R_PPC_EMB_SDA21", "lbl", 0)), I("bne 2c <fn_x+0x1c>"), I("blr")])
+        c = F([I("lfs f3,76(r4)", ("R_PPC_EMB_SDA21", "other", 0)), I("bne 1c <fn_x+0x1c>"), I("blr")])
+        check(asm_digest(a, a) == asm_digest(b, b), "the absolute address of a branch target is not part of the digest")
+        check(asm_digest(a, a) != asm_digest(c, c), "the relocation symbol is")
+
+    for name, fn in (("[gap A] twin_candidates: uncovered REAL pairs", pair_cands),
+                     ("[gap A] twin_candidates: stale names", pair_cands_bad),
+                     ("[gap A] twin_entry", entry_shape),
+                     ("[gap A] apply_triage: twin_unlisted entry found", triage_twin_entry),
+                     ("[gap A] apply_triage: twin_unlisted entry stale", triage_twin_stale),
+                     ("[gap A] summary: differs_without_arm counts both sets", no_arm_counts),
+                     ("[gap A] asm_digest of paltwin functions", digest_of_paltwin),
+                     ("[gap A] --check: a table of another tool version is stale", old_format),
+                     ("[gap B] apply_triage: blank digest, with and without --fill-digests", fill_mode),
+                     ("[gap B] fill_digests: only `asm` changes", fill_text),
+                     ("[gap B] fill_digests: refuses another layout", fill_refuses_layout)):
+        if only is None or only in name:
+            case(name, fn)
+    if not results:
+        print("pal_differs selftest: no case matches %r (gap A, gap B)" % only)
+        return False
+    ok = True
+    for name, good, why in results:
+        print("%s  %s%s" % ("PASS" if good else "FAIL", name, "" if good else "  <- " + why))
+        ok &= good
+    print("pal_differs selftest: %s (%d cases)" % ("OK" if ok else "FAILED", len(results)))
+    return ok
 
 
 def main():
@@ -964,18 +1376,35 @@ def main():
     ap.add_argument("--check", metavar="FILE")
     ap.add_argument("--no-orphan-twins", action="store_true", help="do not pair USA functions with renamed PAL functions (paltwin.orphan_pairs): the table of tool version 2")
     ap.add_argument("--build-root", help="the build directory holding GFZE01/ and <version>/ with their asm (default: ./build)")
+    ap.add_argument("--triage", metavar="FILE", help="read this triage file instead of tools/portable/pal_differs_triage.json")
+    ap.add_argument("--fill-digests", metavar="OUT", help="write the triage file to OUT with the `asm` digest of every entry that has none (missing, empty or \"0\"); "
+                    "no other byte changes; every entry filled is printed; OUT may be the triage file itself")
+    ap.add_argument("--selftest", nargs="?", const="", metavar="GAP", help="the synthetic regression cases (no tree needed); exit 1 on a failure; "
+                    "GAP (`gap A`: twin_unlisted, `gap B`: --fill-digests) runs the cases whose name contains it")
     a = ap.parse_args()
-    global BUILD_ROOT, ORPHAN_TWINS
+    if a.selftest is not None:
+        return 0 if selftest(a.selftest or None) else 1
+    if a.fill_digests and a.check:
+        ap.error("--fill-digests runs the whole table and cannot be combined with --check")
+    global BUILD_ROOT, ORPHAN_TWINS, TRIAGE, FILL_DIGESTS
     ORPHAN_TWINS = not a.no_orphan_twins
     if a.build_root:
         BUILD_ROOT = Path(a.build_root)
+    if a.triage:
+        TRIAGE = Path(a.triage).resolve()
+    if a.check:
+        old = json.loads(Path(a.check).read_text())
+        bad_format = format_problem(old, a.check)
+        if bad_format:
+            print(bad_format)
+            return 1
     own = a.ownership or str(ROOT / "docs" / ("pal_ownership_%s.json" % a.version))
+    FILL_DIGESTS = bool(a.fill_digests)
     table = build(a.version, own)
     text = dump(table)
     if a.check:
-        old = json.loads(Path(a.check).read_text())
-        old.pop("build", None)
         new = json.loads(text)
+        old.pop("build", None)
         new.pop("build", None)
         bad = table["triage"]["stale"]
         for m in bad:
@@ -991,6 +1420,21 @@ def main():
         Path(a.out).write_text(text)
     print(json.dumps(table["summary"], indent=1))
     print(json.dumps(table["host_of_usa_unlisted"], indent=1))
+    if a.fill_digests:
+        try:
+            new_text, filled, missing = fill_digests(TRIAGE.read_text(), DIGESTS)
+        except ValueError as ex:
+            print("pal_differs: --fill-digests: %s" % ex)
+            return 2
+        for (m, p, u), d in filled:
+            print("pal_differs: filled %s %s/%s: asm %s" % (m, p, u, d))
+        for m, p, u in missing:
+            print("pal_differs: no digest for %s %s/%s (no row of that name pair): left as it is" % (m, p, u))
+        if filled:
+            Path(a.fill_digests).write_text(new_text)
+            print("pal_differs: wrote %s (%d digest(s) filled)" % (a.fill_digests, len(filled)))
+        else:
+            print("pal_differs: nothing to fill; %s not written" % a.fill_digests)
     for m in table["triage"]["stale"]:
         print("pal_differs: STALE triage entry: " + m)
     return 1 if table["triage"]["stale"] else 0

@@ -37,7 +37,10 @@ go to --workdir (default a temporary directory, removed unless --keep).
 SPEC (JSON; every key but "function" is optional; unknown keys are an error)
   "function": {"host": "fn_8_2494",             C name of the host function (default: FUNCTION)
                "args": [{"kind": "s32", "value": "$a"}, ...],   in order; value: a number, "$var" (a case input), or for
-                                                 kind "ptr" {"obj": "label", "off": 0} / null (NULL)
+                                                 kind "ptr" {"obj": "label", "off": 0} / null (NULL); more than 8 integer or 8 float
+                                                 arguments go to the stack as the EABI says (8(r1) up)
+               "variadic": true,                the function takes `...`: CR1.EQ is set when a float argument is passed (its prologue's
+                                                 `bne cr1` decides whether f1..f8 are saved)
                "ret": "void"}                   void s8 u8 s16 u16 s32 u32 f32 f64 ptr (compared masked to the width)
   "inputs":  {"var": [v, v, ...] | {"range": [lo, hi, step]} | {"random": n, "min": a, "max": b, "seed": s, "float": false}, ...}
                                                  the cross product of the lists is the set of cases; numbers are ints or floats,
@@ -72,12 +75,23 @@ SPEC (JSON; every key but "function" is optional; unknown keys are an error)
                                                  listing names; an intra-REL `bl` has no relocation: its target and name are read from the
                                                  branch itself, then from the `# .text:0x.. | 0xADDR |` comments of the module's listings)
         "args": ["s32", "f32", "ptr", "str", "func", "ign", {"kind": "pkt", "fields": [{"off": 0, "kind": "s32", "host_off": 0}, ...]}, ...],
-                 logged on both sides; ints from r3.., floats from f1..; "ign": the register is skipped (not logged); "pkt": the argument is
+                 logged on both sides; ints from r3.., floats from f1.., then the caller's stack (8(r1) up: 4-byte slots, doubles 8-aligned);
+                 "ign": the register is skipped (not logged); "pkt": the argument is
                  a pointer to a struct and the listed fields (retail "off", host "host_off" defaults to "off"; kinds s8..u32 f32 f64 ptr
                  func) are logged in order, NULL as one "NULL"
+                 {"kind": "out", "fields": [{"off": 0, "kind": "u32", "value": "$v", "host_off": 0}, ...], "log": "none"|"ptr"|"old"}: the
+                 argument is a pointer the callee STORES through: each field is stored at the pointer on both sides (a NULL pointer: nothing),
+                 value = number | "$var" | {"values": [..]} / {"counter": [start, step]} (by call number) | {"obj"|"func": label} | null (pointer
+                 kinds); "log": nothing (default), the pointer's label, or the fields before the stores ("old": an in / out record)
+                 {"kind": "va", "args": ["s32", "f64", "str", ...]}: the argument is an EABI va_list pointer; the listed kinds (s32 u32 f32 f64
+                 ptr str) are read from it (register save area, then the overflow area) and logged; the host stub's parameter is a
+                 __builtin_va_list (give a "proto" that names it) read with va_arg
         "effect": "memset" | "memcpy"            the stub also does it (args: dst, value | src, size; returns dst), on both sides
+        "host_defined": true                     the host TU DEFINES this function itself: its definition is renamed ac_def_<name> in a copy of the
+                                                 TU, so the TU's callers reach this stub (the TU needs a prototype; give a matching "proto")
         "ret": "void" | kind,  "returns": 5 | "$var" | {"values": [..]} (cycled) | {"counter": [start, step]}
                  | {"alloc": {"size_arg": 1, "host_min": 128}}  (a zeroed block; later objects with "alloc": N see it)
+                 | {"obj"|"func": "label", "off": 0}  (a pointer to a spec object / function: ret "ptr")
         "proto": "void f(int a, ...)"            C prototype when the TU's own declaration is not what the kinds give
                                                  (variadic: the kinds after the fixed parameters are read with va_arg)}}
   "funcs":   {"label": {"host": "fn_8_E440", "retail": "fn_8_E440", "module": "title"}}   function addresses that are logged or
@@ -95,9 +109,9 @@ SPEC (JSON; every key but "function" is optional; unknown keys are an error)
 What is NOT proven (state it when you report a pass): only the listed cases; callees are stubs, so their effects are only what the
 spec's returns and logs say; floats compare exactly unless float_tol; host x86-64 SSE, not the Switch's AArch64 (an fma contraction
 there is not tested); memory the spec does not name is not compared on the host side; interpreter model limits are in
-asmcheck_ppc.py (no XER.SO/OV, no paired singles except MWCC's f14..f31 frame saves, no fres/frsqrte, no stack arguments); a host callee
-the spec does not stub traps the harness and stops the run; a callee that the host TU itself DEFINES cannot be stubbed (the stub and the
-definition would collide: cut the TU, as asmcheck_examples/make_font_fn_1_4B1D4.py does); object contents other than the spec's seeds come from
+asmcheck_ppc.py (no XER.SO/OV, no FPSCR, no quantized paired singles (GQR != 0), no fres/frsqrte); a host callee
+the spec does not stub traps the harness and stops the run; a callee that the host TU itself DEFINES needs "host_defined" (its definition is
+renamed in a copy of the TU; one defined in an included header is not found); object contents other than the spec's seeds come from
 the retail files (a REL's .data, the DOL), zeros for .bss. The frame helpers (_savegpr_N ...) are executed, not stubbed: a function that
 calls them is checked with the real register saves.
 """
@@ -130,8 +144,10 @@ class SpecError(Exception):
 INT_KINDS = {"s8": (1, True, "signed char"), "u8": (1, False, "unsigned char"), "s16": (2, True, "short"), "u16": (2, False, "unsigned short"),
              "s32": (4, True, "int"), "u32": (4, False, "unsigned int")}
 FLT_KINDS = {"f32": (4, "float"), "f64": (8, "double")}
-ARG_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "str", "func", "ign", "pkt"}
+ARG_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "str", "func", "ign", "pkt", "out", "va"}
+VA_KINDS = {"s32", "u32", "f32", "f64", "ptr", "str"}      # what a "va" argument can read: one 32-bit register word, a double, a pointer, a string
 PKT_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "func"}
+GPR_ARGS, FPR_ARGS = 8, 8      # EABI: r3..r10 and f1..f8; every further argument goes to the stack, from 8(r1) of the caller
 FIELD_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "func", "bytes", "cstr"}
 TOP_KEYS = {"function", "inputs", "cases", "objects", "seeds", "compare", "callees", "funcs", "normalize", "ignore_writes", "includes",
             "host_prelude", "float_tol", "max_steps", "notes", "unregistered"}
@@ -216,26 +232,63 @@ class PktField:
         self.host_off = num(d["host_off"]) if "host_off" in d else self.off
 
 
+class OutField:
+    """One value a callee stores through a pointer argument: retail `off` and host `host_off` (default: the same) from the pointer, the kind of
+    the store and the value (a number, "$var", {"values": [..]} / {"counter": [start, step]} cycled by call, {"obj"|"func": label} or null = NULL)."""
+    def __init__(self, d, ctx):
+        chk_keys(d, {"off", "kind", "host_off", "value"}, ctx)
+        self.kind = d.get("kind")
+        if self.kind not in PKT_KINDS:
+            raise SpecError("%s: kind %r (one of %s)" % (ctx, self.kind, ", ".join(sorted(PKT_KINDS))))
+        self.off = num(d.get("off", 0))
+        self.host_off = num(d["host_off"]) if "host_off" in d else self.off
+        if "value" not in d:
+            raise SpecError("%s: \"value\" is required" % ctx)
+        self.value = d["value"]
+        v = self.value
+        if isinstance(v, dict):
+            chk_keys(v, {"values", "counter", "obj", "func", "off"}, ctx + " value")
+            if sum(k in v for k in ("values", "counter", "obj", "func")) != 1:
+                raise SpecError("%s: a value dict has exactly one of values / counter / obj / func" % ctx)
+            if ("obj" in v or "func" in v) and self.kind not in ("ptr", "func"):
+                raise SpecError("%s: {obj|func} values go with kind ptr or func" % ctx)
+        elif v is None and self.kind not in ("ptr", "func"):
+            raise SpecError("%s: null is a pointer value (kind ptr or func)" % ctx)
+
+
 class Callee:
     def __init__(self, name, d, default_module):
-        chk_keys(d, {"module", "host", "args", "ret", "returns", "proto", "at", "effect"}, "callee " + name)
+        chk_keys(d, {"module", "host", "args", "ret", "returns", "proto", "at", "effect", "host_defined"}, "callee " + name)
         self.name = name
         self.module = d.get("module", default_module)
         self.host = d.get("host", name)
         self.at = d.get("at")
+        self.host_defined = bool(d.get("host_defined", False))
         self.effect = d.get("effect")
         if self.effect not in (None, "memset", "memcpy"):
             raise SpecError("callee %s: effect %r (memset or memcpy)" % (name, self.effect))
-        self.args, self.pkts = [], {}
+        self.args, self.pkts, self.outs, self.outlog, self.vas = [], {}, {}, {}, {}
         for i, k in enumerate(d.get("args", [])):
             if isinstance(k, dict):
-                chk_keys(k, {"kind", "fields"}, "callee %s arg %d" % (name, i))
-                if k.get("kind") != "pkt" or not k.get("fields"):
-                    raise SpecError("callee %s arg %d: a struct argument is {\"kind\": \"pkt\", \"fields\": [{\"off\", \"kind\"}, ...]}" % (name, i))
-                self.pkts[i] = [PktField(f, "callee %s arg %d field" % (name, i)) for f in k["fields"]]
-                k = "pkt"
-            if k not in ARG_KINDS or (k == "pkt" and i not in self.pkts):
-                raise SpecError("callee %s: arg kind %r (one of %s; \"pkt\" only as {\"kind\": \"pkt\", \"fields\": [...]})" % (name, k, ", ".join(sorted(ARG_KINDS))))
+                chk_keys(k, {"kind", "fields", "log", "args"}, "callee %s arg %d" % (name, i))
+                if k.get("kind") == "va" and "args" in k and not set(k) - {"kind", "args"}:
+                    if not set(k["args"]) <= VA_KINDS:
+                        raise SpecError("callee %s arg %d: a \"va\" argument reads kinds from %s" % (name, i, ", ".join(sorted(VA_KINDS))))
+                    self.vas[i] = list(k["args"])
+                elif k.get("kind") == "pkt" and k.get("fields") and "log" not in k and "args" not in k:
+                    self.pkts[i] = [PktField(f, "callee %s arg %d field" % (name, i)) for f in k["fields"]]
+                elif k.get("kind") == "out" and k.get("fields"):
+                    self.outs[i] = [OutField(f, "callee %s arg %d field" % (name, i)) for f in k["fields"]]
+                    self.outlog[i] = k.get("log", "none")
+                    if self.outlog[i] not in ("none", "ptr", "old"):
+                        raise SpecError("callee %s arg %d: \"log\" is \"none\" (default), \"ptr\" (the label of the pointer) or \"old\" (the fields before the stores)" % (name, i))
+                else:
+                    raise SpecError("callee %s arg %d: a struct argument is {\"kind\": \"pkt\", \"fields\": [{\"off\", \"kind\"}, ...]}; a pointer the callee stores "
+                                    "through is {\"kind\": \"out\", \"fields\": [{\"off\", \"kind\", \"value\"}, ...], \"log\": \"none\"|\"ptr\"|\"old\"}; a va_list "
+                                    "is {\"kind\": \"va\", \"args\": [\"s32\", \"f64\", ...]}" % (name, i))
+                k = k["kind"]
+            if k not in ARG_KINDS or (k == "pkt" and i not in self.pkts) or (k == "out" and i not in self.outs) or (k == "va" and i not in self.vas):
+                raise SpecError("callee %s: arg kind %r (one of %s; \"pkt\" / \"out\" only as a dict with \"fields\")" % (name, k, ", ".join(sorted(ARG_KINDS))))
             self.args.append(k)
         self.ret = d.get("ret", "void")
         if self.ret != "void" and self.ret not in INT_KINDS and self.ret not in FLT_KINDS and self.ret != "ptr":
@@ -248,7 +301,9 @@ class Callee:
         elif self.ret != "void" and self.returns is None:
             raise SpecError("callee %s: ret %s needs \"returns\"" % (name, self.ret))
         if isinstance(self.returns, dict):
-            chk_keys(self.returns, {"values", "counter", "alloc"}, "callee %s returns" % name)
+            chk_keys(self.returns, {"values", "counter", "alloc", "obj", "func", "off"}, "callee %s returns" % name)
+            if ("obj" in self.returns or "func" in self.returns) and self.ret != "ptr":
+                raise SpecError("callee %s: returns {obj|func} needs ret \"ptr\"" % name)
         self.addr = None
         self.nfixed = None
         if self.proto:
@@ -260,11 +315,18 @@ class Callee:
                 raise SpecError("callee %s: variadic proto with %d fixed parameters, args lists %d" % (name, self.nfixed, len(self.args)))
 
     def flat_kinds(self):
-        """Kinds of the logged values after the name: one per argument, none for "ign", one per field of a "pkt" (NULL logs one "NULL")."""
+        """Kinds of the logged values after the name: one per argument, none for "ign" (and for an "out" unless it logs "ptr"), one per field of a "pkt" (NULL logs one "NULL")."""
         out = []
         for i, k in enumerate(self.args):
             if k == "pkt":
                 out.extend(f.kind for f in self.pkts[i])
+            elif k == "va":
+                out.extend(self.vas[i])
+            elif k == "out":
+                if self.outlog[i] == "ptr":
+                    out.append("ptr")
+                elif self.outlog[i] == "old":
+                    out.extend(f.kind for f in self.outs[i])
             elif k != "ign":
                 out.append(k)
         return out
@@ -313,8 +375,9 @@ class Spec:
     def __init__(self, d, function, module):
         chk_keys(d, TOP_KEYS, "spec")
         fd = d.get("function", {})
-        chk_keys(fd, {"host", "args", "ret"}, "spec.function")
+        chk_keys(fd, {"host", "args", "ret", "variadic"}, "spec.function")
         self.host_fn = fd.get("host", function)
+        self.variadic = bool(fd.get("variadic", False))
         self.args = fd.get("args", [])
         for a in self.args:
             chk_keys(a, {"kind", "value"}, "function arg")
@@ -404,6 +467,93 @@ class Spec:
             for n in names:
                 c.setdefault(n, 0)
         return out
+
+
+
+def mask_c(text):
+    """`text` with comments, string / character literals and preprocessor directive lines blanked (same length, newlines kept)."""
+    out = list(text)
+    i, n, bol = 0, len(text), True
+    while i < n:
+        c = text[i]
+        if c == "\n":
+            bol = True
+            i += 1
+            continue
+        if c in " \t" and bol:
+            i += 1
+            continue
+        if bol and c == "#":      # a directive, with its backslash continuations
+            while i < n and not (text[i] == "\n" and text[i - 1] != "\\"):
+                if text[i] != "\n":
+                    out[i] = " "
+                i += 1
+            continue
+        bol = False
+        if text.startswith("//", i):
+            while i < n and text[i] != "\n":
+                out[i] = " "
+                i += 1
+        elif text.startswith("/*", i):
+            e = text.find("*/", i + 2)
+            e = n if e < 0 else e + 2
+            for k in range(i, e):
+                if text[k] != "\n":
+                    out[k] = " "
+            i = e
+        elif c in "\"'":
+            k = i + 1
+            while k < n and text[k] != c and text[k] != "\n":
+                k += 2 if text[k] == "\\" else 1
+            for j in range(i, min(k + 1, n)):
+                out[j] = " "
+            i = k + 1
+        else:
+            i += 1
+    return "".join(out)
+
+
+def definition_spans(text, name):
+    """[(start, end)] of the identifier `name` where it DEFINES a function in `text`: `name ( ... ) {` outside comments, strings and directives
+    (a prototype ends with `;`, a call is followed by anything else). The parameter list may hold nested parentheses."""
+    m = mask_c(text)
+    spans = []
+    for mm in re.finditer(r"(?<![\w$])%s(?![\w$])" % re.escape(name), m):
+        j = mm.end()
+        while j < len(m) and m[j].isspace():
+            j += 1
+        if j >= len(m) or m[j] != "(":
+            continue
+        depth = 0
+        while j < len(m):
+            depth += (m[j] == "(") - (m[j] == ")")
+            j += 1
+            if depth == 0:
+                break
+        while j < len(m) and m[j].isspace():
+            j += 1
+        if j < len(m) and m[j] == "{":
+            spans.append((mm.start(), mm.end()))
+    return spans
+
+
+def rename_definitions(text, names, protos=None):
+    """The host TU with the definition of every callee in `names` renamed `ac_def_<name>` (calls and prototypes keep the name, so the harness
+    stub with that name is what the TU's own functions call) and {name: number of definitions renamed}. A TU whose helper is defined above its
+    caller with no prototype of its own (the usual static helper) would have nothing to call once the definition is renamed: the callee's
+    spec "proto" is declared before the definition (at the start of its statement: after the previous `;` or `}`)."""
+    counts = {}
+    for nm in names:
+        spans = definition_spans(text, nm)
+        counts[nm] = len(spans)
+        proto = ((protos or {}).get(nm) or "").strip().rstrip(";")
+        for s, e in reversed(spans):
+            if proto:
+                m = mask_c(text)
+                at = max(m.rfind(";", 0, s), m.rfind("}", 0, s)) + 1
+                text, s, e = text[:at] + "\n" + proto + ";\n" + text[at:], s + len(proto) + 3, e + len(proto) + 3
+            text = text[:s] + "ac_def_" + text[s:e] + text[e:]
+    return text, counts
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------
@@ -509,7 +659,10 @@ def resolve_symbol(retail, module, name, at, rnames, ctx):
 # ---------------------------------------------------------------------------------------------------------------------------------
 def fmt_val(v):
     if isinstance(v, float):
-        return "nan" if v != v else ("%.9g" % v)
+        if v != v:
+            return "nan"
+        s = "%.9g" % v      # 9 digits are exact for a single; a double that does not survive them prints with 17 (the lines are compared as text)
+        return s if float(s) == v else "%.17g" % v
     if isinstance(v, str):
         return json.dumps(v)
     if v is None:
@@ -542,25 +695,44 @@ class RetailSide:
     def _make_stub(self, c):
         def stub(st):
             run = self.run
-            vals, gi, fi = [], 3, 1
+            vals, gi, fi, so = [], 3, 1, 8
             byarg = []      # the value of each ARGUMENT (a "pkt" logs several values, "ign" none): "alloc" names an argument
+            n = run["calls"].get(c.name, 0)
             for ai, k in enumerate(c.args):
                 if k in FLT_KINDS:
-                    if fi > 8:
-                        raise P.EmuError("callee %s: more than 8 float arguments (stack arguments are not modelled)" % c.name)
-                    x = P.b2f(st.f[fi])
-                    fi += 1
+                    vararg = c.nfixed is not None and ai >= c.nfixed      # a variadic double is promoted: f32 is read as a double
+                    if fi <= FPR_ARGS:
+                        x = P.b2f(st.f[fi])
+                        fi += 1
+                    elif k == "f64" or vararg:
+                        so = (so + 7) & ~7
+                        x = P.b2f(st.mem.rd((st.r[1] + so) & P.M32, 8))
+                        so += 8
+                    else:
+                        x = struct.unpack(">f", st.mem.rd((st.r[1] + so) & P.M32, 4).to_bytes(4, "big"))[0]
+                        so += 4
                     vals.append(P.to_single(x) if k == "f32" else x)
                     byarg.append(vals[-1])
                 else:
-                    if gi > 10:
-                        raise P.EmuError("callee %s: more than 8 integer arguments (stack arguments are not modelled)" % c.name)
-                    raw = st.r[gi]
-                    gi += 1
+                    if gi < 3 + GPR_ARGS:
+                        raw = st.r[gi]
+                        gi += 1
+                    else:
+                        raw = st.mem.rd((st.r[1] + so) & P.M32, 4)      # the caller's parameter area starts at 8(r1)
+                        so += 4
                     if k == "ign":
                         byarg.append(raw)
                     elif k == "pkt":
                         vals.extend(self.pktvals(st.mem, raw, c.pkts[ai]))
+                        byarg.append(raw)
+                    elif k == "va":
+                        vals.extend(self.va_values(st.mem, raw, c.vas[ai]))
+                        byarg.append(raw)
+                    elif k == "out":
+                        if c.outlog[ai] == "ptr":
+                            vals.append(self.plabel(raw))
+                        elif c.outlog[ai] == "old":
+                            vals.extend(["NULL"] if raw == 0 else [self.rd_kind(st.mem, f.kind, (raw + f.off) & P.M32) for f in c.outs[ai]])
                         byarg.append(raw)
                     elif k in INT_KINDS:
                         vals.append(wrap(k, raw))
@@ -572,8 +744,11 @@ class RetailSide:
                         vals.append(self.plabel(raw))
                         byarg.append(raw)
             run["events"].append([c.name] + vals)
-            n = run["calls"].get(c.name, 0)
             run["calls"][c.name] = n + 1
+            for ai, fl in c.outs.items():       # the callee's stores through its pointer arguments (a NULL pointer: none)
+                if byarg[ai]:
+                    for f in fl:
+                        self.wr_kind(st.mem, f.kind, (byarg[ai] + f.off) & P.M32, self.out_value(f, n))
             if c.effect:
                 dst, v, size = st.r[3], st.r[4], st.r[5]
                 if size > 1 << 20:
@@ -595,6 +770,8 @@ class RetailSide:
                 run["heap"] = a + max(size, 1)
                 run["blocks"].append((a, size))
                 return ("i", a)
+            if isinstance(r, dict) and ("obj" in r or "func" in r):
+                return ("i", self.value_of(r, run["case"]) & P.M32)
             if isinstance(r, dict) and "values" in r:
                 v = num(r["values"][n % len(r["values"])])
             elif isinstance(r, dict) and "counter" in r:
@@ -615,6 +792,44 @@ class RetailSide:
         if a == 0:
             return ["NULL"]
         return [self.rd_kind(mem, f.kind, (a + f.off) & P.M32) for f in fields]
+
+    def va_values(self, mem, a, kinds):
+        """The values a callee reads from the EABI va_list at `a` ({u8 gpr, u8 fpr, pad, overflow area, register save area}: 8 GPR words
+        then 8 FPR doubles): integers and pointers one word, doubles from the FPR slots then the 8-aligned overflow area."""
+        gpr, fpr, ovf, rsa = mem.rd(a, 1), mem.rd(a + 1, 1), mem.rd(a + 4, 4), mem.rd(a + 8, 4)
+        out = []
+        for k in kinds:
+            if k in FLT_KINDS:
+                if fpr < FPR_ARGS:
+                    ea = rsa + 4 * GPR_ARGS + 8 * fpr
+                    fpr += 1
+                else:
+                    ovf = (ovf + 7) & ~7
+                    ea = ovf
+                    ovf += 8
+                x = P.b2f(mem.rd(ea & P.M32, 8))
+                out.append(P.to_single(x) if k == "f32" else x)
+                continue
+            if gpr < GPR_ARGS:
+                ea = rsa + 4 * gpr
+                gpr += 1
+            else:
+                ea = ovf
+                ovf += 4
+            raw = mem.rd(ea & P.M32, 4)
+            out.append(wrap(k, raw) if k in INT_KINDS else None if k == "str" and raw == 0 else mem.cstr(raw).decode("latin1") if k == "str" else self.plabel(raw))
+        return out
+
+    def out_value(self, f, n):
+        """The value an "out" field stores at the n-th call (0-based): the number, a case variable, the n-th of a list, a counter, an address."""
+        v = f.value
+        if isinstance(v, str) and v.startswith("$"):
+            return self.run["case"][v[1:]]
+        if isinstance(v, dict) and "values" in v:
+            return num(v["values"][n % len(v["values"])])
+        if isinstance(v, dict) and "counter" in v:
+            return num(v["counter"][0]) + num(v["counter"][1]) * n
+        return self.value_of(v, self.run["case"])
 
     # -- pointer labels (the C harness implements the same rules)
     def plabel(self, a):
@@ -714,16 +929,31 @@ class RetailSide:
             o = self.spec.objects[s["object"]]
             f = o.fields[s["field"]]
             self.wr_kind(mem, f.kind, self.obj_base(o) + f.off, self.value_of(s["value"], case))
-        gi, fi = 3, 1
+        gi, fi, so = 3, 1, 8
         for a in self.spec.args:
             v = self.value_of(a.get("value"), case)
             k = a["kind"]
             if k in FLT_KINDS:
-                st.f[fi] = P.f2b(P.to_single(float(v)) if k == "f32" else float(v))
-                fi += 1
+                if fi <= FPR_ARGS:
+                    st.f[fi] = P.f2b(P.to_single(float(v)) if k == "f32" else float(v))
+                    fi += 1
+                elif k == "f64" or self.spec.variadic:        # parameter area of the caller: 8(r1) up, doubles 8-aligned
+                    so = (so + 7) & ~7
+                    mem.wr(st.r[1] + so, 8, P.f2b(float(v)))
+                    so += 8
+                else:
+                    self.wr_kind(mem, "f32", st.r[1] + so, v)
+                    so += 4
             else:
-                st.r[gi] = (wrap(k, v) if k in INT_KINDS else int(v)) & P.M32
-                gi += 1
+                x = (wrap(k, v) if k in INT_KINDS else int(v)) & P.M32
+                if gi < 3 + GPR_ARGS:
+                    st.r[gi] = x
+                    gi += 1
+                else:
+                    mem.wr(st.r[1] + so, 4, x)
+                    so += 4
+        if self.spec.variadic:       # a variadic callee's prologue saves f1..f8 only when the caller set CR1.EQ (an FPR argument is passed)
+            st.cr = (st.cr & ~(1 << 25) & P.M32) | ((1 << 25) if fi > 1 else 0)
         P.run(st, self.code, self.start, self.cb, self.spec.max_steps)
         ret = None
         k = self.spec.ret
@@ -911,6 +1141,15 @@ class HostSide:
         pre = "    if (!ac_blkp(%d)) { ac_ap(\"null\"); } else {\n" % o.alloc if o.alloc is not None else "    {\n"
         return pre + '    ac_ap("{");\n' + body + '    ac_ap("}");\n    }\n'
 
+    def val_c(self, v, kind, cn):
+        """C expression of an "out" value at the call whose 1-based counter is `cn`: lists cycle and counters count as on the retail side."""
+        if isinstance(v, dict) and "values" in v:
+            vals = ", ".join(float(num(x)).hex() if kind in FLT_KINDS else "%dLL" % num(x) for x in v["values"])
+            return "({ static const %s ac_t[] = {%s}; ac_t[(%s - 1) %% %d]; })" % ("double" if kind in FLT_KINDS else "long long", vals, cn, len(v["values"]))
+        if isinstance(v, dict) and "counter" in v:
+            return "(%dLL + %dLL * (%s - 1))" % (num(v["counter"][0]), num(v["counter"][1]), cn)
+        return self.cval(kind, v)
+
     def stub_c(self, c):
         proto = c.proto
         ct = {"void": "void", "ptr": "void *"}
@@ -918,10 +1157,15 @@ class HostSide:
         ct.update({k: v[1] for k, v in FLT_KINDS.items()})
         ptype = {k: cint(k) for k in INT_KINDS}
         ptype.update({k: v[1] for k, v in FLT_KINDS.items()})
-        ptype.update({"ptr": "void *", "func": "void *", "str": "const char *", "pkt": "const void *", "ign": "long"})
+        ptype.update({"ptr": "void *", "func": "void *", "str": "const char *", "pkt": "const void *", "out": "void *", "va": "__builtin_va_list", "ign": "long"})
         pre = ""
         for ai, fl in c.pkts.items():
             pre += self.pkt_c(c, ai, fl)
+        for ai, fl in c.outs.items():
+            if c.outlog[ai] == "old":
+                pre += self.pkt_c(c, ai, fl)
+        for ai, ks in c.vas.items():
+            pre += self.va_c(c, ai, ks)
         if proto:
             head = proto.strip()
             names = list(c.fixed_names)
@@ -933,6 +1177,7 @@ class HostSide:
             head = "%s %s(%s)" % (ct[c.ret], c.host, ", ".join("%s %s" % (ptype[k], n) for k, n in zip(c.args, names)) or "void")
             variadic = False
         body = '    ac_ev_open("%s");\n' % c.name
+        outs = []
         if variadic:
             body = "    __builtin_va_list ac_ap_;\n" + body
         for i, k in enumerate(c.args):
@@ -940,12 +1185,20 @@ class HostSide:
                 n = names[i]
             else:
                 n = "ac_x%d" % i
-                t = {"f32": "double", "f64": "double", "ptr": "void *", "func": "void *", "str": "const char *", "pkt": "void *", "ign": "long"}.get(k, "int")
+                t = {"f32": "double", "f64": "double", "ptr": "void *", "func": "void *", "str": "const char *", "pkt": "void *", "out": "void *", "va": "__builtin_va_list", "ign": "long"}.get(k, "int")
                 if i == len(names):
                     body += "    __builtin_va_start(ac_ap_, %s);\n" % names[-1]
                 body += "    %s %s = __builtin_va_arg(ac_ap_, %s);\n" % (t, n, t)
             if k == "ign":
                 pass
+            elif k == "va":
+                body += "    ac_va_%s_%d(%s);\n" % (re.sub(r"\W", "_", c.name), i, n)
+            elif k == "out":
+                if c.outlog[i] == "ptr":
+                    body += "    ac_ev_p((const void *)%s);\n" % n
+                elif c.outlog[i] == "old":
+                    body += "    ac_pkt_%s_%d((const void *)%s);\n" % (re.sub(r"\W", "_", c.name), i, n)
+                outs.append((n, c.outs[i]))
             elif k == "pkt":
                 body += "    ac_pkt_%s_%d((const void *)%s);\n" % (re.sub(r"\W", "_", c.name), i, n)
             elif k in INT_KINDS:
@@ -964,6 +1217,12 @@ class HostSide:
         r = c.returns
         cn = "ac_cc_" + re.sub(r"\W", "_", c.name)
         body += "    %s++;\n" % cn
+        for pn, fl in outs:      # the callee's stores through a pointer argument, after the log (a NULL pointer: none)
+            body += "    if (%s) {\n" % pn
+            for f in fl:
+                T = cint(f.kind) if f.kind in INT_KINDS else FLT_KINDS[f.kind][1] if f.kind in FLT_KINDS else "void *"
+                body += "        { %s ac_o = (%s)(%s); __builtin_memcpy((char *)%s + %d, &ac_o, sizeof ac_o); }\n" % (T, T, self.val_c(f.value, f.kind, cn), pn, f.host_off)
+            body += "    }\n"
         if c.effect == "memset":
             body += "    ac_fill((void *)%s, (int)(long)%s, (unsigned long)(unsigned)(long)%s);\n" % tuple(names[:3])
         elif c.effect == "memcpy":
@@ -973,7 +1232,9 @@ class HostSide:
                 body += "    return (void *)%s;\n" % names[0]
         elif c.ret != "void":
             T = ct[c.ret]
-            if isinstance(r, dict) and "alloc" in r:
+            if isinstance(r, dict) and ("obj" in r or "func" in r):
+                body += "    return (%s)%s;\n" % (T, self.cval("ptr", r))
+            elif isinstance(r, dict) and "alloc" in r:
                 si = r["alloc"]["size_arg"]
                 if si >= len(names):
                     raise SpecError("callee %s: alloc size_arg %d is not a named parameter (give a proto)" % (c.name, si))
@@ -990,6 +1251,20 @@ class HostSide:
                 v = num(r)
                 body += "    return (%s)%s;\n" % (T, (float(v).hex() if isinstance(v, float) or c.ret in FLT_KINDS else "%dLL" % v))
         return "%sstatic unsigned %s;\n%s {\n%s}\n" % (pre, cn, head, body), cn
+
+    def va_c(self, c, ai, kinds):
+        """C logger of one "va" argument: the listed kinds read with va_arg from a copy of the list, logged like the retail side's values."""
+        out = "static void ac_va_%s_%d(__builtin_va_list ap) {\n    __builtin_va_list cp;\n    __builtin_va_copy(cp, ap);\n" % (re.sub(r"\W", "_", c.name), ai)
+        for k in kinds:
+            if k in ("s32", "u32"):
+                out += "    ac_ev_i((long long)(%s)__builtin_va_arg(cp, %s));\n" % (cint(k), cint(k))
+            elif k in FLT_KINDS:
+                out += "    ac_ev_f(%s__builtin_va_arg(cp, double)%s, %d);\n" % ("(double)(float)" if k == "f32" else "", "", 9 if k == "f32" else 17)
+            elif k == "str":
+                out += "    ac_ev_s(__builtin_va_arg(cp, const char *));\n"
+            else:
+                out += "    ac_ev_p(__builtin_va_arg(cp, void *));\n"
+        return out + "    __builtin_va_end(cp);\n}\n"
 
     def pkt_c(self, c, ai, fields):
         """C logger of one "pkt" argument: the listed fields read at their HOST offsets, logged like the retail side's values."""
@@ -1121,7 +1396,7 @@ def host_flags(root, version, port, arch=False):
     return shlex.split(out.stdout)
 
 
-def build_host(a, harness_c, work, root, srcdir):
+def build_host(a, harness_c, work, root, srcdir, callee_names=()):
     root = os.path.abspath(a.host_root or root)      # the tree whose headers and port flags the host C sees (the work copy), not the retail one
     port = os.environ.get("FZGX_PORT") or os.path.join(root, ".fzgx", "portable", "port")
     fl = host_flags(root, a.version, port)
@@ -1141,7 +1416,12 @@ def build_host(a, harness_c, work, root, srcdir):
     exe = os.path.join(work, "harness")
     r = subprocess.run(cc + fl + ["-w"] + inc + ["-c", harness_c, "-o", obj], capture_output=True, text=True, cwd=root)
     if r.returncode:
-        raise SpecError("the host source does not compile with the port's flags (%s):\n%s" % (" ".join(cc), "\n".join(r.stderr.splitlines()[:40])))
+        hint = ""
+        redef = sorted(set(re.findall(r"(?:redefinition of|conflicting types for) \W?(\w+)\W", r.stderr)) & set(callee_names))
+        if redef:
+            hint = ("\nhint: if %s is a callee of the spec that the host source defines itself, give its entry \"host_defined\": true (the stub then replaces the "
+                    "definition) and a \"proto\" that matches the declaration the source has" % ", ".join(redef))
+        raise SpecError("the host source does not compile with the port's flags (%s):\n%s%s" % (" ".join(cc), "\n".join(r.stderr.splitlines()[:40]), hint))
     kinds = {}
     rr = subprocess.run(["objdump", "-r", obj], capture_output=True, text=True)
     for ln in rr.stdout.splitlines():
@@ -1192,6 +1472,7 @@ def norm_host(spec, res):
             if x not in ("nan", "inf", "-inf"):
                 return x      # "NULL" of a pkt argument
             x = float(x)
+        x = float(x)          # the host prints 1e10 as 10000000000, which JSON reads back as an int
         return P.to_single(x) if k == "f32" else x
     ev = []
     for e in res["ev"]:
@@ -1395,6 +1676,16 @@ def _main(a, work):
         raise SpecError("%s does not exist" % src)
     spec_d = json.load(open(a.spec)) if a.spec else {}
     spec = Spec(spec_d, a.function, a.module)
+    hostsrc = src
+    dnames = [c.host for c in spec.callees.values() if c.host_defined]
+    if dnames:       # the TU defines these callees itself: the stub must be the only definition, so the TU's own are renamed (its calls reach the stub)
+        text, counts = rename_definitions(open(src).read(), dnames, {c.host: c.proto for c in spec.callees.values() if c.host_defined})
+        for nm in dnames:
+            if not counts[nm]:
+                raise SpecError("callee %s: \"host_defined\" but %s has no definition of %s (a macro, or a definition inside an included header?)" % (nm, src, nm))
+        hostsrc = os.path.join(work, "host_tu" + os.path.splitext(src)[1])
+        open(hostsrc, "w").write('#line 1 "%s"\n' % src + text)
+        print("  host-defined callee(s) %s: the TU's definition is renamed ac_def_*, the spec's stub is called instead" % ", ".join("%s (%d)" % (nm, counts[nm]) for nm in dnames))
     rn = reloc_names(info, mod)
     # resolve names
     nscratch = 0
@@ -1446,8 +1737,8 @@ def _main(a, work):
                     init_vals.append(((o.label, f.name), rs_.rd_kind(mem, f.kind, o.addr + f.off)))
     srcdir = os.path.dirname(src)
     hc = os.path.join(work, "harness.c")
-    open(hc, "w").write(hs.harness(src, spec.includes, init_vals))
-    exe, auto = build_host(a, hc, work, root, srcdir)
+    open(hc, "w").write(hs.harness(hostsrc, spec.includes, init_vals))
+    exe, auto = build_host(a, hc, work, root, srcdir, [c.host for c in spec.callees.values()])
     if auto:
         print("  host symbols the source references and the spec does not define (generated, trap if called / zero data): %s" % ", ".join(auto))
     cf = os.path.join(work, "cases.txt")

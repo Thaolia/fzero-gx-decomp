@@ -1578,7 +1578,12 @@ void fzgx_pool_primer2(void)
 void fn_3_12D4(void)
 {
     fn_3_12D4_Color color = { 255, 255, 255, 255 };
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL retail loads 600 / 350 from the same pool slots (lfs 76 / 80) */
+    fn_1_53BD8(&color, 320.0f, 240.0f, 600.0f, 350.0f, 0.1f);
+#else
     fn_1_53BD8(&color, 320.0f, 240.0f, 500.0f, 300.0f, 0.1f);
+#endif
 }
 /* fzgx:end fn_3_12D4 */
 
