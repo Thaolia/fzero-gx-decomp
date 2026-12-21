@@ -267,7 +267,7 @@
  {
   "file": "src/rel/main_rel/screen_effect_b_pal56w_regional.c",
   "fn": "fn_1_7AA50",
-  "why": "r340: `c[k].keys[0]` is read just before: the curve has at least one key (retail indexes the same way) | PAL twin screen_effect_b_pal56w_regional.c: same lines 1691-1722 (`c[k].keys[0]` is read in the test just before each `keys[c[k].count - 1]`) | r15 (M-163): the same assumption is wrong in the USA unit (count 0 crashes on LP64); this PAL twin has NO guard yet (open: add the same host-only guard)"
+  "why": "r340: `c[k].keys[0]` is read just before: the curve has at least one key (retail indexes the same way) | PAL twin screen_effect_b_pal56w_regional.c: same lines 1691-1722 (`c[k].keys[0]` is read in the test just before each `keys[c[k].count - 1]`) | r15 (M-163): the same assumption is wrong in the USA unit (count 0 crashes on LP64); this PAL twin has the same host-only guard now (count 0 returns before any keys[count - 1])"
  },
  {
   "file": "src/dol/dvd/regional/dvdfs.c",
