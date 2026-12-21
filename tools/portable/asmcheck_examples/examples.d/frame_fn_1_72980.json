@@ -1,0 +1,41 @@
+{
+ "name": "frame_fn_1_72980",
+ "about": "PAL main_rel: only bl _savegpr_27 / _restgpr_27, r3 kept in r27 (gap 1 in isolation)",
+ "gaps": [
+  1
+ ],
+ "function": "fn_1_72980",
+ "module": "main_rel",
+ "host": "host_frame_demo.c",
+ "host_in_examples": true,
+ "spec": "frame_fn_1_72980.json",
+ "mutations": [
+  {
+   "name": "stride_0x20_0x24",
+   "replace": [
+    [
+     "(char *)p + 0x20 * i",
+     "(char *)p + 0x24 * i"
+    ]
+   ]
+  },
+  {
+   "name": "bound_index",
+   "replace": [
+    [
+     "p->sel * 6 + 5",
+     "p->sel * 6 + 11"
+    ]
+   ]
+  },
+  {
+   "name": "index_argument",
+   "replace": [
+    [
+     "0x20 * i, i)",
+     "0x20 * i, i + 1)"
+    ]
+   ]
+  }
+ ]
+}

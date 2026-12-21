@@ -1,0 +1,38 @@
+{
+ "name": "vi_fn_8001C878",
+ "about": "PAL DOL fn_8001C878 (PAL's VIGetNextField: the retrace-line loop is the out-parameter helper fn_8001C7D4, stubbed with the register values the host reads from __VIRegs) against VIGetNextField of VI_pal42_r1.c: 19,600 cases, no PAL arm needed",
+ "gaps": [],
+ "function": "fn_8001C878",
+ "module": "main",
+ "host": "src/dol/regional/VI_pal42_r1.c",
+ "spec": "vi_fn_8001C878.json",
+ "mutations": [
+  {
+   "name": "adjusted_pos_x",
+   "replace": [
+    [
+     "nextField ^ (HorVer.AdjustedDispPosY & 1)",
+     "nextField ^ (HorVer.AdjustedDispPosX & 1)"
+    ]
+   ]
+  },
+  {
+   "name": "field_bound_le",
+   "replace": [
+    [
+     "getCurrentHalfLine() < CurrTiming->nhlines) ? 1 : 0",
+     "getCurrentHalfLine() <= CurrTiming->nhlines) ? 1 : 0"
+    ]
+   ]
+  },
+  {
+   "name": "hcount_minus_0",
+   "replace": [
+    [
+     "+ ((hcount - 1) / CurrTiming->hlw)",
+     "+ ((hcount - 0) / CurrTiming->hlw)"
+    ]
+   ]
+  }
+ ]
+}

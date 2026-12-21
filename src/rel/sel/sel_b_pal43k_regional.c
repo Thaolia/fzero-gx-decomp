@@ -1243,6 +1243,48 @@ char *lbl_10_data_F00[45] = {
     "PAUSE",
     "ERROR",
 };
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's help / message text table (host-only; retail lbl_10_data_1E80 at .data 0x2080: 34 rows of 6 pointers, 204 relocations, the language
+   index selects the column): English, German, French, Spanish, Italian, Japanese. USA leaves the four middle columns empty or holds GER / FRE / SPA /
+   ITA placeholders, and words rows 4, 5, 6 and 8 of the English column differently; the bytes are the PAL retail strings (Latin-1, Shift-JIS for the
+   sixth column). */
+char *lbl_10_data_1E80[34][6] = {
+    {"This is your original machine. \nEarn your Pilot Points by playing\nand exchange them for the parts. \nCustomize it in your own way. ", "", "", "", "", "\202\240\202\310\202\275\202\276\202\257\202\314\203I\203\212\203W\203i\203\213\203}\203V\203\223\202\305\202\267\201B\n\221\226\215s\202\305\202\340\202\347\202\246\202\351\203p\203C\203\215\203b\203g\203|\203C\203\223\203g\202\360\217W\202\337\202\351\202\306\n\203p\201[\203c\202\314\214\360\212\267\202\252\202\305\202\253\202\334\202\267\201B\n\216\251\225\252\202\276\202\257\202\314\203}\203V\203\223\202\311\203J\203X\203^\203}\203C\203Y\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Your play data and your machine data. ", "", "", "", "", "\202\240\202\310\202\275\202\314\203v\203\214\203C\217\356\225\361\202\306\203I\203\212\203W\203i\203\213\203}\203V\203\223\217\356\225\361\202\305\202\267\201B"},
+    {"", "", "", "", "", "\221\316\220\355\216\322\202\360\225\345\217W\222\206\202\305\202\267\201B\202\265\202\316\202\347\202\255\202\250\221\322\202\277\202\255\202\276\202\263\202\242\201B"},
+    {"Press start.  Waiting for challengers. ", "", "", "", "", "\221\316\220\355\216\322\202\360\225\345\217W\222\206\202\305\202\267\201B\203X\203^\201[\203g\203{\203^\203\223\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Select Game Mode", "W\344hle Spiel-Modus!", "Choisissez un mode de jeu.", "Elige un modo de juego.", "Seleziona modalit\340 di gioco.", "\203\202\201[\203h\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Select a Cup", "W\344hle einen Cup!", "S\351lectionnez une coupe.", "Elige una competici\363n.", "Seleziona coppa.", "\203J\203b\203v\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Select Course", "W\344hle Strecke!", "S\351lectionnez une course.", "Selecciona un circuito.", "Seleziona pista.", "\203R\201[\203X\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Select Course and Ghost. ", "", "", "", "", "\203R\201[\203X\202\314\221I\221\360\202\306\203S\201[\203X\203g\202\314\220\335\222\350\202\360\215s\202\301\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Select a Machine", "W\344hle einen Gleiter!", "S\351lectionnez une machine.", "Elige una nave.", "Seleziona vettura.", "\203}\203V\203\223\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"You can select your machine from F-ZERO GX as you use your NINTENDO GAMECUBE Memory Card. ", "", "", "", "", "\203j\203\223\203e\203\223\203h\201[\203Q\201[\203\200\203L\203\205\201[\203u\201@\203\201\203\202\203\212\201[\203J\201[\203h\202\360\216g\227p\202\267\202\351\202\306F-ZERO GX\202\305\223o\230^\202\265\202\275\203}\203V\203\223\202\252\221I\221\360\202\305\202\253\202\334\202\267\201B"},
+    {"You can select the original machine as you purchase the F-ZERO LICENSE CARD. ", "", "", "", "", "F-ZERO\203\211\203C\203Z\203\223\203X\203J\201[\203h\202\360\215w\223\374\202\267\202\351\202\306\201A\203I\203\212\203W\203i\203\213\203}\203V\203\223\202\252\221I\221\360\202\305\202\253\202\334\202\267\201B"},
+    {"No Ghost", "", "", "", "", "\203S\201[\203X\203g\202\306\221\316\220\355\202\265\202\334\202\271\202\361"},
+    {"Ghost Bit Faster Than Your Best Time", "", "", "", "", "\216\251\214\310\203x\203X\203g\203^\203C\203\200\202\346\202\350\217\255\202\265\221\254\202\242\203S\201[\203X\203g\202\305\202\267"},
+    {"Fastest Ghost by each Machine", "", "", "", "", "\203}\203V\203\223\225\312\202\314\215\305\221\254\203S\201[\203X\203g\202\305\202\267"},
+    {"Top Ranking Ghost", "", "", "", "", "\203\211\203\223\203L\203\223\203O1\210\312\202\314\203S\201[\203X\203g\202\305\202\267"},
+    {"Battle with Staff Ghost", "", "", "", "", "\203X\203^\203b\203t\203S\201[\203X\203g\202\305\202\267"},
+    {"Race Mode", "", "", "", "", "\203\214\201[\203X\203\202\201[\203h"},
+    {"Time Attack Mode", "", "", "", "", "\203^\203C\203\200\203A\203^\203b\203N\203\202\201[\203h"},
+    {"A total of 30 machines in each race. \nRace for the top position on each course. ", "", "", "", "", "\221S30\221\344\202\252\217o\221\226\202\265\201A\202P\202\302\202\314\203R\201[\203X\202\305\217\207\210\312\202\360\213\243\202\242\202\334\202\267\201B\n\212e\203R\201[\203X\202\305\202P\210\312\202\360\226\332\216w\202\265\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"A total of 30 machines in each race. \n\tPlayers can race against each other in versus play. \n \tYou can skip the versus play by selecting the mode \n\t while stepping on the breaks. \n", "", "", "", "", "\221S30\221\344\202\252\217o\221\226\202\265\201A\202P\202\302\202\314\203R\201[\203X\202\305\217\207\210\312\202\360\213\243\202\242\202\334\202\267\201B\n\t /bcfff200/\201u\203v\203\214\203C\203\204\201[\223\257\216m\202\314\221\316\220\355\203v\203\214\203C\201v/bcffffff/\202\340\211\302\224\134\202\305\202\267\201B\n\t \203u\203\214\201[\203L\202\360\223\245\202\361\202\276\217\363\221\324\202\305\203\202\201[\203h\202\360\214\210\222\350\202\267\202\351\202\306/bcfff200/\t\201u\221\316\220\355\202\360\203L\203\203\203\223\203Z\203\213\201v/bcffffff/\202\305\202\253\202\334\202\267\201B\n"},
+    {"Compete by yourself for the Best Total of certain laps. \n\tSelect either solo or against the ghost.\n", "", "", "", "", "\203R\201[\203X\202\360\213K\222\350\216\374\211\361\221\226\215s\202\265\201A\202\273\202\314\203g\201[\203^\203\213\203^\203C\203\200\202\360\213\243\202\242\202\334\202\267\201B\n\t/bcfff200/\201u\222P\223\306\221\226\215s\201E\203S\201[\203X\203g\203J\201[\221\316\220\355\201v/bcffffff/\202\314\202\242\202\270\202\352\202\251\202\360\221I\202\327\202\334\202\267\201B\n"},
+    {"You can join the Internet Ranking with your password. \n", "", "", "", "", "\203p\203X\203\217\201[\203h\202\311\202\346\202\351/bcfff200/\201u\203l\203b\203g\203\211\203\223\203L\203\223\203O\201v/bcffffff/\202\340\212J\215\303\222\206\202\305\202\267\201B\n"},
+    {"VS BATTLE\nNo computers. \n\tSingle play will be a normal race with computers. \n", "", "", "", "", "\202u\202r\201@\202a\202`\202s\202s\202k\202d\202\305\202\267\201B\n\203R\203\223\203s\203\205\201[\203^\202\315\216Q\211\301\202\265\202\334\202\271\202\361\201B\n\t\202P\220l\203v\203\214\203C\202\315\222\312\217\355\202\314\203\214\201[\203X\202\311\202\310\202\350\202\334\202\267\201B\n"},
+    {"EMPTY", "", "", "", "", "EMPTY"},
+    {"Two or more Controllers are needed. ", "2 oder mehr Controller werden ben\366tigt.", "Au moins deux manettes sont n\351cessaires.", "Se necesitan dos o m\341s mandos.", "Sono necessari due o pi\371 controller.", "2\202\302\210\310\217\343\202\314\203R\203\223\203g\203\215\201[\203\211\202\252\225K\227v\202\305\202\267\201B"},
+    {"%dPlayers", "", "", "", "", "%d\220l\221\316\220\355"},
+    {"RECORDS", "REKORD", "RECORD", "R\311CORDS", "RECORD", "RECORDS"},
+    {"This is a password for internet ranking.", "Dies ist ein Passwort f\374r die Internet-Bestenliste.", "Mot de passe pour le classement sur Internet.", "\311sta es una contrase\361a para la clasificaci\363n en Internet.", "Questa \350 una password per la classifica internet.", "\202\261\202\352\202\315\203C\203\223\203^\201[\203l\203b\203g\203\211\203\223\203L\203\223\203O\227p\203p\203X\203\217\201[\203h\202\305\202\267"},
+    {"There is no data. ", "Keine Daten vorhanden.", "Aucune donn\351e.", "No hay datos.", "Non ci sono dati.", "\203f\201[\203^\202\252\202\240\202\350\202\334\202\271\202\361\201B"},
+    {"This data is incorrect.", "Die Daten sind nicht korrekt.", "Les donn\351es sont incorrectes.", "Los datos no son v\341lidos.", "Questi dati non sono corretti.", "\225s\220\263\202\310\203f\201[\203^\202\305\202\267\201B"},
+    {"You haven't beaten the set time.", "Du hast die vorgegebene Zeit nicht unterboten.", "Vous n'avez pas battu le temps imparti.", "No has mejorado el tiempo establecido.", "Non hai battuto il tempo impostato.", "\213K\222\350\203^\203C\203\200\202\311\222B\202\265\202\304\202\242\202\334\202\271\202\361\201B"},
+    {"Machine", "Gleiter", "Machine", "Nave", "Vettura", "\203}\203V\203\223\201@\201@"},
+    {"Pilot", "Pilot", "Pilote", "Piloto", "Pilota", "\203p\203C\203\215\203b\203g"},
+    {"\203\262 Clear \203\264 Sort \203\244 %s", "\203\262 L\366schen \203\264 Sortieren \203\244 %s", "\203\262 Effacer \203\264 Trier \203\244 %s", "\203\262 Borrar \203\264 Ordenar \203\244 %s", "\203\262 Cancella \203\264 Scegli \203\244 %s", "\203\262 \203N\203\212\203A \203\264 \203\134\201[\203g \203\244 %s"},
+};
+#else
 char *lbl_10_data_1E80[34][6] = {
     {"This is your original machine. \nEarn your Pilot Points by playing\nand exchange them for the parts. \nCustomize it in your own way. ", "", "", "", "", "\x82\xA0\x82\xC8\x82\xBD\x82\xBE\x82\xAF\x82\xCC\x83I\x83\x8A\x83W\x83i\x83\x8B\x83}\x83V\x83\x93\x82\xC5\x82\xB7\x81" "B\n\x91\x96\x8Ds\x82\xC5\x82\xE0\x82\xE7\x82\xA6\x82\xE9\x83p\x83" "C\x83\x8D\x83" "b\x83g\x83|\x83" "C\x83\x93\x83g\x82\xF0\x8FW\x82\xDF\x82\xE9\x82\xC6\n\x83p\x81[\x83" "c\x82\xCC\x8C\xF0\x8A\xB7\x82\xAA\x82\xC5\x82\xAB\x82\xDC\x82\xB7\x81" "B\n\x8E\xA9\x95\xAA\x82\xBE\x82\xAF\x82\xCC\x83}\x83V\x83\x93\x82\xC9\x83J\x83X\x83^\x83}\x83" "C\x83Y\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81" "B"},
     {"Your play data and your machine data. ", "", "", "", "", "\x82\xA0\x82\xC8\x82\xBD\x82\xCC\x83v\x83\x8C\x83" "C\x8F\xEE\x95\xF1\x82\xC6\x83I\x83\x8A\x83W\x83i\x83\x8B\x83}\x83V\x83\x93\x8F\xEE\x95\xF1\x82\xC5\x82\xB7\x81" "B"},
@@ -1279,6 +1321,7 @@ char *lbl_10_data_1E80[34][6] = {
     {"Pilot", "GER Pilot", "FRE Pilot", "SPA Pilot", "ITA Pilot", "\x83p\x83" "C\x83\x8D\x83" "b\x83g"},
     {"\x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "GER \x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "FRE \x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "SPA \x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "ITA \x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "\x83\xB2 \x83N\x83\x8A\x83" "A \x83\xB4 \x83\\\x81[\x83g \x83\xA4 %s"},
 };
+#endif
 char *lbl_10_data_21F8[6][6] = {
     {"MUTE CITY", "", "", "", "", "MUTE CITY"},
     {"AEROPOLIS", "", "", "", "", "AEROPOLIS"},
@@ -1290,6 +1333,51 @@ char *lbl_10_data_21F8[6][6] = {
 #ifdef FZGX_PAL_PADS
 u8 fzgx_gap_pal_o_lbl_10_data_2CDC[528] = {1};
 #endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's mode / class / cup name table (host-only; retail lbl_10_data_2CDC at .data 0x2EEC: 37 rows of 6 pointers, followed in the same retail
+   object by the 16-byte colour array that the host keeps as lbl_10_data_3054): English, German, French, Spanish, Italian, Japanese. USA carries a
+   language tag ("Mode Select GER") in the four middle columns and the short English class names ("Novice"); the bytes are the PAL retail strings
+   (the class rows already end in "CLASS" / "KLASSE" / "CATEGORIA", which is why PAL's rank screen prints them through "[ %s ]"). */
+char *lbl_10_data_2CDC[37][6] = {
+    {"SELECT MODE", "W\304HLE MODUS!", "CHOIX DU MODE", "ELIGE MODO", "SELEZ. MODALIT\300", "\203\202\201[\203h\203Z\203\214\203N\203g"},
+    {"VS Battle", "VERSUS-MODUS", "VS.", "MULTIJUGADOR", "TESTA A TESTA", "VS\203o\203g\203\213"},
+    {"Grand Prix", "GRAND PRIX", "GRAND PRIX", "GRAND PRIX", "GRAN PREMIO", "\203O\203\211\203\223\203v\203\212"},
+    {"Time Attack", "ZEITFAHREN", "CONTRE-LA-MONTRE", "CONTRARRELOJ", "SFIDA A TEMPO", "\203^\203C\203\200\203A\203^\203b\203N"},
+    {"Practice", "TRAINING", "ENTRAINEMENT", "ENTRENAMIENTO", "PRATICA", "\203v\203\211\203N\203e\203B\203X"},
+    {"Story", "STORY", "AVENTURE", "HISTORIA", "STORIA", "\203X\203g\201[\203\212\201["},
+    {"Customize", "EXTRAS", "PERSONNALISATION", "PERSONALIZAR", "PERSONALIZZA", "\203J\203X\203^\203}\203C\203Y"},
+    {"Options", "OPTIONEN", "OPTIONS", "OPCIONES", "OPZIONI", "\203I\203v\203V\203\207\203\223"},
+    {"Replay", "REPLAY", "REVOIR UNE COURSE", "REPETICI\323N", "REPLAY", "\203\212\203v\203\214\203C"},
+    {"Pilot Profiles", "Pilot Profiles GER", "Pilot Profiles FRA", "Pilot Profiles SPA", "Pilot Profiles ITA", "\203v\203\215\203t\203B\201[\203\213"},
+    {"Race\201iAC\201j", "Race\201iAC\201j", "Race\201iAC\201j", "Race\201iAC\201j", "Race\201iAC\201j", "\203\214\201[\203X\201iAC\201j"},
+    {"TimeAttack\201iAC\201j", "TimeAttack\201iAC\201j", "TimeAttack\201iAC\201j", "TimeAttack\201iAC\201j", "TimeAttack\201iAC\201j", "\203^\203C\203\200\203A\203^\203b\203N\201iAC\201j"},
+    {"One Course", "One Course", "One Course", "One Course", "One Course", "1\203R\201[\203X\203\214\201[\203X"},
+    {"", "", "", "", "", "1\203R\201[\203X\203\214\201[\203X"},
+    {"", "", "", "", "", "VS\203o\203g\203\213"},
+    {"%d Players", "%d Players GER", "%d Players FRA", "%d Players SPA", "%d Players ITA", "\203v\203\214\203C\203\204\201[ %d"},
+    {"%d Cars", "%d Cars GER", "%d Cars FRA", "%d Cars SPA", "%d Cars ITA", "\203J\201[\203G\203\223\203g\203\212 %d"},
+    {"NOVICE CLASS", "EINSTEIGER-KLASSE", "CATEGORIE DEBUTANT", "CATEGOR\355A PRINCIPIANTE", "CATEGORIA PRINCIPIANTE", "\203m\201[\203r\203X"},
+    {"STANDARD CLASS", "FORTGESCHRITTENER-KLASSE", "CATEGORIE STANDARD", "CATEGOR\355A NORMAL", "CATEGORIA STANDARD", "\203X\203^\203\223\203_\201[\203h"},
+    {"EXPERT CLASS", "PROFI-KLASSE", "CATEGORIE EXPERT", "CATEGOR\355A EXPERTO", "CATEGORIA ESPERTO", "\203G\203L\203X\203p\201[\203g"},
+    {"MASTER CLASS", "EXPERTE-KLASSE", "CATEGORIE MAITRE", "CATEGOR\355A CAMPE\363N", "CATEGORIA CAMPIONE", "\203}\203X\203^\201["},
+    {"Gachinko", "Gachinko GER", "Gachinko FRA", "Gachinko SPA", "Gachinko ITA", "\203K\203`\203\223\203R"},
+    {"Course Select", "Course Select GER", "Course Select FRA", "Course Select SPA", "Course Select ITA", "\203R\201[\203X\203Z\203\214\203N\203g"},
+    {"ALL Cup", "ALL Cup GER", "ALL Cup FRA", "ALL Cup SPA", "ALL Cup ITA", "\202\272\202\361\202\271\202\361\202\275\202\255\203J\203b\203v"},
+    {"Ruby Cup", "Rubin-Cup", "Coupe Rubis", "Copa Rub\355", "Coppa Rubino", "\203\213\203r\201[\203J\203b\203v"},
+    {"Sapphire Cup", "Saphir-Cup", "Coupe Saphir", "Copa Zafiro", "Coppa Zaffiro", "\203T\203t\203@\203C\203A\203J\203b\203v"},
+    {"Emerald Cup", "Smaragd-Cup", "Coupe Emeraude", "Copa Esmeralda", "Coppa Smeraldo", "\203G\203\201\203\211\203\213\203h\203J\203b\203v"},
+    {"Diamond Cup", "Diamant-Cup", "Coupe Diamant", "Copa Diamante", "Coppa Diamante", "\203_\203C\203\204\203\202\203\223\203h\203J\203b\203v"},
+    {"AX Cup", "AX-Cup", "Coupe AX", "Copa AX", "Coppa AX", "AX\203J\203b\203v"},
+    {"Ac Cup", "Ac Cup GER", "Ac Cup FRA", "Ac Cup SPA", "Ac Cup ITA", "\203A\201[\203P\201[\203h\203J\203b\203v80"},
+    {"Ac Cup", "Ac Cup GER", "Ac Cup FRA", "Ac Cup SPA", "Ac Cup ITA", "\203A\201[\203P\201[\203h\203J\203b\203v50"},
+    {"Ac", "Ac GER", "Ac FRA", "Ac SPA", "Ac ITA", "\203A\201[\203P\201[\203h\203J\203b\203v30"},
+    {"Whf Cup", "Whf Cup GER", "Whf Cup FRA", "Whf Cup SPA", "Whf Cup ITA", "WHF\203J\203b\203v"},
+    {"E3-0", "", "", "", "", "E3 1\203R\201[\203X\203\214\201[\203X\227p"},
+    {"E3-1", "", "", "", "", "E3 VS\227p"},
+    {"Machine Select", "Machine Select GER", "Machine Select FRA", "Machine Select SPA", "Machine Select ITA", "\203}\203V\203\223\203Z\203\214\203N\203g"},
+    {"Machine Config", "Machine Config GER", "Machine Config FRA", "Machine Config SPA", "Machine Config ITA", "\203}\203V\203\223\203R\203\223\203t\203B\203O"},
+};
+#else
 char *lbl_10_data_2CDC[37][6] = {
     {"Mode Select", "Mode Select GER", "Mode Select FRA", "Mode Select SPA", "Mode Select ITA", "\x83\x82\x81[\x83h\x83Z\x83\x8C\x83N\x83g"},
     {"VS Battle", "VS Battle GER", "VS Battle FRA", "VS Battle SPA", "VS Battle ITA", "VS\x83o\x83g\x83\x8B"},
@@ -1329,6 +1417,7 @@ char *lbl_10_data_2CDC[37][6] = {
     {"Machine Select", "Machine Select GER", "Machine Select FRA", "Machine Select SPA", "Machine Select ITA", "\x83}\x83V\x83\x93\x83Z\x83\x8C\x83N\x83g"},
     {"Machine Config", "Machine Config GER", "Machine Config FRA", "Machine Config SPA", "Machine Config ITA", "\x83}\x83V\x83\x93\x83R\x83\x93\x83t\x83" "B\x83O"},
 };
+#endif
 u32 lbl_10_data_3054[4] = {0xFF00FF, 0xFF0000FF, 0xFFFF, 0xFFFF00FF};
 char *lbl_10_data_4AF8[29][6] = {
     {"Now Loading. \n\tDo not pull out the Memory Card. \n\tIt can damage the file. \n", "Now Loading GER", "Now Loading FRA", "Now Loading SPA", "Now Loading ITA", "\x83\x8D\x81[\x83h\x92\x86\x82\xC5\x82\xB7\x81" "B\n\x83\x81\x83\x82\x83\x8A\x81[\x83J\x81[\x83h\x82\xF0\x94\xB2\x82\xA9\x82\xC8\x82\xA2\x82\xC5\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81" "B\n\x83t\x83@\x83" "C\x83\x8B\x82\xAA\x89\xF3\x82\xEA\x82\xE9\x82\xB1\x82\xC6\x82\xAA\x82\xA0\x82\xE8\x82\xDC\x82\xB7\x81" "B\n"},
@@ -8607,7 +8696,13 @@ void fn_10_21E30(void) {
     fn_1_50164((void *)&packet, 116.0f, 92.0f, 32.0f, 28.0f);
     fn_1_141338(rank, 320, 240, 45, 1.0f);
     }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL prints the class row through the same "[ %s ]" as the rank row (retail lbl_10_data_6A78 + 0, read by both sprintf calls): its class names
+       already end in CLASS. Host-only; the retail frame and register differences of this function are not written. */
+    sprintf(text, "[ %s ]", lbl_10_data_2CDC[classRows[cls]][lang]);
+#else
     sprintf(text, "[ %s CLASS ]", lbl_10_data_2CDC[classRows[cls]][lang]);
+#endif
     fn_1_49410();
     fn_1_494DC(8);
     fn_1_49738(fn_1_5233C);

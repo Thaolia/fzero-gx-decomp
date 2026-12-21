@@ -665,6 +665,15 @@ ResultRow lbl_15_data_132C[6][4] = {
         {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 120.0f, -1, "TOTAL ATTACK", "NONE"}},
     },
 };
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char *lbl_15_data_1C80[6][6];
+extern char *lbl_15_data_1D50[6][4];
+extern char *lbl_15_data_1DB4[6];
+extern char *lbl_15_data_1DD4[6];
+extern s16 lbl_15_data_1DEC[6];
+extern char *lbl_15_data_1E6C[6];
+extern char *lbl_15_data_1ECC[6];
+#else
 char *lbl_15_data_1C80[6][6] = {
     {"ALL CUP", "RUBY CUP", "SAPPHIRE CUP", "EMERALD CUP", "DIAMOND CUP", "AX CUP"},
     {"GER", "GER", "GER", "GER", "GER", NULL},
@@ -686,6 +695,7 @@ char *lbl_15_data_1DD4[6] = {"KM/H", "KM/H", "KM/H", "KM/H", "KM/H", "KM/H"};
 s16 lbl_15_data_1DEC[6] = {700, 1100, 1500, 1900, 2300, 2700};
 char *lbl_15_data_1E6C[6] = {"CONGRATULATIONS!!", "CONGRATULATIONS!!(GER)", "CONGRATULATIONS!!(FRA)", "CONGRATULATIONS!!(SPA)", "CONGRATULATIONS!!(ITA)", "CONGRATULATIONS!!"};
 char *lbl_15_data_1ECC[6] = {"YOU GOT", "YOU GOT(GER)", "YOU GOT(FRA)", "YOU GOT(SPA)", "YOU GOT(ITA)", "YOU GOT"}; /* Keep phase-local coordinate homes; the scan, easing and clamp inputs are separate locals. */
+#endif
 void fn_15_537C(void);
 void fn_15_545C(void);
 const u8 fzgx_gap_lbl_15_rodata_1A0[400] = {1};  /* stands for the strings / literals the other functions of the TU put here */

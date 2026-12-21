@@ -1,0 +1,46 @@
+{
+ "name": "host_defined_fn_1_72980",
+ "about": "gap 1 in isolation: the host TU DEFINES the callee fn_80073778 (the example's own edit of host_frame_demo.c); with \"host_defined\" the stub replaces it (H8 gap 1)",
+ "gaps": [
+  "h8:1"
+ ],
+ "function": "fn_1_72980",
+ "module": "main_rel",
+ "host": "host_frame_demo.c",
+ "host_in_examples": true,
+ "spec": "frame_fn_1_72980.json",
+ "host_edit": [
+  [
+   "extern void fn_80073778(void *element, int index);",
+   "extern void fn_80073778(void *element, int index);\nvoid fn_80073778(void *element, int index) { *(int *)element = index; }"
+  ]
+ ],
+ "spec_patch": {
+  "callees": {
+   "fn_80073778": {
+    "host_defined": true,
+    "proto": "void fn_80073778(void *element, int index)"
+   }
+  }
+ },
+ "mutations": [
+  {
+   "name": "stride_0x20_0x24",
+   "replace": [
+    [
+     "(char *)p + 0x20 * i",
+     "(char *)p + 0x24 * i"
+    ]
+   ]
+  },
+  {
+   "name": "index_argument",
+   "replace": [
+    [
+     "0x20 * i, i)",
+     "0x20 * i, i + 1)"
+    ]
+   ]
+  }
+ ]
+}

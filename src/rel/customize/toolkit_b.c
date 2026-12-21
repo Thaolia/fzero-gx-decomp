@@ -1490,6 +1490,12 @@ __declspec(section ".fzgxpool") static void fn_3_1D338_fzgx_pool_prime9(void) {
 
 #pragma opt_propagation off
 static inline f32 fn_3_1D338_operand(f32 right, f32 left) { return left * right; }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_3_1D5DC): the four button labels of the list window (kinds 1 and 2) go through fn_1_4CF3C with a maximum width of 133 (PAL .rodata
+   0x788 + 0x1FC = 0x984 holds 0x43050000), and the font setup before them runs for languages 0 to 4 only (retail tests `cmpwi 5; beq; bge; cmpwi 0; bge`):
+   a negative or a language above 5 skips it, where USA's default arm runs it. */
+extern void fn_1_4CF3C(const char *, f32, ...);
+#endif
 void fn_3_1D338(s16 kind) {
     struct fn_3_1D338_sprite sprite;
     u32 v29;
@@ -1696,6 +1702,18 @@ f30 = clamped;
         fn_1_49410();
         fn_1_495C8(9);
         fn_1_4955C(0.6666666865348816f, 0.6666666865348816f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        switch (lbl_3_bss_F0.unk_A) {
+        case 5:
+            break;
+        case 0: case 1: case 2: case 3: case 4:
+            fn_1_49590(0.5f);
+            fn_1_4955C(0.46666666865348816f, 0.6666666865348816f);
+            break;
+        default:
+            break;
+        }
+#else
         switch (lbl_3_bss_F0.unk_A) {
         case 5:
             break;
@@ -1705,6 +1723,7 @@ f30 = clamped;
             fn_1_4955C(0.46666666865348816f, 0.6666666865348816f);
             break;
         }
+#endif
         fn_1_496FC(100.0f, 216.0f);
         fn_1_4954C(80.0f);
         if (!fn_1_A5DC4()) {
@@ -1715,7 +1734,11 @@ f30 = clamped;
         if (kind == 2) {
             fn_1_495A0(0.20000000298023224f);
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_4CF3C((const char *)fn_3_2B750(11, lbl_3_bss_F0.unk_A), 133.0f);
+#else
         fn_1_4AE0C((const char *)fn_3_2B750(11, lbl_3_bss_F0.unk_A));
+#endif
         if (!fn_1_A5DC4()) {
             fn_1_49738(fn_3_240DC);
         } else {
@@ -1726,7 +1749,11 @@ f30 = clamped;
         if (kind == 2) {
             fn_1_495A0(0.20000000298023224f);
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_4CF3C((const char *)fn_3_2B750(12, lbl_3_bss_F0.unk_A), 133.0f);
+#else
         fn_1_4AE0C((const char *)fn_3_2B750(12, lbl_3_bss_F0.unk_A));
+#endif
         if (!fn_1_A5DC4()) {
             fn_1_49738(fn_3_240DC);
         } else {
@@ -1735,7 +1762,11 @@ f30 = clamped;
         fn_1_496FC(400.0f, 216.0f);
         fn_1_4954C(80.0f);
         fn_1_495A0(1.0f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_4CF3C((const char *)fn_3_2B750(13, lbl_3_bss_F0.unk_A), 133.0f);
+#else
         fn_1_4AE0C((const char *)fn_3_2B750(13, lbl_3_bss_F0.unk_A));
+#endif
         if (!fn_1_A5DC4()) {
             fn_1_49738(fn_3_240DC);
         } else {
@@ -1744,7 +1775,11 @@ f30 = clamped;
         fn_1_496FC(550.0f, 216.0f);
         fn_1_4954C(80.0f);
         fn_1_495A0(1.0f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_4CF3C((const char *)fn_3_2B750(14, lbl_3_bss_F0.unk_A), 133.0f);
+#else
         fn_1_4AE0C((const char *)fn_3_2B750(14, lbl_3_bss_F0.unk_A));
+#endif
     }
 }
 
@@ -3597,13 +3632,37 @@ void fn_3_21300(s16 arg0, s16 arg1, s16 arg2) {
     fn_1_49514(FONT_COLOR_WORD_AT(&loc_1C));
     fn_1_4AE0C((const char *)fn_3_2B750(22, v0));
     STATE();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_496FC((v40 + 30), v42);
+#else
     fn_1_496FC((v40 + 41), v42);
+#endif
     fn_1_4954C(10.0f);
     fn_1_49748(1.0f);
     loc_18 = fn_3_21300_color334[0];
     fn_1_49514(FONT_COLOR_WORD_AT(&loc_18));
     fn_1_4AE0C((const char *)fn_3_2B750(32, v0));
     STATE();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL (retail fn_3_215BC): the "32" label is at x + 30 (USA 41); x offset 98 / 92 / 87 for language 5 / 0 / any other; the name and the kind text are one fn_1_4CF3C call, format
+       "%s(%s)" (PAL .data 0x86D0), maximum width 111 (PAL .rodata 0x788 + 0x370 = 0xAF8 holds 0x42DE0000); language 5 reads the kind text of language 0 */
+    if (lbl_3_bss_F0.unk_A == 5) fn_1_496FC((v40 + 98), v42);
+    else if (lbl_3_bss_F0.unk_A == 0) fn_1_496FC((v40 + 92), v42);
+    else fn_1_496FC((v40 + 87), v42);
+    fn_1_4954C(10.0f);
+    fn_1_49748(1.0f);
+    loc_14 = fn_3_21300_color338[0];
+    fn_1_49514(FONT_COLOR_WORD_AT(&loc_14));
+    {
+        struct fn_3_21300_Entry *entry = (struct fn_3_21300_Entry *)&lbl_3_bss_7E6F0;
+        entry += *(s16 *)&lbl_3_bss_20.pad_2E[0x94];
+        switch (entry->unk_2) {
+        case 0: fn_1_4CF3C("%s(%s)", 111.0f, (const char *)fn_3_2B750(33, v0), (const char *)fn_3_2B750(26, (s16)(v0 == 5 ? 0 : v0))); break;
+        case 1: fn_1_4CF3C("%s(%s)", 111.0f, (const char *)fn_3_2B750(33, v0), (const char *)fn_3_2B750(28, (s16)(v0 == 5 ? 0 : v0))); break;
+        case 2: fn_1_4CF3C("%s(%s)", 111.0f, (const char *)fn_3_2B750(33, v0), (const char *)fn_3_2B750(30, (s16)(v0 == 5 ? 0 : v0))); break;
+        }
+    }
+#else
     switch (lbl_3_bss_F0.unk_A) {
     default:
     case 5:
@@ -3627,6 +3686,7 @@ void fn_3_21300(s16 arg0, s16 arg1, s16 arg2) {
         case 2: fn_1_4AE0C((const char *)(((u8 *)fn_3_21300__fzgx_pool_data_lbl_3_data_3D50_E38.v)), fn_3_2B750(30, 0)); break;
         }
     }
+#endif
     STATE();
     switch (p_lbl_3_bss_F0->unk_A) {
     default:
@@ -3944,6 +4004,10 @@ f32 fzgx_fn_3_225F8_prime394(void) { return 153.0f; }
 f32 fzgx_fn_3_225F8_prime398(void) { return 277.0f; }
 #pragma section code_type ".text"
 #pragma opt_common_subs off
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_3_2295C): the item name goes through fn_1_4CF3C with a maximum width of 73 (PAL .rodata 0x788 + 0x3AC = 0xB34 holds 0x42920000). */
+extern void fn_1_4CF3C(const char *, f32, ...);
+#endif
 void fn_3_225F8(s32 arg0, s32 arg1, s32 arg2) {
     struct fn_3_225F8_lbl_3_rodata_768 *p_lbl_3_rodata_768;
     u8 *p_lbl_3_bss_7E084;
@@ -4174,7 +4238,11 @@ void fn_3_225F8(s32 arg0, s32 arg1, s32 arg2) {
                 case 2: loc_54.a[0] = 0xA312; break;
                 case 3: loc_54.a[0] = 0xA314; break;
             }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            fn_1_4CF3C((const char *)fn_1_F8DC4(category, v0, loc_14), 73.0f);
+#else
             fn_1_4AE0C((const char *)fn_1_F8DC4(category, v0, loc_14));
+#endif
             PF(4) = (s32)v54;
             PF(8) = textY;
             PF(12) = 11.0f;
@@ -4857,10 +4925,8 @@ void fn_3_23A1C(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4) {
   fn_1_49410();
   fn_1_495C8(1);
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-  switch(p_lbl_3_bss_F0->unk_A) {
-  case 5: fn_1_4955C(0.5416666865348816f,0.5416666865348816f); break;
-  default: fn_1_4955C(0.4583333432674408f,0.5416666865348816f); break;
-  }
+  if (p_lbl_3_bss_F0->unk_A >= 5) fn_1_4955C(0.5416666865348816f,0.5416666865348816f);
+  else fn_1_4955C(0.4583333432674408f,0.5416666865348816f);
 #else
   switch(p_lbl_3_bss_F0->unk_A) {
   case 5: default: fn_1_4955C(0.5416666865348816f,0.5416666865348816f); break;
@@ -5138,10 +5204,8 @@ void fn_3_24138(u32 arg0, u32 arg1, u32 arg2) {
         fn_1_4965C(2);
         fn_1_4955C(0.4583333432674408f, 0.4583333432674408f);
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-        switch (p_lbl_3_bss_F0->unk_A) {
-        case 5: fn_1_496FC(216.0f, 127.0f); break;
-        default: fn_1_496FC(197.0f, 127.0f); break;
-        }
+        if (p_lbl_3_bss_F0->unk_A >= 5) fn_1_496FC(216.0f, 127.0f);
+        else fn_1_496FC(197.0f, 127.0f);
 #else
         switch (p_lbl_3_bss_F0->unk_A) {
         case 5: default: fn_1_496FC(216.0f, 127.0f); break;
@@ -5161,10 +5225,8 @@ void fn_3_24138(u32 arg0, u32 arg1, u32 arg2) {
         fn_1_4965C(2);
         fn_1_4955C(0.4583333432674408f, 0.4583333432674408f);
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-        switch (p_lbl_3_bss_F0->unk_A) {
-        case 5: fn_1_496FC(269.0f, 127.0f); break;
-        default: fn_1_496FC(250.0f, 127.0f); break;
-        }
+        if (p_lbl_3_bss_F0->unk_A >= 5) fn_1_496FC(269.0f, 127.0f);
+        else fn_1_496FC(250.0f, 127.0f);
 #else
         switch (p_lbl_3_bss_F0->unk_A) {
         case 5: default: fn_1_496FC(269.0f, 127.0f); break;
@@ -6360,14 +6422,10 @@ fn_1_49514(FONT_COLOR_WORD_AT(&color0));
 fn_1_4AE0C((const char *)FN_3_273F4_FMT_S, fn_1_14EEC4(cfg->unk_18, buf, mode));
 fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-switch (state->unk_A) {
-case 5:
+if (state->unk_A >= 5)
 fn_1_496FC(FN_3_273F4_POOL(pool, unk_5BC), FN_3_273F4_POOL(pool, unk_5B4));
-break;
-default:
+else
 fn_1_496FC(FN_3_273F4_POOL(pool, unk_5C0), FN_3_273F4_POOL(pool, unk_5B4));
-break;
-}
 #else
 switch (state->unk_A) {
 default:
@@ -6385,14 +6443,10 @@ fn_1_49514(FONT_COLOR_WORD_AT(&color1));
 fn_1_4AE0C((const char *)fn_3_2B750(0x20, mode));
 fn_1_49410(); fn_1_495B0(0x80000000); fn_1_4965C(2); fn_1_4955C(FN_3_273F4_POOL(pool, unk_1C), FN_3_273F4_POOL(pool, unk_1C)) ;
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-switch (state->unk_A) {
-case 5:
+if (state->unk_A >= 5)
 fn_1_496FC(FN_3_273F4_POOL(pool, unk_404), FN_3_273F4_POOL(pool, unk_5B4));
-break;
-default:
+else
 fn_1_496FC(FN_3_273F4_POOL(pool, unk_5C4), FN_3_273F4_POOL(pool, unk_5B4));
-break;
-}
 #else
 switch (state->unk_A) {
 default:
@@ -8234,6 +8288,11 @@ static void fzgx_pool_prime_634(f32 *out) { *out = 56.35000228881836f; }
 #pragma section code_type ".fzgxpool"
 static void fzgx_pool_prime_638(f32 *out) { *out = 9.449999809265137f; }
 #pragma section code_type ".text"
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_3_2AE74): the three label lines go through fn_1_4CF3C with a maximum width of 322 (PAL .rodata 0x788 + 0x6A8 = 0xE30 holds 0x43A10000) and the
+   mode word of fn_1_13ABA8 at the end has its field one bit lower (0x2800 -> 0x2400, as in emblem.c PAL_VALUE). */
+extern void fn_1_4CF3C(const char *, f32, ...);
+#endif
 void fn_3_2AAF4(void) {
     Obj_3_bss_F0 *p_lbl_3_bss_F0;
     struct fn_3_2AAF4_lbl_3_rodata_768 *p_lbl_3_rodata_768;
@@ -8368,16 +8427,28 @@ void fn_3_2AAF4(void) {
             fn_1_4955C(0.48627451062202454f, 0.6117647290229797f);
             break;
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        switch ((s16)v9) {
+        case 0: fn_1_4CF3C((const char *)fn_3_2B750(18, v0), 322.0f); break;
+        case 1: fn_1_4CF3C((const char *)fn_3_2B750(19, v0), 322.0f); break;
+        case 2: fn_1_4CF3C((const char *)fn_3_2B750(20, v0), 322.0f); break;
+        }
+#else
         switch ((s16)v9) {
         case 0: fn_1_4AE0C((const char *)fn_3_2B750(18, v0)); break;
         case 1: fn_1_4AE0C((const char *)fn_3_2B750(19, v0)); break;
         case 2: fn_1_4AE0C((const char *)fn_3_2B750(20, v0)); break;
         }
+#endif
         v9++;
     }
     fn_1_133DBC(1);
     fn_1_134AD4();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_13ABA8(0x24000000);
+#else
     fn_1_13ABA8(0x28000000);
+#endif
 }
 #undef FLT
 #undef BYTE

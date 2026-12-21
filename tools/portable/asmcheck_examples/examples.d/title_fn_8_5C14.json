@@ -1,0 +1,36 @@
+{
+ "name": "title_fn_8_5C14",
+ "about": "PAL title: language code tables, 209 instructions with loops, 8 x ~1200 cases",
+ "function": "fn_8_5C14",
+ "module": "title",
+ "host": "src/rel/title/title.c",
+ "include": [
+  "src/rel/title"
+ ],
+ "spec_script": "make_title_fn_8_5C14_spec.py",
+ "script_args": [
+  "--random",
+  "100"
+ ],
+ "script_roots": true,
+ "mutations": [
+  {
+   "name": "german_table_a_shorter",
+   "replace": [
+    [
+     "63, 65},",
+     "61, 65},"
+    ]
+   ]
+  },
+  {
+   "name": "symbol_table_shorter",
+   "replace": [
+    [
+     "FIND_CODE(key, title_pal_code_f, 22, title_pal_res_f)",
+     "FIND_CODE(key, title_pal_code_f, 18, title_pal_res_f)"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "name": "sprite_buf_fn_1_4FC50_56w",
+ "about": "PAL fn_1_4FC50 (packet add with an explicit format): the count is compared with the capacity; the host accepts the packets 0x400..0x5FF like retail",
+ "function": "fn_1_4FC50",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sprite_pal56w_regional.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "spritebuf_fn_1_4FC50.json",
+ "mutations": [
+  {
+   "name": "initial_capacity_0x400",
+   "replace": [
+    [
+     "u32 lbl_1_data_1C500 = 0x600;",
+     "u32 lbl_1_data_1C500 = 0x400;"
+    ]
+   ],
+   "expect": {
+    "rc": 1,
+    "text": "INITIAL cap.v: retail 1536   host 1024"
+   }
+  }
+ ]
+}

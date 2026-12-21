@@ -1,0 +1,92 @@
+{
+ "name": "font_fn_1_4B1D4_whole_tu",
+ "about": "the same function against the WHOLE repository TU src/rel/main_rel/font.c (no cut copy): its six callees are defined by that TU (two of them in #if arms), so each spec entry is \"host_defined\"; 300 cases (H8 gap 1)",
+ "gaps": [
+  "h8:1"
+ ],
+ "function": "fn_1_4B1D4",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/font.c",
+ "host_real": true,
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "gen_script": "make_font_fn_1_4B1D4.py",
+ "gen_args": [
+  "--font-c",
+  "{host_root}/src/rel/main_rel/font.c",
+  "--rot",
+  "1",
+  "--cases",
+  "300"
+ ],
+ "tool_args": [
+  "--max-cases",
+  "20000"
+ ],
+ "spec_patch": {
+  "objects": {
+   "rodata": {
+    "c_decl": null
+   }
+  },
+  "callees": {
+   "fn_1_499BC": {
+    "host_defined": true
+   },
+   "fn_1_49B70": {
+    "host_defined": true
+   },
+   "fn_1_49794": {
+    "host_defined": true
+   },
+   "fn_1_4A140": {
+    "host_defined": true
+   },
+   "fn_1_4E3D0": {
+    "host_defined": true
+   },
+   "fn_1_4E440": {
+    "host_defined": true
+   }
+  }
+ },
+ "mutations": [
+  {
+   "name": "latin_0xA0_0xA1",
+   "replace": [
+    [
+     "if ((u16)c >= 0xA0) {",
+     "if ((u16)c >= 0xA1) {"
+    ]
+   ]
+  },
+  {
+   "name": "image_test_inverted",
+   "replace": [
+    [
+     "font->image != -1 && (latin",
+     "font->image == -1 && (latin"
+    ]
+   ]
+  },
+  {
+   "name": "upper_plus_one",
+   "replace": [
+    [
+     "c = (u8)fn_1_4E3D0((u8)c);\n        }\n#else",
+     "c = (u8)fn_1_4E3D0((u8)c) + 1;\n        }\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "result_minus_two",
+   "replace": [
+    [
+     "return -1.0f;",
+     "return -2.0f;"
+    ]
+   ]
+  }
+ ]
+}

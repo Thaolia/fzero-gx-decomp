@@ -1971,6 +1971,68 @@
    "min_sev": "high",
    "expect_head_silent": true,
    "note": "screen_effect_b.c before 2a36d98e (rule A, `C-alias`): `fzgx_pool_native_lbl_1_data_1DCF0_control` carries no offset in its name; it sits after `..._gap_0[173]` of `uptr` (0x2B4 retail bytes) and before `..._gap_2C0`, i.e. at 1DCF0 + 0x2B4 = retail `lbl_1_data_1DFA4` (0xC bytes, ends at the next anchor). fn_1_7ACDC writes the course id through `CourseState *control = &copy.view` (the local bound to the copy's address is followed), 28 functions read `lbl_1_data_1DFA4`. Fixed text: `FZGX_OWNER` + a `#define` over the real object under `#else`: 0 rows on HEAD."
+  },
+  {
+   "id": "pal_differs-r14-gapA",
+   "tool": "pal_differs",
+   "kind": "script",
+   "script": "pal_differs.py",
+   "class": "gap: pal_differs twin_unlisted",
+   "request": "M-160 round 14 (H2)",
+   "fix": "03af40b0",
+   "pre": "fdc843ae",
+   "files": [
+    "tools/portable/pal_differs.py"
+   ],
+   "args": [
+    "--selftest",
+    "gap A"
+   ],
+   "keys": [
+    "unrecognized arguments: --selftest"
+   ],
+   "pre_exit": [
+    2
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^FAIL "
+   ],
+   "head_exit": [
+    0
+   ],
+   "note": "fdc843ae (round 13, tool version 5): pal_differs.py judged only the symbols the PAL table lists, so a function that a unit or fragment lists (no row) but whose PAL twin differs (customize fn_3_12D4: 500 / 300 in USA, 600 / 350 in PAL) was in no table and needed no triage verdict; the section `twin_unlisted`, the triage lookup of its entries, summary.differs_without_arm.by_set and the stale check of a table of another tool version came with tool version 6. The synthetic cases of `--selftest 'gap A'` (twin_candidates, twin_entry, apply_triage on a twin_unlisted entry, without_arm, asm_digest of paltwin functions, format_problem) need no tree; the pre-fix tool has no --selftest at all, so the pre-fix half only shows that the cases are new. The proof that they fail on the old tool for the right reason is the same cases run in the old module's namespace (the old apply_triage answers `no row of that name pair` for a twin_unlisted entry); `pre` is the last commit of round 13 and `fix` is PENDING until the commit that adds the tool exists (witness.py --resolve-pending SHA)"
+  },
+  {
+   "id": "pal_differs-r14-gapB",
+   "tool": "pal_differs",
+   "kind": "script",
+   "script": "pal_differs.py",
+   "class": "gap: pal_differs digest fill",
+   "request": "M-160 round 14 (H2)",
+   "fix": "03af40b0",
+   "pre": "fdc843ae",
+   "files": [
+    "tools/portable/pal_differs.py"
+   ],
+   "args": [
+    "--selftest",
+    "gap B"
+   ],
+   "keys": [
+    "unrecognized arguments: --selftest"
+   ],
+   "pre_exit": [
+    2
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^FAIL "
+   ],
+   "head_exit": [
+    0
+   ],
+   "note": "fdc843ae (round 13, tool version 5): adding a triage entry took four runs (add it with \"asm\": \"0\", run, read `the retail asm changed (entry 0, now XXXX)`, paste the digest, run again). Tool version 6 has `--fill-digests OUT` (writes only the `asm` field of the entries whose digest is blank, prints every entry filled, refuses a triage file in another json layout). `--selftest 'gap B'` runs the synthetic cases (blank digest with and without the option, fill_digests keeps every other byte, another layout refused); the pre-fix tool has no --selftest, so the pre-fix half only shows that the cases are new (the old module's answer to a blank digest is the stale message without the option hint). `fix` is PENDING until the commit that adds the tool exists (witness.py --resolve-pending SHA)"
   }
  ],
  "no_witness": {

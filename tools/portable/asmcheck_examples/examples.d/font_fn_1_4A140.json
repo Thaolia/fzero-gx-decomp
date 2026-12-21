@@ -1,0 +1,44 @@
+{
+ "name": "font_fn_1_4A140",
+ "about": "PAL main_rel: character advance; in no symbols.txt (found through the asm listing); retail-only __cvt_fp2unsigned call dropped by normalize (gaps 3, 4)",
+ "gaps": [
+  3,
+  4
+ ],
+ "function": "fn_1_4A140",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/font.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec_script": "make_font_fn_1_4A140_spec.py",
+ "mutations": [
+  {
+   "name": "run_0x86FF_0x86FE",
+   "replace": [
+    [
+     "if (ch >= 0x86A0 && ch <= 0x86FF) {",
+     "if (ch >= 0x86A0 && ch <= 0x86FE) {"
+    ]
+   ]
+  },
+  {
+   "name": "font_33_wrong_table",
+   "replace": [
+    [
+     "case 33: entry = fzgx_pal_kern_16E0; break;",
+     "case 33: entry = fzgx_pal_kern_17B8; break;"
+    ]
+   ]
+  },
+  {
+   "name": "kern_shift_16_15",
+   "replace": [
+    [
+     "adv = ((u32)(s32)entry->x << 16) | (u32)(s32)entry->width;",
+     "adv = ((u32)(s32)entry->x << 15) | (u32)(s32)entry->width;"
+    ]
+   ]
+  }
+ ]
+}

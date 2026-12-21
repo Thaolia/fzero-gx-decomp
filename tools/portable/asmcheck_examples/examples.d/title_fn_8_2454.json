@@ -1,0 +1,31 @@
+{
+ "name": "title_fn_8_2454",
+ "about": "PAL title: float argument from .rodata, a call guarded by a branch",
+ "function": "fn_8_2454",
+ "module": "title",
+ "host": "src/rel/title/title.c",
+ "include": [
+  "src/rel/title"
+ ],
+ "spec": "title_fn_8_2454.json",
+ "mutations": [
+  {
+   "name": "guard_2_3",
+   "replace": [
+    [
+     "fn_8006CE1C(lbl_8_rodata_C);\n    if (lbl_1_bss_7031C.unk_6 != 2) {",
+     "fn_8006CE1C(lbl_8_rodata_C);\n    if (lbl_1_bss_7031C.unk_6 != 3) {"
+    ]
+   ]
+  },
+  {
+   "name": "float_argument",
+   "replace": [
+    [
+     "fn_8006CE1C(lbl_8_rodata_C);\n    if (lbl_1_bss_7031C.unk_6 != 2) {",
+     "fn_8006CE1C(lbl_8_rodata_C + 1.0f);\n    if (lbl_1_bss_7031C.unk_6 != 2) {"
+    ]
+   ]
+  }
+ ]
+}

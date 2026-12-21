@@ -77,12 +77,24 @@ files (its pointer words are not named: `pool-unread`). A name that symbols.txt 
 signatures; `--no-update` never lists them) is located in the split objects of config.json (`split_data_symbols`: unit range start + symbol offset) and
 the row is `recovered`: equal reads add the cosmetic `recovered` (never counted as equivalent by pal_differs.py), unequal reads are a `pool-value`
 marked `(recovered)`. `--rows` prints, under each verdict, the load rows judged different or unreadable.
+Positions (round 15). Two references to objects of other names are the SAME object by where it lies (`same_place`; nothing is read, so the kinds stay out of
+pal_differs' EQUIVALENT_KINDS / INITIAL_KINDS): `label-offset` (both are one (symbol, offset) of a name BOTH symbols.txt list: a label USA puts inside a function
+or a table is the container plus an addend in PAL), `bss-shift` (a variable of .bss / .sbss / .sbss2, whose file has no bytes) / `pos-shift` (an object of a section
+with bytes, which are not compared) / `callee-shift` (a call to a function), each when the ANCHORS on both sides of it moved by the delta of the two positions
+(anchors: names both versions list, PAL's including the split objects, main.elf and a name PAL suffixed with its address, `X_801A9C10`; the stretch between them
+then has the same extent). ONE anchor of that delta is not enough: PAL's extra object may lie before the position or after it. Refused when both versions size
+the object and the sizes differ, when PAL lists another object inside the USA extent, for names of the DOL without an address in their name that no file, main.elf
+included, lists (`gx` of USA is `__GXData` of PAL: not paired unless both anchors agree). A DOL name that ends in its own address (`lbl_801A9DF8`, `X_801A9C10`,
+`fn_80022BF4`) is placed by it, its section from the unit ranges of build/<V>/splits/splits.txt; `fn_N_ADDR` of a REL likewise. A load or store through a held base
+whose displacement differs is judged by the two addresses it reaches (`addis r9,r7,2 ; lha r7,-32668(r9)` against `12388(r9)`). `line`: an `li rN,LINE` that is
+an argument of the next call, when another argument register of that call holds the address of a string naming a source file (`__FILE__, __LINE__`).
 Branch targets are not compared one by one (the offsets differ whenever sizes do): a structural difference shows as an opcode difference.
 Register differences are counted, not proved equivalent: `regalloc` can hide a value-flow change, as docs/MWCC_IDIOMS.md says of
 register-only near-misses; read it with the instruction count in mind.
 Exit status: 0, 2 usage / missing input.
 """
 import argparse
+import bisect
 import difflib
 import glob
 import json
@@ -112,6 +124,8 @@ NO_DEST = re.compile(r"^(st|cmp|b|mt|tw|dcb|icb|sync|isync|eieio|psq_st)")
 SECTION_ORDER = [".text", ".ctors", ".dtors", ".rodata", ".data", ".bss"]      # fallback; splits.txt lists the real order
 READABLE = (".rodata", ".data", ".sdata", ".sdata2")      # sections whose bytes a retail file holds and a verdict can read (bss has none)
 LOAD_FORMAT = {"lfs": ">f", "lfd": ">d"}                  # how a load's bytes read for the report (the others print as hex)
+ARGUMENT_REGISTERS = frozenset(f"r{n}" for n in range(3, 11))
+VARIABLES = (".bss", ".sbss", ".sbss2")                   # sections the files hold no bytes of: only the position of an object can say it is the same one
 CONSTANT = (".rodata", ".sdata2")                         # of those, the ones the game never writes: equal bytes there are equal values
 
 
@@ -175,6 +189,7 @@ class Symbols:
 
     def __init__(self, path):
         self.by_name = {}
+        self.dol_ranges = None      # callable -> [(start, end, section)] of the DOL of this version: set only for main.dol's symbols, it enables the address-suffixed names
         self.recover = None         # callable -> {name: (section, address, size or None)}, set by Version / open_ext; read once, on the first miss
         if not path.exists():
             return
@@ -192,7 +207,28 @@ class Symbols:
         if e is not None:
             return e
         m = re.match(r"^(?:lbl|jumptable|gap)_\d+_(text|rodata|data|bss)_([0-9A-F]+)$", name)
-        return (f".{m[1]}", int(m[2], 16), None) if m else None
+        if m:
+            return (f".{m[1]}", int(m[2], 16), None)
+        m = re.match(r"^fn_\d+_([0-9A-F]+)$", name)
+        if m:
+            return (".text", int(m[1], 16), None)
+        return self.dol_suffixed(name)
+
+    def dol_suffixed(self, name):
+        """(section, address, None) of a name of main.dol that ends in its own absolute address (`lbl_801A9DF8`, `AreWeInitialized_801A9C10`,
+        `@1_80124E60`: dtk names an object after its address when it has no name of its own or its name is taken), else None. The section is the one
+        whose unit range holds the address (build/<V>/splits/splits.txt of this version), or of both ranges around a gap; any other address is not placed."""
+        m = DOL_SUFFIX.match(name)
+        if not m or self.dol_ranges is None:
+            return None
+        if callable(self.dol_ranges):
+            self.dol_ranges = self.dol_ranges()
+        address = int(m[1], 16)
+        i = bisect.bisect_right(self.dol_ranges, (address, float("inf"), "")) - 1
+        if i < 0:
+            return None
+        here, after = self.dol_ranges[i], self.dol_ranges[i + 1] if i + 1 < len(self.dol_ranges) else None
+        return (here[2], address, None) if address < here[1] or after and here[2] == after[2] else None      # a gap between two units of one section is that section
 
     def recovered_entry(self, name):
         """(section, address, size or None) of a name symbols.txt does not list but a retail split object defines (see split_data_symbols), else None.
@@ -201,13 +237,25 @@ class Symbols:
             self.recover = self.recover()
         return self.recover.get(name) if self.recover else None
 
+    def recovered_table(self):
+        """{name: (section, address, size or None)} of the names the split objects define (see split_data_symbols), read once."""
+        if callable(self.recover):
+            self.recover = self.recover()
+        return self.recover or {}
+
     def object_containing(self, section, offset, limit=65536):
         """(name, start, size) of the innermost symbol of symbols.txt with a known size that holds `offset` of `section`, else None."""
-        best = None
-        for n, (sec, a, size) in self.by_name.items():
-            if sec == section and size and a <= offset < a + size and size <= limit and (best is None or size < best[2]):
-                best = (n, a, size)
-        return best
+        cache, memo = self.__dict__.setdefault("_sized", {}), self.__dict__.setdefault("_contained", {})
+        if section not in cache:
+            cache[section] = [(n, a, size) for n, (sec, a, size) in self.by_name.items() if sec == section and size]
+        key = (section, offset, limit)
+        if key not in memo:
+            best = None
+            for n, a, size in cache[section]:
+                if a <= offset < a + size and size <= limit and (best is None or size < best[2]):
+                    best = (n, a, size)
+            memo[key] = best
+        return memo[key]
 
     def at(self, section, offset, only=None):
         """(name, offset inside it) of the symbol of `section` (None: any section, for the absolute addresses of the DOL) that starts at or before
@@ -240,6 +288,61 @@ class Symbols:
     def section_offset(self, name, addend):
         e = self.entry(name)
         return None if e is None else (e[0], e[1] + addend)
+
+
+class Layout:
+    """How two versions moved the objects of one module's data sections. An ANCHOR is a name both versions give an object of one section (symbols.txt, the
+    split objects and main.elf for PAL's, a name PAL suffixed with its address `X_801A9C10` for USA's `X`), unless both versions size it and the sizes differ.
+    Sorted by USA address, each anchor carries its delta (PAL address - USA address). A USA position and a PAL position that differ by delta D are
+    one object when the anchor before it and the anchor after it both moved by D too (`shifted`): the stretch between them has the same extent in both
+    versions. With ONE anchor of that delta the position is ambiguous: PAL's extra object may lie before it or after it (USA `lbl_801A6990` of
+    PAD is PAL's `lbl_801A9E48` by the anchor before it and `lbl_801A9E4C` by the anchor after it), so it is not paired."""
+
+    def __init__(self, usa, pal):
+        table = dict(pal.recovered_table())
+        table.update(pal.by_name)
+        for name, (sec, address, size) in list(table.items()):
+            base = name[:-9]
+            if name.endswith(f"_{address:08X}") and base not in table:
+                table[base] = (sec, address, size)      # PAL's `X_801A9C10`: the project's own name X plus the address dtk added
+        rows = {}
+        for name, (sec, a, size) in usa.by_name.items():
+            other = table.get(name)
+            if other is None or other[0] != sec or (size and other[2] and size != other[2]):
+                continue
+            rows.setdefault(sec, {}).setdefault(a, set()).add(other[1] - a)
+        self.anchors = {sec: sorted((a, next(iter(d))) for a, d in by.items() if len(d) == 1) for sec, by in rows.items()}
+        self._keys = {sec: [a for a, _ in rows_] for sec, rows_ in self.anchors.items()}
+        starts = {}
+        for sec, address, _size in table.values():
+            starts.setdefault(sec, set()).add(address)
+        self.pal_starts = {sec: sorted(v) for sec, v in starts.items()}
+
+    def around(self, section, address):
+        """((usa address, delta) of the nearest anchor at or before `address`, the same of the nearest after it); None for a side that has none."""
+        rows = self.anchors.get(section)
+        if not rows:
+            return None, None
+        i = bisect.bisect_right(self._keys[section], address)
+        return (rows[i - 1] if i > 0 else None), (rows[i] if i < len(rows) else None)
+
+    def crowded(self, section, start, size, at):
+        """True when a PAL object (any name symbols.txt or the split objects give) other than the one at `at` starts inside (start, start + size): the
+        extent a USA object of `size` bytes has is not free in PAL. Nothing is said without a size, or about an object PAL does not list."""
+        if not size:
+            return False
+        rows = self.pal_starts.get(section, [])
+        i = bisect.bisect_right(rows, start)
+        while i < len(rows) and rows[i] < start + size:
+            if rows[i] != at:
+                return True
+            i += 1
+        return False
+
+    def shifted(self, section, usa_address, pal_address):
+        """True when the anchors on both sides of `usa_address` moved by exactly pal_address - usa_address."""
+        before, after = self.around(section, usa_address)
+        return bool(before and after and before[1] == after[1] == pal_address - usa_address)
 
 
 class Rel:
@@ -331,6 +434,8 @@ class Dol:
 
 SYMTAB_LINE = re.compile(r"^([0-9a-f]{8})\s+([gw])\s+(?:\S\s+)?(\.[\w.]+)\s+([0-9a-f]{8})\s+(?:\.hidden\s+)?(\S+)$")      # objdump -t, a global symbol
 SPLIT_RANGE = re.compile(r"^\s+(\.\w+)\s+start:0x([0-9A-Fa-f]+)")
+DOL_RANGE = re.compile(r"^\s+(\.\w+)\s+start:0x([0-9A-Fa-f]+)\s+end:0x([0-9A-Fa-f]+)")
+DOL_SUFFIX = re.compile(r"^.+_(8[0-9A-F]{7})$")
 CODE_SECTIONS = (".text", ".init")
 
 
@@ -365,7 +470,22 @@ def split_data_symbols(root, version, module, objdump):
             t = SYMTAB_LINE.match(line)
             if t and base is not None and t[3] in base and t[3] not in CODE_SECTIONS and not t[5].startswith((".", "gap_")):
                 out.setdefault(t[5], (t[3], base[t[3]] + int(t[1], 16), int(t[4], 16) or None))
+    elf = root / "build" / version / "main.elf"
+    if module == "main" and elf.exists():         # the linked DOL knows the names the splits do not carry (PAL's `__GXData` is USA's `gx`)
+        for line in subprocess.run([objdump, "-t", str(elf)], capture_output=True, text=True).stdout.splitlines():
+            t = SYMTAB_LINE.match(line)
+            if t and t[3] not in CODE_SECTIONS and not t[5].startswith((".", "gap_")):
+                out.setdefault(t[5], (t[3], int(t[1], 16), int(t[4], 16) or None))
     return out
+
+
+def dol_ranges(root, version):
+    """[(start, end, section)] of every unit range of the DOL of `version` (build/<V>/splits/splits.txt), sorted; [] when the file is missing."""
+    path = root / "build" / version / "splits" / "splits.txt"
+    if not path.exists():
+        return []
+    out = [(int(m[2], 16), int(m[3], 16), m[1]) for m in map(DOL_RANGE.match, path.read_text(errors="replace").splitlines()) if m]
+    return sorted(out)
 
 
 def splits_order(path):
@@ -402,6 +522,8 @@ class Version:
         self.units = [u for u in units if u["code_size"]]
         self.symbols = Symbols(cdir / "symbols.txt")
         self.symbols.recover = lambda: split_data_symbols(root, version, module, objdump)
+        if module == "main":
+            self.symbols.dol_ranges = lambda: dol_ranges(root, version)
         self.order = splits_order(cdir / "splits.txt")
         self.live, self.missing, self.funcs, self.where = set(), [], {}, {}
         for u in self.units:
@@ -1100,6 +1222,12 @@ class Judge:
             if self.same_object(su[0], su[1] + int(mu_[1]), sp[0], sp[1] + int(mp_[1]), rel_u, rel_p):
                 cos["object-shift-mut"] += 1
                 return
+        if u.mnem == p.mnem and (load_form(u) is not None or u.mnem in STORES) and mu_ and mp_ and mu_[2] in bu and mp_[2] in bp:
+            su, sp = bu[mu_[2]], bp[mp_[2]]      # another displacement from a held base: the two addresses may still be one object that moved
+            kind = self.same_place((su[0], su[1] + int(mu_[1])), (sp[0], sp[1] + int(mp_[1])), rel_u, rel_p)
+            if kind:
+                cos[kind] += 1
+                return
         au_ = re.match(r"^r\d+,(r\d+),(-?\d+)$", u.ops) if u.mnem == "addi" else None
         ap_ = re.match(r"^r\d+,(r\d+),(-?\d+)$", p.ops) if p.mnem == "addi" else None
         if au_ and ap_ and au_[1] in bu and ap_[1] in bp and rel_u and rel_p:
@@ -1511,7 +1639,78 @@ class Judge:
                 data = self.read_upto(self.pal, rel, target[0], target[1], 128)
                 if data is not None and re.search(rb"\.(c|cpp|h)$", data.split(b"\0")[0]):
                     return True
+        return self.line_with_file_argument(fn, i, rel, held)
+
+    def line_with_file_argument(self, fn, i, rel, held):
+        """The `li rN,LINE` at `i` is an argument of the next call (rN is not written before it) and another argument register of that call holds the address of a
+        string that names a source file: `__FILE__, __LINE__` as arguments, the string loaded earlier than line_immediate's window looks (fn_1_B800C)."""
+        dest = re.match(r"^(r\d+)\b", fn.ins[i].ops)
+        if not dest or dest[1] not in ARGUMENT_REGISTERS:
+            return False
+        for j in range(i + 1, min(i + 17, len(fn.ins))):
+            ins = fn.ins[j]
+            if ins.mnem == "bl" and ins.reloc:
+                for reg, (sym, add) in held[j].items():
+                    if reg == dest[1] or reg not in ARGUMENT_REGISTERS:
+                        continue
+                    data = self.read_upto(self.pal, rel, sym, add, 128)
+                    if data is not None and re.search(rb"\.(c|cpp|h)$", data.split(b"\0")[0]):
+                        return True
+                return False
+            if BRANCH.match(ins.mnem) or dest[1] in writes_of(ins):
+                return False
         return False
+
+    def layout(self, syms_u, syms_p):
+        cache = self.__dict__.setdefault("_layouts", {})
+        key = (id(syms_u), id(syms_p))
+        if key not in cache:
+            cache[key] = Layout(syms_u, syms_p)
+        return cache[key]
+
+    def containers(self, side, ver, rel, at):
+        """{(name, offset)}: the ways a reference can be spelled by a name BOTH versions list: its own (symbol, addend) and the sized symbol of symbols.txt
+        that holds its address with the offset inside it (USA names a label inside a function or a table `lbl_8006D2AC`; PAL only lists the container and
+        the call is `lbl_8006D24C+0x60`)."""
+        got = self.locate(side, ver, rel, at)
+        if got is None or got[5]:
+            return set()
+        (sec, address), syms = got[0], got[2]
+        out = {at} if at[0] in syms.by_name else set()
+        hit = syms.object_containing(sec, address, 1 << 24)
+        if hit:
+            out.add((hit[0], address - hit[1]))
+        return out
+
+    def same_place(self, at_u, at_p, rel_u, rel_p):
+        """The cosmetic kind under which two references to different names are one object by where it lies, else None. Nothing is read: these are
+        statements about the layout and the project's own names, never counted as equivalent by pal_differs.py.
+          label-offset   both are the same (symbol, offset) of a name both versions list: a label inside a bigger object in one version is the container
+                         plus an addend in the other (`containers`); the two objects must not be sized differently where both versions give a size
+          bss-shift      a variable (.bss / .sbss: no bytes in the files) whose delta equals that of the anchors on both sides of it (Layout.shifted)
+          pos-shift      the same for an object of a section that has bytes, the bytes not compared
+          callee-shift   the same for a call to a function: PAL's address is USA's plus the delta of the functions on both sides of it"""
+        lu, lp = self.locate("usa", self.usa, rel_u, at_u), self.locate("pal", self.pal, rel_p, at_p)
+        if lu is None or lp is None or lu[5] or lp[5] or (lu[2] is self.usa.symbols) != (lp[2] is self.pal.symbols):
+            return None
+        if lu[4] and lp[4] and lu[4] != lp[4]:
+            return None         # two objects of other sizes
+        common = self.containers("usa", self.usa, rel_u, at_u) & self.containers("pal", self.pal, rel_p, at_p)
+        for name, _off in common:
+            su, sp = lu[2].by_name.get(name), lp[2].by_name.get(name)
+            if su and sp and su[0] == sp[0] and not (su[2] and sp[2] and su[2] != sp[2]):
+                return "label-offset"
+        (sec_u, addr_u), (sec_p, addr_p) = lu[0], lp[0]
+        if sec_u != sec_p:
+            return None
+        layout = self.layout(lu[2], lp[2])
+        inside = at_u[1] == 0 or lu[4] and 0 <= at_u[1] < lu[4]
+        start = addr_u - at_u[1] if inside else addr_u      # where the USA object starts: a reference past the end of its label (a base plus a big offset) is a position of its own
+        if sec_u not in CODE_SECTIONS and layout.crowded(sec_p, addr_p - (addr_u - start), lu[4] if inside else None, addr_p):
+            return None         # PAL lists another object inside the extent the USA object has (a function may hold labels: only data is checked)
+        if not layout.shifted(sec_u, addr_u, addr_p):
+            return None
+        return "callee-shift" if sec_u in CODE_SECTIONS else "bss-shift" if sec_u in VARIABLES else "pos-shift"
 
     def pool_base_proved(self, u, p):
         """The `lis`/`addi` pair at self._at names another object in each version and the whole-object compare did not equate them (a
@@ -1578,6 +1777,10 @@ class Judge:
             self.renamed.add((su, sp))
             return True
         if callee:
+            kind = self.same_place((su, au), (sp, ap), rel_u, rel_p)
+            if kind:
+                cos[kind] += 1
+                return True
             real.append(f"call target differs: {su}{au or ''} (usa)  =>  {sp}{ap or ''} (pal), not twins")
             return False
         # a data reference by another name or addend: same bytes in the two files?
@@ -1600,6 +1803,10 @@ class Judge:
                 return True
         if u.mnem in ("lis", "addi") and rel_u and rel_p and eu and ep and self.pool_base_proved(u, p):
             cos[self.kind("pool-shift", eu, ep)] += 1
+            return True
+        kind = self.same_place((su, au), (sp, ap), rel_u, rel_p)
+        if kind:
+            cos[kind] += 1
             return True
         where = f" [usa {eu[0]}:{eu[1]:#x}, pal {ep[0]}:{ep[1]:#x}, delta {ep[1] - eu[1]:+#x}]" if eu and ep and eu[0] == ep[0] else ""
         real.append(f"data reference differs: {u.text} {su}+{au:#x}  =>  {p.text} {sp}+{ap:#x}{where}"
@@ -1631,6 +1838,7 @@ def open_ext(root, module, pal_version, usa_version):
             syms = Symbols(root / "config" / version / "symbols.txt")
             objdump = str(root / "build" / "binutils" / "powerpc-eabi-objdump")
             syms.recover = lambda v=version, o=objdump: split_data_symbols(root, v, "main", o)
+            syms.dol_ranges = lambda v=version: dol_ranges(root, v)
             out[side] = (syms, Dol(path))
     return out
 
@@ -1824,10 +2032,11 @@ def _synthetic_cases(m):
     f32 = lambda *xs: b"".join(struct.pack(">f", x) for x in xs)
     cases = []
 
-    def run(name, rows_u, rows_p, names_u, names_p, data_u, data_p, expect, needle, module="synthetic", recover_p=None, foreign=None):
+    def run(name, rows_u, rows_p, names_u, names_p, data_u, data_p, expect, needle, module="synthetic", recover_p=None, foreign=None, ranges_p=None, absent=""):
         img = lambda d: d if hasattr(d, "_find") or hasattr(d, "pointer") else _Image(d)
         ver_p = Ver(names_p, module)
         ver_p.symbols.recover = recover_p       # names symbols.txt omits that a split object defines (Symbols.recovered_entry)
+        ver_p.symbols.dol_ranges = ranges_p     # [(start, end, section)] of the DOL: enables the names that end in their own address (only the new tool has the attribute)
         args = (ver_p, Ver(names_u, module), {}, (img(data_u), img(data_p)))
         try:
             judge = m.Judge(*args, None, foreign)       # foreign: {"usa" | "pal": name -> (Symbols, image)}, an older copy of the tool has no such parameter
@@ -1836,7 +2045,7 @@ def _synthetic_cases(m):
         cos, real = judge.judge(fn("u", rows_u), fn("p", rows_p))
         verdict = "REAL" if real else "COSMETIC" if cos else "IDENTICAL"
         text = " ".join(real) + " " + " ".join(cos)
-        cases.append((name, expect, needle, verdict == expect and needle in text, verdict, text[:160]))
+        cases.append((name, expect, needle, verdict == expect and needle in text and not (absent and absent in text), verdict, text[:160]))
 
     lbl = lambda at: {"lbl_pool": (".rodata", at, 16)}
     # PAL re-laid the pool: the same label at the same displacement holds another constant (customize fn_3_1C44C: 441 -> 446)
@@ -1960,6 +2169,91 @@ def _synthetic_cases(m):
         foreign={"usa": fr({".data": b"\0" * 0x10 + w32(5)})["usa"], "pal": fr({".data": b"\0" * 0x10 + w32(6)})["pal"]})
     run("label of another module, equal value", fvar(), fvar(), {}, {}, own, own, "IDENTICAL", "",
         foreign={"usa": fr({".data": b"\0" * 0x10 + w32(5)})["usa"], "pal": fr({".data": b"\0" * 0x10 + w32(5)})["pal"]})
+    # round 15. A reference to a variable (.bss: no bytes in the files) is one object when the stretch around it moved as a whole: the anchors (names both
+    # versions list) on both sides carry the same delta as the reference, or one anchor does and the USA objects between it and the variable are listed
+    varef = lambda sym: [("lis r30,0", ("R_PPC_ADDR16_HA", sym, 0)), ("addi r30,r30,0", ("R_PPC_ADDR16_LO", sym, 0)), ("lwz r0,0(r30)", None), ("blr", None)]
+    anchors = lambda a, b, size=4: {"anchor_a": (".bss", a, size), "anchor_b": (".bss", b, size)}
+    run("bss variable moved with both anchors", varef("lbl_1_bss_110"), varef("lbl_1_bss_210"),
+        {**anchors(0x100, 0x120), "lbl_1_bss_110": (".bss", 0x110, 4)}, anchors(0x200, 0x220), {}, {}, "COSMETIC", "bss-shift")
+    run("bss variable, anchors moved by another delta", varef("lbl_1_bss_110"), varef("lbl_1_bss_210"),
+        {**anchors(0x100, 0x120), "lbl_1_bss_110": (".bss", 0x110, 4)}, anchors(0x200, 0x230), {}, {}, "REAL", "data reference differs")
+    run("bss variable, no anchor after it", varef("lbl_1_bss_110"), varef("lbl_1_bss_210"),
+        {"anchor_a": (".bss", 0x100, 4), "lbl_1_bss_110": (".bss", 0x110, 4)}, {"anchor_a": (".bss", 0x200, 4)}, {}, {}, "REAL", "data reference differs")
+    run("bss variable of another size in each version", varef("lbl_1_bss_110"), varef("lbl_1_bss_210"),
+        {**anchors(0x100, 0x120), "lbl_1_bss_110": (".bss", 0x110, 4)}, {**anchors(0x200, 0x220), "lbl_1_bss_210": (".bss", 0x210, 8)}, {}, {}, "REAL", "data reference differs")
+    run("bss variable, PAL lists another object inside its extent", varef("lbl_1_bss_110"), varef("lbl_1_bss_210"),
+        {**anchors(0x100, 0x120), "lbl_1_bss_110": (".bss", 0x110, 8)}, {**anchors(0x200, 0x220), "lbl_other": (".bss", 0x214, 4)}, {}, {}, "REAL", "data reference differs")
+    # one anchor of its delta is not enough: PAL's extra object may lie before the variable or after it (PAD: USA lbl_801A6990 is PAL's ..9E48 by the anchor
+    # before it and ..9E4C by the anchor after it). Neither is paired.
+    run("bss variable, only the anchor before it moved alike: ambiguous", varef("lbl_1_bss_104"), varef("lbl_1_bss_204"),
+        {"anchor_a": (".bss", 0x100, 4), "lbl_1_bss_104": (".bss", 0x104, 4), "anchor_b": (".bss", 0x110, 4)},
+        {**anchors(0x200, 0x214), "lbl_1_bss_204": (".bss", 0x204, 4)}, {}, {}, "REAL", "data reference differs")
+    run("bss variable, only the anchor after it moved alike: ambiguous", varef("lbl_1_bss_104"), varef("lbl_1_bss_208"),
+        {"anchor_a": (".bss", 0x100, 4), "lbl_1_bss_104": (".bss", 0x104, 4), "anchor_b": (".bss", 0x110, 4)},
+        {**anchors(0x200, 0x214), "lbl_1_bss_208": (".bss", 0x208, 4)}, {}, {}, "REAL", "data reference differs")
+    # an object of a section that has bytes: the same rule by position, the bytes (which differ here) are not what it says
+    dvar = lambda sym: [("lis r30,0", ("R_PPC_ADDR16_HA", sym, 0)), ("addi r30,r30,0", ("R_PPC_ADDR16_LO", sym, 0)), ("blr", None)]
+    danch = lambda a, b: {"anchor_a": (".data", a, 4), "anchor_b": (".data", b, 4)}
+    run("data object moved with both anchors, other bytes", dvar("lbl_1_data_104"), dvar("lbl_1_data_204"),
+        {"anchor_a": (".data", 0x100, 4), "lbl_1_data_104": (".data", 0x104, 4), "anchor_b": (".data", 0x120, 4)}, danch(0x200, 0x220),
+        {".data": b"\1" * 0x300}, {".data": b"\2" * 0x300}, "COSMETIC", "pos-shift")
+    run("data object, the anchor after it moved by another delta", dvar("lbl_1_data_104"), dvar("lbl_1_data_204"),
+        {"anchor_a": (".data", 0x100, 4), "lbl_1_data_104": (".data", 0x104, 4), "anchor_b": (".data", 0x120, 4)}, danch(0x200, 0x228),
+        {".data": b"\1" * 0x300}, {".data": b"\2" * 0x300}, "REAL", "data reference differs")
+    # a displacement from a held base: addis r9,r7,2 ; lha ...(r9): the two addresses are the same variable when the stretch moved alike
+    held = lambda disp: [("lis r7,0", ("R_PPC_ADDR16_HA", "lbl_1_bss_1000", 0)), ("addi r7,r7,0", ("R_PPC_ADDR16_LO", "lbl_1_bss_1000", 0)), ("addis r9,r7,2", None),
+                         (f"lha r7,{disp}(r9)", None), ("blr", None)]
+    hnames = lambda base, a, b: {"lbl_1_bss_1000": (".bss", base, 4), "anchor_a": (".bss", a, 4), "anchor_b": (".bss", b, 4)}
+    run("displacement from a held base, the variable moved with its anchors", held(-32668), held(12388), hnames(0x1000, 0x19000, 0x19100),
+        hnames(0x1000, 0x24000, 0x24100), {}, {}, "COSMETIC", "bss-shift")
+    run("displacement from a held base, anchors moved by another delta", held(-32668), held(12388), hnames(0x1000, 0x19000, 0x19100),
+        hnames(0x1000, 0x24000, 0x24110), {}, {}, "REAL", "immediate differs")
+    # a label inside a function or a table in USA is the container plus an addend in PAL (symbols.txt lists the container only)
+    inner = lambda sym, add: [("lis r30,0", ("R_PPC_ADDR16_HA", sym, add)), ("addi r30,r30,0", ("R_PPC_ADDR16_LO", sym, add)), ("blr", None)]
+    cont = lambda size: {"tab": (".data", 0x100, 0x40)} if size is None else {"tab": (".data", 0x200, size)}
+    run("data label inside a container, the container plus its offset in PAL", inner("lbl_in", 0), inner("tab", 0x10), {**cont(None), "lbl_in": (".data", 0x110, None)}, cont(0x40),
+        {".data": b"\1" * 0x300}, {".data": b"\2" * 0x300}, "COSMETIC", "label-offset")
+    run("data label inside a container, another offset in PAL", inner("lbl_in", 0), inner("tab", 0x14), {**cont(None), "lbl_in": (".data", 0x110, None)}, cont(0x40),
+        {".data": b"\1" * 0x300}, {".data": b"\2" * 0x300}, "REAL", "data reference differs")
+    run("data label inside a container, containers of another size", inner("lbl_in", 0), inner("tab", 0x10), {**cont(None), "lbl_in": (".data", 0x110, None)}, cont(0x48),
+        {".data": b"\1" * 0x300}, {".data": b"\2" * 0x300}, "REAL", "data reference differs")
+    call = lambda sym, add: [("bl 0", ("R_PPC_REL24", sym, add)), ("blr", None)]
+    fnames = lambda: {"func": (".text", 0x1000, 0x184), "lbl_lab": (".text", 0x1060, None)}
+    run("call to a label inside a function, the function plus its offset in PAL", call("lbl_lab", 0), call("func", 0x60), fnames(), {"func": (".text", 0x2000, 0x184)}, {}, {},
+        "COSMETIC", "label-offset")
+    run("call to a label inside a function, another offset in PAL", call("lbl_lab", 0), call("func", 0x64), fnames(), {"func": (".text", 0x2000, 0x184)}, {}, {},
+        "REAL", "call target differs")
+    # a call to a function PAL names after its address: the same function when the functions on both sides of it moved by the same delta
+    tnames = lambda a, b, extra=None: {"fn_a": (".text", a, 0x10), "fn_b": (".text", b, 0x10), **(extra or {})}
+    run("call to a function moved with its neighbours", call("fn_1_1100", 0), call("fn_1_2100", 0), tnames(0x1000, 0x1200, {"fn_1_1100": (".text", 0x1100, 0x20)}),
+        tnames(0x2000, 0x2200), {}, {}, "COSMETIC", "callee-shift")
+    run("call to a function, a neighbour moved by another delta", call("fn_1_1100", 0), call("fn_1_2100", 0), tnames(0x1000, 0x1200, {"fn_1_1100": (".text", 0x1100, 0x20)}),
+        tnames(0x2000, 0x2210), {}, {}, "REAL", "call target differs")
+    run("call to a function at the same address, neighbours moved", call("fn_1_1100", 0), call("fn_1_1100", 0x0), tnames(0x1000, 0x1200, {"fn_1_1100": (".text", 0x1100, 0x20)}),
+        tnames(0x2000, 0x2200), {}, {}, "IDENTICAL", "")
+    run("a call at the same address in both, but the neighbours moved by 0x1000", call("fn_1_1100", 0), call("other", 0), tnames(0x1000, 0x1200, {"fn_1_1100": (".text", 0x1100, 0x20)}),
+        tnames(0x2000, 0x2200, {"other": (".text", 0x1100, 0x20)}), {}, {}, "REAL", "call target differs")
+    # a name of the DOL that ends in its own address: PAL's symbols.txt does not list it, the section comes from the unit ranges
+    sdac = lambda sym: [("lfs f1,0(r2)", ("R_PPC_EMB_SDA21", sym, 0)), ("blr", None)]
+    dolr = [(0x80002000, 0x80003000, ".sdata2")]
+    run("DOL name with its address, equal constant", sdac("lbl_sc"), sdac("lbl_80002004"), {"lbl_sc": (".sdata2", 0x80001004, 4)}, {},
+        _image_dol(m, 0x80001000, b"\0" * 4 + f32(1.5)), _image_dol(m, 0x80002000, b"\0" * 4 + f32(1.5)), "COSMETIC", "rodata-shift", module="main", ranges_p=dolr)
+    run("DOL name with its address, other constant", sdac("lbl_sc"), sdac("lbl_80002004"), {"lbl_sc": (".sdata2", 0x80001004, 4)}, {},
+        _image_dol(m, 0x80001000, b"\0" * 4 + f32(1.5)), _image_dol(m, 0x80002000, b"\0" * 4 + f32(2.5)), "REAL", "pal .sdata2:0x80002004", module="main", ranges_p=dolr)
+    run("DOL name with its address, outside every unit range: not placed", sdac("lbl_sc"), sdac("lbl_80009004"), {"lbl_sc": (".sdata2", 0x80001004, 4)}, {},
+        _image_dol(m, 0x80001000, b"\0" * 4 + f32(1.5)), _image_dol(m, 0x80002000, b"\0" * 4 + f32(1.5)), "REAL", "data reference differs", module="main", ranges_p=dolr)
+    # `li rN,LINE` beside a call that also takes the address of a string naming a source file, loaded further back than the window of line_immediate
+    fname = [("lis r5,0", ("R_PPC_ADDR16_HA", "lbl_file", 0)), ("addi r5,r5,0", ("R_PPC_ADDR16_LO", "lbl_file", 0))]
+    gap = [("mr r7,r8", None)] * 9
+    def lined(line, tail=()):
+        return fname + gap + [(f"li r6,{line}", None), *tail, ("bl 0", ("R_PPC_REL24", "alloc", 0)), ("blr", None)]
+    fdata = lambda text: {".rodata": text}
+    run("__LINE__ argument, the file string loaded far back", lined(100), lined(177), {"lbl_file": (".rodata", 0, 8)}, {"lbl_file": (".rodata", 0, 8)},
+        fdata(b"foo.c\0\0\0"), fdata(b"foo.c\0\0\0"), "COSMETIC", "line")
+    run("an integer argument beside a string that names no source file", lined(100), lined(177), {"lbl_file": (".rodata", 0, 8)}, {"lbl_file": (".rodata", 0, 8)},
+        fdata(b"hello\0\0\0"), fdata(b"hello\0\0\0"), "REAL", "immediate differs")
+    run("an integer overwritten before the call is no argument of it", lined(100, [("li r6,0", None)]), lined(177, [("li r6,0", None)]), {"lbl_file": (".rodata", 0, 8)},
+        {"lbl_file": (".rodata", 0, 8)}, fdata(b"foo.c\0\0\0"), fdata(b"foo.c\0\0\0"), "REAL", "immediate differs")
     # a lone `blr` that dtk names after its address: placed between twins, never by its own (empty) evidence
     def tiny(pal_rows, usa_rows, twin):
         def ver(rows):
@@ -2005,6 +2299,14 @@ _RETAIL_CASES = [
     ("option", "fn_4_7CA4", "fn_4_7CA4", "REAL", "lhax r0,r3,r0 indexes a table of 0x54 bytes at lbl_4_data_2C58", ""),
     ("pilotpoint", "fn_14_4008", "fn_14_4008", "IDENTICAL", "", "pool-"),
     ("main", "fn_8007ED90", "fn_8007ED90", "IDENTICAL", "", "pool-"),
+    # round 15. Before it all five were REAL: the line number of an allocator call whose file string is loaded 12 rows earlier, a variable and a displacement
+    # from a held base that moved with the stretch around them, a label PAL spells as its container plus 0x60, a call to a function that moved by 0x1960
+    ("main_rel", "fn_1_B800C", "fn_1_B800C", "COSMETIC", "line", "immediate differs"),
+    ("main_rel", "fn_1_3522C", "fn_1_3522C", "COSMETIC", "pos-shift", "immediate differs"),                     # `stb r0,3355(r28)` against `5759(r28)`: a held base plus a displacement reaching the same object
+    ("main", "lbl_8006D534", "lbl_8006D534", "COSMETIC", "label-offset", "call target differs"),
+    ("main", "fn_8004D528", "fn_8004D528", "COSMETIC", "callee-shift", "call target differs"),
+    ("main", "VIFlush", "VIFlush", "REAL", "data reference differs: lwz r4,0(0) lbl_801A6944+0x0  =>  lwz r4,0(0) lbl_801A9DF8+0x0 [usa .sbss:0x801a6944", ""),      # the anchors around it moved by another delta: stays REAL
+    ("main", "GXGetVtxAttrFmt", "GXGetVtxAttrFmt", "REAL", "gx+0x0  =>  lwz r4,0(0) __GXData+0x0", ""),         # USA `gx` = PAL `__GXData`, but PAL put objects around it: one anchor of its delta is ambiguous
 ]
 
 

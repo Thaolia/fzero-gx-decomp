@@ -692,6 +692,30 @@ ResultRow lbl_15_data_132C[6][4] = {
         {0xFFFFFFFF, {0.06f, 0.16f, 0.0f, 700.0f, 120.0f, -1, "TOTAL ATTACK", "NONE"}},
     },
 };
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL tables, retail PAL .data 0x25EC, 0x2734, 0x27AC, 0x27CC, 0x27E4, 0x2848, 0x28B8: this is the one host definition of them (the ownership pick); the other winning files declare them extern. The row tables above keep the USA 96-byte layout. */
+char *lbl_15_data_1C80[6][6] = {
+    {"ALL CUP", "RUBY CUP", "SAPPHIRE CUP", "EMERALD CUP", "DIAMOND CUP", "AX CUP"},
+    {"ALL CUP GER", "Rubin-Cup", "Saphir-Cup", "Smaragd-Cup", "Diamant-Cup", "AX-Cup"},
+    {"ALL CUP FRA", "Coupe Rubis", "Coupe Saphir", "Coupe Emeraude", "Coupe Diamant", "Coupe AX"},
+    {"ALL CUP SPA", "Copa Rub\355", "Copa Zafiro", "Copa Esmeralda", "Copa Diamante", "Copa AX"},
+    {"ALL CUP ITA", "Coppa Rubino", "Coppa Zaffiro", "Coppa Smeraldo", "Coppa Diamante", "Coppa AX"},
+    {"ALL CUP", "RUBY CUP", "SAPPHIRE CUP", "EMERALD CUP", "DIAMOND CUP", "AX CUP"},
+};
+char *lbl_15_data_1D50[6][4] = {
+    {"NOVICE", "STANDARD", "EXPERT", "MASTER"},
+    {"Einsteiger", "Fortgeschrittener", "Profi", "Experte"},
+    {"D\351butant", "Standard", "Expert", "Ma\356tre"},
+    {"Principiante", "Normal", "Experto", "Campe\363n"},
+    {"Principiante", "Standard", "Esperto", "Campione"},
+    {"NOVICE", "STANDARD", "EXPERT", "MASTER"},
+};
+char *lbl_15_data_1DB4[6] = {"PTS", "PKT.", "PTS", "PUNTOS", "PT.", "PTS"};
+char *lbl_15_data_1DD4[6] = {"KM/H", "KM/H", "KM/H", "KM/H", "KM/H", "KM/H"};
+s16 lbl_15_data_1DEC[6] = {700, 1100, 1500, 1900, 2300, 2700};
+char *lbl_15_data_1E6C[6] = {"CONGRATULATIONS!!", "GL\334CKWUNSCH!", "F\351licitations!!", "\241\241FELICIDADES!!", "CONGRATULAZIONI!", "CONGRATULATIONS!!"};
+char *lbl_15_data_1ECC[6] = {"YOU GOT", "", "VOUS AVEZ TERMINE LA CATEGORIE", "\241TIENES LA CATEGOR\315A", "OTTENUTA CATEGORIA", "YOU GOT"};
+#else
 char *lbl_15_data_1C80[6][6] = {
     {"ALL CUP", "RUBY CUP", "SAPPHIRE CUP", "EMERALD CUP", "DIAMOND CUP", "AX CUP"},
     {"GER", "GER", "GER", "GER", "GER", NULL},
@@ -713,6 +737,7 @@ char *lbl_15_data_1DD4[6] = {"KM/H", "KM/H", "KM/H", "KM/H", "KM/H", "KM/H"};
 s16 lbl_15_data_1DEC[6] = {700, 1100, 1500, 1900, 2300, 2700};
 char *lbl_15_data_1E6C[6] = {"CONGRATULATIONS!!", "CONGRATULATIONS!!(GER)", "CONGRATULATIONS!!(FRA)", "CONGRATULATIONS!!(SPA)", "CONGRATULATIONS!!(ITA)", "CONGRATULATIONS!!"};
 char *lbl_15_data_1ECC[6] = {"YOU GOT", "YOU GOT(GER)", "YOU GOT(FRA)", "YOU GOT(SPA)", "YOU GOT(ITA)", "YOU GOT"}; /* Keep phase-local coordinate homes; the scan, easing and clamp inputs are separate locals. */
+#endif
 void fn_15_537C(void);
 void fn_15_545C(void);
 const Vec3 lbl_15_rodata_1A0[2] = {

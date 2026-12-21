@@ -1,0 +1,41 @@
+{
+ "function": "fn_1_7C1E8",
+ "module": "main_rel",
+ "host": "host_frame_demo.c",
+ "host_in_examples": true,
+ "spec": "frame_fn_1_7C1E8.json",
+ "spec_patch": {
+  "callees": {
+   "fn_1_4630": {
+    "returns": {
+     "values": [
+      1610616832,
+      1610616848
+     ],
+     "alloc": null
+    }
+   },
+   "memset": {
+    "effect": null,
+    "returns": 0
+   }
+  },
+  "objects": {
+   "blk1": null,
+   "blk2": null
+  },
+  "compare": [
+   "ent",
+   "d"
+  ]
+ },
+ "name": "frame_fn_1_7C1E8_unregistered_error",
+ "about": "a returned pointer into no registered object is a difference by default (gap 7)",
+ "gaps": [
+  7
+ ],
+ "expect": {
+  "rc": 1,
+  "text": "points into no registered object"
+ }
+}

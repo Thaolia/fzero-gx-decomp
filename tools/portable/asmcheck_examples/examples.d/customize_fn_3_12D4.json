@@ -1,0 +1,31 @@
+{
+ "name": "customize_fn_3_12D4",
+ "about": "PAL customize: the white-colour call of fn_3_12D4 passes 600 / 350 where USA passes 500 / 300 (round 14, lot H1); the host C is the USA unit with a host-only arm",
+ "function": "fn_3_12D4",
+ "module": "customize",
+ "host": "src/rel/customize/_prolog.c",
+ "include": [
+  "src/rel/customize"
+ ],
+ "spec": "customize_fn_3_12D4.json",
+ "mutations": [
+  {
+   "name": "width_600_500",
+   "replace": [
+    [
+     "320.0f, 240.0f, 600.0f, 350.0f, 0.1f",
+     "320.0f, 240.0f, 500.0f, 350.0f, 0.1f"
+    ]
+   ]
+  },
+  {
+   "name": "height_350_300",
+   "replace": [
+    [
+     "320.0f, 240.0f, 600.0f, 350.0f, 0.1f",
+     "320.0f, 240.0f, 600.0f, 300.0f, 0.1f"
+    ]
+   ]
+  }
+ ]
+}

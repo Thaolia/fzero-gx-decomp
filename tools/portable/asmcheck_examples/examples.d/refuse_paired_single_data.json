@@ -1,0 +1,16 @@
+{
+ "name": "refuse_paired_single_data",
+ "about": "a function with a QUANTIZED paired-single load (psq_l f1, 0x1ac(r3), 0, qr2: GQR2 is set by the game's OSInitFastCast, not modelled) is still refused with the reason (H8 gap 3 retargets this example: its former subject, fn_1_27DE4, is now run: example ps_fn_1_27DE4)",
+ "gaps": [
+  2,
+  "h8:3"
+ ],
+ "function": "lbl_8006D758",
+ "module": "main",
+ "host": "host_frame_demo.c",
+ "host_in_examples": true,
+ "expect": {
+  "rc": 2,
+  "text": "UNSUPPORTED opcode[\\s\\S]*psq_l[\\s\\S]*GQR2"
+ }
+}

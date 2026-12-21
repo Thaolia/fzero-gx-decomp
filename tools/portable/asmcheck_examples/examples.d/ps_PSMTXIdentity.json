@@ -1,0 +1,41 @@
+{
+ "name": "ps_PSMTXIdentity",
+ "about": "PAL DOL: the 3x4 identity from lfs of two SDA constants (lfs fills ps1 too), psq_st pairs, ps_merge01 / ps_merge10; the host C is the textbook loop (H8 gap 3)",
+ "gaps": [
+  "h8:3"
+ ],
+ "function": "PSMTXIdentity",
+ "module": "main",
+ "host": "host_stack_demo.c",
+ "host_in_examples": true,
+ "spec": "ps_PSMTXIdentity.json",
+ "mutations": [
+  {
+   "name": "diagonal_shifted",
+   "replace": [
+    [
+     "(i == j) ?",
+     "(i == j + 1) ?"
+    ]
+   ]
+  },
+  {
+   "name": "last_column_skipped",
+   "replace": [
+    [
+     "j < 4",
+     "j < 3"
+    ]
+   ]
+  },
+  {
+   "name": "one_is_two",
+   "replace": [
+    [
+     "? 1.0f :",
+     "? 2.0f :"
+    ]
+   ]
+  }
+ ]
+}

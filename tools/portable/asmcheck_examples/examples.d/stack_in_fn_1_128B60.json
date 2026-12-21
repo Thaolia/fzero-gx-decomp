@@ -1,0 +1,72 @@
+{
+ "name": "stack_in_fn_1_128B60",
+ "about": "PAL main_rel: the FUNCTION has ten pointer arguments, the last two arrive in the caller's parameter area (8(r1), 12(r1)); LCG at a DOL object (H8 gap 4)",
+ "gaps": [
+  "h8:4"
+ ],
+ "function": "fn_1_128B60",
+ "module": "main_rel",
+ "host": "host_stack_demo.c",
+ "host_in_examples": true,
+ "spec": "stack_in_fn_1_128B60.json",
+ "mutations": [
+  {
+   "name": "mod_20_19",
+   "replace": [
+    [
+     "rng_next15() % 20",
+     "rng_next15() % 19"
+    ]
+   ]
+  },
+  {
+   "name": "stack_args_swapped",
+   "replace": [
+    [
+     "*a8 = (*a6 + 2) % 10;",
+     "*a9 = (*a6 + 2) % 10;"
+    ],
+    [
+     "*a9 = rng_next15() % 20;",
+     "*a8 = rng_next15() % 20;"
+    ]
+   ]
+  },
+  {
+   "name": "third_flag_14",
+   "replace": [
+    [
+     "*a8 = 15;",
+     "*a8 = 14;"
+    ]
+   ]
+  },
+  {
+   "name": "flag_bit_2",
+   "replace": [
+    [
+     "if (rng_next15() & 1) {\n        *a5",
+     "if (rng_next15() & 2) {\n        *a5"
+    ]
+   ]
+  },
+  {
+   "name": "digit_plus_3",
+   "replace": [
+    [
+     "*a2 = (*a0 + 2) % 10;",
+     "*a2 = (*a0 + 3) % 10;"
+    ]
+   ]
+  },
+  {
+   "name": "lcg_increment",
+   "replace": [
+    [
+     "+ 0x33CB",
+     "+ 0x33CC"
+    ]
+   ]
+  }
+ ]
+}

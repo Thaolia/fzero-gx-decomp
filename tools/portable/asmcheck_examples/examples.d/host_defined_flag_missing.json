@@ -1,0 +1,22 @@
+{
+ "name": "host_defined_flag_missing",
+ "about": "the same host C without \"host_defined\": the stub collides with the TU's definition; the tool says why (exit 2, hint naming the callee)",
+ "gaps": [
+  "h8:1"
+ ],
+ "function": "fn_1_72980",
+ "module": "main_rel",
+ "host": "host_frame_demo.c",
+ "host_in_examples": true,
+ "spec": "frame_fn_1_72980.json",
+ "host_edit": [
+  [
+   "extern void fn_80073778(void *element, int index);",
+   "extern void fn_80073778(void *element, int index);\nvoid fn_80073778(void *element, int index) { *(int *)element = index; }"
+  ]
+ ],
+ "expect": {
+  "rc": 2,
+  "text": "hint: if fn_80073778 is a callee of the spec that the host source defines itself"
+ }
+}

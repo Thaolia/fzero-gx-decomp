@@ -1,0 +1,39 @@
+{
+ "name": "sprite_buf_fn_1_50008",
+ "about": "PAL SprBufUnChg: restores the default sprite-packet buffer and its capacity; the capacity starts at and returns to retail's 0x600 (round 14, H3)",
+ "function": "fn_1_50008",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sprite_pal56w_regional.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "spritebuf_fn_1_50008.json",
+ "mutations": [
+  {
+   "name": "initial_capacity_0x601",
+   "replace": [
+    [
+     "u32 lbl_1_data_1C500 = 0x600;",
+     "u32 lbl_1_data_1C500 = 0x601;"
+    ]
+   ],
+   "expect": {
+    "rc": 1,
+    "text": "INITIAL cap.v: retail 1536   host 1537"
+   }
+  },
+  {
+   "name": "restore_0x5ff",
+   "replace": [
+    [
+     "lbl_1_data_1C500 = sizeof(lbl_1_bss_4E6D0) / sizeof(lbl_1_bss_4E6D0[0]);",
+     "lbl_1_data_1C500 = 0x5ff;"
+    ]
+   ],
+   "expect": {
+    "rc": 1,
+    "text": "cap.v: retail 1536 \\(0x600\\)   host 1535 \\(0x5ff\\)"
+   }
+  }
+ ]
+}

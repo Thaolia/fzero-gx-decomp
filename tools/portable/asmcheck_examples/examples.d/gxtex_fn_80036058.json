@@ -1,0 +1,38 @@
+{
+ "name": "gxtex_fn_80036058",
+ "about": "PAL DOL rgn_fn_80037B68 (PAL's name for USA fn_80036058, GXInitTexObjData's address store: one rlwimi, 21 address bits where USA keeps 25) against the host arm of GXTexture_pal57_r1.c",
+ "gaps": [],
+ "function": "rgn_fn_80037B68",
+ "module": "main",
+ "host": "src/dol/gx/regional/GXTexture_pal57_r1.c",
+ "spec": "gxtex_fn_80036058.json",
+ "mutations": [
+  {
+   "name": "usa_25_bits",
+   "replace": [
+    [
+     "FZGX_GX_ADDRESS(arg1) >> 5) & 0x1FFFFF));\n#else",
+     "FZGX_GX_ADDRESS(arg1) >> 5) & 0x1FFFFFF));\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "mask_20_bits",
+   "replace": [
+    [
+     "FZGX_GX_ADDRESS(arg1) >> 5) & 0x1FFFFF));\n#else",
+     "FZGX_GX_ADDRESS(arg1) >> 5) & 0xFFFFF));\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "keeps_old_bits",
+   "replace": [
+    [
+     "arg0->unk_C = ((arg0->unk_C & ~0x1FFFFF) | ((FZGX_GX_ADDRESS(arg1) >> 5) & 0x1FFFFF));\n#else",
+     "arg0->unk_C = ((arg0->unk_C & ~0xFFFFF) | ((FZGX_GX_ADDRESS(arg1) >> 5) & 0x1FFFFF));\n#else"
+    ]
+   ]
+  }
+ ]
+}

@@ -12,6 +12,8 @@ audit that finds nothing is green). This script re-runs them.
                                                                audits and bug classes with a witness / with a pin only / without
   python3 tools/portable/witness.py --probe ID[,ID] [--rows REGEX]  a new witness: print the keys of the rows of the entry ID as they are
                                                                (copy the lines you want into `keys`; `--rows` keeps the matching ones)
+  python3 tools/portable/witness.py --resolve-pending SHA [--only ID[,..]]   rewrite `"fix": "PENDING"` to SHA (see below); runs nothing else
+  python3 tools/portable/witness.py --selftest                 the PENDING rules, the rewrite and the entry validation on synthetic files
 
 For each entry of tools/portable/witness.json (fields below):
   1. the PRE-FIX state is built in a THROWAWAY tree (`tools/portable/mkworkcopy.sh DIR --link-base --no-regional`, ~30 s and 700 MB, made once
@@ -48,6 +50,13 @@ HEAD has, not on the defect) and is counted separately: an audit that has only a
 classes with a witness, with a pin only, and without either. Never write a pin for a row that does not exist on HEAD: a class with no row stays
 a class without a witness.
 
+`"fix": "PENDING"` (r15): an entry written in the same patch as the tool change it witnesses has no fix commit yet (round 14 had to drop two
+entries before the gate). PENDING is accepted by the validation and by `--check` (never a FAIL by itself; each run prints a note and the summary
+counts them). The pre-fix state is the entry's `pre`, else HEAD (the working tree holds the fix, HEAD is the state before it). Once the commit exists:
+`witness.py --resolve-pending SHA` rewrites every PENDING (or only `--only ID,..`) to the first 8 digits of SHA, text edit of that one value, the rest of
+the file byte for byte; an entry without `pre` then has `SHA~1` as its pre-fix state, so SHA must be the commit that makes the fix on top of the HEAD the
+entry was written against. `pre` itself never takes PENDING.
+
 A draft entry that still carries a placeholder (`"fix": "FIX_COMMIT"`) or a field the file does not know (`"rev"`: the field is `fix`) is a
 problem of the file: every run but `--probe` stops with exit 2 and names the entry; `--probe` of a draft works with an explicit `pre`.
 
@@ -62,7 +71,8 @@ and `--check` refuses a file that misses one: a new audit brings its witness or 
   skip_when       script entries: regexes that, found in the pre-fix run's text, make the entry SKIP (the tool skipped its own check: no port checkout)
   class           bug class number(s) of docs/PORTABLE_BUG_CLASSES.md
   request         M-xxx (or r-number) of the request the witness comes from
-  fix             the commit that fixed it (a hash of this repository): the pre-fix state is `<pre>` = `<fix>~1` unless `pre` is given
+  fix             the commit that fixed it (a hash of this repository): the pre-fix state is `<pre>` = `<fix>~1` unless `pre` is given;
+                  `PENDING` while that commit does not exist yet (pre-fix state: `pre`, else HEAD; see above)
   pre             optional explicit revision of the pre-fix state
   mode            "overlay" (default): `files` are restored from `pre` into the throwaway tree (HEAD for the rest);
                   "rev": the audit's own `--rev` exports the whole tree of `pre` (args hold `--rev` and `{pre}`); slower, coherent
@@ -256,8 +266,17 @@ class Tree:
         self.journal.unlink(missing_ok=True)
 
 
+PENDING = "PENDING"
+
+
+def is_pending(e):
+    return e.get("fix") == PENDING
+
+
 def pre_rev(e):
-    return e.get("pre") or e["fix"] + "~1"
+    if e.get("pre"):
+        return e["pre"]
+    return "HEAD" if is_pending(e) else e["fix"] + "~1"
 
 
 def strip_rev(args):
@@ -576,7 +595,7 @@ def rev_problems(e, shallow):
     bad = []
     for k in ("fix", "pre"):
         v = e.get(k)
-        if v is None:
+        if v is None or (k == "fix" and v == PENDING):
             continue
         if not isinstance(v, str) or not REV_RX.fullmatch(v):
             bad.append(f"{e.get('id', '?')}: `{k}` is {v!r}, not a commit hash of this repository (a placeholder left in a draft entry? "
@@ -722,6 +741,91 @@ def run_overlapped(entries, tree, jobs, with_head, auditall, emit):
         head_ex.shutdown()
 
 
+def resolve_pending(path, sha, only=None):
+    """Rewrite `"fix": "PENDING"` to the first 8 digits of the commit `sha` in the witness file `path` (text edit of that value only, the rest byte for byte).
+    Returns (ids rewritten, error text or None); the file is written only when every check passed."""
+    rc, out = git(ROOT, "rev-parse", "-q", "--verify", sha + "^{commit}")
+    if rc:
+        return [], f"{sha!r} is not a commit of this repository"
+    full = out.decode().strip()
+    text = Path(path).read_text()
+    old = json.loads(text)["entries"]
+    want = {e["id"] for e in old if is_pending(e) and (only is None or e["id"] in only)}
+    unknown = sorted(set(only or ()) - {e["id"] for e in old})
+    if unknown:
+        return [], "no entry " + ", ".join(unknown)
+    ids = [(m.start(), m.group(1)) for m in re.finditer(r'"id":\s*"([^"]+)"', text)]
+    pieces, last, done = [], 0, []
+    for m in re.finditer(r'("fix":\s*)"PENDING"', text):
+        owner = [i for pos, i in ids if pos < m.start()]
+        if not owner or owner[-1] not in want:
+            continue
+        pieces += [text[last:m.start()], m.group(1) + '"' + full[:8] + '"']
+        last = m.end()
+        done.append(owner[-1])
+    new = "".join(pieces) + text[last:]
+    if sorted(done) != sorted(want):
+        return [], f"could not find the fix line of every pending entry (wanted {sorted(want)}, found {sorted(done)}): edit the file by hand"
+    after = json.loads(new)["entries"]
+    expect = [dict(e, fix=full[:8]) if e["id"] in want else e for e in old]
+    if after != expect:
+        return [], "the rewrite would change more than the fix of the pending entries: nothing written"
+    if done:
+        tmp = Path(str(path) + ".resolve.tmp")
+        tmp.write_text(new)
+        os.replace(tmp, path)
+    return done, None
+
+
+def selftest():
+    """The PENDING rules on synthetic witness files: 0 when every check holds."""
+    import tempfile
+    sys.path.insert(0, str(HERE))
+    import auditall
+    bad, scratch = [], Path(tempfile.mkdtemp(prefix="witness_selftest."))
+    head = git(ROOT, "rev-parse", "HEAD")[1].decode().strip()
+
+    def check(label, ok, why=""):
+        print(f"{'ok  ' if ok else 'FAIL'} {label}{'' if ok else '  (' + str(why) + ')'}")
+        if not ok:
+            bad.append(label)
+
+    def entry(i, **kw):
+        e = {"id": i, "tool": "pal_differs", "kind": "script", "script": "pal_differs.py", "class": "gap: selftest", "request": "r15", "fix": head[:8],
+             "files": ["tools/portable/pal_differs.py"], "args": ["--selftest"], "keys": ["x"], "note": "n"}
+        e.update(kw)
+        return e
+    pend = entry("p1", fix=PENDING, pre=head[:8])
+    check("validate accepts fix PENDING with an explicit pre", validate([pend], auditall) == [], validate([pend], auditall))
+    nopre = entry("p2", fix=PENDING)
+    check("validate accepts fix PENDING without pre (pre-fix state: HEAD)", validate([nopre], auditall) == [] and pre_rev(nopre) == "HEAD", pre_rev(nopre))
+    check("pre_rev of a PENDING entry with a pre is that pre", pre_rev(pend) == head[:8], pre_rev(pend))
+    check("pre_rev of a resolved entry is fix~1", pre_rev(entry("r")) == head[:8] + "~1", pre_rev(entry("r")))
+    for label, e in (("a placeholder FIX_COMMIT", entry("a", fix="FIX_COMMIT")), ("PENDING in lower case", entry("b", fix="pending")),
+                     ("PENDING as the pre", entry("c", pre=PENDING)), ("a PENDING with a suffix", entry("d", fix="PENDING~1"))):
+        check(f"validate still refuses {label}", any("not a commit hash" in t for t in validate([e], auditall)), validate([e], auditall))
+    wf = scratch / "w.json"
+    entries = [entry("keep", fix=head[:8]), pend, nopre]
+    text = json.dumps({"entries": entries, "no_witness": {}}, indent=1)
+    wf.write_text(text)
+    r = subprocess.run([sys.executable, str(HERE / "witness.py"), "--witness", str(wf), "--list"], capture_output=True, text=True)
+    check("--list of a file with PENDING entries exits 0 and shows them", r.returncode == 0 and r.stdout.count("fix PENDING") == 2, r.stdout[-300:] + r.stderr[-300:])
+    done, err = resolve_pending(wf, "no_such_rev_zz")
+    check("--resolve-pending of a non-commit changes nothing", not done and err and wf.read_text() == text, err)
+    done, err = resolve_pending(wf, head, only={"p1"})
+    after = json.loads(wf.read_text())["entries"]
+    check("--resolve-pending SHA --only p1 rewrites p1 only", done == ["p1"] and after[1]["fix"] == head[:8] and after[2]["fix"] == PENDING, (done, err))
+    check("... and nothing else of the file moved (one value of 9 characters replaced by 8)",
+          wf.read_text() == text.replace('"fix": "PENDING"', '"fix": "' + head[:8] + '"', 1), "text differs")
+    done, err = resolve_pending(wf, head)
+    check("--resolve-pending SHA resolves the rest, then there is nothing left",
+          done == ["p2"] and resolve_pending(wf, head) == ([], None) and PENDING not in wf.read_text(), (done, err))
+    done, err = resolve_pending(wf, head, only={"nope"})
+    check("--resolve-pending --only with an unknown id is an error", err is not None and "nope" in err, err)
+    print(f"witness selftest: {'FAIL' if bad else 'PASS'} (scratch {scratch}, delete it with your own tools)")
+    return 1 if bad else 0
+
+
 def main():
     if len(sys.argv) >= 4 and sys.argv[1] == "--adapt":
         return adapt_main(sys.argv[2], sys.argv[3])
@@ -742,8 +846,19 @@ def main():
     ap.add_argument("--probe", help="run the entry ID and print every row key with its severity (to write the `keys` of a new entry)")
     ap.add_argument("--rows", help="with --probe: only the keys that match this regex")
     ap.add_argument("--witness", default=str(WITNESS), help="the witness file")
+    ap.add_argument("--resolve-pending", metavar="SHA", help="rewrite `fix: PENDING` to this commit (all pending entries, or those of --only) and exit")
+    ap.add_argument("--selftest", action="store_true", help="check the PENDING rules and the rewrite on synthetic witness files")
     ap.add_argument("-v", "--verbose", action="store_true", help="print the witness rows")
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if a.resolve_pending:
+        done, err = resolve_pending(a.witness, a.resolve_pending, set(a.only.split(",")) if a.only else None)
+        if err:
+            print(f"witness: {err}", file=sys.stderr)
+            return 2
+        print(f"witness: fix PENDING -> {a.resolve_pending[:8]} for {len(done)} entr{'y' if len(done) == 1 else 'ies'}" + (": " + ", ".join(done) if done else " (none pending)"))
+        return 0
     wfile = json.loads(Path(a.witness).read_text())
     entries, no_witness = wfile["entries"], wfile.get("no_witness", {})
     sys.path.insert(0, str(HERE))
@@ -812,12 +927,18 @@ def main():
             rc = max(rc, probe(e, tree, a.jobs, auditall, a.rows))
         return rc
     results = []
+    pending = {e["id"]: pre_rev(e) for e in entries if is_pending(e)}
+    if pending:
+        print(f"witness: note: {len(pending)} entr{'y' if len(pending) == 1 else 'ies'} with fix PENDING ({', '.join(pending)}): judged against the pre-fix state "
+              "`pre` / HEAD and the working tree; after the commit run `witness.py --resolve-pending SHA`", flush=True)
 
     def emit(r):
         results.append(r)
         head = f"  HEAD {r['head']}" if r["head"] else ""
         split = f" (pre {r['pre_secs']:.0f}s, head {r['head_secs']:.0f}s)" if "head_secs" in r else ""
         print(f"{r['status']:<5} {r['id']:<28} {r['secs']:>6.1f}s  {r['why'][:300]}{head}{split}", flush=True)
+        if r["id"] in pending:
+            print(f"        note: fix is PENDING (pre-fix state {pending[r['id']]})", flush=True)
         if a.verbose:
             for rx, ks in r.get("matched", {}).items():
                 for k in ks[:3]:
@@ -826,7 +947,7 @@ def main():
     (run_overlapped if a.parallel > 1 else run_sequential)(entries, tree, a.jobs, a.head, auditall, emit)
     cnt = {s: sum(1 for r in results if r["status"] == s) for s in ("PASS", "FAIL", "ERROR", "SKIP")}
     print(f"witness: {cnt['PASS']} PASS, {cnt['FAIL']} FAIL, {cnt['ERROR']} ERROR, {cnt['SKIP']} SKIP of {len(results)} entries in "
-          f"{time.time() - t0:.0f}s (tree {tree.path if tree else 'none: pins only'})")
+          f"{time.time() - t0:.0f}s (tree {tree.path if tree else 'none: pins only'})" + (f"; {len(pending)} with fix PENDING" if pending else ""))
     if a.json:
         Path(a.json).write_text(json.dumps(results, indent=1))
     return 1 if a.check and (cnt["FAIL"] or cnt["ERROR"]) else 0

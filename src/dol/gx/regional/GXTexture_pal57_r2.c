@@ -263,10 +263,15 @@ void GXInitTexObjLOD(GXTexObj *obj, GXTexFilter minFilter, GXTexFilter maxFilter
 
 __declspec(section ".fzgxpool")
 void fn_80036058(struct fn_80036058_Arg0 *arg0, void *arg1) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL retail (rgn_fn_80037B68) is one rlwimi: 21 bits of the address, not USA's 25 */
+    arg0->unk_C = ((arg0->unk_C & ~0x1FFFFF) | ((FZGX_GX_ADDRESS(arg1) >> 5) & 0x1FFFFF));
+#else
 #ifdef __MWERKS__
     arg0->unk_C = ((arg0->unk_C & ~0x1FFFFF) | (((u32)arg1 >> 5) & 0x1FFFFFF));
 #else
     arg0->unk_C = ((arg0->unk_C & ~0x1FFFFF) | ((FZGX_GX_ADDRESS(arg1) >> 5) & 0x1FFFFFF));
+#endif
 #endif
 }
 

@@ -1,0 +1,32 @@
+{
+ "name": "axout_fn_80021930",
+ "about": "PAL DOL function (module main): SDA base derived from __init_registers, callee fn_80023854 resolved from the branch (gap 5)",
+ "gaps": [
+  3,
+  5
+ ],
+ "function": "fn_80021930",
+ "module": "main",
+ "host": "src/dol/ax/AXOut.c",
+ "spec": "axout_fn_80021930.json",
+ "mutations": [
+  {
+   "name": "wrap_3_2",
+   "replace": [
+    [
+     "lbl_801A6B10 = lbl_801A6B10 % 3;",
+     "lbl_801A6B10 = lbl_801A6B10 % 2;"
+    ]
+   ]
+  },
+  {
+   "name": "extra_block_0x780_0x500",
+   "replace": [
+    [
+     "define AXOUT_EXTRA_BLOCK 0x780",
+     "define AXOUT_EXTRA_BLOCK 0x500"
+    ]
+   ]
+  }
+ ]
+}

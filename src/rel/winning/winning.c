@@ -2794,10 +2794,18 @@ char *lbl_15_data_1D50[6][4] = {
 };
 char *lbl_15_data_1DB4[6] = {"PTS", "PTS", "PTS", "PTS", "PTS", "PTS"};
 #endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* defined once, with the PAL text, by winning_pal34s_regional.c */
+extern char *lbl_15_data_1DD4[6];
+extern s16 lbl_15_data_1DEC[6];
+extern char *lbl_15_data_1E6C[6];
+extern char *lbl_15_data_1ECC[6];
+#else
 char *lbl_15_data_1DD4[6] = {"KM/H", "KM/H", "KM/H", "KM/H", "KM/H", "KM/H"};
 s16 lbl_15_data_1DEC[6] = {700, 1100, 1500, 1900, 2300, 2700};
 char *lbl_15_data_1E6C[6] = {"CONGRATULATIONS!!", "CONGRATULATIONS!!(GER)", "CONGRATULATIONS!!(FRA)", "CONGRATULATIONS!!(SPA)", "CONGRATULATIONS!!(ITA)", "CONGRATULATIONS!!"};
 char *lbl_15_data_1ECC[6] = {"YOU GOT", "YOU GOT(GER)", "YOU GOT(FRA)", "YOU GOT(SPA)", "YOU GOT(ITA)", "YOU GOT"};
+#endif
 /* WARNING: compiler-diff device, not original code (carried from main: opt_lifetimes off, struct carriers) */
 /* Keep phase-local coordinate homes; the scan, easing and clamp inputs are separate locals. */
 #pragma opt_lifetimes off

@@ -1,0 +1,14 @@
+{
+ "name": "skeleton_main",
+ "type": "skeleton",
+ "function": "fn_80021930",
+ "module": "main",
+ "callees": [
+  "OSGetTime",
+  "fn_80023854",
+  "AIInitDMA"
+ ],
+ "gaps": [
+  5
+ ]
+}

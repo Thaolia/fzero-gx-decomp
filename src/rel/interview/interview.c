@@ -2330,15 +2330,47 @@ extern void fn_1_81164(fn_17_49DC_Model *, s16, s16);
 extern void *fn_1_7F254(void *arg0, s16 arg1);
 extern int fn_1_FD844(fn_17_49DC_Machine *, fn_17_49DC_Projector *);
 extern char lbl_17_data_5EE90[18];
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_5EEA4[22];
+#else
 extern char lbl_17_data_5EEA4[12];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_5EEB0[27];
+#else
 extern char lbl_17_data_5EEB0[12];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_5EEBC[20];
+#else
 extern char lbl_17_data_5EEBC[12];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_5EEC8[19];
+#else
 extern char lbl_17_data_5EEC8[12];
+#endif
 extern char lbl_17_data_5EF04[35];
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_5EF28[41];
+#else
 extern char lbl_17_data_5EF28[14];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_5EF38[38];
+#else
 extern char lbl_17_data_5EF38[14];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_5EF48[35];
+#else
 extern char lbl_17_data_5EF48[14];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_5EF58[38];
+#else
 extern char lbl_17_data_5EF58[14];
+#endif
 extern char lbl_17_data_5EFA0[60];
 extern char lbl_17_data_5EFDC[88];
 extern char lbl_17_data_5F034[76];
@@ -2397,15 +2429,47 @@ extern char lbl_17_data_62738[16];
 extern char lbl_17_data_62748[16];
 extern char lbl_17_data_62758[16];
 extern char lbl_17_data_627B8[18];
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_627CC[13];
+#else
 extern char lbl_17_data_627CC[23];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_627E4[16];
+#else
 extern char lbl_17_data_627E4[23];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_627FC[16];
+#else
 extern char lbl_17_data_627FC[23];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_62814[17];
+#else
 extern char lbl_17_data_62814[23];
+#endif
 extern char lbl_17_data_62844[8];
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_6284C[1];
+#else
 extern char lbl_17_data_6284C[13];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_6285C[31];
+#else
 extern char lbl_17_data_6285C[13];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_6286C[21];
+#else
 extern char lbl_17_data_6286C[13];
+#endif
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern char lbl_17_data_6287C[19];
+#else
 extern char lbl_17_data_6287C[13];
+#endif
 extern char lbl_17_data_628A4[];
 extern char lbl_17_data_628AC[];
 extern char lbl_17_data_628B8[];
@@ -111713,19 +111777,35 @@ __declspec(section ".data") char lbl_17_data_5EE90[18] __attribute__((aligned(8)
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_5EEA4[22] __attribute__((aligned(4))) = "Interviewe den Sieger";
+#else
 __declspec(section ".data") char lbl_17_data_5EEA4[12] __attribute__((aligned(4))) = "Select(GER)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_5EEB0[27] __attribute__((aligned(8))) = "S\351lectionnez une question.";
+#else
 __declspec(section ".data") char lbl_17_data_5EEB0[12] __attribute__((aligned(8))) = "Select(FRA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_5EEBC[20] __attribute__((aligned(4))) = "Elige una pregunta.";
+#else
 __declspec(section ".data") char lbl_17_data_5EEBC[12] __attribute__((aligned(4))) = "Select(SPA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_5EEC8[19] __attribute__((aligned(8))) = "Scegli una domanda";
+#else
 __declspec(section ".data") char lbl_17_data_5EEC8[12] __attribute__((aligned(8))) = "Select(ITA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -111750,19 +111830,35 @@ __declspec(section ".data") char lbl_17_data_5EF04[35] __attribute__((aligned(4)
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_5EF28[41] __attribute__((aligned(8))) = "ist der neue F-ZERO Grand Prix Champion!";
+#else
 __declspec(section ".data") char lbl_17_data_5EF28[14] __attribute__((aligned(8))) = "Champion(GER)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_5EF38[38] __attribute__((aligned(8))) = "est le champion du Grand Prix F-ZERO!";
+#else
 __declspec(section ".data") char lbl_17_data_5EF38[14] __attribute__((aligned(8))) = "Champion(FRA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_5EF48[35] __attribute__((aligned(8))) = "ha ganado el Grand Prix de F-Zero!";
+#else
 __declspec(section ".data") char lbl_17_data_5EF48[14] __attribute__((aligned(8))) = "Champion(SPA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_5EF58[38] __attribute__((aligned(8))) = "\350 il campione del Gran Premio F-ZERO!";
+#else
 __declspec(section ".data") char lbl_17_data_5EF58[14] __attribute__((aligned(8))) = "Champion(ITA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -114812,19 +114908,35 @@ __declspec(section ".data") char lbl_17_data_627B8[18] __attribute__((aligned(8)
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_627CC[13] __attribute__((aligned(4))) = "GL\334CKWUNSCH!";
+#else
 __declspec(section ".data") char lbl_17_data_627CC[23] __attribute__((aligned(4))) = "CONGRATULATIONS!!(GER)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_627E4[16] __attribute__((aligned(4))) = "F\351licitations!!";
+#else
 __declspec(section ".data") char lbl_17_data_627E4[23] __attribute__((aligned(4))) = "CONGRATULATIONS!!(FRA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_627FC[16] __attribute__((aligned(4))) = "\241\241FELICIDADES!!";
+#else
 __declspec(section ".data") char lbl_17_data_627FC[23] __attribute__((aligned(4))) = "CONGRATULATIONS!!(SPA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_62814[17] __attribute__((aligned(4))) = "CONGRATULAZIONI!";
+#else
 __declspec(section ".data") char lbl_17_data_62814[23] __attribute__((aligned(4))) = "CONGRATULATIONS!!(ITA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -114843,19 +114955,35 @@ __declspec(section ".data") char lbl_17_data_62844[8] __attribute__((aligned(4))
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_6284C[1] __attribute__((aligned(4))) = "";
+#else
 __declspec(section ".data") char lbl_17_data_6284C[13] __attribute__((aligned(4))) = "YOU GOT(GER)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_6285C[31] __attribute__((aligned(4))) = "VOUS AVEZ TERMINE LA CATEGORIE";
+#else
 __declspec(section ".data") char lbl_17_data_6285C[13] __attribute__((aligned(4))) = "YOU GOT(FRA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_6286C[21] __attribute__((aligned(4))) = "\241TIENES LA CATEGOR\315A";
+#else
 __declspec(section ".data") char lbl_17_data_6286C[13] __attribute__((aligned(4))) = "YOU GOT(SPA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_6287C[19] __attribute__((aligned(4))) = "OTTENUTA CATEGORIA";
+#else
 __declspec(section ".data") char lbl_17_data_6287C[13] __attribute__((aligned(4))) = "YOU GOT(ITA)";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -114939,19 +115067,35 @@ __declspec(section ".data") Data_lbl_4_data_628E8 lbl_4_data_628E8 __attribute__
 
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_62978[7] __attribute__((aligned(8))) = "NOVICE";
+#else
 __declspec(section ".data") char lbl_17_data_62978[13] __attribute__((aligned(8))) = "NOVICE CLASS";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_62988[9] __attribute__((aligned(8))) = "STANDARD";
+#else
 __declspec(section ".data") char lbl_17_data_62988[15] __attribute__((aligned(8))) = "STANDARD CLASS";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_62998[7] __attribute__((aligned(8))) = "EXPERT";
+#else
 __declspec(section ".data") char lbl_17_data_62998[13] __attribute__((aligned(8))) = "EXPERT CLASS";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+__declspec(section ".data") char lbl_17_data_629A8[7] __attribute__((aligned(8))) = "MASTER";
+#else
 __declspec(section ".data") char lbl_17_data_629A8[13] __attribute__((aligned(8))) = "MASTER CLASS";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on

@@ -13,7 +13,8 @@
 #                 The patch is first checked against HEAD with a scratch index: if it would not apply cleanly the script stops BEFORE it
 #                 creates anything (exit 2). Without this flag the copy is HEAD and the changes of REPO are not in it.
 #   --with-untracked  also copy every untracked, non-ignored file of REPO (new files `git diff` cannot show: new tools, test examples), except
-#                 .claude/**, `*~` backups, __pycache__, build/ .fzgx/ orig/ outputs; each copy is verified with `cmp` (a link by its target) and the
+#                 .claude/**, `*~` backups, `*.orig` / `*.rej` leftovers of `patch` (r15: examples.json.orig of round 14 travelled into every copy),
+#                 __pycache__, build/ .fzgx/ orig/ outputs; each copy is verified with `cmp` (a link by its target) and the
 #                 script stops with exit 2 on the first mismatch. Independent of --with-diff.
 #   With --with-diff or --with-untracked the last lines compare the two trees: the md5 of `git diff HEAD` (tracked, .claude excluded) and the
 #                 list of untracked files with their md5 in REPO and in the copy, and print `trees: EQUAL` or `trees: DIFFERENT` (the copy
@@ -34,10 +35,10 @@
 #     portable/port to the port checkout (read-only; $FZGX_PORT if set, else REPO's own link).
 # Nothing runs ninja, configure.py or dtk. Delete the copy with your own tools when done (this script never removes anything but its own --with-diff temp files).
 set -eu
-# Untracked, non-ignored files of tree $1 that a copy takes along (NUL separated). Never .claude/**, editor backups, caches or build products.
+# Untracked, non-ignored files of tree $1 that a copy takes along (NUL separated). Never .claude/**, editor backups, `patch` leftovers, caches or build products.
 untracked_list() {
   git -C "$1" ls-files --others --exclude-standard -z | while IFS= read -r -d '' f; do
-    case "$f" in .claude/*|build/*|.fzgx/*|orig/*|*~|__pycache__/*|*/__pycache__/*) continue ;; esac
+    case "$f" in .claude/*|build/*|.fzgx/*|orig/*|*~|*.orig|*.rej|__pycache__/*|*/__pycache__/*) continue ;; esac
     printf '%s\0' "$f"
   done
 }
@@ -64,6 +65,7 @@ selftest() {
   printf 'two\n' > "$R/tracked.txt"                           # the tracked change
   mkdir -p "$R/new/dir"; printf 'new\n' > "$R/new/dir/example.json"; printf 'bin\000\377' > "$R/new/dir/blob.bin"; ln -s example.json "$R/new/dir/link"
   printf 'n\n' > "$R/intent.txt"; git -C "$R" add -N intent.txt   # a new file the lead made visible to `git diff` with git add -N
+  printf 'x\n' > "$R/new/dir/example.json.orig"; printf 'x\n' > "$R/new/dir/hunk.rej"       # leftovers of `patch -F3`
   printf 'x\n' > "$R/ignored.o"; printf 'x\n' > "$R/new/dir/backup~"; printf 'x\n' > "$R/.claude/settings.local.json"; printf 'x\n' > "$R/pkg/__pycache__/m.pyc"
   chk() { if [ "$2" = ok ]; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
   # 1. --with-diff alone: the untracked files are not copied and the summary must say so (the old script printed no comparison at all)
@@ -77,6 +79,8 @@ selftest() {
   cmp -s "$R/new/dir/example.json" "$T/b/new/dir/example.json" && cmp -s "$R/new/dir/blob.bin" "$T/b/new/dir/blob.bin" \
     && chk "--with-untracked: new files copied (cmp equal)" ok || chk "--with-untracked: new files copied (cmp equal)" no
   [ "$(readlink "$T/b/new/dir/link" 2>/dev/null)" = example.json ] && chk "--with-untracked: link copied as a link" ok || chk "--with-untracked: link copied as a link" no
+  [ ! -e "$T/b/new/dir/example.json.orig" ] && [ ! -e "$T/b/new/dir/hunk.rej" ] \
+    && chk "--with-untracked: *.orig and *.rej leftovers not copied" ok || chk "--with-untracked: *.orig and *.rej leftovers not copied" no
   [ ! -e "$T/b/ignored.o" ] && [ ! -e "$T/b/new/dir/backup~" ] && [ ! -e "$T/b/.claude/settings.local.json" ] && [ ! -e "$T/b/pkg/__pycache__/m.pyc" ] \
     && chk "--with-untracked: ignored, *~, .claude and __pycache__ files not copied" ok || chk "--with-untracked: ignored, *~, .claude and __pycache__ files not copied" no
   grep -q '^trees: EQUAL' "$T/b.log" && chk "--with-untracked: summary says EQUAL" ok || chk "--with-untracked: summary says EQUAL" no
@@ -145,7 +149,9 @@ if [ $WITHUNTR = 1 ]; then
     same_file "$SRC/$f" "$DST/$f" || { echo "--with-untracked: $f differs after the copy (the copy in $DST is incomplete, do not use it)" >&2; exit 2; }
     echo "   copied  $f"; UN=$((UN + 1))
   done < <(untracked_list "$SRC")
-  echo "   $UN untracked file(s) of $SRC copied and cmp-verified (.claude/**, *~, __pycache__, build/ .fzgx/ orig/ and ignored files are not part of it)"
+  LEFT=$(git -C "$SRC" ls-files --others --exclude-standard | grep -E '\.(orig|rej)$' || true)
+  [ -z "$LEFT" ] || echo "   not copied, leftovers of patch in $SRC (delete them with your own tools): $(printf '%s' "$LEFT" | tr '\n' ' ')"
+  echo "   $UN untracked file(s) of $SRC copied and cmp-verified (.claude/**, *~, *.orig, *.rej, __pycache__, build/ .fzgx/ orig/ and ignored files are not part of it)"
 fi
 echo "== links"
 mkdir -p "$DST/build" "$DST/.fzgx/portable"

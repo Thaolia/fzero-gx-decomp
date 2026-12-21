@@ -1,0 +1,60 @@
+{
+ "name": "out_fn_1_156198",
+ "about": "PAL main_rel: the callee fn_1_156218 stores a 32-byte record through a pointer argument (spec arg kind \"out\") and the host TU defines the callee itself (\"host_defined\"); the returned pointer is a bss object (H8 gaps 2, 1)",
+ "gaps": [
+  "h8:2",
+  "h8:1"
+ ],
+ "function": "fn_1_156198",
+ "module": "main_rel",
+ "host": "host_out_demo.c",
+ "host_in_examples": true,
+ "spec": "out_fn_1_156198.json",
+ "mutations": [
+  {
+   "name": "result_test_inverted",
+   "replace": [
+    [
+     "fn_1_156218(arg, &rec, b40, b8) == 0",
+     "fn_1_156218(arg, &rec, b40, b8) != 0"
+    ]
+   ]
+  },
+  {
+   "name": "one_word_changed",
+   "replace": [
+    [
+     "lbl_1_bss_8F3FC = rec;",
+     "lbl_1_bss_8F3FC = rec;\n    lbl_1_bss_8F3FC.w[3] ^= 1;"
+    ]
+   ]
+  },
+  {
+   "name": "argument_changed",
+   "replace": [
+    [
+     "fn_1_156218(arg, &rec",
+     "fn_1_156218(arg + 1, &rec"
+    ]
+   ]
+  },
+  {
+   "name": "returns_null",
+   "replace": [
+    [
+     "return &lbl_1_bss_8F3FC;",
+     "return 0;"
+    ]
+   ]
+  },
+  {
+   "name": "copy_one_word_short",
+   "replace": [
+    [
+     "lbl_1_bss_8F3FC = rec;",
+     "__builtin_memcpy(&lbl_1_bss_8F3FC, &rec, 28);"
+    ]
+   ]
+  }
+ ]
+}

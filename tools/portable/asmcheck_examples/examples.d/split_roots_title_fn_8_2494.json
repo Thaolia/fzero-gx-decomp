@@ -1,0 +1,26 @@
+{
+ "name": "split_roots_title_fn_8_2494",
+ "about": "--root = the tree that has config/, orig/ and build/ (the main tree), --host-root = the work copy whose host C and headers are compiled (gap 6); without --build-root it runs with the default roots",
+ "function": "fn_8_2494",
+ "module": "title",
+ "host": "src/rel/title/title.c",
+ "include": [
+  "src/rel/title"
+ ],
+ "spec": "title_fn_8_2494.json",
+ "mutations": [
+  {
+   "name": "constant_9A_9B",
+   "replace": [
+    [
+     "lbl_1_bss_96A = 0x9A;",
+     "lbl_1_bss_96A = 0x9B;"
+    ]
+   ]
+  }
+ ],
+ "gaps": [
+  6
+ ],
+ "split_roots": true
+}

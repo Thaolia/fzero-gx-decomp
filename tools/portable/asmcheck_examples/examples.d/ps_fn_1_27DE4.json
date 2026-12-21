@@ -1,0 +1,59 @@
+{
+ "name": "ps_fn_1_27DE4",
+ "about": "PAL main_rel: paired singles as DATA (psq_l / ps_sub / ps_add / psq_st on Vec fields, scalar z); the host C is plain float arithmetic (H8 gap 3)",
+ "gaps": [
+  "h8:3"
+ ],
+ "function": "fn_1_27DE4",
+ "module": "main_rel",
+ "host": "host_stack_demo.c",
+ "host_in_examples": true,
+ "spec": "ps_fn_1_27DE4.json",
+ "mutations": [
+  {
+   "name": "flag_mask_8000_4000",
+   "replace": [
+    [
+     "p->flags & 0x8000",
+     "p->flags & 0x4000"
+    ]
+   ]
+  },
+  {
+   "name": "y_subtracted",
+   "replace": [
+    [
+     "p->acc.y += d.y;",
+     "p->acc.y -= d.y;"
+    ]
+   ]
+  },
+  {
+   "name": "z_sum",
+   "replace": [
+    [
+     "d.z = p->a.z - p->b.z;",
+     "d.z = p->a.z + p->b.z;"
+    ]
+   ]
+  },
+  {
+   "name": "x_swapped",
+   "replace": [
+    [
+     "d.x = p->a.x - p->b.x;",
+     "d.x = p->b.x - p->a.x;"
+    ]
+   ]
+  },
+  {
+   "name": "y_dropped",
+   "replace": [
+    [
+     "    p->acc.y += d.y;\n",
+     ""
+    ]
+   ]
+  }
+ ]
+}

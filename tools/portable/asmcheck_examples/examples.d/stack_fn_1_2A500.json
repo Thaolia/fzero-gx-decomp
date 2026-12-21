@@ -1,0 +1,97 @@
+{
+ "name": "stack_fn_1_2A500",
+ "about": "PAL main_rel (78 instructions): a ten-argument callee whose last two arguments are on the stack (8(r1), 12(r1)), a record stored through the first argument (\"out\" with log \"old\": in and out) and a float through the third, DOL callees, psq/stfd frame save; the host TU defines two callees (H8 gaps 4, 2, 1)",
+ "gaps": [
+  "h8:4",
+  "h8:2",
+  "h8:1"
+ ],
+ "function": "fn_1_2A500",
+ "module": "main_rel",
+ "host": "host_out_demo.c",
+ "host_in_examples": true,
+ "spec": "stack_fn_1_2A500.json",
+ "mutations": [
+  {
+   "name": "stack_word_0",
+   "replace": [
+    [
+     "base->w98, 0, obj->w498, obj)",
+     "base->w98, 0, obj->w498 + 1, obj)"
+    ]
+   ]
+  },
+  {
+   "name": "stack_word_1_null",
+   "replace": [
+    [
+     "base->w98, 0, obj->w498, obj)",
+     "base->w98, 0, obj->w498, 0)"
+    ]
+   ]
+  },
+  {
+   "name": "register_arg_9",
+   "replace": [
+    [
+     "base->area, base->w98, 0,",
+     "base->area, base->w98 + 1, 0,"
+    ]
+   ]
+  },
+  {
+   "name": "constant_854_84C",
+   "replace": [
+    [
+     "(lbl_1_rodata_854 - o10)",
+     "(lbl_1_rodata_84C - o10)"
+    ]
+   ]
+  },
+  {
+   "name": "miss_constant",
+   "replace": [
+    [
+     "res = lbl_1_rodata_84C;",
+     "res = lbl_1_rodata_854;"
+    ]
+   ]
+  },
+  {
+   "name": "record_copy_back_short",
+   "replace": [
+    [
+     "__builtin_memcpy(a, rec, 12);",
+     "__builtin_memcpy(a, rec, 8);"
+    ]
+   ]
+  },
+  {
+   "name": "length_without_z",
+   "replace": [
+    [
+     "dx * dx + dy * dy + dz * dz",
+     "dx * dx + dy * dy"
+    ]
+   ]
+  },
+  {
+   "name": "hit_value",
+   "replace": [
+    [
+     "hit = 1;",
+     "hit = 2;"
+    ]
+   ]
+  },
+  {
+   "name": "result_scale",
+   "replace": [
+    [
+     "* len;",
+     "* len * 2.0f;"
+    ]
+   ]
+  }
+ ]
+}

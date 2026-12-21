@@ -1,0 +1,20 @@
+{
+ "name": "skeleton_main_and_intra_rel",
+ "type": "skeleton",
+ "about": "--skeleton lists callees that have no relocation record and leaves out frame helpers; accepts module main (gaps 1, 3, 5)",
+ "gaps": [
+  1,
+  3,
+  5
+ ],
+ "function": "fn_1_7C1E8",
+ "module": "main_rel",
+ "callees": [
+  "fn_1_4630",
+  "memset"
+ ],
+ "absent_callees": [
+  "_savegpr_26",
+  "_restgpr_26"
+ ]
+}

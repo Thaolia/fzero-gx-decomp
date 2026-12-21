@@ -1,0 +1,22 @@
+{
+ "name": "title_fn_8_2494",
+ "about": "PAL title: update hook of the 50/60 Hz screen (the worked example of docs/ASMCHECK.md)",
+ "function": "fn_8_2494",
+ "module": "title",
+ "host": "src/rel/title/title.c",
+ "include": [
+  "src/rel/title"
+ ],
+ "spec": "title_fn_8_2494.json",
+ "mutations": [
+  {
+   "name": "constant_9A_9B",
+   "replace": [
+    [
+     "lbl_1_bss_96A = 0x9A;",
+     "lbl_1_bss_96A = 0x9B;"
+    ]
+   ]
+  }
+ ]
+}

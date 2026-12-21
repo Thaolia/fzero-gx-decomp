@@ -1,0 +1,431 @@
+{
+ "name": "memcard_fn_1_BC310",
+ "about": "PAL main_rel fn_1_BC310 (memory-card file list and options panel, 2,532 retail instructions) against the real src/rel/main_rel/memcard.c with its PAL arms: 600 random cases (language, menu, card status, 14 listing rows per card, the record behind a row), 46 stubbed callees; every PAL arm has a mutation that must FAIL",
+ "gaps": [],
+ "function": "fn_1_BC310",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/memcard.c",
+ "gen_script": "make_memcard_fn_1_BC310.py",
+ "gen_args": [
+  "--cases",
+  "600",
+  "--memcard-c",
+  "{host_root}/src/rel/main_rel/memcard.c"
+ ],
+ "mutations": [
+  {
+   "name": "free_space_cond_usa",
+   "replace": [
+    [
+     "    if (menu->result[menu->card] == 0) {\n#else",
+     "    if (lbl_1_bss_716C8[menu->card].unk_1 == 0) {\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "free_space_cond_ne",
+   "replace": [
+    [
+     "    if (menu->result[menu->card] == 0) {\n#else",
+     "    if (menu->result[menu->card] != 0) {\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "count_bound_128",
+   "replace": [
+    [
+     "    for (i = 0; i < 127; i++) {\n        if (lbl_1_bss_77380[0][i].size != 0) {",
+     "    for (i = 0; i < 128; i++) {\n        if (lbl_1_bss_77380[0][i].size != 0) {"
+    ]
+   ]
+  },
+  {
+   "name": "count_bound_126",
+   "replace": [
+    [
+     "    for (i = 0; i < 127; i++) {\n        if (lbl_1_bss_77380[0][i].size != 0) {",
+     "    for (i = 0; i < 126; i++) {\n        if (lbl_1_bss_77380[0][i].size != 0) {"
+    ]
+   ]
+  },
+  {
+   "name": "count_no_plus_one",
+   "replace": [
+    [
+     "    menu->count[0]++;\n    menu->count[1]++;\n#endif",
+     "    menu->count[1]++;\n#endif"
+    ]
+   ]
+  },
+  {
+   "name": "count_card1_field",
+   "replace": [
+    [
+     "        if (lbl_1_bss_77380[1][i].size != 0) {\n            menu->count[1]++;",
+     "        if (lbl_1_bss_77380[1][i].size != 0) {\n            menu->count[0]++;"
+    ]
+   ]
+  },
+  {
+   "name": "tick_x_72_block1",
+   "replace": [
+    [
+     "                fn_1_496FC(72.0f, ROW_Y(i) + 8.399999999999999);",
+     "                fn_1_496FC(73.0f, ROW_Y(i) + 8.399999999999999);"
+    ]
+   ]
+  },
+  {
+   "name": "tick_x_72_block2",
+   "replace": [
+    [
+     "            fn_1_496FC(72.0f, ROW_Y(i) + 8.399999999999999);",
+     "            fn_1_496FC(73.0f, ROW_Y(i) + 8.399999999999999);"
+    ]
+   ]
+  },
+  {
+   "name": "digits_kern_minus6",
+   "replace": [
+    [
+     "            fn_1_4966C(-6.0f, 0.0f);",
+     "            fn_1_4966C(-4.0f, 0.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "digits_width_13",
+   "replace": [
+    [
+     "            fn_1_4CF3C(\"%d\", 13.0f, (file->size + 0x1FFF) >> 13);",
+     "            fn_1_4CF3C(\"%d\", 16.0f, (file->size + 0x1FFF) >> 13);"
+    ]
+   ]
+  },
+  {
+   "name": "row_ghost_width",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_GHOST), 115.0f);",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_GHOST), 55.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "row_ghost_text",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_GHOST), 115.0f);",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_EMBLEM), 115.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "row_emblem_width",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_EMBLEM), 115.0f);\n#else",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_EMBLEM), 55.0f);\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "row_emblem_text",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_EMBLEM), 115.0f);\n#else",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_GARAGE), 115.0f);\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "row_emblem_x",
+   "replace": [
+    [
+     "                packet.x = 220.0f;",
+     "                packet.x = 190.0f;"
+    ]
+   ]
+  },
+  {
+   "name": "row_replay_width",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_REPLAY), 115.0f);",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_REPLAY), 55.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "row_replay_text",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_REPLAY), 115.0f);",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_GAME), 115.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "row_replay_x",
+   "replace": [
+    [
+     "            fn_1_C00EC(key->unk_1, key->unk_2, 0xDC, ROW_Y(i) + 2, 0.55f);",
+     "            fn_1_C00EC(key->unk_1, key->unk_2, 0xBE, ROW_Y(i) + 2, 0.55f);"
+    ]
+   ]
+  },
+  {
+   "name": "row_replay_time_x",
+   "replace": [
+    [
+     "            fn_1_BFBF4(key->unk_0, 0x168, ROW_Y(i) + 3, 0.8f, 0.08f);",
+     "            fn_1_BFBF4(key->unk_0, 0x152, ROW_Y(i) + 3, 0.8f, 0.08f);"
+    ]
+   ]
+  },
+  {
+   "name": "ghost_a_art_x",
+   "replace": [
+    [
+     "                fn_1_BF700(ghost_a->unk_0, 0, 1, 0xDC, ROW_Y(i) - 1, 0.3f, 0.3f, 0.08f);",
+     "                fn_1_BF700(ghost_a->unk_0, 0, 1, 0xBE, ROW_Y(i) - 1, 0.3f, 0.3f, 0.08f);"
+    ]
+   ]
+  },
+  {
+   "name": "ghost_a_time_x",
+   "replace": [
+    [
+     "                fn_1_BFBF4(ghost_a->unk_1, 0x168, ROW_Y(i) + 3, 0.8f, 0.08f);",
+     "                fn_1_BFBF4(ghost_a->unk_1, 0x152, ROW_Y(i) + 3, 0.8f, 0.08f);"
+    ]
+   ]
+  },
+  {
+   "name": "ghost_a_icon_x",
+   "replace": [
+    [
+     "                fn_1_C023C(0xF3, ROW_Y(i) + 9, 0.55f, ghost_a->unk_0,",
+     "                fn_1_C023C(0xD5, ROW_Y(i) + 9, 0.55f, ghost_a->unk_0,"
+    ]
+   ]
+  },
+  {
+   "name": "ghost_b_art_x",
+   "replace": [
+    [
+     "                fn_1_BF700(ghost_b->unk_0, 0, 1, 0xDC, ROW_Y(i) - 1, 0.3f, 0.3f, 0.08f);",
+     "                fn_1_BF700(ghost_b->unk_0, 0, 1, 0xBE, ROW_Y(i) - 1, 0.3f, 0.3f, 0.08f);"
+    ]
+   ]
+  },
+  {
+   "name": "ghost_b_time_x",
+   "replace": [
+    [
+     "                fn_1_BFBF4(ghost_b->unk_1, 0x168, ROW_Y(i) + 3, 0.8f, 0.08f);",
+     "                fn_1_BFBF4(ghost_b->unk_1, 0x152, ROW_Y(i) + 3, 0.8f, 0.08f);"
+    ]
+   ]
+  },
+  {
+   "name": "ghost_b_icon_x",
+   "replace": [
+    [
+     "                fn_1_C023C(0xF3, ROW_Y(i) + 9, 0.55f, ghost_b->unk_0,",
+     "                fn_1_C023C(0xD5, ROW_Y(i) + 9, 0.55f, ghost_b->unk_0,"
+    ]
+   ]
+  },
+  {
+   "name": "panel_lit_ne_width",
+   "replace": [
+    [
+     "                        if (menu->option_lit & (1 << i)) {\n#if defined(VERSION_GFZP01) && !defined(__MWERKS__)\n                            fn_1_BF600(0x17A, y, 0x4E,",
+     "                        if (menu->option_lit & (1 << i)) {\n#if defined(VERSION_GFZP01) && !defined(__MWERKS__)\n                            fn_1_BF600(0x17A, y, 0x38,"
+    ]
+   ]
+  },
+  {
+   "name": "panel_lit_eq_width",
+   "replace": [
+    [
+     "                    } else if (menu->option_lit & (1 << i)) {\n#if defined(VERSION_GFZP01) && !defined(__MWERKS__)\n                        fn_1_BF600(0x17A, y, 0x4E,",
+     "                    } else if (menu->option_lit & (1 << i)) {\n#if defined(VERSION_GFZP01) && !defined(__MWERKS__)\n                        fn_1_BF600(0x17A, y, 0x38,"
+    ]
+   ]
+  },
+  {
+   "name": "panel_plain_ne_width",
+   "replace": [
+    [
+     "                    if (menu->option_lit & (1 << i)) {\n                        fn_1_BF600(0x17A, y, 0x4E,",
+     "                    if (menu->option_lit & (1 << i)) {\n                        fn_1_BF600(0x17A, y, 0x38,"
+    ]
+   ]
+  },
+  {
+   "name": "panel_plain_eq_width",
+   "replace": [
+    [
+     "                } else if (menu->option_lit & (1 << i)) {\n                    fn_1_BF600(0x17A, y, 0x4E,",
+     "                } else if (menu->option_lit & (1 << i)) {\n                    fn_1_BF600(0x17A, y, 0x38,"
+    ]
+   ]
+  },
+  {
+   "name": "panel_plain_used_test",
+   "replace": [
+    [
+     "                    } else if (lbl_1_bss_77380[menu->card][menu->cursor].used != 0) {\n                        Color grey = {0x80, 0x80, 0x80, 0x00};\n                        fn_1_49514(grey);\n                    } else {\n                        Color white = {0xFF, 0xFF, 0xFF, 0x00};\n                        fn_1_49514(white);\n                    }\n                } else if (menu->option_lit",
+     "                    } else if (lbl_1_bss_77380[menu->card][menu->cursor].used == 0) {\n                        Color grey = {0x80, 0x80, 0x80, 0x00};\n                        fn_1_49514(grey);\n                    } else {\n                        Color white = {0xFF, 0xFF, 0xFF, 0x00};\n                        fn_1_49514(white);\n                    }\n                } else if (menu->option_lit"
+    ]
+   ]
+  },
+  {
+   "name": "panel_plain_last_test",
+   "replace": [
+    [
+     "                } else if (menu->count[menu->card] - 1 != menu->cursor) {\n                    if (menu->option_lit & (1 << i)) {",
+     "                } else if (menu->count[menu->card] != menu->cursor) {\n                    if (menu->option_lit & (1 << i)) {"
+    ]
+   ]
+  },
+  {
+   "name": "panel_plain_usa_shape",
+   "replace": [
+    [
+     "                } else if (menu->count[menu->card] - 1 != menu->cursor) {\n                    if (menu->option_lit & (1 << i)) {",
+     "                } else if (0) {\n                    if (menu->option_lit & (1 << i)) {"
+    ]
+   ]
+  },
+  {
+   "name": "panel_plain_last_grey",
+   "replace": [
+    [
+     "                } else {\n                    Color grey = {0x80, 0x80, 0x80, 0x00};\n                    fn_1_49514(grey);\n                }\n#else",
+     "                } else {\n                    Color grey = {0xFF, 0xFF, 0xFF, 0x00};\n                    fn_1_49514(grey);\n                }\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "panel_frame_width",
+   "replace": [
+    [
+     "            fn_1_BF520(0x174, panel_y - 6, 0x5A, shown * 18 + 12, (void *)&frame);",
+     "            fn_1_BF520(0x174, panel_y - 6, 0x44, shown * 18 + 12, (void *)&frame);"
+    ]
+   ]
+  },
+  {
+   "name": "label_90_width",
+   "replace": [
+    [
+     "                        fn_1_4CF3C(\"%s\\n\", 75.0f, MSG(90));",
+     "                        fn_1_4CF3C(\"%s\\n\", 53.0f, MSG(90));"
+    ]
+   ]
+  },
+  {
+   "name": "label_91_width",
+   "replace": [
+    [
+     "                        fn_1_4CF3C(\"%s\\n\", 75.0f, MSG(91));",
+     "                        fn_1_4CF3C(\"%s\\n\", 53.0f, MSG(91));"
+    ]
+   ]
+  },
+  {
+   "name": "label_92_width",
+   "replace": [
+    [
+     "                        fn_1_4CF3C(\"%s\\n\", 75.0f, MSG(92));",
+     "                        fn_1_4CF3C(\"%s\\n\", 53.0f, MSG(92));"
+    ]
+   ]
+  },
+  {
+   "name": "label_93_width",
+   "replace": [
+    [
+     "                        fn_1_4CF3C(\"%s\\n\", 75.0f, MSG(93));",
+     "                        fn_1_4CF3C(\"%s\\n\", 53.0f, MSG(93));"
+    ]
+   ]
+  },
+  {
+   "name": "label_90_printer",
+   "replace": [
+    [
+     "                        fn_1_4CF3C(\"%s\\n\", 75.0f, MSG(90));",
+     "                        fn_1_4AE0C(\"%s\\n\", MSG(90));"
+    ]
+   ]
+  },
+  {
+   "name": "details_y_54",
+   "replace": [
+    [
+     "        fn_1_496FC(54.0f, 340.0f);",
+     "        fn_1_496FC(64.0f, 340.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "details_ghost_width",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_GHOST), 100.0f);",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_GHOST), 55.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "details_ghost_text",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_GHOST), 100.0f);",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_REPLAY), 100.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "details_emblem_width",
+   "replace": [
+    [
+     "                fn_1_4CF3C(PAL_KIND(PAL_MC_EMBLEM), 150.0f);",
+     "                fn_1_4CF3C(PAL_KIND(PAL_MC_EMBLEM), 100.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "details_emblem_text",
+   "replace": [
+    [
+     "                fn_1_4CF3C(PAL_KIND(PAL_MC_EMBLEM), 150.0f);",
+     "                fn_1_4CF3C(PAL_KIND(PAL_MC_GHOST), 150.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "details_replay_width",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_REPLAY), 100.0f);",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_REPLAY), 150.0f);"
+    ]
+   ]
+  },
+  {
+   "name": "details_replay_text",
+   "replace": [
+    [
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_REPLAY), 100.0f);",
+     "            fn_1_4CF3C(PAL_KIND(PAL_MC_EMBLEM), 100.0f);"
+    ]
+   ]
+  }
+ ]
+}

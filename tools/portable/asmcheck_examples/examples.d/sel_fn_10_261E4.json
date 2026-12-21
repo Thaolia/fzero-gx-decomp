@@ -1,0 +1,59 @@
+{
+ "name": "sel_fn_10_261E4",
+ "about": "PAL sel: erase-record dialog (YES / NO buttons); the %s texts are the PAL language tables (retail .data 0x6F3C / 0x6F6C) the host builds in name_entry_b_pal_regional.c; the OLD host (USA tables, English text for every language) fails 64 of 96 cases",
+ "function": "fn_10_261E4",
+ "module": "sel",
+ "host": "src/rel/sel/name_entry_b_pal_regional.c",
+ "include": [
+  "src/rel/sel"
+ ],
+ "spec": "sel_fn_10_261E4.json",
+ "split_roots": true,
+ "mutations": [
+  {
+   "name": "it_yes_is_fr",
+   "replace": [
+    [
+     "fn_10_25E1C__fzgx_pool_sYesSp, fn_10_25E1C__fzgx_pool_sYesSp, fn_10_25E1C__fzgx_pool_sYesJp",
+     "fn_10_25E1C__fzgx_pool_sYesSp, fn_10_25E1C__fzgx_pool_sYesFr, fn_10_25E1C__fzgx_pool_sYesJp"
+    ]
+   ]
+  },
+  {
+   "name": "it_no_is_ge",
+   "replace": [
+    [
+     "fn_10_25E1C__fzgx_pool_sNoEn, fn_10_25E1C__fzgx_pool_sNoEn, fn_10_25E1C__fzgx_pool_sNoJp",
+     "fn_10_25E1C__fzgx_pool_sNoEn, fn_10_25E1C__fzgx_pool_sNoGe, fn_10_25E1C__fzgx_pool_sNoJp"
+    ]
+   ]
+  },
+  {
+   "name": "jp_yes_text",
+   "replace": [
+    [
+     "sYesJp[8] = \"\\x82\\xcd\\x82\\xa2\"",
+     "sYesJp[8] = \"\\x82\\xcd\\x82\\xa3\""
+    ]
+   ]
+  },
+  {
+   "name": "swap_yes_no_button",
+   "replace": [
+    [
+     "fn_1_4AE0C(\"%s\", fn_10_25E1C__fzgx_pool_sEraseYes[(*(u32 *)&lbl_801A66B4)]);\n        fn_1_4D4C8",
+     "fn_1_4AE0C(\"%s\", fn_10_25E1C__fzgx_pool_sEraseNo[(*(u32 *)&lbl_801A66B4)]);\n        fn_1_4D4C8"
+    ]
+   ]
+  },
+  {
+   "name": "usa_alias_yes",
+   "replace": [
+    [
+     "static char *fn_10_25E1C__fzgx_pool_sEraseYes[6] = {\n    fn_10_25E1C__fzgx_pool_sYesEn, fn_10_25E1C__fzgx_pool_sYesGe, fn_10_25E1C__fzgx_pool_sYesFr,\n    fn_10_25E1C__fzgx_pool_sYesSp, fn_10_25E1C__fzgx_pool_sYesSp, fn_10_25E1C__fzgx_pool_sYesJp,\n};",
+     "extern u8 lbl_10_data_6B68__fzgx_owner[] __asm__(\"lbl_10_data_6B68\");\n#define fn_10_25E1C__fzgx_pool_sEraseYes ((char **)(lbl_10_data_6B68__fzgx_owner + 0x8))"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "name": "host_named_proto_fn_1_72980",
+ "about": "a callee whose HOST function has another name than the retail one, with a prototype that names the host function (gap 7)",
+ "gaps": [
+  7
+ ],
+ "function": "fn_1_72980",
+ "module": "main_rel",
+ "host": "host_frame_demo.c",
+ "host_in_examples": true,
+ "spec": "frame_fn_1_72980.json",
+ "host_edit": [
+  [
+   "fn_80073778",
+   "fn_host_73778"
+  ]
+ ],
+ "spec_patch": {
+  "callees": {
+   "fn_80073778": {
+    "host": "fn_host_73778",
+    "proto": "void fn_host_73778(void *element, int index)"
+   }
+  }
+ },
+ "mutations": [
+  {
+   "name": "index_argument",
+   "replace": [
+    [
+     "0x20 * i, i)",
+     "0x20 * i, i + 1)"
+    ]
+   ]
+  }
+ ]
+}

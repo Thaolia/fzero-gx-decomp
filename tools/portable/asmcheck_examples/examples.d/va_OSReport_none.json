@@ -1,0 +1,23 @@
+{
+ "name": "va_OSReport_none",
+ "about": "the same without a variadic argument: CR1.EQ clear, the prologue skips the f1..f8 saves (H8 gap 4)",
+ "gaps": [
+  "h8:4"
+ ],
+ "function": "OSReport",
+ "module": "main",
+ "host": "host_stack_demo.c",
+ "host_in_examples": true,
+ "spec": "va_OSReport_none.json",
+ "mutations": [
+  {
+   "name": "format_null",
+   "replace": [
+    [
+     "vprintf(msg, ap);",
+     "vprintf(0, ap);"
+    ]
+   ]
+  }
+ ]
+}

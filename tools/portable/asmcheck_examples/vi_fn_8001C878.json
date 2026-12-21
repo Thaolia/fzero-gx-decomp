@@ -1,0 +1,215 @@
+{
+ "notes": "PAL DOL fn_8001C878 (PAL's VIGetNextField: the retrace-line loop is the out-parameter helper fn_8001C7D4) against VIGetNextField of VI_pal42_r1.c, which inlines the loop through __VIRegs",
+ "function": {
+  "host": "VIGetNextField",
+  "args": [],
+  "ret": "u32"
+ },
+ "cases": [],
+ "inputs": {
+  "h": [
+   0,
+   1,
+   2,
+   100,
+   317,
+   1000,
+   2047
+  ],
+  "v": [
+   0,
+   1,
+   2,
+   3,
+   30,
+   262,
+   263,
+   524,
+   525,
+   2047
+  ],
+  "nhl": [
+   0,
+   1,
+   262,
+   263,
+   524,
+   525,
+   1000
+  ],
+  "hlw": [
+   1,
+   2,
+   429,
+   858
+  ],
+  "adj": [
+   0,
+   1,
+   2,
+   3,
+   65535
+  ],
+  "irq": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "timing": {
+   "scratch": true,
+   "size": 64,
+   "c_decl": "timing_s ac_timing;",
+   "host": "ac_timing",
+   "fields": {
+    "nhlines": {
+     "off": 24,
+     "kind": "u16",
+     "host": "$.nhlines"
+    },
+    "hlw": {
+     "off": 26,
+     "kind": "u16",
+     "host": "$.hlw"
+    }
+   }
+  },
+  "curt": {
+   "retail": "lbl_801A6960",
+   "module": "main",
+   "size": 4,
+   "host": "CurrTiming",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "$"
+    }
+   }
+  },
+  "horver": {
+   "retail": "lbl_8015FA58",
+   "module": "main",
+   "size": 256,
+   "host": "HorVer",
+   "fields": {
+    "adj": {
+     "off": 10,
+     "kind": "u16",
+     "host": "$.AdjustedDispPosY"
+    }
+   }
+  },
+  "vregs": {
+   "scratch": true,
+   "size": 16,
+   "c_decl": "unsigned char ac_vregs_unused[16];",
+   "host": "ac_vregs_unused",
+   "fields": {
+    "hcount": {
+     "off": 0,
+     "kind": "u16",
+     "host": "__VIRegs[VI_HORIZ_COUNT]"
+    },
+    "vcount": {
+     "off": 2,
+     "kind": "u16",
+     "host": "__VIRegs[VI_VERT_COUNT]"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "curt",
+   "field": "v",
+   "value": {
+    "obj": "timing"
+   }
+  },
+  {
+   "object": "timing",
+   "field": "nhlines",
+   "value": "$nhl"
+  },
+  {
+   "object": "timing",
+   "field": "hlw",
+   "value": "$hlw"
+  },
+  {
+   "object": "horver",
+   "field": "adj",
+   "value": "$adj"
+  },
+  {
+   "object": "vregs",
+   "field": "hcount",
+   "value": "$h"
+  },
+  {
+   "object": "vregs",
+   "field": "vcount",
+   "value": "$v"
+  }
+ ],
+ "compare": [
+  "horver"
+ ],
+ "callees": {
+  "OSDisableInterrupts": {
+   "module": "main",
+   "host": "OSDisableInterrupts",
+   "proto": "BOOL OSDisableInterrupts(void)",
+   "args": [],
+   "ret": "s32",
+   "returns": "$irq"
+  },
+  "OSRestoreInterrupts": {
+   "module": "main",
+   "host": "OSRestoreInterrupts",
+   "proto": "BOOL OSRestoreInterrupts(BOOL level)",
+   "args": [
+    "s32"
+   ],
+   "ret": "s32",
+   "returns": 0
+  },
+  "fn_8001C7D4": {
+   "module": "main",
+   "host": "ac_vi_helper",
+   "proto": "void ac_vi_helper(u32 *a, u32 *b)",
+   "args": [
+    {
+     "kind": "out",
+     "log": "none",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32",
+       "value": "$h"
+      }
+     ]
+    },
+    {
+     "kind": "out",
+     "log": "none",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32",
+       "value": "$v"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "normalize": [
+  {
+   "side": "retail",
+   "pattern": "^fn_8001C7D4.*$",
+   "replace": ""
+  }
+ ]
+}

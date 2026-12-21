@@ -8,7 +8,7 @@ the objects the function touches. It is read-only on the repository (scratch fil
 
 Files: `tools/portable/asmcheck.py` (CLI, spec, harness, report; its docstring is the spec reference), `asmcheck_ppc.py` (the
 interpreter; its docstring lists the opcodes and what is not modelled), `asmcheck_rel.py` (symbols.txt, asm listings, REL / DOL
-images, relocations), `tools/portable/asmcheck_examples/` (specs, host C, `examples.json` and its runner `run_examples.py`).
+images, relocations), `tools/portable/asmcheck_examples/` (specs, host C, one JSON file per example in `examples.d/` and its runner `run_examples.py`).
 
 ## Verifying the next PAL-only function
 
@@ -25,7 +25,7 @@ images, relocations), `tools/portable/asmcheck_examples/` (specs, host C, `examp
    Exit 0 = every case equal.
 4. Mutate a copy of the host C (a constant, a comparison) and check the tool FAILS: a PASS proves nothing until the spec has been
    seen to catch a change (`--dump N` prints both sides of case N; `--trace N` the retail instructions executed).
-   `tools/portable/asmcheck_examples/run_examples.py` does this for every example listed in `examples.json` (`--list`; `--only NAME`;
+   `tools/portable/asmcheck_examples/run_examples.py` does this for every example of `examples.d/` (one `NAME.json` per example, so two agents never edit the same file; a legacy `examples.json` list is still read first, `--split LEGACY.json` moves its entries; `--list`; `--only NAME`;
    `--quick` samples the mutants; `--tool-dir DIR` tests another copy of the tool, for example `git show OLD:tools/portable/asmcheck*.py`
    in a scratch directory: an example that needs a new feature then shows BAD with the old tool's message). `run_fn_8_2494.sh` is the
    original single example.

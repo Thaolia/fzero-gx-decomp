@@ -431,9 +431,18 @@ void fn_1_4E500(void) {
 /* fzgx:end fn_1_4E500 */
 
 /* fzgx:begin fn_1_4E638 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL has no objects named 2760 / 2764 / 2768: the word USA calls 2760 follows the double of lbl_1_rodata_2758 (retail 0x2A48), the other two floats
+ * are lbl_1_rodata_2A4C[0..1] (retail 0x2A4C, 0x2A50); fn_1_4E638 reads them at 0x68 / 0x6C / 0x70 off lbl_1_rodata_26F8 (retail 0x29E0). */
+extern const f32 lbl_1_rodata_2A4C[2];
+#define lbl_1_rodata_2760 (*(const f32 *)((uptr)&lbl_1_rodata_2758 + 8))
+#define lbl_1_rodata_2764 (lbl_1_rodata_2A4C[0])
+#define lbl_1_rodata_2768 (lbl_1_rodata_2A4C[1])
+#else
 extern const f32 lbl_1_rodata_2760;
 extern const f32 lbl_1_rodata_2764;
 extern const f32 lbl_1_rodata_2768;
+#endif
 
 void fn_1_4E638(s32 arg) {
     f32 *values;
@@ -451,6 +460,11 @@ void fn_1_4E638(s32 arg) {
         fn_800737E4(lbl_801A6D00->projection[0], 1);
     }
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#undef lbl_1_rodata_2760
+#undef lbl_1_rodata_2764
+#undef lbl_1_rodata_2768
+#endif
 /* fzgx:end fn_1_4E638 */
 
 /* fzgx:begin fn_1_4E6F4 */
@@ -1507,8 +1521,15 @@ extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
 
 struct fn_1_5233C_Copy88 { u32 a[sizeof(FontDrawPacket) / 4]; };
 struct ShadowEntry { FontColor color; f32 x, y; };
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's table is lbl_1_rodata_2A98 (retail 0x2A98, 136 bytes: ten entries then four function pointers); PAL's fn_1_5233C copies 0x78 bytes of it
+ * (li r0,15 and 15 words of 8) where USA copies 0x6C, and PAL has no lbl_1_rodata_27B0. */
+struct ShadowTable { struct ShadowEntry e[10]; };
+extern struct ShadowTable lbl_1_rodata_2A98;
+#else
 struct ShadowTable { struct ShadowEntry e[9]; };
 extern struct ShadowTable lbl_1_rodata_27B0;
+#endif
 #ifdef __MWERKS__
 extern f32 lbl_1_rodata_2764[2];
 #endif
@@ -1535,7 +1556,11 @@ void fn_1_5233C(void *arg0, void *arg1) {
     f32 dx,dy,z,v0,u1,u0,v1;
     f32 bias;
     f32 *p = arg1;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    table = lbl_1_rodata_2A98;
+#else
     table = lbl_1_rodata_27B0;
+#endif
     entry = &table.e[(u32)*(f32 *)((u8 *)arg0+(uptr)&((struct FontDrawPacket *)0)->unk_54)];
     if (!(*(u32 *)((u8 *)arg0+0x30) & 0x10000000)) {
         copy = *(struct fn_1_5233C_Copy88 *)arg0;

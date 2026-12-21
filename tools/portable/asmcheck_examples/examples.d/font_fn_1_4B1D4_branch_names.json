@@ -1,0 +1,48 @@
+{
+ "name": "font_fn_1_4B1D4_branch_names",
+ "about": "the same, without the \"at\" keys: fn_1_4A140 / fn_1_4E3D0 / fn_1_4E440 are in no PAL symbols.txt and are found through the `bl` instructions (gap 3)",
+ "gaps": [
+  3
+ ],
+ "function": "fn_1_4B1D4",
+ "module": "main_rel",
+ "gen_script": "make_font_fn_1_4B1D4.py",
+ "gen_args": [
+  "--font-c",
+  "{host_root}/src/rel/main_rel/font.c",
+  "--rot",
+  "1"
+ ],
+ "tool_args": [
+  "--max-cases",
+  "20000"
+ ],
+ "mutations": [
+  {
+   "name": "latin_0xA0_0xA1",
+   "replace": [
+    [
+     "if ((u16)c >= 0xA0) {",
+     "if ((u16)c >= 0xA1) {"
+    ]
+   ]
+  }
+ ],
+ "spec_patch": {
+  "callees": {
+   "fn_1_4A140": {
+    "at": null
+   },
+   "fn_1_4E3D0": {
+    "at": null
+   },
+   "fn_1_4E440": {
+    "at": null
+   }
+  }
+ },
+ "expect": {
+  "rc": 0,
+  "text": "callee fn_1_4A140 .*\\[branch\\][\\s\\S]*asmcheck: PASS"
+ }
+}

@@ -442,7 +442,11 @@ inline void draw_vertex(Vec3 *v, f32 u, f32 t);
 inline u32 draw_perspective(FontDrawPacket *packet);
 inline u8 draw_min255(s32 value);
 void fn_1_4EDAC(FontDrawPacket *arg0, f32 arg1, f32 arg2);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern FontDrawPacket lbl_1_bss_4E6D0[0x600];      /* PAL retail .bss 0x44408 is 0x21000 bytes = 0x600 packets of 0x58 (USA 0x400) */
+#else
 extern FontDrawPacket lbl_1_bss_4E6D0[0x400];
+#endif
 extern u32 lbl_1_data_1C500;
 extern FontDrawPacket *lbl_1_data_1C504;
 extern f32 lbl_1_data_1C508;

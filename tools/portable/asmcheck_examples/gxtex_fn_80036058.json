@@ -1,0 +1,64 @@
+{
+ "notes": "PAL DOL rgn_fn_80037B68 (twin of USA fn_80036058, GX texture object data address): one rlwimi, 21 address bits; host fn_80036058 of GXTexture_pal57_r1.c",
+ "function": {
+  "host": "ac_fn_80036058_u32",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "tex"
+    }
+   },
+   {
+    "kind": "u32",
+    "value": "$addr"
+   }
+  ],
+  "ret": "void"
+ },
+ "host_prelude": "u32 fzgx_platform_gx_address(const void *p) { return (u32)(unsigned long)p & 0x3FFFFFFF; }\nvoid ac_fn_80036058_u32(struct fn_80036058_Arg0 *t, unsigned int addr) { fn_80036058(t, (void *)(unsigned long)addr); }",
+ "inputs": {
+  "addr": [
+   0,
+   32,
+   4096,
+   "0x00123460",
+   "0x01FFFFE0",
+   "0x03FFFFE0",
+   "0x07FFFFE0",
+   "0x0FFFFFE0",
+   "0x3FFFFFE0",
+   "0x80123460",
+   "0xFFFFFFFF"
+  ],
+  "old": [
+   0,
+   "0xFFFFFFFF",
+   "0xFFE00000",
+   "0x001FFFFF",
+   "0x5A5A5A5A"
+  ]
+ },
+ "objects": {
+  "tex": {
+   "scratch": true,
+   "size": 16,
+   "c_decl": "struct fn_80036058_Arg0 tex;",
+   "host": "tex",
+   "fields": {
+    "unk_C": {
+     "off": 12,
+     "kind": "u32",
+     "host": "$.unk_C"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "tex",
+   "field": "unk_C",
+   "value": "$old"
+  }
+ ]
+}

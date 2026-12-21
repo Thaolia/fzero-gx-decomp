@@ -1,0 +1,74 @@
+{
+ "name": "frame_fn_1_7C1E8",
+ "about": "PAL main_rel: stfd+psq_st frame save, bl _savegpr_26 / _restgpr_26 keeping r3, intra-module bl, memset effect, a 3-field pkt (5 logged values for 4 arguments) and an ign argument (gaps 1, 2, 7)",
+ "gaps": [
+  1,
+  2,
+  3,
+  7
+ ],
+ "function": "fn_1_7C1E8",
+ "module": "main_rel",
+ "host": "host_frame_demo.c",
+ "host_in_examples": true,
+ "spec": "frame_fn_1_7C1E8.json",
+ "mutations": [
+  {
+   "name": "memset_value",
+   "replace": [
+    [
+     "memset(p->block, 0xFF, 4)",
+     "memset(p->block, 0xFE, 4)"
+    ]
+   ]
+  },
+  {
+   "name": "memset_size",
+   "replace": [
+    [
+     "memset(p->block, 0xFF, 4)",
+     "memset(p->block, 0xFF, 3)"
+    ]
+   ]
+  },
+  {
+   "name": "half_word_store",
+   "replace": [
+    [
+     "p->b = 0x2000;",
+     "p->b = 0x2001;"
+    ]
+   ]
+  },
+  {
+   "name": "pkt_wrong_offset",
+   "replace": [
+    [
+     "4, &lbl_1_data_1EF5C, 0x68",
+     "4, (char *)&lbl_1_data_1EF5C + 4, 0x68"
+    ]
+   ]
+  },
+  {
+   "name": "handle_argument",
+   "replace": [
+    [
+     "fn_1_4630(lbl_801A6410, 4,",
+     "fn_1_4630(lbl_801A6410 + 1, 4,"
+    ]
+   ]
+  },
+  {
+   "name": "ignored_argument_may_change",
+   "replace": [
+    [
+     "&lbl_1_data_1EF5C, 0x68",
+     "&lbl_1_data_1EF5C, 0x69"
+    ]
+   ],
+   "expect": {
+    "rc": 0
+   }
+  }
+ ]
+}

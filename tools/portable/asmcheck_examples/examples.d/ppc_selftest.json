@@ -1,0 +1,10 @@
+{
+ "name": "ppc_selftest",
+ "type": "selftest",
+ "about": "asmcheck_ppc.py --selftest: paired-single semantics (both slots, W, merges, sum, muls / madds, fused forms, moves, compares, undefined ps1, quantized forms refused) checked against values written out by hand, and the MWCC frame-helper recogniser accepts the real shapes and refuses hand-made near misses (gaps 1, 2; H8 gap 3)",
+ "gaps": [
+  1,
+  2,
+  "h8:3"
+ ]
+}

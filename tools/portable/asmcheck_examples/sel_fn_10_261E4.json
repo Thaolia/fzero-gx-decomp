@@ -1,0 +1,165 @@
+{
+  "notes": "PAL sel fn_10_261E4, the erase-record dialog (YES / NO buttons): the %s texts come from the PAL language tables (retail .data 0x6F3C / 0x6F6C, host: name_entry_b_pal_regional.c). Struct Color arguments are not logged (kind ign): the host stubs take them by value.",
+  "function": {
+    "host": "fn_10_261E4",
+    "args": [
+      {
+        "kind": "s32",
+        "value": "$a0"
+      },
+      {
+        "kind": "u8",
+        "value": "$a1"
+      }
+    ],
+    "ret": "void"
+  },
+  "inputs": {
+    "a0": [
+      280,
+      0,
+      -5,
+      100000
+    ],
+    "a1": [
+      0,
+      1,
+      2,
+      255
+    ],
+    "lang": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "objects": {
+    "lbl_801A66B4": {
+      "module": "main",
+      "size": 4,
+      "define": true,
+      "fields": {
+        "v": {
+          "off": 0,
+          "kind": "s32",
+          "host": "$"
+        }
+      }
+    }
+  },
+  "seeds": [
+    {
+      "object": "lbl_801A66B4",
+      "field": "v",
+      "value": "$lang"
+    }
+  ],
+  "compare": [
+    "lbl_801A66B4"
+  ],
+  "callees": {
+    "fn_800081C8": {
+      "module": "main",
+      "args": [
+        "ign",
+        "ign",
+        "f32"
+      ],
+      "ret": "void",
+      "proto": "Color fn_800081C8(Color a, Color b, float c)"
+    },
+    "fn_1_49410": {
+      "module": "main_rel",
+      "args": [],
+      "ret": "void"
+    },
+    "fn_1_4955C": {
+      "module": "main_rel",
+      "args": [
+        "f32",
+        "f32"
+      ],
+      "ret": "void"
+    },
+    "fn_1_4954C": {
+      "module": "main_rel",
+      "args": [
+        "f32"
+      ],
+      "ret": "void"
+    },
+    "fn_1_495C8": {
+      "module": "main_rel",
+      "args": [
+        "u8"
+      ],
+      "ret": "void"
+    },
+    "fn_1_495B0": {
+      "module": "main_rel",
+      "args": [
+        "u32"
+      ],
+      "ret": "void"
+    },
+    "fn_1_49590": {
+      "module": "main_rel",
+      "args": [
+        "f32"
+      ],
+      "ret": "void"
+    },
+    "fn_1_496FC": {
+      "module": "main_rel",
+      "args": [
+        "f32",
+        "f32"
+      ],
+      "ret": "void"
+    },
+    "fn_1_4D494": {
+      "module": "main_rel",
+      "args": [],
+      "ret": "void"
+    },
+    "fn_1_49514": {
+      "module": "main_rel",
+      "args": [
+        "ign"
+      ],
+      "ret": "void",
+      "proto": "void fn_1_49514(Color c)"
+    },
+    "fn_1_49528": {
+      "module": "main_rel",
+      "args": [
+        "ign"
+      ],
+      "ret": "void",
+      "proto": "void fn_1_49528(Color c)"
+    },
+    "fn_1_4D4C8": {
+      "module": "main_rel",
+      "args": [
+        "ign",
+        "f32",
+        "f32"
+      ],
+      "ret": "void",
+      "proto": "void fn_1_4D4C8(Color c, float a, float b)"
+    },
+    "fn_1_4AE0C": {
+      "module": "main_rel",
+      "args": [
+        "str",
+        "str"
+      ],
+      "ret": "void",
+      "proto": "void fn_1_4AE0C(const char *fmt, ...)"
+    }
+  },
+  "host_prelude": "/* the USA data objects the host links beside the PAL file: English text for every language (lbl_10_data_6B68 / 6BAC), so a host that still reads them differs from PAL retail */\nstruct ac_usa_tab { char jp[8]; const char *p[6]; };\nextern struct ac_usa_tab ac_usa_yes __asm__(\"lbl_10_data_6B68\");\nextern struct ac_usa_tab ac_usa_no __asm__(\"lbl_10_data_6BAC\");\nstruct ac_usa_tab ac_usa_yes = {\"\\x82\\xcd\\x82\\xa2\", {\"YES\", \"GER YES\", \"FRE YES\", \"SPA YES\", \"ITA YES\", (const char *)&ac_usa_yes}};\nstruct ac_usa_tab ac_usa_no = {\"\\x82\\xa2\\x82\\xa2\\x82\\xa6\", {\"NO\", \"GER NO\", \"FRE NO\", \"SPA NO\", \"ITA NO\", (const char *)&ac_usa_no}};\n"
+}

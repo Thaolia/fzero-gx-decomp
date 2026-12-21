@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs every example of examples.json against tools/portable/asmcheck.py and says whether each one gave the expected verdict.
+"""Runs every example of examples.d/ (and of a legacy examples.json) against tools/portable/asmcheck.py and says whether each one gave the expected verdict.
 
 An example is a PAL function, the host C that stands in for it and a spec. The committed host C must PASS; each listed MUTATION (a changed
 copy of the host C, a constant or a comparison) must FAIL with the text it names: a PASS that no mutation can turn into a FAIL proves nothing.
@@ -8,6 +8,16 @@ An example the tool cannot run (an opcode or a feature the tool lacks) shows as 
 
   python3 tools/portable/asmcheck_examples/run_examples.py [--root DIR] [--build-root DIR] [--orig-root DIR] [--host-root DIR]
         [--tool-dir DIR] [--only NAME[,NAME...]] [--list] [--quick]
+  python3 tools/portable/asmcheck_examples/run_examples.py --split LEGACY.json [--to DIR]     move the entries of a legacy list into one file each
+  python3 tools/portable/asmcheck_examples/run_examples.py --selftest
+
+Manifest (r15): ONE JSON FILE PER EXAMPLE, `examples.d/<name>.json` (an object; its "name" must equal the file name without `.json`), so two
+agents that each add an example never touch the same file (round 14: ten agents appended to one examples.json, `git apply` of the third patch
+failed and a `patch -F3` left examples.json.orig). A legacy `examples.json` (a list) is still read, first; the same name in both places with the
+same content is read once, with different content it is an error (exit 2). Files that do not end in `.json` (`.orig`, `~`) are ignored.
+Order of the run: legacy list, then examples.d sorted by file name. `--split FILE` writes each entry of such a list to `examples.d/NAME.json`
+(an existing identical file is left, a different one refuses the whole split: nothing is written); `--selftest` checks the loader and the
+split on synthetic manifests, and the two-agent merge on a scratch git repository (the old layout conflicts, the new one does not).
 
 --root / --build-root / --orig-root / --host-root are passed to asmcheck.py unchanged when given (see its docstring: a work copy has no
 build/<V>/<module>/asm and no orig/ of its own: --build-root MAIN_TREE/build; --root defaults to the current directory). Host sources are
@@ -21,6 +31,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -28,6 +39,83 @@ import tempfile
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
+LEGACY = "examples.json"
+DIRNAME = "examples.d"
+
+
+class ManifestError(Exception):
+    pass
+
+
+def load_manifest(base=HERE):
+    """(entries, notes): the legacy list base/examples.json first, then base/examples.d/*.json sorted by file name; ManifestError on a bad file."""
+    entries, notes, seen = [], [], {}
+
+    def add(ent, where):
+        if not isinstance(ent, dict) or not isinstance(ent.get("name"), str) or not ent["name"]:
+            raise ManifestError("%s: an example is an object with a \"name\"" % where)
+        old = seen.get(ent["name"])
+        if old is None:
+            seen[ent["name"]] = (ent, where)
+            entries.append(ent)
+        elif old[0] == ent:
+            notes.append("%s: the same example as %s, read once" % (where, old[1]))
+        else:
+            raise ManifestError("example %r is defined twice with different content (%s and %s)" % (ent["name"], old[1], where))
+
+    def load(path):
+        try:
+            return json.load(open(path))
+        except (OSError, ValueError) as e:
+            raise ManifestError("%s: %s" % (os.path.relpath(path, base), e))
+    legacy = os.path.join(base, LEGACY)
+    if os.path.exists(legacy):
+        data = load(legacy)
+        if not isinstance(data, list):
+            raise ManifestError("%s: a legacy manifest is a list of examples" % LEGACY)
+        for i, ent in enumerate(data):
+            add(ent, "%s[%d]" % (LEGACY, i))
+    for path in sorted(glob.glob(os.path.join(base, DIRNAME, "*.json"))):
+        ent = load(path)
+        where = os.path.join(DIRNAME, os.path.basename(path))
+        if isinstance(ent, dict) and ent.get("name") != os.path.basename(path)[:-5]:
+            raise ManifestError("%s: \"name\" is %r, the file must be called %s.json" % (where, ent.get("name"), ent.get("name")))
+        add(ent, where)
+    return entries, notes
+
+
+def dump_entry(ent):
+    return json.dumps(ent, indent=1) + "\n"
+
+
+def split_legacy(src, dest):
+    """Write each entry of the legacy list `src` to dest/NAME.json. Returns (written, same); ManifestError, nothing written, on a clash."""
+    try:
+        data = json.load(open(src))
+    except (OSError, ValueError) as e:
+        raise ManifestError("%s: %s" % (src, e))
+    if not isinstance(data, list):
+        raise ManifestError("%s: a legacy manifest is a list of examples" % src)
+    plan, names = [], set()
+    for i, ent in enumerate(data):
+        if not isinstance(ent, dict) or not re.fullmatch(r"[A-Za-z0-9_.-]+", str(ent.get("name", ""))):
+            raise ManifestError("%s[%d]: an example needs a \"name\" made of letters, digits and _ . -" % (src, i))
+        if ent["name"] in names:
+            raise ManifestError("%s: the name %r appears twice" % (src, ent["name"]))
+        names.add(ent["name"])
+        path = os.path.join(dest, ent["name"] + ".json")
+        if os.path.exists(path) and json.load(open(path)) != ent:
+            raise ManifestError("%s exists with different content: nothing written" % path)
+        plan.append((path, ent))
+    written = same = 0
+    os.makedirs(dest, exist_ok=True)
+    for path, ent in plan:
+        if os.path.exists(path):
+            same += 1
+        else:
+            open(path, "w").write(dump_entry(ent))
+            written += 1
+    return written, same
 
 
 def tool_cmd(a, fn, ex, spec, host, extra):
@@ -134,6 +222,134 @@ def example_skeleton(a, ex):
     return ok
 
 
+def selftest():
+    """The manifest loader and the split on synthetic manifests; the two-agent merge on a scratch git repository. Exit 0 / 1."""
+    scratch = tempfile.mkdtemp(prefix="run_examples_selftest.")
+    bad = []
+
+    def check(label, ok, why=""):
+        print("%s %s%s" % ("ok  " if ok else "FAIL", label, "" if ok else "  (%s)" % (why,)))
+        if not ok:
+            bad.append(label)
+
+    def put(base, rel, obj, raw=None):
+        path = os.path.join(base, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "w").write(raw if raw is not None else (json.dumps(obj, indent=1) + "\n"))
+
+    def ex(name, **kw):
+        return dict({"name": name, "function": "fn_" + name, "module": "m"}, **kw)
+
+    def names_of(base):
+        return [e["name"] for e in load_manifest(base)[0]]
+
+    def err_of(base):
+        try:
+            load_manifest(base)
+        except ManifestError as e:
+            return str(e)
+        return None
+    b = os.path.join(scratch, "legacy_only")
+    put(b, LEGACY, [ex("b"), ex("a")])
+    check("a legacy examples.json alone is read, in its order", names_of(b) == ["b", "a"], names_of(b))
+    b = os.path.join(scratch, "dir_only")
+    put(b, "examples.d/zz.json", ex("zz"))
+    put(b, "examples.d/aa.json", ex("aa"))
+    check("examples.d alone is read, sorted by file name", names_of(b) == ["aa", "zz"], names_of(b))
+    b = os.path.join(scratch, "both")
+    put(b, LEGACY, [ex("old1"), ex("old2")])
+    put(b, "examples.d/new1.json", ex("new1"))
+    check("legacy first, then examples.d", names_of(b) == ["old1", "old2", "new1"], names_of(b))
+    put(b, "examples.d/old1.json", ex("old1"))
+    ents, notes = load_manifest(b)
+    check("the same example in both places is read once, with a note", [e["name"] for e in ents] == ["old1", "old2", "new1"] and len(notes) == 1,
+          "%s %s" % ([e["name"] for e in ents], notes))
+    put(b, "examples.d/old1.json", ex("old1", about="changed"))
+    e = err_of(b)
+    check("the same name with different content is an error that names both places", bool(e) and LEGACY in e and "examples.d/old1.json" in e, e)
+    b = os.path.join(scratch, "badname")
+    put(b, "examples.d/x.json", ex("y"))
+    e = err_of(b)
+    check("a file whose name differs from its \"name\" is an error", bool(e) and "x.json" in e, e)
+    b = os.path.join(scratch, "badjson")
+    put(b, "examples.d/x.json", None, raw="{ not json")
+    e = err_of(b)
+    check("an unreadable file is an error that names it", bool(e) and "x.json" in e, e)
+    b = os.path.join(scratch, "noname")
+    put(b, "examples.d/x.json", [1, 2])
+    e = err_of(b)
+    check("a file that is not an example object is an error", bool(e) and "x.json" in e, e)
+    b = os.path.join(scratch, "strays")
+    put(b, "examples.d/a.json", ex("a"))
+    put(b, "examples.d/a.json.orig", ex("a", about="stray"))
+    put(b, "examples.d/b.json~", ex("b"))
+    put(b, "examples.d/c.json.rej", ex("c"))
+    check("a .orig / ~ / .rej next to the examples is ignored", names_of(b) == ["a"], names_of(b))
+    b = os.path.join(scratch, "empty")
+    os.makedirs(b)
+    check("no manifest at all is an empty run, not a crash", names_of(b) == [], names_of(b))
+
+    b = os.path.join(scratch, "split")
+    legacy = [ex("one", host="a.c"), ex("two", mutations=[{"name": "m", "replace": [["x\ny", "z"]]}])]
+    put(b, "src.json", legacy)
+    w = split_legacy(os.path.join(b, "src.json"), os.path.join(b, "examples.d"))
+    check("--split writes one file per entry", w == (2, 0) and sorted(os.listdir(os.path.join(b, "examples.d"))) == ["one.json", "two.json"], w)
+    check("the split files read back as the same entries", [e for e in load_manifest(b)[0]] == legacy)
+    check("--split again changes nothing", split_legacy(os.path.join(b, "src.json"), os.path.join(b, "examples.d")) == (0, 2))
+    put(b, "src.json", [ex("one", host="other.c"), ex("three")])
+    try:
+        split_legacy(os.path.join(b, "src.json"), os.path.join(b, "examples.d"))
+        ok, why = False, "no error"
+    except ManifestError as e:
+        ok, why = not os.path.exists(os.path.join(b, "examples.d", "three.json")), str(e)
+    check("--split refuses a differing file and writes nothing", ok, why)
+
+    git = shutil.which("git")
+    if git:
+        def g(repo, *args):
+            return subprocess.run([git, "-C", repo, "-c", "user.email=t@t", "-c", "user.name=t"] + list(args), capture_output=True, text=True)
+
+        def two_agents(layout):
+            repo = os.path.join(scratch, "git_" + layout)
+            os.makedirs(repo)
+            g(repo, "init", "-q")
+            base = [ex("e%d" % i, about="entry %d" % i, mutations=[{"name": "m", "replace": [["a", "b"]]}], gaps=[i]) for i in range(3)]
+            files = {}
+
+            def write(entries):
+                for f in glob.glob(os.path.join(repo, "*", "*.json")) + glob.glob(os.path.join(repo, "*.json")):
+                    os.remove(f)
+                if layout == "legacy":
+                    put(repo, LEGACY, entries)
+                else:
+                    for e in entries:
+                        put(repo, "examples.d/%s.json" % e["name"], e)
+            write(base)
+            g(repo, "add", "-A")
+            g(repo, "commit", "-qm", "base")
+            patches = []
+            for who in ("A", "B"):      # both put their example right after e0, next to the example it varies (where round 14's agents put theirs)
+                write(base[:1] + [ex("new" + who, about="added by " + who, mutations=[{"name": "m", "replace": [["a", "b"]]}], gaps=[ord(who)])] + base[1:])
+                g(repo, "add", "-A")
+                pf = os.path.join(scratch, "%s_%s.patch" % (layout, who))
+                open(pf, "w").write(g(repo, "diff", "--cached").stdout)
+                write(base)      # back to the base tree and index for the next agent
+                g(repo, "add", "-A")
+                patches.append(pf)
+            first = g(repo, "apply", patches[0])
+            second = g(repo, "apply", "--check", patches[1])
+            return first.returncode, second.returncode, second.stderr.strip().splitlines()[:1]
+        r = two_agents("legacy")
+        check("OLD layout: the second of two patches that each add an entry after the same example of examples.json does not apply (the round-14 conflict)",
+              r[0] == 0 and r[1] != 0, r)
+        r = two_agents("dir")
+        check("NEW layout: two patches that each add an examples.d file both apply", r[0] == 0 and r[1] == 0, r)
+    else:
+        print("SKIP the two-agent merge: no git")
+    print("run_examples selftest: %s (scratch %s, delete it with your own tools)" % ("FAIL" if bad else "PASS", scratch))
+    return 1 if bad else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root")
@@ -144,10 +360,29 @@ def main():
     ap.add_argument("--only", help="comma list of example names")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--quick", action="store_true", help="mutations with --sample 2000")
+    ap.add_argument("--split", metavar="LEGACY.json", help="write each entry of this list to examples.d/NAME.json and exit")
+    ap.add_argument("--to", metavar="DIR", help="with --split: the target directory (default: examples.d next to this script)")
+    ap.add_argument("--selftest", action="store_true", help="check the loader, the split and the two-agent merge on synthetic manifests")
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if a.split:
+        try:
+            written, same = split_legacy(a.split, a.to or os.path.join(HERE, DIRNAME))
+        except ManifestError as e:
+            print("run_examples: %s" % e, file=sys.stderr)
+            return 2
+        print("run_examples: %d file(s) written, %d already identical" % (written, same))
+        return 0
     a.tool_dir = os.path.abspath(a.tool_dir)
     a.host_base = os.path.abspath(a.host_root or a.root or os.getcwd())
-    man = json.load(open(os.path.join(HERE, "examples.json")))
+    try:
+        man, notes = load_manifest()
+    except ManifestError as e:
+        print("run_examples: %s" % e, file=sys.stderr)
+        return 2
+    for n in notes:
+        print("note: %s" % n, file=sys.stderr)
     names = [e["name"] for e in man]
     if a.list:
         for e in man:

@@ -3,7 +3,6 @@
 #include "types.h"
 #include "rel/sel/globals.h"
 #include "rel/sel/name_entry.h"
-#include "fzgx_interior.h"
 #ifndef __MWERKS__
 /* sel_static_disp_bss.h: the objects 0x8E51D..0x8E594 are members of lbl_1_bss_8E518 */
 #include "rel/main_rel/sel_static_disp_bss.h"
@@ -220,8 +219,6 @@ static char fn_10_25E1C__fzgx_pool_sQuestionJp[52] =
     "\x83N\x83\x8a\x83\x41\x82\xb5\x82\xc4\x82\xe0\x82\xe6\x82\xeb\x82\xb5\x82\xa2\x82\xc5\x82\xb7\x82\xa9?";
 #ifdef __MWERKS__
 static char *fn_10_25E1C__fzgx_pool_sEraseQuestion[6] = {0};
-#else
-#define fn_10_25E1C__fzgx_pool_sEraseQuestion ((char **)&lbl_10_data_6B2C)
 #endif
 static char fn_10_25E1C__fzgx_pool_sYesEn[4] = "YES";
 static char fn_10_25E1C__fzgx_pool_sYesGe[4] = "JA";
@@ -231,8 +228,11 @@ static char fn_10_25E1C__fzgx_pool_sYesJp[8] = "\x82\xcd\x82\xa2";
 #ifdef __MWERKS__
 static char *fn_10_25E1C__fzgx_pool_sEraseYes[6] = {0};
 #else
-FZGX_OWNER(lbl_10_data_6B68);
-#define fn_10_25E1C__fzgx_pool_sEraseYes ((char **)(lbl_10_data_6B68__fzgx_owner + 0x8))
+/* PAL retail .data 0x6F3C (relocations): the USA table (lbl_10_data_6B68) holds the English text for every language, so the host builds the PAL one. Spanish and Italian share one string. */
+static char *fn_10_25E1C__fzgx_pool_sEraseYes[6] = {
+    fn_10_25E1C__fzgx_pool_sYesEn, fn_10_25E1C__fzgx_pool_sYesGe, fn_10_25E1C__fzgx_pool_sYesFr,
+    fn_10_25E1C__fzgx_pool_sYesSp, fn_10_25E1C__fzgx_pool_sYesSp, fn_10_25E1C__fzgx_pool_sYesJp,
+};
 #endif
 static char fn_10_25E1C__fzgx_pool_sNoEn[4] = "NO";
 static char fn_10_25E1C__fzgx_pool_sNoGe[8] = "NEIN";
@@ -241,8 +241,11 @@ static char fn_10_25E1C__fzgx_pool_sNoJp[8] = "\x82\xa2\x82\xa2\x82\xa6";
 #ifdef __MWERKS__
 static char *fn_10_25E1C__fzgx_pool_sEraseNo[6] = {0};
 #else
-FZGX_OWNER(lbl_10_data_6BAC);
-#define fn_10_25E1C__fzgx_pool_sEraseNo ((char **)(lbl_10_data_6BAC__fzgx_owner + 0x8))
+/* PAL retail .data 0x6F6C (relocations): Spanish and Italian show the English NO. */
+static char *fn_10_25E1C__fzgx_pool_sEraseNo[6] = {
+    fn_10_25E1C__fzgx_pool_sNoEn, fn_10_25E1C__fzgx_pool_sNoGe, fn_10_25E1C__fzgx_pool_sNoFr,
+    fn_10_25E1C__fzgx_pool_sNoEn, fn_10_25E1C__fzgx_pool_sNoEn, fn_10_25E1C__fzgx_pool_sNoJp,
+};
 #endif
 #pragma explicit_zero_data reset
 

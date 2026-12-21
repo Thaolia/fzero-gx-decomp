@@ -1,0 +1,36 @@
+{
+ "name": "va_OSReport_regs",
+ "about": "PAL DOL OSReport (variadic, 30 instructions): the va_list the function builds is read by the vprintf stub (kind \"va\"): 3 integers + 2 doubles from the register save area; CR1.EQ set because a double is passed (H8 gap 4)",
+ "gaps": [
+  "h8:4"
+ ],
+ "function": "OSReport",
+ "module": "main",
+ "host": "host_stack_demo.c",
+ "host_in_examples": true,
+ "spec": "va_OSReport_regs.json",
+ "mutations": [
+  {
+   "name": "format_null",
+   "replace": [
+    [
+     "vprintf(msg, ap);",
+     "vprintf(0, ap);"
+    ]
+   ]
+  },
+  {
+   "name": "one_more_fixed_parameter",
+   "replace": [
+    [
+     "const char *msg, ...",
+     "const char *msg, int skip, ..."
+    ],
+    [
+     "__builtin_va_start(ap, msg)",
+     "__builtin_va_start(ap, skip)"
+    ]
+   ]
+  }
+ ]
+}

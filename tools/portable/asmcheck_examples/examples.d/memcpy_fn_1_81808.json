@@ -1,0 +1,32 @@
+{
+ "name": "memcpy_fn_1_81808",
+ "about": "callee effect memcpy: the DOL memcpy is the spec's stub (host name memcpy); its copy must reach both sides' objects",
+ "gaps": [
+  7
+ ],
+ "function": "fn_1_81808",
+ "module": "main_rel",
+ "host": "host_frame_demo.c",
+ "host_in_examples": true,
+ "spec": "frame_fn_1_81808.json",
+ "mutations": [
+  {
+   "name": "size_4_3",
+   "replace": [
+    [
+     "memcpy(dst, lbl_1_data_2065C, 4)",
+     "memcpy(dst, lbl_1_data_2065C, 3)"
+    ]
+   ]
+  },
+  {
+   "name": "source_plus_1",
+   "replace": [
+    [
+     "memcpy(dst, lbl_1_data_2065C, 4)",
+     "memcpy(dst, lbl_1_data_2065C + 1, 4)"
+    ]
+   ]
+  }
+ ]
+}

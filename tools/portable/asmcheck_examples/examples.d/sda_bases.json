@@ -1,0 +1,13 @@
+{
+ "name": "sda_bases",
+ "type": "sda",
+ "about": "r2 / r13 of the DOL, derived from __init_registers, against the @sda21 references (gap 5)",
+ "versions": [
+  "GFZE01",
+  "GFZP01",
+  "GFZJ01"
+ ],
+ "refused": [
+  "GFZJ01"
+ ]
+}

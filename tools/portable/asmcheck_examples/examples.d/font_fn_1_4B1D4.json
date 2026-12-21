@@ -1,0 +1,69 @@
+{
+ "name": "font_fn_1_4B1D4",
+ "about": "PAL main_rel: text measuring, 348 instructions, psq frame saves of f26..f31, _savegpr_22 with live arguments, callees that symbols.txt lacks (`at`); round 12's F4 proof (gaps 1, 2, 3)",
+ "gaps": [
+  1,
+  2,
+  3
+ ],
+ "function": "fn_1_4B1D4",
+ "module": "main_rel",
+ "gen_script": "make_font_fn_1_4B1D4.py",
+ "gen_args": [
+  "--font-c",
+  "{host_root}/src/rel/main_rel/font.c",
+  "--rot",
+  "1"
+ ],
+ "tool_args": [
+  "--max-cases",
+  "20000"
+ ],
+ "mutations": [
+  {
+   "name": "latin_0xA0_0xA1",
+   "replace": [
+    [
+     "if ((u16)c >= 0xA0) {",
+     "if ((u16)c >= 0xA1) {"
+    ]
+   ]
+  },
+  {
+   "name": "latin_below_first",
+   "replace": [
+    [
+     "latin < (u32)font->first",
+     "latin <= (u32)font->first"
+    ]
+   ]
+  },
+  {
+   "name": "image_test_inverted",
+   "replace": [
+    [
+     "font->image != -1 && (latin",
+     "font->image == -1 && (latin"
+    ]
+   ]
+  },
+  {
+   "name": "upper_plus_one",
+   "replace": [
+    [
+     "c = (u8)fn_1_4E3D0((u8)c);\n        }\n#else",
+     "c = (u8)fn_1_4E3D0((u8)c) + 1;\n        }\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "result_minus_two",
+   "replace": [
+    [
+     "return -1.0f;",
+     "return -2.0f;"
+    ]
+   ]
+  }
+ ]
+}
