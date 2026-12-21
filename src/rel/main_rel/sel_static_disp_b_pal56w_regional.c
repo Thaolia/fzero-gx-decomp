@@ -1508,6 +1508,40 @@ __declspec(section ".fzgxpool") static void fzgx_fill_B_fn_1_146550_0(void) {
     volatile f32 s; volatile f64 d; const char *volatile p;  /* fzgx-allow: S2 filler sinks */
     p = "GOMAR & SHIOH";
     p = "GOMAR , SHIOH";
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL retail text of the keyboard labels and the help line, in the order English, German, French, Spanish, Italian, Japanese (retail
+       lbl_1_data_4C488 .. 4C63C; fn_1_146550 reads the same strings from sel_static_disp_b.c). Host-only: the MWCC filler keeps USA's literals. */
+    p = "Capital Letters";
+    p = "Gro\337buchstaben";
+    p = "Majuscules";
+    p = "May\372sculas";
+    p = "Maiuscole";
+    p = "\211p\220\224";
+    p = " Small Letters ";
+    p = "Kleinbuchstaben";
+    p = "Minuscules";
+    p = "Min\372sculas";
+    p = "Minuscole";
+    p = "\213L\215\206";
+    p = "     Signs     ";
+    p = "Zeichen";
+    p = "Symboles";
+    p = "S\355mbolos";
+    p = "Simboli";
+    p = "\202\251\202\310";
+    p = "    Numbers   ";
+    p = "Zahlen";
+    p = "Chiffres";
+    p = "N\372meros";
+    p = "Numeri";
+    p = "\203J\203i";
+    p = "\203\240 Delete \203\237 Enter \203\264[%s]";
+    p = "\203\240 L\366schen \203\237 Auswahl \203\264[%s]";
+    p = "\203\240 Effacer \203\237 S\351lectionner \203\264[%s]";
+    p = "\203\240 Borrar \203\237 Seleccionar \203\264[%s]";
+    p = "\203\240 Cancella \203\237 Seleziona \203\264[%s]";
+    p = "\203\240 \217\301\202\267 \203\237 \214\210\222\350 \203\264[%s]";
+#else
     p = "Capital Letters";
     p = "GER Capital Letters";
     p = "FRE Capital Letters";
@@ -1538,6 +1572,7 @@ __declspec(section ".fzgxpool") static void fzgx_fill_B_fn_1_146550_0(void) {
     p = "SPA \203\240 Delete \203\237 Enter \203\264[%s]";
     p = "ITA \203\240 Delete \203\237 Enter \203\264[%s]";
     p = "\203\240 \217\301\202\267 \203\237 \214\210\222\350 \203\264[%s]";
+#endif
     p = "\201\347";
     p = "  ";
     p = "\201\350";
