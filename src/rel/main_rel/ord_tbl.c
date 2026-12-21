@@ -260,6 +260,11 @@ void *fn_1_548AC(u32 size) {
     ptr = lbl_801A66CC->currPtr;
     lbl_801A66CC->currPtr += size;
     lbl_801A66CC->currSize -= size;
+#if !FZGX_RETAIL_LAYOUT
+    /* The pool is rewound every frame and keeps what earlier frames wrote: the padding of a node (ObjPutNode after unk_3C) would carry the
+       high bytes of an old pointer, which differ between machines (M-166). The game never reads padding; zero what it gets. */
+    __builtin_memset(ptr, 0, size);
+#endif
     return ptr;
 }
 /* fzgx:end fn_1_548AC */
