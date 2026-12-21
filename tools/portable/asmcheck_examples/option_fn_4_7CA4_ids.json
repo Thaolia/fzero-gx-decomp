@@ -1,0 +1,40 @@
+{
+  "notes": "PAL option fn_4_7CA4 (controller menu update): the id written to the slot comes from lbl_4_data_2C58, whose PAL ids are one more than USA (SMD_OPTION_LANGUAGE took 0x50). check_initial compares the three host ids with the retail bytes of the table.",
+  "function": {"host": "fn_4_7CA4", "args": [], "ret": "void"},
+  "inputs": {
+    "moved": [0, 1, 2],
+    "trig": [0, 256, 512, 768],
+    "slot": [0, 7],
+    "busy": [0, 1]
+  },
+  "objects": {
+    "lbl_4_bss_0": {"module": "option", "size": 24,
+                    "fields": {
+                      "cursor": {"off": 12, "kind": "u8", "host": "lbl_4_bss_C"},
+                      "slot": {"off": 16, "kind": "u16", "host": "lbl_4_bss_10"}}},
+    "lbl_1_bss_96A": {"module": "main_rel", "size": 2,
+                      "c_decl": "__typeof__(game_mode_state) game_mode_state;",
+                      "fields": {"next": {"off": 0, "kind": "s16", "host": "$"}}},
+    "lbl_1_bss_9F8": {"module": "main_rel", "size": 80, "define": true,
+                      "fields": {"trig": {"off": 8, "kind": "u16", "host": "lbl_1_bss_9F8[0].trig"}}},
+    "lbl_4_data_2C58": {"module": "option", "size": 84, "const": true, "check_initial": true,
+                        "fields": {
+                          "id0": {"off": 0, "kind": "u16", "host": "lbl_4_data_2C58[0].id"},
+                          "id1": {"off": 28, "kind": "u16", "host": "lbl_4_data_2C58[1].id"},
+                          "id2": {"off": 56, "kind": "u16", "host": "lbl_4_data_2C58[2].id"}}}
+  },
+  "seeds": [
+    {"object": "lbl_4_bss_0", "field": "slot", "value": "$slot"},
+    {"object": "lbl_1_bss_9F8", "field": "trig", "value": "$trig"},
+    {"object": "lbl_4_bss_0", "field": "cursor", "value": 1}
+  ],
+  "compare": ["lbl_4_bss_0", "lbl_1_bss_96A"],
+  "unregistered": "ok",
+  "callees": {
+    "fn_1_4C10": {"module": "main_rel", "args": [], "ret": "s32", "returns": "$busy"},
+    "fn_1_1280": {"module": "main_rel", "args": ["u32"], "ret": "void"},
+    "fn_4_0": {"module": "option", "args": ["u32", "u32", "u32", "s32", "u32"], "ret": "s32", "returns": "$moved"},
+    "fn_1_A2D84": {"module": "main_rel", "args": ["u32"], "ret": "void"},
+    "fn_1_4A00": {"module": "main_rel", "args": ["s32", "u8", "ptr"], "ret": "void"}
+  }
+}

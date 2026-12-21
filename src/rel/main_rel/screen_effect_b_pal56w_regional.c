@@ -1714,6 +1714,17 @@ void fn_1_7AA50(f32 time) {
     /* A curve with no key (count 0; why a stage has one is not established, M-163) makes `count - 1` 0xFFFFFFFF: PPC32 wraps it to keys[-1],
        LP64 reads 16 GiB past keys. No key, no update of the effect state. */
     if (c[0].count == 0 || c[1].count == 0 || c[2].count == 0 || c[3].count == 0 || c[4].count == 0) {
+        /* Detector (M-163): one line, the first time the guard is taken, so a console log says whether it ever is. */
+        static int fn_1_7AA50_guard_reported;
+
+        if (!fn_1_7AA50_guard_reported) {
+            extern void OSReport(const char *format, ...);
+
+            fn_1_7AA50_guard_reported = 1;
+            OSReport("fn_1_7AA50: curve with no key (counts %u %u %u %u %u, first empty %d), effect state not updated\n", (unsigned)c[0].count,
+                     (unsigned)c[1].count, (unsigned)c[2].count, (unsigned)c[3].count, (unsigned)c[4].count,
+                     c[0].count == 0 ? 0 : c[1].count == 0 ? 1 : c[2].count == 0 ? 2 : c[3].count == 0 ? 3 : 4);
+        }
         return;
     }
 #endif

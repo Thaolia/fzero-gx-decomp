@@ -1,0 +1,430 @@
+{
+ "notes": "PAL option rgn_fn_4_2D4 (the list drawer of the language screen: the PAL twin of option_draw_menu with a text list, a vertical offset and a dim cursor): line positions, widest width, cursor state reset, the cursor packet (animated alpha, or the dim one) and the panel. The template packet is the main_rel rodata lbl_1_rodata_26F8; the texts are scratch strings (empty), the widths come from the stub.",
+ "function": {
+  "host": "rgn_fn_4_2D4",
+  "args": [
+   {
+    "kind": "u32",
+    "value": "$cursor"
+   },
+   {
+    "kind": "u32",
+    "value": "$count"
+   },
+   {
+    "kind": "s32",
+    "value": "$top"
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "texts"
+    }
+   },
+   {
+    "kind": "u32",
+    "value": "$dim"
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "cursor": [
+   0,
+   1,
+   4
+  ],
+  "count": [
+   1,
+   2,
+   5
+  ],
+  "top": [
+   0,
+   40,
+   -8
+  ],
+  "dim": [
+   0,
+   1
+  ],
+  "lang": [
+   1,
+   5
+  ],
+  "i1213": [
+   255,
+   1
+  ],
+  "i1214": [
+   -1,
+   7
+  ],
+  "sub": [
+   7
+  ]
+ },
+ "objects": {
+  "texts": {
+   "scratch": true,
+   "size": 20,
+   "c_decl": "char *texts[5];",
+   "fields": {}
+  },
+  "lbl_4_data_0": {
+   "module": "option",
+   "size": 13760,
+   "fields": {
+    "c1213": {
+     "off": 13735,
+     "kind": "u8",
+     "host": "lbl_4_data_1213"
+    },
+    "c1214": {
+     "off": 13736,
+     "kind": "s16",
+     "host": "lbl_4_data_1214"
+    }
+   },
+   "host": "ac_lbl_4_data_0",
+   "c_decl": "char ac_lbl_4_data_0[1];"
+  },
+  "lbl_4_bss_2": {
+   "module": "option",
+   "size": 1,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_1_bss_962": {
+   "module": "main_rel",
+   "size": 2,
+   "c_decl": "__typeof__(game_mode_state) game_mode_state;",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s16",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_1_rodata_26F8": {
+   "module": "main_rel",
+   "size": 88,
+   "const": true,
+   "define": false,
+   "init_from_retail": true,
+   "fields": {
+    "u0": {
+     "off": 24,
+     "kind": "f32",
+     "host": "$.u0"
+    },
+    "v0": {
+     "off": 28,
+     "kind": "f32",
+     "host": "$.v0"
+    },
+    "u1": {
+     "off": 32,
+     "kind": "f32",
+     "host": "$.u1"
+    },
+    "v1": {
+     "off": 36,
+     "kind": "f32",
+     "host": "$.v1"
+    },
+    "depth": {
+     "off": 52,
+     "kind": "f32",
+     "host": "$.depth"
+    },
+    "ca0": {
+     "off": 60,
+     "kind": "u8",
+     "host": "$.color_add[0]"
+    },
+    "ca1": {
+     "off": 61,
+     "kind": "u8",
+     "host": "$.color_add[1]"
+    },
+    "ca2": {
+     "off": 62,
+     "kind": "u8",
+     "host": "$.color_add[2]"
+    },
+    "ca3": {
+     "off": 63,
+     "kind": "u8",
+     "host": "$.color_add[3]"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": "$lang"
+  },
+  {
+   "object": "lbl_4_data_0",
+   "field": "c1213",
+   "value": "$i1213"
+  },
+  {
+   "object": "lbl_4_data_0",
+   "field": "c1214",
+   "value": "$i1214"
+  },
+  {
+   "object": "lbl_1_bss_962",
+   "field": "v",
+   "value": "$sub"
+  },
+  {
+   "object": "lbl_4_bss_2",
+   "field": "v",
+   "value": 9
+  }
+ ],
+ "compare": [
+  "lbl_4_data_0",
+  "lbl_4_bss_2"
+ ],
+ "unregistered": "ok",
+ "funcs": {
+  "fn_1_5233C": {
+   "host": "fn_1_5233C",
+   "retail": "fn_1_5233C",
+   "module": "main_rel"
+  }
+ },
+ "callees": {
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_495C8(u8 a)"
+  },
+  "fn_1_49738": {
+   "module": "main_rel",
+   "args": [
+    "func"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_49738(void *a)"
+  },
+  "fn_1_49748": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_496FC": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4AE0C": {
+   "module": "main_rel",
+   "args": [
+    "str",
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4AE0C(const char *f, ...)"
+  },
+  "fn_1_4B040": {
+   "module": "main_rel",
+   "args": [
+    "str"
+   ],
+   "ret": "f32",
+   "returns": {
+    "values": [
+     120.0,
+     80.0,
+     200.0,
+     35.5
+    ]
+   },
+   "proto": "f32 fn_1_4B040(char *a)"
+  },
+  "lbl_8006D188": {
+   "module": "main",
+   "args": [
+    "s16"
+   ],
+   "ret": "f32",
+   "returns": {
+    "values": [
+     0.5,
+     -0.25
+    ]
+   },
+   "proto": "f32 lbl_8006D188(s16 a)"
+  },
+  "fn_1_4F734": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 12,
+       "kind": "f32"
+      },
+      {
+       "off": 16,
+       "kind": "f32"
+      },
+      {
+       "off": 20,
+       "kind": "f32"
+      },
+      {
+       "off": 24,
+       "kind": "f32"
+      },
+      {
+       "off": 28,
+       "kind": "f32"
+      },
+      {
+       "off": 32,
+       "kind": "f32"
+      },
+      {
+       "off": 36,
+       "kind": "f32"
+      },
+      {
+       "off": 40,
+       "kind": "s16"
+      },
+      {
+       "off": 42,
+       "kind": "s16"
+      },
+      {
+       "off": 44,
+       "kind": "f32"
+      },
+      {
+       "off": 48,
+       "kind": "u32"
+      },
+      {
+       "off": 52,
+       "kind": "f32"
+      },
+      {
+       "off": 56,
+       "kind": "u8"
+      },
+      {
+       "off": 57,
+       "kind": "u8"
+      },
+      {
+       "off": 58,
+       "kind": "u8"
+      },
+      {
+       "off": 59,
+       "kind": "u8"
+      },
+      {
+       "off": 60,
+       "kind": "u8"
+      },
+      {
+       "off": 61,
+       "kind": "u8"
+      },
+      {
+       "off": 62,
+       "kind": "u8"
+      },
+      {
+       "off": 63,
+       "kind": "u8"
+      }
+     ]
+    }
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_4F734(FontDrawPacket *a)"
+  },
+  "fn_1_53BD8": {
+   "module": "main_rel",
+   "args": [
+    "ptr",
+    "f32",
+    "f32",
+    "f32",
+    "f32",
+    "f32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_53BD8(void *a, f32 b, f32 c, f32 d, f32 e, f32 f)"
+  }
+ }
+}

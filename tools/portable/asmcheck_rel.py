@@ -33,6 +33,8 @@ STACK_TOP = 0x70100000
 STACK_BASE = 0x70000000
 HEAP_BASE = 0x60000000
 HEAP_SIZE = 0x00100000
+LC_BASE = 0xE0000000
+LC_SIZE = 0x4000
 DOL_BASE = 0x80000000
 DOL_SIZE = 0x01800000
 
@@ -168,6 +170,29 @@ class Module:
                     struct.pack_into(">I", buf, r.off, self.target(r) & MASK)
 
 
+def parse_config_modules(txt):
+    """{module name: REL object path} of the `modules:` list of a dtk config.yml, whatever the order of the keys of an item (GFZP01's items
+    are `hash / name / object`, GFZE01's `object / hash / name`)."""
+    out, item, in_modules = {}, {}, False
+    for line in txt.splitlines():
+        if re.match(r"^\S", line) and not line.startswith("- "):
+            in_modules = line.startswith("modules:")
+            continue
+        if not in_modules:
+            continue
+        m = re.match(r"^(- |  )(\w+): (\S+)\s*$", line)
+        if not m:
+            continue
+        if m.group(1) == "- ":
+            if "name" in item and "object" in item:
+                out[item["name"]] = item["object"]
+            item = {}
+        item[m.group(2)] = m.group(3)
+    if "name" in item and "object" in item:
+        out[item["name"]] = item["object"]
+    return out
+
+
 class Retail:
     def __init__(self, root, version, build_root=None, orig_root=None):
         self.root = os.path.abspath(root)
@@ -188,8 +213,7 @@ class Retail:
     # ---- configuration ------------------------------------------------------------------------------------------------
     def _cfg_modules(self):
         txt = open(os.path.join(self.config, "config.yml"), encoding="utf-8").read()
-        objs = re.findall(r"^- hash: \S+\n  name: (\S+)\n  object: (\S+)\n", txt, re.M)
-        self.objects = dict(objs)
+        self.objects = parse_config_modules(txt)
         self.ids = {}
         cj = os.path.join(self.build, "config.json")
         self.units = {}
@@ -282,6 +306,8 @@ class Retail:
     # ---- address space ------------------------------------------------------------------------------------------------------
     def region_for(self, addr):
         """Region that holds addr, loaded on first use, or None."""
+        if LC_BASE <= addr < LC_BASE + LC_SIZE:   # the locked cache the game maps at 0xE0000000 (hw_regs.h LC_BASE)
+            return self._plain("locked cache", LC_BASE, LC_SIZE)
         if addr >= DOL_BASE:
             if addr >= DOL_BASE + DOL_SIZE:
                 return None

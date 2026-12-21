@@ -1,0 +1,32 @@
+{
+ "notes": "PAL-only fn_1_13BA28 (the sel_static_disp text drawer with two scale divisors; USA fn_1_13B24C has one). 6 pass values x 5 x 4 scales; fn_1_4B068 returns the text width the function converts to s32.",
+ "function": {
+  "host": "fn_1_13BA28",
+  "args": [
+   {"kind": "s32", "value": "$pass"},
+   {"kind": "s32", "value": "$x"},
+   {"kind": "s32", "value": "$y"},
+   {"kind": "s32", "value": "$sx"},
+   {"kind": "s32", "value": "$sy"},
+   {"kind": "ptr", "value": {"obj": "txt", "off": 0}}
+  ],
+  "ret": "s32"
+ },
+ "inputs": {
+  "pass": [0, 1, 2, -1],
+  "x": [0, 5, -7, 320],
+  "y": [439, -3],
+  "sx": [21, 13, 15, 0, -4],
+  "sy": [21, 14, 15, 100000]
+ },
+ "objects": {
+  "txt": {"scratch": true, "size": 8, "c_decl": "unsigned char txt[8];", "fields": {"b": {"off": 0, "kind": "u8", "host": "txt[0]"}}},
+  "lbl_1_rodata_85FC": {"module": "main_rel", "size": 4, "const": true, "c_decl": "const float lbl_1_rodata_85FC = 24.0f;"}
+ },
+ "callees": {
+  "fn_1_4955C": {"module": "main_rel", "args": ["f32", "f32"], "ret": "void"},
+  "fn_1_496FC": {"module": "main_rel", "args": ["f32", "f32"], "ret": "void"},
+  "fn_1_4A0D8": {"module": "main_rel", "args": ["ptr"], "ret": "void", "proto": "void fn_1_4A0D8(const char *text)"},
+  "fn_1_4B068": {"module": "main_rel", "args": ["ptr"], "ret": "f32", "returns": {"values": [0.0, 12.9, -3.5, 641.0]}, "proto": "float fn_1_4B068(const char *text)"}
+ }
+}

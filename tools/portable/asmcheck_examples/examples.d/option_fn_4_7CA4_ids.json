@@ -1,0 +1,40 @@
+{
+ "name": "option_fn_4_7CA4_ids",
+ "about": "PAL option controller menu: the ids of lbl_4_data_2C58 are PAL's (CALIB 0x51, PCUST 0x53, RUMBLE 0x52; USA 0x50, 0x52, 0x51) and fn_4_7CA4 writes the chosen one to the slot (round 16, M-164); the table is read from the retail bytes (check_initial)",
+ "function": "fn_4_7CA4",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b_pal35_regional.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_fn_4_7CA4_ids.json",
+ "mutations": [
+  {
+   "name": "calib_usa_id",
+   "replace": [
+    [
+     "{0x51, {\"Calibration\"",
+     "{0x50, {\"Calibration\""
+    ]
+   ]
+  },
+  {
+   "name": "rumble_usa_id",
+   "replace": [
+    [
+     "{0x52, {\"Controller Rumble\", \"Controller Rumble\"",
+     "{0x51, {\"Controller Rumble\", \"Controller Rumble\""
+    ]
+   ]
+  },
+  {
+   "name": "customize_usa_id",
+   "replace": [
+    [
+     "{0x53, {\"Customize\", \"Extras\"",
+     "{0x52, {\"Customize\", \"Extras\""
+    ]
+   ]
+  }
+ ]
+}

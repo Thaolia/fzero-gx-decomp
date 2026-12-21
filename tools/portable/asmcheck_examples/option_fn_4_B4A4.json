@@ -1,0 +1,234 @@
+{
+ "notes": "PAL option fn_4_B4A4 (language screen draw hook): title, the list of five language names (rgn_fn_4_2D4, dim cursor while the question is up), the question (fn_4_2D4), the help line and the guide-bar flags (0x44000000 when the language is the one the screen was entered with, else 0x0C000000). The six-language texts are compared as the strings the callees receive; the five names are pointers in a local array (compared as non-null).",
+ "function": {
+  "host": "fn_4_B4A4",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "lang": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "saved": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "conf": [
+   0,
+   1
+  ],
+  "cur": [
+   0,
+   1
+  ],
+  "choice": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "objects": {
+  "lbl_4_bss_0": {
+   "module": "option",
+   "size": 22080,
+   "fields": {
+    "saved": {
+     "off": 22068,
+     "kind": "u8",
+     "host": "option_language_saved"
+    },
+    "confirm": {
+     "off": 22069,
+     "kind": "u8",
+     "host": "option_language_confirm"
+    },
+    "cursor": {
+     "off": 22070,
+     "kind": "u8",
+     "host": "option_language_cursor"
+    },
+    "choice": {
+     "off": 22071,
+     "kind": "u8",
+     "host": "option_language_choice"
+    }
+   }
+  },
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": "$lang"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "saved",
+   "value": "$saved"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "confirm",
+   "value": "$conf"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "cursor",
+   "value": "$cur"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "choice",
+   "value": "$choice"
+  }
+ ],
+ "compare": [
+  "lbl_4_bss_0"
+ ],
+ "unregistered": "ok",
+ "funcs": {
+  "fn_1_5233C": {
+   "host": "fn_1_5233C",
+   "retail": "fn_1_5233C",
+   "module": "main_rel"
+  }
+ },
+ "callees": {
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_49738": {
+   "module": "main_rel",
+   "args": [
+    "func"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_49738(void *a)"
+  },
+  "fn_1_49748": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_53E40": {
+   "module": "main_rel",
+   "args": [
+    "ptr",
+    "str",
+    "f32",
+    "f32",
+    "f32",
+    "f32",
+    "f32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_53E40(u8 *a, const char *b, f32 c, f32 d, f32 e, f32 f, f32 g)"
+  },
+  "fn_4_2D4": {
+   "module": "option",
+   "args": [
+    "u32",
+    "str"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_4_2D4(u32 arg0, char *arg1)"
+  },
+  "rgn_fn_4_2D4": {
+   "module": "option",
+   "args": [
+    "u32",
+    "u32",
+    "s32",
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "ptr",
+       "host_off": 0
+      },
+      {
+       "off": 4,
+       "kind": "ptr",
+       "host_off": 8
+      },
+      {
+       "off": 8,
+       "kind": "ptr",
+       "host_off": 16
+      },
+      {
+       "off": 12,
+       "kind": "ptr",
+       "host_off": 24
+      },
+      {
+       "off": 16,
+       "kind": "ptr",
+       "host_off": 32
+      }
+     ]
+    },
+    "u32"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void rgn_fn_4_2D4(u32 cursor, u32 count, s32 top, char **texts, u32 dim)"
+  },
+  "fn_1_1380F0": {
+   "module": "main_rel",
+   "args": [
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_1380F0(const char *a)"
+  },
+  "fn_1_13ABA8": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  }
+ }
+}

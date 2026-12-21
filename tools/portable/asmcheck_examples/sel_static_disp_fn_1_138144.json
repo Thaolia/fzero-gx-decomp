@@ -1,0 +1,401 @@
+{
+ "notes": "PAL main_rel fn_1_138144 (the sel_static_disp text panel; host PAL arm in sel_static_disp.c): panel x 308, pad 100, scales 18 / 20 and the 0.8333 / 0.75 pair; the USA width retry is absent. fn_1_A5DC4 (region flag), the language, the width fn_1_4B068 returns, lbl_801A66A0 and bit 0x40000000 of lbl_1_bss_8B3A0.unk_94 are the case variables; packets are compared by type / x / y / z / sx / sy / flags / color. The text argument is a fixed address (the callees are stubs: the text itself is not read).",
+ "function": {
+  "host": "fn_1_138144",
+  "args": [
+   {
+    "kind": "s32",
+    "value": 4096
+   },
+   {
+    "kind": "s32",
+    "value": "$arg1"
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "arg1": [
+   0,
+   1
+  ],
+  "lang": [
+   0,
+   3,
+   5
+  ],
+  "reg": [
+   0,
+   1
+  ],
+  "w": [
+   0.0,
+   13.5,
+   641.25,
+   100000.0
+  ],
+  "cnt": [
+   0,
+   7
+  ],
+  "sel": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "lbl_1_rodata_85EC": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_85EC = 0x1.8000000000000p-1;"
+  },
+  "lbl_1_rodata_85F0": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_85F0 = 0x1.0000000000000p-1;"
+  },
+  "lbl_1_rodata_8638": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8638 = 0x1.0000000000000p+1;"
+  },
+  "lbl_1_rodata_8658": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8658 = 0x1.4000000000000p+8;"
+  },
+  "lbl_1_rodata_8674": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8674 = 0x1.4000000000000p+9;"
+  },
+  "lbl_1_rodata_87E4": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_87E4 = 0x1.0000000000000p+2;"
+  },
+  "lbl_1_rodata_8834": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8834 = 0x1.6800000000000p+6;"
+  },
+  "lbl_1_rodata_8838": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8838 = 0x1.e000000000000p+6;"
+  },
+  "lbl_1_rodata_884C": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_884C = 0x1.7580000000000p+9;"
+  },
+  "lbl_1_rodata_88A8": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_88A8 = 0x1.b000000000000p+4;"
+  },
+  "lbl_1_rodata_8B28": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8B28 = 0x1.0000000000000p+4;"
+  },
+  "lbl_1_rodata_8B58": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8B58 = 0x1.b800000000000p+6;"
+  },
+  "lbl_1_rodata_8B68": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8B68 = 0x1.4800000000000p+8;"
+  },
+  "lbl_1_rodata_8B6C": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8B6C = 0x1.8000000000000p+1;"
+  },
+  "lbl_1_rodata_8B70": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8B70 = 0x1.6580000000000p+9;"
+  },
+  "lbl_1_rodata_8B74": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8B74 = -0x1.a800000000000p+6;"
+  },
+  "lbl_1_rodata_8B44": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "u32 lbl_1_rodata_8B44 = 0xffU;"
+  },
+  "lbl_1_rodata_8B48": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "u32 lbl_1_rodata_8B48 = 0xffU;"
+  },
+  "lbl_1_rodata_8B4C": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "u32 lbl_1_rodata_8B4C = 0xffU;"
+  },
+  "lbl_1_rodata_8B50": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "u32 lbl_1_rodata_8B50 = 0xffU;"
+  },
+  "lbl_1_rodata_8B54": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "u32 lbl_1_rodata_8B54 = 0xffU;"
+  },
+  "lbl_1_rodata_26F8": {
+   "module": "main_rel",
+   "size": 88,
+   "const": true,
+   "c_decl": "f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4] = {0x0.0p+0, 0x0.0p+0, 0x0.0p+0, 0x1.99999a0000000p-4, 0x1.0000000000000p+0, 0x1.0000000000000p+0, 0x0.0p+0, 0x0.0p+0, 0x1.0000000000000p+0, 0x1.0000000000000p+0, 0x0.0p+0, 0x1.0000000000000p+0, 0x1.4000000000000p-147, 0x0.0p+0, -__builtin_nanf(\"0x7fffff\"), 0x0.0p+0, 0x0.0p+0, 0x0.0p+0, 0x0.0p+0, 0x0.0p+0, 0x0.0p+0, 0x0.0p+0};"
+  },
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_801A66A0": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  },
+  "bss8B3A0": {
+   "retail": "lbl_1_bss_8B3A0",
+   "module": "main_rel",
+   "size": 152,
+   "host": "lbl_1_bss_8B3A0",
+   "define": false,
+   "fields": {
+    "unk94": {
+     "off": 148,
+     "kind": "u32",
+     "host": "$.unk_94"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": "$lang"
+  },
+  {
+   "object": "lbl_801A66A0",
+   "field": "v",
+   "value": "$cnt"
+  },
+  {
+   "object": "bss8B3A0",
+   "field": "unk94",
+   "value": "$sel"
+  }
+ ],
+ "compare": [
+  "lbl_801A66B4"
+ ],
+ "callees": {
+  "fn_1_A5DC4": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "s8",
+   "returns": "$reg"
+  },
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_4954C": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4955C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_49768": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_49768(u8 value)"
+  },
+  "fn_1_49778": {
+   "module": "main_rel",
+   "args": [
+    "s32",
+    "s32",
+    "s32",
+    "s32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_49778(s16 a, s16 b, s16 c, s16 e)"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4B068": {
+   "module": "main_rel",
+   "args": [
+    "ptr"
+   ],
+   "ret": "f32",
+   "returns": "$w",
+   "proto": "f32 fn_1_4B068(const char *text)"
+  },
+  "fn_1_496FC": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4A0D8": {
+   "module": "main_rel",
+   "args": [
+    "ptr"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4A0D8(const char *t)"
+  },
+  "fn_1_48690": {
+   "module": "main_rel",
+   "args": [
+    "ign"
+   ],
+   "ret": "u16",
+   "returns": {
+    "values": [
+     20,
+     24
+    ]
+   },
+   "proto": "u16 fn_1_48690(u32 unused)"
+  },
+  "fn_1_486C4": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "u16",
+   "returns": {
+    "values": [
+     12,
+     16,
+     7
+    ]
+   },
+   "proto": "u16 fn_1_486C4(u32 value)"
+  },
+  "fn_1_4F734": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "s32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 12,
+       "kind": "f32"
+      },
+      {
+       "off": 16,
+       "kind": "f32"
+      },
+      {
+       "off": 20,
+       "kind": "f32"
+      },
+      {
+       "off": 48,
+       "kind": "u32",
+       "host_off": 48
+      },
+      {
+       "off": 56,
+       "kind": "u32",
+       "host_off": 56
+      }
+     ]
+    }
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_4F734(FontDrawPacket *p)"
+  }
+ },
+ "unregistered": "ok"
+}

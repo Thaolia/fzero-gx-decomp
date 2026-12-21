@@ -1,0 +1,31 @@
+{
+ "name": "option_fn_4_8158_ids",
+ "about": "PAL option memory card menu: the ids of lbl_4_data_2D24 are PAL's (0x54, 0x55; USA 0x53, 0x54) and fn_4_8158 writes the chosen one to the slot (round 16, M-164); the table is read from the retail bytes (check_initial)",
+ "function": "fn_4_8158",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b_pal35_regional.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_fn_4_8158_ids.json",
+ "mutations": [
+  {
+   "name": "manage_all_usa_id",
+   "replace": [
+    [
+     "{0x54, {\"Manage All Forms of Game Data\"",
+     "{0x53, {\"Manage All Forms of Game Data\""
+    ]
+   ]
+  },
+  {
+   "name": "manage_game_usa_id",
+   "replace": [
+    [
+     "{0x55, {\"Manage Game Data\", \"Spielstand",
+     "{0x54, {\"Manage Game Data\", \"Spielstand"
+    ]
+   ]
+  }
+ ]
+}

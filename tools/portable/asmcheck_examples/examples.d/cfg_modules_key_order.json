@@ -1,0 +1,43 @@
+{
+ "name": "cfg_modules_key_order",
+ "type": "cfg",
+ "about": "Retail.objects reads the modules of config.yml whatever the key order of an item: GFZP01 writes hash / name / object, GFZE01 object / hash / name (round 16: --version GFZE01 failed with `unknown module main_rel (config.yml has )`)",
+ "versions": [
+  "GFZE01",
+  "GFZP01",
+  "GFZJ01"
+ ],
+ "min_modules": 15,
+ "orders": [
+  [
+   "object",
+   "hash",
+   "name"
+  ],
+  [
+   "hash",
+   "name",
+   "object"
+  ],
+  [
+   "name",
+   "object",
+   "hash"
+  ],
+  [
+   "name",
+   "hash",
+   "object"
+  ],
+  [
+   "hash",
+   "object",
+   "name"
+  ],
+  [
+   "object",
+   "name",
+   "hash"
+  ]
+ ]
+}

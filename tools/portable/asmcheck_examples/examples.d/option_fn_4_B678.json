@@ -1,0 +1,76 @@
+{
+ "name": "option_fn_4_B678",
+ "about": "PAL option language screen update: slot exit, confirm question, list cursor, A / B (round 16 held item 1)",
+ "function": "fn_4_B678",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_fn_4_B678.json",
+ "mutations": [
+  {
+   "name": "slot_4d",
+   "replace": [
+    [
+     "                lbl_4_bss_B8 = 0x4B;\n                lbl_4_bss_10 = 0x4C;\n            } else {\n                lbl_4_bss_10 = 0x4B;\n                fn_1_4A00(0, 15, (void *)(uptr)lbl_4_bss_8);",
+     "                lbl_4_bss_B8 = 0x4B;\n                lbl_4_bss_10 = 0x4D;\n            } else {\n                lbl_4_bss_10 = 0x4B;\n                fn_1_4A00(0, 15, (void *)(uptr)lbl_4_bss_8);"
+    ]
+   ]
+  },
+  {
+   "name": "b8_4c",
+   "replace": [
+    [
+     "                lbl_4_bss_B8 = 0x4B;\n                lbl_4_bss_10 = 0x4C;\n            } else {\n                lbl_4_bss_10 = 0x4B;\n                fn_1_4A00(0, 15, (void *)(uptr)lbl_4_bss_8);",
+     "                lbl_4_bss_B8 = 0x4C;\n                lbl_4_bss_10 = 0x4C;\n            } else {\n                lbl_4_bss_10 = 0x4B;\n                fn_1_4A00(0, 15, (void *)(uptr)lbl_4_bss_8);"
+    ]
+   ]
+  },
+  {
+   "name": "stick_bit",
+   "replace": [
+    [
+     "((lbl_1_bss_9F8[0].unk_12 >> 3) & 1)) {",
+     "((lbl_1_bss_9F8[0].unk_12 >> 2) & 1)) {"
+    ]
+   ]
+  },
+  {
+   "name": "wrap_down_3",
+   "replace": [
+    [
+     "        if (option_language_choice < 4) {\n            option_language_choice++;",
+     "        if (option_language_choice < 3) {\n            option_language_choice++;"
+    ]
+   ]
+  },
+  {
+   "name": "select_sound",
+   "replace": [
+    [
+     "            fn_1_A2D84(0xA9010100);\n            fn_1_A08(option_language_choice);\n        }\n    }",
+     "            fn_1_A2D84(0xA9010200);\n            fn_1_A08(option_language_choice);\n        }\n    }"
+    ]
+   ]
+  },
+  {
+   "name": "cancel_compare",
+   "replace": [
+    [
+     "        if (lbl_801A66B4 != option_language_saved) {\n            option_language_confirm = 1;",
+     "        if (lbl_801A66B4 == option_language_saved) {\n            option_language_confirm = 1;"
+    ]
+   ]
+  },
+  {
+   "name": "confirm_cancel_keeps",
+   "replace": [
+    [
+     "fn_1_A2D84(0xA9010200);\n            option_language_confirm = 0;",
+     "fn_1_A2D84(0xA9010200);"
+    ]
+   ]
+  }
+ ]
+}

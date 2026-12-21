@@ -1,0 +1,40 @@
+{
+ "name": "interview_fn_17_7728",
+ "about": "PAL interview fn_17_7728 (a usa_block row): PAL passes the s16 span at arg+0x22 through the 50 Hz scaler fn_80008E30 (the stub returns 1000, 1003, ...) before it is copied to arg+0x24; 1728 cases over the camera tables 63BD0 / 63D20 and the pointer table 63190",
+ "function": "fn_17_7728",
+ "module": "interview",
+ "host": "src/rel/interview/interview.c",
+ "include": [
+  "src/rel/interview"
+ ],
+ "spec": "interview_fn_17_7728.json",
+ "mutations": [
+  {
+   "name": "no_scaling",
+   "replace": [
+    [
+     " arg0->unk_22=fn_80008E30(arg0->unk_22);\n#endif",
+     " arg0->unk_22=arg0->unk_22;\n#endif"
+    ]
+   ]
+  },
+  {
+   "name": "scale_24",
+   "replace": [
+    [
+     " arg0->unk_22=fn_80008E30(arg0->unk_22);\n#endif\n arg0->unk_24=arg0->unk_22;",
+     " arg0->unk_22=arg0->unk_22;\n#endif\n arg0->unk_24=fn_80008E30(arg0->unk_22);"
+    ]
+   ]
+  },
+  {
+   "name": "span_sign",
+   "replace": [
+    [
+     "arg0->unk_22=v7->payload.unk_8-v3->payload.unk_8;",
+     "arg0->unk_22=v3->payload.unk_8-v7->payload.unk_8;"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "name": "interview_fn_17_CBC",
+ "about": "PAL interview fn_17_CBC (USA fn_17_C9C, a usa_block row of docs/pal_differs.json): on the previous-submode-10 path PAL also sets the three flag bytes at +0xF9..+0xFB, and the fallback submode is 0xC7 (USA 0xC6); 720 cases; the old host (USA text) fails 640 of them",
+ "function": "fn_17_CBC",
+ "module": "interview",
+ "host": "src/rel/interview/interview.c",
+ "include": [
+  "src/rel/interview"
+ ],
+ "spec": "interview_fn_17_CBC.json",
+ "mutations": [
+  {
+   "name": "submode_c6",
+   "replace": [
+    [
+     "        lbl_1_bss_96A = 0xc7;\n#else",
+     "        lbl_1_bss_96A = 0xc6;\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "flag_f9_missing",
+   "replace": [
+    [
+     "        IV_BSS(state, unk_f9, lbl_17_bss_D8.unk_21) = 1;\n        IV_BSS(state, unk_fa, lbl_17_bss_D8.unk_22) = 1;\n        IV_BSS(state, unk_fb, lbl_17_bss_D8.unk_23) = 1;\n#endif\n    } else if (index == 8)",
+     "        IV_BSS(state, unk_fa, lbl_17_bss_D8.unk_22) = 1;\n        IV_BSS(state, unk_fb, lbl_17_bss_D8.unk_23) = 1;\n#endif\n    } else if (index == 8)"
+    ]
+   ]
+  },
+  {
+   "name": "flag_fb_wrong_byte",
+   "replace": [
+    [
+     "        IV_BSS(state, unk_fb, lbl_17_bss_D8.unk_23) = 1;\n#endif\n    } else if (index == 8)",
+     "        IV_BSS(state, unk_fb, lbl_17_bss_D8.unk_23) = 2;\n#endif\n    } else if (index == 8)"
+    ]
+   ]
+  },
+  {
+   "name": "branch_8_flag",
+   "replace": [
+    [
+     "        IV_BSS(state, unk_58, lbl_17_bss_58[0]) |= 0x00200000;",
+     "        IV_BSS(state, unk_58, lbl_17_bss_58[0]) |= 0x00400000;"
+    ]
+   ]
+  }
+ ]
+}

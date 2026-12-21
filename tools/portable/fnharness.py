@@ -1,0 +1,380 @@
+#!/usr/bin/env python3
+"""fnharness.py: compile ONE function of the decomp natively (host gcc) inside a stub prelude and run a scenario on it (round 16, M-163).
+
+    python3 tools/portable/fnharness.py SPEC.json [--root R] [--rev REV] [--only A,B] [--keep] [--print-source RUN] [--list]
+    python3 tools/portable/fnharness.py --selftest [--root R]
+
+Why: the fixes of the port's `count - 1` class (u32 count of 0 -> index 0xFFFFFFFF, a console crash on LP64 and a wrap to keys[-1] on PPC32) are
+host-only guards. A guard is only a fix when the old text crashes and the new one returns, and nothing else runs a function on its own: the object
+oracle compares MWCC output and the port builds the whole game. This tool takes the function's TEXT from the source file (so the test follows the
+file: a guard that is edited away makes it fail), wraps it with a small prelude (types, globals, stubs) and runs `main` with an argument that
+picks the scenario. Nothing is written in the tree: files go to `$TMPDIR/fnharness-<uid>/` (and are unlinked after the run unless --keep).
+
+SPEC (JSON; see tools/portable/fnharness_examples/fn_1_7AA50.json for a complete one):
+  name        label of the spec
+  cc, cflags  compiler (default gcc) and its flags (default -O2 -w -std=gnu11 -fwrapv -fno-strict-aliasing -fsigned-char)
+  targets     [{label, file, marker | start+end}]: where the text is. file is relative to --root. `marker NAME` takes the lines between
+              `fzgx:begin NAME` and `fzgx:end NAME` (an empty block is an error: the text lives elsewhere); `start`/`end` are regexes of the first and
+              last line (inclusive; start must match once, end is the first match after it). Every run is done once per target.
+  prelude     {includes: [headers], types: [C lines], globals: [C lines], stubs: [C lines]}, emitted in that order, then the extracted text
+              (behind a `#line` of its file, so a compiler error points into the source), then `main`.
+  main        C lines: the body of `int main(int argc, char **argv)`; argv[1] picks the scenario.
+  variants    {name: {strip: [regex]}}: the extracted text with every match of each regex (DOTALL | MULTILINE) removed; a regex that matches nothing
+              is a spec error (a stale variant must not pass as a no-op). `as-is` (the text unchanged) always exists. `preguard` uses it for the text
+              before a host-only guard: the code that crashed.
+  runs        [{name, variant (default as-is), args: [argv...], expect: {...}}]. expect: `exit` N (default 0) or `signal` NAME (SIGSEGV...), `stdout`
+              [substrings that must all appear], `stdout_absent` [substrings that must not appear]. A run that exceeds `timeout` (default 10 s) is
+              a failure of its own kind.
+
+Exit status: 0 when every run (of every target) did what it expects, 1 when one did not (the line says what was observed), 2 for a bad
+command line, spec, source or a missing compiler. --rev REV reads the targets from `git show REV:file` instead of the working tree (the old text
+of a fix: the guarded expectations must fail there; a `strip` that finds nothing to strip is then not an error). --selftest checks the runner on synthetic specs and the fixture against the tree.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+FIXTURES = HERE / "fnharness_examples"
+CFLAGS = ["-O2", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-fsigned-char"]
+
+
+class SpecError(Exception):
+    pass
+
+
+def work_dir():
+    d = Path(tempfile.gettempdir()) / ("fnharness-%d" % os.getuid())
+    d.mkdir(exist_ok=True)
+    return d
+
+
+def read_source(root, rel, rev):
+    if rev:
+        r = subprocess.run(["git", "-C", str(root), "show", "%s:%s" % (rev, rel)], capture_output=True, text=True, errors="replace")
+        if r.returncode != 0:
+            raise SpecError("git show %s:%s failed: %s" % (rev, rel, r.stderr.strip()))
+        return r.stdout
+    p = Path(root) / rel
+    if not p.is_file():
+        raise SpecError("%s: no such file" % p)
+    return p.read_text(errors="replace")
+
+
+def extract(text, target):
+    """(first line number 1-based, text) of the function text a target names."""
+    lines = text.split("\n")
+    if "marker" in target:
+        name = target["marker"]
+        b = re.compile(r"/\*\s*fzgx:begin\s+%s(\s[^*]*)?\*/" % re.escape(name))
+        e = re.compile(r"/\*\s*fzgx:end\s+%s\s*\*/" % re.escape(name))
+        bi = [i for i, ln in enumerate(lines) if b.search(ln)]
+        ei = [i for i, ln in enumerate(lines) if e.search(ln)]
+        if len(bi) != 1 or len(ei) != 1 or ei[0] <= bi[0]:
+            raise SpecError("%s: marker %s: %d begin / %d end line(s)" % (target.get("label"), name, len(bi), len(ei)))
+        body = lines[bi[0] + 1:ei[0]]
+        if not "".join(body).strip():
+            raise SpecError("%s: marker %s holds no text (an empty regional block: use start/end)" % (target.get("label"), name))
+        return bi[0] + 2, "\n".join(body)
+    if "start" in target and "end" in target:
+        s, e = re.compile(target["start"]), re.compile(target["end"])
+        si = [i for i, ln in enumerate(lines) if s.search(ln)]
+        if len(si) != 1:
+            raise SpecError("%s: start /%s/ matches %d line(s), it must match exactly one" % (target.get("label"), target["start"], len(si)))
+        ei = next((i for i in range(si[0], len(lines)) if e.search(lines[i])), None)
+        if ei is None:
+            raise SpecError("%s: end /%s/ matches no line after the start" % (target.get("label"), target["end"]))
+        return si[0] + 1, "\n".join(lines[si[0]:ei + 1])
+    raise SpecError("%s: a target needs `marker` or `start` + `end`" % target.get("label"))
+
+
+def variant_text(text, spec, variant, lenient=False):
+    if variant == "as-is":
+        return text
+    v = spec.get("variants", {}).get(variant)
+    if v is None:
+        raise SpecError("unknown variant %r (as-is, %s)" % (variant, ", ".join(spec.get("variants", {}))))
+    for rx in v.get("strip", []):
+        text, n = re.subn(rx, "", text, flags=re.DOTALL | re.MULTILINE)
+        if n == 0 and lenient:
+            continue   # --rev: an old text has no guard to strip, it already is the pre-guard text
+        if n == 0:
+            raise SpecError("variant %s: strip /%s/ matches nothing in the text (the variant is stale)" % (variant, rx))
+    return text
+
+
+def build_source(spec, line0, file_label, text):
+    p = spec.get("prelude", {})
+    out = ["#include <%s>" % h for h in p.get("includes", [])]
+    for key in ("types", "globals", "stubs"):
+        out += p.get(key, [])
+    out.append('#line %d "%s"' % (line0, file_label))
+    out.append(text)
+    out.append('#line 1 "fnharness-main"')
+    out.append("int main(int argc, char **argv) {")
+    out += spec.get("main", [])
+    out.append("}")
+    return "\n".join(out) + "\n"
+
+
+def validate(spec):
+    for k in ("name", "targets", "main", "runs"):
+        if k not in spec:
+            raise SpecError("spec has no %r" % k)
+    labels = [t.get("label") for t in spec["targets"]]
+    if not spec["targets"] or None in labels or len(set(labels)) != len(labels):
+        raise SpecError("targets need distinct labels")
+    for t in spec["targets"]:
+        if "file" not in t:
+            raise SpecError("target %s has no file" % t["label"])
+    names = [r.get("name") for r in spec["runs"]]
+    if not spec["runs"] or None in names or len(set(names)) != len(names):
+        raise SpecError("runs need distinct names")
+    for r in spec["runs"]:
+        bad = set(r.get("expect", {})) - {"exit", "signal", "stdout", "stdout_absent"}
+        if bad:
+            raise SpecError("run %s: unknown expect key(s) %s" % (r["name"], ", ".join(sorted(bad))))
+        sig = r.get("expect", {}).get("signal")
+        if sig and not hasattr(signal, sig):
+            raise SpecError("run %s: unknown signal %s" % (r["name"], sig))
+
+
+def observe(argv, timeout):
+    """(kind, value, stdout): kind exit | signal | timeout."""
+    def limits():
+        import resource
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=timeout, preexec_fn=limits, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        return "timeout", timeout, out
+    if r.returncode < 0:
+        return "signal", signal.Signals(-r.returncode).name, r.stdout
+    return "exit", r.returncode, r.stdout
+
+
+def judge(expect, kind, value, out):
+    """[problem lines] of an observation against an expectation ([] when it is what was expected)."""
+    probs = []
+    want_sig = expect.get("signal")
+    if kind == "timeout":
+        probs.append("timed out after %s s" % value)
+    elif want_sig:
+        if (kind, value) != ("signal", want_sig):
+            probs.append("expected %s" % want_sig)
+    elif (kind, value) != ("exit", expect.get("exit", 0)):
+        probs.append("expected exit %s" % expect.get("exit", 0))
+    for s in expect.get("stdout", []):
+        if s not in out:
+            probs.append("stdout lacks %r" % s)
+    for s in expect.get("stdout_absent", []):
+        if s in out:
+            probs.append("stdout holds %r" % s)
+    return probs
+
+
+def run_spec(spec, root, rev=None, only=None, keep=False, print_source=None):
+    """[(target label, run name, ok, text)] of every run of every target; SpecError for a bad spec or source."""
+    validate(spec)
+    cc = spec.get("cc", "gcc")
+    if not shutil.which(cc):
+        raise SpecError("compiler %s not found" % cc)
+    wd, results = work_dir(), []
+    for t in spec["targets"]:
+        line0, text = extract(read_source(root, t["file"], rev), t)
+        for r in spec["runs"]:
+            if only and r["name"] not in only:
+                continue
+            body = variant_text(text, spec, r.get("variant", "as-is"), lenient=bool(rev))
+            src = build_source(spec, line0, t["file"], body)
+            if print_source == r["name"]:
+                print(src)
+            stem = "%s.%s.%s.%d" % (re.sub(r"\W", "_", spec["name"]), t["label"], re.sub(r"\W", "_", r["name"]), os.getpid())
+            cfile, exe = wd / (stem + ".c"), wd / stem
+            cfile.write_text(src)
+            try:
+                c = subprocess.run([cc] + spec.get("cflags", CFLAGS) + ["-o", str(exe), str(cfile)], capture_output=True, text=True, errors="replace")
+                if c.returncode != 0:
+                    results.append((t["label"], r["name"], False, "compile failed:\n" + "\n".join(c.stderr.strip().splitlines()[:12])))
+                    continue
+                kind, value, out = observe([str(exe)] + [str(a) for a in r.get("args", [])], spec.get("timeout", 10))
+                probs = judge(r.get("expect", {}), kind, value, out)
+                seen = "signal %s" % value if kind == "signal" else "exit %s" % value if kind == "exit" else "timeout"
+                results.append((t["label"], r["name"], not probs, "observed %s%s" % (seen, "" if not probs else "; " + "; ".join(probs))))
+            finally:
+                if not keep:
+                    for f in (cfile, exe):
+                        f.unlink(missing_ok=True)
+    return results
+
+
+def report(spec, results):
+    bad = 0
+    for label, name, ok, text in results:
+        print("%s %s / %s: %s" % ("ok  " if ok else "FAIL", label, name, text.split("\n")[0]))
+        for extra in text.split("\n")[1:]:
+            print("       " + extra)
+        bad += 0 if ok else 1
+    print("fnharness %s: %d run(s), %d failed -> %s" % (spec["name"], len(results), bad, "FAIL" if bad else "PASS"))
+    return 1 if bad else 0
+
+
+def load_spec(path):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError) as e:
+        raise SpecError("%s: %s" % (path, e))
+
+
+def selftest(root):
+    """The runner on synthetic specs (scratch files only) and the shipped fixture against the tree."""
+    wd = work_dir()
+    fails = 0
+
+    def case(label, ok, detail=""):
+        nonlocal fails
+        print("%s %s%s" % ("ok  " if ok else "FAIL", label, "" if ok else "\n       " + detail))
+        fails += 0 if ok else 1
+
+    def synth(body, runs, extra=None, main=None, variants=None):
+        src = wd / ("selftest.%d.c" % os.getpid())
+        src.write_text("/* fzgx:begin f */\n%s\n/* fzgx:end f */\n/* fzgx:begin empty */\n/* fzgx:end empty */\n" % body)
+        spec = {"name": "synthetic", "targets": [{"label": "t", "file": src.name, "marker": "f"}],
+                "prelude": {"includes": ["stdio.h"]}, "main": main or ["return f(argc);"], "runs": runs, "timeout": 2}
+        spec.update(extra or {})
+        if variants:
+            spec["variants"] = variants
+        return spec, src
+
+    def go(spec, src):
+        try:
+            res = run_spec(spec, wd)
+            return res, None
+        except SpecError as e:
+            return None, str(e)
+        finally:
+            src.unlink(missing_ok=True)
+
+    spec, src = synth("int f(int a) { return a - 2; }", [{"name": "r", "args": ["x"], "expect": {"exit": 0}}])
+    res, err = go(spec, src)
+    case("a function that returns what the run expects is ok", res and res[0][2], str(res or err))
+    spec, src = synth("int f(int a) { return a; }", [{"name": "r", "args": ["x"], "expect": {"exit": 0}}])
+    res, err = go(spec, src)
+    case("an unexpected exit status is a FAIL that names the observed status", res and not res[0][2] and "observed exit 2; expected exit 0" in res[0][3], str(res or err))
+    crash = "int f(int a) { volatile int *p = 0; return *p; }"
+    spec, src = synth(crash, [{"name": "r", "expect": {"signal": "SIGSEGV"}}])
+    res, err = go(spec, src)
+    case("a crash is observed as SIGSEGV and matches an expected SIGSEGV", res and res[0][2], str(res or err))
+    spec, src = synth(crash, [{"name": "r", "expect": {"exit": 0}}])
+    res, err = go(spec, src)
+    case("the same crash against an expected return is a FAIL naming the signal", res and not res[0][2] and "observed signal SIGSEGV; expected exit 0" in res[0][3], str(res or err))
+    spec, src = synth("int f(int a) { for (;;) {} return a; }", [{"name": "r"}])
+    res, err = go(spec, src)
+    case("a run that does not end is a timeout FAIL", res and not res[0][2] and "timed out" in res[0][3], str(res or err))
+    spec, src = synth("int f(int a) { return undefined_name; }", [{"name": "r"}])
+    res, err = go(spec, src)
+    case("a compile error is a FAIL with the compiler's lines", res and not res[0][2] and res[0][3].startswith("compile failed") and "undefined_name" in res[0][3], str(res or err))
+    spec, src = synth("int f(int a) { printf(\"hello\\n\"); return 0; }", [{"name": "r", "expect": {"stdout": ["hello"], "stdout_absent": ["bye"]}}])
+    res, err = go(spec, src)
+    case("stdout / stdout_absent are checked", res and res[0][2], str(res or err))
+    spec, src = synth("int f(int a) { printf(\"hello\\n\"); return 0; }", [{"name": "r", "expect": {"stdout": ["bye"]}}])
+    res, err = go(spec, src)
+    case("a missing stdout text is a FAIL", res and not res[0][2] and "lacks 'bye'" in res[0][3], str(res or err))
+    body = "int f(int a) {\n#ifndef GUARD_OFF\n    if (a > 5) { return 0; }\n#endif\n    volatile int *p = 0; return *p;\n}"
+    spec, src = synth(body, [{"name": "r", "variant": "bare", "expect": {"signal": "SIGSEGV"}}], variants={"bare": {"strip": ["#ifndef GUARD_OFF\\n.*?#endif\\n"]}})
+    res, err = go(spec, src)
+    case("a variant strips the matching text (the guard) before compiling", res and res[0][2], str(res or err))
+    spec, src = synth(body, [{"name": "r", "variant": "bare"}], variants={"bare": {"strip": ["no such text"]}})
+    res, err = go(spec, src)
+    case("a strip that matches nothing is a spec error, not a silent no-op", res is None and "matches nothing" in err, str(res or err))
+    spec, src = synth("int f(int a) { return 0; }", [{"name": "r"}], extra={"targets": [{"label": "t", "file": "x", "marker": "missing"}]})
+    spec["targets"][0]["file"] = src.name
+    res, err = go(spec, src)
+    case("a marker that is not in the file is a spec error", res is None and "0 begin" in err, str(res or err))
+    spec, src = synth("int f(int a) { return 0; }", [{"name": "r"}], extra={"targets": [{"label": "t", "file": "x", "marker": "empty"}]})
+    spec["targets"][0]["file"] = src.name
+    res, err = go(spec, src)
+    case("an empty regional marker block is a spec error that points to start/end", res is None and "holds no text" in err, str(res or err))
+    spec, src = synth("int f(int a) {\n    return 0;\n}", [{"name": "r"}],
+                      extra={"targets": [{"label": "t", "file": "x", "start": r"^int f\(", "end": r"^\}$"}]})
+    spec["targets"][0]["file"] = src.name
+    res, err = go(spec, src)
+    case("start/end selects the text", res and res[0][2], str(res or err))
+    spec, src = synth("int f(int a) { return 0; }", [{"name": "r", "expect": {"signal": "SIGNOPE"}}])
+    res, err = go(spec, src)
+    case("an unknown signal name is a spec error", res is None and "SIGNOPE" in err, str(res or err))
+
+    fx = FIXTURES / "fn_1_7AA50.json"
+    try:
+        spec = load_spec(fx)
+        res = run_spec(spec, root)
+        case("fixture fn_1_7AA50: every run (USA + PAL text, guarded / pre-guard) is as expected in the tree", all(r[2] for r in res) and len(res) >= 8,
+             "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
+        # The old input: the guarded expectations must FAIL on the text without the guard. The pre-guard text of the tree is the as-is text
+        # with the guard stripped, so a run of the as-is expectations on the stripped variant is "the old code under the new test".
+        old = json.loads(json.dumps(spec))
+        for r in old["runs"]:
+            if r.get("variant", "as-is") == "as-is":
+                r["variant"] = "preguard"
+        res = run_spec(old, root)
+        shown = [r for r in res if not r[2]]
+        case("fixture fn_1_7AA50 on the pre-guard text: the guarded expectations FAIL (the test sees the old crash)",
+             len(shown) >= 4 and all("observed signal SIGSEGV; expected exit 0" in r[3] for r in shown),
+             "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res))
+    except SpecError as e:
+        case("fixture fn_1_7AA50 loads and runs", False, str(e))
+    r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "-h"], capture_output=True, text=True)
+    case("-h exits 0", r.returncode == 0 and "fnharness" in r.stdout, r.stdout + r.stderr)
+    r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "--nope"], capture_output=True, text=True)
+    case("an unknown option is a usage error (exit 2)", r.returncode == 2, "exit %d" % r.returncode)
+    print("fnharness selftest: %s" % ("FAIL" if fails else "PASS"))
+    return 1 if fails else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
+    ap.add_argument("spec", nargs="?", help="the spec JSON")
+    ap.add_argument("--root", default=str(ROOT), help="the checkout the targets' files are read from (default: this one)")
+    ap.add_argument("--rev", help="read the targets from `git show REV:file` instead of the working tree")
+    ap.add_argument("--only", action="append", metavar="A,B", help="run only these runs")
+    ap.add_argument("--keep", action="store_true", help="keep the generated .c and the executable in $TMPDIR/fnharness-<uid>/")
+    ap.add_argument("--print-source", metavar="RUN", help="print the generated C of this run")
+    ap.add_argument("--list", action="store_true", help="print the targets and runs, run nothing")
+    ap.add_argument("--selftest", action="store_true", help="check the runner and the shipped fixture")
+    a = ap.parse_args()
+    root = Path(a.root).resolve()
+    if a.selftest:
+        return selftest(root)
+    if not a.spec:
+        ap.error("a spec file is required")
+    try:
+        spec = load_spec(a.spec)
+        validate(spec)
+        if a.list:
+            for t in spec["targets"]:
+                print("target %-8s %s" % (t["label"], t["file"]))
+            for r in spec["runs"]:
+                print("run    %-24s variant %-9s args %s expect %s" % (r["name"], r.get("variant", "as-is"), r.get("args", []), r.get("expect", {})))
+            return 0
+        only = [x for v in a.only or [] for x in v.split(",") if x]
+        known = {r["name"] for r in spec["runs"]}
+        if set(only) - known:
+            ap.error("--only: unknown run %s" % ", ".join(sorted(set(only) - known)))
+        results = run_spec(spec, root, a.rev, only, a.keep, a.print_source)
+    except SpecError as e:
+        sys.stderr.write("fnharness: %s\n" % e)
+        return 2
+    return report(spec, results)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

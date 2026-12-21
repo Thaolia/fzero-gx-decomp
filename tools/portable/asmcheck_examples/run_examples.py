@@ -22,6 +22,7 @@ split on synthetic manifests, and the two-agent merge on a scratch git repositor
 --root / --build-root / --orig-root / --host-root are passed to asmcheck.py unchanged when given (see its docstring: a work copy has no
 build/<V>/<module>/asm and no orig/ of its own: --build-root MAIN_TREE/build; --root defaults to the current directory). Host sources are
 paths under the host root (--host-root, else --root, else the current directory). --quick runs the mutations with `--sample 2000`.
+Entries of "type": "cfg" check that `Retail.objects` (the modules of config.yml) does not depend on the key order of the items.
 Entries of "type": "sda" check Retail.sda_bases() (r2 / r13 of the DOL) against an independent source: the displacement of every
 `SYMBOL@sda21(r0)` instruction of the DOL listing. Read-only on the repository; scratch files in a temporary directory.
 Exit 0: every example and mutation gave the expected result; 1: one did not; 2: bad command line / manifest."""
@@ -202,6 +203,39 @@ def example_sda(a, ex):
             ok &= good
             print("    %-8s r%-2d = %#x   %d SYMBOL@sda21 references give %s  %s" % (ver, reg, base, sum(cnt[reg].values()),
                   ", ".join("%#x" % k for k in cnt[reg]) or "nothing", "AGREE" if good else "DISAGREE"))
+    return ok
+
+
+def example_cfg(a, ex):
+    """Retail(...).objects (module -> REL object) of every version in the manifest must name main_rel, whatever the key order of the
+    config.yml items (GFZP01: hash / name / object, GFZE01: object / hash / name); then parse_config_modules on every order."""
+    sys.path.insert(0, a.tool_dir)
+    import asmcheck_rel as R
+    ok = True
+    for ver in ex["versions"]:
+        try:
+            ret = R.Retail(a.root or os.getcwd(), ver, a.build_root, a.orig_root)
+        except R.RetailError as e:
+            print("    %-8s REFUSED: %s" % (ver, str(e)[:140]))
+            ok = False
+            continue
+        good = ret.objects.get("main_rel") == "files/enemy_line/main.rel" and len(ret.objects) >= ex["min_modules"]
+        ok &= good
+        print("    %-8s %d module(s), main_rel -> %s  %s" % (ver, len(ret.objects), ret.objects.get("main_rel"), "ok" if good else "WRONG (the key order of config.yml?)"))
+    try:
+        parse = R.parse_config_modules
+    except AttributeError:
+        print("    the tool has no parse_config_modules")
+        return False
+    for order in ex["orders"]:
+        txt = "extract:\n- symbol: x\n  header: y\nmodules:\n"
+        for name, obj, h in (("main_rel", "files/a.rel", "h1"), ("sample", "files/b.rel", "h2")):
+            vals = {"object": obj, "hash": h, "name": name}
+            txt += "".join(("- " if i == 0 else "  ") + "%s: %s\n" % (k, vals[k]) for i, k in enumerate(order))
+        txt += "other:\n- name: nope\n  object: nope\n"
+        good = parse(txt) == {"main_rel": "files/a.rel", "sample": "files/b.rel"}
+        ok &= good
+        print("    order %-20s %s" % ("/".join(order), "ok" if good else "WRONG: %s" % parse(txt)))
     return ok
 
 
@@ -406,6 +440,11 @@ def main():
             continue
         if ex.get("type") == "skeleton":
             good = example_skeleton(a, ex)
+            print("  %s" % ("ok" if good else "BAD"))
+            bad += not good
+            continue
+        if ex.get("type") == "cfg":
+            good = example_cfg(a, ex)
             print("  %s" % ("ok" if good else "BAD"))
             bad += not good
             continue

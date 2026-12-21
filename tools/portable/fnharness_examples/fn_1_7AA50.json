@@ -1,0 +1,56 @@
+{
+ "name": "fn_1_7AA50",
+ "about": "M-163: a curve with no key (u32 count 0) made `count - 1` 0xFFFFFFFF in fn_1_7AA50 (PPC32 wraps to keys[-1], LP64 reads 16 GiB past keys: console crash in story mode). The host-only guard returns instead and reports once (OSReport); the pre-guard text must crash, a normal curve must be untouched and silent. Not executed on hardware.",
+ "targets": [
+  {"label": "usa", "file": "src/rel/main_rel/screen_effect_b.c", "marker": "fn_1_7AA50"},
+  {"label": "pal56w", "file": "src/rel/main_rel/screen_effect_b_pal56w_regional.c", "start": "^typedef struct fn_1_7AA50_Curve \\{", "end": "^\\}$"}
+ ],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "stdarg.h", "string.h"],
+  "types": [
+   "typedef uint32_t u32;",
+   "typedef float f32;",
+   "typedef unsigned char u8;",
+   "#define FZGX_SC",
+   "typedef struct fn_1_7AA50_Key { u32 unk_0; f32 time; u8 pad_8[0xC]; } fn_1_7AA50_Key;",
+   "struct Bss3BE0 { char pad_0[0x80]; void *unk_80; };"
+  ],
+  "globals": [
+   "static struct Bss3BE0 bss_3be0;",
+   "struct Bss3BE0 *lbl_1_bss_3BE0 = &bss_3be0;",
+   "f32 lbl_1_data_4 = 1.0e30f;",
+   "struct { f32 unk_0; f32 unk_4; f32 unk_8; u8 unk_C; u8 unk_D; u8 unk_E; } lbl_1_bss_6D758;",
+   "static int osreport_calls;"
+  ],
+  "stubs": [
+   "f32 fn_1_9E14C(u32 count, fn_1_7AA50_Key *keys, f32 t) { (void)count; (void)keys; return t; }",
+   "f32 fpscr_floor(f32 x) { f32 i = (f32)(long)x; return i > x ? i - 1.0f : i; }",
+   "void OSReport(const char *format, ...) { va_list ap; osreport_calls++; va_start(ap, format); vprintf(format, ap); va_end(ap); }"
+  ]
+ },
+ "main": [
+  "    static fn_1_7AA50_Key keys[2] = {{0, 0.5f}, {0, 1.5f}};",
+  "    struct { u32 count; fn_1_7AA50_Key *keys; } c[5] = {{2, keys}, {2, keys}, {2, keys}, {2, keys}, {2, keys}};",
+  "    const char *what = argc > 1 ? argv[1] : \"normal\";",
+  "    if (!strcmp(what, \"empty2\")) { c[2].count = 0; }",
+  "    if (!strcmp(what, \"empty0\")) { c[0].count = 0; }",
+  "    if (!strcmp(what, \"empty34\")) { c[4].count = 0; c[3].count = 0; }",
+  "    bss_3be0.unk_80 = c;",
+  "    lbl_1_bss_6D758.unk_4 = -1.0f;",
+  "    fn_1_7AA50(2.0f);",
+  "    fn_1_7AA50(3.0f);",
+  "    printf(\"unk_4=%.4f osreport_calls=%d\\n\", lbl_1_bss_6D758.unk_4, osreport_calls);",
+  "    return 0;"
+ ],
+ "variants": {
+  "preguard": {"strip": ["#ifndef __MWERKS__\\n.*?#endif\\n"]}
+ },
+ "runs": [
+  {"name": "guarded-normal", "args": ["normal"], "expect": {"exit": 0, "stdout": ["unk_4=1.0500 osreport_calls=0"], "stdout_absent": ["curve with no key"]}},
+  {"name": "guarded-empty2", "args": ["empty2"], "expect": {"exit": 0, "stdout": ["fn_1_7AA50: curve with no key (counts 2 2 0 2 2, first empty 2), effect state not updated", "unk_4=-1.0000 osreport_calls=1"]}},
+  {"name": "guarded-empty0", "args": ["empty0"], "expect": {"exit": 0, "stdout": ["counts 0 2 2 2 2, first empty 0", "unk_4=-1.0000 osreport_calls=1"]}},
+  {"name": "guarded-empty34", "args": ["empty34"], "expect": {"exit": 0, "stdout": ["counts 2 2 2 0 0, first empty 3", "osreport_calls=1"]}},
+  {"name": "preguard-normal", "variant": "preguard", "args": ["normal"], "expect": {"exit": 0, "stdout": ["unk_4=1.0500 osreport_calls=0"]}},
+  {"name": "preguard-empty2", "variant": "preguard", "args": ["empty2"], "expect": {"signal": "SIGSEGV"}}
+ ]
+}

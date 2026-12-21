@@ -1,0 +1,67 @@
+{
+ "name": "k6_live_camera_fn_1_F3D0",
+ "about": "PAL main_rel fn_1_F3D0 (live camera overlay) against live_camera.c: per-language texts of the PAL tables (69 cases: languages 0..4, mode rows 0..6, game-camera name, the gates) and no fn_1_494DC(6) (round 16, K6)",
+ "spec": "k6_live_camera_fn_1_F3D0.json",
+ "function": "fn_1_F3D0",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/live_camera.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "mutations": [
+  {
+   "name": "font6_call_kept",
+   "replace": [
+    [
+     "/* PAL does not select font 6 here (retail: no call) */",
+     "fn_1_494DC(6);"
+    ]
+   ]
+  },
+  {
+   "name": "german_text",
+   "replace": [
+    [
+     "\"Spielkamera\"",
+     "\"Spielkameras\""
+    ]
+   ]
+  },
+  {
+   "name": "accent_e9_e8",
+   "replace": [
+    [
+     "\"Cam\\xe9ra fixe\"",
+     "\"Cam\\xe8ra fixe\""
+    ]
+   ]
+  },
+  {
+   "name": "row_language_swapped",
+   "replace": [
+    [
+     "fzgx_pal_live_camera_mode[arg->unk_0][lbl_801A66B4]",
+     "fzgx_pal_live_camera_mode[lbl_801A66B4][arg->unk_0]"
+    ]
+   ]
+  },
+  {
+   "name": "game_name_from_mode_table",
+   "replace": [
+    [
+     "fzgx_pal_live_camera_game[lbl_801A66B4]",
+     "fzgx_pal_live_camera_mode[0][lbl_801A66B4]"
+    ]
+   ]
+  },
+  {
+   "name": "debug_row_slot1_english",
+   "replace": [
+    [
+     "{\"LIVECAM MODE MAX\", \"\", \"\", \"\", \"\", \"\"}",
+     "{\"LIVECAM MODE MAX\", \"LIVECAM MODE MAX\", \"\", \"\", \"\", \"\"}"
+    ]
+   ]
+  }
+ ]
+}

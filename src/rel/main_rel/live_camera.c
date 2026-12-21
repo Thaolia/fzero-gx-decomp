@@ -1945,6 +1945,24 @@ static void fn_1_F3D0_fzgx_bss_layout(void) {
 }
 #pragma section code_type ".text"
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's live camera overlay names, read from the retail PAL .data (the game-camera table at 0x45F8 = lbl_1_data_43B8 + 0x1A0, the mode
+ * rows at 0x478C = lbl_1_data_43B8 + 0x334, six pointers per row, seven rows as USA's seven modes; the texts are in lbl_1_data_44F4
+ * and rgn_lbl_1_data_4754): indexed by the language lbl_801A66B4 (English, German, French, Spanish, Italian; slot 5 is the JP slot,
+ * NULL in the game-camera table), where USA prints one fixed English text. The three debug rows 4 to 6 are English in slot 0 and the
+ * empty string (rgn_lbl_1_data_4754 + 0x14) in the others. */
+extern u32 lbl_801A66B4;
+static const char *const fzgx_pal_live_camera_game[6] = {"Game camera", "Spielkamera", "Camera de jeu", "C\xe1mara del juego", "Visuale di gioco", NULL};
+static const char *const fzgx_pal_live_camera_mode[7][6] = {
+    {"Auto camera", "Auto-Kamera", "Cam\xe9ra automatique", "C\xe1mara autom\xe1tica", "Visuale automatica", "Auto camera"},
+    {"Course camera", "Streckenkamera", "Cam\xe9ra fixe", "C\xe1mara fija", "Visuale pista", "Course camera"},
+    {"Machine camera", "Gleiterkamera", "Cam\xe9ra sur machine", "C\xe1mara de nave", "Visuale vettura", "Machine camera"},
+    {"Select camera", "Kamera w\xe4hlen", "Choix de la camera", "Elige c\xe1mara", "Scegli visuale", "Select camera"},
+    {"LIVECAM MODE MAX", "", "", "", "", ""},
+    {"OLD RANDOM CAMERA", "", "", "", "", ""},
+    {"TABLE MODE", "", "", "", "", ""}};
+#endif
+
 void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
     fn_1_F3D0_Rodata *ro = (fn_1_F3D0_Rodata *)&lbl_1_rodata_4E0;
     f32 alpha;
@@ -1957,7 +1975,11 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
         fn_1_E688(fn_1_F3D0__lbl_1_bss_1148__fzgx_offset_8);
         alpha = fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[0];
         fn_1_49410();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        /* PAL does not select font 6 here (retail: no call) */
+#else
         fn_1_494DC(6);
+#endif
         fn_1_495B0((u32)0xC0 << 24);  /* colour/flag word, not an address */
         fn_1_495C8(9);
         fn_1_49590(ro->unk_18);
@@ -1967,7 +1989,11 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
         if (arg->unk_1 != 0) {
             switch (arg->unk_1) {
             case 1:
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                fn_1_4AE0C(fn_1_F3D0__lbl_1_data_4568__fzgx_offset_C8, fzgx_pal_live_camera_game[lbl_801A66B4]);
+#else
                 fn_1_4AE0C(fn_1_F3D0__lbl_1_data_4568__fzgx_offset_90);
+#endif
                 break;
             case 2:
                 fn_1_4AE0C(fn_1_F3D0__lbl_1_data_4568__fzgx_offset_A0);
@@ -1976,6 +2002,11 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
                 break;
             }
         } else {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            fn_1_A8F40(0x33);
+            fn_1_4AE0C(fn_1_F3D0__lbl_1_data_4568__fzgx_offset_C8, fzgx_pal_live_camera_mode[arg->unk_0][lbl_801A66B4]);
+            fn_1_A8F40(0xFF);
+#else
             switch (arg->unk_0) {
             case 3:
                 fn_1_4AE0C(fn_1_F3D0__lbl_1_data_4568__fzgx_offset_B8);
@@ -1986,6 +2017,7 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
                 fn_1_A8F40(0xFF);
                 break;
             }
+#endif
         }
 
         alpha = fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[1];
@@ -2041,6 +2073,13 @@ typedef struct {
 #define LIVECAM_BUFFERS lbl_1_bss_1148
 #else
 #define LIVECAM_BUFFERS lbl_1_bss_17C4
+#endif
+
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's live_camera.c source lines: the __LINE__ words retail passes to the heap tracker (fn_1_4630), PAL = USA + 69 */
+#define LIVECAM_LINE(usa, pal) pal
+#else
+#define LIVECAM_LINE(usa, pal) usa
 #endif
 
 #define ALIGN32(n) (((n) + 0x1F) & ~0x1F)
@@ -2111,7 +2150,7 @@ void fn_1_F6A8(void) {
     dat->unk_13C = (u32)fn_1_45B2C(&file) / 84;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
-    st->unk_67C = (uptr)fn_1_4630(lbl_801A6410, n, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), 0x58D);
+    st->unk_67C = (uptr)fn_1_4630(lbl_801A6410, n, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), LIVECAM_LINE(0x58D, 1490));
     fn_1_458A0(&file, (void *)st->unk_67C, size, 0);
     FZGX_LIVECAM_SWAP_KEYS((void *)st->unk_67C, dat->unk_13C);
     fn_1_45850(&file);
@@ -2129,7 +2168,7 @@ void fn_1_F6A8(void) {
     dat->unk_140 = (u32)fn_1_45B2C(&file) / 40;
     mode = ALIGN32(fn_1_45B2C(&file));
     size = mode;
-    st->unk_680 = (uptr)fn_1_4630(lbl_801A6410, size, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), 0x5A5);
+    st->unk_680 = (uptr)fn_1_4630(lbl_801A6410, size, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), LIVECAM_LINE(0x5A5, 1514));
     fn_1_458A0(&file, (void *)st->unk_680, size, 0);
     FZGX_LIVECAM_SWAP_RECORDS((void *)st->unk_680, dat->unk_140);
     fn_1_45850(&file);
@@ -2142,7 +2181,7 @@ void fn_1_F6A8(void) {
     dat->unk_144 = (u32)fn_1_45B2C(&file) / 12;
     n = ALIGN32(fn_1_45B2C(&file));
     size = n;
-    st->unk_684 = (uptr)fn_1_4630(lbl_801A6410, size, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), 0x5B6);
+    st->unk_684 = (uptr)fn_1_4630(lbl_801A6410, size, FZGX_RUN_ADDR((const char *)dat + 0x68, lbl_1_data_4420), LIVECAM_LINE(0x5B6, 1531));
     fn_1_458A0(&file, (void *)st->unk_684, size, 0);
     FZGX_LIVECAM_SWAP_POINTS((void *)st->unk_684, dat->unk_144);
     fn_1_45850(&file);

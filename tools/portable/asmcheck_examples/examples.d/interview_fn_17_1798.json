@@ -1,0 +1,58 @@
+{
+ "name": "interview_fn_17_1798",
+ "about": "PAL interview fn_17_1798 (a usa_block row): the ten comparisons of a frame counter with a constant of the timeline table go through fn_80008E30 (scaled + 40 for two of them, the sum is not scaled), fn_1_A2E24 gets 1 (USA 3); 2592 cases; the table is checked against the retail bytes (check_initial); the text rows handed to fn_1_154ED0 are not compared (PAL rows are other objects)",
+ "function": "fn_17_1798",
+ "module": "interview",
+ "host": "src/rel/interview/interview.c",
+ "include": [
+  "src/rel/interview"
+ ],
+ "spec": "interview_fn_17_1798.json",
+ "mutations": [
+  {
+   "name": "timeline_10_unscaled",
+   "replace": [
+    [
+     "bss_18__fzgx_offset_4 == IV_FRAMES(fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_10)",
+     "bss_18__fzgx_offset_4 == fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_10"
+    ]
+   ]
+  },
+  {
+   "name": "timeline_34_unscaled",
+   "replace": [
+    [
+     "bss_20 == IV_FRAMES(fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_34))",
+     "bss_20 == fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_34)"
+    ]
+   ]
+  },
+  {
+   "name": "sum_scaled",
+   "replace": [
+    [
+     "bss_20 == IV_FRAMES(fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_30) + 40",
+     "bss_20 == IV_FRAMES(fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_30 + 40)"
+    ]
+   ]
+  },
+  {
+   "name": "a2e24_usa",
+   "replace": [
+    [
+     "fn_1_A2E24(1, 0xA0100000, 127);",
+     "fn_1_A2E24(3, 0xA0100000, 127);"
+    ]
+   ]
+  },
+  {
+   "name": "wrong_field",
+   "replace": [
+    [
+     "bss_20 == IV_FRAMES(fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_40))",
+     "bss_20 == IV_FRAMES(fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_38))"
+    ]
+   ]
+  }
+ ]
+}

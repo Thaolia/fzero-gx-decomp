@@ -648,6 +648,22 @@
    "kind": "typing",
    "verdict": "open",
    "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_data_820_palonly.c",
+   "object": "lbl_1_data_7C0",
+   "member": "[44].f20",
+   "kind": "reloc",
+   "verdict": "accepted",
+   "why": "SMD_GAME_PILOTPOINT f20: retail names the PAL stub by its PAL address (fn_1_3E83C, one blr); the host defines the same stub under its USA name fn_1_3E628 (game_pal32k_regional.c), nothing defines the PAL-address name on the host"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_data_820_palonly.c",
+   "object": "lbl_1_data_7C0",
+   "member": "[44].f28",
+   "kind": "reloc",
+   "verdict": "accepted",
+   "why": "SMD_GAME_PILOTPOINT f28: retail fn_1_3E880 (one blr), host fn_1_3E66C, see f20"
   }
  ]
 }

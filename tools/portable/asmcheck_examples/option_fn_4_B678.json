@@ -1,0 +1,319 @@
+{
+ "notes": "PAL option fn_4_B678 (language screen update): leaves through the slot while it is set; with the question up it moves the yes / no cursor and acts on the buttons; otherwise it moves the highlighted language, previews it (fn_1_A08) and asks to save when it differs from the one the screen was entered with",
+ "function": {
+  "host": "fn_4_B678",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "busy": [
+   0,
+   1
+  ],
+  "slot": [
+   0,
+   5
+  ],
+  "conf": [
+   0,
+   1
+  ],
+  "cur": [
+   0,
+   1
+  ],
+  "mv": [
+   0,
+   1
+  ],
+  "trig": [
+   0,
+   256,
+   512,
+   768
+  ],
+  "rep": [
+   0,
+   4,
+   8
+  ],
+  "stick": [
+   0,
+   4
+  ],
+  "choice": [
+   0,
+   3,
+   4
+  ],
+  "lang": [
+   1,
+   2
+  ],
+  "saved": [
+   1,
+   2
+  ],
+  "flagE": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "lbl_4_bss_0": {
+   "module": "option",
+   "size": 22080,
+   "fields": {
+    "handle": {
+     "off": 8,
+     "kind": "u32",
+     "host": "lbl_4_bss_8"
+    },
+    "flagE": {
+     "off": 14,
+     "kind": "u8",
+     "host": "lbl_4_bss_E"
+    },
+    "slot": {
+     "off": 16,
+     "kind": "u16",
+     "host": "lbl_4_bss_10"
+    },
+    "b8": {
+     "off": 184,
+     "kind": "u16",
+     "host": "lbl_4_bss_B8"
+    },
+    "saved": {
+     "off": 22068,
+     "kind": "u8",
+     "host": "option_language_saved"
+    },
+    "confirm": {
+     "off": 22069,
+     "kind": "u8",
+     "host": "option_language_confirm"
+    },
+    "cursor": {
+     "off": 22070,
+     "kind": "u8",
+     "host": "option_language_cursor"
+    },
+    "choice": {
+     "off": 22071,
+     "kind": "u8",
+     "host": "option_language_choice"
+    }
+   }
+  },
+  "lbl_1_bss_96A": {
+   "module": "main_rel",
+   "size": 2,
+   "c_decl": "__typeof__(game_mode_state) game_mode_state;",
+   "fields": {
+    "next": {
+     "off": 0,
+     "kind": "s16",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_1_bss_9F8": {
+   "module": "main_rel",
+   "size": 80,
+   "define": true,
+   "fields": {
+    "trig": {
+     "off": 8,
+     "kind": "u16",
+     "host": "lbl_1_bss_9F8[0].trig"
+    },
+    "rep": {
+     "off": 16,
+     "kind": "u16",
+     "host": "lbl_1_bss_9F8[0].rep"
+    },
+    "stick": {
+     "off": 18,
+     "kind": "u16",
+     "host": "lbl_1_bss_9F8[0].unk_12"
+    }
+   }
+  },
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_1_bss_84420": {
+   "module": "main_rel",
+   "size": 8,
+   "define": true,
+   "fields": {
+    "p": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "$"
+    }
+   }
+  },
+  "settings": {
+   "scratch": true,
+   "size": 144,
+   "c_decl": "unsigned char settings[144];",
+   "fields": {
+    "lang": {
+     "off": 134,
+     "kind": "u8",
+     "host": "settings[0x86]"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_4_bss_0",
+   "field": "slot",
+   "value": "$slot"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "flagE",
+   "value": "$flagE"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "confirm",
+   "value": "$conf"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "cursor",
+   "value": "$cur"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "choice",
+   "value": "$choice"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "saved",
+   "value": "$saved"
+  },
+  {
+   "object": "lbl_1_bss_9F8",
+   "field": "trig",
+   "value": "$trig"
+  },
+  {
+   "object": "lbl_1_bss_9F8",
+   "field": "rep",
+   "value": "$rep"
+  },
+  {
+   "object": "lbl_1_bss_9F8",
+   "field": "stick",
+   "value": "$stick"
+  },
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": "$lang"
+  },
+  {
+   "object": "lbl_1_bss_84420",
+   "field": "p",
+   "value": {
+    "obj": "settings"
+   }
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "b8",
+   "value": 0
+  },
+  {
+   "object": "lbl_1_bss_96A",
+   "field": "next",
+   "value": 0
+  },
+  {
+   "object": "settings",
+   "field": "lang",
+   "value": 0
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "handle",
+   "value": 77
+  }
+ ],
+ "compare": [
+  "lbl_4_bss_0",
+  "lbl_1_bss_96A",
+  "lbl_801A66B4",
+  "settings"
+ ],
+ "unregistered": "ok",
+ "callees": {
+  "fn_1_4C10": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "s32",
+   "returns": "$busy"
+  },
+  "fn_1_1280": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_4_0": {
+   "module": "option",
+   "args": [
+    "u32",
+    "u32",
+    "u32",
+    "s32",
+    "u32"
+   ],
+   "ret": "s32",
+   "returns": "$mv"
+  },
+  "fn_1_A2D84": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_A08": {
+   "module": "main_rel",
+   "args": [
+    "s32"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_1_A08(s32 language)"
+  },
+  "fn_1_4A00": {
+   "module": "main_rel",
+   "args": [
+    "s32",
+    "u8",
+    "ptr"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4A00(s32 a, u8 b, void *c)"
+  }
+ }
+}

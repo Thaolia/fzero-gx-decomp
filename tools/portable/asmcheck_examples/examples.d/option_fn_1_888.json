@@ -1,0 +1,40 @@
+{
+ "name": "option_fn_1_888",
+ "about": "PAL main_rel fn_1_888: language number to message-file code",
+ "function": "fn_1_888",
+ "module": "main_rel",
+ "host": "src/rel/option/_prolog_b.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_fn_1_888.json",
+ "mutations": [
+  {
+   "name": "code_it",
+   "replace": [
+    [
+     "rgn_fn_1_924(\"it\")",
+     "rgn_fn_1_924(\"is\")"
+    ]
+   ]
+  },
+  {
+   "name": "case_sp_fr",
+   "replace": [
+    [
+     "rgn_fn_1_924(\"sp\")",
+     "rgn_fn_1_924(\"fr\")"
+    ]
+   ]
+  },
+  {
+   "name": "default_ja",
+   "replace": [
+    [
+     "    default:\n        rgn_fn_1_924(\"en\");",
+     "    default:\n        rgn_fn_1_924(\"ja\");"
+    ]
+   ]
+  }
+ ]
+}

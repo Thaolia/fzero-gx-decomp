@@ -1077,6 +1077,8 @@ NOT_WIRED = {
                         "reentry_triage.json; no adapter for auditall yet",
     "scaffold_audit.py": "run by hand (class 6/7, per-function copies); no adapter for auditall yet; the scaffolding is also reported by "
                          "lp64 X-copy / X-retail and decl",
+    "usabytes_audit.py": "run by hand (r16, residue of the USA fallback members): a comparison tool per data name (address, size, bytes, relocation "
+                         "targets of the USA member against the PAL object), not a finding audit; needs the main tree's build/GFZP01 (--pal-build)",
     "usalabel_audit.py": "run by hand (class 63, r15): a full scan takes ~14 min and reports 261 USA-label uses in PAL host code that are not triaged "
                          "yet (usalabel_triage.json is empty); wire it (adapter text in the round-15 J1 report) once those rows have verdicts",
 }

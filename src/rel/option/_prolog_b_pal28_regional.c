@@ -482,12 +482,20 @@ void option_draw_mark(f32 x, f32 y, f32 z, f32 w);
 void option_draw_menu(OptionMenuItem *rows, u32 count, u8 *index);
 void fn_4_2D4(u32 arg0, char *arg1);
 void _prolog(void);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern OptionScene lbl_4_data_1260[11];
+#else
 extern OptionScene lbl_4_data_1260[10];
+#endif
 void fn_4_800(void);
 
 void _epilog(void);
 void fn_4_9B0(void);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern OptionMenuItem lbl_4_data_144C[4];
+#else
 extern OptionMenuItem lbl_4_data_144C[3];
+#endif
 f32 option_draw_caption(char *text);
 void fn_4_A0C(void);
 void fn_4_D10(void);

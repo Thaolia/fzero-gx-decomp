@@ -1,0 +1,49 @@
+{
+  "notes": "PAL option fn_4_D7C (main menu update): four items (Controller 0x4D, Memory Card 0x4E, Screen Mode 0x4F, Language 0x50) in lbl_4_data_144C; the chosen id goes to the slot, then to the next submode. check_initial compares the four host ids with the retail table.",
+  "function": {"host": "fn_4_D7C", "args": [], "ret": "void"},
+  "inputs": {
+    "moved": [0, 1, 2, 3],
+    "trig": [0, 256, 512, 768],
+    "slot": [0, 7],
+    "busy": [0, 1],
+    "mode": [0, 1]
+  },
+  "objects": {
+    "lbl_1_bss_970": {"module": "main_rel", "size": 8, "define": true,
+                      "fields": {
+                        "unk0": {"off": 0, "kind": "s32", "host": "lbl_1_bss_970.unk_0"},
+                        "cursor": {"off": 4, "kind": "u8", "host": "lbl_1_bss_970.unk_4"}}},
+    "lbl_4_bss_10": {"module": "option", "size": 2,
+                     "fields": {"slot": {"off": 0, "kind": "u16", "host": "$"}}},
+    "lbl_4_bss_8": {"module": "option", "size": 4,
+                    "fields": {"h": {"off": 0, "kind": "u32", "host": "(unsigned)lbl_4_bss_8"}}},
+    "lbl_1_bss_96A": {"module": "main_rel", "size": 2,
+                      "c_decl": "__typeof__(game_mode_state) game_mode_state;",
+                      "fields": {"next": {"off": 0, "kind": "s16", "host": "$"}}},
+    "lbl_1_bss_9F8": {"module": "main_rel", "size": 80, "define": true,
+                      "fields": {"trig": {"off": 8, "kind": "u16", "host": "lbl_1_bss_9F8[0].trig"}}},
+    "lbl_1_bss_6EAB4": {"module": "main_rel", "size": 4, "define": true,
+                        "fields": {"flags": {"off": 0, "kind": "u32", "host": "lbl_1_bss_6EAB4.unk_0"}}},
+    "lbl_4_data_144C": {"retail": "lbl_4_data_3914", "host": "lbl_4_data_144C", "module": "option", "size": 112, "const": true, "check_initial": true,
+                        "fields": {
+                          "id0": {"off": 0, "kind": "u16", "host": "lbl_4_data_144C[0].id"},
+                          "id1": {"off": 28, "kind": "u16", "host": "lbl_4_data_144C[1].id"},
+                          "id2": {"off": 56, "kind": "u16", "host": "lbl_4_data_144C[2].id"},
+                          "id3": {"off": 84, "kind": "u16", "host": "lbl_4_data_144C[3].id"}}}
+  },
+  "seeds": [
+    {"object": "lbl_4_bss_10", "field": "slot", "value": "$slot"},
+    {"object": "lbl_1_bss_9F8", "field": "trig", "value": "$trig"},
+    {"object": "lbl_1_bss_970", "field": "unk0", "value": "$mode"},
+    {"object": "lbl_1_bss_970", "field": "cursor", "value": 1}
+  ],
+  "compare": ["lbl_1_bss_970", "lbl_4_bss_10", "lbl_1_bss_96A", "lbl_1_bss_6EAB4"],
+  "unregistered": "ok",
+  "callees": {
+    "fn_1_4C10": {"module": "main_rel", "args": [], "ret": "s32", "returns": "$busy"},
+    "fn_1_1280": {"module": "main_rel", "args": ["u32"], "ret": "void"},
+    "fn_4_0": {"module": "option", "args": ["u32", "u32", "u32", "s32", "u32"], "ret": "s32", "returns": "$moved"},
+    "fn_1_A2D84": {"module": "main_rel", "args": ["u32"], "ret": "void"},
+    "fn_1_4A00": {"module": "main_rel", "args": ["s32", "u8", "ptr"], "ret": "void"}
+  }
+}

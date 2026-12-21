@@ -6142,7 +6142,11 @@ void fn_1_37E98(void) {
         lbl_1_bss_3C12 = 0;
         fn_1_15555C();
         if (lbl_1_bss_3C30.unk_0 & 0x400000) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            lbl_1_bss_96A = 185; /* PAL's SMD_WIN_WINNING (USA 184): PAL's submode table has one more entry before it (SMD_TITLE_SEL50_60) */
+#else
             lbl_1_bss_96A = 184;
+#endif
         }
     }
 }

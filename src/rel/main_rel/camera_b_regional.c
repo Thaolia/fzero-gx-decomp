@@ -112,6 +112,10 @@ extern void mathutil_mtxA_rotate_x__fzgx_offset_C(f32,f32);
 #endif
 extern void fn_1_AEB8(fn_1_AEB8_Camera *camera);
 extern void fn_1_AFC8(fn_1_AFC8_Camera *cam);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL scales frame counts written for 60 Hz to the 50 Hz display (render_util_pal42_r1.c) */
+extern u32 fn_80008E30(u32 value);
+#endif
 
 /* fzgx:begin fn_1_8B10 */
 typedef DriverModel CameraData;  /* retail 0x118/0x11C are unk_114.y/.z: the pad view broke on LP64 (as M-120) */
@@ -238,7 +242,11 @@ position = config.position;
 camera->unk_1E4 = position;
 camera->unk_1F0 = 0.0f;
 camera->unk_1F4 = 0.0f;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+camera->unk_78 = fn_80008E30(preset->mode);
+#else
 camera->unk_78 = preset->mode;
+#endif
 camera->unk_8C = config.position;
 camera->unk_98 = config.target;
 camera->unk_1FA = config.count;

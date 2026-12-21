@@ -85,6 +85,13 @@ extern s32 fn_800686C4(void *data, void *pcm, u32 arg2);
 #define SND_CHANNELS 4
 #endif
 
+/* the same count for the host-only PAL arms: MWCC keeps 4 whatever the version (the preprocessed text must not change) */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#define SND_HOST_CHANNELS 2
+#else
+#define SND_HOST_CHANNELS 4
+#endif
+
 typedef struct SoundPair {
     s8 a;
     s8 b;
@@ -3453,7 +3460,7 @@ void fn_1_A266C(void) {
     fadedOut = 0;
     silent = 0;
     if (flags & 0x80) {
-        for (i = 1; (s32)i < 4; i++) {
+        for (i = 1; (s32)i < SND_HOST_CHANNELS; i++) {
             d = fn_800672E4(i, 0xa0100000) - fn_1_A266C__lbl_1_bss_6F244__fzgx_offset_4[i];
             if (d < 0) {
                 d = 0;
@@ -3463,21 +3470,21 @@ void fn_1_A266C(void) {
         i = 1;
         silent = 1;
         fadedOut = 1;
-        for (; (s32)i < 4; i++) {
+        for (; (s32)i < SND_HOST_CHANNELS; i++) {
             if (fn_800672E4(i, 0xa0100000) == 0) {
                 silent++;
             }
         }
         fn_1_A266C__fzgx_obj_lbl_1_bss_6F244 = 0;
     } else {
-        for (i = 0; (s32)i < 4; i++) {
+        for (i = 0; (s32)i < SND_HOST_CHANNELS; i++) {
             d = fn_800672E4(i, 0xa0100000) - fn_1_A266C__lbl_1_bss_6F244__fzgx_offset_4[i];
             if (d < 0) {
                 d = 0;
             }
             fn_1_A2E24(i, 0xa0100000, d);
         }
-        for (i = 0; (s32)i < 4; i++) {
+        for (i = 0; (s32)i < SND_HOST_CHANNELS; i++) {
             if (fn_800672E4(i, 0xa0100000) == 0) {
                 silent++;
             }
@@ -3505,7 +3512,7 @@ void fn_1_A266C(void) {
         fadedOut = 4;
     }
 
-    if (silent >= 4 && fadedOut >= 4) {
+    if (silent >= SND_HOST_CHANNELS && fadedOut >= 4) {
         fn_1_A2E24(0x10, 0xa0000300, 0);
         fn_1_A2E24(0x10, 0xa0000100, 0);
         fn_1_A2E24(0x10, 0xa0100000, 0x7f);
@@ -3691,7 +3698,7 @@ void fn_1_A2A70(u32 arg0, s32 arg1) {
         }
         i = 0;
         v11 = fn_1_A2A70__lbl_1_bss_6F244__fzgx_offset_4;
-        for (; i < 4; i++) {
+        for (; i < SND_HOST_CHANNELS; i++) {
             v0_2 = fn_800672E4(i, 0xA0100000) / arg1;
             if (v0_2 <= 0) v0_2 = 0;
             *v11++ = v0_2 + 1;
@@ -4602,6 +4609,9 @@ void fn_1_A3A1C(void) {
             volume = row->unk_2;
             if (volume != 0) {
                 if (pair[0] == 0) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                    fn_80067344(1, 0x10, 0xB0270000, volume); /* GFZP01 calls it once more before the flag test (retail PAL asm of fn_1_A3A1C) */
+#endif
                     if (flags & 0x200) {
                         fn_80067344(1, 0x10, 0xB0270000, volume);
                         if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {

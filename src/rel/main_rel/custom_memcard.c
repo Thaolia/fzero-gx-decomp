@@ -1423,13 +1423,29 @@ void fn_1_132774(void *arg0) {
 
     if (work->unk_94 & 0x20000000) {
         if (*(s16 *)&lbl_1_bss_960 == 2) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            fn_1_13ABA8(0x84000000); /* PAL numbers the flag word one bit lower from bit 27 down */
+#else
             fn_1_13ABA8(0x88000000);
+#endif
         } else if (*(s16 *)&lbl_1_bss_960 == 9) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            fn_1_13ABA8(0x04000000); /* PAL numbers the flag word one bit lower from bit 27 down */
+#else
             fn_1_13ABA8(0x08000000);
+#endif
         } else if (work->unk_94 & 0x02000000) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            fn_1_13ABA8(0x24000000); /* PAL numbers the flag word one bit lower from bit 27 down */
+#else
             fn_1_13ABA8(0x28000000);
+#endif
         } else {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            fn_1_13ABA8(0xA4000000); /* PAL numbers the flag word one bit lower from bit 27 down */
+#else
             fn_1_13ABA8(0xA8000000);
+#endif
         }
     }
 

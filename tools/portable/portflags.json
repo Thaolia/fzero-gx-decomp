@@ -179,6 +179,8 @@
       "why": "--asm compares a compile with and without -fno-aggressive-loop-optimizations to see whether GCC cuts a loop: the base compile must not have it"
     }
   },
-  "known_hardcoded": {},
+  "known_hardcoded": {
+    "tools/portable/fnharness.py": "native test harness (M-163): compiles one function's text with the host gcc to RUN it on x86-64; its flags are the harness's own (-O2 -fwrapv ...), not the port's compile flags"
+  },
   "fp_contract": "left at GCC's default by the port (owner's decision pending): neither the port nor this file sets -ffp-contract"
 }

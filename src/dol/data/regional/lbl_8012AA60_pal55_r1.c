@@ -39,3 +39,8 @@ __declspec(section ".data") u32 lbl_8012ABE0[8] __attribute__((aligned(32))) = {
 
 extern s32 fn_8003086C(s32);
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's GX stamp (in no fragment): __GXVersion points here; the USA member has "Feb  7 2003 04:01:13". */
+char lbl_8012AC00[68] = "<< Dolphin SDK - GX\trelease build: Jul 23 2003 11:27:39 (0x2301) >>";
+#endif
+

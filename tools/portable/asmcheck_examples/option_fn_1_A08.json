@@ -1,0 +1,60 @@
+{
+ "notes": "PAL main_rel fn_1_A08 (switch the language): stores it, runs fn_1_48780 and the file reload fn_1_888",
+ "function": {
+  "host": "fn_1_A08",
+  "args": [
+   {
+    "kind": "s32",
+    "value": "$lang"
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "lang": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   -1
+  ]
+ },
+ "objects": {
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": 99
+  }
+ ],
+ "callees": {
+  "fn_1_48780": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_888": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_1_888(void)"
+  }
+ }
+}

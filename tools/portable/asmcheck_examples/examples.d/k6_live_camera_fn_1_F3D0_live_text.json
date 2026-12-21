@@ -1,0 +1,22 @@
+{
+ "name": "k6_live_camera_fn_1_F3D0_live_text",
+ "about": "PAL main_rel fn_1_F3D0 with unk_1 == 2 (the one-argument fn_1_4AE0C call, so a spec of its own) against live_camera.c: 10 cases, no fn_1_494DC(6) (round 16, K6)",
+ "spec": "k6_live_camera_fn_1_F3D0_live_text.json",
+ "function": "fn_1_F3D0",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/live_camera.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "mutations": [
+  {
+   "name": "font6_call_kept",
+   "replace": [
+    [
+     "/* PAL does not select font 6 here (retail: no call) */",
+     "fn_1_494DC(6);"
+    ]
+   ]
+  }
+ ]
+}

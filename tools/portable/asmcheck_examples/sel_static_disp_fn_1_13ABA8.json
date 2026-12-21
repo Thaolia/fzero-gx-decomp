@@ -1,0 +1,263 @@
+{
+ "notes": "PAL main_rel fn_1_13ABA8 (the sel_static_disp / custom_memcard button-label row; host: the PAL arm of the block in sel_static_disp.c). The flag word is walked with cntlzw, 16 cases (case 4 is PAL-only: text id 20); each case draws its label string (an object of the sel_static_disp .data: the three USA-named label objects) and then fn_1_13F7F8's text through fn_1_13BA28 (the PAL-only helper the TU defines for the host). fn_1_13BA28 is a stub here; its own spec is sel_static_disp_fn_1_13BA28. The language index (lbl_801A66B4) 0..5, fn_1_B7C00 true or false. fn_1_13F7F8 returns a fixed address (its text is the PAL language table, a data difference of its own); the pointer of the second text call is not compared by value.",
+ "function": {
+  "host": "fn_1_13ABA8",
+  "args": [
+   {
+    "kind": "u32",
+    "value": "$flags"
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "flags": [
+   0,
+   2147483648,
+   1073741824,
+   536870912,
+   268435456,
+   134217728,
+   67108864,
+   33554432,
+   16777216,
+   8388608,
+   4194304,
+   2097152,
+   1048576,
+   524288,
+   262144,
+   131072,
+   65536,
+   4294901760,
+   2214592512,
+   603979776,
+   2751463424,
+   67108864,
+   1515847680,
+   65536,
+   65535,
+   2779054080,
+   2147549184,
+   32768,
+   4294967295
+  ],
+  "lang": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "early": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "strA": {
+   "at": "main_rel:.data:0x4AD20",
+   "size": 36,
+   "host": "lbl_1_data_41AF8",
+   "const": true,
+   "check_initial": true,
+   "fields": {
+    "b": {
+     "off": 0,
+     "kind": "bytes",
+     "len": 36
+    }
+   }
+  },
+  "strB": {
+   "at": "main_rel:.data:0x4AD4C",
+   "size": 24,
+   "host": "lbl_1_data_41B24",
+   "const": true,
+   "check_initial": true,
+   "fields": {
+    "b": {
+     "off": 0,
+     "kind": "bytes",
+     "len": 24
+    }
+   }
+  },
+  "strC": {
+   "at": "main_rel:.data:0x4AD64",
+   "size": 24,
+   "host": "lbl_1_data_41B3C",
+   "const": true,
+   "check_initial": true,
+   "fields": {
+    "b": {
+     "off": 0,
+     "kind": "bytes",
+     "len": 24
+    }
+   }
+  },
+  "lbl_1_rodata_8C14": {
+   "module": "main_rel",
+   "size": 24,
+   "c_decl": "struct fn_1_13ABA8_lbl_1_rodata_8C14 lbl_1_rodata_8C14 = {6, 10, 10, 10, 10, 10};",
+   "const": true
+  },
+  "lbl_1_rodata_8C2C": {
+   "module": "main_rel",
+   "size": 24,
+   "c_decl": "struct fn_1_13ABA8_lbl_1_rodata_8C2C lbl_1_rodata_8C2C = {14, 15, 15, 15, 15, 15};",
+   "const": true
+  },
+  "lbl_1_rodata_26F8": {
+   "module": "main_rel",
+   "size": 4,
+   "c_decl": "f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];",
+   "const": true
+  },
+  "lbl_1_rodata_861C": {
+   "module": "main_rel",
+   "size": 4,
+   "c_decl": "const float lbl_1_rodata_861C = 0.0f;",
+   "const": true
+  },
+  "lbl_1_rodata_8C44": {
+   "module": "main_rel",
+   "size": 4,
+   "c_decl": "const float lbl_1_rodata_8C44 = 415.0f;",
+   "const": true
+  },
+  "lbl_1_rodata_8C48": {
+   "module": "main_rel",
+   "size": 4,
+   "c_decl": "const float lbl_1_rodata_8C48 = 140.0f;",
+   "const": true
+  },
+  "lbl_1_rodata_85F0": {
+   "module": "main_rel",
+   "size": 4,
+   "c_decl": "const float lbl_1_rodata_85F0 = 0.5f;",
+   "const": true
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": "$lang"
+  }
+ ],
+ "compare": [
+  "lbl_801A66B4"
+ ],
+ "callees": {
+  "fn_1_4F734": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 12,
+       "kind": "f32"
+      }
+     ]
+    }
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_4F734(FontDrawPacket *p)"
+  },
+  "fn_1_B7C00": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "u8",
+   "returns": "$early"
+  },
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "s32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_13F7F8": {
+   "module": "main_rel",
+   "host_defined": true,
+   "args": [
+    "s32",
+    "s32"
+   ],
+   "ret": "u32",
+   "returns": 4096,
+   "proto": "uptr fn_1_13F7F8(s16 a, s16 b)"
+  },
+  "fn_1_13BA28": {
+   "module": "main_rel",
+   "host_defined": true,
+   "args": [
+    "s32",
+    "s32",
+    "s32",
+    "s32",
+    "s32",
+    "ptr"
+   ],
+   "ret": "s32",
+   "returns": {
+    "values": [
+     7,
+     11,
+     3,
+     19
+    ]
+   },
+   "proto": "s32 fn_1_13BA28(s32 a, s32 b, s32 c, s32 d, s32 e, const char *f)"
+  }
+ },
+ "unregistered": "ok"
+}

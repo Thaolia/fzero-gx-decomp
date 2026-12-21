@@ -1,0 +1,76 @@
+{
+ "name": "interview_fn_17_910C",
+ "about": "PAL interview fn_17_910C (USA fn_17_8B44, a usa_block row): the winner banner reads its language from lbl_17_bss_54, calls fn_1_4962C after fn_1_49410 and fn_1_49644 at the end, and prints class name + suffix; 24 cases; the class names of the four non-English rows are the PAL slots of IV_P_629B8 (retail 0x64D8C rows 1 to 4)",
+ "function": "fn_17_910C",
+ "module": "interview",
+ "host": "src/rel/interview/interview.c",
+ "include": [
+  "src/rel/interview"
+ ],
+ "spec": "interview_fn_17_910C.json",
+ "mutations": [
+  {
+   "name": "language_from_801A66B4",
+   "replace": [
+    [
+     "fn_1_4AE0C(\"%s\", fn_17_8B44__fzgx_pool_data_6282C[lbl_17_bss_54]);",
+     "fn_1_4AE0C(\"%s\", fn_17_8B44__fzgx_pool_data_6282C[0]);"
+    ]
+   ]
+  },
+  {
+   "name": "you_got_language",
+   "replace": [
+    [
+     "fn_1_4AE0C(\"%s\", fn_17_8B44__fzgx_pool_data_6288C[lbl_17_bss_54]);",
+     "fn_1_4AE0C(\"%s\", fn_17_8B44__fzgx_pool_data_6288C[0]);"
+    ]
+   ]
+  },
+  {
+   "name": "format_usa",
+   "replace": [
+    [
+     "fn_1_4AE0C(\"%s%s\", fn_17_8B44__fzgx_pool_data_629B8[lbl_17_bss_54][3], fn_17_8B44_class_suffix[lbl_17_bss_54]);",
+     "fn_1_4AE0C(\"%s!!\", fn_17_8B44__fzgx_pool_data_629B8[lbl_17_bss_54][3]);"
+    ]
+   ]
+  },
+  {
+   "name": "no_4962C",
+   "replace": [
+    [
+     "    fn_1_4962C();\n#endif\n    fn_1_494DC(6);",
+     "#endif\n    fn_1_494DC(6);"
+    ]
+   ]
+  },
+  {
+   "name": "no_49644",
+   "replace": [
+    [
+     "    fn_1_49644();\n#endif\n}",
+     "#endif\n}"
+    ]
+   ]
+  },
+  {
+   "name": "master_fra",
+   "replace": [
+    [
+     "(char *)\"Ma\\356tre\"",
+     "(char *)\"Maitre\""
+    ]
+   ]
+  },
+  {
+   "name": "class_row_column",
+   "replace": [
+    [
+     "fn_17_8B44__fzgx_pool_data_629B8[lbl_17_bss_54][3], fn_17_8B44_class_suffix",
+     "fn_17_8B44__fzgx_pool_data_629B8[lbl_17_bss_54][2], fn_17_8B44_class_suffix"
+    ]
+   ]
+  }
+ ]
+}

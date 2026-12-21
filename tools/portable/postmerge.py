@@ -31,6 +31,7 @@ caches such as pal_ownership --defs's linkcheck_cache, `build/`) are not watched
   examples_selftest     asmcheck_examples/run_examples.py --selftest                         (the examples.d loader, --split, the two-agent merge)
   integrate_selftest    integrate_patches.py --selftest                                      (--fuzz fallback, conflicts, rollback)
   witness_selftest      witness.py --selftest                                                (fix PENDING, --resolve-pending)
+  fnharness_selftest    fnharness.py --selftest --root R                                     (native run of fn_1_7AA50 and synthetic specs; ~20 s, scratch under $TMPDIR)
   help_rc0              `-h` of every tools/portable script (not `_*` modules) and asmcheck_examples/run_examples.py exits 0, 60 s each
 
 D (--data-root) is the checkout that holds build/<V>/<module>/asm and orig/: R itself, or for a work copy (no build asm of its own) the
@@ -83,6 +84,7 @@ def steps(root, data, quick):
         Step("examples_selftest", [PY, t + "asmcheck_examples/run_examples.py", "--selftest"]),
         Step("integrate_selftest", [PY, t + "integrate_patches.py", "--selftest"]),
         Step("witness_selftest", [PY, t + "witness.py", "--selftest"]),
+        Step("fnharness_selftest", [PY, t + "fnharness.py", "--selftest", "--root", str(root)]),
     ]
 
 
@@ -90,7 +92,7 @@ HELP_STEP = "help_rc0"
 NAMES = [
     "paltwin_selftest", "asmcheck_ppc_selftest", "asmcheck_examples", "lint", "wiring", "portflags", "triagecheck", "pal_differs",
     "pal_ownership_pal", "pal_ownership_jp", "mkworkcopy_selftest", "pal_ownership_selftest", "examples_selftest", "integrate_selftest",
-    "witness_selftest", HELP_STEP,
+    "witness_selftest", "fnharness_selftest", HELP_STEP,
 ]
 
 

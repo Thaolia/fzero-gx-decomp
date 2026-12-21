@@ -1,0 +1,17 @@
+{
+  "notes": "PAL option fn_4_B8DC (language screen end hook): releases the draw task when there is one",
+  "function": {"host": "fn_4_B8DC", "args": [], "ret": "void"},
+  "inputs": {"task": [0, 5, 65535], "hdl": [0, 99]},
+  "objects": {
+    "lbl_4_bss_0": {"module": "option", "size": 2, "fields": {"task": {"off": 0, "kind": "u16", "host": "$"}}},
+    "lbl_4_bss_8": {"module": "option", "size": 4, "fields": {"h": {"off": 0, "kind": "u32", "host": "$"}}}
+  },
+  "seeds": [
+    {"object": "lbl_4_bss_0", "field": "task", "value": "$task"},
+    {"object": "lbl_4_bss_8", "field": "h", "value": "$hdl"}
+  ],
+  "callees": {
+    "fn_1_435C": {"module": "main_rel", "args": ["u32"], "ret": "u32", "returns": 0, "proto": "uptr fn_1_435C(uptr a)"},
+    "fn_1_426C": {"module": "main_rel", "args": ["u32"], "ret": "u32", "returns": 0, "proto": "u32 fn_1_426C(u32 a)"}
+  }
+}

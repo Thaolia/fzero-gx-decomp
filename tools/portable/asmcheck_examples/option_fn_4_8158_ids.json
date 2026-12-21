@@ -1,0 +1,153 @@
+{
+ "notes": "PAL option fn_4_8158 (memory card menu update): the ids of lbl_4_data_2D24 are PAL's (0x54, 0x55; USA 0x53, 0x54); check_initial compares the two host ids with the retail bytes of the table.",
+ "function": {
+  "host": "fn_4_8158",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "moved": [
+   0,
+   1
+  ],
+  "trig": [
+   0,
+   256,
+   512,
+   768
+  ],
+  "slot": [
+   0,
+   7
+  ],
+  "busy": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "lbl_4_bss_0": {
+   "module": "option",
+   "size": 24,
+   "fields": {
+    "cursor": {
+     "off": 13,
+     "kind": "u8",
+     "host": "lbl_4_bss_D"
+    },
+    "slot": {
+     "off": 16,
+     "kind": "u16",
+     "host": "lbl_4_bss_10"
+    }
+   }
+  },
+  "lbl_1_bss_96A": {
+   "module": "main_rel",
+   "size": 2,
+   "c_decl": "__typeof__(game_mode_state) game_mode_state;",
+   "fields": {
+    "next": {
+     "off": 0,
+     "kind": "s16",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_1_bss_9F8": {
+   "module": "main_rel",
+   "size": 80,
+   "define": true,
+   "fields": {
+    "trig": {
+     "off": 8,
+     "kind": "u16",
+     "host": "lbl_1_bss_9F8[0].trig"
+    }
+   }
+  },
+  "lbl_4_data_2D24": {
+   "module": "option",
+   "size": 56,
+   "const": true,
+   "check_initial": true,
+   "fields": {
+    "id0": {
+     "off": 0,
+     "kind": "u16",
+     "host": "lbl_4_data_2D24[0].id"
+    },
+    "id1": {
+     "off": 28,
+     "kind": "u16",
+     "host": "lbl_4_data_2D24[1].id"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_4_bss_0",
+   "field": "slot",
+   "value": "$slot"
+  },
+  {
+   "object": "lbl_1_bss_9F8",
+   "field": "trig",
+   "value": "$trig"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "cursor",
+   "value": 1
+  }
+ ],
+ "compare": [
+  "lbl_4_bss_0",
+  "lbl_1_bss_96A"
+ ],
+ "unregistered": "ok",
+ "callees": {
+  "fn_1_4C10": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "s32",
+   "returns": "$busy"
+  },
+  "fn_1_1280": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_4_0": {
+   "module": "option",
+   "args": [
+    "u32",
+    "u32",
+    "u32",
+    "s32",
+    "u32"
+   ],
+   "ret": "s32",
+   "returns": "$moved"
+  },
+  "fn_1_A2D84": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4A00": {
+   "module": "main_rel",
+   "args": [
+    "s32",
+    "u8",
+    "ptr"
+   ],
+   "ret": "void"
+  }
+ }
+}

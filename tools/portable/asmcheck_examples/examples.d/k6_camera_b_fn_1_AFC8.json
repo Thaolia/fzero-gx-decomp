@@ -1,0 +1,40 @@
+{
+ "name": "k6_camera_b_fn_1_AFC8",
+ "about": "PAL main_rel fn_1_AFC8 (camera transition blend) against camera_b.c: the PAL arm scales the preset frame count through fn_80008E30 in modes 0 and 3 (round 16, K6). Needs the locked-cache region (0xE0000000) of asmcheck_rel.py: the camera writes three words there",
+ "function": "fn_1_AFC8",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/camera_b.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "k6_camera_b_fn_1_AFC8.json",
+ "mutations": [
+  {
+   "name": "drop_scale_mode0",
+   "replace": [
+    [
+     "(s32)fn_80008E30(preset->unk_0)",
+     "preset->unk_0"
+    ]
+   ]
+  },
+  {
+   "name": "drop_scale_mode3",
+   "replace": [
+    [
+     "n = fn_80008E30(preset->unk_0);",
+     "n = preset->unk_0;"
+    ]
+   ]
+  },
+  {
+   "name": "unsigned_division_operand",
+   "replace": [
+    [
+     "(f32)cam->unk_78 / (s32)fn_80008E30(preset->unk_0)",
+     "(f32)cam->unk_78 / (u32)fn_80008E30(preset->unk_0)"
+    ]
+   ]
+  }
+ ]
+}

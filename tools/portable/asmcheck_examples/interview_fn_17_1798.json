@@ -1,0 +1,528 @@
+{
+ "notes": "PAL interview fn_17_1798 (USA fn_17_1798): the interview timeline step. PAL passes every table constant it compares a frame counter with through fn_80008E30 (the stub returns 100, 101, ... by call number, the counters are seeded to hit them); scaled + 40 for two of them; fn_1_A2E24 gets 1 (USA 3). The text-row tables handed to fn_1_154ED0 are not compared (PAL rows are other objects: the open IV_PAL slot work), the strings handed to fn_1_97204 are",
+ "function": {
+  "host": "fn_17_1798",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "n1c": [
+   100,
+   102,
+   103,
+   104,
+   99,
+   17999
+  ],
+  "n20": [
+   101,
+   105,
+   146,
+   147,
+   108,
+   109,
+   99,
+   17999
+  ],
+  "st": [
+   0,
+   3,
+   4,
+   6,
+   7,
+   8
+  ],
+  "f8": [
+   0,
+   2,
+   3
+  ],
+  "u88": [
+   0,
+   5,
+   12
+  ]
+ },
+ "objects": {
+  "model": {
+   "scratch": true,
+   "size": 160,
+   "c_decl": "fn_17_1798_Model model_obj;",
+   "host": "model_obj",
+   "fields": {
+    "u88": {
+     "off": 136,
+     "kind": "u32",
+     "host": "$.unk_88"
+    }
+   }
+  },
+  "snd": {
+   "scratch": true,
+   "size": 8,
+   "c_decl": "struct {uptr first; uptr second;} snd_obj;",
+   "host": "snd_obj",
+   "fields": {
+    "first": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$.first"
+    },
+    "second": {
+     "off": 4,
+     "kind": "u32",
+     "host": "$.second"
+    }
+   }
+  },
+  "lbl_17_bss_0": {
+   "module": "interview",
+   "size": 304,
+   "host": "lbl_17_bss_0",
+   "define": true,
+   "fields": {
+    "n1c": {
+     "off": 28,
+     "kind": "s32",
+     "host": "fn_17_1798__lbl_17_bss_18__fzgx_offset_4"
+    },
+    "n20": {
+     "off": 32,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_bss_20"
+    },
+    "n54": {
+     "off": 84,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_bss_54"
+    },
+    "w58": {
+     "off": 88,
+     "kind": "u32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_bss_58"
+    },
+    "s5c": {
+     "off": 92,
+     "kind": "u16",
+     "host": "fn_17_1798__lbl_17_bss_58__fzgx_offset_4"
+    },
+    "k74": {
+     "off": 212,
+     "kind": "s16",
+     "host": "fn_17_1798__lbl_17_bss_60__fzgx_offset_74"
+    },
+    "k76": {
+     "off": 214,
+     "kind": "s16",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_bss_D6"
+    },
+    "m0": {
+     "off": 216,
+     "kind": "ptr",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_bss_D8.unk_0"
+    },
+    "m4": {
+     "off": 220,
+     "kind": "ptr",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_bss_D8.unk_4"
+    },
+    "d20": {
+     "off": 248,
+     "kind": "u8",
+     "host": "fn_17_1798__lbl_17_bss_D8__fzgx_offset_20"
+    },
+    "d21": {
+     "off": 249,
+     "kind": "u8",
+     "host": "fn_17_1798__lbl_17_bss_D8__fzgx_offset_21"
+    },
+    "dfa": {
+     "off": 250,
+     "kind": "u8",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_bss_FA"
+    },
+    "x2e": {
+     "off": 296,
+     "kind": "u8",
+     "host": "fn_17_1798__lbl_17_bss_FA__fzgx_offset_2E"
+    }
+   }
+  },
+  "lbl_1_bss_6EAB4": {
+   "module": "main_rel",
+   "size": 4,
+   "host": "lbl_1_bss_6EAB4",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "(*(u32 *)&lbl_1_bss_6EAB4)"
+    }
+   }
+  },
+  "lbl_1_bss_6EAD0": {
+   "module": "main_rel",
+   "size": 4,
+   "host": "lbl_1_bss_6EAD0",
+   "fields": {
+    "p": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "(*(void **)&lbl_1_bss_6EAD0)"
+    }
+   }
+  },
+  "lbl_17_data_63058": {
+   "module": "interview",
+   "retail": "lbl_17_data_6542C",
+   "size": 68,
+   "host": "lbl_17_data_63058",
+   "const": true,
+   "init_from_retail": true,
+   "check_initial": true,
+   "fields": {
+    "t4": {
+     "off": 4,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_4"
+    },
+    "t8": {
+     "off": 8,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_8"
+    },
+    "tC": {
+     "off": 12,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_C"
+    },
+    "t10": {
+     "off": 16,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_10"
+    },
+    "t24": {
+     "off": 36,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_24"
+    },
+    "t30": {
+     "off": 48,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_30"
+    },
+    "t34": {
+     "off": 52,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_34"
+    },
+    "t38": {
+     "off": 56,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_38"
+    },
+    "t40": {
+     "off": 64,
+     "kind": "s32",
+     "host": "fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_40"
+    }
+   }
+  },
+  "lbl_17_data_0": {
+   "module": "interview",
+   "size": 420,
+   "const": true
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_17_bss_0",
+   "field": "n1c",
+   "value": "$n1c"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "n20",
+   "value": "$n20"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "s5c",
+   "value": "$st"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "d20",
+   "value": "$f8"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "n54",
+   "value": 5
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "w58",
+   "value": 0
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "k74",
+   "value": 0
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "k76",
+   "value": 0
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "d21",
+   "value": 1
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "dfa",
+   "value": 0
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "x2e",
+   "value": 9
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "m0",
+   "value": {
+    "obj": "model"
+   }
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "m4",
+   "value": 4660
+  },
+  {
+   "object": "model",
+   "field": "u88",
+   "value": "$u88"
+  },
+  {
+   "object": "lbl_1_bss_6EAB4",
+   "field": "v",
+   "value": 0
+  },
+  {
+   "object": "lbl_1_bss_6EAD0",
+   "field": "p",
+   "value": {
+    "obj": "snd"
+   }
+  },
+  {
+   "object": "snd",
+   "field": "first",
+   "value": 305419896
+  },
+  {
+   "object": "snd",
+   "field": "second",
+   "value": 591751049
+  }
+ ],
+ "compare": [
+  "lbl_17_bss_0",
+  "lbl_1_bss_6EAB4"
+ ],
+ "unregistered": "ok",
+ "callees": {
+  "fn_80008E30": {
+   "module": "main",
+   "args": [
+    "u32"
+   ],
+   "ret": "u32",
+   "returns": {
+    "counter": [
+     100,
+     1
+    ]
+   },
+   "proto": "u32 fn_80008E30(u32 value)"
+  },
+  "fn_17_750C": {
+   "module": "interview",
+   "args": [
+    "ign"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_17_750C(fn_17_750C_Interview *interview)"
+  },
+  "fn_1_154F1C": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void",
+   "proto": "void fn_1_154F1C(void)"
+  },
+  "fn_17_1DA4": {
+   "module": "interview",
+   "args": [],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_17_1DA4(void)"
+  },
+  "fn_17_2414": {
+   "module": "interview",
+   "args": [],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_17_2414(void)"
+  },
+  "fn_1_154F74": {
+   "module": "main_rel",
+   "args": [
+    "u32",
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_154F74(u32 x, u32 y)"
+  },
+  "fn_1_154F88": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_154F88(f32 value)"
+  },
+  "fn_1_154F98": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_154F98(u32 value)"
+  },
+  "ADXT_Stop": {
+   "module": "main",
+   "args": [
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void ADXT_Stop(ADXTHandle *handle)"
+  },
+  "fn_8004BF0C": {
+   "module": "main",
+   "args": [
+    "u32",
+    "s32"
+   ],
+   "ret": "void",
+   "proto": "void fn_8004BF0C(ADXTHandle *arg0, s32 arg1)"
+  },
+  "fn_1_97204": {
+   "module": "main_rel",
+   "args": [
+    "ign",
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_97204(void *arg0, void *arg1)"
+  },
+  "fn_1_154ED0": {
+   "module": "main_rel",
+   "args": [
+    "ign"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_154ED0(void *src)"
+  },
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void",
+   "proto": "void fn_1_49410(void)"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_495B0(u32 value)"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_49590(f32 value)"
+  },
+  "fn_1_154FD8": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void",
+   "proto": "void fn_1_154FD8(void)"
+  },
+  "fn_1_A2A70": {
+   "module": "main_rel",
+   "args": [
+    "u32",
+    "s32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_A2A70(u32 arg0, s32 arg1)"
+  },
+  "fn_1_A1588": {
+   "module": "main_rel",
+   "args": [
+    "u32",
+    "u8"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_A1588(void *h, u8 track)"
+  },
+  "fn_17_74C0": {
+   "module": "interview",
+   "args": [
+    "ign"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_17_74C0(Interview *interview)"
+  },
+  "fn_1_15B654": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void",
+   "proto": "void fn_1_15B654(void)"
+  },
+  "fn_1_A2E24": {
+   "module": "main_rel",
+   "args": [
+    "u32",
+    "u32",
+    "s32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_A2E24(u32 arg0, u32 arg1, s32 arg2)"
+  },
+  "fn_1_A2D84": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_A2D84(u32 arg0)"
+  },
+  "fn_17_9F8": {
+   "module": "interview",
+   "args": [],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_17_9F8(void)"
+  }
+ }
+}

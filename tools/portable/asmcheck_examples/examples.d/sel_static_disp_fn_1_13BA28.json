@@ -1,0 +1,49 @@
+{
+ "name": "sel_static_disp_fn_1_13BA28",
+ "about": "PAL-only fn_1_13BA28 (host C in sel_static_disp.c; MWCC byte-exactness not reached: two FPR names f2/f3 differ, 4 words)",
+ "function": "fn_1_13BA28",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sel_static_disp.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "sel_static_disp_fn_1_13BA28.json",
+ "mutations": [
+  {
+   "name": "one_divisor",
+   "replace": [
+    [
+     "fn_1_4955C(arg3 / lbl_1_rodata_85FC, arg4 / lbl_1_rodata_85FC);\n    if (arg0 != 0) {\n        fn_1_496FC(arg1, arg2);\n        fn_1_4A0D8(arg5);\n    }\n    return fn_1_4B068(arg5);\n}\n\n/* PAL retail .rodata",
+     "fn_1_4955C(arg3 / lbl_1_rodata_85FC, arg3 / lbl_1_rodata_85FC);\n    if (arg0 != 0) {\n        fn_1_496FC(arg1, arg2);\n        fn_1_4A0D8(arg5);\n    }\n    return fn_1_4B068(arg5);\n}\n\n/* PAL retail .rodata"
+    ]
+   ]
+  },
+  {
+   "name": "swapped_divisors",
+   "replace": [
+    [
+     "fn_1_4955C(arg3 / lbl_1_rodata_85FC, arg4 / lbl_1_rodata_85FC);\n    if (arg0 != 0) {\n        fn_1_496FC(arg1, arg2);",
+     "fn_1_4955C(arg4 / lbl_1_rodata_85FC, arg3 / lbl_1_rodata_85FC);\n    if (arg0 != 0) {\n        fn_1_496FC(arg1, arg2);"
+    ]
+   ]
+  },
+  {
+   "name": "draw_always",
+   "replace": [
+    [
+     "    if (arg0 != 0) {\n        fn_1_496FC(arg1, arg2);\n        fn_1_4A0D8(arg5);\n    }\n    return fn_1_4B068(arg5);\n}\n\n/* PAL retail .rodata",
+     "    if (1) {\n        fn_1_496FC(arg1, arg2);\n        fn_1_4A0D8(arg5);\n    }\n    return fn_1_4B068(arg5);\n}\n\n/* PAL retail .rodata"
+    ]
+   ]
+  },
+  {
+   "name": "xy_swapped",
+   "replace": [
+    [
+     "        fn_1_496FC(arg1, arg2);\n        fn_1_4A0D8(arg5);\n    }\n    return fn_1_4B068(arg5);\n}\n\n/* PAL retail .rodata",
+     "        fn_1_496FC(arg2, arg1);\n        fn_1_4A0D8(arg5);\n    }\n    return fn_1_4B068(arg5);\n}\n\n/* PAL retail .rodata"
+    ]
+   ]
+  }
+ ]
+}

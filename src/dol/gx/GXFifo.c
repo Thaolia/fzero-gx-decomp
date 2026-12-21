@@ -10,6 +10,20 @@
 extern vu16 *__cpReg;
 extern vu32 *__piReg;
 
+/* FIFO pointers go to the CP / PI registers as GX addresses; the readers map them back with FZGX_GX_CPU_POINTER. Retail masks the
+   cached pointer; outside MWCC the port's address map does (the low 30 bits of an LP64 pointer are no GX address). */
+#ifdef __MWERKS__
+#define FIFO_ADDR(p) ((uptr)(p) & 0x3FFFFFFF)
+#define FIFO_WRPTR(p) ((sptr)(p) & 0x3FFFFFE0 & 0xFBFFFFFF)
+#define FIFO_LO16(p) ((u16)(uptr)(p))
+#define FIFO_PTR32(p) ((u32)(p))
+#else
+#define FIFO_ADDR(p) FZGX_GX_ADDRESS(p)
+#define FIFO_WRPTR(p) (FZGX_GX_ADDRESS(p) & 0x3FFFFFE0 & 0xFBFFFFFF)
+#define FIFO_LO16(p) ((u16)FZGX_GX_ADDRESS(p))
+#define FIFO_PTR32(p) FZGX_GX_ADDRESS(p)
+#endif
+
 extern GXFifoObj *lbl_801A6BF0; /* current CPU FIFO */
 extern GXFifoObj *lbl_801A6BF4; /* current GP FIFO */
 extern OSThread *lbl_801A6BF8;  /* thread suspended on FIFO overflow */
@@ -106,9 +120,9 @@ void GXSetCPUFifo(GXFifoObj *fifo) {
 
     lbl_801A6BF0 = fifo;
     if (fifo == lbl_801A6BF4) {
-        __piReg[3] = (uptr)fifo->base & 0x3FFFFFFF;
-        __piReg[4] = (uptr)fifo->end & 0x3FFFFFFF;
-        __piReg[5] = (sptr)fifo->write_ptr & 0x3FFFFFE0 & 0xFBFFFFFF;
+        __piReg[3] = FIFO_ADDR(fifo->base);
+        __piReg[4] = FIFO_ADDR(fifo->end);
+        __piReg[5] = FIFO_WRPTR(fifo->write_ptr);
         lbl_801A6BFC = 1;
         __GXWriteFifoIntReset(1, 1);
         __GXWriteFifoIntEnable(1, 0);
@@ -119,9 +133,9 @@ void GXSetCPUFifo(GXFifoObj *fifo) {
             lbl_801A6BFC = 0;
         }
         __GXWriteFifoIntEnable(0, 0);
-        __piReg[3] = (uptr)fifo->base & 0x3FFFFFFF;
-        __piReg[4] = (uptr)fifo->end & 0x3FFFFFFF;
-        __piReg[5] = (sptr)fifo->write_ptr & 0x3FFFFFE0 & 0xFBFFFFFF;
+        __piReg[3] = FIFO_ADDR(fifo->base);
+        __piReg[4] = FIFO_ADDR(fifo->end);
+        __piReg[5] = FIFO_WRPTR(fifo->write_ptr);
     }
     PPCSync();
     OSRestoreInterrupts(enabled);
@@ -134,18 +148,18 @@ void GXSetGPFifo(GXFifoObj *fifo) {
     __GXFifoReadDisable();
     __GXWriteFifoIntEnable(0, 0);
     lbl_801A6BF4 = fifo;
-    __cpReg[16] = (u16)(uptr)fifo->base;
-    __cpReg[18] = (u16)(uptr)fifo->end;
+    __cpReg[16] = FIFO_LO16(fifo->base);
+    __cpReg[18] = FIFO_LO16(fifo->end);
     __cpReg[24] = (u16)(uptr)fifo->rw_dst;
-    __cpReg[26] = (u16)(uptr)fifo->write_ptr;
-    __cpReg[28] = (u16)(uptr)fifo->read_ptr;
+    __cpReg[26] = FIFO_LO16(fifo->write_ptr);
+    __cpReg[28] = FIFO_LO16(fifo->read_ptr);
     __cpReg[20] = (u16)fifo->high_wtrmark;
     __cpReg[22] = (u16)fifo->low_wtrmark;
-    __cpReg[17] = ((uptr)fifo->base & 0x3FFFFFFF) >> 16;
-    __cpReg[19] = ((uptr)fifo->end & 0x3FFFFFFF) >> 16;
+    __cpReg[17] = FIFO_ADDR(fifo->base) >> 16;
+    __cpReg[19] = FIFO_ADDR(fifo->end) >> 16;
     __cpReg[25] = fifo->rw_dst >> 16;
-    __cpReg[27] = ((uptr)fifo->write_ptr & 0x3FFFFFFF) >> 16;
-    __cpReg[29] = ((uptr)fifo->read_ptr & 0x3FFFFFFF) >> 16;
+    __cpReg[27] = FIFO_ADDR(fifo->write_ptr) >> 16;
+    __cpReg[29] = FIFO_ADDR(fifo->read_ptr) >> 16;
     __cpReg[21] = fifo->high_wtrmark >> 16;
     __cpReg[23] = fifo->low_wtrmark >> 16;
     PPCSync();

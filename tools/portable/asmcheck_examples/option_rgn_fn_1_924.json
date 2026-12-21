@@ -1,0 +1,222 @@
+{
+ "notes": "PAL main_rel rgn_fn_1_924 (load the message file of a language): writes the two-letter code over the name buffer (main_rel .data 0x45C), enters 'game', opens the file, reads it into the arena block it keeps in lbl_1_bss_C (first use: OSGetArenaHi - 0x2800), closes it, hands the block (or NULL) to fn_1_15B970 and leaves the directory",
+ "function": {
+  "host": "rgn_fn_1_924",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "code"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "c0": [
+   101,
+   106,
+   102
+  ],
+  "c1": [
+   110,
+   97
+  ],
+  "found": [
+   0,
+   1
+  ],
+  "fsize": [
+   1,
+   32,
+   100
+  ],
+  "cached": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "code": {
+   "scratch": true,
+   "size": 4,
+   "c_decl": "unsigned char code[4];",
+   "fields": {
+    "c0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "code[0]"
+    },
+    "c1": {
+     "off": 1,
+     "kind": "u8",
+     "host": "code[1]"
+    },
+    "c2": {
+     "off": 2,
+     "kind": "u8",
+     "host": "code[2]"
+    }
+   }
+  },
+  "arena": {
+   "scratch": true,
+   "size": 65536,
+   "c_decl": "unsigned char arena[65536];",
+   "fields": {}
+  },
+  "lbl_1_data_0": {
+   "module": "main_rel",
+   "size": 1152,
+   "host": "ac_data0",
+   "c_decl": "char ac_data0[1];",
+   "fields": {
+    "name0": {
+     "off": 1116,
+     "kind": "u8",
+     "host": "option_language_file[0]"
+    },
+    "name1": {
+     "off": 1117,
+     "kind": "u8",
+     "host": "option_language_file[1]"
+    },
+    "name2": {
+     "off": 1118,
+     "kind": "u8",
+     "host": "option_language_file[2]"
+    }
+   }
+  },
+  "lbl_1_bss_C": {
+   "module": "main_rel",
+   "size": 8,
+   "fields": {
+    "arena": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "lbl_1_bss_C[0]"
+    }
+   },
+   "c_decl": "uptr lbl_1_bss_C[2];"
+  }
+ },
+ "seeds": [
+  {
+   "object": "code",
+   "field": "c0",
+   "value": "$c0"
+  },
+  {
+   "object": "code",
+   "field": "c1",
+   "value": "$c1"
+  },
+  {
+   "object": "code",
+   "field": "c2",
+   "value": 0
+  },
+  {
+   "object": "lbl_1_data_0",
+   "field": "name0",
+   "value": 106
+  },
+  {
+   "object": "lbl_1_data_0",
+   "field": "name1",
+   "value": 97
+  },
+  {
+   "object": "lbl_1_data_0",
+   "field": "name2",
+   "value": 46
+  },
+  {
+   "object": "lbl_1_bss_C",
+   "field": "arena",
+   "value": "$cached"
+  }
+ ],
+ "compare": [
+  "lbl_1_data_0",
+  "lbl_1_bss_C"
+ ],
+ "unregistered": "ok",
+ "callees": {
+  "fn_80006E10": {
+   "module": "main",
+   "args": [
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_80006E10(const char *a)"
+  },
+  "fn_1_45730": {
+   "module": "main_rel",
+   "args": [
+    "str",
+    "ign"
+   ],
+   "ret": "s32",
+   "returns": "$found",
+   "proto": "s32 fn_1_45730(const char *path, LoadFile *result)"
+  },
+  "fn_1_45B2C": {
+   "module": "main_rel",
+   "args": [
+    "ign"
+   ],
+   "ret": "s32",
+   "returns": "$fsize",
+   "proto": "s32 fn_1_45B2C(LoadFile *file)"
+  },
+  "OSGetArenaHi": {
+   "module": "main",
+   "args": [],
+   "ret": "ptr",
+   "returns": {
+    "obj": "arena",
+    "off": 40960
+   },
+   "proto": "void *OSGetArenaHi(void)"
+  },
+  "OSSetArenaHi": {
+   "module": "main",
+   "args": [
+    "ptr"
+   ],
+   "ret": "void",
+   "proto": "void OSSetArenaHi(void *a)"
+  },
+  "fn_1_458A0": {
+   "module": "main_rel",
+   "args": [
+    "ign",
+    "ptr",
+    "u32",
+    "u32"
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "s32 fn_1_458A0(LoadFile *file, void *dest, u32 size, u32 offset)"
+  },
+  "fn_1_45850": {
+   "module": "main_rel",
+   "args": [
+    "ign"
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "s32 fn_1_45850(LoadFile *file)"
+  },
+  "fn_1_15B970": {
+   "module": "main_rel",
+   "args": [
+    "ptr"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_15B970(void *a)"
+  }
+ }
+}

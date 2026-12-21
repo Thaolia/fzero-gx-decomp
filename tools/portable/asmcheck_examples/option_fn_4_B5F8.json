@@ -1,0 +1,154 @@
+{
+ "notes": "PAL option fn_4_B5F8 (language screen init): remembers the language in two state bytes, opens the draw task fn_4_B4A4 and clears the confirm flag and the slot. The task id returned by fn_1_3F8C is a sequence, fn_1_435C returns a counter.",
+ "function": {
+  "host": "fn_4_B5F8",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "lang": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "id": [
+   0,
+   7,
+   65535
+  ],
+  "hdl": [
+   0,
+   1234
+  ]
+ },
+ "objects": {
+  "lbl_4_bss_0": {
+   "module": "option",
+   "size": 22080,
+   "fields": {
+    "task": {
+     "off": 0,
+     "kind": "u16",
+     "host": "lbl_4_bss_0"
+    },
+    "handle": {
+     "off": 8,
+     "kind": "u32",
+     "host": "lbl_4_bss_8"
+    },
+    "slot": {
+     "off": 16,
+     "kind": "u16",
+     "host": "lbl_4_bss_10"
+    },
+    "saved": {
+     "off": 22068,
+     "kind": "u8",
+     "host": "option_language_saved"
+    },
+    "confirm": {
+     "off": 22069,
+     "kind": "u8",
+     "host": "option_language_confirm"
+    },
+    "cursor": {
+     "off": 22070,
+     "kind": "u8",
+     "host": "option_language_cursor"
+    },
+    "choice": {
+     "off": 22071,
+     "kind": "u8",
+     "host": "option_language_choice"
+    }
+   }
+  },
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": "$lang"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "slot",
+   "value": 9
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "handle",
+   "value": "$hdl"
+  },
+  {
+   "object": "lbl_4_bss_0",
+   "field": "confirm",
+   "value": 1
+  }
+ ],
+ "compare": [
+  "lbl_4_bss_0",
+  "lbl_801A66B4"
+ ],
+ "unregistered": "ok",
+ "callees": {
+  "fn_1_435C": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "u32",
+   "returns": {
+    "counter": [
+     100,
+     1
+    ]
+   },
+   "proto": "uptr fn_1_435C(uptr a)"
+  },
+  "fn_1_3F8C": {
+   "module": "main_rel",
+   "args": [
+    "str",
+    "func",
+    "ptr",
+    "u32"
+   ],
+   "ret": "s32",
+   "returns": "$id",
+   "proto": "s32 fn_1_3F8C(char *a, void *b, void *c, u32 d)"
+  },
+  "fn_1_4A00": {
+   "module": "main_rel",
+   "args": [
+    "s32",
+    "u8",
+    "ptr"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4A00(s32 a, u8 b, void *c)"
+  }
+ },
+ "funcs": {
+  "fn_4_B4A4": {
+   "host": "fn_4_B4A4",
+   "retail": "fn_4_B4A4",
+   "module": "option"
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "name": "sel_static_disp_fn_1_138144",
+ "about": "PAL fn_1_138144 (host PAL arm of the block in sel_static_disp.c): constants 308 / 100 / 20 / 18 and 0.8333 / 0.75, no width retry; 192 cases (arg1 x language 0/3/5 x region flag x width x counter x bit 0x40000000). The USA constants (and the retry) fail.",
+ "function": "fn_1_138144",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sel_static_disp.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "sel_static_disp_fn_1_138144.json",
+ "mutations": [
+  {
+   "name": "x_is_usa",
+   "replace": [
+    [
+     "#define SELD_X 308.0f",
+     "#define SELD_X 312.0f"
+    ]
+   ]
+  },
+  {
+   "name": "pad_is_usa",
+   "replace": [
+    [
+     "#define SELD_PAD 100.0f",
+     "#define SELD_PAD 80.0f"
+    ]
+   ]
+  },
+  {
+   "name": "sx5_is_usa",
+   "replace": [
+    [
+     "#define SELD_SX5 20.0f",
+     "#define SELD_SX5 16.0f"
+    ]
+   ]
+  },
+  {
+   "name": "sy_is_usa",
+   "replace": [
+    [
+     "#define SELD_SY 18.0f",
+     "#define SELD_SY 16.0f"
+    ]
+   ]
+  },
+  {
+   "name": "scale_pair_usa",
+   "replace": [
+    [
+     "fn_1_4955C(0.8333333f, lbl_1_rodata_85EC);",
+     "fn_1_4955C(0.6666667f, 0.6666667f);"
+    ]
+   ]
+  },
+  {
+   "name": "scale_pair_swapped",
+   "replace": [
+    [
+     "fn_1_4955C(0.8333333f, lbl_1_rodata_85EC);",
+     "fn_1_4955C(lbl_1_rodata_85EC, 0.8333333f);"
+    ]
+   ]
+  },
+  {
+   "name": "type18_sx_is_20",
+   "replace": [
+    [
+     "        p.sx = p.sx * (lbl_1_rodata_8B28 / fn_1_486C4(18));\n        p.sy = p.sy * (SELD_SY / fn_1_486C4(p.type));\n        p.flags = 7;\n        fn_1_4F734( (FontDrawPacket*)(FontPkt *)(&p));\n\n        p = (*((const FontPkt *)&lbl_1_rodata_26F8));",
+     "        p.sx = p.sx * (SELD_SX5 / fn_1_486C4(18));\n        p.sy = p.sy * (SELD_SY / fn_1_486C4(p.type));\n        p.flags = 7;\n        fn_1_4F734( (FontDrawPacket*)(FontPkt *)(&p));\n\n        p = (*((const FontPkt *)&lbl_1_rodata_26F8));"
+    ]
+   ]
+  },
+  {
+   "name": "retry_present",
+   "replace": [
+    [
+     "#if !(defined(VERSION_GFZP01) && !defined(__MWERKS__))\n    if ((*((s32 *)&lbl_801A66B4)) != 5 && f31 > lbl_1_rodata_86F8) {",
+     "#if 1\n    if ((*((s32 *)&lbl_801A66B4)) != 5 && f31 > lbl_1_rodata_86F8) {"
+    ]
+   ]
+  }
+ ]
+}

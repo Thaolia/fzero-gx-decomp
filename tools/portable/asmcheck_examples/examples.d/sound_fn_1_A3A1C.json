@@ -1,0 +1,58 @@
+{
+ "name": "sound_fn_1_A3A1C",
+ "about": "PAL sound.c fn_1_A3A1C (host arm of the block: one more fn_80067344 call before the 0x200 test); 240 cases (slot count 0..4, flag words, distances, busy/idle counters around 0, 6, 59..61); the USA host text (no extra call) fails all cases that reach a send",
+ "function": "fn_1_A3A1C",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sound.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "sound_fn_1_A3A1C.json",
+ "mutations": [
+  {
+   "name": "no_extra_call",
+   "replace": [
+    [
+     "                    fn_80067344(1, 0x10, 0xB0270000, volume); /* GFZP01 calls it once more before the flag test (retail PAL asm of fn_1_A3A1C) */\n",
+     "\n"
+    ]
+   ]
+  },
+  {
+   "name": "extra_call_level",
+   "replace": [
+    [
+     "                    fn_80067344(1, 0x10, 0xB0270000, volume); /* GFZP01 calls",
+     "                    fn_80067344(1, 0x10, 0xB0270000, volume + 1); /* GFZP01 calls"
+    ]
+   ]
+  },
+  {
+   "name": "busy_limit_7",
+   "replace": [
+    [
+     "            if (pair[0] > 6) {",
+     "            if (pair[0] > 7) {"
+    ]
+   ]
+  },
+  {
+   "name": "idle_limit_61",
+   "replace": [
+    [
+     "            if (pair[1] > 60) {",
+     "            if (pair[1] > 61) {"
+    ]
+   ]
+  },
+  {
+   "name": "level_cap_126",
+   "replace": [
+    [
+     "level = level < 1 ? 1 : level > 127 ? 127 : level;\n                        fn_80067344(1, 0x10, 0xB0270000, (u8)level);\n                        if (lbl_1_bss_6F1D8",
+     "level = level < 1 ? 1 : level > 127 ? 126 : level;\n                        fn_80067344(1, 0x10, 0xB0270000, (u8)level);\n                        if (lbl_1_bss_6F1D8"
+    ]
+   ]
+  }
+ ]
+}

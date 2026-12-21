@@ -1,0 +1,40 @@
+{
+ "name": "option_fn_4_B5F8",
+ "about": "PAL option language screen init: saved/choice from the language, draw task opened, confirm and slot cleared (round 16 held item 1)",
+ "function": "fn_4_B5F8",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_fn_4_B5F8.json",
+ "mutations": [
+  {
+   "name": "task_name",
+   "replace": [
+    [
+     "\"option_language_disp\"",
+     "\"option_language_dis\""
+    ]
+   ]
+  },
+  {
+   "name": "choice_not_set",
+   "replace": [
+    [
+     "    option_language_choice = lbl_801A66B4;\n    fn_1_435C(lbl_4_bss_8);\n    lbl_4_bss_0 = fn_1_3F8C(\"option_language_disp\"",
+     "    fn_1_435C(lbl_4_bss_8);\n    lbl_4_bss_0 = fn_1_3F8C(\"option_language_disp\""
+    ]
+   ]
+  },
+  {
+   "name": "slot_not_cleared",
+   "replace": [
+    [
+     "    option_language_confirm = 0;\n    lbl_4_bss_10 = 0;\n    fn_1_4A00(1, 15,",
+     "    option_language_confirm = 0;\n    fn_1_4A00(1, 15,"
+    ]
+   ]
+  }
+ ]
+}

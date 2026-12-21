@@ -34185,5 +34185,49 @@
     "pal_split": [
       "\t.data       start:0x00044B58 end:0x00044DA0 align:8"
     ]
+  },
+  {
+    "module": "main_rel",
+    "source": "rel/main_rel/data/regional/lbl_1_data_820_palonly.c",
+    "symbols": [
+      "lbl_1_data_7C0",
+      "lbl_1_data_2A20"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.data       start:0x00000820 end:0x00002AE0 align:8"
+    ]
+  },
+  {
+    "module": "main_rel",
+    "source": "rel/main_rel/data/regional/lbl_1_data_370_palonly.c",
+    "symbols": [
+      "lbl_1_data_370",
+      "lbl_1_data_414",
+      "lbl_1_data_420",
+      "lbl_1_data_45C",
+      "lbl_1_data_470",
+      "lbl_1_data_478",
+      "lbl_1_data_480",
+      "lbl_1_data_488",
+      "lbl_1_data_490",
+      "lbl_1_data_498"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.data       start:0x00000370 end:0x000004C0 align:8"
+    ]
   }
 ]

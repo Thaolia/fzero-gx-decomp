@@ -1,0 +1,31 @@
+{
+ "name": "k6_camera_b_fn_1_AEB8",
+ "about": "PAL main_rel fn_1_AEB8 (camera transition start) against camera_b.c: the PAL arm stores fn_80008E30(preset->mode) in unk_78 (round 16, K6)",
+ "function": "fn_1_AEB8",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/camera_b.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "k6_camera_b_fn_1_AEB8.json",
+ "mutations": [
+  {
+   "name": "drop_scale_call",
+   "replace": [
+    [
+     "camera->unk_78 = fn_80008E30(preset->mode);",
+     "camera->unk_78 = preset->mode;"
+    ]
+   ]
+  },
+  {
+   "name": "wrong_table_count",
+   "replace": [
+    [
+     "camera_transition_count = 5;",
+     "camera_transition_count = 6;"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "name": "option_fn_4_B8DC",
+ "about": "PAL option language screen end: releases the draw task like fn_4_A734",
+ "function": "fn_4_B8DC",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_fn_4_B8DC.json",
+ "mutations": [
+  {
+   "name": "task_kept",
+   "replace": [
+    [
+     "        fn_1_426C(lbl_4_bss_0);\n        lbl_4_bss_0 = 0;\n    }\n}\n\n/* a list of `count`",
+     "        fn_1_426C(lbl_4_bss_0);\n    }\n}\n\n/* a list of `count`"
+    ]
+   ]
+  },
+  {
+   "name": "guard_inverted",
+   "replace": [
+    [
+     "void fn_4_B8DC(void) {\n    if (lbl_4_bss_0 != 0) {",
+     "void fn_4_B8DC(void) {\n    if (lbl_4_bss_0 == 0) {"
+    ]
+   ]
+  }
+ ]
+}

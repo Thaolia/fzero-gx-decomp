@@ -291,9 +291,7 @@ extern const f32 lbl_3_rodata_E30;
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u8 lbl_3_rodata_7A0[4] __attribute__((aligned(4))) = {
-    0x43U, 0xDFU, 0x00U, 0x00U
-};
+__declspec(section ".rodata") const f32 lbl_3_rodata_7A0 __attribute__((aligned(4))) = 446.0f;
 #pragma explicit_zero_data reset
 
 
@@ -313,14 +311,10 @@ __declspec(section ".rodata") const f32 lbl_3_rodata_7AC __attribute__((aligned(
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u8 lbl_3_rodata_7B0[4] __attribute__((aligned(4))) = {
-    0x3EU, 0xD0U, 0x00U, 0x00U
-};
+__declspec(section ".rodata") const f32 lbl_3_rodata_7B0 __attribute__((aligned(4))) = 0.40625f;
 #pragma explicit_zero_data reset
 
 
 #pragma explicit_zero_data on
-__declspec(section ".rodata") const u8 lbl_3_rodata_7B4[4] __attribute__((aligned(4))) = {
-    0x43U, 0xC3U, 0x00U, 0x00U
-};
+__declspec(section ".rodata") const f32 lbl_3_rodata_7B4 __attribute__((aligned(4))) = 390.0f;
 #pragma explicit_zero_data reset

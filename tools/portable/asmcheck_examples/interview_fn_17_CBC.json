@@ -1,0 +1,270 @@
+{
+ "notes": "PAL interview fn_17_CBC (USA fn_17_C9C): the interview screen's reset of the state at the module base, by the previous submode lbl_1_bss_964 (10: three flags set, 8: copy, other: submode 0xC7 and the fn_1_3EF14 record); the 18 retail store rows are each a seeded field; the host record is Obj3C30 (LP64: unk_A6 at 290, retail 166)",
+ "function": {
+  "host": "fn_17_C9C",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "prev": [
+   10,
+   8,
+   0,
+   1,
+   9,
+   11,
+   -1,
+   32767,
+   -32768
+  ],
+  "seed": [
+   0,
+   1,
+   255,
+   77
+  ],
+  "rec": [
+   0,
+   1,
+   2,
+   200,
+   255
+  ],
+  "a088": [
+   0,
+   1
+  ],
+  "a004": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "lbl_17_bss_0": {
+   "module": "interview",
+   "size": 260,
+   "c_decl": "struct InterviewTuBss lbl_17_bss_0;",
+   "fields": {
+    "b0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "lbl_17_bss_0.unk_0"
+    },
+    "p14": {
+     "off": 20,
+     "kind": "u32",
+     "host": "lbl_17_bss_14"
+    },
+    "p18": {
+     "off": 24,
+     "kind": "u32",
+     "host": "lbl_17_bss_18.unk_0"
+    },
+    "f58": {
+     "off": 88,
+     "kind": "u32",
+     "host": "lbl_17_bss_58[0]"
+    },
+    "f8": {
+     "off": 248,
+     "kind": "u8",
+     "host": "lbl_17_bss_D8.unk_20"
+    },
+    "f9": {
+     "off": 249,
+     "kind": "u8",
+     "host": "lbl_17_bss_D8.unk_21"
+    },
+    "fa": {
+     "off": 250,
+     "kind": "u8",
+     "host": "lbl_17_bss_D8.unk_22"
+    },
+    "fb": {
+     "off": 251,
+     "kind": "u8",
+     "host": "lbl_17_bss_D8.unk_23"
+    },
+    "fc": {
+     "off": 252,
+     "kind": "s16",
+     "host": "lbl_17_bss_D8.unk_24"
+    },
+    "fe": {
+     "off": 254,
+     "kind": "s16",
+     "host": "lbl_17_bss_D8.unk_26"
+    },
+    "f100": {
+     "off": 256,
+     "kind": "u8",
+     "host": "lbl_17_bss_D8.unk_28"
+    }
+   }
+  },
+  "lbl_1_bss_964": {
+   "module": "main_rel",
+   "size": 2,
+   "c_decl": "GameModeState game_mode_state;",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s16",
+     "host": "lbl_1_bss_964"
+    }
+   }
+  },
+  "lbl_1_bss_96A": {
+   "module": "main_rel",
+   "size": 2,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s16",
+     "host": "lbl_1_bss_96A"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_1_bss_964",
+   "field": "v",
+   "value": "$prev"
+  },
+  {
+   "object": "lbl_1_bss_96A",
+   "field": "v",
+   "value": "$seed"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "b0",
+   "value": "$seed"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "p14",
+   "value": 4660
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "p18",
+   "value": 22136
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "f58",
+   "value": "$seed"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "f8",
+   "value": "$seed"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "f9",
+   "value": "$seed"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "fa",
+   "value": "$seed"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "fb",
+   "value": "$seed"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "fc",
+   "value": "$seed"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "fe",
+   "value": "$seed"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "f100",
+   "value": "$seed"
+  }
+ ],
+ "callees": {
+  "fn_1_3FDA8": {
+   "module": "main_rel",
+   "args": [
+    "u32",
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_3FDA8(uptr arg0, uptr arg1)"
+  },
+  "fn_1_4A00": {
+   "module": "main_rel",
+   "args": [
+    "s32",
+    "u8",
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4A00(s32 enabled, u8 mode, void *value)"
+  },
+  "fn_1_3EF14": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "out",
+     "fields": [
+      {
+       "off": 166,
+       "kind": "u8",
+       "value": "$rec",
+       "host_off": 290
+      }
+     ]
+    }
+   ],
+   "ret": "void",
+   "proto": "void fn_1_3EF14(Obj3C30 *dst)"
+  },
+  "fn_1_3FC9C": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "u8",
+   "returns": "$seed",
+   "proto": "u8 fn_1_3FC9C(void)"
+  },
+  "fn_1_FA088": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "u32",
+   "returns": "$a088",
+   "proto": "u32 fn_1_FA088(void)"
+  },
+  "fn_1_FA0A0": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "u32",
+   "returns": 0,
+   "proto": "uptr fn_1_FA0A0(void)"
+  },
+  "fn_1_FA004": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "u32",
+   "returns": "$a004",
+   "proto": "u32 fn_1_FA004(void)"
+  },
+  "fn_1_FA01C": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "u32",
+   "returns": 0,
+   "proto": "uptr fn_1_FA01C(void)"
+  }
+ }
+}

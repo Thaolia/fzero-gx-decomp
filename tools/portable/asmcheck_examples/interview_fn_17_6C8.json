@@ -1,0 +1,404 @@
+{
+ "notes": "PAL interview fn_17_6C8 (USA fn_17_6C8): the interview screen's state machine step. PAL passes the two timeline constants of the camera tables (63058 +0x10 -> bss+0x1C, +0x30 -> bss+0x20) through fn_80008E30 and stores submode 0xC6 (USA 0xC5, PAL's table lbl_1_data_7C0 has two extra entries). The camera object, the actor, the sound handles and the record behind lbl_17_bss_10 are scratch objects",
+ "function": {
+  "host": "fn_17_6C8",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "fl": [
+   0,
+   1,
+   2097153,
+   536870912,
+   536870913,
+   2097152
+  ],
+  "st": [
+   0,
+   3,
+   4,
+   5,
+   8,
+   11,
+   12
+  ],
+  "f8": [
+   0,
+   3,
+   2
+  ],
+  "e2": [
+   0,
+   1
+  ],
+  "i190": [
+   7
+  ],
+  "ac": [
+   0,
+   1
+  ],
+  "sb": [
+   0,
+   44,
+   63
+  ]
+ },
+ "objects": {
+  "cam": {
+   "scratch": true,
+   "size": 64,
+   "c_decl": "CamState cam_obj;",
+   "host": "cam_obj"
+  },
+  "actor": {
+   "scratch": true,
+   "size": 256,
+   "c_decl": "IvActor actor_obj;",
+   "host": "actor_obj"
+  },
+  "snd": {
+   "scratch": true,
+   "size": 8,
+   "c_decl": "IvSound snd_obj;",
+   "host": "snd_obj",
+   "fields": {
+    "first": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$.first"
+    },
+    "second": {
+     "off": 4,
+     "kind": "u32",
+     "host": "$.second"
+    }
+   }
+  },
+  "info": {
+   "scratch": true,
+   "size": 512,
+   "c_decl": "IvInfo info_obj;",
+   "host": "info_obj",
+   "fields": {
+    "u190": {
+     "off": 400,
+     "kind": "u8",
+     "host": "$.unk_190"
+    }
+   }
+  },
+  "lbl_17_bss_0": {
+   "module": "interview",
+   "size": 272,
+   "host": "lbl_17_bss_0",
+   "define": true,
+   "fields": {
+    "p10": {
+     "off": 16,
+     "kind": "ptr",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_10"
+    },
+    "p18": {
+     "off": 24,
+     "kind": "u32",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_18"
+    },
+    "n1c": {
+     "off": 28,
+     "kind": "s32",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_18__fzgx_offset_4"
+    },
+    "n20": {
+     "off": 32,
+     "kind": "s32",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_20"
+    },
+    "w58": {
+     "off": 88,
+     "kind": "u32",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_58"
+    },
+    "s5c": {
+     "off": 92,
+     "kind": "u16",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_58__fzgx_offset_4"
+    },
+    "k74": {
+     "off": 212,
+     "kind": "s16",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_60__fzgx_offset_74"
+    },
+    "k76": {
+     "off": 214,
+     "kind": "s16",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_D6"
+    },
+    "a0": {
+     "off": 216,
+     "kind": "u32",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_D8.unk_0"
+    },
+    "a4": {
+     "off": 220,
+     "kind": "ptr",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_D8.unk_4"
+    },
+    "f8": {
+     "off": 248,
+     "kind": "u8",
+     "host": "fn_17_6C8__fzgx_obj_lbl_17_bss_D8__fzgx_offset_20"
+    }
+   }
+  },
+  "lbl_1_bss_968": {
+   "module": "main_rel",
+   "size": 2,
+   "host": "lbl_1_bss_968",
+   "c_decl": "GameModeState game_mode_state;",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u16",
+     "host": "(*(u16 *)&lbl_1_bss_968)"
+    }
+   }
+  },
+  "lbl_1_bss_96A": {
+   "module": "main_rel",
+   "size": 2,
+   "host": "lbl_1_bss_96A",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u16",
+     "host": "(*(u16 *)&lbl_1_bss_96A)"
+    }
+   }
+  },
+  "lbl_1_bss_6EAB4": {
+   "module": "main_rel",
+   "size": 4,
+   "host": "lbl_1_bss_6EAB4",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "(*(u32 *)&lbl_1_bss_6EAB4)"
+    }
+   }
+  },
+  "lbl_1_bss_6EAD0": {
+   "module": "main_rel",
+   "size": 4,
+   "host": "lbl_1_bss_6EAD0",
+   "fields": {
+    "p": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "(*(IvSound * *)&lbl_1_bss_6EAD0)"
+    }
+   }
+  },
+  "lbl_1_bss_5138": {
+   "module": "main_rel",
+   "size": 236,
+   "host": "lbl_1_bss_5138",
+   "fields": {
+    "e2": {
+     "off": 226,
+     "kind": "u8",
+     "host": "((IvBss5138 *)&lbl_1_bss_5138)->unk_E2"
+    }
+   }
+  },
+  "lbl_17_data_63BD0": {
+   "module": "interview",
+   "size": 336,
+   "const": true
+  },
+  "lbl_17_data_63D20": {
+   "module": "interview",
+   "size": 252,
+   "const": true
+  },
+  "lbl_17_data_63058": {
+   "module": "interview",
+   "retail": "lbl_17_data_6542C",
+   "size": 68,
+   "host": "lbl_17_data_63058",
+   "const": true
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_17_bss_0",
+   "field": "w58",
+   "value": "$fl"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "s5c",
+   "value": "$st"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "f8",
+   "value": "$f8"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "p10",
+   "value": {
+    "obj": "info"
+   }
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "a4",
+   "value": {
+    "obj": "actor"
+   }
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "a0",
+   "value": 4660
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "p18",
+   "value": 22136
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "n1c",
+   "value": -1
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "k74",
+   "value": 0
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "k76",
+   "value": 0
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "n20",
+   "value": -2
+  },
+  {
+   "object": "lbl_1_bss_5138",
+   "field": "e2",
+   "value": "$e2"
+  },
+  {
+   "object": "info",
+   "field": "u190",
+   "value": "$i190"
+  },
+  {
+   "object": "lbl_1_bss_6EAB4",
+   "field": "v",
+   "value": "$sb"
+  },
+  {
+   "object": "lbl_1_bss_6EAD0",
+   "field": "p",
+   "value": {
+    "obj": "snd"
+   }
+  },
+  {
+   "object": "snd",
+   "field": "first",
+   "value": 305419896
+  },
+  {
+   "object": "snd",
+   "field": "second",
+   "value": 591751049
+  }
+ ],
+ "compare": [
+  "lbl_17_bss_0",
+  "lbl_1_bss_968",
+  "lbl_1_bss_96A",
+  "lbl_1_bss_6EAB4",
+  "snd",
+  "info"
+ ],
+ "unregistered": "ok",
+ "callees": {
+  "fn_80008E30": {
+   "module": "main",
+   "args": [
+    "u32"
+   ],
+   "ret": "u32",
+   "returns": {
+    "counter": [
+     5000,
+     7
+    ]
+   },
+   "proto": "u32 fn_80008E30(u32 value)"
+  },
+  "fn_1_9724C": {
+   "module": "main_rel",
+   "args": [
+    "ptr"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_9724C(void *rob)"
+  },
+  "fn_17_71C0": {
+   "module": "interview",
+   "args": [
+    "ign"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_17_71C0(fn_17_71C0_InterviewState *self)"
+  },
+  "camera_get_state_object": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "ptr",
+   "returns": {
+    "obj": "cam"
+   },
+   "proto": "CameraState *camera_get_state_object(void)"
+  },
+  "fn_8004BF0C": {
+   "module": "main",
+   "args": [
+    "u32",
+    "s32"
+   ],
+   "ret": "void",
+   "proto": "void fn_8004BF0C(ADXTHandle *arg0, s32 arg1)"
+  },
+  "fn_1_4A00": {
+   "module": "main_rel",
+   "args": [
+    "s32",
+    "u8",
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4A00(s32 enabled, u8 mode, void *value)"
+  },
+  "fn_17_3F0": {
+   "module": "interview",
+   "args": [],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_17_3F0(void)"
+  }
+ }
+}

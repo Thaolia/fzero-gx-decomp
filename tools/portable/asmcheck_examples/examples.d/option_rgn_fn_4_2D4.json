@@ -1,0 +1,58 @@
+{
+ "name": "option_rgn_fn_4_2D4",
+ "about": "PAL option text-list drawer (twin of option_draw_menu with a text list and a dim cursor)",
+ "function": "rgn_fn_4_2D4",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_rgn_fn_4_2D4.json",
+ "mutations": [
+  {
+   "name": "cursor_scale",
+   "replace": [
+    [
+     "option_draw_cursor_dim(320.0f, (cursor * 2 - (count - 1)) * 24 + (top + 240), 0.15f",
+     "option_draw_cursor_dim(320.0f, (cursor * 2 - (count - 1)) * 24 + (top + 240), 0.16f"
+    ]
+   ]
+  },
+  {
+   "name": "dim_swapped",
+   "replace": [
+    [
+     "    if (dim != 0) {\n        option_draw_cursor_dim(",
+     "    if (dim == 0) {\n        option_draw_cursor_dim("
+    ]
+   ]
+  },
+  {
+   "name": "panel_scale",
+   "replace": [
+    [
+     "(f32)(top + 240), 96.0 + width, 48.0 + height, 0.25f);",
+     "(f32)(top + 240), 96.0 + width, 48.0 + height, 0.5f);"
+    ]
+   ]
+  },
+  {
+   "name": "row_step",
+   "replace": [
+    [
+     "row += 2, text++",
+     "row += 3, text++"
+    ]
+   ]
+  },
+  {
+   "name": "width_max",
+   "replace": [
+    [
+     "        if (w > width) {\n            width = w;\n        }\n    }\n    if (lbl_4_data_1213 != cursor",
+     "        if (w < width) {\n            width = w;\n        }\n    }\n    if (lbl_4_data_1213 != cursor"
+    ]
+   ]
+  }
+ ]
+}

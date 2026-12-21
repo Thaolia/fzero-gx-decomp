@@ -1,0 +1,179 @@
+{
+ "notes": "PAL main_rel fn_1_141A80 (USA fn_1_141A80), the 'stars' label of the sel_static_disp screen: x 320.0 and scale 150.0 where USA has 220.0 and 100.0, fn_1_495C8(2) / (0) around the label. lbl_801A66B4 is the language index; the text pointer of fn_1_4CE48 is not compared (the PAL text table lbl_1_data_414D8 is a data difference of its own: 65 of 120 entries read another string).",
+ "function": {
+  "host": "fn_1_141A80",
+  "args": [
+   {
+    "kind": "s16",
+    "value": "$a0"
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "a0": [
+   -5,
+   0,
+   1,
+   7,
+   12,
+   20,
+   26,
+   28,
+   32,
+   33,
+   109,
+   110,
+   111,
+   300
+  ],
+  "lang": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "objects": {
+  "lbl_1_rodata_85EC": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_85EC = 0.75f;"
+  },
+  "lbl_1_rodata_8840": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_8840 = 300.0f;"
+  },
+  "lbl_1_rodata_861C": {
+   "module": "main_rel",
+   "size": 4,
+   "const": true,
+   "c_decl": "const float lbl_1_rodata_861C = 0.0f;"
+  },
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_1_rodata_9248": {
+   "module": "main_rel",
+   "size": 111,
+   "c_decl": "struct fn_1_141A80_Copy lbl_1_rodata_9248 = {{0,1,0,4,0,4,0,2,3,4,3,3,0,3,2,2,1,4,0,0,0,5,0,0,3,4,2,5,6,3,0,2,3,4,5,6,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}};",
+   "const": true,
+   "check_initial": true,
+   "fields": {
+    "tbl": {
+     "off": 0,
+     "kind": "bytes",
+     "len": 111,
+     "host": "$.a"
+    }
+   }
+  },
+  "lbl_1_data_42194": {
+   "at": "main_rel:.data:0x4C030",
+   "size": 4,
+   "host": "lbl_1_data_42194",
+   "const": true,
+   "check_initial": true,
+   "fields": {
+    "w": {
+     "off": 0,
+     "kind": "bytes",
+     "len": 4
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": "$lang"
+  }
+ ],
+ "compare": [
+  "lbl_801A66B4"
+ ],
+ "callees": {
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_49738": {
+   "module": "main_rel",
+   "args": [
+    "ign"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_49738(void *a)"
+  },
+  "fn_1_49748": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4955C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_496FC": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "s32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4CE48": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "ign"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4CE48(float limit, const char *text)"
+  },
+  "fn_1_4A0D8": {
+   "module": "main_rel",
+   "args": [
+    "ptr"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4A0D8(const char *text)"
+  }
+ }
+}

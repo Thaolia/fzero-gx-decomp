@@ -2134,7 +2134,12 @@ fail:
             u8 *result = (u8 *)&base->unk_1758;
             return result + j * 12;
         }
+#ifdef __MWERKS__
         if (i == c - 1) {
+#else
+        /* c == 1: `d * 12` is 0xFFFFFFF4 (retail: slot -1, LP64: 4 GiB past it); one ghost has nothing to swap with (a staff ghost was selected, its file was missing and fn_1_E9770 took the slot back, and a ghost was recorded). */
+        if (c >= 2 && i == c - 1) {
+#endif
             u32 off = d * 12;
             u8 *result = (u8 *)&base->unk_1758;
             return result + off;
@@ -3126,6 +3131,21 @@ char fn_1_EB8F4__fzgx_pool_lbl_1_data_3E504[16] = "GHOST SELECT";
 static char *fn_1_EB8F4__fzgx_pool_init_lbl_1_data_3E514[6] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     (char *)lbl_1_data_3E4F4__fzgx_offset_0, (char *)lbl_1_data_3E48C__fzgx_offset_0, (char *)lbl_1_data_3E48C__fzgx_offset_0, (char *)lbl_1_data_3E48C__fzgx_offset_0, (char *)lbl_1_data_3E48C__fzgx_offset_0, (char *)lbl_1_data_3E504__fzgx_offset_0
 };
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL indexes the three name tables by language (lbl_801A66B4): entries 1..4 are the German / French / Spanish / Italian
+ * texts of the PAL data fragments (lbl_1_data_3E490 / 3E4C8 hold their table at +0x14, lbl_1_data_3E514 is the table).
+ * The static copies above carry USA's pointers (entries 1..4 the empty string lbl_1_data_3E48C, which PAL has no object for). */
+#include "rel/main_rel/data/lbl_1_data_3E490.h"
+#include "rel/main_rel/data/lbl_1_data_3E4C8.h"
+#include "rel/main_rel/data/lbl_1_data_3E514.h"
+#define EB8F4_NAMES_3E4A4 ((char **)&lbl_1_data_3E490.at_14)
+#define EB8F4_NAMES_3E4DC ((char **)&lbl_1_data_3E4C8.at_14)
+#define EB8F4_NAMES_3E514 ((char **)&lbl_1_data_3E514.at_0)
+#else
+#define EB8F4_NAMES_3E4A4 fzgx_pool_init_lbl_1_data_3E4A4.v
+#define EB8F4_NAMES_3E4DC fzgx_pool_init_lbl_1_data_3E4DC.v
+#define EB8F4_NAMES_3E514 fn_1_EB8F4__fzgx_pool_init_lbl_1_data_3E514
+#endif
 #ifdef __MWERKS__
 u32 fn_1_EB8F4__lbl_1_data_3E52C = 0xFFFFFFFF;
 #else
@@ -3458,7 +3478,7 @@ void fn_1_EB8F4(void)
     {
         fn_1_EB8F4_text((u8 *)&panelColor,
             lbl_1_rodata_6BAC, lbl_1_rodata_6BB0, lbl_1_rodata_6BB4, lbl_1_rodata_6BB8, lbl_1_rodata_6BBC,
-            fn_1_EB8F4__fzgx_pool_init_lbl_1_data_3E514[lbl_801A66B4]);
+            EB8F4_NAMES_3E514[lbl_801A66B4]);
     }
     if (count < 7) {
         height = count * 244 / 7;
@@ -3581,7 +3601,7 @@ void fn_1_EB8F4(void)
                         fn_1_49514(FONT_COLOR_BYTES_AT(&staffOffColor));
                     }
                     fn_1_496FC(lbl_1_rodata_6C40, (row + 92));
-                    fn_1_4AE0C(fzgx_pool_init_lbl_1_data_3E4DC.v[lbl_801A66B4]);
+                    fn_1_4AE0C(EB8F4_NAMES_3E4DC[lbl_801A66B4]);
                     fn_1_496FC(lbl_1_rodata_6C44, (row + 105));
                     fn_1_4966C(lbl_1_rodata_6C38, lbl_1_rodata_6B60);
 #ifndef __MWERKS__
@@ -3600,7 +3620,11 @@ void fn_1_EB8F4(void)
                         PF(badge,0x18) = lbl_1_rodata_6BBC;
                         PF(badge,0x20) = lbl_1_rodata_6C48;
                         PF(badge,4) = lbl_1_rodata_6C4C;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+                        PF(badge,8) = (row + 112);
+#else
                         PF(badge,8) = (row + 99);
+#endif
                         if (__fabs(lbl_8006D188((lbl_801A66A0 << 9))) < lbl_1_rodata_6C50) {
                             pulse = lbl_1_rodata_6C50;
                         } else if (__fabs(lbl_8006D188((lbl_801A66A0 << 9))) > lbl_1_rodata_6BF8) {
@@ -3645,7 +3669,7 @@ void fn_1_EB8F4(void)
                         if (entry[-0x25]) {
                             fn_1_496FC(lbl_1_rodata_6C40, (row + 92));
                             if (entry[-0x28] >= 0x29 && entry[-0x28] < 0x3a)
-                                fn_1_4AE0C(fzgx_pool_init_lbl_1_data_3E728.v, fzgx_pool_init_lbl_1_data_3E4A4.v[lbl_801A66B4]);
+                                fn_1_4AE0C(fzgx_pool_init_lbl_1_data_3E728.v, EB8F4_NAMES_3E4A4[lbl_801A66B4]);
                             else
                                 fn_1_4AE0C(fzgx_pool_init_lbl_1_data_3E728.v, fn_1_7F49C(entry[-0x28], (s16)lbl_801A66B4, name));
                             fn_1_4966C(lbl_1_rodata_6C38, lbl_1_rodata_6B60);
@@ -6850,6 +6874,12 @@ void fn_1_EFA8C(void) {
 
     for (idx = 0; idx < fn_1_EFA8C__lbl_1_bss_7C8CE__fzgx_offset_6; idx++) {
         fn_1_EFA8C__lbl_1_bss_7C94C__fzgx_offset_58[idx] = fn_1_EFA8C__lbl_1_bss_7C584__fzgx_offset_2B0[idx]->unk_18;
+#ifndef __MWERKS__
+        /* a header with no key (damaged file): `count - 1` below wraps and the loops run 2^32 steps, on retail as well; one key is the least they can read (M-163 class, not seen on a console) */
+        if (fn_1_EFA8C__lbl_1_bss_7C94C__fzgx_offset_58[idx] == 0) {
+            fn_1_EFA8C__lbl_1_bss_7C94C__fzgx_offset_58[idx] = 1;
+        }
+#endif
         fn_1_EFA8C__lbl_1_bss_7C584__fzgx_offset_210[idx] = ((void *)fn_1_4630((*((s32 *)&lbl_801A6410)), fn_1_EFA8C__lbl_1_bss_7C94C__fzgx_offset_58[idx] * 4, fn_1_EFA8C__fzgx_pool_data_3E62C, 0xFB8));
         fn_1_EFA8C__lbl_1_bss_7C584__fzgx_offset_224[idx] = ((void *)fn_1_4630((*((s32 *)&lbl_801A6410)), fn_1_EFA8C__lbl_1_bss_7C94C__fzgx_offset_58[idx] * 4, fn_1_EFA8C__fzgx_pool_data_3E62C, 0xFB9));
         fn_1_EFA8C__lbl_1_bss_7C584__fzgx_offset_238[idx] = ((void *)fn_1_4630((*((s32 *)&lbl_801A6410)), fn_1_EFA8C__lbl_1_bss_7C94C__fzgx_offset_58[idx] * 4, fn_1_EFA8C__fzgx_pool_data_3E62C, 0xFBA));
@@ -7627,6 +7657,12 @@ void fn_1_F0508(void) {
 
     sprintf(msg, (((char *)&lbl_1_data_3E6AC)), idx);
     fn_1_F0508__lbl_1_bss_7C94C__fzgx_offset_58[idx] = fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_2B0[idx]->unk_18;
+#ifndef __MWERKS__
+    /* a header with no key (damaged file): `count - 1` below wraps and the loops run 2^32 steps, on retail as well; one key is the least they can read (M-163 class, not seen on a console) */
+    if (fn_1_F0508__lbl_1_bss_7C94C__fzgx_offset_58[idx] == 0) {
+        fn_1_F0508__lbl_1_bss_7C94C__fzgx_offset_58[idx] = 1;
+    }
+#endif
     fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_210[idx] = ((void *)fn_1_4630((*((s32 *)&lbl_801A6410)), fn_1_F0508__lbl_1_bss_7C94C__fzgx_offset_58[idx] * 4, (((char *)&lbl_1_data_3E62C)), 0x108A));
     fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_224[idx] = ((void *)fn_1_4630((*((s32 *)&lbl_801A6410)), fn_1_F0508__lbl_1_bss_7C94C__fzgx_offset_58[idx] * 4, (((char *)&lbl_1_data_3E62C)), 0x108B));
     fn_1_F0508__lbl_1_bss_7C584__fzgx_offset_238[idx] = ((void *)fn_1_4630((*((s32 *)&lbl_801A6410)), fn_1_F0508__lbl_1_bss_7C94C__fzgx_offset_58[idx] * 4, (((char *)&lbl_1_data_3E62C)), 0x108C));

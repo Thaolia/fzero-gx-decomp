@@ -7987,6 +7987,7 @@ void fn_8_EC4(void) {
         }
         if (lbl_801A66BA) {
 #ifdef VERSION_GFZP01
+            /* 0xa5 is PAL's SMD_TITLE_SEL50_60 (the thirteenth scene of lbl_8_data_318, index 0xa5 - 153); USA's 0xa5 is SMD_TITLE_BOTTOM, PAL's 0xa6 */
             lbl_1_bss_96A = lbl_1_bss_7031C.unk_0 != 0 ? 0xa5 : 0x99;
 #else
             lbl_1_bss_96A = 0x99;

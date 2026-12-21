@@ -1,0 +1,58 @@
+{
+ "name": "option_fn_4_B4A4",
+ "about": "PAL option language screen draw hook: title, language list, confirm question, help line and guide flags (round 16 held item 1)",
+ "function": "fn_4_B4A4",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_fn_4_B4A4.json",
+ "mutations": [
+  {
+   "name": "flags_swapped",
+   "replace": [
+    [
+     "lbl_801A66B4 != option_language_saved ? 0x0C000000 : 0x44000000",
+     "lbl_801A66B4 != option_language_saved ? 0x44000000 : 0x0C000000"
+    ]
+   ]
+  },
+  {
+   "name": "title_y",
+   "replace": [
+    [
+     "option_draw_title(110.0f, 1.0f, option_language_title",
+     "option_draw_title(111.0f, 1.0f, option_language_title"
+    ]
+   ]
+  },
+  {
+   "name": "list_top",
+   "replace": [
+    [
+     "rgn_fn_4_2D4(option_language_choice, 5, 40, names",
+     "rgn_fn_4_2D4(option_language_choice, 5, 41, names"
+    ]
+   ]
+  },
+  {
+   "name": "dim_flag",
+   "replace": [
+    [
+     "rgn_fn_4_2D4(option_language_choice, 5, 40, names, option_language_confirm)",
+     "rgn_fn_4_2D4(option_language_choice, 5, 40, names, 0)"
+    ]
+   ]
+  },
+  {
+   "name": "confirm_text",
+   "replace": [
+    [
+     "\"Save changes?\", \"\\304nderungen",
+     "\"Save changes!\", \"\\304nderungen"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "notes": "PAL main_rel fn_1_888 (language -> two-letter file code): the code is read from the retail data (main_rel .data 0x444..0x458) and compared as text",
+ "function": {
+  "host": "fn_1_888",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "lang": [
+   -3,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   9
+  ]
+ },
+ "objects": {
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": "$lang"
+  }
+ ],
+ "callees": {
+  "rgn_fn_1_924": {
+   "module": "main_rel",
+   "args": [
+    "str"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void rgn_fn_1_924(const char *code)"
+  }
+ }
+}

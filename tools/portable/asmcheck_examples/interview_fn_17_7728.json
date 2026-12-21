@@ -1,0 +1,466 @@
+{
+ "notes": "PAL interview fn_17_7728 (USA fn_17_7728): the timeline entry setup; PAL passes the computed s16 span (arg+0x22) through fn_80008E30 before copying it to +0x24. Entry sources: the camera tables 63BD0 / 63D20 (flag set and submode < 5 / >= 9) or the pointer table 63190; the Details record and the group base are seeded",
+ "function": {
+  "host": "fn_17_7728",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "arg"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "idx": [
+   0,
+   1
+  ],
+  "kind": [
+   0,
+   3
+  ],
+  "mode": [
+   0
+  ],
+  "fl": [
+   0,
+   1
+  ],
+  "st": [
+   0,
+   4,
+   9
+  ],
+  "d6": [
+   -300,
+   40
+  ],
+  "d8": [
+   -7,
+   90
+  ],
+  "base": [
+   0
+  ],
+  "ea": [
+   0,
+   13
+  ],
+  "eb": [
+   0,
+   40,
+   -90
+  ],
+  "u0": [
+   5,
+   -5,
+   -1
+  ]
+ },
+ "objects": {
+  "arg": {
+   "scratch": true,
+   "size": 92,
+   "c_decl": "struct fn_17_7728_Arg0 arg_obj;",
+   "host": "arg_obj",
+   "fields": {
+    "f0": {
+     "off": 0,
+     "kind": "f32",
+     "host": "$.unk_0"
+    },
+    "u20": {
+     "off": 32,
+     "kind": "s16",
+     "host": "$.unk_20"
+    },
+    "u22": {
+     "off": 34,
+     "kind": "s16",
+     "host": "$.unk_22"
+    },
+    "u24": {
+     "off": 36,
+     "kind": "s16",
+     "host": "$.unk_24"
+    },
+    "w28": {
+     "off": 40,
+     "kind": "u32",
+     "host": "$.unk_28"
+    },
+    "w2c": {
+     "off": 44,
+     "kind": "u32",
+     "host": "$.unk_2C"
+    },
+    "w30": {
+     "off": 48,
+     "kind": "u32",
+     "host": "$.unk_30"
+    },
+    "w34": {
+     "off": 52,
+     "kind": "u32",
+     "host": "$.unk_34"
+    },
+    "w38": {
+     "off": 56,
+     "kind": "u32",
+     "host": "$.unk_38"
+    },
+    "w3c": {
+     "off": 60,
+     "kind": "u32",
+     "host": "$.unk_3C"
+    },
+    "i40": {
+     "off": 64,
+     "kind": "s16",
+     "host": "$.unk_40"
+    },
+    "i42": {
+     "off": 66,
+     "kind": "s16",
+     "host": "$.unk_42"
+    },
+    "i44": {
+     "off": 68,
+     "kind": "s16",
+     "host": "$.unk_44"
+    },
+    "w48": {
+     "off": 72,
+     "kind": "u32",
+     "host": "$.unk_48"
+    },
+    "w4c": {
+     "off": 76,
+     "kind": "u32",
+     "host": "$.unk_4C"
+    },
+    "w50": {
+     "off": 80,
+     "kind": "u32",
+     "host": "$.unk_50"
+    },
+    "f54": {
+     "off": 84,
+     "kind": "f32",
+     "host": "$.unk_54"
+    },
+    "f58": {
+     "off": 88,
+     "kind": "f32",
+     "host": "$.unk_58"
+    }
+   }
+  },
+  "details": {
+   "scratch": true,
+   "size": 160,
+   "c_decl": "struct Details details_obj;",
+   "host": "details_obj",
+   "fields": {
+    "d6": {
+     "off": 6,
+     "kind": "s16",
+     "host": "$.unk_6"
+    },
+    "d8": {
+     "off": 8,
+     "kind": "s16",
+     "host": "$.unk_8"
+    },
+    "d84": {
+     "off": 132,
+     "kind": "s16",
+     "host": "$.unk_84"
+    },
+    "d96": {
+     "off": 150,
+     "kind": "s16",
+     "host": "$.unk_96"
+    }
+   }
+  },
+  "lbl_17_bss_0": {
+   "module": "interview",
+   "size": 272,
+   "host": "lbl_17_bss_0",
+   "define": true,
+   "fields": {
+    "b4": {
+     "off": 4,
+     "kind": "u8",
+     "host": "fn_17_7728__lbl_17_bss_3__fzgx_offset_1"
+    },
+    "w58": {
+     "off": 88,
+     "kind": "u32",
+     "host": "fn_17_7728__fzgx_obj_lbl_17_bss_58"
+    },
+    "s5c": {
+     "off": 92,
+     "kind": "u16",
+     "host": "fn_17_7728__lbl_17_bss_58__fzgx_offset_4"
+    },
+    "g0": {
+     "off": 96,
+     "kind": "u32",
+     "host": "fn_17_7728__fzgx_obj_lbl_17_bss_60.unk_0"
+    },
+    "g14": {
+     "off": 116,
+     "kind": "ptr",
+     "host": "fn_17_7728__fzgx_obj_lbl_17_bss_60.unk_14"
+    }
+   }
+  },
+  "lbl_17_data_63BD0": {
+   "module": "interview",
+   "size": 336,
+   "host": "lbl_17_data_63BD0",
+   "fields": {
+    "a0_0": {
+     "off": 0,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63BD0)[0].unk_0"
+    },
+    "a0_8": {
+     "off": 8,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63BD0)[0].payload.unk_8"
+    },
+    "a1_0": {
+     "off": 84,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63BD0)[1].unk_0"
+    },
+    "a1_8": {
+     "off": 92,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63BD0)[1].payload.unk_8"
+    },
+    "a2_0": {
+     "off": 168,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63BD0)[2].unk_0"
+    },
+    "a2_8": {
+     "off": 176,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63BD0)[2].payload.unk_8"
+    },
+    "a3_0": {
+     "off": 252,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63BD0)[3].unk_0"
+    },
+    "a3_8": {
+     "off": 260,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63BD0)[3].payload.unk_8"
+    }
+   }
+  },
+  "lbl_17_data_63D20": {
+   "module": "interview",
+   "size": 252,
+   "host": "lbl_17_data_63D20",
+   "fields": {
+    "b0_0": {
+     "off": 0,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63D20)[0].unk_0"
+    },
+    "b0_8": {
+     "off": 8,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63D20)[0].payload.unk_8"
+    },
+    "b1_0": {
+     "off": 84,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63D20)[1].unk_0"
+    },
+    "b1_8": {
+     "off": 92,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63D20)[1].payload.unk_8"
+    },
+    "b2_0": {
+     "off": 168,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63D20)[2].unk_0"
+    },
+    "b2_8": {
+     "off": 176,
+     "kind": "s32",
+     "host": "((struct Entry *)&lbl_17_data_63D20)[2].payload.unk_8"
+    }
+   }
+  },
+  "lbl_17_data_63190": {
+   "module": "interview",
+   "size": 2624,
+   "const": true
+  },
+  "lbl_17_data_0": {
+   "module": "interview",
+   "size": 420,
+   "const": true
+  }
+ },
+ "seeds": [
+  {
+   "object": "arg",
+   "field": "i40",
+   "value": "$idx"
+  },
+  {
+   "object": "arg",
+   "field": "i42",
+   "value": "$kind"
+  },
+  {
+   "object": "arg",
+   "field": "i44",
+   "value": "$mode"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "w58",
+   "value": "$fl"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "s5c",
+   "value": "$st"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "g0",
+   "value": "$base"
+  },
+  {
+   "object": "lbl_17_bss_0",
+   "field": "g14",
+   "value": {
+    "obj": "details"
+   }
+  },
+  {
+   "object": "details",
+   "field": "d6",
+   "value": "$d6"
+  },
+  {
+   "object": "details",
+   "field": "d8",
+   "value": "$d8"
+  },
+  {
+   "object": "details",
+   "field": "d84",
+   "value": "$d6"
+  },
+  {
+   "object": "details",
+   "field": "d96",
+   "value": "$d8"
+  },
+  {
+   "object": "lbl_17_data_63BD0",
+   "field": "a0_0",
+   "value": "$u0"
+  },
+  {
+   "object": "lbl_17_data_63BD0",
+   "field": "a0_8",
+   "value": "$ea"
+  },
+  {
+   "object": "lbl_17_data_63BD0",
+   "field": "a1_0",
+   "value": "$u0"
+  },
+  {
+   "object": "lbl_17_data_63BD0",
+   "field": "a1_8",
+   "value": "$eb"
+  },
+  {
+   "object": "lbl_17_data_63BD0",
+   "field": "a2_0",
+   "value": "$u0"
+  },
+  {
+   "object": "lbl_17_data_63BD0",
+   "field": "a2_8",
+   "value": "$ea"
+  },
+  {
+   "object": "lbl_17_data_63BD0",
+   "field": "a3_0",
+   "value": "$u0"
+  },
+  {
+   "object": "lbl_17_data_63BD0",
+   "field": "a3_8",
+   "value": "$eb"
+  },
+  {
+   "object": "lbl_17_data_63D20",
+   "field": "b0_0",
+   "value": "$u0"
+  },
+  {
+   "object": "lbl_17_data_63D20",
+   "field": "b0_8",
+   "value": "$ea"
+  },
+  {
+   "object": "lbl_17_data_63D20",
+   "field": "b1_0",
+   "value": "$u0"
+  },
+  {
+   "object": "lbl_17_data_63D20",
+   "field": "b1_8",
+   "value": "$eb"
+  },
+  {
+   "object": "lbl_17_data_63D20",
+   "field": "b2_0",
+   "value": "$u0"
+  },
+  {
+   "object": "lbl_17_data_63D20",
+   "field": "b2_8",
+   "value": "$ea"
+  }
+ ],
+ "compare": [
+  "arg",
+  "lbl_17_bss_0"
+ ],
+ "callees": {
+  "fn_80008E30": {
+   "module": "main",
+   "args": [
+    "s32"
+   ],
+   "ret": "u32",
+   "returns": {
+    "counter": [
+     1000,
+     3
+    ]
+   },
+   "proto": "u32 fn_80008E30(u32 value)"
+  }
+ }
+}

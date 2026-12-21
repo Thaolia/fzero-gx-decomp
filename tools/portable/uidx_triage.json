@@ -333,21 +333,21 @@
   "fn": "fn_1_EC910",
   "table": "value",
   "node": "n",
-  "why": "r770: signed C type only: no negative literal reaches it and nothing in the tree tests the source against 0 or -1 (uidx_audit sentinel=false); unk_90 is the ghost count of the state block. Not proved by a value-range analysis"
+  "why": "r16 (K9), reason corrected: not a ghost count. The audit's source is the s16 `state->unk_90` (the selected course id of the ghost select screen, lbl_1_bss_8B3A0.unk_90, compared with `.course` of the ghost rows) assigned to `n` at the top of fn_1_EC910; the flagged sink (the per-ghost tables ghostAttrs / ghostKinds / ghostVals, ghost.c:4023) is reached only after `n = ghostCount` (the saved-ghost counter, 0 up to the number of ghost rows whose flag is set), so the flow-insensitive path through unk_90 is false. Not proved by a value-range analysis of ghostCount (the arrays have 5 entries). Read, not run"
  },
  {
   "file": "src/rel/main_rel/ghost.c",
   "fn": "fn_1_F0508_store_record",
   "table": "?",
   "node": "idx",
-  "why": "r770: idx = `count - 1` with count = GHOST_BSS.unk_174E (u8 ghost slot count, 0 after ghost_reset): the same `[count - 1]` idiom as fn_1_E9680 (ghost.c:947, count incremented first); not proved for every call site of fn_1_F0508"
+  "why": "r16 (K9), reason corrected: idx = `count - 1` with count = GHOST_BSS.unk_174E (u8), 0xFFFFFFFF as a u32 for count 0 in a mode other than 9. Both call sites of fn_1_F0508 (fn_1_E9770) have count >= 1: the story block increments it first (ghost.c:937); the staff block runs only with unk_16CC != 0xFF, which fn_1_EC910 stores (`ghostId = state->unk_90`) under the same condition under which it increments the ghost count (`fn_1_F21B8(...) && ghost_test_flag(0)`), so the count is the saved ghosts + 1; the retail asm stores to 0x174e/0x1754 only in fn_1_E9680 (++/--), fn_1_E9CFC, fn_1_EA314, fn_1_EB200 and fn_1_EC910. The earlier text ('count incremented first') was true for the story site only. Count 0 would need the ghost select state to change between the select screen and the race start (not seen). Read, not run; not executed on hardware"
  },
  {
   "file": "src/rel/main_rel/ghost.c",
   "fn": "fn_1_F0508",
   "table": "?",
   "node": "idx",
-  "why": "r770: idx = `count - 1` with count = GHOST_BSS.unk_174E (u8 ghost slot count, 0 after ghost_reset): the same `[count - 1]` idiom as fn_1_E9680 (ghost.c:947, count incremented first); not proved for every call site of fn_1_F0508"
+  "why": "r16 (K9), reason corrected: same as fn_1_F0508_store_record (idx = `count - 1`, count = unk_174E >= 1 at both call sites: story block increments first, staff block runs only after fn_1_EC910 counted the staff ghost). Read, not run; not executed on hardware"
  },
  {
   "file": "src/rel/main_rel/load.c",

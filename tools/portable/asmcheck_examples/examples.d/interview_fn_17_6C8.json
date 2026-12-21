@@ -1,0 +1,49 @@
+{
+ "name": "interview_fn_17_6C8",
+ "about": "PAL interview fn_17_6C8 (a usa_block row): the two timeline constants of the camera table 63058 (+0x10 -> bss+0x1C, +0x30 -> bss+0x20) go through fn_80008E30, and the submode stored on the 0x20000000 path is 0xC6 (USA 0xC5; PAL's lbl_1_data_7C0 has two inserted entries); 1512 cases; the camera / actor / sound objects are scratch objects, the entry pointer given to fn_17_71C0 is not compared",
+ "function": "fn_17_6C8",
+ "module": "interview",
+ "host": "src/rel/interview/interview.c",
+ "include": [
+  "src/rel/interview"
+ ],
+ "spec": "interview_fn_17_6C8.json",
+ "mutations": [
+  {
+   "name": "first_constant_unscaled",
+   "replace": [
+    [
+     "= IV_FRAMES((*((IvData63058 *)&lbl_17_data_63058)).unk_10);",
+     "= (*((IvData63058 *)&lbl_17_data_63058)).unk_10;"
+    ]
+   ]
+  },
+  {
+   "name": "second_constant_unscaled",
+   "replace": [
+    [
+     "= IV_FRAMES((*((IvData63058 *)&lbl_17_data_63058)).unk_30);",
+     "= (*((IvData63058 *)&lbl_17_data_63058)).unk_30;"
+    ]
+   ]
+  },
+  {
+   "name": "submode_c5",
+   "replace": [
+    [
+     "(*((u16 *)&lbl_1_bss_96A)) = 0xC6;\n#else",
+     "(*((u16 *)&lbl_1_bss_96A)) = 0xC5;\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "constants_swapped",
+   "replace": [
+    [
+     "= IV_FRAMES((*((IvData63058 *)&lbl_17_data_63058)).unk_10);",
+     "= IV_FRAMES((*((IvData63058 *)&lbl_17_data_63058)).unk_30);"
+    ]
+   ]
+  }
+ ]
+}

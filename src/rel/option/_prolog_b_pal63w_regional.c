@@ -1242,6 +1242,26 @@ void _prolog(void) {
         fn_1_A176C(((struct OptSoundBank *)lbl_1_bss_6EAD0.unk_0)->unk_0, 0x37);
     }
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's scene table has eleven records: SMD_OPTION_LANGUAGE (0x50, the language screen, retail fn_4_B5F8 / fn_4_B678 / fn_4_B8DC, not in C yet:
+ * undefined on the host, reached only through the main menu's fourth item) sits after SMD_OPTION_WIDE, so CALIB .. CARD_GDATA are PAL ids 0x51 .. 0x55 */
+extern void fn_4_B5F8(void);
+extern void fn_4_B678(void);
+extern void fn_4_B8DC(void);
+OptionScene lbl_4_data_1260[11] = {
+    {"SMD_OPTION_MENU", {fn_4_D10, fn_4_D7C, fn_4_EA0}},
+    {"SMD_OPTION_SAVE_WAIT", {(void (*)(void))fn_4_9B20, (void (*)(void))fn_4_9C14, fn_4_A734}},
+    {"SMD_OPTION_CTRL_MENU", {fn_4_7C38, fn_4_7CA4, fn_4_7D94}},
+    {"SMD_OPTION_CARD_MENU", {fn_4_80EC, fn_4_8158, fn_4_8248}},
+    {"SMD_OPTION_WIDE", {fn_4_869C, fn_4_8720, fn_4_898C}},
+    {"SMD_OPTION_LANGUAGE", {fn_4_B5F8, fn_4_B678, fn_4_B8DC}},
+    {"SMD_OPTION_CALIB", {fn_4_347C, fn_4_3568, fn_4_406C}},
+    {"SMD_OPTION_RUMBLE", {fn_4_4784, fn_4_4834, fn_4_4B10}},
+    {"SMD_OPTION_PCUST", {fn_4_6678, fn_4_6720, fn_4_78E0}},
+    {"SMD_OPTION_CARD_MANAGE", {fn_4_89E4, fn_4_8A54, fn_4_8AE0}},
+    {"SMD_OPTION_CARD_GDATA", {fn_4_8DC0, fn_4_8E38, fn_4_9A78}},
+};
+#else
 OptionScene lbl_4_data_1260[10] = {
     {"SMD_OPTION_MENU", {fn_4_D10, fn_4_D7C, fn_4_EA0}},
     {"SMD_OPTION_SAVE_WAIT", {(void (*)(void))fn_4_9B20, (void (*)(void))fn_4_9C14, fn_4_A734}},
@@ -1254,6 +1274,7 @@ OptionScene lbl_4_data_1260[10] = {
     {"SMD_OPTION_CARD_MANAGE", {fn_4_89E4, fn_4_8A54, fn_4_8AE0}},
     {"SMD_OPTION_CARD_GDATA", {fn_4_8DC0, fn_4_8E38, fn_4_9A78}},
 };
+#endif
 #undef FZGX_SC
 #if !FZGX_IN(3)
 #define FZGX_SC __declspec(section ".fzgxpool")
@@ -1348,11 +1369,12 @@ void fn_4_9B0(void) {
 #define FZGX_SC
 #endif
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-/* PAL text; the ids stay the USA ones: the PAL ids are scene numbers of a table with one more scene, the host dispatch is the USA one */
-OptionMenuItem lbl_4_data_144C[3] = {
+/* PAL text and ids: the main menu has a fourth item, Language (id 0x50, the scene retail adds before CALIB) */
+OptionMenuItem lbl_4_data_144C[4] = {
     {0x4D, {"Controller", "Controller", "Manette", "Mando", "Controller", "\203R\203\223\203g\203\215\201[\203\211\201["}},
     {0x4E, {"Memory Card", "Memory Card (Speicherkarte)", "Memory Card (carte m\351moire)", "Memory Card (tarjeta de memoria)", "Memory Card (Scheda Memoria)", "\203\201\203\202\203\212\201[\203J\201[\203h"}},
     {0x4F, {"Screen Mode", "Bildschirmeinstellung", "Affichage", "Pantalla", "Modalit\340 schermo", "\211\346\226\312\203\202\201[\203h"}},
+    {0x50, {"Language", "Sprache", "Langue", "Idioma", "Lingua", "\214\276\214\352"}},
 };
 #else
 OptionMenuItem lbl_4_data_144C[3] = {
@@ -3279,11 +3301,11 @@ void fn_4_78E0(void) {
 #define FZGX_SC
 #endif
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-/* PAL text; the ids stay the USA ones: the PAL ids are scene numbers of a table with one more scene, the host dispatch is the USA one */
+/* PAL ids: one more than USA (SMD_OPTION_LANGUAGE took 0x50): Calibration 0x51, Customize 0x53, Controller Rumble 0x52 */
 OptionMenuItem lbl_4_data_2C58[3] = {
-    {0x50, {"Calibration", "Kalibrierung", "Calibrage", "Calibraci\363n", "Calibrazione", "\203L\203\203\203\212\203u\203\214\201[\203V\203\207\203\223"}},
-    {0x52, {"Customize", "Extras", "Personnalisation", "Personalizar", "Personalizza", "\203J\203X\203^\203\175\203C\203Y"}},
-    {0x51, {"Controller Rumble", "Controller Rumble", "Fonction Vibration", "Funci\363n de vibraci\363n", "Rumble", "\203R\203\223\203g\203\215\201[\203\211\220U\223\256"}},
+    {0x51, {"Calibration", "Kalibrierung", "Calibrage", "Calibraci\363n", "Calibrazione", "\203L\203\203\203\212\203u\203\214\201[\203V\203\207\203\223"}},
+    {0x53, {"Customize", "Extras", "Personnalisation", "Personalizar", "Personalizza", "\203J\203X\203^\203\175\203C\203Y"}},
+    {0x52, {"Controller Rumble", "Controller Rumble", "Fonction Vibration", "Funci\363n de vibraci\363n", "Rumble", "\203R\203\223\203g\203\215\201[\203\211\220U\223\256"}},
 };
 #else
 OptionMenuItem lbl_4_data_2C58[3] = {
@@ -3368,10 +3390,10 @@ void fn_4_7D94(void) {
 #define FZGX_SC
 #endif
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-/* PAL text; the ids stay the USA ones: the PAL ids are scene numbers of a table with one more scene, the host dispatch is the USA one */
+/* PAL ids: one more than USA (0x53, 0x54) */
 OptionMenuItem lbl_4_data_2D24[2] = {
-    {0x53, {"Manage All Forms of Game Data", "Alle Spiel-Daten verwalten", "G\351rer toutes les donn\351es de jeu", "Reorganizar todo tipo de datos", "Organizza tutti i tipi di dati di gioco", "\212e\216\355\203Z\201[\203u\203f\201[\203^\212\307\227\235"}},
-    {0x54, {"Manage Game Data", "Spielstand-Daten verwalten", "Charger/Sauver les donn\351es de jeu", "Cargar/guardar datos del juego", "Salva/Carica dati di gioco", "\203Q\201[\203\200\203f\201[\203^\212\307\227\235"}},
+    {0x54, {"Manage All Forms of Game Data", "Alle Spiel-Daten verwalten", "G\351rer toutes les donn\351es de jeu", "Reorganizar todo tipo de datos", "Organizza tutti i tipi di dati di gioco", "\212e\216\355\203Z\201[\203u\203f\201[\203^\212\307\227\235"}},
+    {0x55, {"Manage Game Data", "Spielstand-Daten verwalten", "Charger/Sauver les donn\351es de jeu", "Cargar/guardar datos del juego", "Salva/Carica dati di gioco", "\203Q\201[\203\200\203f\201[\203^\212\307\227\235"}},
 };
 #else
 OptionMenuItem lbl_4_data_2D24[2] = {

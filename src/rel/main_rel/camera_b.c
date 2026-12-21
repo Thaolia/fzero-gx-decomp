@@ -321,6 +321,10 @@ extern u32 fn_1_5910(void);
 extern u8 fn_1_FA4C0(void);
 extern void fn_1_8A0C(s16 index);
 extern void fn_1_AFC8(Camera *cam);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL scales frame counts written for 60 Hz to the 50 Hz display (render_util_pal42_r1.c) */
+extern u32 fn_80008E30(u32 value);
+#endif
 
 /* fzgx:begin fn_1_8B10 */
 typedef DriverModel CameraData;  /* retail 0x118/0x11C are unk_114.y/.z: the pad view broke on LP64 (as M-120) */
@@ -1897,7 +1901,11 @@ position = config.position;
 camera->unk_1E4 = position;
 camera->unk_1F0 = 0.0f;
 camera->unk_1F4 = 0.0f;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+camera->unk_78 = fn_80008E30(preset->mode);
+#else
 camera->unk_78 = preset->mode;
+#endif
 camera->unk_8C = config.position;
 camera->unk_98 = config.target;
 camera->unk_1FA = config.count;
@@ -2079,14 +2087,22 @@ void fn_1_AFC8(Camera *cam) {
     if (cam->unk_78 > 0) {
         switch (preset->unk_50) {
         case 0:
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            t = 1.0 - (f32)cam->unk_78 / (s32)fn_80008E30(preset->unk_0);
+#else
             t = 1.0 - (f32)cam->unk_78 / preset->unk_0;
+#endif
             lbl_8006D5A4(&from.pos, &to.pos, &cam->unk_8C, t);
             lbl_8006D5A4(&from.at, &to.at, &cam->unk_98, t);
             cam->unk_8 = from.unk_1C + FZGX_FMULS_CAST(t, (to.unk_1C - from.unk_1C));
             cam->unk_1FA = from.unk_20 + (s16)(t * (to.unk_20 - from.unk_20));
             break;
         case 3:
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            n = fn_80008E30(preset->unk_0);
+#else
             n = preset->unk_0;
+#endif
             step = 1.0f / (n * n / 4);
             if ((u32)cam->unk_78 < n / 2.0f) {
                 cam->unk_1F4 -= step;

@@ -1,0 +1,1089 @@
+{
+ "notes": "PAL main_rel fn_1_F3D0 (live camera overlay): PAL prints per-language texts (tables of PAL .data) where USA prints fixed English texts, and does not call fn_1_494DC(6) before the colour word. Host: live_camera.c (the PAL arm holds the texts as host-only static tables). Language 0..4 (slot 5 of the case-1 table is NULL in retail and not run), mode rows 0..6.",
+ "function": {
+  "host": "fn_1_F3D0",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "arg",
+     "off": 0
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "cases": [
+  {
+   "lang": 0,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 0,
+   "u1": 0,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 1,
+   "u1": 0,
+   "u6": 307,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 2,
+   "u1": 0,
+   "u6": 314,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 3,
+   "u1": 0,
+   "u6": 321,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 0,
+   "u1": 1,
+   "u6": 300,
+   "u12": 0,
+   "m960": 9,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 0,
+   "u1": 1,
+   "u6": 5,
+   "u12": 0,
+   "m960": 12,
+   "gate": 0,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 0,
+   "u1": 1,
+   "u6": 5,
+   "u12": 5,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 0,
+   "u1": 1,
+   "u6": 5,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 2,
+   "u1": 0,
+   "u6": -7,
+   "u12": 3,
+   "m960": 14,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 4,
+   "u1": 0,
+   "u6": 328,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 5,
+   "u1": 0,
+   "u6": 335,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 0,
+   "u0": 6,
+   "u1": 0,
+   "u6": 342,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 4,
+   "u1": 0,
+   "u6": 328,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 5,
+   "u1": 0,
+   "u6": 335,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 1,
+   "u0": 6,
+   "u1": 0,
+   "u6": 342,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 4,
+   "u1": 0,
+   "u6": 328,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 5,
+   "u1": 0,
+   "u6": 335,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 2,
+   "u0": 6,
+   "u1": 0,
+   "u6": 342,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 4,
+   "u1": 0,
+   "u6": 328,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 5,
+   "u1": 0,
+   "u6": 335,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 3,
+   "u0": 6,
+   "u1": 0,
+   "u6": 342,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 4,
+   "u1": 0,
+   "u6": 328,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 5,
+   "u1": 0,
+   "u6": 335,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  },
+  {
+   "lang": 4,
+   "u0": 6,
+   "u1": 0,
+   "u6": 342,
+   "u12": 0,
+   "m960": 12,
+   "gate": 1,
+   "cam": 0
+  }
+ ],
+ "objects": {
+  "arg": {
+   "scratch": true,
+   "size": 32,
+   "c_decl": "union { unsigned char raw[32]; fn_1_F3D0_Arg c; } arg;",
+   "fields": {
+    "unk_0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "arg.c.unk_0"
+    },
+    "unk_1": {
+     "off": 1,
+     "kind": "u8",
+     "host": "arg.c.unk_1"
+    },
+    "unk_6": {
+     "off": 6,
+     "kind": "s16",
+     "host": "arg.c.unk_6"
+    },
+    "unk_12": {
+     "off": 18,
+     "kind": "s16",
+     "host": "arg.c.unk_12"
+    }
+   }
+  },
+  "lang": {
+   "retail": "lbl_801A66B4",
+   "module": "main",
+   "size": 4,
+   "host": "lbl_801A66B4",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   },
+   "c_decl": "unsigned int lbl_801A66B4;"
+  },
+  "mode_state": {
+   "retail": "lbl_1_bss_960",
+   "module": "main_rel",
+   "size": 2,
+   "host": "lbl_1_bss_960",
+   "c_decl": "__typeof__(game_mode_state) game_mode_state;",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s16",
+     "host": "$"
+    }
+   }
+  },
+  "ro": {
+   "retail": "lbl_1_rodata_4E0",
+   "module": "main_rel",
+   "size": 160,
+   "host": "lbl_1_rodata_4E0",
+   "const": true,
+   "define": true,
+   "init_from_retail": true,
+   "fields": {
+    "f8": {
+     "off": 8,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 8)"
+    },
+    "f14": {
+     "off": 20,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 20)"
+    },
+    "f18": {
+     "off": 24,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 24)"
+    },
+    "f1C": {
+     "off": 28,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 28)"
+    },
+    "f80": {
+     "off": 128,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 128)"
+    },
+    "f84": {
+     "off": 132,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 132)"
+    },
+    "f88": {
+     "off": 136,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 136)"
+    },
+    "f8C": {
+     "off": 140,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 140)"
+    },
+    "f90": {
+     "off": 144,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 144)"
+    },
+    "f94": {
+     "off": 148,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 148)"
+    },
+    "f98": {
+     "off": 152,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&$ + 152)"
+    }
+   }
+  },
+  "tmpl": {
+   "retail": "lbl_1_rodata_26F8",
+   "module": "main_rel",
+   "size": 88,
+   "host": "lbl_1_rodata_26F8",
+   "const": true,
+   "define": true,
+   "init_from_retail": true,
+   "fields": {
+    "w0": {
+     "off": 0,
+     "kind": "u32",
+     "host": "*(unsigned *)&$"
+    }
+   }
+  },
+  "bss": {
+   "retail": "lbl_1_bss_1148",
+   "module": "main_rel",
+   "size": 64,
+   "host": "live_camera_state",
+   "define": true,
+   "fields": {
+    "f8": {
+     "off": 8,
+     "kind": "f32",
+     "host": "*(float *)((unsigned char *)&live_camera_state + 8)"
+    },
+    "flag": {
+     "off": 20,
+     "kind": "u8",
+     "host": "live_camera_state.unk_14"
+    },
+    "a0": {
+     "off": 24,
+     "kind": "f32",
+     "host": "live_camera_state.unk_18[0]"
+    },
+    "a1": {
+     "off": 28,
+     "kind": "f32",
+     "host": "live_camera_state.unk_18[1]"
+    },
+    "a2": {
+     "off": 32,
+     "kind": "f32",
+     "host": "live_camera_state.unk_18[2]"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lang",
+   "field": "v",
+   "value": "$lang"
+  },
+  {
+   "object": "mode_state",
+   "field": "v",
+   "value": "$m960"
+  },
+  {
+   "object": "arg",
+   "field": "unk_0",
+   "value": "$u0"
+  },
+  {
+   "object": "arg",
+   "field": "unk_1",
+   "value": "$u1"
+  },
+  {
+   "object": "arg",
+   "field": "unk_6",
+   "value": "$u6"
+  },
+  {
+   "object": "arg",
+   "field": "unk_12",
+   "value": "$u12"
+  },
+  {
+   "object": "bss",
+   "field": "f8",
+   "value": 1.25
+  },
+  {
+   "object": "bss",
+   "field": "a0",
+   "value": 0.25
+  },
+  {
+   "object": "bss",
+   "field": "a1",
+   "value": 0.5
+  },
+  {
+   "object": "bss",
+   "field": "a2",
+   "value": 0.75
+  }
+ ],
+ "compare": [
+  "bss"
+ ],
+ "callees": {
+  "fn_1_F2F34": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "u32",
+   "returns": "$gate",
+   "proto": "u32 fn_1_F2F34(void)"
+  },
+  "fn_1_40BB4": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "s32 fn_1_40BB4(void)"
+  },
+  "fn_1_E688": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_1_E688(f32 alpha)"
+  },
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_496FC": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495A0": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4AE0C": {
+   "module": "main_rel",
+   "args": [
+    "str",
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4AE0C(const char *fmt, ...)"
+  },
+  "fn_1_A8F40": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_8652C": {
+   "module": "main_rel",
+   "args": [
+    "s16"
+   ],
+   "ret": "f32",
+   "returns": "$cam",
+   "proto": "f32 fn_1_8652C(int index)"
+  },
+  "fn_1_494DC": {
+   "module": "main_rel",
+   "args": [
+    "s16"
+   ],
+   "ret": "void"
+  },
+  "fn_1_520A0": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_52070": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4966C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4F734": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 44,
+       "kind": "f32"
+      }
+     ]
+    }
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_4F734(FontDrawPacket *p)"
+  },
+  "fn_1_520CC": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  }
+ },
+ "unregistered": "ok"
+}

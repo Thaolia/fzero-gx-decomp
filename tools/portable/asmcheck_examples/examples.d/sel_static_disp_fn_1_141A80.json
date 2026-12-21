@@ -1,0 +1,58 @@
+{
+ "name": "sel_static_disp_fn_1_141A80",
+ "about": "PAL sel_static_disp label (USA fn_1_141A80, PAL host arm in sel_static_disp.c): x 320.0 and scale 150.0 instead of 220.0 / 100.0, fn_1_495C8(2) / (0) around the text; 84 cases (14 table indexes x 6 languages)",
+ "function": "fn_1_141A80",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sel_static_disp.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "sel_static_disp_fn_1_141A80.json",
+ "mutations": [
+  {
+   "name": "x_is_usa",
+   "replace": [
+    [
+     "fn_1_496FC(320.0f, lbl_1_rodata_8840);",
+     "fn_1_496FC(220.0f, lbl_1_rodata_8840);"
+    ]
+   ]
+  },
+  {
+   "name": "scale_is_usa",
+   "replace": [
+    [
+     "fn_1_4CE48(150.0f,",
+     "fn_1_4CE48(100.0f,"
+    ]
+   ]
+  },
+  {
+   "name": "no_call_2",
+   "replace": [
+    [
+     "    fn_1_495C8(2);\n    {\n        s32 selection",
+     "    {\n        s32 selection"
+    ]
+   ]
+  },
+  {
+   "name": "no_call_0",
+   "replace": [
+    [
+     "    }\n    fn_1_495C8(0);\n#else",
+     "    }\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "call_2_is_3",
+   "replace": [
+    [
+     "    fn_1_495C8(2);\n    {\n        s32 selection",
+     "    fn_1_495C8(3);\n    {\n        s32 selection"
+    ]
+   ]
+  }
+ ]
+}

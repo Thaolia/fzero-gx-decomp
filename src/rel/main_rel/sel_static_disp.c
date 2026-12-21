@@ -2599,6 +2599,19 @@ void fn_1_138120(void* arg0) {
 /* fzgx:end fn_1_138120 */
 
 /* fzgx:begin fn_1_138144 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL retail fn_1_138144 reads other values from the same places (paltwin pool values): panel x 308.0 (USA 312.0), pad 100.0 (USA 80.0), the 16.0 that scales
+   the text of the 48690(5) packets is 20.0 and the one of every other y scale 18.0; the fn_1_4955C pair is 0.8333 / 0.75 and the width retry is absent */
+#define SELD_X 308.0f
+#define SELD_PAD 100.0f
+#define SELD_SX5 20.0f
+#define SELD_SY 18.0f
+#else
+#define SELD_X lbl_1_rodata_8B60
+#define SELD_PAD lbl_1_rodata_86D0
+#define SELD_SX5 lbl_1_rodata_8B28
+#define SELD_SY lbl_1_rodata_8B28
+#endif
 void fn_1_138144(sptr arg0, s32 arg1) {
     FontPkt p;
     s32 v0;
@@ -2608,19 +2621,25 @@ void fn_1_138144(sptr arg0, s32 arg1) {
     v0 = (fn_1_A5DC4() != 0 ? lbl_1_rodata_884C : lbl_1_rodata_8674);
     fn_1_49410();
     fn_1_4954C(lbl_1_rodata_8B58);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_4955C(0.8333333f, lbl_1_rodata_85EC);
+#else
     fn_1_4955C(lbl_1_rodata_8B5C, lbl_1_rodata_8B5C);
+#endif
     fn_1_49768(1);
-    fn_1_49778(lbl_1_rodata_8B60, lbl_1_rodata_88A8, (s16)v0 - lbl_1_rodata_8B60, lbl_1_rodata_8B28);
+    fn_1_49778(SELD_X, lbl_1_rodata_88A8, (s16)v0 - SELD_X, SELD_SY);
     if ((*((s32 *)&lbl_801A66B4)) != 5) {
         fn_1_49590(lbl_1_rodata_85F0);
         fn_1_495B0(0x80000000);
     }
     f31 = fn_1_4B068( (const char *)(sptr)(arg0));
+#if !(defined(VERSION_GFZP01) && !defined(__MWERKS__))
     if ((*((s32 *)&lbl_801A66B4)) != 5 && f31 > lbl_1_rodata_86F8) {
         fn_1_4955C(lbl_1_rodata_8B64, lbl_1_rodata_8B5C);
         f31 = fn_1_4B068( (const char *)(sptr)(arg0));
     }
-    f31 = f31 + lbl_1_rodata_86D0;
+#endif
+    f31 = f31 + SELD_PAD;
     f30 = (lbl_801A66A0 % (s32)f31);
     if (fn_1_A5DC4() != 0) {
         fn_1_496FC((lbl_1_rodata_8B68 + (lbl_1_rodata_87E4 * f31)) - f30, lbl_1_rodata_88A8);
@@ -2643,8 +2662,8 @@ void fn_1_138144(sptr arg0, s32 arg1) {
         p.x = lbl_1_rodata_8658;
         p.y = lbl_1_rodata_88A8;
         p.color = lbl_1_rodata_8B44;
-        p.sx = p.sx * (lbl_1_rodata_8B28 / fn_1_48690(5));
-        p.sy = p.sy * (lbl_1_rodata_8B28 / fn_1_486C4(p.type));
+        p.sx = p.sx * (SELD_SX5 / fn_1_48690(5));
+        p.sy = p.sy * (SELD_SY / fn_1_486C4(p.type));
         p.z = lbl_1_rodata_8834;
         p.flags = 0x80000;
         fn_1_4F734( (FontDrawPacket*)(FontPkt *)(&p));
@@ -2659,7 +2678,7 @@ void fn_1_138144(sptr arg0, s32 arg1) {
         p.z = lbl_1_rodata_8834;
         p.color = lbl_1_rodata_8B48;
         p.sx = p.sx * (lbl_1_rodata_8B28 / fn_1_486C4(18));
-        p.sy = p.sy * (lbl_1_rodata_8B28 / fn_1_486C4(p.type));
+        p.sy = p.sy * (SELD_SY / fn_1_486C4(p.type));
         p.flags = 7;
         fn_1_4F734( (FontDrawPacket*)(FontPkt *)(&p));
 
@@ -2670,7 +2689,7 @@ void fn_1_138144(sptr arg0, s32 arg1) {
         p.z = lbl_1_rodata_8834;
         p.color = lbl_1_rodata_8B4C;
         p.sx = p.sx * (lbl_1_rodata_8838 / fn_1_486C4(18));
-        p.sy = p.sy * (lbl_1_rodata_8B28 / fn_1_486C4(p.type));
+        p.sy = p.sy * (SELD_SY / fn_1_486C4(p.type));
         fn_1_4F734( (FontDrawPacket*)(FontPkt *)(&p));
     } else {
         p = (*((const FontPkt *)&lbl_1_rodata_26F8));
@@ -2678,8 +2697,8 @@ void fn_1_138144(sptr arg0, s32 arg1) {
         p.x = lbl_1_rodata_8658;
         p.y = lbl_1_rodata_88A8;
         p.color = lbl_1_rodata_8B50;
-        p.sx = p.sx * (lbl_1_rodata_8B28 / fn_1_48690(5));
-        p.sy = p.sy * (lbl_1_rodata_8B28 / fn_1_486C4(p.type));
+        p.sx = p.sx * (SELD_SX5 / fn_1_48690(5));
+        p.sy = p.sy * (SELD_SY / fn_1_486C4(p.type));
         p.z = lbl_1_rodata_8834;
         p.flags = 0x80000;
         fn_1_4F734( (FontDrawPacket*)(FontPkt *)(&p));
@@ -2696,11 +2715,15 @@ void fn_1_138144(sptr arg0, s32 arg1) {
         if (lbl_1_bss_8B3A0.unk_94 & 0x40000000) {
             p.sx = p.sx * (lbl_1_rodata_8B28 / fn_1_486C4(18));
         }
-        p.sy = p.sy * (lbl_1_rodata_8B28 / fn_1_486C4(p.type));
+        p.sy = p.sy * (SELD_SY / fn_1_486C4(p.type));
         p.flags = 7;
         fn_1_4F734( (FontDrawPacket*)(FontPkt *)(&p));
     }
 }
+#undef SELD_X
+#undef SELD_PAD
+#undef SELD_SX5
+#undef SELD_SY
 /* fzgx:end fn_1_138144 */
 
 /* fzgx:begin fn_1_138A04 */
@@ -3811,6 +3834,92 @@ u8 lbl_1_data_41B3C[0x18] = {
     0x83U, 0xA4U, 0x00U, 0x00U, 0x83U, 0xADU, 0x83U, 0xB5U, 0x83U, 0xD0U, 0x00U, 0x00U, 0x83U, 0xADU, 0x83U, 0xB5U, 0x00U, 0x00U, 0x00U, 0x00U, 0x83U, 0xB0U, 0x00U, 0x00U
 };
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* GFZP01 retail fn_1_13BA28: fn_1_13B24C with a second scale divisor (the PAL retail object has no C yet: host only) */
+s32 fn_1_13BA28(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, const char* arg5) {
+    fn_1_4955C(arg3 / lbl_1_rodata_85FC, arg4 / lbl_1_rodata_85FC);
+    if (arg0 != 0) {
+        fn_1_496FC(arg1, arg2);
+        fn_1_4A0D8(arg5);
+    }
+    return fn_1_4B068(arg5);
+}
+
+/* PAL retail .rodata 0x8FC0: the per-language x scale of the labels (USA has no such table) */
+static const s32 fn_1_13ABA8_pal_scale[6] = {13, 13, 13, 13, 13, 15};
+
+/* PAL retail fn_1_13ABA8: 16 cases (the new one is bit 4, text id 20); every USA bit >= 4 is one bit lower in PAL's flag word (see its callers);
+   both calls of a case go through fn_1_13BA28 (the label with 21 / 21, the text with the per-language scales) */
+void fn_1_13ABA8(u32 arg0) {
+    struct fn_1_13ABA8_packet loc_38;
+    struct fn_1_13ABA8_lbl_1_rodata_8C14 loc_20;
+    struct fn_1_13ABA8_lbl_1_rodata_8C2C loc_8;
+    s32 start;
+    s32 pass;
+    s32 width;
+    s32 scaleX;
+    s32 scaleY;
+    u32 remaining;
+    u32 bit;
+    s32 totalWidth;
+    u32 bitMask;
+    struct { s32 *ptr; s32 offset; } spacing;
+    totalWidth = 0;
+    loc_20 = lbl_1_rodata_8C14;
+    loc_8 = lbl_1_rodata_8C2C;
+    loc_38 = (*((struct fn_1_13ABA8_packet *)&lbl_1_rodata_26F8));
+    loc_38.flags = 0x9A02;
+    loc_38.x = lbl_1_rodata_861C;
+    loc_38.y = lbl_1_rodata_8C44;
+    loc_38.z = lbl_1_rodata_8C48;
+    fn_1_4F734((FontDrawPacket*)&loc_38);
+    if (fn_1_B7C00() != 0) return;
+    fn_1_49410();
+    fn_1_495C8(8);
+    fn_1_49590(lbl_1_rodata_85F0);
+    fn_1_495B0(0x80000000);
+    spacing.ptr = (s32*)&loc_20;
+    for (pass = 0; pass <= 1; pass++) {
+        scaleX = fn_1_13ABA8_pal_scale[(*((s32 *)&lbl_801A66B4))];
+        scaleY = ((s32*)&loc_8)[(*((s32 *)&lbl_801A66B4))];
+        start = 320 - totalWidth / 2;
+        remaining = arg0;
+        width = 0;
+        for (bit = __cntlzw(arg0); remaining != 0; bit = __cntlzw(remaining)) {
+            switch (bit) {
+#define DRAW_CASE_PAL(bit,id,obj,objoff) \
+                case bit: \
+                    width += fn_1_13BA28(pass, width + start, 439, 21, 21, (const char*)((u8 *)(obj) + (objoff))); \
+                    width += fn_1_13BA28(pass, width + start, 439, scaleX, scaleY, (const char*)fn_1_13F7F8(id, (*((s32 *)&lbl_801A66B4)))); \
+                    break;
+                DRAW_CASE_PAL(0, 5, lbl_1_data_41AF8, 0x18)
+                DRAW_CASE_PAL(1, 4, lbl_1_data_41B24, 0xc)
+                DRAW_CASE_PAL(2, 6, lbl_1_data_41B24, 0xc)
+                DRAW_CASE_PAL(3, 7, lbl_1_data_41B24, 0xc)
+                DRAW_CASE_PAL(4, 20, lbl_1_data_41B24, 0xc)
+                DRAW_CASE_PAL(5, 3, lbl_1_data_41AF8, 0x20)
+                DRAW_CASE_PAL(6, 10, lbl_1_data_41B3C, 0)
+                DRAW_CASE_PAL(7, 11, lbl_1_data_41B3C, 4)
+                DRAW_CASE_PAL(8, 12, lbl_1_data_41B3C, 0xc)
+                DRAW_CASE_PAL(9, 8, lbl_1_data_41B24, 0x10)
+                DRAW_CASE_PAL(10, 9, lbl_1_data_41B24, 0x14)
+                DRAW_CASE_PAL(11, 13, lbl_1_data_41B3C, 0x14)
+                DRAW_CASE_PAL(12, 14, lbl_1_data_41B24, 0x10)
+                DRAW_CASE_PAL(13, 15, lbl_1_data_41B24, 0x10)
+                DRAW_CASE_PAL(14, 16, lbl_1_data_41AF8, 0x18)
+                DRAW_CASE_PAL(15, 17, lbl_1_data_41B24, 0x14)
+#undef DRAW_CASE_PAL
+            }
+            bitMask = (*((s32 *)&lbl_801A66B4)) * 4;
+            width += *(s32 *)((u8 *)spacing.ptr + bitMask);
+            bitMask = 0x80000000U >> bit;
+            remaining &= ~bitMask;
+        }
+        width -= spacing.ptr[(*((s32 *)&lbl_801A66B4))];
+        if (pass == 0) totalWidth = width;
+    }
+}
+#else
 void fn_1_13ABA8(u32 arg0) {
     struct fn_1_13ABA8_packet loc_38;
     struct fn_1_13ABA8_lbl_1_rodata_8C14 loc_20;
@@ -3877,6 +3986,7 @@ void fn_1_13ABA8(u32 arg0) {
         if (pass == 0) totalWidth = width;
     }
 }
+#endif
 #undef DRAW_CASE
 /* fzgx:end fn_1_13ABA8 */
 
@@ -4218,7 +4328,11 @@ void fn_1_13C1A0(u8 *arg0) {
         *(f32 *)((u8 *)&loc_60 + 12) = lbl_1_rodata_8834;
         *(u32 *)((u8 *)&loc_60 + 0x30) = 0xA;
         fn_1_4F734((FontDrawPacket *)&loc_60);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_13ABA8(0x24000000); /* PAL numbers the flag word one bit lower from bit 27 down */
+#else
         fn_1_13ABA8(0x28000000);
+#endif
         fn_1_140EE8(arg0[0], 0, 1);
         if ((s8)tempbyte == 2 || (u8)(tempbyte - 4) <= 1 || (s8)tempbyte == 6) {
             var_f31 = lbl_1_rodata_8BEC;
@@ -4241,7 +4355,11 @@ void fn_1_13C1A0(u8 *arg0) {
     *(f32 *)((u8 *)&loc_8 + 12) = lbl_1_rodata_8834;
     *(u32 *)((u8 *)&loc_8 + 0x30) = 0xA;
     fn_1_4F734((FontDrawPacket *)&loc_8);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_13ABA8(0x04000000); /* PAL numbers the flag word one bit lower from bit 27 down */
+#else
     fn_1_13ABA8(0x08000000);
+#endif
     fn_1_13C5EC(arg0[0]);
     temp_r31 = (lbl_1_rodata_8A4C * fn_1_A5DB0());
     temp_r30 = (lbl_1_rodata_8A4C * fn_1_A5D88());
@@ -6040,6 +6158,17 @@ void fn_1_141A80(s16 arg0) {
     fn_1_49738((void *)fn_1_5233C);
     fn_1_49748(lbl_1_rodata_861C);
     fn_1_4955C(lbl_1_rodata_85EC, lbl_1_rodata_85EC);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL retail fn_1_141A80: x 320.0 (.rodata 0x89E8) and scale 150.0 (.rodata 0x966C) where USA has 220.0 and 100.0, and fn_1_495C8(2) / (0) around the label */
+    fn_1_496FC(320.0f, lbl_1_rodata_8840);
+    fn_1_495B0(0x80000000);
+    fn_1_495C8(2);
+    {
+        s32 selection = (&lbl_801A66B4)[0];
+        fn_1_4CE48(150.0f, (const char *)(&lbl_1_data_414D8.unk_0)[(s16)selection + 108]);
+    }
+    fn_1_495C8(0);
+#else
     fn_1_496FC(lbl_1_rodata_88B8, lbl_1_rodata_8840);
     fn_1_495B0(0x80000000);
     {
@@ -6048,6 +6177,7 @@ void fn_1_141A80(s16 arg0) {
         scale = scale;
         fn_1_4CE48(scale, (const char *)(&lbl_1_data_414D8.unk_0)[(s16)selection + 108]);
     }
+#endif
     for (i = 1; i <= loc.a[(arg0 < 0) ? 0 : ((arg0 > 110) ? 110 : arg0)]; i++) {
         fn_1_496FC((i * 18 + 300), lbl_1_rodata_8840);
         fn_1_4A0D8((const char *)&lbl_1_data_42194);

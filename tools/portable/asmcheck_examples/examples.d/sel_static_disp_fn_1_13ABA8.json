@@ -1,0 +1,94 @@
+{
+ "name": "sel_static_disp_fn_1_13ABA8",
+ "about": "PAL fn_1_13ABA8 (host PAL arm in sel_static_disp.c): 16 cases of the flag word (case 4 new), labels and texts through the PAL-only fn_1_13BA28; 348 cases (30 flag words x 6 languages x fn_1_B7C00 0/1). The USA text (15 cases, fn_1_13B24C) fails.",
+ "function": "fn_1_13ABA8",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sel_static_disp.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "sel_static_disp_fn_1_13ABA8.json",
+ "mutations": [
+  {
+   "name": "new_case_id",
+   "replace": [
+    [
+     "DRAW_CASE_PAL(4, 20,",
+     "DRAW_CASE_PAL(4, 21,"
+    ]
+   ]
+  },
+  {
+   "name": "new_case_string",
+   "replace": [
+    [
+     "DRAW_CASE_PAL(4, 20, lbl_1_data_41B24, 0xc)",
+     "DRAW_CASE_PAL(4, 20, lbl_1_data_41B24, 0x10)"
+    ]
+   ]
+  },
+  {
+   "name": "case9_id",
+   "replace": [
+    [
+     "DRAW_CASE_PAL(9, 8,",
+     "DRAW_CASE_PAL(9, 9,"
+    ]
+   ]
+  },
+  {
+   "name": "case15_object",
+   "replace": [
+    [
+     "DRAW_CASE_PAL(15, 17, lbl_1_data_41B24, 0x14)",
+     "DRAW_CASE_PAL(15, 17, lbl_1_data_41B3C, 0x14)"
+    ]
+   ]
+  },
+  {
+   "name": "scale_table_last",
+   "replace": [
+    [
+     "{13, 13, 13, 13, 13, 15}",
+     "{13, 13, 13, 13, 15, 15}"
+    ]
+   ]
+  },
+  {
+   "name": "label_scales",
+   "replace": [
+    [
+     "fn_1_13BA28(pass, width + start, 439, 21, 21,",
+     "fn_1_13BA28(pass, width + start, 439, 21, 22,"
+    ]
+   ]
+  },
+  {
+   "name": "scales_swapped",
+   "replace": [
+    [
+     "439, scaleX, scaleY,",
+     "439, scaleY, scaleX,"
+    ]
+   ]
+  },
+  {
+   "name": "no_final_spacing",
+   "replace": [
+    [
+     "        width -= spacing.ptr[(*((s32 *)&lbl_801A66B4))];\n        if (pass == 0) totalWidth = width;\n    }\n}\n#else",
+     "        if (pass == 0) totalWidth = width;\n    }\n}\n#else"
+    ]
+   ]
+  },
+  {
+   "name": "packet_flags",
+   "replace": [
+    [
+     "loc_38.flags = 0x9A02;\n    loc_38.x = lbl_1_rodata_861C;\n    loc_38.y = lbl_1_rodata_8C44;\n    loc_38.z = lbl_1_rodata_8C48;\n    fn_1_4F734((FontDrawPacket*)&loc_38);\n    if (fn_1_B7C00() != 0) return;\n    fn_1_49410();\n    fn_1_495C8(8);\n    fn_1_49590(lbl_1_rodata_85F0);\n    fn_1_495B0(0x80000000);\n    spacing.ptr = (s32*)&loc_20;\n    for (pass = 0; pass <= 1; pass++) {\n        scaleX",
+     "loc_38.flags = 0x9A03;\n    loc_38.x = lbl_1_rodata_861C;\n    loc_38.y = lbl_1_rodata_8C44;\n    loc_38.z = lbl_1_rodata_8C48;\n    fn_1_4F734((FontDrawPacket*)&loc_38);\n    if (fn_1_B7C00() != 0) return;\n    fn_1_49410();\n    fn_1_495C8(8);\n    fn_1_49590(lbl_1_rodata_85F0);\n    fn_1_495B0(0x80000000);\n    spacing.ptr = (s32*)&loc_20;\n    for (pass = 0; pass <= 1; pass++) {\n        scaleX"
+    ]
+   ]
+  }
+ ]
+}

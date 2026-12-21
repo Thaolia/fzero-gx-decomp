@@ -140,6 +140,16 @@ void fn_1_F4F08(u32 count, f32 *x, f32 *z, f32 *y) {
     f32 *diff;
     f32 *slope;
     s32 i;
+#ifndef __MWERKS__
+    /* count < 3: `y[count - 1]` with count 0 is y[0xFFFFFFFF] (retail wraps to y[-1], LP64 writes 16 GiB past y) and x[2] / slope[2] are read past the arrays.
+       A natural spline through fewer than three points is a line: zero second derivatives. */
+    if (count < 3) {
+        for (i = 0; i < count; i++) {
+            y[i] = 0.0f;
+        }
+        return;
+    }
+#endif
 tmp_cse1 = count * 4;
 
     diff = (f32 *)fn_1_4630(lbl_801A6410[0], tmp_cse1, "spline.c", 0x37);
@@ -192,6 +202,20 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
     /* WARNING: compiler-diff device, not original code: f64 argument carrier; the expression as the argument swaps an mr/li pair (4 lines) */
     f64 lab_t3;
 
+#ifndef __MWERKS__
+    /* count < 2: `index = count - 2` below wraps (retail: table - 16, LP64: table + 4 GiB). Retail's result for one key is that key (ratio 1.0), for none it reads
+       low memory: the identity here. */
+    if (count < 2) {
+        f32 *out = (f32 *)arg0;
+        const f32 *key = (const f32 *)table;
+
+        out[0] = count != 0 ? key[0] : 0.0f;
+        out[1] = count != 0 ? key[1] : 0.0f;
+        out[2] = count != 0 ? key[2] : 0.0f;
+        out[3] = count != 0 ? key[3] : 1.0f;
+        return;
+    }
+#endif
     index = 0;
     while (index < count) {
         if (samples[index] > value) {

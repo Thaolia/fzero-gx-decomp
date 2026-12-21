@@ -1,0 +1,58 @@
+{
+ "name": "option_rgn_fn_1_924",
+ "about": "PAL main_rel message-file loader: patches the code into game's .gmo name, loads it into the cached arena block (round 16 held item 1)",
+ "function": "rgn_fn_1_924",
+ "module": "main_rel",
+ "host": "src/rel/option/_prolog_b.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_rgn_fn_1_924.json",
+ "mutations": [
+  {
+   "name": "arena_2800",
+   "replace": [
+    [
+     "(uptr)OSGetArenaHi() - 0x2800",
+     "(uptr)OSGetArenaHi() - 0x2000"
+    ]
+   ]
+  },
+  {
+   "name": "size_round",
+   "replace": [
+    [
+     "(fn_1_45B2C(&file) + 0x1f) & ~0x1F",
+     "(fn_1_45B2C(&file) + 0x0f) & ~0x0F"
+    ]
+   ]
+  },
+  {
+   "name": "dir_game",
+   "replace": [
+    [
+     "fn_80006E10(\"game\")",
+     "fn_80006E10(\"gam\")"
+    ]
+   ]
+  },
+  {
+   "name": "dir_back",
+   "replace": [
+    [
+     "fn_80006E10(\"..\");\n}\n#endif",
+     "fn_80006E10(\".\");\n}\n#endif"
+    ]
+   ]
+  },
+  {
+   "name": "cache_not_stored",
+   "replace": [
+    [
+     "            lbl_1_bss_C[0] = buffer;\n",
+     "            lbl_1_bss_C[0] = 0;\n"
+    ]
+   ]
+  }
+ ]
+}

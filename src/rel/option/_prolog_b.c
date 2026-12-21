@@ -1243,6 +1243,26 @@ void _prolog(void) {
     }
 }
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's scene table has eleven records: SMD_OPTION_LANGUAGE (0x50, the language screen, retail fn_4_B5F8 / fn_4_B678 / fn_4_B8DC, not in C yet:
+ * undefined on the host, reached only through the main menu's fourth item) sits after SMD_OPTION_WIDE, so CALIB .. CARD_GDATA are PAL ids 0x51 .. 0x55 */
+extern void fn_4_B5F8(void);
+extern void fn_4_B678(void);
+extern void fn_4_B8DC(void);
+OptionScene lbl_4_data_1260[11] = {
+    {"SMD_OPTION_MENU", {fn_4_D10, fn_4_D7C, fn_4_EA0}},
+    {"SMD_OPTION_SAVE_WAIT", {(void (*)(void))fn_4_9B20, (void (*)(void))fn_4_9C14, fn_4_A734}},
+    {"SMD_OPTION_CTRL_MENU", {fn_4_7C38, fn_4_7CA4, fn_4_7D94}},
+    {"SMD_OPTION_CARD_MENU", {fn_4_80EC, fn_4_8158, fn_4_8248}},
+    {"SMD_OPTION_WIDE", {fn_4_869C, fn_4_8720, fn_4_898C}},
+    {"SMD_OPTION_LANGUAGE", {fn_4_B5F8, fn_4_B678, fn_4_B8DC}},
+    {"SMD_OPTION_CALIB", {fn_4_347C, fn_4_3568, fn_4_406C}},
+    {"SMD_OPTION_RUMBLE", {fn_4_4784, fn_4_4834, fn_4_4B10}},
+    {"SMD_OPTION_PCUST", {fn_4_6678, fn_4_6720, fn_4_78E0}},
+    {"SMD_OPTION_CARD_MANAGE", {fn_4_89E4, fn_4_8A54, fn_4_8AE0}},
+    {"SMD_OPTION_CARD_GDATA", {fn_4_8DC0, fn_4_8E38, fn_4_9A78}},
+};
+#else
 OptionScene lbl_4_data_1260[10] = {
     {"SMD_OPTION_MENU", {fn_4_D10, fn_4_D7C, fn_4_EA0}},
     {"SMD_OPTION_SAVE_WAIT", {(void (*)(void))fn_4_9B20, (void (*)(void))fn_4_9C14, fn_4_A734}},
@@ -1255,6 +1275,7 @@ OptionScene lbl_4_data_1260[10] = {
     {"SMD_OPTION_CARD_MANAGE", {fn_4_89E4, fn_4_8A54, fn_4_8AE0}},
     {"SMD_OPTION_CARD_GDATA", {fn_4_8DC0, fn_4_8E38, fn_4_9A78}},
 };
+#endif
 /* fzgx:end _prolog */
 
 /* fzgx:begin fn_4_800 */
@@ -1348,13 +1369,18 @@ void fn_4_9B0(void) {
 
 /* fzgx:begin fn_4_A0C */
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-/* PAL text; the ids stay the USA ones: the PAL ids are scene numbers of a table with one more scene, the host dispatch is the USA one */
-OptionMenuItem lbl_4_data_144C[3] = {
+/* PAL text and ids: the main menu has a fourth item, Language (id 0x50, the scene retail adds before CALIB) */
+#define OPTION_MAIN_MENU_COUNT 4
+#define OPTION_MAIN_MENU_LAST 3
+OptionMenuItem lbl_4_data_144C[OPTION_MAIN_MENU_COUNT] = {
     {0x4D, {"Controller", "Controller", "Manette", "Mando", "Controller", "\203R\203\223\203g\203\215\201[\203\211\201["}},
     {0x4E, {"Memory Card", "Memory Card (Speicherkarte)", "Memory Card (carte m\351moire)", "Memory Card (tarjeta de memoria)", "Memory Card (Scheda Memoria)", "\203\201\203\202\203\212\201[\203J\201[\203h"}},
     {0x4F, {"Screen Mode", "Bildschirmeinstellung", "Affichage", "Pantalla", "Modalit\340 schermo", "\211\346\226\312\203\202\201[\203h"}},
+    {0x50, {"Language", "Sprache", "Langue", "Idioma", "Lingua", "\214\276\214\352"}},
 };
 #else
+#define OPTION_MAIN_MENU_COUNT 3
+#define OPTION_MAIN_MENU_LAST 2
 OptionMenuItem lbl_4_data_144C[3] = {
     {0x4D, {"Controller", "", "", "", "", "\203R\203\223\203g\203\215\201[\203\211"}},
     {0x4E, {"Memory Card", "", "", "", "", "\203\201\203\202\203\212\201[\203J\201[\203h"}},
@@ -1398,7 +1424,7 @@ void fn_4_A0C(void) {
         fn_1_49590(0.5f);
     }
     option_draw_title(110.0f, 1.0f, lbl_4_data_5F8[lbl_801A66B4]);
-    option_draw_menu(lbl_4_data_144C, 3, &lbl_1_bss_970.unk_4);
+    option_draw_menu(lbl_4_data_144C, OPTION_MAIN_MENU_COUNT, &lbl_1_bss_970.unk_4);
     fn_1_1380F0(lbl_4_data_E8[lbl_801A66B4]);
     fn_1_13ABA8(OPTION_GUIDE_FLAGS_28);
 }
@@ -1428,7 +1454,7 @@ void fn_4_D7C(void) {
                 lbl_4_bss_10 = 0;
             }
         } else {
-            p->unk_4 = fn_4_0(p->unk_4, 0, 2, -1, 0);
+            p->unk_4 = fn_4_0(p->unk_4, 0, OPTION_MAIN_MENU_LAST, -1, 0);
             if ((lbl_1_bss_9F8[0].trig >> 9) & 1) {
                 fn_1_A2D84(0xA9010200);
                 q = (struct fn_4_D7C_lbl_1_bss_6EAB4 *)&lbl_1_bss_6EAB4;
@@ -4441,11 +4467,11 @@ void fn_4_78E0(void) {
 /* The controller settings menu: Calibration, Customize, Controller Rumble. */
 
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-/* PAL text; the ids stay the USA ones: the PAL ids are scene numbers of a table with one more scene, the host dispatch is the USA one */
+/* PAL ids: one more than USA (SMD_OPTION_LANGUAGE took 0x50): Calibration 0x51, Customize 0x53, Controller Rumble 0x52 */
 OptionMenuItem lbl_4_data_2C58[3] = {
-    {0x50, {"Calibration", "Kalibrierung", "Calibrage", "Calibraci\363n", "Calibrazione", "\203L\203\203\203\212\203u\203\214\201[\203V\203\207\203\223"}},
-    {0x52, {"Customize", "Extras", "Personnalisation", "Personalizar", "Personalizza", "\203J\203X\203^\203\175\203C\203Y"}},
-    {0x51, {"Controller Rumble", "Controller Rumble", "Fonction Vibration", "Funci\363n de vibraci\363n", "Rumble", "\203R\203\223\203g\203\215\201[\203\211\220U\223\256"}},
+    {0x51, {"Calibration", "Kalibrierung", "Calibrage", "Calibraci\363n", "Calibrazione", "\203L\203\203\203\212\203u\203\214\201[\203V\203\207\203\223"}},
+    {0x53, {"Customize", "Extras", "Personnalisation", "Personalizar", "Personalizza", "\203J\203X\203^\203\175\203C\203Y"}},
+    {0x52, {"Controller Rumble", "Controller Rumble", "Fonction Vibration", "Funci\363n de vibraci\363n", "Rumble", "\203R\203\223\203g\203\215\201[\203\211\220U\223\256"}},
 };
 #else
 OptionMenuItem lbl_4_data_2C58[3] = {
@@ -4519,10 +4545,10 @@ void fn_4_7D94(void) {
 /* The memory card menu: Manage All Forms of Game Data, Manage Game Data. */
 
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
-/* PAL text; the ids stay the USA ones: the PAL ids are scene numbers of a table with one more scene, the host dispatch is the USA one */
+/* PAL ids: one more than USA (0x53, 0x54) */
 OptionMenuItem lbl_4_data_2D24[2] = {
-    {0x53, {"Manage All Forms of Game Data", "Alle Spiel-Daten verwalten", "G\351rer toutes les donn\351es de jeu", "Reorganizar todo tipo de datos", "Organizza tutti i tipi di dati di gioco", "\212e\216\355\203Z\201[\203u\203f\201[\203^\212\307\227\235"}},
-    {0x54, {"Manage Game Data", "Spielstand-Daten verwalten", "Charger/Sauver les donn\351es de jeu", "Cargar/guardar datos del juego", "Salva/Carica dati di gioco", "\203Q\201[\203\200\203f\201[\203^\212\307\227\235"}},
+    {0x54, {"Manage All Forms of Game Data", "Alle Spiel-Daten verwalten", "G\351rer toutes les donn\351es de jeu", "Reorganizar todo tipo de datos", "Organizza tutti i tipi di dati di gioco", "\212e\216\355\203Z\201[\203u\203f\201[\203^\212\307\227\235"}},
+    {0x55, {"Manage Game Data", "Spielstand-Daten verwalten", "Charger/Sauver les donn\351es de jeu", "Cargar/guardar datos del juego", "Salva/Carica dati di gioco", "\203Q\201[\203\200\203f\201[\203^\212\307\227\235"}},
 };
 #else
 OptionMenuItem lbl_4_data_2D24[2] = {
@@ -5362,6 +5388,258 @@ void fn_4_A734(void) {
         lbl_4_bss_0 = 0;
     }
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's language screen (SMD_OPTION_LANGUAGE, the scene fn_4_B5F8 / fn_4_B678 / fn_4_B8DC of retail option 0xB5F8..0xB934) and everything only it
+ * calls that had no C: its draw hook fn_4_B4A4, the list drawer rgn_fn_4_2D4 (the PAL twin of option_draw_menu with a text list and a dim cursor) and,
+ * in main_rel, the language switch fn_1_A08 / fn_1_888 / rgn_fn_1_924 (retail 0xA08, 0x888, 0x924). Host-only C read against the retail asm
+ * (asmcheck examples option_fn_4_B*): MWCC builds none of it, the retail asm is linked for PAL.
+ * Retail keeps the four state bytes of the screen at .bss 0x5634..0x5637 of option; the texts are the retail PAL bytes (Shift-JIS stays bytes). */
+#include "rel/main_rel/loadfile.h"
+extern uptr lbl_1_bss_84420;
+extern uptr lbl_1_bss_C[];
+extern void fn_1_48780(void);
+extern void fn_80006E10(const char *);
+extern void fn_1_15B970(void *);
+extern void *OSGetArenaHi(void);
+extern void OSSetArenaHi(void *);
+void fn_1_A08(s32 language);
+void fn_1_888(void);
+void rgn_fn_1_924(const char *code);
+void rgn_fn_4_2D4(u32 cursor, u32 count, s32 top, char **texts, u32 dim);
+
+static u8 option_language_saved;   /* .bss 0x5634: the language the screen was entered with */
+static u8 option_language_confirm; /* 0x5635: 1 while the "Save changes?" question is up */
+static u8 option_language_cursor;  /* 0x5636: 0 yes, 1 no */
+static u8 option_language_choice;  /* 0x5637: the highlighted language */
+
+static char *const option_language_title[6] = {
+    "Please select the language", "W\344hle eine Sprache aus!", "Veuillez s\351lectionner votre langue.", "Selecciona el idioma.",
+    "Seleziona la lingua", "\214\276\214\352\202\360\225\317\215X\202\265\202\334\202\267\201B",
+};
+static char *const option_language_help[6] = {
+    "Use \203\255 or \203\265 to choose.", "Bewege \203\255 oder \203\265, um auszuw\344hlen.", "Utilisez \203\255 ou \203\265 pour choisir.",
+    "Elige una opci\363n con \203\255 o \203\265.", "Usa \203\255 o \203\265 per scegliere.",
+    "\203\255\202\251\203\265\202\305\215\200\226\332\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B",
+};
+static char *const option_language_confirm_text[6] = {
+    "Save changes?", "\304nderungen speichern?", "Sauvegarder les changements?", "\277Quieres guardar los cambios?", "Salva i cambiamenti?",
+    "\225\317\215X\202\360\225\333\221\266\202\265\202\334\202\267\202\251\201H",
+};
+
+/* the draw hook of the screen: title, the five language names, the question when one is up, the help line */
+void fn_4_B4A4(void) {
+    char *names[5] = {"English", "Deutsch", "Fran\347ais", "Espa\361ol", "Italiano"};
+    char *help;
+    u32 flags;
+
+    fn_1_49410();
+    fn_1_49738(fn_1_5233C);
+    fn_1_49748(5.0f);
+    if (lbl_801A66B4 != 5) {
+        fn_1_495B0(0x80000000);
+        fn_1_49590(0.5f);
+    }
+    option_draw_title(110.0f, 1.0f, option_language_title[lbl_801A66B4]);
+    help = option_language_help[lbl_801A66B4];
+    flags = lbl_801A66B4 != option_language_saved ? 0x0C000000 : 0x44000000;
+    if (option_language_confirm != 0) {
+        fn_4_2D4(option_language_cursor, option_language_confirm_text[lbl_801A66B4]);
+    }
+    rgn_fn_4_2D4(option_language_choice, 5, 40, names, option_language_confirm);
+    fn_1_1380F0(help);
+    fn_1_13ABA8(flags);
+}
+
+/* init: remember the language, open the draw task */
+void fn_4_B5F8(void) {
+    option_language_saved = lbl_801A66B4;
+    option_language_choice = lbl_801A66B4;
+    fn_1_435C(lbl_4_bss_8);
+    lbl_4_bss_0 = fn_1_3F8C("option_language_disp", (void *)fn_4_B4A4, 0, 5);
+    option_language_confirm = 0;
+    lbl_4_bss_10 = 0;
+    fn_1_4A00(1, 15, (void *)(uptr)lbl_4_bss_8);
+}
+
+/* update */
+void fn_4_B678(void) {
+    u16 trig;
+
+    if (lbl_4_bss_10 != 0) {
+        if (fn_1_4C10() == 0) {
+            fn_1_1280(1);
+            lbl_1_bss_96A = lbl_4_bss_10;
+            lbl_4_bss_10 = 0;
+        }
+        return;
+    }
+    if (option_language_confirm != 0) {
+        option_language_cursor = fn_4_0(option_language_cursor, 0, 1, -1, 1);
+        trig = lbl_1_bss_9F8[0].trig;
+        if ((trig >> 9) & 1) {
+            fn_1_A2D84(0xA9010200);
+            option_language_confirm = 0;
+        } else if ((trig >> 8) & 1) {
+            fn_1_A2D84(0xA9010100);
+            if (option_language_cursor == 0) {
+                lbl_4_bss_E = 1;
+                ((u8 *)lbl_1_bss_84420)[0x86] = lbl_801A66B4;
+            } else {
+                fn_1_A08(option_language_choice);
+            }
+            if (lbl_4_bss_E != 0) {
+                lbl_4_bss_B8 = 0x4B;
+                lbl_4_bss_10 = 0x4C;
+            } else {
+                lbl_4_bss_10 = 0x4B;
+                fn_1_4A00(0, 15, (void *)(uptr)lbl_4_bss_8);
+            }
+        }
+        return;
+    }
+    if (((lbl_1_bss_9F8[0].rep >> 3) & 1) || ((lbl_1_bss_9F8[0].unk_12 >> 3) & 1)) {
+        fn_1_A2D84(0xA9010000);
+        if (option_language_choice != 0) {
+            option_language_choice--;
+        } else {
+            option_language_choice = 4;
+        }
+    } else if (((lbl_1_bss_9F8[0].rep >> 2) & 1) || ((lbl_1_bss_9F8[0].unk_12 >> 2) & 1)) {
+        fn_1_A2D84(0xA9010000);
+        if (option_language_choice < 4) {
+            option_language_choice++;
+        } else {
+            option_language_choice = 0;
+        }
+    }
+    trig = lbl_1_bss_9F8[0].trig;
+    if ((trig >> 8) & 1) {
+        if (option_language_choice != lbl_801A66B4) {
+            fn_1_A2D84(0xA9010100);
+            fn_1_A08(option_language_choice);
+        }
+    }
+    trig = lbl_1_bss_9F8[0].trig;
+    if ((trig >> 9) & 1) {
+        fn_1_A2D84(0xA9010200);
+        if (lbl_801A66B4 != option_language_saved) {
+            option_language_confirm = 1;
+            option_language_cursor = 0;
+        } else {
+            lbl_4_bss_10 = 0x4B;
+            fn_1_4A00(0, 15, (void *)(uptr)lbl_4_bss_8);
+        }
+    }
+}
+
+/* end: release the draw task */
+void fn_4_B8DC(void) {
+    if (lbl_4_bss_0 != 0) {
+        fn_1_435C(lbl_4_bss_8);
+        fn_1_426C(lbl_4_bss_0);
+        lbl_4_bss_0 = 0;
+    }
+}
+
+/* a list of `count` lines (cursor row `cursor`, the cursor dim when `dim`), `top` rows below the screen's upper margin, in a panel of its own */
+void rgn_fn_4_2D4(u32 cursor, u32 count, s32 top, char **texts, u32 dim) {
+    u32 i;
+    u32 row;
+    char **text;
+    f32 width;
+    f32 w;
+    f32 height;
+
+    fn_1_49410();
+    fn_1_495C8(9);
+    fn_1_49738(fn_1_5233C);
+    fn_1_49748(5.0f);
+    width = 0.0f;
+    for (i = 0, row = 0, text = texts; i < count; i++, row += 2, text++) {
+        fn_1_496FC(320.0f, (row - (count - 1)) * 24 + (top + 240));
+        if (lbl_801A66B4 != 5) {
+            fn_1_495B0(0x80000000);
+            fn_1_49590(0.5f);
+        }
+        fn_1_4AE0C(lbl_4_data_1210, *text);
+        w = fn_1_4B040(*text);
+        if (w > width) {
+            width = w;
+        }
+    }
+    if (lbl_4_data_1213 != cursor || lbl_4_data_1214 != lbl_1_bss_962) {
+        lbl_4_bss_2 = 0;
+        lbl_4_data_1213 = cursor;
+        lbl_4_data_1214 = lbl_1_bss_962;
+    }
+    if (dim != 0) {
+        option_draw_cursor_dim(320.0f, (cursor * 2 - (count - 1)) * 24 + (top + 240), 0.15f, width, 0.0f, 1.0f);
+    } else {
+        option_draw_cursor(320.0f, (cursor * 2 - (count - 1)) * 24 + (top + 240), 0.15f, width, 0.0f, 1.0f);
+    }
+    height = (count * 2 - 1) * 24;
+    fn_1_53BD8(0, 320.0f, (f32)(top + 240), 96.0 + width, 48.0 + height, 0.25f);
+}
+
+/* main_rel: switch the language (retail fn_1_A08) and reload its message file (fn_1_888 picks the two-letter code, rgn_fn_1_924 loads it) */
+void fn_1_A08(s32 language) {
+    lbl_801A66B4 = language;
+    fn_1_48780();
+    fn_1_888();
+}
+
+void fn_1_888(void) {
+    switch (lbl_801A66B4) {
+    default:
+        rgn_fn_1_924("en");
+        break;
+    case 5:
+        rgn_fn_1_924("ja");
+        break;
+    case 1:
+        rgn_fn_1_924("gr");
+        break;
+    case 2:
+        rgn_fn_1_924("fr");
+        break;
+    case 3:
+        rgn_fn_1_924("sp");
+        break;
+    case 4:
+        rgn_fn_1_924("it");
+        break;
+    }
+}
+
+static char option_language_file[] = "ja.gmo"; /* retail writes the code over the first two bytes of its own literal (main_rel .data 0x45C) */
+
+void rgn_fn_1_924(const char *code) {
+    LoadFile file;
+    u32 size;
+    uptr buffer;
+    char *name = option_language_file;
+
+    name[0] = code[0];
+    name[1] = code[1];
+    fn_80006E10("game");
+    if (!fn_1_45730(name, &file)) {
+        buffer = 0;
+    } else {
+        size = (fn_1_45B2C(&file) + 0x1f) & ~0x1F;
+        if (lbl_1_bss_C[0] == 0) {
+            buffer = (uptr)OSGetArenaHi() - 0x2800;
+            OSSetArenaHi((void *)buffer);
+            lbl_1_bss_C[0] = buffer;
+        } else {
+            buffer = lbl_1_bss_C[0];
+        }
+        fn_1_458A0(&file, (void *)buffer, size, 0);
+        fn_1_45850(&file);
+    }
+    fn_1_15B970((void *)buffer);
+    fn_80006E10("..");
+}
+#endif
 /* fzgx:end fn_4_A734 */
 
 /* fzgx:begin fn_4_A78C */

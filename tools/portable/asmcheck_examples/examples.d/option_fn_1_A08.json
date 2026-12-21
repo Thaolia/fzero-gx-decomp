@@ -1,0 +1,31 @@
+{
+ "name": "option_fn_1_A08",
+ "about": "PAL main_rel language switch fn_1_A08: store the language, refresh the text tables, reload the message file",
+ "function": "fn_1_A08",
+ "module": "main_rel",
+ "host": "src/rel/option/_prolog_b.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "option_fn_1_A08.json",
+ "mutations": [
+  {
+   "name": "no_reload",
+   "replace": [
+    [
+     "    fn_1_48780();\n    fn_1_888();\n}",
+     "    fn_1_48780();\n}"
+    ]
+   ]
+  },
+  {
+   "name": "order_swapped",
+   "replace": [
+    [
+     "    fn_1_48780();\n    fn_1_888();\n}",
+     "    fn_1_888();\n    fn_1_48780();\n}"
+    ]
+   ]
+  }
+ ]
+}
