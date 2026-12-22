@@ -251,6 +251,14 @@ CHECK_OFFSET_FIXED(OptionSave, unk_5522, 0x5522);
 CHECK_OFFSET_FIXED(OptionSave, cal_max, 0x5542);
 CHECK_OFFSET_FIXED(OptionSave, cal_dead, 0x554A);
 CHECK_OFFSET_FIXED(OptionSave, rumble, 0x5556);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL guide-bar flag words (fn_1_13ABA8): every USA bit from 0x08000000 down is one bit lower in PAL's retail callers (_prolog_b.c) */
+#define OPTION_GUIDE_FLAGS_28 0x24000000
+#define OPTION_GUIDE_FLAGS_48 0x44000000
+#else
+#define OPTION_GUIDE_FLAGS_28 0x28000000
+#define OPTION_GUIDE_FLAGS_48 0x48000000
+#endif
 extern OptionSave lbl_1_bss_718E0;
 extern u32 lbl_1_bss_7F0C0[0x14D8];
 extern u8 lbl_1_bss_8B3A0[];
@@ -2082,7 +2090,7 @@ void fn_4_467C(void) {
     default:
         t0 = lbl_4_data_3E8[lbl_801A66B4];
         t1 = lbl_4_data_82C[lbl_801A66B4];
-        t2 = 0x28000000;
+        t2 = OPTION_GUIDE_FLAGS_28;
         break;
     case 1:
         t0 = lbl_4_data_468[lbl_801A66B4];
@@ -2094,7 +2102,7 @@ void fn_4_467C(void) {
         t1 = lbl_4_data_884[lbl_801A66B4];
         fn_4_2D4(lbl_4_bss_BC, t1);
         t1 = lbl_4_data_82C[lbl_801A66B4];
-        t2 = 0x48000000;
+        t2 = OPTION_GUIDE_FLAGS_48;
         break;
     }
 
@@ -2874,7 +2882,7 @@ fn_1_49590(0.5f);
 }
 switch (lbl_4_bss_11B) {
 case 0:
-flags = 0x28000000;
+flags = OPTION_GUIDE_FLAGS_28;
 str = lbl_4_data_23C[lbl_801A66B4];
 fn_1_49738(fn_1_5233C);
 fn_1_49748(5.0f);
@@ -2885,30 +2893,30 @@ if (lbl_4_bss_11E == 0) {
 flags = 0;
 str = lbl_4_data_1A4[lbl_801A66B4];
 } else {
-flags = 0x48000000;
+flags = OPTION_GUIDE_FLAGS_48;
 str = lbl_4_data_E8[lbl_801A66B4];
 fn_4_2D4(lbl_4_bss_11C & 1, lbl_4_data_884[lbl_801A66B4]);
 }
 break;
 case 2:
-flags = 0x28000000;
+flags = OPTION_GUIDE_FLAGS_28;
 str = lbl_4_data_E8[lbl_801A66B4];
 fn_4_4DF8();
 break;
 case 3:
 case 4:
-flags = 0x48000000;
+flags = OPTION_GUIDE_FLAGS_48;
 str = lbl_4_data_158[lbl_801A66B4];
 fn_4_4DF8();
 break;
 case 5:
-flags = 0x48000000;
+flags = OPTION_GUIDE_FLAGS_48;
 str = lbl_4_data_E8[lbl_801A66B4];
 fn_4_2D4(lbl_4_bss_11C, lbl_4_data_364[lbl_801A66B4]);
 fn_4_4DF8();
 break;
 case 6:
-flags = 0x48000000;
+flags = OPTION_GUIDE_FLAGS_48;
 str = lbl_4_data_E8[lbl_801A66B4];
 fn_4_2D4(lbl_4_bss_11C, lbl_4_data_8C0[lbl_801A66B4]);
 fn_4_4DF8();
@@ -3326,7 +3334,7 @@ void fn_4_7938(void) {
     option_draw_title(110.0f, 1.0f, lbl_4_data_958[lbl_801A66B4]);
     option_draw_menu(lbl_4_data_2C58, 3, &lbl_4_bss_C);
     fn_1_1380F0(lbl_4_data_E8[lbl_801A66B4]);
-    fn_1_13ABA8(0x28000000);
+    fn_1_13ABA8(OPTION_GUIDE_FLAGS_28);
 }
 #undef FZGX_SC
 #if !FZGX_IN(34)
@@ -3413,7 +3421,7 @@ void fn_4_7DEC(void) {
     option_draw_title(110.0f, 1.0f, lbl_4_data_9A8[lbl_801A66B4]);
     option_draw_menu(lbl_4_data_2D24, 2, &lbl_4_bss_D);
     fn_1_1380F0(lbl_4_data_E8[lbl_801A66B4]);
-    fn_1_13ABA8(0x28000000);
+    fn_1_13ABA8(OPTION_GUIDE_FLAGS_28);
 }
 #undef FZGX_SC
 #if !FZGX_IN(38)
@@ -3505,7 +3513,7 @@ void fn_4_82A0(void) {
     guide = lbl_4_data_E8[lbl_801A66B4];
     if (lbl_4_bss_280 != 0) {
         fn_4_2D4(lbl_4_bss_281, lbl_4_data_884[lbl_801A66B4]);
-        flags = 0x48000000;
+        flags = OPTION_GUIDE_FLAGS_48;
     } else {
         fn_1_49410();
         fn_1_495C8(9);
@@ -3540,7 +3548,7 @@ void fn_4_82A0(void) {
         option_draw_cursor(320.0 + (f64)(span * (lbl_4_bss_282 == 0 ? -0.5 : 0.5)), 264.0f, 0.060000002f, right, 0.0f, 1.0f);
         height = 72.0f;
         fn_1_53BD8(0, 320.0f, 240.0f, 96.0 + width, 48.0 + height, 0.07f);
-        flags = 0x28000000;
+        flags = OPTION_GUIDE_FLAGS_28;
     }
     fn_1_1380F0(guide);
     fn_1_13ABA8(flags);

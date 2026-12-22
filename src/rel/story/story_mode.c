@@ -5235,7 +5235,7 @@ void fn_7_2538(void) {
     s32 chapter = lbl_7_bss_10->chapter;
 
     fn_1_134AD4();
-    fn_1_13ABA8(0x28000000);
+    fn_1_13ABA8(PAL_VALUE(0x28000000, 0x24000000));
     switch (lbl_7_bss_30) {
     case 1:
         fn_1_1380F0(STORY_TEXT_CHAPTER);

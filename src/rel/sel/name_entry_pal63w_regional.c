@@ -473,7 +473,11 @@ void fn_10_24BD0(void) {
         } else {
             fn_1_1380F0((*(void * (*)[])&lbl_1_data_418D4)[lbl_801A66B4]);
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_13ABA8(0x14000000U); /* PAL numbers the flag word one bit lower from bit 27 down */
+#else
         fn_1_13ABA8(0x18000000U);
+#endif
         packet = *(FontDrawPacket *)(*(u8 (*)[])&lbl_1_rodata_26F8);
         packet.image = 0x8F0A;
         packet.x = (0.0f);

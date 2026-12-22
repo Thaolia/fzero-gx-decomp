@@ -8,6 +8,12 @@
 #include "rel/main_rel/static_disp_record.h"
 #include "rel/main_rel/game_link.h"
 #include "game/main_rel/car_types.h"
+/* PAL numbers the flag word of fn_1_13ABA8 one bit lower from bit 27 down; PAL_VALUE keeps the USA spelling and gives PAL's value on the PAL host. */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+#define PAL_VALUE(usa, pal) pal
+#else
+#define PAL_VALUE(usa, pal) usa
+#endif
 /* sel.h without the objects this TU defines */
 #include "types.h"
 #include "rel/sel/globals.h"
@@ -2096,10 +2102,10 @@ void fn_10_E45C(void) {
             fn_1_496FC((3.2e+02f), (431.0f));
             fn_1_4AE0C((const char *)fn_10_21C20(0x18, (s16)lbl_801A66B4));
         } else {
-            fn_1_13ABA8(0x28000000);
+            fn_1_13ABA8(PAL_VALUE(0x28000000, 0x24000000));
         }
     } else {
-        fn_1_13ABA8(0x28000000);
+        fn_1_13ABA8(PAL_VALUE(0x28000000, 0x24000000));
     }
 }
 #undef FZGX_SC
@@ -2480,8 +2486,8 @@ void fn_10_F57C(void) {
     } else {
         switch (mode) {
         case 0:
-            if (state->flags & 0x20) fn_1_13ABA8(0x08000000);
-            else fn_1_13ABA8(0x28000000);
+            if (state->flags & 0x20) fn_1_13ABA8(PAL_VALUE(0x08000000, 0x04000000));
+            else fn_1_13ABA8(PAL_VALUE(0x28000000, 0x24000000));
             fn_10_14FDC( (SelCupState *)(void *)(&(*(fn_10_F57C_SelState *)&(*((s16 *)&lbl_1_bss_8B3A0)))));
             fn_10_10CA8();
             fn_1_1380F0((void *)fn_10_21C20(5, (s16)lbl_801A66B4));
@@ -2491,11 +2497,11 @@ void fn_10_F57C(void) {
             if (flag == 0 && lbl_1_data_2B0D4[state->unk_90] == 4) fn_1_F8CF0(1);
             if ((*(fn_10_F57C_SelState *)&(*((s16 *)&lbl_1_bss_8B3A0))).unk_0 == 2) {
                 u32 out;
-                if ((fn_1_B7E98(0) != 0 || fn_1_B7E98(1) != 0) && fn_1_EC900() != 0 && fn_1_EB85C() != 0) out = 0x28C00000;
-                else if (fn_1_B7E98(0) != 0 || fn_1_B7E98(1) != 0) out = 0x28800000;
-                else out = 0x28000000;
+                if ((fn_1_B7E98(0) != 0 || fn_1_B7E98(1) != 0) && fn_1_EC900() != 0 && fn_1_EB85C() != 0) out = PAL_VALUE(0x28C00000, 0x24200000);
+                else if (fn_1_B7E98(0) != 0 || fn_1_B7E98(1) != 0) out = PAL_VALUE(0x28800000, 0x24400000);
+                else out = PAL_VALUE(0x28000000, 0x24000000);
                 fn_1_13ABA8(out);
-            } else fn_1_13ABA8(0x28000000);
+            } else fn_1_13ABA8(PAL_VALUE(0x28000000, 0x24000000));
             fn_10_15B20( (struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *)(void *)(&(*(fn_10_F57C_SelState *)&(*((s16 *)&lbl_1_bss_8B3A0)))), (u32)ready);
             fn_10_10D2C();
             fn_1_1380F0((void *)fn_10_21C20(6, (s16)lbl_801A66B4));
@@ -2775,8 +2781,8 @@ end_panel:
     fn_10_10DB0();
     fn_1_1380F0((void *)fn_10_21C20(8, (s16)lbl_801A66B4));
     if (state->flags & 0x20000000) {
-        variant = 0x28000000;
-        if (fn_1_B7E98(0) != 0 || fn_1_B7E98(1) != 0) variant |= 0x80000;
+        variant = PAL_VALUE(0x28000000, 0x24000000);
+        if (fn_1_B7E98(0) != 0 || fn_1_B7E98(1) != 0) variant |= PAL_VALUE(0x80000, 0x40000);
         fn_1_13ABA8(variant);
     }
     if ((state->flags & 0x20000000) && !(state->flags & 0x80000000)) fn_10_18DD0();

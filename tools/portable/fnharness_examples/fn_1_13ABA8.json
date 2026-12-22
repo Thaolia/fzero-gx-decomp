@@ -1,0 +1,138 @@
+{
+ "name": "fn_1_13ABA8",
+ "about": "P5 (round 20): the PAL host text of fn_1_13ABA8 (sel_static_disp.c, under VERSION_GFZP01): which text ids a flag word draws. PAL has 16 cases (the new one is bit 4, id 20 ' Save changes'); every USA bit >= 4 is one bit lower in PAL's flag word, so a caller that hands the USA word 0x28000000 (bits 2 and 4) draws ids 6 and 20 ('Return', 'Save changes') where PAL retail's word 0x24000000 (bits 2 and 5) draws ids 6 and 3. The stubs record the ids of the text calls of pass 1 (fn_1_13F7F8 returns 'T<id>'). Rows 0x24200000 / 0x24400000 are the values retail PAL fn_10_F57C passes (USA 0x28C00000 / 0x28800000): 0x2420 is NOT a plain shift of 0x28C0 (retail drops the second bit of the pair). Run from the repository root. This harness shows what the callee does with a word; caller_* harnesses (fn_4_7938.json) show which word a caller passes. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "sel_static_disp",
+   "file": "src/rel/main_rel/sel_static_disp.c",
+   "start": "^static const s32 fn_1_13ABA8_pal_scale\\[6\\]",
+   "end": "^\\}$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef int16_t s16; typedef uint8_t u8; typedef float f32;",
+   "struct fn_1_13ABA8_packet { u32 flags; f32 x, y, z; u32 tail[14]; void *ptrs[3]; u32 last; };",
+   "struct fn_1_13ABA8_lbl_1_rodata_8C14 { u32 unk_0; u32 unk_4; u32 unk_8; u32 unk_C; u32 unk_10; u32 unk_14; };",
+   "struct fn_1_13ABA8_lbl_1_rodata_8C2C { u32 unk_0; u32 unk_4; u32 unk_8; u32 unk_C; u32 unk_10; u32 unk_14; };",
+   "typedef struct FontDrawPacket FontDrawPacket;",
+   "static u32 __cntlzw(u32 v) { return v ? (u32)__builtin_clz(v) : 32; }"
+  ],
+  "globals": [
+   "u32 lbl_801A66B4 = 0;",
+   "f32 lbl_1_rodata_26F8[64];",
+   "const f32 lbl_1_rodata_861C = 1.0f, lbl_1_rodata_8C44 = 0.0f, lbl_1_rodata_8C48 = 0.0f, lbl_1_rodata_85F0 = 1.0f, lbl_1_rodata_85FC = 1.0f;",
+   "struct fn_1_13ABA8_lbl_1_rodata_8C14 lbl_1_rodata_8C14 = {1,1,1,1,1,1}; struct fn_1_13ABA8_lbl_1_rodata_8C2C lbl_1_rodata_8C2C = {1,1,1,1,1,1};",
+   "u8 lbl_1_data_41AF8[0x40], lbl_1_data_41B24[0x40], lbl_1_data_41B3C[0x40];",
+   "static char names[32][8]; static int drawn[32]; static int ndrawn;"
+  ],
+  "stubs": [
+   "void fn_1_4F734(FontDrawPacket *p) {} u8 fn_1_B7C00(void) { return 0; } void fn_1_49410(void) {} void fn_1_495C8(s32 a) {} void fn_1_49590(f32 a) {} void fn_1_495B0(u32 a) {}",
+   "const char *fn_1_13F7F8(s16 id, s32 lang) { snprintf(names[id], 8, \"T%d\", id); return names[id]; }",
+   "s32 fn_1_13BA28(s32 pass, s32 x, s32 y, s32 sx, s32 sy, const char *s) { if (pass == 1 && s[0] == 'T' && s >= &names[0][0] && s <= &names[31][0]) drawn[ndrawn++] = atoi(s + 1); return 10; }"
+  ]
+ },
+ "main": [
+  "u32 m = (u32)strtoul(argv[1], NULL, 16);",
+  "fn_1_13ABA8(m);",
+  "printf(\"mask=0x%08x ids=\", m); for (int i = 0; i < ndrawn; i++) printf(\"%s%d\", i ? \",\" : \"\", drawn[i]); printf(\"\\n\");",
+  "return 0;"
+ ],
+ "runs": [
+  {
+   "name": "usa_word_28",
+   "args": [
+    "28000000"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x28000000 ids=6,20"
+    ]
+   }
+  },
+  {
+   "name": "pal_word_24",
+   "args": [
+    "24000000"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x24000000 ids=6,3"
+    ],
+    "stdout_absent": [
+     "20"
+    ]
+   }
+  },
+  {
+   "name": "pal_save_changes_bit4",
+   "args": [
+    "08000000"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x08000000 ids=20"
+    ]
+   }
+  },
+  {
+   "name": "pal_return_only_04",
+   "args": [
+    "04000000"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x04000000 ids=3"
+    ]
+   }
+  },
+  {
+   "name": "pal_f57c_out_all",
+   "args": [
+    "24200000"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x24200000 ids=6,3,9"
+    ]
+   }
+  },
+  {
+   "name": "pal_f57c_out_one",
+   "args": [
+    "24400000"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x24400000 ids=6,3,8"
+    ]
+   }
+  },
+  {
+   "name": "pal_10168_variant",
+   "args": [
+    "24040000"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x24040000 ids=6,3,15"
+    ]
+   }
+  }
+ ]
+}

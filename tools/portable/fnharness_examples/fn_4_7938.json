@@ -1,0 +1,71 @@
+{
+ "name": "fn_4_7938",
+ "about": "P5 (round 20): fn_4_7938 (option controller menu) ends with fn_1_13ABA8(<guide-bar flag word>). USA passes 0x28000000 (bits 2 and 4: the 'A' label and USA's bit 4); PAL numbers every flag from bit 27 down one bit lower (retail PAL fn_4_7938: lis r3, 0x2400 then bl fn_1_13ABA8, read from build/GFZP01/option/asm/auto_00_00000250_text.s), and PAL's fn_1_13ABA8 draws text id 20 'Save changes' for bit 4 (see fn_1_13ABA8.json). The host text of both compile files that define the function (option/_prolog_b.c, an arm file, and option/_prolog_b_pal63w_regional.c, the copy) passed the USA word: every PAL options screen drew 'Return' + 'Save changes'. The function text is extracted from each file; the stubs record the mask handed to fn_1_13ABA8. OPTION_GUIDE_FLAGS_28 is defined in the prelude as the files define it for the PAL host (0x24000000; it is outside the function text). Old text (--rev HEAD): mask 0x28000000 on both targets. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "_prolog_b",
+   "file": "src/rel/option/_prolog_b.c",
+   "start": "^void fn_4_7938\\(void\\) \\{$",
+   "end": "^\\}$"
+  },
+  {
+   "label": "_prolog_b_pal63w",
+   "file": "src/rel/option/_prolog_b_pal63w_regional.c",
+   "start": "^void fn_4_7938\\(void\\) \\{$",
+   "end": "^\\}$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef float f32;",
+   "#define OPTION_GUIDE_FLAGS_28 0x24000000"
+  ],
+  "globals": [
+   "u32 lbl_801A66B4 = 0;",
+   "static const char *lbl_4_data_958[6] = {\"t\",\"t\",\"t\",\"t\",\"t\",\"t\"};",
+   "static const char *lbl_4_data_E8[6] = {\"g\",\"g\",\"g\",\"g\",\"g\",\"g\"};",
+   "static char lbl_4_data_2C58[0x100]; static char lbl_4_bss_C[0x10]; static u32 mask = 0xFFFFFFFFu; static int calls;"
+  ],
+  "stubs": [
+   "void fn_1_49410(void) {} void fn_1_5233C(void) {} void fn_1_49738(void (*f)(void)) {} void fn_1_49748(f32 x) {} void fn_1_495B0(u32 c) {} void fn_1_49590(f32 x) {}",
+   "void option_draw_title(f32 x, f32 y, const char *s) {} void option_draw_menu(void *items, int n, void *cur) {} void fn_1_1380F0(const char *s) {}",
+   "void fn_1_13ABA8(u32 m) { mask = m; calls++; }"
+  ]
+ },
+ "main": [
+  "fn_4_7938();",
+  "printf(\"mask=0x%08x calls=%d\\n\", mask, calls);",
+  "return 0;"
+ ],
+ "runs": [
+  {
+   "name": "pal_mask",
+   "args": [
+    "x"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x24000000 calls=1"
+    ],
+    "stdout_absent": [
+     "mask=0x28000000"
+    ]
+   }
+  }
+ ]
+}
