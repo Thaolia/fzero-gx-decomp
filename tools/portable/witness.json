@@ -2353,7 +2353,7 @@
    "script": "castpast_audit.py",
    "class": 72,
    "request": "M-174",
-   "fix": "PENDING",
+   "fix": "0f9133b6",
    "files": [
     "src/rel/main_rel/font_regional.c"
    ],
@@ -2377,6 +2377,39 @@
    "head_exit": 0,
    "note": "HEAD (85cdaeea) before the M-174 fix: the PAL arm of fn_1_49410 views `extern u8 lbl_1_rodata_FD0[]` through the 0x124-byte struct fn_1_49410_lbl_1_rodata_FD0 (members to unk_120) while PAL's FD0 is the 0xF0-byte f32[60] of the PAL data file: a high cast row, exit 1. After the fix the PAL arm reads the objects 10C0 / 10D4 / 10E0 by name and the row is gone (exit 0). --module main_rel keeps the host compiles to one module; --no-triage so that a triage entry cannot hide it.",
    "slow": true
+  },
+  {
+   "id": "partinit-M176",
+   "tool": "partinit",
+   "kind": "script",
+   "script": "partinit_audit.py",
+   "class": [
+    67,
+    74
+   ],
+   "request": "M-176",
+   "fix": "PENDING",
+   "pre": "0f9133b6",
+   "files": [
+    "src/rel/main_rel/game.c"
+   ],
+   "args": [
+    "--only",
+    "src/rel/main_rel/game.c",
+    "--no-triage"
+   ],
+   "keys": [
+    "^\\[HIGH\\] P-partinit src/rel/main_rel/game\\.c:\\d+ fn_1_32A40: RacerStatus `status:unk_4, unk_8, unk_C, unk_10`"
+   ],
+   "pre_exit": [
+    1
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "fn_1_32A40"
+   ],
+   "head_exit": 0,
+   "note": "0f9133b6: fn_1_32A40 sets status.unk_0 only in its else branch and fn_1_1566F8 copies 0x1C bytes through fn_80008BA8; the pre-HEAD partinit (flat writes, no fn_80008BA8) had 0 rows; HEAD has the whole-struct memset (the head run needs P4_sweep.patch applied or a triage for fn_1_B277C / fn_10_23990 if --only is dropped)"
   }
  ],
  "no_witness": {

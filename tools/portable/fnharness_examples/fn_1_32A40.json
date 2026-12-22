@@ -1,0 +1,56 @@
+{
+ "name": "fn_1_32A40",
+ "about": "M-176 (round 20): fn_1_32A40 (game.c, and the live PAL text in game_pal32k_regional.c: the arm outside the empty fzgx marker block) fills a stack RacerStatus and hands it to fn_1_1566F8, which copies all 0x1C bytes (fn_80008BA8(&entry->unk_34, arg, 0x1c)) into ranking_entries[i].unk_34. The else branch (not `c`: no goal-record bit test passed) sets unk_0 only, on top of the common flags / unk_19 / unk_14, so unk_4..unk_10 (16 bytes) were the stack the previous call left, and the two tail padding bytes 0x1A..0x1B are never set on any path (the `c` branch leaves only those 2 stale). On the console that stack held the high half of a host pointer and differed from Ryujinx's: net sum of slice 651 at tick 2607. The host now zeroes the whole struct first (`__builtin_memset(&status, 0, sizeof status)` under `#if !defined(__MWERKS__)`, MWCC text unchanged). The stub fn_1_1566F8 is noinline (inlined, gcc -O1 treats the unset members as undefined and copies whatever it likes) and copies the 0x1C bytes it is given into `captured`; the run poisons the stack with 0xA5 first and counts the poison bytes in the record (`stale`) and in the padding (`pad`). The poison is deterministic for this binary but not by the language: it relies on the poisoned region being the one the callee's frame reuses (gcc -O1; under -fsanitize=address the frames move, so no sanitizer). The extracted text is the whole function; the prelude gives the Racer / Obj3C30 members it reads, the globals, the callees as stubs (game_goal_slot / game_goal_flag are static helpers above the function in the file and stubbed here) and __rlwnm as rotate-left-and-mask. Old text (--rev HEAD before this fix): else 'stale=18 pad=2', c 'stale=2 pad=2' on both targets. The `noguard` variant (the guard stripped) shows the same numbers on the new text. Not executed on hardware.",
+ "targets": [
+  {"label": "usa", "file": "src/rel/main_rel/game.c", "start": "^void fn_1_32A40\\(Racer \\*racer\\) \\{$", "end": "^\\}$"},
+  {"label": "pal", "file": "src/rel/main_rel/game_pal32k_regional.c", "start": "^void fn_1_32A40\\(Racer \\*racer\\) \\{$", "end": "^\\}$"}
+ ],
+ "cflags": ["-O1", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-fsigned-char"],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "string.h"],
+  "types": [
+   "typedef uint32_t u32; typedef uint16_t u16; typedef int16_t s16; typedef uint8_t u8; typedef int32_t s32; typedef int8_t s8; typedef float f32;",
+   "typedef struct { f32 unk_0, unk_4, unk_8, unk_C, unk_10, unk_14; u8 flags; u8 unk_19; } RacerStatus;",
+   "typedef struct { u32 ms, min, sec; } RecTime;",
+   "typedef struct { u8 pad_0[0x160]; RecTime unk_160[1]; } GameRaceRecord;",
+   "typedef struct Racer { u32 unk_0; u8 unk_4; u8 unk_6; f32 unk_8; f32 unk_A4; f32 unk_BC; f32 unk_17C; f32 unk_184; u8 unk_18B; u32 unk_218; f32 unk_224; s8 unk_474; s8 unk_475; u8 unk_482; GameRaceRecord *unk_49C; u8 unk_50D; f32 unk_580; u32 unk_58C; } Racer;",
+   "typedef struct { u32 unk_0; u8 unk_4; u8 unk_5; u8 unk_8; u8 unk_C; u8 unk_D; u32 unk_A4; u8 unk_13F6; s16 unk_13F8[8]; u8 unk_1402; u8 unk_1403; u8 unk_1404; u8 unk_1468[0xB]; u8 unk_1473; } Obj3C30;"
+  ],
+  "globals": [
+   "Obj3C30 lbl_1_bss_3C30; s16 lbl_1_bss_3C2A; u8 lbl_1_bss_50F4, lbl_1_bss_26B1B, lbl_1_bss_26B1C; f32 lbl_1_bss_26B40, lbl_1_bss_26B44; u8 lbl_1_bss_718E0[8];",
+   "static u8 lbl_1_bss_25B88[16];",
+   "static unsigned char captured[sizeof(RacerStatus)];"
+  ],
+  "stubs": [
+   "static unsigned __rlwnm(unsigned v, unsigned sh, int mb, int me) { unsigned r = sh ? (v << sh) | (v >> (32 - sh)) : v; unsigned m = (0xFFFFFFFFu >> mb) & (0xFFFFFFFFu << (31 - me)); return r & m; }",
+   "/* fn_1_1566F8 -> fn_80008BA8(&RANKING_ENTRIES[index].unk_34, arg, 0x1c) */",
+   "__attribute__((noinline)) void fn_1_1566F8(s32 index, RacerStatus *arg) { memcpy(captured, arg, 0x1c); }",
+   "void fn_1_1567A8(s32 i) {} void fn_1_156754(s32 i) {} void fn_1_F7338(s32 a, s32 b, s32 c) {} void fn_1_2E928(Racer *r) {} int fn_1_32600(Racer *r) { return 0; } void fn_1_32200(Racer *r, s32 p) {} void fn_1_327F8(Racer *r, s32 p) {}",
+   "u32 fn_1_8C884(u32 a) { return 0; } void fn_1_15E764(s32 a, void *b) {} void fn_1_D07AC(u8 a, u32 b) {} void fn_1_A2D84(u32 a) {}",
+   "static void game_goal_slot(Racer *racer) {} static void game_goal_flag(Racer *racer) {}",
+   "__attribute__((noinline)) static void poison(void) { volatile unsigned char buf[0x1000]; for (int i = 0; i < 0x1000; i++) buf[i] = 0xA5; }"
+  ]
+ },
+ "main": [
+  "    static GameRaceRecord rec; Racer r; memset(&r, 0, sizeof r);",
+  "    r.unk_474 = 0; r.unk_475 = -1; r.unk_49C = &rec; r.unk_6 = 7; r.unk_8 = 1.5f; r.unk_17C = 2.5f; r.unk_580 = 3.5f; r.unk_A4 = 4.5f; r.unk_224 = 5.5f; r.unk_BC = 6.5f;",
+  "    lbl_1_bss_3C30.unk_5 = 0; lbl_1_bss_3C30.unk_0 = 0x200000;",
+  "    if (argv[1][0] == 'c') { r.unk_0 = 0x400; lbl_1_bss_718E0[2] = 1; lbl_1_bss_3C2A = 0; }",
+  "    poison();",
+  "    fn_1_32A40(&r);",
+  "    int stale = 0, pad = 0;",
+  "    for (unsigned i = 0; i < sizeof(RacerStatus); i++) if (captured[i] == 0xA5) { stale++; if (i >= 0x1A) pad++; }",
+  "    RacerStatus *s = (RacerStatus *)captured;",
+  "    printf(\"%s size=%zu stale=%d pad=%d unk_0=%g unk_4=%g unk_8=%g unk_C=%g unk_10=%g flags=%d\\n\", argv[1], sizeof(RacerStatus), stale, pad, s->unk_0, s->unk_4, s->unk_8, s->unk_C, s->unk_10, s->flags);",
+  "    return 0;"
+ ],
+ "variants": {
+  "noguard": {"strip": ["#if !defined\\(__MWERKS__\\)\\n.*?#endif\\n"]}
+ },
+ "runs": [
+  {"name": "else-branch", "args": ["else"], "expect": {"exit": 0, "stdout": ["else size=28 stale=0 pad=0 unk_0=0 unk_4=0 unk_8=0 unk_C=0 unk_10=0"]}},
+  {"name": "c-branch", "args": ["c"], "expect": {"exit": 0, "stdout": ["c size=28 stale=0 pad=0 unk_0=1.5 unk_4=3.5 unk_8=4.5 unk_C=2.5 unk_10=5.5"]}},
+  {"name": "else-noguard", "variant": "noguard", "args": ["else"], "expect": {"exit": 0, "stdout": ["else size=28 stale=18 pad=2"]}},
+  {"name": "c-noguard", "variant": "noguard", "args": ["c"], "expect": {"exit": 0, "stdout": ["c size=28 stale=2 pad=2"]}}
+ ]
+}

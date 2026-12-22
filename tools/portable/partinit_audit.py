@@ -25,6 +25,13 @@ arm makes a row disappear):
      The writes the callee makes BEFORE its copy, and the members that the function zeroes AFTER the copy in the destination (`D.data[0] = 0`:
      a host-only arm, the fix of M-161), count as written. Members the code reads (`l.m` as a value) are not reported (a different class: an
      uninitialised read).
+  3b. PATHS (class 74, M-176, round 20): a write of a LOCAL root counts for a sink only when it happens on every path to the sink. `fn_1_32A40` of
+     game.c sets `status.unk_4..unk_10` in the `if (c)` arm only and copies the whole 0x1C bytes (`fn_1_1566F8` -> `fn_80008BA8`, the game's memcpy
+     wrapper, a copier here) in both: a flat reading saw the writes of the other arm and reported nothing. An `if` arm counts as covered when
+     it writes the member, or ends in return / goto / break / continue; an `if` without `else` covers nothing; loops, `switch` and `?:` are
+     transparent (their writes count), as are parameter roots and callee summaries (flat). Events are ordered by walk order, not by source
+     offset: every node of a macro expansion has the offset of the use, so a macro that fills a packet and passes it on (toolkit_b.c BAR) put
+     its writes "after" its own sink.
   4. ROWS: for each local and each sink, the leaves inside the copied range that no write before the sink covers. A row is keyed
      `file|function|local:member-set` (`lobj:data[0..2]`); rank: `high` when the destination is a static / global object, a global pointer's pointee
      (a heap pool: `lights[i]`), or reached through a pointer parameter that some caller feeds a static; `med` for a destination of unknown origin;
@@ -40,7 +47,8 @@ arm makes a row disappear):
   --selftest  inline cases, plus the pre-fix text of light.c (git show 4e6283bd~1:src/rel/main_rel/light.c): high rows for the four callers that
               hand a GXLightObj local to fn_1_7BB80, none for the current file. Exit 1 when a case fails.
   exit status 1 when an untriaged high or med row is shown, 0 otherwise
-Not seen: a record copied through a loop over words, through a function pointer, or after a pointer to it was stored in memory; a destination that is
+Not seen: tail padding that retail also has (a `RacerStatus` of six f32 and two u8 copies 0x1C bytes, 2 of them padding: members only here; the host
+fix of M-176 zeroes the whole struct anyway), a write or an early exit inside a `switch`, a `goto` that skips a write, a record copied through a loop over words, through a function pointer, or after a pointer to it was stored in memory; a destination that is
 a local pointer variable of a function that returns it; a value that flows through a second local (`m = l; store(m)`: the chain stops at the first
 copy, `m` is a whole write of itself); writes done by a callee through a global that holds the pointer; the order of a write and a sink inside a
 loop (source order decides); bit-fields (their bytes count as one range).
@@ -107,8 +115,11 @@ BIG = 1 << 30
 BLOB_CAP = 256         # a scalar array of more bytes than this is one coarse leaf (touched = written)
 LEAF_CAP = 400
 EXPAND_CAP = 64        # a variable index expands to this many elements, else the whole array
-MEMCPY = {"memcpy", "memmove", "__builtin_memcpy", "__builtin_memmove", "__builtin___memcpy_chk", "__builtin___memmove_chk"}
-MEMSET = {"memset", "__builtin_memset", "__builtin___memset_chk"}
+# fn_80008BA8 / fn_80008BEC are the game's memcpy / memset wrappers (dst, src|value, size): the copy of M-176 goes through them; fn_800791E8 and
+# fn_800794F0 are the aligned copy routines fn_80008BA8 dispatches to
+MEMCPY = {"memcpy", "memmove", "__builtin_memcpy", "__builtin_memmove", "__builtin___memcpy_chk", "__builtin___memmove_chk", "fn_80008BA8",
+          "fn_800791E8", "fn_800794F0"}
+MEMSET = {"memset", "__builtin_memset", "__builtin___memset_chk", "fn_80008BEC"}
 # library functions that fill their first argument (the pointee, whole): strcpy-like and printf-like writers
 FILLERS = {"strcpy", "strncpy", "strcat", "strncat", "sprintf", "snprintf", "vsprintf", "vsnprintf", "bzero", "OSBlockMove", "OSBlockCopy"}
 
@@ -365,6 +376,8 @@ class Fn:
         self.consumed = set()          # hashes of `&x` nodes that an alias or a call argument accounts for
         self.dclass_memo = {}
         self.events = []
+        self.paths = {}                # event number -> ((if offset, arm), ...) it executes under
+        self.ifs = {}                  # if id -> (then arm ends the path, else arm ends the path)
         self.dwrites = []
         self.calls = []                # (callee, j, classes) for static_params
         self.callassign = []
@@ -765,8 +778,41 @@ def analyse_function(fd, rel, facts):
     derive_ptr_classes(fn, nodes)
     ev = fn.events
 
+    cur = []                           # the (if id, arm) pairs around the node being walked
+    seq = [0]
+
+    def tick():
+        seq[0] += 1
+        return seq[0]
+
     def add(*t):
-        ev.append(t)
+        """Events are ordered by this running number, not by source offset: every node a macro expands to has the offset of the use
+        (BAR(...) of toolkit_b.c writes a packet and passes it on at one offset)."""
+        n = tick()
+        ev.append((t[0], n) + t[2:])
+        fn.paths[n] = tuple(cur)
+
+    def ends_path(c):
+        """An if arm that cannot fall through: its last statement is a return / goto / break / continue."""
+        while c is not None and c.kind == K.COMPOUND_STMT:
+            kids = list(c.get_children())
+            c = kids[-1] if kids else None
+        return c is not None and c.kind in (K.RETURN_STMT, K.GOTO_STMT, K.BREAK_STMT, K.CONTINUE_STMT)
+
+    def walk_if(c, ctx):
+        kids = list(c.get_children())
+        if len(kids) < 2:
+            for x in kids:
+                walk(x, "r")
+            return
+        o = tick()
+        fn.ifs[o] = (ends_path(kids[1]), len(kids) > 2 and ends_path(kids[2]))
+        walk(kids[0], "r")
+        for arm, node in ((0, kids[1]), (1, kids[2] if len(kids) > 2 else None)):
+            if node is not None:
+                cur.append((o, arm))
+                walk(node, "r")
+                cur.pop()
 
     def write_ranges(off, rs, esc=False):
         for r, s, e1, ex in rs:
@@ -823,7 +869,7 @@ def analyse_function(fd, rel, facts):
                 add("w", off, r, o if o is not None else 0, (o + n) if (o is not None and n is not None) else BIG)
             di = dest_info_ptr(fn, args[0])
             if di is not None:
-                fn.dwrites.append((off, di["base"], di["off"], n if n is not None else BIG))
+                fn.dwrites.append((tick(), di["base"], di["off"], n if n is not None else BIG))
             if callee in MEMCPY:
                 if di is not None:
                     for r, o, ex in ptr_targets(fn, args[1]):
@@ -884,6 +930,9 @@ def analyse_function(fd, rel, facts):
             return
         if k == K.CXX_UNARY_EXPR:      # sizeof / alignof: nothing is evaluated
             return
+        if k == K.IF_STMT:
+            walk_if(c, ctx)
+            return
         if k == K.CALL_EXPR:
             handle_call(c)
             return
@@ -915,7 +964,7 @@ def analyse_function(fd, rel, facts):
                 lt = canon(lhs.type)
                 di = dest_info(fn, lhs)
                 if di is not None:
-                    fn.dwrites.append((off, di["base"], di["off"], max(lt.get_size(), 1)))
+                    fn.dwrites.append((tick(), di["base"], di["off"], max(lt.get_size(), 1)))
                     if lt.kind == TK.RECORD:
                         r2 = strip(rhs)
                         if r2 is not None and r2.kind == K.CALL_EXPR:
@@ -996,7 +1045,7 @@ def analyse_function(fd, rel, facts):
         else:
             ptypes.append(0)
     facts["funcs"].append(dict(name=fn.name, file=rel, line=fd.location.line, params=fn.pinfo, psize=ptypes, locals=fn.locals, events=ev,
-                               dwrites=fn.dwrites, calls=fn.calls, callassign=fn.callassign))
+                               paths=fn.paths, ifs=fn.ifs, dwrites=fn.dwrites, calls=fn.calls, callassign=fn.callassign))
 
 
 def rel_line(c):
@@ -1042,6 +1091,20 @@ def merge(iv):
     return out
 
 
+def intersect(a, b):
+    """Intersection of two merged interval lists."""
+    out, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        lo, hi = max(a[i][0], b[j][0]), min(a[i][1], b[j][1])
+        if lo < hi:
+            out.append((lo, hi))
+        if a[i][1] < b[j][1]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
 def covered(iv, s, e):
     return any(a <= s and e <= b for a, b in iv)
 
@@ -1071,11 +1134,16 @@ class World:
 
     # -- coverage of a root before an offset
     def eff(self, f, root, O, mode):
-        out = []
+        """Intervals of `root` that are written before offset O. A LOCAL root asked at a sink (O given) counts a write only when it
+        happens on EVERY path to the sink (an `if` arm that does not write is not covered by the other arm; an arm that ends in return /
+        goto / break / continue is vacuously covered; loops and switches are transparent: their writes count). Parameter roots and
+        summaries (O None) keep the flat reading: a callee is trusted to fill what it fills somewhere."""
+        items = []
         for e in f["by"].get(root, ()):
             if O is not None and e[1] >= O:
                 continue
             k = e[0]
+            out = []
             if k == "w":
                 out.append((e[3], e[4]))
             elif k == "esc":
@@ -1091,6 +1159,27 @@ class World:
                 else:
                     for s, e1 in self.W[mode].get((callee, j), ()):
                         out.append((s + base, min(e1 + base, BIG)))
+            if out:
+                items.append((f["paths"].get(e[1], ()), out))
+        if O is None or not root.startswith("L:"):
+            return merge([iv for _, out in items for iv in out])
+        return self.path_cov(f, items, f["paths"].get(O, ()), 0)
+
+    def path_cov(self, f, items, spath, depth):
+        """The intervals every path to a sink at `spath` has written, among `items` (path, intervals) that share the first `depth` pairs."""
+        out = [iv for p, ivs in items if len(p) == depth for iv in ivs]
+        groups = defaultdict(list)
+        for p, ivs in items:
+            if len(p) > depth:
+                groups[p[depth][0]].append((p, ivs))
+        for ifid, grp in groups.items():
+            if depth < len(spath) and spath[depth][0] == ifid:       # the sink is inside this `if`: only its own arm runs before it
+                arm = spath[depth][1]
+                out += self.path_cov(f, [x for x in grp if x[0][depth][1] == arm], spath, depth + 1)
+                continue
+            ends = f["ifs"].get(ifid, (False, False))
+            arms = [[(0, BIG)] if ends[a] else self.path_cov(f, [x for x in grp if x[0][depth][1] == a], spath, depth + 1) for a in (0, 1)]
+            out += intersect(arms[0], arms[1])
         return merge(out)
 
     def summaries(self):
@@ -1374,6 +1463,20 @@ void f_ptr_alias(void) { R r; R *q = &r; q->a = 1; q->b = 2; q->c = 3; gr = r; }
 void f_ptr_alias_part(void) { R r; R *q = &r; q->a = 1; q->b = 2; gr = r; }
 void f_esc(void) { R r; gp = &r.c; r.a = 1; r.b = 2; gr = r; }
 void f_esc_unused(void) { R r; int *p = &r.c; r.a = 1; r.b = 2; gr = r; }
+void f_if_else(int x) { R r; r.a = 1; if (x) { r.b = 2; r.c = 3; } else { r.b = 4; } gr = r; }
+void f_if_both(int x) { R r; r.a = 1; if (x) { r.b = 2; r.c = 3; } else { r.b = 4; r.c = 5; } gr = r; }
+void f_if_noelse(int x) { R r; r.a = 1; r.b = 2; if (x) r.c = 3; gr = r; }
+void f_if_ret(int x) { R r; r.a = 1; r.b = 2; if (x) { r.c = 3; } else { return; } gr = r; }
+void f_if_nested(int x, int y) { R r; r.a = 1; r.b = 2; if (x) { if (y) { r.c = 1; } else { r.c = 2; } } else { r.c = 3; } gr = r; }
+void f_if_nested_part(int x, int y) { R r; r.a = 1; r.b = 2; if (x) { if (y) { r.c = 1; } } else { r.c = 3; } gr = r; }
+void f_sink_in_arm(int x) { R r; r.a = 1; r.b = 2; if (x) { r.c = 3; gr = r; } }
+void f_sink_other_arm(int x) { R r; r.a = 1; r.b = 2; if (x) { r.c = 3; } else { gr = r; } }
+void f_loop_if(int x) { R r; int i; r.a = 1; r.b = 2; for (i = 0; i < x; i++) { r.c = i; } gr = r; }
+void fn_80008BA8(void *dst, void *src, unsigned n);
+void f_wrapper(int x) { R r; r.a = 1; if (x) { r.b = 2; r.c = 3; } else { r.b = 4; } fn_80008BA8(&gr, &r, sizeof(R)); }
+void store_ptr(int i, void *p) { fn_80008BA8(&gn.arr[i], p, 12); }
+void f_wrapper_call(int x) { R r; r.a = 1; if (x) { r.b = 2; r.c = 3; } else { r.b = 4; } store_ptr(x, &r); }
+void f_wrapper_call_ok(int x) { R r; r.a = 1; if (x) { r.b = 2; r.c = 3; } else { r.b = 4; r.c = 0; } store_ptr(x, &r); }
 """
 
 # {function: (rank, members) or None}
@@ -1393,6 +1496,10 @@ EXPECT = {
     "mk_part": ("high", "r:c"), "f_ret": None, "mk_ok": None, "f_ret_ok": None,
     "f_byval": ("high", "r:b, c"), "f_after": ("high", "r:c"), "f_param": ("med", "r:c"),
     "f_ptr_alias": None, "f_ptr_alias_part": ("high", "r:c"), "f_esc": None, "f_esc_unused": ("high", "r:c"),
+    # class 74 (M-176): a member written on one path only; the copy goes through fn_80008BA8 (the game's memcpy wrapper)
+    "f_if_else": ("high", "r:c"), "f_if_both": None, "f_if_noelse": ("high", "r:c"), "f_if_ret": None, "f_if_nested": None,
+    "f_if_nested_part": ("high", "r:c"), "f_sink_in_arm": None, "f_sink_other_arm": ("high", "r:c"), "f_loop_if": None,
+    "f_wrapper": ("high", "r:c"), "f_wrapper_call": ("high", "r:c"), "f_wrapper_call_ok": None,
 }
 
 
@@ -1441,6 +1548,22 @@ def selftest():
         now, _ = join(facts + list(C.scan([str(lf)], file_scan, label="files", cache=False)))
         case("current light.c (host zeroes data[0..2] after the copy): none of those rows", not [r for r in now if r["members"].startswith(("data[0..2]", "dummy[0..2]"))],
              [(r["fn"], r["key"]) for r in now])
+    # class 74 (M-176): the pre-fix game.c (git show 0f9133b6:..., fn_1_32A40 sets unk_0 only in its else branch) joined with the live ranking.c
+    # (fn_1_1566F8 copies 0x1C bytes through fn_80008BA8): one high row; the current game.c (host memset first) has none
+    try:
+        pre = subprocess.run(["git", "show", "0f9133b6:src/rel/main_rel/game.c"], capture_output=True, text=True, cwd=root, check=True).stdout
+    except (subprocess.CalledProcessError, OSError) as e:
+        results.append(("pre-fix game.c case skipped: git show failed (%s)" % e, True, ""))
+    else:
+        rk = root / "src/rel/main_rel/ranking.c"
+        rfacts = list(C.scan([str(rk)], file_scan, label="files", cache=False))
+        rp, _ = join(rfacts + [scan_text(str(root / "src/rel/main_rel/game.c"), pre)])
+        hit = [r for r in rp if r["fn"] == "fn_1_32A40"]
+        case("pre-fix game.c + live ranking.c: a high `status:unk_4, unk_8, unk_C, unk_10` row for fn_1_32A40",
+             len(hit) == 1 and hit[0]["rank"] == "high" and hit[0]["key"] == "status:unk_4, unk_8, unk_C, unk_10", [(r["fn"], r["rank"], r["key"]) for r in rp])
+        now, _ = join(rfacts + list(C.scan([str(root / "src/rel/main_rel/game.c")], file_scan, label="files", cache=False)))
+        case("current game.c (host memset of the whole status): no row for fn_1_32A40", not [r for r in now if r["fn"] == "fn_1_32A40"],
+             [(r["fn"], r["key"]) for r in now if r["fn"] == "fn_1_32A40"])
     for name, ok, detail in results:
         print(("ok   " if ok else "FAIL ") + name + ("" if ok else "  (%s)" % (detail,)))
     print("=== %d/%d cases pass" % (sum(ok for _, ok, _ in results), len(results)))

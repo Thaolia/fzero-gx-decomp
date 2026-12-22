@@ -4355,6 +4355,10 @@ void fn_1_32A40(Racer *racer) {
     s32 c;
     RacerStatus status;
 
+#if !defined(__MWERKS__)
+    /* fn_1_1566F8 copies all 0x1C bytes: the else branch sets unk_0 only and the tail padding is never set */
+    __builtin_memset(&status, 0, sizeof status);
+#endif
     idx = racer->unk_474;
     if (idx != -1 && !(lbl_1_bss_3C30.unk_0 & 0x800)) {
         status.flags = 0;

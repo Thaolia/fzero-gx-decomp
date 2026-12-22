@@ -1,1 +1,23 @@
-[]
+[
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_B277C",
+  "key": "buf8:m0, m1, m2, m3, m4, m5, m6, m7",
+  "verdict": "held",
+  "why": "buf8 is written only when rec->info != 0 and fn_80008BA8(rec->info, &buf8, 8) copies its 8 bytes into the new block either way: stack bytes in the save record on the first load. Fix = a host-only memset after the declarations (scratchpad/ag/P4_sweep.patch, tested: gccone OK, MWCC preprocess equal in three versions, unitcheck OK), held for the owner's go; the retail behaviour is not touched."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_B277C",
+  "key": "buf8:m0, m1, m2, m3, m4, m5, m6, m7",
+  "verdict": "held",
+  "why": "same function, PAL's live text (only definer in the PAL link); same host-only memset, held for the owner's go (P4_sweep.patch)."
+ },
+ {
+  "file": "src/rel/sel/name_entry.c",
+  "fn": "fn_10_23990",
+  "key": "loc_18:u0, v0, u1, v1, rotation_z, rotation_y, alpha, color_add[0..3], format, width, height, pixels, secondary, vertex_callback, unk_54",
+  "verdict": "held",
+  "why": "the default packet is copied by retail's 11-word loop through &loc_14 + 4 (0x58 bytes), which lands in loc_18 only in retail's frame: on the host it overruns loc_14 (a stack overrun) and loc_18 stays unset. Fix = host arm `loc_18 = *(FontDrawPacket *)(&lbl_1_rodata_26F8)` (P4_sweep.patch), held for the owner's go AND until the host size of lbl_1_rodata_26F8 is confirmed (retail 0x58, the copy reads sizeof(FontDrawPacket) = 0x68: a read past the object if the host definition is the retail size, class M-043)."
+ }
+]
