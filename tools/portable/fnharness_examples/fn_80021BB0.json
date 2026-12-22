@@ -1,0 +1,60 @@
+{
+ "name": "fn_80021BB0",
+ "about": "M-173: under PAL the host handed the USA DSP microcode image (lbl_80126240, 7,968 bytes) to the DSP; PAL's image is another build, lbl_80128B00 (7,872 bytes, dol/data/regional/lbl_80128B00_palonly.c), and the task length word (lbl_801A64F0[0], 0x1EC0 in the PAL fragment) already counts the PAL image. The harness compiles the function text with -DVERSION_GFZP01 and prints which image the DSP task points at. Old text (--rev HEAD): image=usa. Not executed on hardware.",
+ "cflags": ["-O2", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-fsigned-char", "-DVERSION_GFZP01"],
+ "targets": [
+  {
+   "label": "AXOut.c",
+   "file": "src/dol/ax/AXOut.c",
+   "start": "^void fn_80021BB0\\(void\\) \\{",
+   "end": "^\\}$"
+  },
+  {
+   "label": "AXOut_pal66_r1.c",
+   "file": "src/dol/ax/regional/AXOut_pal66_r1.c",
+   "start": "^void fn_80021BB0\\(void\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint16_t u16; typedef uint8_t u8; typedef uintptr_t uptr;",
+   "typedef struct { u32 unk780; u32 unk784; u32 unk788; uptr unk78c; u32 unk790; u32 unk794; uptr unk798; u32 unk79c; u32 unk7a0; u16 unk7a4; u16 unk7a6; uptr unk7a8; uptr unk7ac; uptr unk7b0; uptr unk7b4; } State;"
+  ],
+  "globals": [
+   "static State task; static u8 dram[16];",
+   "#define AXOUT_STATE (&task)",
+   "#define AXOUT_DRAM_IMAGE ((uptr)dram)",
+   "u8 lbl_80126240[7968]; u8 lbl_80128B00[7872];",
+   "u16 lbl_801A64F0[4] = {0x1EC0, 0, 0, 0};",
+   "volatile s32 lbl_801A6B24; u32 lbl_801A6B28; u8 lbl_801A6B30[16];"
+  ],
+  "stubs": [
+   "void fn_80021B20(void) {} void fn_80021B2C(void *t) {} void cbForCancelAllSync(void) {}",
+   "void OSInitThreadQueue(void *q) {} s32 fn_80028DD0(void) { return 1; } void DSPInit(void) {}",
+   "void DSPAddTask(void *t) { lbl_801A6B24 = 1; /* the DSP callback that ends the wait */ }"
+  ]
+ },
+ "main": [
+  "    fn_80021BB0();",
+  "    const char *which = task.unk78c == (uptr)lbl_80128B00 ? \"pal\" : task.unk78c == (uptr)lbl_80126240 ? \"usa\" : \"other\";",
+  "    printf(\"image=%s len=%u\\n\", which, task.unk790);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "pal image",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "image=pal len=7872"
+    ]
+   }
+  }
+ ]
+}

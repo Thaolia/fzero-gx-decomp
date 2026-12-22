@@ -26152,6 +26152,23 @@
   },
   {
     "module": "main",
+    "source": "dol/data/regional/lbl_80128B00_palonly.c",
+    "symbols": [
+      "lbl_80128B00"
+    ],
+    "status": "matching",
+    "data": true,
+    "mw_version": null,
+    "extra_cflags": [],
+    "matching_for": [
+      "GFZP01"
+    ],
+    "pal_split": [
+      "\t.data       start:0x80128B00 end:0x8012A9C0 align:8"
+    ]
+  },
+  {
+    "module": "main",
     "source": "dol/data/regional/lbl_801A6BA0_pal55.c",
     "symbols": [
       "lbl_801A6BA0"

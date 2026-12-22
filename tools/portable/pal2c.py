@@ -75,7 +75,7 @@ DATA_HOST_DEFINED = {"lbl_1_data_41AF8": "sel_static_disp.c", "lbl_1_data_41B1C"
                      "lbl_1_data_41E1C": "sel_static_disp.c", "lbl_1_data_41E24": "sel_static_disp.c", "lbl_1_data_42118": "sel_static_disp.c"}
 # pal_split data fragments written by hand as typed C (the generator writes name text as u32 words, which the little-endian host reads
 # reversed): --regen / --check leave them alone, hostbytes.py is their check
-HAND_TYPED = {"rel/main_rel/data/regional/lbl_1_data_820_palonly.c"}
+HAND_TYPED = {"rel/main_rel/data/regional/lbl_1_data_820_palonly.c", "dol/data/regional/lbl_80128B00_palonly.c"}
 # switch jump tables: code addresses of the PAL text, read by no host C (the host switches natively): MWCC only
 DATA_MWCC_ONLY = {"jumptable_1_data_41AD0", "jumptable_1_data_4AD7C", "jumptable_1_data_41DF0", "jumptable_1_data_4BFD0", "jumptable_1_data_4BFF0",
                   "jumptable_1_data_4C010"}

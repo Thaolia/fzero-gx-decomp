@@ -57,6 +57,10 @@ typedef struct {
 
 extern u32 lbl_8015FF00[];
 extern u8 lbl_80126240[7968];
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's DSP microcode image (7,872 bytes against USA's 7,968): dol/data/regional/lbl_80128B00_palonly.c. */
+extern u8 lbl_80128B00[7872];
+#endif
 extern u32 lbl_80160500[480];
 #ifdef __MWERKS__
 extern u8 lbl_80160C80[16544];
@@ -126,7 +130,11 @@ void cbForCancelAllSync(void);
 void fn_80021BB0(void) {
     State *state = AXOUT_STATE;
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    state->unk78c = (uptr)lbl_80128B00;
+#else
     state->unk78c = (uptr)lbl_80126240;
+#endif
     state->unk790 = lbl_801A64F0[0];
     state->unk794 = 0;
     state->unk798 = AXOUT_DRAM_IMAGE;

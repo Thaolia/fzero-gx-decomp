@@ -402,7 +402,8 @@ def selftest(root):
             ("coli_build_object_cells", 4, "the grid cell count of an object is a 64-bit product: a wrapped count is refused"),
             ("fn_8000613C", 2, "the glyph block is cleared on the host before fn_8000D1F0 ORs the glyph into it"),
             ("lbl_8_data_318", 2, "the PAL scene table names fn_8_1400 in the intro slot, in title.c and in the fragment"),
-            ("lbl_8_data_62D0", 1, "the title text table is defined once for the PAL host, by title_pal46_regional.c")):
+            ("lbl_8_data_62D0", 1, "the title text table is defined once for the PAL host, by title_pal46_regional.c"),
+            ("fn_80021BB0", 2, "the PAL host loads PAL's 7,872-byte DSP image lbl_80128B00, not USA's lbl_80126240")):
         fx = FIXTURES / (name + ".json")
         try:
             res = run_spec(load_spec(fx), root)
