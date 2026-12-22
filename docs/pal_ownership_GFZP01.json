@@ -6,7 +6,7 @@
 "equivalent":2232,
 "foreign_only":6,
 "listed":1230,
-"local_state":74,
+"local_state":64,
 "multiply_defined":3596,
 "only_definer":1913,
 "owner_no_object":17,
@@ -652,7 +652,6 @@
 "basis":"only_definer",
 "definers":["3463:c"],
 "equivalent":true,
-"local_state":true,
 "pick":3463,
 "referenced_by":1
 },
@@ -660,7 +659,6 @@
 "basis":"listed",
 "definers":["3463:s","3075:o"],
 "equivalent":false,
-"local_state":true,
 "pick":3075,
 "read_in_definers":4,
 "referenced_by":1
@@ -676,7 +674,6 @@
 "basis":"listed",
 "definers":["3463:s","3076:o"],
 "equivalent":true,
-"local_state":true,
 "pick":3076,
 "referenced_by":0
 },
@@ -684,7 +681,6 @@
 "basis":"only_definer",
 "definers":["3463:c"],
 "equivalent":true,
-"local_state":true,
 "pick":3463,
 "referenced_by":1
 },
@@ -692,7 +688,6 @@
 "basis":"only_definer",
 "definers":["3463:c"],
 "equivalent":true,
-"local_state":true,
 "pick":3463,
 "referenced_by":1
 },
@@ -700,7 +695,6 @@
 "basis":"only_definer",
 "definers":["3463:c"],
 "equivalent":true,
-"local_state":true,
 "pick":3463,
 "referenced_by":0
 },
@@ -708,7 +702,6 @@
 "basis":"only_definer",
 "definers":["3463:c"],
 "equivalent":true,
-"local_state":true,
 "pick":3463,
 "referenced_by":1
 },
@@ -738,7 +731,6 @@
 "basis":"listed",
 "definers":["3463:s","3076:o"],
 "equivalent":false,
-"local_state":true,
 "pick":3076,
 "read_in_definers":10,
 "referenced_by":1
@@ -761,7 +753,6 @@
 "basis":"only_definer",
 "definers":["3463:c"],
 "equivalent":true,
-"local_state":true,
 "pick":3463,
 "referenced_by":2
 },
@@ -818,7 +809,6 @@
 "basis":"listed",
 "definers":["3463:s","3075:o"],
 "equivalent":true,
-"local_state":true,
 "pick":3075,
 "referenced_by":0
 },

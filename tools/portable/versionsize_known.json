@@ -14,6 +14,13 @@
    "key": "smaller-than-retail",
    "verdict": "harmless",
    "why": "an s16 index (host 2 bytes, USA's too). PAL's extent 0x384 (`.obj lbl_15_bss_154 .skip 0x384`, build/GFZP01/winning/asm/auto_05_00000000_bss.s:90) = 0x4D8 (lbl_15_bss_3F8 in PAL) - 0x154 = 2 + 2 pad + 7 rows * 128 (0x380): the growth is lbl_15_bss_158, whose PAL rows are 128 bytes against USA's 96 (7 * 96 = 0x2A0; the 0xE0 difference is 7 * 32). The retail PAL asm reaches lbl_15_bss_154 once, `lis r3, lbl_15_bss_154@ha; sth r0, lbl_15_bss_154@l(r3)` (offset 0, fn_15_4568), no `lbl_15_bss_154+N`. winning.c keeps PAL's 128-byte rows for the host under another name (`winning_pal_rows`, RESULT_LABEL_SIZE 50, comment at winning.c:236); the 96-byte lbl_15_bss_158 is defined by this fragment (pal_ownership: one definer, `referenced_by` 0) and by winning_pal46/64w_regional.c, and the PAL fragments name it only in declarations and a one-byte sink (`*(u8 *)&`, pal46:816, pal64w:570); winning.c's own uses are renamed to `winning_pal_rows` by the PAL arm (#define at winning.c:240). lbl_15_bss_154 itself is assigned and compared as a scalar (winning.c:2562, 2916-2938; winning_pal64w_regional.c:2029)"
+  },
+  {
+   "file": "rel/movie/movie_pal64w_regional.c",
+   "fn": "lbl_5_data_40",
+   "key": "smaller-than-usa",
+   "verdict": "harmless",
+   "why": "the same-as-usa rule does not hold byte for byte, and the difference is the same functions under PAL's names. USA's retail object and PAL's (both 0x13CC, the first 0xE0 bytes are the four MovieTask rows this file defines at :512) differ in exactly three relocation words: 0x4C fn_5_6E8 -> PAL fn_5_710, 0x50 fn_5_7A0 -> fn_5_7E4, 0x7C fn_5_4C8 -> fn_5_4E4 (PAL's code is laid out differently; the USA name has no line in PAL's symbols.txt). The PAL host table (movie_pal64w_regional.c:514, :515) names fn_5_6E8, fn_5_7A0 and fn_5_4C8, and those three are defined only by this same file with PAL's bodies (docs/pal_ownership_GFZP01.json defs: only_definer, file 3575 = rel/movie/movie_pal64w_regional.c, lines 740, 776, 658; the bodies carry the PAL fn_5_710 / fn_5_7E4 behaviour: comments at :757 and :825). Every other word of the 5068 bytes is equal, relocation words compared by target name. Not executed on hardware"
   }
  ]
 }

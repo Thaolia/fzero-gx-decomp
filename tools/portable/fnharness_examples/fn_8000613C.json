@@ -1,0 +1,56 @@
+{
+ "name": "fn_8000613C",
+ "about": "PROPOSED (N9, round 19): the PAL disc-message glyph preload. fn_8000D1F0 ORs each glyph into the 0x120-byte block OSAllocFromArenaLo hands out (`*dst |= ...`, OSFont.c:340), which nothing cleared: on a host whose arena is not zero the glyph images carry the old bytes. The host-only memset after the allocation fixes it; the `nomemset` variant is the text without it. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "pal",
+   "file": "src/dol/av/game_main_disc.c",
+   "start": "^void fn_8000613C\\(void\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "string.h"],
+  "types": [
+   "typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int32_t s32; typedef int16_t s16; typedef uintptr_t uptr;",
+   "typedef struct { void *image; u16 code; u16 width; } FontGlyph;",
+   "typedef struct StringGroup { u8 **lines; s32 numStrings; } StringGroup;",
+   "typedef struct OSFontHeader { u16 fontType; } OSFontHeader;"
+  ],
+  "globals": [
+   "static u8 arena_mem[0x2000] __attribute__((aligned(32)));",
+   "static u8 *arena_lo = arena_mem, *arena_hi = arena_mem + sizeof arena_mem;",
+   "static u8 txt[] = \"AB\"; static u8 *lines0[] = { txt };",
+   "static StringGroup pal_disc_messages[5][6] = { { { lines0, 1 } } };",
+   "StringGroup *lbl_801A66F4; u32 lbl_801A66F0; s16 lbl_801A66EC; FontGlyph lbl_8015B940[128];"
+  ],
+  "stubs": [
+   "void *OSGetArenaHi(void) { return arena_hi; }",
+   "void OSSetArenaHi(void *p) { arena_hi = p; }",
+   "void *OSAllocFromArenaHi(u32 size, u32 align) { arena_hi = (u8 *)((uptr)arena_hi & ~(uptr)(align - 1)) - size; return arena_hi; }",
+   "void *OSAllocFromArenaLo(u32 size, u32 align) { u8 *p = (u8 *)(((uptr)arena_lo + align - 1) & ~(uptr)(align - 1)); arena_lo = p + size; return p; }",
+   "u32 fn_8000CEBC(OSFontHeader *f, void *temp) { return 1; }",
+   "s32 fn_80006334(u8 *p) { return 0; }",
+   "/* the real fn_8000D1F0 ORs the glyph's texels into the image */",
+   "char *fn_8000D1F0(char *s, void *image, s32 pos, s32 stride, s32 *width) { for (int i = 0; i < 0x120; i++) ((u8 *)image)[i] |= 0x05; *width = 7; return s + 1; }",
+   "void DCStoreRange(void *p, u32 n) {}"
+  ]
+ },
+ "main": [
+  "    memset(arena_mem, 0xA0, sizeof arena_mem);",
+  "    fn_8000613C();",
+  "    int bad = 0, glyphs = 0;",
+  "    for (int g = 0; g < lbl_801A66EC; g++) { glyphs++; u8 *im = lbl_8015B940[g].image; for (int i = 0; i < 0x120; i++) if (im[i] != 0x05) bad++; }",
+  "    printf(\"glyphs=%d wrong_bytes=%d\\n\", glyphs, bad);",
+  "    return 0;"
+ ],
+ "variants": {
+  "nomemset": {
+   "strip": ["#ifndef __MWERKS__\\n[^\\n]*\\n#endif\\n"]
+  }
+ },
+ "runs": [
+  {"name": "cleared", "args": [], "expect": {"exit": 0, "stdout": ["glyphs=2 wrong_bytes=0"]}},
+  {"name": "nomemset", "variant": "nomemset", "args": [], "expect": {"exit": 0, "stdout": ["glyphs=2 wrong_bytes=576"]}}
+ ]
+}

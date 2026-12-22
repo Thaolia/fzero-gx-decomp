@@ -1,0 +1,140 @@
+{
+ "name": "coli_share_capacity",
+ "about": "Round 19 (lot N3): the size of the stcoli.c share table (coli_build_host, `u32 cap = 16; while (cap < ...) cap <<= 1; COLI_NEW(cap, ColiShare)`). The bound summed three u32 products (`(u32)sub54Count * 8` with sub54Count an s32 read from the file, groups, effectRefs): a negative sub54Count read as 4G, and a count of 0x20000001 wrapped to 8; once the bound passed 2^31 the doubling reached 0 and `cap < bound` held forever (a hang), and COLI_NEW takes an s32. The text now sums in 64 bits, clamps a negative sub54Count like groupCount, and refuses (OSPanic, like coli_host_alloc) a table over 2^27 slots, the last that fits the allocator (16-byte ColiShare, u32 size). The runner extracts the whole of coli_build_host and the `capblock` variant strips everything around the block under test (the file reads before it and the record builders after it) plus the `effectRefs` local, replaced by a u64 global here: the real local is u32 on the old text and u64 on the new one, so the effectRefs run exercises the product and not that declaration. `--rev HEAD` is the old text: negative-sub54 and big-effect-refs must time out there, wrap-sub54 must print `cap 16` instead of panicking. The real range is far below the bound (a course holds a few hundred sub54 records, one per placed object: the representative run). Not executed on hardware.",
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "timeout": 3,
+ "targets": [
+  {
+   "label": "stcoli",
+   "file": "src/rel/main_rel/stcoli.c",
+   "start": "^static void coli_build_host\\(void \\*disc, u32 size\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef signed int s32; typedef unsigned int u32; typedef unsigned long long u64;",
+   "typedef struct ColiDiscHeader { u32 sub54; } ColiDiscHeader;",
+   "typedef struct ColiHeader { s32 sub54Count; s32 groupCount; } ColiHeader;",
+   "typedef struct ColiShare { u32 key; void *val; } ColiShare;",
+   "#define DU(field) (field)",
+   "#define COLI_NEW(count, type) ((type *)coli_host_alloc((count), sizeof(type)))"
+  ],
+  "globals": [
+   "static ColiShare *stcoli_share;",
+   "static u32 stcoli_share_mask;",
+   "static ColiHeader *dst;",
+   "static u64 effectRefs;"
+  ],
+  "stubs": [
+   "/* the allocator the text calls: what it is asked for is what is printed */",
+   "static void *coli_host_alloc(s32 count, u32 size) { printf(\"cap %d size %u\\n\", count, size); return malloc(16); }",
+   "void OSPanic(const char *file, int line, const char *msg, ...) { printf(\"panic: %s\\n\", msg); exit(3); }"
+  ]
+ },
+ "main": [
+  "    static ColiDiscHeader hdr; static ColiHeader h;",
+  "    hdr.sub54 = (u32)strtoul(argv[1], NULL, 0);",
+  "    h.sub54Count = (s32)strtoul(argv[2], NULL, 0);",
+  "    h.groupCount = (s32)strtoul(argv[3], NULL, 0);",
+  "    effectRefs = strtoull(argv[4], NULL, 0);",
+  "    dst = &h;",
+  "    coli_build_host(&hdr, 0);",
+  "    printf(\"mask 0x%x\\n\", stcoli_share_mask);",
+  "    return 0;"
+ ],
+ "variants": {
+  "capblock": {
+   "strip": [
+    "\\n    ColiHeader \\*dst;",
+    "\\n    u(?:32|64) effectRefs = 0;[^\\n]*",
+    "\\n    stcoli_disc = disc;.*?(?=\\n    if \\(DU\\(src->sub54\\) != 0 \\|\\| effectRefs != 0\\) \\{)",
+    "\\n    if \\(DU\\(src->sub54\\) != 0\\) \\{\\n        const ColiDiscSub54.*(?=\\n\\}$)"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "representative",
+   "variant": "capblock",
+   "args": ["0x4000", "300", "40", "100"],
+   "expect": {
+    "exit": 0,
+    "stdout": ["cap 4096 size 16", "mask 0xfff"],
+    "stdout_absent": ["panic"]
+   }
+  },
+  {
+   "name": "no-records",
+   "variant": "capblock",
+   "args": ["0", "0", "0", "5"],
+   "expect": {
+    "exit": 0,
+    "stdout": ["cap 64 size 16", "mask 0x3f"]
+   }
+  },
+  {
+   "name": "negative-sub54",
+   "variant": "capblock",
+   "args": ["0x4000", "-1", "0", "0"],
+   "expect": {
+    "exit": 0,
+    "stdout": ["cap 16 size 16", "mask 0xf"],
+    "stdout_absent": ["panic"]
+   }
+  },
+  {
+   "name": "wrap-sub54",
+   "variant": "capblock",
+   "args": ["0x4000", "0x20000001", "0", "0"],
+   "expect": {
+    "exit": 3,
+    "stdout": ["panic: collision share table does not fit"],
+    "stdout_absent": ["cap 16"]
+   }
+  },
+  {
+   "name": "big-groups",
+   "variant": "capblock",
+   "args": ["0x4000", "0", "0x7FFFFFFF", "0"],
+   "expect": {
+    "exit": 3,
+    "stdout": ["panic: collision share table does not fit"],
+    "stdout_absent": ["mask"]
+   }
+  },
+  {
+   "name": "big-effect-refs",
+   "variant": "capblock",
+   "args": ["0x4000", "0", "0", "0x20000000"],
+   "expect": {
+    "exit": 3,
+    "stdout": ["panic: collision share table does not fit"],
+    "stdout_absent": ["mask"]
+   }
+  },
+  {
+   "name": "largest-table",
+   "variant": "capblock",
+   "args": ["0x4000", "0x1000000", "0", "0"],
+   "expect": {
+    "exit": 0,
+    "stdout": ["cap 134217728 size 16", "mask 0x7ffffff"],
+    "stdout_absent": ["panic"]
+   }
+  }
+ ]
+}

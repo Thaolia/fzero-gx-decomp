@@ -65,9 +65,20 @@ u8 GameChoice : FZGX_ADDR_GameChoice;
 u16 __OSWirelessPadFixMode : FZGX_ADDR___OSWirelessPadFixMode;
 #endif
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL host: the PAD type words and the origin records are the objects lbl_8015D0B0 (16 bytes, the Type of each channel) and lbl_8015D0C0 (64 bytes: four 12-byte
+ * Origin records, then four words at +0x30), defined once by dol/data/regional/lbl_8015CF68_pal55_r1.c. A static copy per fragment would be written by one
+ * fragment (PADTypeAndStatusCallback, UpdateOrigin, the SITransfer receive buffers) and read as zeros by another (SPEC2_MakeStatus, PADRead) */
+FZGX_OWNER(lbl_8015D0B0);
+FZGX_OWNER(lbl_8015D0C0);
+#define lbl_8015D0B0 ((u32 *)lbl_8015D0B0__fzgx_owner)
+#define lbl_8015D0C0__fzgx_offset_0 ((PADStatus *)lbl_8015D0C0__fzgx_owner)
+#define lbl_8015D0C0__fzgx_offset_30 ((u32 *)(lbl_8015D0C0__fzgx_owner + 0x30))
+#else
 static u32 lbl_8015D0B0[4];
 static PADStatus lbl_8015D0C0__fzgx_offset_0[4];
 static u32 lbl_8015D0C0__fzgx_offset_30[4];
+#endif
 
 void *memset(void *dst, int val, unsigned long size);
 void OSRegisterVersion(const char *id);

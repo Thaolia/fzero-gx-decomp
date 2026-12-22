@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """usabytes_audit.py: for the data names a USA-only member defines, compare the USA bytes with the PAL bytes (M-164, residue of the PAL link).
 
-  python3 tools/portable/usabytes_audit.py [--module main_rel] [--member SUBSTR] [--out FILE.json] [--rows] [--unread] [--pal-build DIR] [--usa-build DIR]
+  python3 tools/portable/usabytes_audit.py [--module main_rel] [--member SUBSTR] [--out FILE.json] [--rows] [--unread] [--differs] [--pal-build DIR] [--usa-build DIR]
   python3 tools/portable/usabytes_audit.py --selftest
 
 The Switch port links PAL from the PAL fragments plus the USA objects the PAL build does not compile (the "USA fallback" members: the compile files of
@@ -14,7 +14,9 @@ under a PAL name. This tool says, for each such data name, whether that is harml
   residue     the name is in no unit of docs/pal_fallback_units.json and no PAL compile file defines it on the host: `pal_definer` is true when the name
               has a row in `defs` of docs/pal_ownership_GFZP01.json, or its module `owners` list it and `listed_not_defined` does not (a single owner
               that defines it has no `defs` row: the port's "no definer in defs" count includes those, they are NOT residue). Residue = the USA
-              member's bytes are the only host definition (`pal_definer` false)
+              member's bytes are the only host definition (`pal_definer` false). `pal_definer` also counts a definition `T obj __asm__("lbl_x") = ..;` of a file compiled for GFZP01 (class 42: the label is the
+              defined name, load.c's `load_run`; `asm_label_definers`; the table `defs` joins by the C name and has no row for it): the row says `pal_definer_by` `asm_label`
+              and the files. A preprocessor arm is not evaluated: a definition only in an arm PAL does not compile still counts
   USA / PAL   address and size from the retail split objects (build/GFZE01/<module>/obj, build/GFZP01/<module>/obj: dtk's objects hold the bytes and
               the relocations) and the address from symbols.txt; PAL lines carry no size, the object does
   verdict     no_pal_symbol  the name is not in PAL's symbols.txt (USA-only name)
@@ -35,6 +37,13 @@ under a PAL name. This tool says, for each such data name, whether that is harml
               delta; `agrees` is true when the previous or next name has the same delta, false for a name whose delta stands alone (not shifted
               with its neighbours: PAL may keep another object under that name)
 
+--differs (round 19, M-164): READ-DIFFERS lines for every name the PAL link takes from the USA member (no PAL compile file defines it: `pal_definer` false) whose bytes,
+size or section differ from PAL's object and that a PAL-compiled file names (`pal_readers` > 0), the names of the fallback report included. `--rows` lists residue
+names only, and a name that sits in a unit of docs/pal_fallback_units.json is not residue: M-164's `lbl_1_data_7C0` (the submode table, 200 entries of 0x2C bytes
+in USA against PAL's 201) was in the report as `data/unknown, bytes are not compared` and no listing of this tool showed it. The count on HEAD is printed on the last line;
+each row is a USA object under a PAL name that PAL code reads at another size or content: read them, none of them is triaged by the tool.
+`--pal-build` defaults to this tree's build/GFZP01 when it holds <module>/obj, else to the checkout a work copy was made from (its `orig` link points into it; read only).
+
 --out writes {tool_version, summary, members[], names[]} as JSON (every name, with the residue flag); stdout prints the per-member table
 (--rows also prints one line per residue name that is not `equal`, with its reader count). The tool writes only --out (the selftest also rewrites its small fixture objects under the ignored
 .fzgx/portable/usabytes_selftest/) and exits 0 when it ran (a missing input is an error exit). It reads build/GFZP01/<module>/obj, which a work copy lacks: --pal-build takes the main tree (read-only). `--selftest` runs synthetic
@@ -44,6 +53,7 @@ import collections
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -364,6 +374,60 @@ def pal_compile_texts():
     return {f: (ROOT / "src" / f).read_text(errors="replace") for f in sorted(files) if (ROOT / "src" / f).exists()}
 
 
+ASM_LABEL = re.compile(r'__asm__\s*\(\s*"(?P<label>[A-Za-z_]\w*)"\s*\)')
+DECLARED = re.compile(r"([A-Za-z_]\w*)\s*(?:\[[^\[\]]*\]\s*)*\Z")
+
+
+DECL_BRACKETS = re.compile(r"\[[^\[\]]*\]|__attribute__.*")
+
+
+def asm_declared(line):
+    """[(declared C name, label)] of the `NAME[..] __asm__("label")` declarators of one line (the text before the asm is cut at its last 200 characters: a linear scan)"""
+    out = []
+    for m in ASM_LABEL.finditer(line):
+        d = DECLARED.search(line[max(0, m.start() - 200):m.start()])
+        if d:
+            out.append((d.group(1), m.group("label")))
+    return out
+
+
+def asm_label_definers(texts):
+    """{label: [file]} of the objects a file of `texts` ({file: source}) DEFINES under a retail symbol name: `T obj __asm__("lbl_x") = ..;` (the label is the
+    defined name, class 42: load.c's `load_run`) or `extern T alias __asm__("lbl_x"); ... T alias = ..;` (the later definition inherits the label). The ownership
+    table has no `defs` row for them (its generator joins by the C name). A declaration with `extern`, a function declaration and a `static` object define no
+    global symbol, and a comment is no text. Preprocessor arms are not evaluated: a definition only in an arm another version compiles still counts."""
+    out = collections.defaultdict(set)
+    for f, text in texts.items():
+        if "__asm__" not in text:
+            continue
+        lines = COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text).splitlines()
+        alias = {}
+        for ln in lines:
+            head = ln.lstrip()
+            if "__asm__" not in ln or head.startswith("static"):
+                continue
+            for name, label in asm_declared(ln):
+                if head.startswith("extern"):
+                    alias[name] = label
+                else:
+                    out[label].add(f)
+        if not alias:
+            continue
+        for ln in lines:
+            # a definition starts in column 0 with a type and names the alias last before `=` / `;` (an indented `alias = 1;` inside a function is a use)
+            if not ln[:1].isalpha() and ln[:1] != "_" or ln.startswith(("extern", "static")):
+                continue
+            head = DECL_BRACKETS.sub("", ln.split("=")[0].split(";")[0]).split()
+            if len(head) > 1 and "(" not in head[-1] and head[-1].lstrip("*") in alias:
+                out[alias[head[-1].lstrip("*")]].add(f)
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def is_pal_definer(module, name, defs, owners, not_defined, asm_defs):
+    """true when a PAL file defines `name`: a `defs` row, an owner that defines it, or a definition under that name as an `__asm__` label"""
+    return name in defs or (name in owners and "%s:%s" % (module, name) not in not_defined) or name in asm_defs
+
+
 def member_names(obj_path):
     """[(name, section)] global data definitions of one MWCC member object"""
     e = _elfmini.Elf(obj_path)
@@ -379,6 +443,8 @@ def run(modules, usa_build, pal_build, member_filter=None, ownership=None, fallb
     fb = json.loads(Path(fallback or ROOT / "docs/pal_fallback_units.json").read_text())
     fb_names = {(u["module"], s["name"]) for u in fb["units"] for s in u["symbols"]}
     not_defined = set(own["listed_not_defined"])
+    texts = pal_compile_texts() if texts is None else texts
+    asm_defs = asm_label_definers(texts)
     members = []
     names = []
     missing = []
@@ -422,7 +488,10 @@ def run(modules, usa_build, pal_build, member_filter=None, ownership=None, fallb
                         ps = {"sec": us["sec"], "addr": hit[0][4], "size": hit[0][3], "generated": True}
                 row = {"name": name, "member": f, "sec": u["sec"], "usa_addr": us["addr"], "size": u["size"],
                        "in_fallback_units": (m, name) in fb_names,
-                       "pal_definer": name in own["defs"] or (name in owners and "%s:%s" % (m, name) not in not_defined)}
+                       "pal_definer": is_pal_definer(m, name, own["defs"], owners, not_defined, asm_defs)}
+                if name in asm_defs and not (name in own["defs"] or name in owners):
+                    row["pal_definer_by"] = "asm_label"
+                    row["pal_definer_files"] = asm_defs[name][:3]
                 row["residue"] = not (row["in_fallback_units"] or row["pal_definer"])
                 # the port's own population: no unit of the fallback report, no row in `defs` (a single owner has none), a PAL symbols.txt line
                 row["port_pop"] = not (row["in_fallback_units"] or name in own["defs"]) and name in pal_sym
@@ -453,7 +522,7 @@ def run(modules, usa_build, pal_build, member_filter=None, ownership=None, fallb
             members.append({"module": m, "file": f, "object": str(obj.relative_to(usa_build)) if usa_build else str(obj), "units": len(srcs), "names": len(rows),
                             "residue": sum(1 for r in rows if r.get("residue")), "verdicts": dict(cnt), "residue_verdicts": dict(rc),
                             "deltas": {("%+d" % d): n for d, n in sorted(deltas.items())}})
-    readers = pal_reader_index({r["name"] for r in names}, pal_compile_texts() if texts is None else texts)
+    readers = pal_reader_index({r["name"] for r in names}, texts)
     for r in names:
         r["pal_readers"] = len(readers[r["name"]])
         r["pal_reader_files"] = readers[r["name"]][:3]
@@ -470,7 +539,23 @@ def run(modules, usa_build, pal_build, member_filter=None, ownership=None, fallb
     return {"tool_version": TOOL_VERSION, "summary": summary, "members": members, "names": names}
 
 
-def table(rep, rows=False, unread=False):
+def find_pal_build(root, modules):
+    """build/GFZP01 holding <module>/obj: the tree's own, else the checkout a work copy was made from (its `orig` link points into it; read only), else None"""
+    root = Path(root)
+    for b in (root / "build/GFZP01", (root / "orig").resolve().parent / "build/GFZP01"):
+        if all((b / m / "obj").is_dir() for m in modules):
+            return b
+    return None
+
+
+def read_differs(names):
+    """the names the PAL link takes from the USA member (no PAL compile file defines them) that differ from PAL's object and that a file compiled for GFZP01 names:
+    the in-fallback-unit names too, which `--rows` leaves out (the fallback report says `unknown, bytes are not compared`: M-164's `lbl_1_data_7C0`, 200 USA entries
+    of 0x2C bytes against PAL's 201, was one of them and nothing listed it)"""
+    return [r for r in names if not r.get("pal_definer") and r["verdict"] in ("size_differs", "bytes_differ", "section_differs", "no_pal_object") and r.get("pal_readers")]
+
+
+def table(rep, rows=False, unread=False, differs=False):
     out = []
     s = rep["summary"]
     if s["pal_tree_missing_fragments"]:
@@ -495,6 +580,13 @@ def table(rep, rows=False, unread=False):
             if r.get("residue") and r["verdict"] != "equal" and (not unread or not r["pal_readers"]):
                 out.append("%s %-28s %s usa %05X pal %s readers %d %s" % (r["member"].split("/")[-1][:24], r["name"], r["verdict"], r.get("usa_addr", 0),
                            "%05X" % r["pal_addr"] if "pal_addr" in r else "-", r["pal_readers"], json.dumps(r.get("diff", ""), separators=(",", ":"))))
+    if differs:
+        out.append("")
+        hit = read_differs(rep["names"])
+        for r in hit:
+            out.append("READ-DIFFERS %s %-28s %s usa 0x%X pal 0x%X readers %d %s%s" % (r["member"].split("/")[-1][:24], r["name"], r["verdict"], r.get("usa_size", r["size"]),
+                       r.get("pal_size", 0), r["pal_readers"], ",".join(r["pal_reader_files"][:2]), "  (in a fallback unit)" if r.get("in_fallback_units") else ""))
+        out.append("read-differs: %d name(s) the PAL link takes from the USA member, that differ from PAL's object and that PAL-compiled files name" % len(hit))
     return "\n".join(out)
 
 
@@ -627,8 +719,49 @@ def selftest():
         fails.append("pal_reader_index: want %s, got %s" % (want, got))
     if pal_reader_index(set(want), texts, by_substring=True) == want:
         fails.append("pal_reader_index: the substring mutant agrees with the word search (the cases cannot tell them apart)")
+    # --differs: a name in a fallback unit (not residue) that differs and is read is listed; a PAL-defined one, an equal one and an unread one are not
+    rows = [{"name": "a", "pal_definer": False, "in_fallback_units": True, "residue": False, "verdict": "size_differs", "pal_readers": 2},
+            {"name": "b", "pal_definer": True, "in_fallback_units": False, "residue": False, "verdict": "size_differs", "pal_readers": 2},
+            {"name": "c", "pal_definer": False, "in_fallback_units": False, "residue": True, "verdict": "equal", "pal_readers": 2},
+            {"name": "d", "pal_definer": False, "in_fallback_units": False, "residue": True, "verdict": "bytes_differ", "pal_readers": 0},
+            {"name": "e", "pal_definer": False, "in_fallback_units": False, "residue": True, "verdict": "bytes_differ", "pal_readers": 1},
+            {"name": "f", "pal_definer": False, "in_fallback_units": False, "residue": True, "verdict": "no_pal_symbol", "pal_readers": 3}]
+    if [r["name"] for r in read_differs(rows)] != ["a", "e"]:
+        fails.append("read_differs: want a (in a fallback unit) and e (residue), got %s" % [r["name"] for r in read_differs(rows)])
+    if [r["name"] for r in rows if r.get("residue") and r["verdict"] != "equal" and r["pal_readers"]] == [r["name"] for r in read_differs(rows)]:
+        fails.append("read_differs: the residue-only listing (`--rows`) agrees with it, the in-fallback-unit case does not tell them apart")
+    # the PAL object tree of a work copy is its origin's (the `orig` link), the tree's own comes first
+    with tempfile.TemporaryDirectory() as tmp:
+        main_t, copy_t = Path(tmp) / "main", Path(tmp) / "copy"
+        (main_t / "build/GFZP01/main_rel/obj").mkdir(parents=True)
+        (main_t / "orig").mkdir()
+        (copy_t / "build/GFZP01").mkdir(parents=True)
+        (copy_t / "orig").symlink_to(main_t / "orig")
+        if find_pal_build(copy_t, ["main_rel"]) != main_t / "build/GFZP01":
+            fails.append("find_pal_build: a work copy without objects must read its origin's, got %s" % find_pal_build(copy_t, ["main_rel"]))
+        (copy_t / "build/GFZP01/main_rel/obj").mkdir(parents=True)
+        if find_pal_build(copy_t, ["main_rel"]) != copy_t / "build/GFZP01":
+            fails.append("find_pal_build: the tree's own objects come first")
+        if find_pal_build(copy_t, ["title"]) is not None:
+            fails.append("find_pal_build: a module neither tree has is None")
+    # class 42: a PAL object defined as `T name __asm__("lbl_x") = ..;` is defined under the LABEL; the old rule (a `defs` row or an owner of the label) misses it
+    texts = {"a.c": 'LoadRun load_run __asm__("lbl_1_bss_384C0");\nextern int ext_only __asm__("lbl_ext");\nstatic int st __asm__("lbl_st");\n'
+                    'void fn(void) __asm__("lbl_fn");\n/* int cm __asm__("lbl_cm"); */\nint ok[4] __asm__("lbl_arr") = {0};\n'
+                    '__declspec(section ".data") S slots[8] __asm__("lbl_1_bss_6C8EC") __attribute__((aligned(32)));\n'
+                    'void h(void) {\n    __asm__("nop");\n    ext_only = 1;\n}\n',
+             "b.c": 'extern char alias_a[8] __asm__("lbl_alias");\n__declspec(section ".data") T alias_a[8] __attribute__((aligned(8))) = {0};\n'
+                    'extern char use_only __asm__("lbl_use");\nvoid g(void) {\n    use_only = 1;\n}\nextern int via_ptr __asm__("lbl_ptr");\nint *p = &via_ptr;\n'}
+    want = {"lbl_1_bss_384C0": ["a.c"], "lbl_arr": ["a.c"], "lbl_1_bss_6C8EC": ["a.c"], "lbl_alias": ["b.c"]}
+    got = asm_label_definers(texts)
+    if got != want:
+        fails.append("asm_label_definers: want %s, got %s" % (want, got))
+    own_defs, own_owners = {}, {}
+    if is_pal_definer("main_rel", "lbl_1_bss_384C0", own_defs, own_owners, set(), {}):
+        fails.append("is_pal_definer: the old rule (no asm table) must say no for a name only an __asm__ label defines (the case cannot tell old from new)")
+    if not is_pal_definer("main_rel", "lbl_1_bss_384C0", own_defs, own_owners, set(), got) or is_pal_definer("main_rel", "lbl_ext", own_defs, own_owners, set(), got):
+        fails.append("is_pal_definer: a label defined by a PAL file is a definer, an extern-only label is not")
     print("usabytes_audit selftest: %d comparison cases (each also against the raw-bytes mutant), 3 target cases, shift runs, region delta, "
-          "stale and overlapping object lookup, PAL readers (word search and its substring mutant): %s" % (len(cases), "FAIL" if fails else "PASS"))
+          "stale and overlapping object lookup, PAL readers (word search and its substring mutant), `__asm__` label definers (class 42): %s" % (len(cases), "FAIL" if fails else "PASS"))
     for f in fails:
         print("  FAIL", f)
     return 1 if fails else 0
@@ -645,15 +778,17 @@ def main(argv):
     ap.add_argument("--out", help="write the JSON report here")
     ap.add_argument("--rows", action="store_true", help="also print one line per residue name that is not equal")
     ap.add_argument("--unread", action="store_true", help="print only the residue rows no file compiled for GFZP01 names")
+    ap.add_argument("--differs", action="store_true", help="also list (READ-DIFFERS) the names that differ from PAL's object and that a PAL-compiled file names, in-fallback ones too")
     ap.add_argument("--usa-build", default=str(ROOT / "build/GFZE01"))
-    ap.add_argument("--pal-build", default=str(ROOT / "build/GFZP01"), help="a build/GFZP01 that holds <module>/obj (the main tree, read-only, for a work copy)")
+    ap.add_argument("--pal-build", help="a build/GFZP01 that holds <module>/obj (default: this tree's, else the checkout a work copy was made from, read only)")
     ap.add_argument("--ownership", help="docs/pal_ownership_GFZP01.json (default)")
     ap.add_argument("--fallback-units", help="docs/pal_fallback_units.json (default)")
     a = ap.parse_args(argv[1:])
+    a.pal_build = a.pal_build or str(find_pal_build(ROOT, a.module or ["main_rel"]) or ROOT / "build/GFZP01")
     rep = run(a.module or ["main_rel"], a.usa_build, a.pal_build, a.member, a.ownership, a.fallback_units)
     if a.out:
         Path(a.out).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
-    print(table(rep, a.rows, a.unread))
+    print(table(rep, a.rows, a.unread, a.differs))
     return 0
 
 

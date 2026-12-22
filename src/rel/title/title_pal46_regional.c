@@ -654,6 +654,7 @@ char rgn_lbl_8_data_318[12] __attribute__((aligned(4))) = "sel50_60";
 extern void fn_8_2454(void);
 extern void fn_8_2494(void);
 extern void fn_8_24DC(void);
+extern void fn_8_1400(void);
 Data_lbl_8_data_318_pal lbl_8_data_318 __attribute__((aligned(8))) = {
 #else
 Data_lbl_8_data_318 lbl_8_data_318 __attribute__((aligned(8))) = {
@@ -672,7 +673,12 @@ Data_lbl_8_data_318 lbl_8_data_318 __attribute__((aligned(8))) = {
     fn_8_1F64,
     (u8 *)&lbl_8_data_2CC,
     fn_8_1344,
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL: the intro state is retail fn_8_1400 (title.c defines it host-only), fn_8_1394's twin with the timeline scaled to 50 Hz; same slot as in title.c */
+    (void (*)(void))fn_8_1400,
+#else
     (void (*)(void))fn_8_1394,
+#endif
     fn_8_1C08,
     (u8 *)&lbl_8_data_2D4,
     fn_8_1C0C,

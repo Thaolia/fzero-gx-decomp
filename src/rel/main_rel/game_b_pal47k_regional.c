@@ -70,8 +70,8 @@ void fn_1_412A0(u32 index);
 #if !FZGX_IN(0)
 __declspec(section ".fzgxpool")
 #endif
-void fn_1_40F54(u32 size) {
-    fn_1_48B0(size, 0x20);
+sptr fn_1_40F54(u32 size) {
+    return fn_1_48B0(size, 0x20);
 }
 #if !FZGX_IN(1)
 __declspec(section ".fzgxpool")

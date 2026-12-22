@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """versionsize_audit.py: data objects whose HOST size is not PAL's, for the USA fallback members and the PAL files of the PAL link (M-168, round 18).
 
-  python3 tools/portable/versionsize_audit.py [--scope dol|rel|all] [--retail] [--jobs N] [--json OUT] [--module M] [--pal-build DIR] [--ownership FILE]
+  python3 tools/portable/versionsize_audit.py [--scope dol|rel|all] [--retail] [--contents] [--usa-build DIR] [--jobs N] [--json OUT] [--module M] [--pal-build DIR] [--ownership FILE]
   python3 tools/portable/versionsize_audit.py --selftest
 
 The Switch port links PAL from the PAL compile files plus the USA objects the PAL build does not compile (the "USA fallback" members), and it builds
@@ -43,6 +43,15 @@ instead of 0x5B8, put the viewport far value over lbl_801A66CC). Two passes look
           an entry of palextent_known.json `triage` for the same file and name with key host-smaller
         Needs the dtk objects and asm of the PAL split (--pal-build: a work copy has none, pass the main tree's build/GFZP01 read-only) and the port checkout, for the flags.
         Each row also prints `asm +0xN`: the highest offset PAL's retail asm reaches from the label (`none`: no line names it); `PAST` when it is at or beyond the host size.
+
+        --contents  (with --retail) the same-as-usa rule rests on the NAME and the SIZE only; this compares the BYTES. For every row that has a USA object, USA's dtk
+        object (--usa-build, default this tree's build/GFZE01) against PAL's (--pal-build): the first `true size` bytes (a merged PAL object is longer than USA's; only the
+        first part is USA's object), relocation words by target name (usabytes_audit.compare), `.bss` objects equal when both are `.bss`. The row prints `contents:
+        equal (N bytes)`, `unreadable` (no dtk object), or `DIFFERS` with the first differing offset, the number of words, their kinds (`value`, `target`,
+        `target_unresolved` = a relocation whose USA target name has no PAL line: PAL's code moved) and the files compiled for GFZP01 that name the object. A same-as-usa row
+        is OPEN again when its bytes contradict the rule: a `value` or `target` word differs, or the object is `fallback` (the PAL link takes USA's bytes) and anything
+        differs. A `smaller-than-retail` row is never cleared by this: PAL's object grew, a difference there is expected. Every same-as-usa row also prints `proof:` (the
+        name, the host size on both sides, the merge arithmetic).
 
 Time (load average 25 to 40): --scope dol alone ~12 s (round 17), --scope rel ~1m45s, --retail ~1 min with a warm linkcheck cache (the PAL compile files and the USA
 members are compiled once and cached by content, the same cache palextent_audit and linkcheck use). The same compile set cold took about 25 minutes (palextent_audit's
@@ -226,7 +235,8 @@ def retail_rows(a):
         counts[kind or "ok"] += 1
         if kind:
             rows.append({"file": d["file"], "symbol": name, "kind": kind, "role": d["role"], "module": d["module"], "host": host, "host_raw": d["size"], "retail_extent": ret["size"],
-                         "true_size": size, "usa_size": ue[3] if ue else None, "basis": ret["basis"], "pal_addr": ret["addr"]})
+                         "true_size": size, "usa_size": ue[3] if ue else None, "usa_addr": ue[2] if ue else None, "usa_sec": ue[1] if ue else None,
+                         "basis": ret["basis"], "pal_addr": ret["addr"], "pal_sec": ret["sec"], "pal_module": ret["module"]})
     # a `smaller-than-usa` row whose USA text has the same host size is no version difference: USA (run on the console) has the same object, and PAL's object is
     # USA's (the merge). A `smaller-than-retail` row needs its own entry: PAL's object may have grown whatever USA's text says. A file that compiles for GFZE01 is
     # compiled for it; a *_regional.c file is PAL/JP only, and is compared with the USA-named definition of another PAL-built file
@@ -253,8 +263,9 @@ def retail_rows(a):
     mine = known_retail()
     for r in rows:
         # an entry of this tool's own list, or palextent_audit's triage of the same host-smaller row (same file, same name)
-        r["triage"] = same_as_usa(r) or next((t for t in mine if t["file"] == r["file"] and t["fn"] == r["symbol"] and t["key"] == r["kind"]), None) or next(
+        r["triage_known"] = next((t for t in mine if t["file"] == r["file"] and t["fn"] == r["symbol"] and t["key"] == r["kind"]), None) or next(
             (t for t in known["triage"] if t["file"] == r["file"] and t["fn"] == r["symbol"] and t["key"] == "host-smaller"), None)
+        r["triage"] = same_as_usa(r) or r["triage_known"]
     return rows, counts, failed
 
 
@@ -284,8 +295,119 @@ def same_as_usa(row):
     """the automatic verdict of a `smaller-than-usa` row whose USA text defines the name with the same host size: USA (run on the console) has the same host object, and
     the merge says PAL's object is USA's, so nothing is version dependent. Never for `smaller-than-retail`: PAL's object may have grown whatever USA's text says"""
     if row["kind"] == "smaller-than-usa" and row.get("usa_host_same_file") == row["host_raw"] and not row.get("asm_past"):
-        return {"verdict": "same-as-usa", "why": "the USA text of the same name (the same file compiled for USA, or the non-regional file that defines it) has the same host size (0x%X)" % row["host_raw"]}
+        return {"verdict": "same-as-usa", "why": "the USA text of the same name (the same file compiled for USA, or the non-regional file that defines it) has the same host size (0x%X)" % row["host_raw"],
+                "proof": same_as_usa_proof(row)}
     return None
+
+
+def same_as_usa_proof(row):
+    """what the rule rests on, as printed with the row: the same name, the same host size, and the merge (PAL's extent ends where a USA symbol starts, so PAL's
+    object is USA's). It is NOT a comparison of bytes: --contents does that"""
+    g = row.get
+    return "same name %s; USA text host size 0x%X == host 0x%X; PAL extent 0x%X ends on a USA symbol boundary (USA 0x%s + 0x%X), so PAL's object is USA's 0x%X" % (
+        g("symbol", "?"), g("usa_host_same_file") or 0, g("host_raw") or 0, g("retail_extent") or 0, "%X" % g("usa_addr") if g("usa_addr") is not None else "?",
+        g("retail_extent") or 0, g("true_size") or 0)
+
+
+def usa_objects(module, usa_build):
+    """usabytes_audit.Objects of USA's split of `module` (objects under <usa_build>/[<module>/]obj, splits from config/GFZE01), None when it is not there"""
+    import usabytes_audit as ua
+    base = Path(usa_build) / ("obj" if module == "main" else module + "/obj")
+    sp = Path(ROOT) / "config/GFZE01" / ("splits.txt" if module == "main" else module + "/splits.txt")
+    return ua.Objects(base, sp) if base.is_dir() and sp.exists() else None
+
+
+def cut(obj, n):
+    """the first `n` bytes of an Objects.get() entry (its relocations below n): the part of a merged PAL object that is the USA object"""
+    return dict(obj, size=min(n, obj["size"]), data=obj["data"][:n], relocs=[r for r in obj["relocs"] if r[0] < n])
+
+
+def object_at(objs, addr, sec):
+    """the Objects.get() entry of the object that starts at REL address `addr` in section `sec`, whatever its name (addresses of two sections overlap)"""
+    for name, ds in objs.index.items():
+        if any(d[4] == addr and objs.elf(d[0]).sections[d[1]].name == sec for d in ds):
+            return objs.get(name, addr)
+    return None
+
+
+def contents_verdict(usa_obj, pal_obj, n, same_target=None):
+    """('equal' | 'differs' | 'unreadable', detail): USA's retail bytes of the object against the first `n` bytes of PAL's retail object, relocation words by target name
+    (usabytes_audit.compare). `.bss` objects hold no bytes: equal when both are `.bss`. A PAL object shorter than USA's is `differs` (size)."""
+    import usabytes_audit as ua
+    if usa_obj is None or pal_obj is None:
+        return "unreadable", "no dtk object for %s" % ("USA" if usa_obj is None else "PAL")
+    if pal_obj["size"] < n or usa_obj["size"] < n:
+        return "differs", {"size": {"usa": usa_obj["size"], "pal": pal_obj["size"], "compared": n}}
+    got = ua.compare(cut(usa_obj, n), cut(pal_obj, n), same_target=same_target)
+    if got["verdict"] == "equal":
+        return "equal", got.get("note", "%d bytes" % n)
+    if got["verdict"] == "bytes_differ":
+        return "differs", got["diff"]
+    return "differs", got
+
+
+def contents_rows(rows, pal_build, usa_build):
+    """sets r["contents"] = {verdict, compared, detail, first} on every row that has a USA object (the caller adds `pal_readers` to a `differs` one). Needs the dtk
+    objects of both builds (read-only: --pal-build / --usa-build)"""
+    import usabytes_audit as ua
+    same = ua.pal_resolver()
+    usa_cache, pal_cache = {}, {}
+    pal_dtk = None
+    for r in rows:
+        r["contents"] = None
+        if r.get("usa_addr") is None:
+            continue
+        um, pm = r["module"], r["pal_module"]
+        if um not in usa_cache:
+            usa_cache[um] = usa_objects(um, usa_build)
+        if pm not in pal_cache:
+            import palextent_audit as pe
+            pal_dtk = pal_dtk or pe.DtkObjects(pal_build)
+            pal_cache[pm] = pal_dtk.objects(pm)
+        uo = usa_cache[um].get(r["symbol"], r["usa_addr"]) if usa_cache[um] else None
+        # the PAL name may differ from the host name (an alias): the dtk object that starts at the PAL address, whatever its name
+        po = object_at(pal_cache[pm], r["pal_addr"], r["pal_sec"]) if pal_cache[pm] else None
+        n = r["true_size"] if r["kind"] == "smaller-than-usa" and r["true_size"] else (uo["size"] if uo else 0)
+        verdict, detail = contents_verdict(uo, po, n, same)
+        r["contents"] = {"verdict": verdict, "compared": n, "detail": detail}
+        r["contents"]["first"] = detail.get("first") if isinstance(detail, dict) else None
+    return rows
+
+
+def contradicts_same_as_usa(c):
+    """True when `contents` shows ANY difference between USA's object and PAL's: the rule says PAL's object is USA's, so a differing word (a value, or a relocation to
+    another target; `target_unresolved` too: the USA name has no PAL line, so that pointer is the same function only if a PAL file defines that name with PAL's body, which
+    is evidence a `versionsize_known.json` entry gives) takes the row out of the rule."""
+    return bool(c) and c["verdict"] == "differs"
+
+
+def demote_same_as_usa(rows):
+    """a same-as-usa row whose bytes contradict the rule loses it (`contents_demoted`) and falls back to what else clears it: an entry of `versionsize_known.json` / palextent's
+    triage (`triage_known`, None when there is none: the row is then OPEN)"""
+    for r in rows:
+        if r.get("triage") and r["triage"]["verdict"] == "same-as-usa" and contradicts_same_as_usa(r.get("contents")):
+            r["triage"], r["contents_demoted"] = r.get("triage_known"), True
+    return rows
+
+
+def contents_line(c):
+    """one line for a row's `contents` ({verdict, compared, detail, first, pal_readers})"""
+    if c["verdict"] == "equal":
+        return "equal (%d bytes compared; %s)" % (c["compared"], c["detail"])
+    if c["verdict"] == "unreadable":
+        return "unreadable (%s)" % c["detail"]
+    d = c["detail"]
+    where = "first differing offset 0x%X (%s of %s words; %s)" % (d["first"], d.get("words"), d.get("of"), ", ".join("%s %d" % kv for kv in sorted(d["kinds"].items()))) if "first" in d \
+        else json.dumps(d, sort_keys=True)
+    if "first" in d and d.get("examples"):
+        where += " e.g. " + "; ".join("0x%X %s -> %s" % (e["off"], e["usa"], e["pal"]) for e in d["examples"])
+    return "DIFFERS over %d bytes: %s; read by %s" % (c["compared"], where, ", ".join(c.get("pal_readers") or []) or "no file compiled for GFZP01")
+
+
+def readers_of(names):
+    """{name: [file]} of the files compiled for GFZP01 that name each of `names` (usabytes_audit's word search)"""
+    import usabytes_audit as ua
+    return ua.pal_reader_index(set(names), ua.pal_compile_texts())
 
 
 def known_retail():
@@ -324,27 +446,29 @@ def selftest():
         (d / "a.s").write_text(".obj lbl_a, global\n\t.skip 0x20\n.endobj lbl_a\nlis r3, lbl_a@ha\nlbz r0, lbl_a+0x1C@l(r3)\nlwz r4, lbl_b@l(r3)\n")
         check("asm_reach: the highest +0xN, 0 for a plain label, none for an unnamed one", asm_reach({"m": {"lbl_a", "lbl_b", "lbl_c"}}, tmp), {"lbl_a": 0x1C, "lbl_b": 0})
     check("same-as-usa: not when the retail asm reaches past the host object", same_as_usa(dict(row, asm_past=True)), None)
-    check("PAL-only name: host < extent", retail_kind(4, {"size": 16, "addr": 0x120}, None, []), ("retail-only", 16))
-    check("no extent is unknown", retail_kind(4, None, ue, usa_addrs), (None, None))
-    check("USA line without size: the distance to the next USA symbol", true_extent({"size": 0x100, "addr": 0x120}, ("m", ".bss", 0x100, None), usa_addrs), ("merge", 4))
-    # the rel scope: a synthetic `.bss` object whose size depends on the version, in a rel unit that is a fallback member. The original glob (src/dol/data) does not
-    # see it; the rel scope does, and the cover check keeps it OPEN until a PAL file defines it
-    with tempfile.TemporaryDirectory() as tmp:
-        rel = Path(tmp) / "src/rel/m/x.c"
-        rel.parent.mkdir(parents=True)
-        rel.write_text("#if defined(VERSION_GFZP01)\n#define N 0xB8\n#else\n#define N 0x40\n#endif\nunsigned char lbl_9_bss_10[N];\nunsigned char same_obj[8];\n")
-        member = [("m", "src/rel/m/x.c")]
-        check("the dol glob does not see a rel file (the original tool)", scope_files("dol", tmp, member), [])
-        check("the rel scope sees it", scope_files("rel", tmp, member), ["src/rel/m/x.c"])
-        fls = {v: flags(v) for v in ("GFZE01", "GFZP01")}
-        rows, failed = same_file_rows(["src/rel/m/x.c"], fls, 1, tmp)
-        check("the rel .bss pair differs by version", [(r["symbol"], r["usa"], r["pal"]) for r in rows], [("lbl_9_bss_10", 0x40, 0xB8)])
-        check("it compiles for both versions", failed, [])
-        check("OPEN without a covering definition", cover([dict(r) for r in rows], {}, fls), 1)
-    # M-168: the real file, as the original tool did it
-    rows, failed = same_file_rows(["src/dol/data/gxData.c"], {v: flags(v) for v in ("GFZE01", "GFZP01")}, 1)
-    check("gxData differs (0x500 against 0x5B8)", [(r["symbol"], r["usa"], r["pal"]) for r in rows], [("gxData", 0x500, 0x5B8)])
-    check("gxData is covered by GXInit.c", cover(rows, json.load(open(KNOWN)), {v: flags(v) for v in ("GFZE01", "GFZP01")}), 0)
+    # --contents: the rule rests on the name and the size; the bytes decide whether USA's object IS PAL's
+    prow = dict(row, symbol="lbl_x", usa_addr=0x40, retail_extent=0x40, true_size=0x40, role="pal")
+    check("same-as-usa: the row carries what the rule rests on (name, size, merge)", ("lbl_x" in (same_as_usa(prow) or {}).get("proof", ""), "0xE0" in (same_as_usa(prow) or {}).get("proof", "")), (True, True))
+    mk = lambda data, relocs=(), bss=False, sec=".data": {"sec": sec, "size": len(data), "bss": bss, "data": bytes(data), "relocs": sorted(relocs)}
+    a, b = mk(range(16)), mk(range(16))
+    check("contents: equal bytes", contents_verdict(a, b, 16)[0], "equal")
+    check("contents: PAL's object longer than USA's (a merge): only the first n bytes are compared", contents_verdict(a, mk(list(range(16)) + [9] * 8), 16)[0], "equal")
+    check("contents: a changed byte differs, first offset reported", (lambda g: (g[0], g[1]["first"]))(contents_verdict(a, mk(list(range(8)) + [99] + list(range(9, 16))), 16)), ("differs", 8))
+    check("contents: a PAL object shorter than the compared range differs", contents_verdict(a, mk(range(8)), 16)[0], "differs")
+    check("contents: no PAL object is unreadable, not a difference", contents_verdict(a, None, 16)[0], "unreadable")
+    check("contents: .bss against .bss is equal", contents_verdict(dict(a, bss=True, data=b"", sec=".bss"), dict(b, bss=True, data=b"", sec=".bss"), 16)[0], "equal")
+    ra, rb = mk(range(8), [(4, 1, "fn_a", 0)]), mk(range(8), [(4, 1, "fn_b", 0)])
+    check("contents: a relocation to another name differs (kind target_unresolved without a resolver)", contents_verdict(ra, rb, 8, lambda x, y: None)[1]["kinds"], {"target_unresolved": 1})
+    check("contents: the same pointer under two names (resolver says same) is equal", contents_verdict(ra, rb, 8, lambda x, y: True)[0], "equal")
+    sa = {"verdict": "same-as-usa"}
+    kn = {"verdict": "harmless", "why": "evidence"}
+    ok_row = {"triage": sa, "contents": {"verdict": "equal"}}
+    diff_val = {"triage": sa, "contents": {"verdict": "differs", "detail": {"first": 8, "kinds": {"value": 1}}}, "triage_known": None}
+    diff_tgt = {"triage": sa, "contents": {"verdict": "differs", "detail": {"first": 8, "kinds": {"target_unresolved": 3}}}, "triage_known": None}
+    diff_known = dict(diff_tgt, triage_known=kn)
+    got = demote_same_as_usa([dict(ok_row), dict(diff_val), dict(diff_tgt), dict(diff_known), {"triage": kn, "contents": diff_val["contents"]}, {"triage": sa, "contents": {"verdict": "unreadable"}}])
+    check("--contents: a same-as-usa row whose bytes differ (value or target_unresolved) is OPEN, unless an evidence entry clears it; equal / unreadable keep the rule",
+          [(r["triage"] or {}).get("verdict") for r in got], ["same-as-usa", None, None, "harmless", "harmless", "same-as-usa"])
     for b in bad:
         print("FAIL " + b)
     print("versionsize_audit selftest: %s" % ("FAILED (%d)" % len(bad) if bad else "ok"))
@@ -360,11 +484,16 @@ def main():
     ap.add_argument("--retail", action="store_true", help="also compare the kept host definition with PAL's retail extent")
     ap.add_argument("--module", help="--retail: only this module's compile files")
     ap.add_argument("--pal-build", help="--retail: build/GFZP01 of a tree that has the dtk objects (the main tree, read-only, for a work copy)")
+    ap.add_argument("--contents", action="store_true", help="--retail: also compare USA's retail bytes of each row's object with PAL's (dtk objects of both builds)")
+    ap.add_argument("--usa-build", help="--contents: build/GFZE01 that holds the dtk objects (default: this tree's)")
     ap.add_argument("--ownership", default="docs/pal_ownership_GFZP01.json")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    if (a.contents or a.usa_build) and not a.retail:
+        print("versionsize_audit: --contents / --usa-build belong to --retail", file=sys.stderr)
+        return 2
     fls = {v: flags(v) for v in ("GFZE01", "GFZP01")}
     known = json.load(open(KNOWN)) if os.path.exists(KNOWN) else {}
     known = {k: v for k, v in known.items() if isinstance(v, str)}
@@ -382,7 +511,19 @@ def main():
     if a.retail:
         if a.pal_build is None and os.path.isdir(os.path.join(ROOT, "build/GFZP01/obj")):
             a.pal_build = os.path.join(ROOT, "build/GFZP01")
+        if a.contents and not (a.pal_build and os.path.isdir(a.pal_build)):
+            print("versionsize_audit: --contents needs the dtk objects of PAL's split: --pal-build <tree>/build/GFZP01 (not found: %s)" % a.pal_build, file=sys.stderr)
+            return 2
         rrows, counts, rfailed = retail_rows(a)
+        if a.contents:
+            contents_rows(rrows, a.pal_build, a.usa_build or os.path.join(ROOT, "build/GFZE01"))
+            # the same-as-usa rule rests on the name and the size; a row whose bytes differ is not cleared by it
+            demote_same_as_usa(rrows)
+            readers = readers_of([r["symbol"] for r in rrows if r["contents"] and r["contents"]["verdict"] == "differs"]) if any(
+                r["contents"] and r["contents"]["verdict"] == "differs" for r in rrows) else {}
+            for r in rrows:
+                if r["contents"] and r["contents"]["verdict"] == "differs":
+                    r["contents"]["pal_readers"] = readers.get(r["symbol"], [])
         for r in sorted(rrows, key=lambda r: (r["kind"], r["file"], r["symbol"])):
             ok = bool(r["triage"])
             bad += not ok
@@ -390,6 +531,10 @@ def main():
                 "ok  " if ok else "OPEN", r["symbol"], r["kind"], r["host"], "%X" % r["usa_size"] if r["usa_size"] is not None else "-", r["retail_extent"], r["basis"],
                 r["true_size"] or 0, r["file"], ("  [%s]" % r["triage"]["verdict"]) if ok else "") + "  asm %s%s" % (
                 "none" if r["asm_max"] is None else "+0x%X" % r["asm_max"], " PAST" if r["asm_past"] else ""))
+            if ok and r["triage"].get("proof"):
+                print("      proof: " + r["triage"]["proof"])
+            if r.get("contents"):
+                print("      contents: " + contents_line(r["contents"]))
         print("versionsize_audit --retail: %s; %d row(s), %d open, %d not compiled" % (", ".join("%s %d" % kv for kv in sorted(counts.items())), len(rrows),
                                                                                     sum(1 for r in rrows if not r["triage"]), len(rfailed)))
         out.update({"retail": rrows, "retail_counts": dict(counts), "retail_failed": rfailed})

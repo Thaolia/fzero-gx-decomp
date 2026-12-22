@@ -1,0 +1,115 @@
+{
+ "name": "lbl_8_data_318",
+ "about": "N4 (round 19, dupdef_audit): the PAL scene table lbl_8_data_318 has two strong definitions for the PAL host, title.c (arm file) and title_pal46_regional.c (the fragment, the one the port's link keeps). M-167 gave the fragment the thirteenth record but not the intro slot: title.c's table holds fn_8_1400 (retail PAL's intro state, the 50 Hz twin of fn_8_1394) in record 3, the fragment's held fn_8_1394, so the PAL host ran USA's 60 Hz intro fade. Both tables now name fn_8_1400 for the PAL host. Each target is the table text of one file compiled under -DVERSION_GFZP01 against stub functions; the run prints the function in record 3's second slot. The old fragment (--rev HEAD) prints fn_8_1394 and fails. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "title_c",
+   "file": "src/rel/title/title.c",
+   "start": "^/\\* PAL \\.data 0x318: the name of the thirteenth record \\*/",
+   "end": "^#pragma explicit_zero_data reset"
+  },
+  {
+   "label": "fragment",
+   "file": "src/rel/title/title_pal46_regional.c",
+   "start": "^/\\* PAL \\.data 0x318: the name of the thirteenth record \\*/",
+   "end": "^#pragma explicit_zero_data reset"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-D__declspec(x)=",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef uint8_t u8;",
+   "#define TITLE_TEXT_WORD(w) (w)",
+   "#define TITLE_HALF_WORDS(w) (w)",
+   "typedef struct { u8 *name; void (*f[3])(void); } Rec318;",
+   "typedef struct { Rec318 rec[13]; u32 tail[23]; } Data_lbl_8_data_318_pal;",
+   "typedef struct { Rec318 rec[12]; u32 tail[23]; } Data_lbl_8_data_318;"
+  ],
+  "globals": [],
+  "stubs": [
+   "void fn_8_1304(void) {}",
+   "void fn_8_1344(void) {}",
+   "void fn_8_1C08(void) {}",
+   "void fn_8_1C0C(void) {}",
+   "void fn_8_1C10(void) {}",
+   "void fn_8_1C14(void) {}",
+   "void fn_8_1C18(void) {}",
+   "void fn_8_1C90(void) {}",
+   "void fn_8_1F64(void) {}",
+   "void fn_8_1F74(void) {}",
+   "void fn_8_1FB0(void) {}",
+   "void fn_8_2120(void) {}",
+   "void fn_8_2454(void) {}",
+   "void fn_8_2494(void) {}",
+   "void fn_8_24DC(void) {}",
+   "void fn_8_25F8(void) {}",
+   "void fn_8_2660(void) {}",
+   "void fn_8_4E8C(void) {}",
+   "void fn_8_4E90(void) {}",
+   "void fn_8_4F64(void) {}",
+   "void fn_8_516C(void) {}",
+   "void fn_8_520C(void) {}",
+   "void fn_8_5210(void) {}",
+   "void fn_8_5214(void) {}",
+   "void fn_8_5218(void) {}",
+   "void fn_8_530C(void) {}",
+   "void fn_8_5514(void) {}",
+   "void fn_8_55CC(void) {}",
+   "void fn_8_5608(void) {}",
+   "void fn_8_5810(void) {}",
+   "void fn_8_5B44(void) {}",
+   "void fn_8_5C4C(void) {}",
+   "void fn_8_5C50(void) {}",
+   "void fn_8_BD8(void) {}",
+   "void fn_8_BDC(void) {}",
+   "void fn_8_BE0(void) {}",
+   "void fn_8_BE4(void) {}",
+   "void fn_8_EC4(void) {}",
+   "char lbl_8_data_2B4[16];",
+   "char lbl_8_data_2BC[16];",
+   "char lbl_8_data_2C4[16];",
+   "char lbl_8_data_2CC[16];",
+   "char lbl_8_data_2D4[16];",
+   "char lbl_8_data_2DC[16];",
+   "char lbl_8_data_2E4[16];",
+   "char lbl_8_data_2EC[16];",
+   "char lbl_8_data_2F8[16];",
+   "char lbl_8_data_300[16];",
+   "char lbl_8_data_308[16];",
+   "char lbl_8_data_310[16];",
+   "void fn_8_1400(void) {}",
+   "void fn_8_1394(void) {}",
+   "#if 1"
+  ]
+ },
+ "main": [
+  "    const char *s = lbl_8_data_318.rec[3].f[1] == fn_8_1400 ? \"fn_8_1400\" : lbl_8_data_318.rec[3].f[1] == fn_8_1394 ? \"fn_8_1394\" : \"other\";",
+  "    printf(\"slot=%s name=%s\\n\", s, rgn_lbl_8_data_318);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "intro_slot",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "slot=fn_8_1400 name=sel50_60"
+    ]
+   }
+  }
+ ]
+}

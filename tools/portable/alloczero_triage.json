@@ -31,8 +31,8 @@
   "file": "src/rel/sample/_prolog.c",
   "fn": "_prolog",
   "key": "OSAllocFromArenaLo",
-  "verdict": "held",
-  "why": "the block is the one sample_lz_decode(data, module) has just written: `module = v0 + OSGetArenaLo()` (the REL image is decoded there), `OSSetArenaLo(module)` rewinds the arena mark to it, and OSAllocFromArenaLo(moduleSize, 32) returns ROUND(arenaLo, 32) = module when module is 32-aligned: v0 = t0 * (tick & (t0 - 1)) + t0 with t0 = fn_18_3FC(0x20000 - 13115, 9561, 324, 0x310000 + 4425) = 117957 + (324 * 9561 - 3215689) = 117957 - 117925 = 32, so v0 is a multiple of 32 and module is as aligned as the arena mark. The `->version` OSLinkFixed reads is the decoded REL header. This is the loader stub of line__.bin (module 18), not game code. HELD for one missing fact: that the host's arena mark is 32-aligned (nothing in this tree sets it: OS.c:352 takes `__ArenaLo` or the boot info's arenaLo, both defined outside the sources) ; if it is not, the allocation moves up and OSLinkFixed reads another address: an alignment hazard of the stub, not stale memory. Everything else the row asks (what OSLinkFixed reads was written by sample_lz_decode into the same bytes) is shown above."
+  "verdict": "harmless",
+  "why": "the block is the one sample_lz_decode(data, module) has just written: `module = v0 + OSGetArenaLo()` (the REL image is decoded there), `OSSetArenaLo(module)` rewinds the arena mark to it, and OSAllocFromArenaLo(moduleSize, 32) returns ROUND(arenaLo, 32) = module when module is 32-aligned: v0 = t0 * ((tick & (t0 - 1)) + 1) with t0 = fn_18_3FC(0x20000 - 13115, 9561, 324, 0x310000 + 4425) = 117957 + (324 * 9561 - 3215689) = 117957 - 117925 = 32, so v0 = 32 * ((tick & 31) + 1) is a multiple of 32 (32..1024) and module is as aligned as the arena mark. The alignment the block needs is the 32 the stub passes (OSArena.c: ROUND(ptr, align) on the mark, then ROUND(mark + size, align)): 32 <= 32, so a 32-byte-aligned mark is exactly what is needed. Port statement 2026-12-22: the arena starts 32-byte aligned (src/launcher/game_run.c:1053), and OSAllocFromArenaLo rounds the mark it leaves to its own alignment (OSArena.c), so the mark is a multiple of 32 as long as every earlier caller asked for a multiple of 32 (not checked for each of them: the port statement is the base fact). The `->version` OSLinkFixed reads is the decoded REL header written by sample_lz_decode into the same bytes. This is the loader stub of line__.bin (module 18), not game code. Not executed on hardware."
  },
  {
   "file": "src/dol/regional/fn_800206FC_b.c",
@@ -59,106 +59,106 @@
   "file": "src/dol/adx/adx_rnaa.c",
   "fn": "*",
   "key": "fn_8004EF28",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Wrapper: `return AXRNA_Create(inputs, max_channels)` (adx_rnaa.c:86); its `work` argument is never read, so it hands out no memory of its own. The object returned is a slot of axrna_obj[16] (see the AXRNA_Create row). The one caller, ADXT_Create fn_8004CD70 (adx_tlk.c:840), stores it in `v2->rna` of a handle it has just cleared (`memset(v2, 0, sizeof(ADXTHandle))`, adx_tlk.c:~820) and only passes it to the fn_8004ED3C..fn_8004EEE4 wrappers of AXRNA_*."
  },
  {
   "file": "src/dol/adx/adx_sjd.c",
   "fn": "*",
   "key": "fn_80042228",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Static table, zero at program start (host .bss; retail .bss), and every release path clears the whole slot: slot of lbl_801798C0[ADXSJD_MAX_HANDLES] (adx_sjd.c:173, host definition without initialiser; `used` is only ever set by this function, adx_sjd.c:706); fn_800421CC (adx_sjd.c:~655) does `memset(arg0, 0, sizeof(AdxSjdHandle))` when a handle is destroyed and fn_800424B8 / fn_800424E8 clear the whole table. The creation function writes used, decoder, input, channel_count, output[0..channel_count-1], status, header_length and every counter and callback up to `output_object` (adx_sjd.c:683-706); members it does not write (input_chunk, output_chunk, spsd_info, output[] past channel_count) are therefore still zero, as on retail. The one caller, ADXT_Create (adx_tlk.c:839), stores the handle in `decoder`. Padding bytes are never written, so they stay zero too."
  },
  {
   "file": "src/dol/adx/adx_sje.c",
   "fn": "*",
   "key": "adxsje_create_filter",
-  "verdict": "held",
-  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Static inline of the encoder creation: slots of lbl_8017B5A8__fzgx_offset_10[16] (predictor filters) and ..._910[16] (IIR filters), zero at program start. It writes used (predictor and IIR), sample_count and iir_filter (adx_sje.c:412-444); the predictor filter's other members (coefficients, residual[], code[], scale, gain: adx_sje.c:62-76) are zero from the static start or from the destroy path, fn_80047C08 (adx_sje.c:382-400) `filter->used = 0; memset(filter, 0, sizeof(*filter))` for both filters of an encoder (the host clears the host-sized filter; retail's 0x90). adxsje_alloc_iir only finds a slot with `used == 0` and never sets `used` (only the predictor filter gets `used = 1`), so an IIR slot is simply reused; it holds four s16 values and no pointer, nothing writes them in this file and nothing clears them either (same on retail), so they are zero from the static start. 8 encoders x 2 filters = 16 = the table size, so the exhausted-table branch (which would overwrite `filter[15]`, a retail quirk) cannot happen."
  },
  {
   "file": "src/dol/adx/adx_sje.c",
   "fn": "*",
   "key": "fn_80047C94",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Slot of lbl_8017BF78[ADXSJE_MAX_HANDLES=8], zero at program start. The only caller is ADXT_InsertHdrSfa (ADXT_InsertHdrSfa.c:89), which brackets every use with fn_800482FC (`memset(lbl_8017BF78, 0, sizeof(lbl_8017BF78))`, adx_sje.c:514-519) and fn_800482B8 (same memset, adx_sje.c:507-512), so the slot it gets is always all-zero. Creation writes input_count, input[0..input_count-1], output, status, data_length, output_length, sample_position, maximum_length, header_length, encoding_type, channel_count, sample_rate, bits_per_sample, block_size, block_samples, total_samples, cutoff_frequency, alignment_samples, loop_*, field_38, sample_count, padded_sample_count, filter[0..1], initial_previous0/1, ainf_*, ainf[] and `used` (adx_sje.c:462-503); the members it does not write (samples[], residual[], scaled[], reconstructed[], scale[], gain[], encoded[], random_*, cinf_enabled, previous0/1) are scalar arrays (s16 / f64 / u8, no pointer) that the whole-table memset leaves at zero when the encoder starts; whether the encoder reads them before writing them was not examined, and is not needed: they are zero. fn_80047C08's `memset(encoder, 0, sizeof(u32))` clears only the first word on the host as on retail (the original wrote sizeof of a pointer, 4 bytes) but the fn_800482B8 memset covers the rest."
  },
  {
   "file": "src/dol/adx/adx_stmc.c",
   "fn": "*",
   "key": "adxstm_CreateIn",
-  "verdict": "held",
-  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Static table, zero at program start (host .bss; retail .bss), and every release path clears the whole slot: slot of lbl_8017D708[ADXSTM_NUM_OBJECTS=40] (adx_stmc.c:72, host definition); fn_8004B7A0 (adx_stmc.c:597-600) clears the whole table and the destroy path (adx_stmc.c:526-527) does `arg0->used = 0; memset(arg0, 0, sizeof(ADXStream))`. The static inline writes status, read_active, sj, file, file_offset, file_size, maximum_request_sectors, position, transfer_limit, eos_sector, buffer_size, minimum_size, read_size, stop_now and `used` (adx_stmc.c:556-577); the other members of ADXStream are zero from the clear. Call sites: only fn_8004B4E0 (below)."
  },
  {
   "file": "src/dol/adx/adx_stmc.c",
   "fn": "*",
   "key": "fn_8004B4E0",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Wrapper of adxstm_CreateIn (adx_stmc.c:585-591), which hands out a slot of the zero-cleared static table lbl_8017D708 (see that row; `src` is stored, never dereferenced beyond the two get_count calls on the caller's own SJ). Callers: ADXT_Create (adx_tlk.c:833, `v2->stream`, handle cleared by memset first) and fn_12_34F84 (movie_module/mwstm.c:67), which returns the stream to the Sofdec code. Members adxstm_CreateIn does not write are zero from the table clear; what the readers of the stream do was not read here."
  },
  {
   "file": "src/dol/adx/ax_rna.c",
   "fn": "*",
   "key": "AXRNA_Create",
-  "verdict": "held",
-  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Static table, zero at program start (host .bss; retail .bss), and every release path clears the whole slot: slot of axrna_obj[16] (ax_rna.c:227); AXRNA_Init (ax_rna.c:1248-1256) clears the table on the first call and AXRNA_Finish (1219-1235) and AXRNA_Destroy / AXRNA_Destroy_inl (940-963, 1068-1090) `memset(handle, 0, sizeof(AXRNAHandle))`; `used` is only set at the end of AXRNA_Create (ax_rna.c:1180), and every error return runs AXRNA_Destroy_inl first. Creation writes num_channels, allocated_channels, inputs[], output_volume, surround_pan, aux_a/b, fader, request_owners[], resources[], aram_addresses[], buffer_size, buffers[], voices[], the adjust/source/rate/bit/pan setters and switches (ax_rna.c:1123-1180); the rest is zero from the clear. The resource and voice reads in the body (fn_8005BE80 / fn_8005BE68, fn_80025EF4 index) are covered by the RNARES_Create and fn_80020B3C rows. Padding bytes of the LP64 layout are never written. Only caller: fn_8004EF28 (see that row)."
  },
  {
   "file": "src/dol/adx/rna_res.c",
   "fn": "*",
   "key": "RNARES_Create",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Slot of the 32-entry table lbl_80192BE4 (the member `entries` of lbl_80192BD0, rna_res.c:50-57, 90-100): it sets `used` only. The one reader, AXRNA_Create (ax_rna.c:1141-1143), reads `buffer` (fn_8005BE80) and `size` (fn_8005BE68), which AXRNA_Init's fn_8005C120 writes for every entry before any create (rna_res.c:148-160: `memset(s->entries, 0, 0x180)`, then `e->unk_4 = addr >> 1; e->unk_8 = 0x1000` over the 32 entries) and which fn_8005BE98 (release) leaves alone (it clears `used` only). fn_8005BFB4 clears the entries again when the last user leaves. This is the `1 read first` the audit counts: the member read was initialised by the pool's own init, not left by a previous user."
  },
  {
   "file": "src/dol/adx/sj_mem.c",
   "fn": "*",
   "key": "fn_80057B9C",
-  "verdict": "held",
-  "why": "never clears on the host and 5 call site(s) were followed: 0 read first, 2 filled whole, 0 partly written, 1 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Slot of lbl_8018AE1C[SJMEM_MAX_OBJECTS] (sj_mem.c:85, host definition), zero at program start, cleared whole by fn_80057D0C / fn_80057CC4 (sj_mem.c:265-281) and per slot by fn_80057B5C (`memset(arg0, 0, sizeof(SJMemory)); used = 0`, sj_mem.c:229-234). SJMemory has nine members (sj_mem.c:47-57: interface, used, uuid, available, read_position, buffer, buffer_size, error_callback, error_object) and fn_80057B9C writes all nine (sj_mem.c:252-262; `used` is written first); padding stays zero. The `buffer` it stores belongs to the caller: the five callers are ADXT_InsertHdrSfa (static arrays lbl_8017B160, zero at start), mpv_hdec.c:900 (`args->data, args->len`), mwsfdcre.c:627 (`fn_80057B9C(0, 0)`, no buffer) and mwsfdply.c:335; the SJ interface only hands out `available` bytes of that buffer, which is the caller's memory and not this allocator's block."
  },
  {
   "file": "src/dol/adx/sj_rbf.c",
   "fn": "*",
   "key": "fn_80058498",
-  "verdict": "held",
-  "why": "never clears on the host and 8 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 6 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Slot of lbl_8018B2A4[SJRBF_MAX_OBJECTS] (sj_rbf.c:36, host definition), zero at program start, cleared whole by fn_80058630 / fn_80058680 (sj_rbf.c:343-360) and per slot by the destroy function fn_80058448's `memset(arg0, 0, sizeof(SJRingBuffer)); arg0->used = 0` (sj_rbf.c:276-296). Creation writes all 15 members: used, interface, base, size, mirror, uuid, callback, callback_arg, write_avail, read_avail, read_pos, write_pos and count[2][2] (sj_rbf.c:310-331). The ring buffer's DATA (`a0`, `a1` bytes) is the caller's memory, written by the producer through put_chunk before the consumer's get_chunk sees it (read_avail starts at `size` = free space, write_avail 0); the eight call sites pass ADXT_Create's work area (adx_tlk.c:831-835, written by the stream / decoder), the static header buffer lbl_8017B1A0 (ADXT_InsertHdrSfa.c:85), AXRNA's ARAM buffer (ax_rna.c:1145) and Sofdec's movie buffers."
  },
  {
   "file": "src/dol/ahx/ahx_decode.c",
   "fn": "*",
   "key": "fn_800517C0",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Does `memset(obj, 0, size)` on the caller's block before it writes any member (ahx_decode.c:~546); the only caller, fn_80054354 (ahx_player.c:256), passes `&player->work, sizeof(AhxBlock)` of a player block it has just cleared as a whole. It then sets index, unk_350 (fn_80053A84, which clears its own object), samples and used; the table lbl_80187330[16] it claims a slot of is cleared whole by fn_80051958 / fn_8005190C and per entry by the destroy function fn_8005174C's `memset(obj, 0, LAYOUT_OFFSETOF(AhxBlock, synth))` (ahx_decode.c:518-532); the table is cleared by fn_8005190C / fn_80051958 (ahx_decode.c:567-587)."
  },
  {
   "file": "src/dol/ahx/ahx_player.c",
   "fn": "*",
   "key": "fn_80054354",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Does `memset(work, 0, size)` on the caller's block before the first member write (ahx_player.c:~245). The one caller, fn_80051E64 (ahx_adxt.c:121), passes `work` and `size` of the game's own 0x3000-byte work2 arrays (winning.c:1513, interview, ...: `sizeof(...->work2)`), so the whole area is cleared on the host as on retail. Every member of AhxPlayer is then written or zero (ahx_player.c:~250-292); the slot table lbl_801873EC is cleared whole by fn_80054608 / fn_800545B0 and per entry by fn_800542C8's `memset(player, 0, LAYOUT_OFFSETOF(AhxPlayer, work))`."
  },
  {
   "file": "src/dol/ahx/ahx_synthobj.c",
   "fn": "*",
   "key": "fn_80053A84",
-  "verdict": "held",
-  "why": "never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "`memset(synth, 0, size)` before the first write (ahx_synthobj.c:~72), then index, offset[0..1], window, transform and active are written; the three callers (ahx_decode.c:492, 514, 552) pass the synth object embedded in the AhxBlock they own and sizeof(AhxSynth). The slot table lbl_80187380[16] is cleared by fn_80053BB4 / fn_80053BFC and per entry by fn_80053A38's `memset(synth, 0, sizeof(AhxSynth))`."
  },
  {
   "file": "src/dol/av/avsystem.c",
   "fn": "*",
   "key": "fn_800702E4",
   "verdict": "held",
-  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "why": "Owner-held (host memset of the AV pool blocks), unchanged; evidence for the decision. Two callers: fn_800057CC (game_main.c:386, `fn_800702E4(3)` -> lbl_801A66CC, the 3 KiB game work block) and fn_800791A4 (avdisp_tail.c:490, all remaining blocks -> lbl_801A6DB0, the LC DMA staging area, which fn_800791E8 and fn_800793D4 (avdisp_tail.c:~520-596) fill, `memset(lbl_801A6DB0, fill, ...)` / LCLoadBlocks, before LCStoreBlocks reads it). The pool and the map are those of alloc_blocks (no release path: each block is handed out once, from the port's zero-or-not `fzgx_platform_locked_cache`). The work block lbl_801A66CC is the game's scratch / global state: at least eight TUs read members of it (frustum.c, ord_tbl.c, background.c, camera.c, car.c, game.c, effect.c, screen_effect_b.c, and their PAL regionals); the ones checked write before they read (ord_tbl.c:53-68 initialises entries, maxEntries, depthOffset, min/max, firstEntry, lastEntry; frustum.c:58-118 initialises eye, rot, fov, aspect, offsets, viewNormals[4], worldNormals[4]; game.c:5464-5466 / 5612-5614 clear unk_8B4..8B6 (the readers at 3286 / 4011 are in other functions; the call order is not examined); car.c:8173 writes unk_D4 before the reads at 8176-8180, the reads at 7694-7714 are in another function) except the two padding bytes of Frustum after `rot` (s16 x3, present on retail) which fn_1_54DCC / fn_1_54E00 / fn_1_550A8 copy whole (never used as a value). A complete member-by-member proof across all those TUs is not done (hence still held); the lbl_801A66CC address overwrite of M-168 was a different defect (GXInit.c's gxData)."
  },
  {
   "file": "src/dol/ax/AXAlloc.c",
   "fn": "*",
   "key": "fn_80020A0C",
-  "verdict": "held",
-  "why": "never clears on the host and 2 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Not fresh memory: pops the free-list stack lbl_801A6AB8, filled only by fn_800209FC with a live voice node; the nodes are the 0x40 entries AXInit writes (AXVPB.c:466-500). The two callers are fn_80020800 (src/dol/fn_800206FC.c:154, 163, and the regional copies): already triaged harmless row by row (it reads priority and callback, which the acquire / release path wrote), and its PAL/JP copies (`fn_800206FC_a.c` and `_b.c`, same text). Nothing in the allocator is cleared or needs to be."
  },
  {
   "file": "src/dol/ax/AXAlloc.c",
@@ -171,8 +171,8 @@
   "file": "src/dol/ax/AXAlloc.c",
   "fn": "*",
   "key": "fn_80020B3C",
-  "verdict": "held",
-  "why": "never clears on the host and 2 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Not fresh memory: returns an AX voice node of the persistent 0x40-entry array AXInit fills (AXVPB.c:466-500) and writes next, prev, priority, callback and userContext itself (AXAlloc.c:~245-262). Callers: AXRNA_Create (ax_rna.c:1153, triaged harmless: the only field it reads, `index`, is set once per node by AXInit) and fn_8006496C (sasnd_ctrl.c:381 and its regional copies sasnd_ctrl_r2/r3/r4/pal42_r1): it only stores the node pointer in `voice[i].obj` and hands it back to fn_80020ABC; no member of the node is read."
  },
  {
   "file": "src/dol/ax/AXAux.c",
@@ -192,22 +192,22 @@
   "file": "src/dol/dvd/dvdqueue.c",
   "fn": "*",
   "key": "__DVDPopWaitingQueue",
-  "verdict": "held",
-  "why": "never clears on the host and 2 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Not an allocator (shape match: it returns a pointer to a record): it dequeues a DVDCommandBlock that a DVD API caller owns and pushed itself. The two callers are stateReady (dvd.c:698 and the PAL copy regional/dvd.c) and DVDCancelAllAsync (dvd.c:1425, already triaged), and both read `command`, `state`, `callback`, `addr`, `length` of the popped block; each of the five pushers writes them before `__DVDPushWaitingQueue` (dvd.c:1000-1012 `command = 1; addr; length; offset; transferredSize = 0; callback; ... state = 2`, 1033-1045 command 4, 1066-1078 command 5, 1100-1106 command 7 (addr / length read only for commands 1, 4, 5, 0xe), 1130-1138 command 0xe). The queue heads are WaitingQueue[4], written by __DVDClearWaitingQueue."
  },
  {
   "file": "src/dol/fn_80070AC0.c",
   "fn": "*",
   "key": "alloc_blocks",
   "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "why": "Owner-held (host memset of the AV pool blocks), unchanged; evidence for the decision. alloc_blocks is the inline copy of fn_800702E4 (same TU) used for the matrix stack (fn_80070AC0.c:81, `count * 0x30` bytes when `locked` is set). The block comes from the AV pool lbl_801A6CF0 = LC_BASE = the port's `fzgx_platform_locked_cache`, carved in 1 KiB steps by the map lbl_8019E140[16], which has NO release path (grep: written only by fn_80070158, fn_800702E4 and this function): a block is handed out at most once per run, so its content at that moment is the content of the port's locked-cache buffer (a static: zero, unless the port initialises it) and nothing the game wrote earlier (mathutil's matrices live in the first 0x60 bytes of the cache, the state block in the first 0x1C0). The stack top `mathutil_stack_top_ptr` is set from `unk_90` (fn_80070AC0.c:91-92); the push / pop code is mathutil assembly, not examined for an underflow read. No read-before-write found in C; open on the port's buffer."
  },
  {
   "file": "src/dol/fn_80070AC0.c",
   "fn": "*",
   "key": "fn_80070CF8",
   "verdict": "held",
-  "why": "never clears on the host and 6 call site(s) were followed: 0 read first, 2 filled whole, 0 partly written, 0 untouched, 4 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "why": "Held, one question for the port (see OSArena): the arena-Lo/Hi allocator of the AV system. Sites: avsystem.c:353 (the 0x4000 pool when useLC = 0: never taken, the only caller game_main.c:187 passes useLC = 1, so the pool is the port's locked-cache buffer `fzgx_platform_locked_cache` (LC_BASE), not an arena block); avsystem.c:552 / 556 (the two XFBs, `v0 = ((unk_4 + 15) & 0xFFF0) * 528 * 2` bytes, DCFlushRange only): the EFB copy writes the visible rows each frame, the rows past the render mode's height (528 allocated, 480 on NTSC: 48 rows = 61,440 bytes of each XFB) are never written nor displayed, and the first VI frame shows the unwritten block: cosmetic, but a byte compare of that arena slice differs unless the arena is zero; avsystem.c:559 / 566 (the GX FIFOs, `arg1` = 0xC0000): GXInit / GXInitFifoBase hand them to the CP, which reads only up to the write pointer; fn_80070AC0.c:83 (the matrix stack, count * 0x30 bytes, `unk_90`): the push / pop pair is the mathutil assembly (not read here: a pop below the first push would read unwritten memory). 4 of 6 sites are therefore fully proved, the XFB tail is the open part."
  },
  {
   "file": "src/dol/mix/mix.c",
@@ -270,14 +270,14 @@
   "fn": "*",
   "key": "OSAllocFromArenaLo",
   "verdict": "held",
-  "why": "never clears on the host and 6 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 0 untouched, 5 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "why": "Held, one question for the port. Arena blocks are handed out as the arena memory is: whether it is zero (calloc / anonymous mmap / memset in game_run.c) or stale when the game starts is a property of the port, not of this tree (the port statement of 2026-12-22 gives only its 32-byte alignment, game_run.c:1053). Sites of the tree (game_main_disc.c x2, font.c:699, bitmap.c x4; _prolog.c:83 belongs to lot N1): (1) game_main_disc.c:559 and :655, `glyph->image = OSAllocFromArenaLo(0x120, 32)` then fn_8000D1F0 (OSFont.c:340): `*dst |= colorIndex[...] & mask`, an OR into the block that nothing clears first: a READ-BEFORE-WRITE on arena memory, correct only when the block is zero (retail works only with zero memory there); DEFECT CANDIDATE, patch PROPOSED in the report (host-only `memset(glyph->image, 0, 0x120)` before each call). (2) font.c:699 (`noLoad` branch of fn_1_48A0C, font = &lbl_1_data_1AEA8[42], idx 0x2A): fn_1_4BA24 (font.c:2850-2866) fills it with an ARQ DMA of `lbl_1_data_1AEA8[idx].tex_size` bytes = the same record's tex_size, i.e. the whole block, after `DCInvalidateRange`; the ARQ request length equals the block size, so the block is filled whole provided the ARQ emulation copies the requested length. (3) bitmap.c:107 and :123 (`dst`): the block holds a BitmapImages (count, info, textures written at bitmap.c:143-163; `unk_8` is never written; no `images->unk_8` access exists in a tree-wide grep, BitmapImages is used only by bitmap.c and sprite.c) and the decoded file at `hdr`=(dst+0x2F)&~0x1F, written by fn_1_12860 / fn_1_458A0 for the file's whole decoded size (sizeB / sizeC are that size rounded up to 32, so up to 31 tail bytes are never written and never read); bitmap.c:155 and :159 (`textures`, count<<5 bytes): entries with `flags & 0x100` or a zero width / height are not initialised by GXInitTexObj (bitmap.c:168-172); the only readers (sprite.c:749, 861-864) index the table by the sprite's image number, which image indices sprite.c draws was NOT traced, so a read of an uninitialised texture object (a stale host GXTexObj is a crash candidate) is not excluded; retail has the same entries uninitialised. Lo allocations are also rewound by OSSetArenaLo elsewhere (fn_80005A08 saves and restores Lo around its warm-up, game_main.c:457-483), so a later block may reuse memory an earlier one wrote: not examined beyond the sites above."
  },
  {
   "file": "src/dol/os/OSArena.c",
   "fn": "*",
   "key": "OSAllocFromArenaHi",
   "verdict": "held",
-  "why": "never clears on the host and 9 call site(s) were followed: 0 read first, 3 filled whole, 0 partly written, 0 untouched, 6 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "why": "Held, one question for the port. Arena blocks are handed out as the arena memory is: whether it is zero (calloc / anonymous mmap / memset in game_run.c) or stale when the game starts is a property of the port, not of this tree (the port statement of 2026-12-22 gives only its 32-byte alignment, game_run.c:1053). Sites: game_main_disc.c:525-526 / 627-631 (`font` 0x10120 or 0x90EE4, `temp` 0x3000 or 0x4D000): `temp` is filled by fn_8000CEBC -> ReadFont -> fn_8000CE30 -> `__OSReadROM(dst, chunk, offset)` for the whole 0x3000 / 0x4D000 bytes and then read; `font` receives `Decode(temp, font)`, which writes the `os` bytes of the stream header (OSFont.c:103-137); if the port's `__OSReadROM` (EXI) does not write the buffer, GetFontSize(temp) (OSFont.c:162-166) compares the first three bytes of the stale block with 'Yay': OPEN QUESTION for the port, what __OSReadROM does on the host (the 2026-12-22 statement covers AR only); game_main.c:415 (fn_80005858, `buffer`, size = file length rounded to 32): filled by fn_80006354, a DVD read of `size` bytes, then read by fn_8000DD68; game_main.c:446 / regional game_main_r2.c:225 (`module`, total = size + a tick-random tail of 32..1024 bytes): the first `size` bytes are the DVD read, the tail is only the bss placeholder (OSLink(module, 0) passes bss = NULL, so the tail is never used); font.c:2816 (fn_1_4B8DC, size = file length rounded to 32): filled whole by fn_80006D1C then DMAed to ARAM (the up-to-31 rounding bytes are never read); bitmap.c:108 (`tmp`, sizeA): the DVD read of the compressed file (fn_1_458A0, sizeA bytes), then decoded by fn_1_12860; _prolog.c:69 belongs to lot N1. All filled whole except the ROM font read."
  },
  {
   "file": "src/dol/os/OSThread.c",
@@ -297,22 +297,22 @@
   "file": "src/dol/runtime/alloc.c",
   "fn": "*",
   "key": "fn_8007A1C0",
-  "verdict": "held",
-  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 1 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "MSL `malloc`. Both callers clear or bound the read: fn_8007B2A8 (ansi_files.c:55-58) `memset(created, 0, sizeof(AnsiFile))` right after the allocation; setvbuf (buffer_io.c:119 and buffer_io_r1.c:73, the regional copy) gets a stdio buffer whose `buffer_length` it sets to 0 (buffer_io.c:~108) and which the stream code reads only up to the length the read callback or the writer set. The blocks come from the game heap (fn_8007AB58 -> fn_80079FA8 -> fn_80008E34 -> fn_80009830, zeroed on the host since M-170 for the first carve of a 64 KiB heap block; MSL frees to its own pool and re-hands sub-blocks unchanged, so that is context, not the proof); the bookkeeping inside (SubBlock / FixBlock headers) is written by fn_8007ADF0 and FixBlock_construct before use. No other file calls malloc (grep: the only users of fn_8007A1C0 are ansi_files.c and buffer_io*.c)."
  },
  {
   "file": "src/dol/runtime/alloc.c",
   "fn": "*",
   "key": "fn_8007A294",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Dispatcher of malloc (`size <= 68` fixed pools, else fn_8007AA7C); no memory of its own. The caller is fn_8007A1C0 (see that row)."
  },
  {
   "file": "src/dol/runtime/alloc.c",
   "fn": "*",
   "key": "fn_8007A440",
-  "verdict": "held",
-  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "Fixed-size pool of malloc (`size <= 68`): takes the head of a block's free list (`p = b->free; b->free = p->next`). Every sub-block's `block` and `next` words are written by FixBlock_construct (alloc.c:~327-338: all n sub-blocks, the last with `next = 0`) or by deallocate_from_fixed_pools (`subblock->next = block->free`) before it can be taken, and the block it carves comes from fn_8007A9A4 / fn_8007AA7C (the game heap, zeroed on the host since M-170). The only path to it is fn_8007A294 from malloc (fn_8007A1C0), whose two users are ansi_files.c (memset after) and buffer_io.c (bounded reads); the two callers above are the proof for the returned bytes."
  },
  {
   "file": "src/dol/runtime/string.c",
@@ -325,22 +325,22 @@
   "file": "src/rel/main_rel/_prolog_b.c",
   "fn": "*",
   "key": "fn_1_48B0",
-  "verdict": "held",
-  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_1_48B0 (_prolog_b.c:2768-2777) is the allocation hook that game_b.c:77 installs with fn_80070DE0((uptr)fn_1_40F54) for the loads of init/common.tpl / .gma only (game_b.c:72: `if ((lbl_801A6CE0 & 1) == 0) return;`, and avsystem.c:449 sets bit 0 only when the console has more than 24 MiB; otherwise lbl_801A6CF8 = 0, avsystem.c:436). Every consumer of the hook (lbl_801A6D0C: avload.c:89/107/145/347/371/401/431, fn_80070E1C.c:35) fills what it asked for before reading it: the file bytes are read into `block + 0x20` (avload.c:94 DVD read of `size`, :115 ARStartDMA of `size`; fn_80070E1C.c:39 reads `size` into `alloc`), the 0x20 header is written whole (fn_80078DA8 writes all 6 words of its out struct, avdisp_tail.c:341-346 + :361, a 0x20-byte struct with no LP64 padding; TexFile writes unk_0/4/8/C at avload.c:355-358, 387-390, 407-413), and the texture-object blocks of `count * 32` bytes (avdisp_tail.c:361/437) are written by fn_800718BC whose GXInitTexObj (avload.c:558) runs before GXInitTexObjLOD (:575). The only bytes nobody writes are the 0..31 padding bytes between `size` and the 32-byte round-up, which no reader indexes (every reader works from the file's own offsets). Not an A-zero defect. SEPARATE finding (M-049 class, reported to the lead, not fixed here): fn_1_40F54 (game_b.c:62, the hook that wraps this function) is defined `void` and discards fn_1_48B0's result, yet the hook's callers use it as a pointer; retail leaves it in r3. A host build that does not tail-call returns garbage. MWCC-neutral fix measured: `sptr fn_1_40F54(u32 size) { return fn_1_48B0(size, 0x20); }` gives 1 unit checked, 0 differ."
  },
  {
   "file": "src/rel/main_rel/burner.c",
   "fn": "*",
   "key": "fn_1_986A4",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_1_986A4 (burner.c:262-281) is a slot allocator of the 120-object pool lbl_1_bss_6EA04, which fn_1_981C4 takes from fn_1_4630 (burner.c:70; fn_1_4630 clears the block, _prolog_b.c:2720 `fn_800793D4(ptr, 0, size)`), so `used[]` starts zero. The slot is claimed (`*used = 1`) and prev/next written (burner.c:277-278). Its only caller is fn_1_98640 (burner.c:248, itself called only from fn_1_983CC:168 with `&work`, a BurnerObj that fn_1_983CC clears whole with memset, burner.c:153): `fn_800794F0(obj, src, sizeof(BurnerObj))` (burner.c:254) copies the full object (avdisp_tail.c:601-620 copies `len` bytes), then fn_1_98804 links it and `init(obj)` runs. Nothing reads the slot between the claim and the whole-object copy. The release (fn_1_987D0) only clears `used[]`; the next claim overwrites the whole object again. PAL copy burner_pal47_regional.c: same body (diff of the normalised text: identical)."
  },
  {
   "file": "src/rel/main_rel/load.c",
   "fn": "*",
   "key": "fn_1_45BF0",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_1_45BF0 (load.c:575-609) returns an entry of the static table lbl_1_bss_384D8[0x400] (zero .bss) and writes flags, addr and size (load.c:603-605). LoadEntry is four u32 (loadfile.h:14-19, CHECK_SIZE 0x10: no LP64 padding) and the fourth word, `id`, is written by the only caller right after the NULL test (load.c:290 `block->id = cmd->arg0;`; the two statements between are `(lbl_1_bss_3DD34).block = block; if (block == NULL) {...}`). The scan fn_1_45D78 inside the allocator reads other entries' flags/addr/size, never the one being claimed (its flags are 0 until :603). So every member is written before any other reader. PAL/JP copies load_pal33_regional.c:553 and load_pal58k_regional.c:677: same body (normalised text identical), same caller statements (load_pal33_regional.c:449, load_pal58k_regional.c:352)."
  },
  {
   "file": "src/rel/main_rel/screen_effect_b.c",
@@ -353,113 +353,113 @@
   "file": "src/rel/main_rel/sprite.c",
   "fn": "*",
   "key": "fn_1_4DE04",
-  "verdict": "held",
-  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): fn_1_4DE04 (sprite.c:566-575) clears the `active` flag of the 64 sprites and returns the pointer one past the end of the table; every caller (game.c:3585, 3678, 3774, 6123) declares it `void` and discards the result. Nothing is handed out."
  },
  {
   "file": "src/rel/main_rel/sprite.c",
   "fn": "*",
   "key": "fn_1_4DF60",
-  "verdict": "held",
-  "why": "never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_1_4DF60 (sprite.c:619-646) takes a free slot of the static table lbl_1_bss_4C688[64] and writes every member of the Sprite before returning it: active, packet (whole FontDrawPacket assignment from lbl_1_rodata_26F8), unk_6, unk_60/64/68, unk_6C/70/74, draw, update, unk_4 (the only bytes it leaves are the 1 pad byte after unk_4, which nothing reads). The three callers (enemy_ctrl_b.c:1623, 1774, 2652) only write members (image, x, y, z, state, func, unk_8..) or read-modify-write packet members the allocator has set (`packet.scale_y *= 0.75f`, `packet.flags |= ...`, `unk_18 *= factor`, `unk_38 | 0x8000000` after `unk_38 = 10`), then hand the sprite to fn_1_51C74. Release (fn_1_4DDC0 / fn_1_4E060) only clears `active`; the next claim rewrites every member. The PAL/JP copies have the same writes (diff of the normalised text: sprite_pal28/56w/59w_regional.c identical; font_b_regional.c differs only in spelling: `p` for `sprite`, `0` for `NULL`, lbl_1_rodata_2750 for `0.0f`)."
  },
  {
   "file": "src/rel/movie_module/fn_12_3DB8.c",
   "fn": "*",
   "key": "fn_12_48C4",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_12_48C4 (fn_12_3DB8.c:155-174) takes a free SFXZObject of the pool lbl_12_bss_568 (zeroed by fn_12_4938, fn_12_3DB8.c:188-190) and writes active, near_clip and far_clip. The release (fn_12_48A0) only clears `active`, so tag_*/header_*/frame_* keep the previous movie's pointers; they are read only by fn_12_3710 / fn_12_3A64 (fn_12_35EC.c:92, 176), reached only through fn_12_C60 (sfx_cnv.c:250) from fn_12_D38 / fn_12_D60, and fn_12_C60 skips the conversion unless fn_12_3630 sees a z-clip set (sfx_cnv.c:257; the allocator resets near/far to the `not set` default, fn_12_3DB8.c:172-173). The game's only SFX call is slot E4 = fn_12_35914 -> fn_12_D88 -> cnv_to (movie.c:1377, sfx_cnv.c:374-392), which never touches the zobject; the z-clip setter (fn_12_7C4 -> fn_12_3670) and the D38/D60 slots are not used by the game (movie.c declares only slots 170, 180, 184, 188, 18C, 190, 194, E4). Even on a conversion, fn_12_3530C (mwsfdfrm.c:528, per GetFrame) rewrites tag/header/frame via fn_12_818 -> fn_12_47C8 (fn_12_68C.c:143/145) before the converter runs. `z_bit` and the reserved_* words have no reader (grep)."
  },
  {
   "file": "src/rel/movie_module/mpv_cdec.c",
   "fn": "*",
   "key": "write_block",
-  "verdict": "held",
-  "why": "never clears on the host and 5 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 3 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): write_block (mpv_cdec.c:129-141) copies one 8-double block into the caller's destination m->mc.block_destination and returns the advanced cursor d + 8 (the five call sites, mpv_cdec.c:167, 186, 189, 192, 195, store that cursor back in the same field); nothing is allocated, the destination is the frame buffer the decoder writes."
  },
  {
   "file": "src/rel/movie_module/mwsfdcre.c",
   "fn": "*",
   "key": "mwsfcre_Alloc",
-  "verdict": "held",
-  "why": "never clears on the host and 5 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 4 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "mwsfcre_Alloc is the Sofdec player allocator of mwsfdcre.c: it bumps `player->arena_cursor` inside `params->work`, or calls the user malloc_fn when work == 0. The only creator in the game is movie.c fn_5_169C: `config.unk_18 = fn_1_45D0(lbl_801A6410, config.unk_1C, \"movie.c\", 0x459)` (movie.c:1058-1060; the PAL 64w copy movie_pal64w_regional.c:1141-1143), i.e. a heap block of fn_80009830, which zeroes every block it returns on the host (src/dol/os/heap.c:398, M-170); the arena cursor is reset only by mwsfcre_InitCompoWork (mwsfdcre.c:502-510) in fn_12_364CC, called once per fn_5_169C, and the block is freed at movie.c:1786. So each slice starts all-zero on the host (retail: stale heap bytes, which Sofdec cannot read before writing or it would not run). The malloc_fn path is dead: fn_12_35E34 is only stored in lbl_1_bss_A8 (_prolog.c:196) and nothing in the game calls that slot (movie.c uses 170, 180, 184, 188, 18C, 190, 194, E4). Blocks of fn_12_3763C (mwsfdcre.c:957-970): shared_work / stream_work / audio_stream_buffer are ring buffers filled by disc reads before the SJ hands any byte out (fn_80058498 gives the writer the whole size, sj_rbf.c:314-327); frame and reference buffers are decoder outputs written before display; decoder_work is cleared by fn_12_2BAE0 (sfd_ply.c:584 `fn_12_33428(handle_memory, 0, size >> 2)`); picture_user_work is cleared before use (mwsfdfrm.c:517 memset) and written by the decoder; filename_work is written by strcpy before any read (mwsfdply.c:478-482; a name longer than 0x100 would not be NUL-terminated, the game's names are `<name>.sfd`); video_work (0x700) is only checked against NULL, never used."
  },
  {
   "file": "src/rel/movie_module/mwsfdcre.c",
   "fn": "*",
   "key": "mwsfcre_MallocWk",
-  "verdict": "held",
-  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "mwsfcre_MallocWk is the Sofdec player allocator of mwsfdcre.c: it bumps `player->arena_cursor` inside `params->work`, or calls the user malloc_fn when work == 0. The only creator in the game is movie.c fn_5_169C: `config.unk_18 = fn_1_45D0(lbl_801A6410, config.unk_1C, \"movie.c\", 0x459)` (movie.c:1058-1060; the PAL 64w copy movie_pal64w_regional.c:1141-1143), i.e. a heap block of fn_80009830, which zeroes every block it returns on the host (src/dol/os/heap.c:398, M-170); the arena cursor is reset only by mwsfcre_InitCompoWork (mwsfdcre.c:502-510) in fn_12_364CC, called once per fn_5_169C, and the block is freed at movie.c:1786. So each slice starts all-zero on the host (retail: stale heap bytes, which Sofdec cannot read before writing or it would not run). The malloc_fn path is dead: fn_12_35E34 is only stored in lbl_1_bss_A8 (_prolog.c:196) and nothing in the game calls that slot (movie.c uses 170, 180, 184, 188, 18C, 190, 194, E4). Blocks of fn_12_3763C (mwsfdcre.c:957-970): shared_work / stream_work / audio_stream_buffer are ring buffers filled by disc reads before the SJ hands any byte out (fn_80058498 gives the writer the whole size, sj_rbf.c:314-327); frame and reference buffers are decoder outputs written before display; decoder_work is cleared by fn_12_2BAE0 (sfd_ply.c:584 `fn_12_33428(handle_memory, 0, size >> 2)`); picture_user_work is cleared before use (mwsfdfrm.c:517 memset) and written by the decoder; filename_work is written by strcpy before any read (mwsfdply.c:478-482; a name longer than 0x100 would not be NUL-terminated, the game's names are `<name>.sfd`); video_work (0x700) is only checked against NULL, never used."
  },
  {
   "file": "src/rel/movie_module/mwsfdcre.c",
   "fn": "*",
   "key": "mwsfcre_MallocX",
-  "verdict": "held",
-  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "mwsfcre_MallocX is the Sofdec player allocator of mwsfdcre.c: it bumps `player->arena_cursor` inside `params->work`, or calls the user malloc_fn when work == 0. The only creator in the game is movie.c fn_5_169C: `config.unk_18 = fn_1_45D0(lbl_801A6410, config.unk_1C, \"movie.c\", 0x459)` (movie.c:1058-1060; the PAL 64w copy movie_pal64w_regional.c:1141-1143), i.e. a heap block of fn_80009830, which zeroes every block it returns on the host (src/dol/os/heap.c:398, M-170); the arena cursor is reset only by mwsfcre_InitCompoWork (mwsfdcre.c:502-510) in fn_12_364CC, called once per fn_5_169C, and the block is freed at movie.c:1786. So each slice starts all-zero on the host (retail: stale heap bytes, which Sofdec cannot read before writing or it would not run). The malloc_fn path is dead: fn_12_35E34 is only stored in lbl_1_bss_A8 (_prolog.c:196) and nothing in the game calls that slot (movie.c uses 170, 180, 184, 188, 18C, 190, 194, E4). Blocks of fn_12_3763C (mwsfdcre.c:957-970): shared_work / stream_work / audio_stream_buffer are ring buffers filled by disc reads before the SJ hands any byte out (fn_80058498 gives the writer the whole size, sj_rbf.c:314-327); frame and reference buffers are decoder outputs written before display; decoder_work is cleared by fn_12_2BAE0 (sfd_ply.c:584 `fn_12_33428(handle_memory, 0, size >> 2)`); picture_user_work is cleared before use (mwsfdfrm.c:517 memset) and written by the decoder; filename_work is written by strcpy before any read (mwsfdply.c:478-482; a name longer than 0x100 would not be NUL-terminated, the game's names are `<name>.sfd`); video_work (0x700) is only checked against NULL, never used."
  },
  {
   "file": "src/rel/movie_module/mwsfdcre.c",
   "fn": "*",
   "key": "fn_12_38340_mwsfcre_Alloc",
-  "verdict": "held",
-  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_12_38340_mwsfcre_Alloc is the Sofdec player allocator of mwsfdcre.c: it bumps `player->arena_cursor` inside `params->work`, or calls the user malloc_fn when work == 0. The only creator in the game is movie.c fn_5_169C: `config.unk_18 = fn_1_45D0(lbl_801A6410, config.unk_1C, \"movie.c\", 0x459)` (movie.c:1058-1060; the PAL 64w copy movie_pal64w_regional.c:1141-1143), i.e. a heap block of fn_80009830, which zeroes every block it returns on the host (src/dol/os/heap.c:398, M-170); the arena cursor is reset only by mwsfcre_InitCompoWork (mwsfdcre.c:502-510) in fn_12_364CC, called once per fn_5_169C, and the block is freed at movie.c:1786. So each slice starts all-zero on the host (retail: stale heap bytes, which Sofdec cannot read before writing or it would not run). The malloc_fn path is dead: fn_12_35E34 is only stored in lbl_1_bss_A8 (_prolog.c:196) and nothing in the game calls that slot (movie.c uses 170, 180, 184, 188, 18C, 190, 194, E4). Blocks of fn_12_3763C (mwsfdcre.c:957-970): shared_work / stream_work / audio_stream_buffer are ring buffers filled by disc reads before the SJ hands any byte out (fn_80058498 gives the writer the whole size, sj_rbf.c:314-327); frame and reference buffers are decoder outputs written before display; decoder_work is cleared by fn_12_2BAE0 (sfd_ply.c:584 `fn_12_33428(handle_memory, 0, size >> 2)`); picture_user_work is cleared before use (mwsfdfrm.c:517 memset) and written by the decoder; filename_work is written by strcpy before any read (mwsfdply.c:478-482; a name longer than 0x100 would not be NUL-terminated, the game's names are `<name>.sfd`); video_work (0x700) is only checked against NULL, never used. This copy (mwsfdcre.c:1072-1096, the same body inlined in fn_12_38340) allocates the two reference frame buffers (mwsfdcre.c:1104-1105): decoder outputs, an I frame is decoded before a P/B frame refers to them."
  },
  {
   "file": "src/rel/movie_module/mwsfdsfx.c",
   "fn": "*",
   "key": "fn_12_354BC",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_12_354BC (mwsfdsfx.c:294-315) returns fn_80058498's SJ ring buffer (the only place it allocates): fn_80058498 claims one of the 256 static SJRingBuffer objects of lbl_8018B2A4 and writes every member (interface, used, uuid, write_avail, read_avail, read_pos, write_pos, base, size, mirror, count[2][2], callback, callback_arg: sj_rbf.c:314-331; the struct has no member outside that list). The result is stored in player->additional_info_sj (mwsfdcre.c:681) and used through its interface (get_num_data, get_chunk, put_chunk, reset: mwsfdsfx.c:160-205, 353C4). The DOL half of the same verdict is fn_80058498 in sj_rbf.c (another lot's entry); this one holds as long as that one does."
  },
  {
   "file": "src/rel/movie_module/mwstm.c",
   "fn": "*",
   "key": "fn_12_34F84",
-  "verdict": "held",
-  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_12_34F84 (mwstm.c:66-68) returns fn_8004B4E0's ADXStream: adxstm_CreateIn (adx_stmc.c:547-583) takes a free slot (`used == 0`) of lbl_8017D708 and writes status, read_active, sj, file, file_offset, file_size, maximum_request_sectors, position, transfer_limit, eos_sector, buffer_size/minimum_size/read_size, stop_now, used. The members it does not write (retry_count, request_*, eos_callback/eos_object, the *_requested flags, filename, directory) are zero: the pool is cleared at init (fn_8004B7A0, adx_stmc.c:598) and a released stream is cleared whole (adx_stmc.c:526-527 `used = 0; memset(arg0, 0, sizeof(ADXStream))`); no other path stores `used = 0`. The result goes to player->stream (mwsfdcre.c:652), checked for NULL and handed to fn_8005710C. The DOL half of this verdict is fn_8004B4E0 / adxstm_CreateIn in adx_stmc.c (another lot's entry); this one holds as long as that one does."
  },
  {
   "file": "src/rel/movie_module/sfd_mpvf.c",
   "fn": "*",
   "key": "fn_12_2AB68",
-  "verdict": "held",
-  "why": "never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_12_2AB68 (sfd_mpvf.c:190-215) claims a free SfmpvFrame of `work->frames` (state 0 -> 1) and writes nothing else. Every member of every frame was initialised when the playback was set up: sfmpv_InitFrame (sfd_mpv.c:1243-1255: state, frame_buffer, display_time_value/scale, decoded/skipped_dct_count, picture_order, field_4C/50, `fn_12_33428(&frame->picture, -1, 20)`) and picture_user_buffer (sfd_mpv.c:797), inside the handle memory that fn_12_2BAE0 cleared (sfd_ply.c:584). The three callers: fn_12_27224 (sfd_mpv.c:877) overwrites `picture` whole (`*copy_dst = *arg1`, :887) and then reads frame_buffer (set at setup, one per slot, :912/918/935) ; fn_12_27C58 (sfd_mpv.c:1352-1353) stores the two reference frames and later reads only frame_buffer. A reused slot keeps its previous picture/time words, which fn_12_27224 replaces before any use."
  },
  {
   "file": "src/rel/movie_module/sfh_main.c",
   "fn": "*",
   "key": "fn_12_3310C",
-  "verdict": "held",
-  "why": "never clears on the host and 6 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 6 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "fn_12_3310C (sfh_main.c:1125-1153) claims a free MovieEntry (used == 0) of the table fn_12_331A8 was given and writes used, arg0, arg1; the fourth word (unk_0c, the version) is zero: fn_12_331A8 clears all four words of every record (sfh_ClearHn, sfh_main.c:1174-1191) and the release fn_12_330E0 zeroes all four again (sfh_main.c:1099-1104); fn_12_32EAC writes it before the SFH header is used (sfh_main.c:1083). MovieEntry and SFHHandle have the same stride (_Static_assert sfh_main.c:1122). Callers: uty_ppc.c:84, mwsfdfrm.c:161 and :475 call fn_12_32EAC (which writes state and, on success, the version, sfh_main.c:1081-1085) before anything else reads the entry (fn_12_321E8 reads `kind` = unk_0c, sfh_main.c:374), and release it with fn_12_330E0; when fn_12_32EAC fails they release without reading it. The LP64 pad at +4 is not read."
  },
  {
   "file": "src/rel/main_rel/font_b_regional.c",
   "fn": "*",
   "key": "fn_1_4DE04",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body; spelling only): not an allocator (shape match only): fn_1_4DE04 (sprite.c:566-575) clears the `active` flag of the 64 sprites and returns the pointer one past the end of the table; every caller (game.c:3585, 3678, 3774, 6123) declares it `void` and discards the result. Nothing is handed out."
  },
  {
   "file": "src/rel/main_rel/font_b_regional.c",
   "fn": "*",
   "key": "fn_1_4DF60",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body; spelling only): fn_1_4DF60 (sprite.c:619-646) takes a free slot of the static table lbl_1_bss_4C688[64] and writes every member of the Sprite before returning it: active, packet (whole FontDrawPacket assignment from lbl_1_rodata_26F8), unk_6, unk_60/64/68, unk_6C/70/74, draw, update, unk_4 (the only bytes it leaves are the 1 pad byte after unk_4, which nothing reads). The three callers (enemy_ctrl_b.c:1623, 1774, 2652) only write members (image, x, y, z, state, func, unk_8..) or read-modify-write packet members the allocator has set (`packet.scale_y *= 0.75f`, `packet.flags |= ...`, `unk_18 *= factor`, `unk_38 | 0x8000000` after `unk_38 = 10`), then hand the sprite to fn_1_51C74. Release (fn_1_4DDC0 / fn_1_4E060) only clears `active`; the next claim rewrites every member. The PAL/JP copies have the same writes (diff of the normalised text: sprite_pal28/56w/59w_regional.c identical; font_b_regional.c differs only in spelling: `p` for `sprite`, `0` for `NULL`, lbl_1_rodata_2750 for `0.0f`)."
  },
  {
   "file": "src/rel/main_rel/load_pal33_regional.c",
   "fn": "*",
   "key": "fn_1_45BF0",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/load.c (same body): never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/load.c (same body): fn_1_45BF0 (load.c:575-609) returns an entry of the static table lbl_1_bss_384D8[0x400] (zero .bss) and writes flags, addr and size (load.c:603-605). LoadEntry is four u32 (loadfile.h:14-19, CHECK_SIZE 0x10: no LP64 padding) and the fourth word, `id`, is written by the only caller right after the NULL test (load.c:290 `block->id = cmd->arg0;`; the two statements between are `(lbl_1_bss_3DD34).block = block; if (block == NULL) {...}`). The scan fn_1_45D78 inside the allocator reads other entries' flags/addr/size, never the one being claimed (its flags are 0 until :603). So every member is written before any other reader. PAL/JP copies load_pal33_regional.c:553 and load_pal58k_regional.c:677: same body (normalised text identical), same caller statements (load_pal33_regional.c:449, load_pal58k_regional.c:352)."
  },
  {
   "file": "src/rel/main_rel/load_pal58k_regional.c",
   "fn": "*",
   "key": "fn_1_45BF0",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/load.c (same body): never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/load.c (same body): fn_1_45BF0 (load.c:575-609) returns an entry of the static table lbl_1_bss_384D8[0x400] (zero .bss) and writes flags, addr and size (load.c:603-605). LoadEntry is four u32 (loadfile.h:14-19, CHECK_SIZE 0x10: no LP64 padding) and the fourth word, `id`, is written by the only caller right after the NULL test (load.c:290 `block->id = cmd->arg0;`; the two statements between are `(lbl_1_bss_3DD34).block = block; if (block == NULL) {...}`). The scan fn_1_45D78 inside the allocator reads other entries' flags/addr/size, never the one being claimed (its flags are 0 until :603). So every member is written before any other reader. PAL/JP copies load_pal33_regional.c:553 and load_pal58k_regional.c:677: same body (normalised text identical), same caller statements (load_pal33_regional.c:449, load_pal58k_regional.c:352)."
  },
  {
   "file": "src/rel/main_rel/screen_effect_b_pal34_regional.c",
@@ -479,42 +479,56 @@
   "file": "src/rel/main_rel/sprite_pal28_regional.c",
   "fn": "*",
   "key": "fn_1_4DE04",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): not an allocator (shape match only): fn_1_4DE04 (sprite.c:566-575) clears the `active` flag of the 64 sprites and returns the pointer one past the end of the table; every caller (game.c:3585, 3678, 3774, 6123) declares it `void` and discards the result. Nothing is handed out."
  },
  {
   "file": "src/rel/main_rel/sprite_pal28_regional.c",
   "fn": "*",
   "key": "fn_1_4DF60",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): fn_1_4DF60 (sprite.c:619-646) takes a free slot of the static table lbl_1_bss_4C688[64] and writes every member of the Sprite before returning it: active, packet (whole FontDrawPacket assignment from lbl_1_rodata_26F8), unk_6, unk_60/64/68, unk_6C/70/74, draw, update, unk_4 (the only bytes it leaves are the 1 pad byte after unk_4, which nothing reads). The three callers (enemy_ctrl_b.c:1623, 1774, 2652) only write members (image, x, y, z, state, func, unk_8..) or read-modify-write packet members the allocator has set (`packet.scale_y *= 0.75f`, `packet.flags |= ...`, `unk_18 *= factor`, `unk_38 | 0x8000000` after `unk_38 = 10`), then hand the sprite to fn_1_51C74. Release (fn_1_4DDC0 / fn_1_4E060) only clears `active`; the next claim rewrites every member. The PAL/JP copies have the same writes (diff of the normalised text: sprite_pal28/56w/59w_regional.c identical; font_b_regional.c differs only in spelling: `p` for `sprite`, `0` for `NULL`, lbl_1_rodata_2750 for `0.0f`)."
  },
  {
   "file": "src/rel/main_rel/sprite_pal56w_regional.c",
   "fn": "*",
   "key": "fn_1_4DE04",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): not an allocator (shape match only): fn_1_4DE04 (sprite.c:566-575) clears the `active` flag of the 64 sprites and returns the pointer one past the end of the table; every caller (game.c:3585, 3678, 3774, 6123) declares it `void` and discards the result. Nothing is handed out."
  },
  {
   "file": "src/rel/main_rel/sprite_pal56w_regional.c",
   "fn": "*",
   "key": "fn_1_4DF60",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): fn_1_4DF60 (sprite.c:619-646) takes a free slot of the static table lbl_1_bss_4C688[64] and writes every member of the Sprite before returning it: active, packet (whole FontDrawPacket assignment from lbl_1_rodata_26F8), unk_6, unk_60/64/68, unk_6C/70/74, draw, update, unk_4 (the only bytes it leaves are the 1 pad byte after unk_4, which nothing reads). The three callers (enemy_ctrl_b.c:1623, 1774, 2652) only write members (image, x, y, z, state, func, unk_8..) or read-modify-write packet members the allocator has set (`packet.scale_y *= 0.75f`, `packet.flags |= ...`, `unk_18 *= factor`, `unk_38 | 0x8000000` after `unk_38 = 10`), then hand the sprite to fn_1_51C74. Release (fn_1_4DDC0 / fn_1_4E060) only clears `active`; the next claim rewrites every member. The PAL/JP copies have the same writes (diff of the normalised text: sprite_pal28/56w/59w_regional.c identical; font_b_regional.c differs only in spelling: `p` for `sprite`, `0` for `NULL`, lbl_1_rodata_2750 for `0.0f`)."
  },
  {
   "file": "src/rel/main_rel/sprite_pal59w_regional.c",
   "fn": "*",
   "key": "fn_1_4DE04",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): not an allocator (shape match only): fn_1_4DE04 (sprite.c:566-575) clears the `active` flag of the 64 sprites and returns the pointer one past the end of the table; every caller (game.c:3585, 3678, 3774, 6123) declares it `void` and discards the result. Nothing is handed out."
  },
  {
   "file": "src/rel/main_rel/sprite_pal59w_regional.c",
   "fn": "*",
   "key": "fn_1_4DF60",
-  "verdict": "held",
-  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): fn_1_4DF60 (sprite.c:619-646) takes a free slot of the static table lbl_1_bss_4C688[64] and writes every member of the Sprite before returning it: active, packet (whole FontDrawPacket assignment from lbl_1_rodata_26F8), unk_6, unk_60/64/68, unk_6C/70/74, draw, update, unk_4 (the only bytes it leaves are the 1 pad byte after unk_4, which nothing reads). The three callers (enemy_ctrl_b.c:1623, 1774, 2652) only write members (image, x, y, z, state, func, unk_8..) or read-modify-write packet members the allocator has set (`packet.scale_y *= 0.75f`, `packet.flags |= ...`, `unk_18 *= factor`, `unk_38 | 0x8000000` after `unk_38 = 10`), then hand the sprite to fn_1_51C74. Release (fn_1_4DDC0 / fn_1_4E060) only clears `active`; the next claim rewrites every member. The PAL/JP copies have the same writes (diff of the normalised text: sprite_pal28/56w/59w_regional.c identical; font_b_regional.c differs only in spelling: `p` for `sprite`, `0` for `NULL`, lbl_1_rodata_2750 for `0.0f`)."
+ },
+ {
+  "file": "src/rel/main_rel/game_b.c",
+  "fn": "*",
+  "key": "fn_1_40F54",
+  "verdict": "harmless",
+  "why": "fn_1_40F54 only forwards to fn_1_48B0 (`return fn_1_48B0(size, 0x20);`, the allocation hook game_b.c installs with fn_80070DE0((uptr)fn_1_40F54)); since round 19 it returns the pointer (it was `void`: retail leaves the result in r3, the hook's callers use it). The verdict is the one of fn_1_48B0 (alloczero_triage.json, _prolog_b.c): every consumer fills what it asked for before reading it, and only the 0..31 round-up padding bytes are unwritten and unread. Not executed on hardware."
+ },
+ {
+  "file": "src/rel/main_rel/game_b_pal47k_regional.c",
+  "fn": "*",
+  "key": "fn_1_40F54",
+  "verdict": "harmless",
+  "why": "fn_1_40F54 only forwards to fn_1_48B0 (`return fn_1_48B0(size, 0x20);`, the allocation hook game_b.c installs with fn_80070DE0((uptr)fn_1_40F54)); since round 19 it returns the pointer (it was `void`: retail leaves the result in r3, the hook's callers use it). The verdict is the one of fn_1_48B0 (alloczero_triage.json, _prolog_b.c): every consumer fills what it asked for before reading it, and only the 0..31 round-up padding bytes are unwritten and unread. Not executed on hardware."
  }
 ]

@@ -2,7 +2,7 @@
 """palextent_audit.py: a PAL host data object smaller than the retail PAL object it stands for, and PAL files that view data past its end (M-168, round 17).
 
   python3 tools/portable/palextent_audit.py [--module M] [--json OUT] [--version GFZP01] [--pal-build DIR] [--ownership FILE] [--jobs N] [--all]
-                                                [--no-aliases] [--no-fallback]
+                                                [--no-aliases] [--no-fallback] [--no-ppc]
   python3 tools/portable/palextent_audit.py --selftest
 
 M-168: `gxData` (a USA file, no PAL symbol) was linked from the USA fallback member at USA's size (0x500) under PAL GX code that stores at the PAL extent
@@ -28,12 +28,32 @@ Rows (host size H against retail extent R):
                  is never rank high alone.
   host-larger    H > R (info: LP64 pointers, a view that covers a gap), counted, shown with --all.
   equal          counted.
+  retail-smaller (default, `--no-ppc` skips it) a `pal` host-larger row (the wider host record hides it) whose definition, laid out as PowerPC 32-bit code (clang
+                 with the port's probe32 flags and PAL's defines: the file's own text plus one `sizeof(name)` probe), is SHORTER than PAL's extent: the file declares
+                 the USA record count or size (M-167: `lbl_8_data_318` of title_pal46_regional.c had 12 scene records of 16 bytes, 0x11C with the trailer, where PAL's
+                 object has 13, 0x12C; the host size 0x1E0 against 0x12C passed as host-larger and the 13th record was read from the trailer). `high` when the
+                 extent is PAL's own object size (`dtk`, `symbols`, `alias`) and USA gives the same name another extent, measured the same way (distance to the next symbol:
+                 the layout is USA's, PAL's object is another size); medium for `next` / `shift`, a name USA's symbols.txt lacks, or an object just as short against USA's
+                 own extent (alignment padding or a trailing word that both versions have), or one whose extra bytes are USA objects that PAL's symbols.txt does not name and that the
+                 host defines separately (`merged`: dtk's object runs over them). Names cut into pieces are skipped; a file that does not
+                 compile for PowerPC is listed as `ppc32:<file>` under "does not compile".
   alias-past     (default, `--no-aliases` skips it) a PAL compile file that carries `FZGX_OWNER(X)` views of an object X reaches past the host size of X: the
                  end of its furthest view (`(*(T *)(X__fzgx_owner + off))`: off + sizeof(T), measured by appending a probe to the file and compiling it)
                  against H, the size of the host definition the PAL link keeps. `alias-retail` is the same against R (the view is wider than PAL's object).
 A row is OPEN until `palextent_known.json` `triage` holds an entry with its `file`, `fn` (the name) and `key` (the row kind): `verdict` harmless / fixed /
-held and `why` (the arithmetic: what is read, up to which offset, against which size). Exit 1 when a `high` host-smaller row or an `alias-past` row is open,
-0 otherwise (the medium, low and alias-retail rows print with --all).
+held and `why` (the arithmetic: what is read, up to which offset, against which size). Exit 1 when a `high` host-smaller row, a `high` retail-smaller row or an `alias-past` row is open,
+0 otherwise (the alias-retail rows print with --all). The medium and low host-smaller rows are judged too (round 19): the last line counts "open of any
+severity" and every open one prints; they never change the exit status. A medium / low row is closed by a `triage` entry, or by one of the `rules` of
+palextent_known.json that the tool computes per row (`judge`; the row says which rule and the arithmetic):
+  padding       retail is the host size rounded up to 2, 4 or 8 (the tail is alignment padding of the retail object)
+  split-extent  the tail is covered by other host definitions of the same USA name space (`lbl_<N>_<sec>_<HEX>` / `lbl_8XXXXXXX`) and holes below 8 bytes or the
+                next object's alignment: PAL's dtk object spans objects its symbols.txt does not list, the host defines them under their own names
+  same-as-usa   USA's symbols.txt gives the same name the same extent (size: or distance to the next symbol) and the host covers USA's own size
+  usa-merge     the host covers USA's own size and USA has a symbol exactly at name + retail extent (the PAL object is a run of whole USA objects)
+A rule applies only when the users scan finds no PAL file reaching the name past the host size (a constant offset, a wider `extern T x[N]`, or a view type
+`(*(T (*)[N])&x)`), no owner view names it and no cast `(T *)name` of a PAL compile file has a sizeof(T) above the host size (each such file is compiled once with
+a probe table, `cast_sizes`; casts written in a header are not seen); those rows, and a host below USA's own size, need a hand entry. A whole-tree run took
+4 min 20 s on an idle machine (host compiles cached) and 36 min at load average 37 with another palextent run alongside.
 
 --json OUT writes every row, the counts and the alias table. The tool writes nothing else and compiles through the linkcheck cache of the tree it runs in.
 `--selftest`: gxData with the pre-M-168 definition (USA size 0x500) is `host-smaller` against PAL's 0x5B0, the fixed one (0x5B8) is not; the extent
@@ -296,6 +316,10 @@ def users_of(name, files_text, size, pieces=(), definers=()):
         (re.compile(r"(?<![\w])%s__fzgx_owner\s*\+\s*%s" % (esc, NUM)), lambda m: int(m[1], 0), "__fzgx_owner +"),
         (re.compile(r"\(\s*(?:u8|char|s8|void)\s*\*\s*\)\s*&?\s*%s\s*\+\s*%s" % (esc, NUM)), lambda m: int(m[1], 0), "(u8 *)x + off"),
         (re.compile(r"\(\s*\(\s*(?:u8|char|s8)\s*\*\s*\)\s*&?\s*%s\s*\)\s*\+\s*%s" % (esc, NUM)), lambda m: int(m[1], 0), "((u8 *)x) + off"),
+        # `(*(T (*)[N])&x)`: a view type of N elements of a scalar type T, N * sizeof(T) bytes (often only an address cast: a promise, rank medium like a wider
+        # `extern`); the last byte it can reach is N * sizeof(T) - 1
+        (re.compile(r"\(\s*\*\s*\(\s*(%s)\s*\(\s*\*\s*\)\s*\[\s*%s\s*\]\s*\)\s*&?\s*%s(?![\w])" % ("|".join(SCALAR), NUM, esc)),
+         lambda m: SCALAR[m[1]] * int(m[2], 0) - 1, "declared extent"),
     ]
     res = {"files": [], "past": [], "alias": False, "cast": False}
     # a name declared as a pointer (`extern u8 *x;`, `void *x;`) is read through its VALUE by `(u8 *)x + k`: the pointed-to table is not this object
@@ -400,6 +424,118 @@ def probe_sizes(views, text, flags, cwd, tmp):
             break
         live = keep
     return res
+
+
+# --- the retail-layout half: the definition the PAL link keeps, measured as PowerPC 32-bit code lays it out ----------------------------------------------------
+
+PPC_EVIDENCE = ("dtk", "symbols", "alias")   # extents that are PAL's own object size (`next` / `shift` may merge neighbours: never high alone)
+
+
+def ppc_flags(version, port):
+    """clang flags of the 32-bit retail layout (the port's probe32 without -fsyntax-only), the version's defines and the decomp's include directories"""
+    import portflags
+    f = [a for a in portflags.probe32() if a != "-fsyntax-only"] + portflags.version_defines(version, declspec=False)
+    f += ["-I", "include", "-I", "build/%s/include" % version]
+    if port and (Path(port) / "build/probe/include").is_dir():
+        f += ["-I", str(Path(port) / "build/probe/include")]
+    return f
+
+
+def ppc_sizes(names, text, flags, src_dir, tmp):
+    """{name: sizeof(name) in the PowerPC 32-bit parse of `text`, or None}: one probe array appended to the file's text (`src_dir` = the directory of the file, for its
+    quoted includes) and read back from the assembly clang writes; a name that is not an object of the file at that point is dropped by its error line and the
+    compile repeated, a file that does not compile gives None for every name."""
+    live = list(range(len(names)))
+    res = {n: None for n in names}
+    p = Path(tmp) / "probe.c"
+    for _ in range(6):
+        if not live:
+            break
+        head = text.rstrip("\n") + "\n/* palextent ppc probe */\nconst unsigned int fzgx_pp[] = {\n"
+        first = len(head.splitlines()) + 1
+        p.write_text(head + "".join("sizeof(%s),\n" % names[i] for i in live) + "};\n")
+        r = subprocess.run(["clang", "-S", "-o", "%s/probe.s" % tmp, *flags, "-I", str(src_dir), str(p)], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode == 0:
+            asm = (Path(tmp) / "probe.s").read_text()
+            xs = [int(x, 0) for x in re.findall(r"\.long\s+(\S+)", asm.split("fzgx_pp:", 1)[1].split(".size", 1)[0])]
+            if len(xs) == len(live):
+                res.update({names[i]: xs[k] for k, i in enumerate(live)})
+            return res
+        bad = {int(m[1]) - first for m in re.finditer(r"probe\.c:(\d+):\d+: error", r.stderr)}
+        keep = [i for k, i in enumerate(live) if k not in bad]
+        if keep == live:
+            break
+        live = keep
+    return res
+
+
+def usa_extent(usa_table, name, module):
+    """USA's extent of `name` in `module`, measured the way PAL's is (the distance to the next symbol of that section: PAL's symbols.txt has no sizes, and USA's
+    `size:` leaves out the alignment padding that PAL's distance includes); None when the name is not in USA's symbols.txt"""
+    for m, sec, addr, size in usa_table.by_name.get(name, ()):
+        if m == module:
+            nxt = usa_table.next_after(m, sec, addr)
+            return nxt - addr if nxt else size
+    return None
+
+
+def object_ident(text, name):
+    """the C identifier the symbol `name` is defined under: `T ident __asm__("name")` names it (a retail name that is a macro over a member of that object would
+    measure the member, not the object); `name` itself otherwise"""
+    m = re.search(r'\b(\w+)\s*(?:\[[^\]]*\]\s*)*(?:__attribute__\s*\(\(.*?\)\)\s*)?__asm__\s*\(\s*"%s"\s*\)' % re.escape(name), text)
+    return m[1] if m else name
+
+
+def usa_tail(usa_table, name, module, lo, hi):
+    """(names, tiles): the USA symbols of `name`'s section that start in [name + lo, name + hi), and whether they tile that window, i.e. the first starts within the
+    alignment of `lo` and the USA symbol after the last starts exactly at name + hi. These are the small objects a PAL object longer than the definition has
+    swallowed when PAL's symbols.txt leaves them out (the dtk object of the previous symbol runs over them); one USA object that goes past the window (M-167: the
+    next table of the title module) does not tile it."""
+    for m, sec, addr, _size in usa_table.by_name.get(name, ()):
+        if m == module:
+            hit = sorted((a, n) for n, v in usa_table.by_name.items() for mm, s, a, _z in v if mm == module and s == sec and addr + lo <= a < addr + hi and n != name)
+            if not hit:
+                return [], False
+            return [n for _a, n in hit], hit[0][0] - addr - lo < 4 and usa_table.next_after(module, sec, hit[-1][0]) == addr + hi
+    return [], False
+
+
+def retail_layout_rows(rows, pieces, version, port, jobs, usa_table=None, pal_table=None, defs=None):
+    """({row of kind retail-smaller}, [files that do not compile for PowerPC]): a PAL definition that is wider on the host only because of LP64 pointers (a host-larger
+    row) can still be too SHORT in retail's own layout: the file declares the USA record count (M-167: 12 scene records of 16 bytes where PAL's object has 13, host
+    0x1E0 against retail 0x12C, so the host-larger test passed). The retail-layout size is compared with PAL's extent. `high` only when USA's symbols.txt gives the
+    same name another extent than PAL's, measured the same way (the layout is USA's and PAL's object is another size: M-167), and the extra bytes are not small USA objects
+    that PAL's symbols.txt leaves out and the host defines on their own (`merged`); a definition that is just as short against
+    USA's own extent is alignment padding or a trailing word that both versions have (medium: not a PAL difference)."""
+    import concurrent.futures
+    flags = ppc_flags(version, port)
+    cand = collections.defaultdict(list)
+    for r in rows:
+        if r["kind"] == "host-larger" and r["role"] == "pal" and not pieces.get(r["name"]):
+            cand[r["file"]].append(r)
+
+    def one(item):
+        f, rs = item
+        text = (ROOT / "src" / f).read_text(errors="replace")
+        idents = {r["name"]: object_ident(text, r["name"]) for r in rs}
+        with tempfile.TemporaryDirectory() as tmp:
+            got = ppc_sizes(sorted(set(idents.values())), text, flags, (ROOT / "src" / f).parent, tmp)
+        return f, {n: got.get(i) for n, i in idents.items()}
+    out, failed = [], []
+    with concurrent.futures.ThreadPoolExecutor(max(1, jobs)) as ex:
+        for f, sizes in ex.map(one, sorted(cand.items())):
+            if all(v is None for v in sizes.values()):
+                failed.append(f)
+            for r in cand[f]:
+                r["ppc"] = sizes.get(r["name"])
+                if r["ppc"] is not None and r["ppc"] < r["retail"]:
+                    usa = usa_extent(usa_table, r["name"], r["module"]) if usa_table else None
+                    tail, tiles = usa_tail(usa_table, r["name"], r["module"], r["ppc"], r["retail"]) if usa_table else ([], False)
+                    # merged: the USA objects that start in the extra bytes tile them exactly, PAL's symbols.txt names none of them and the host defines each as an object of its own
+                    merged = tiles and r["pal_name"] == r["name"] and all(n not in pal_table.by_name and defs and n in defs for n in tail)
+                    out.append(dict(r, kind="retail-smaller", usa=usa, tail=tail, merged=merged, triage=None, users=[], users_n=0, past=[], alias=False, cast=False,
+                                    rank="high" if r["basis"] in PPC_EVIDENCE and usa is not None and usa != r["retail"] and not merged else "medium"))
+    return out, failed
 
 
 COND = re.compile(r"^\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b\s*(.*)$")
@@ -540,6 +676,135 @@ def alias_kind(r):
         return "alias-retail"
     return None
 
+# --- casts: the width of the views a PAL file puts over a name ---------------------------------------------------------------------------------------------------
+
+def cast_types(name, text):
+    """the types T of `(T *)name` / `(T *)&name` / `(*(T *)&name)` in the host arms of `text` (a view of sizeof(T) bytes at the start of the object)"""
+    rx = re.compile(r"\(\s*((?:struct\s+|union\s+)?[A-Za-z_][\w ]*?)\s*\*\s*\)\s*&?\s*%s(?![\w])" % re.escape(name))
+    return {m[1].strip() for m in rx.finditer(host_text(text))}
+
+
+def cast_sizes(wanted, flags, version, jobs):
+    """{(file, type): sizeof(type) | None} for `wanted` = {file: {type}}: each file is compiled once with a probe table appended (`probe_sizes`), so a type that
+    the file itself defines (a struct, a typedef) is measured as the file sees it"""
+    import concurrent.futures
+
+    def one(f):
+        text = (ROOT / "src" / f).read_text(errors="replace")
+        types = sorted(wanted[f])
+        views = [("m", "o", "0", t + " *", True) for t in types]
+        with tempfile.TemporaryDirectory() as tmp:
+            fl = "%s -I include -I src -I build/%s/include -I %s" % (flags, version, (ROOT / "src" / f).parent)
+            sz = probe_sizes(views, text, fl, ROOT, tmp)
+        return f, {t: (sz[i][1] if sz.get(i) else None) for i, t in enumerate(types)}
+    out = {}
+    with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
+        for f, r in ex.map(one, sorted(wanted)):
+            out.update({(f, t): z for t, z in r.items()})
+    return out
+
+
+# --- rules: the verdict of a medium / low host-smaller row, computed ------------------------------------------------------------------------------------------
+
+RULE_KINDS = ("padding", "split-extent", "same-as-usa", "usa-merge")
+NAME_SPACE = re.compile(r"^lbl_(\d+)_([a-z0-9]+)_([0-9A-F]+)$")   # a REL object named by its USA module offset
+DOL_NAME = re.compile(r"^lbl_(8[0-9A-F]{7})$")                     # a DOL object named by its USA address
+
+
+def name_space(name):
+    """((module number, section token), offset in USA's name space) of `lbl_<N>_<sec>_<HEX>` / `lbl_8XXXXXXX`, else None"""
+    m = NAME_SPACE.match(name)
+    if m:
+        return (m[1], m[2]), int(m[3], 16)
+    m = DOL_NAME.match(name)
+    return (("dol", ""), int(m[1], 16)) if m else None
+
+
+class Neighbours:
+    """the host-defined names of one name space ordered by offset: the objects that can continue another object's retail extent"""
+
+    def __init__(self, sizes):
+        self.by_key = collections.defaultdict(list)
+        for n, z in sizes.items():
+            p = name_space(n)
+            if p:
+                self.by_key[p[0]].append((p[1], n, z))
+        for v in self.by_key.values():
+            v.sort()
+
+    def inside(self, key, lo, hi):
+        v = self.by_key.get(key, [])
+        i = bisect.bisect_left(v, (lo, "", 0))
+        out = []
+        while i < len(v) and v[i][0] < hi:
+            out.append(v[i])
+            i += 1
+        return out
+
+
+def gap_ok(addr, size):
+    """a hole of `size` bytes that ends at `addr` (PAL address of the next object): alignment padding when it is below 8 or below the alignment (32 at most)
+    of the object after it"""
+    low = (addr & -addr) if addr else 32
+    return size < max(8, min(32, low))
+
+
+def usa_entry(usa, name, module):
+    """(address, own size or None, distance to the next USA symbol or None, section) of the USA symbol of that name in `module`, else None"""
+    c = [x for x in usa.by_name.get(name, []) if x[0] == module]
+    if len(c) != 1:
+        return None
+    _m, sec, addr, sz = c[0]
+    nxt = usa.next_after(module, sec, addr)
+    return addr, sz, (nxt - addr if nxt is not None else None), sec
+
+
+def judge(row, nbrs, usa, enabled):
+    """{"rule", "why"} when one of the enabled rule kinds proves the tail [host, retail) of a medium / low host-smaller row unreachable, else None.
+    Needs: no PAL file reaches the name past its host size by a constant offset or a wider declaration (`past` empty), no owner view (`alias`) and no cast
+    view `(T *)name` whose sizeof(T) exceeds the host size or cannot be measured (`cast_wide` empty).
+    padding       retail is the host size rounded up to 2, 4 or 8 and the difference is below that alignment: the tail is alignment padding.
+    split-extent  every byte of the tail is another host-defined name of the same USA name space (the retail object spans several host objects) or a hole
+                  of alignment padding (`gap_ok`): code reaches those bytes by their own names.
+    same-as-usa   USA's object of that name has the same extent (its `size:` or its distance to the next symbol) and the host covers USA's own size: PAL did not
+                  grow or merge it, the rest of the extent is padding or other USA objects. A host below USA's own size stays open (a hand verdict).
+    usa-merge     the host covers USA's own `size:` of the name and USA has a symbol at name + retail: the PAL object spans whole USA objects that
+                  PAL's symbols.txt does not name."""
+    if row["past"] or row["alias"] or row.get("cast_wide"):
+        return None
+    H, R = max(row["host"], row.get("host_pieces_end") or 0), row["retail"]
+    if "padding" in enabled:
+        for a in (2, 4, 8):
+            if R == -(-H // a) * a and R - H < a:
+                return {"rule": "padding", "why": "retail 0x%X is the host size 0x%X rounded up to %d: the 0x%X tail byte(s) are alignment padding of the retail object" % (R, H, a, R - H)}
+    p = name_space(row["name"])
+    if "split-extent" in enabled and p and row["pal_addr"] is not None:
+        key, off = p
+        delta, cur, names, ok = row["pal_addr"] - off, off + H, [], True
+        for o, n, z in nbrs.inside(key, off + H, off + R):
+            if o > cur and not gap_ok(o + delta, o - cur):
+                ok = False
+                break
+            names.append("%s+0x%X" % (n, o - off))
+            cur = max(cur, o + z)
+        if ok and cur < off + R and not gap_ok(off + R + delta, off + R - cur):
+            ok = False
+        if ok and names:
+            return {"rule": "split-extent", "why": "the tail 0x%X..0x%X of the retail object is covered by %d other host definitions of the same name space (%s%s) and alignment holes below 8 bytes or the next object's alignment: PAL code reaches those bytes by their own names" % (
+                H, R, len(names), ", ".join(names[:6]), ", ..." if len(names) > 6 else "")}
+    u = usa_entry(usa, row["name"], row["module"]) if usa else None
+    if u:
+        addr, size, nxt, sec = u
+        if "same-as-usa" in enabled and R in (size, nxt) and (not size or H >= size):
+            return {"rule": "same-as-usa", "why": "USA's object of the same name has the same extent 0x%X (size %s, distance to the next symbol %s) and the host covers USA's own size: PAL's object is not larger than USA's, the rest of the extent is padding or other USA objects" % (
+                R, "0x%X" % size if size else "?", "0x%X" % nxt if nxt else "?")}
+        if "usa-merge" in enabled and size and size <= H and (addr + R) in {a for a in usa.addrs[(row["module"], sec)] if addr < a <= addr + R}:
+            return {"rule": "usa-merge", "why": "PAL's object spans 0x%X bytes = USA's object of that name (0x%X, covered by the host's 0x%X) plus the USA symbols up to %s: whole USA objects that PAL's symbols.txt does not name" % (
+                R, size, H, "0x%X" % (addr + R))}
+    return None
+
+
+
 
 # --- triage and report ------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -547,6 +812,7 @@ def load_known():
     k = json.loads(KNOWN.read_text()) if KNOWN.exists() else {}
     k.setdefault("aliases", {})
     k.setdefault("triage", [])
+    k.setdefault("rules", [])
     return k
 
 
@@ -588,8 +854,10 @@ def run(a):
     rows = []
     shift = Shift()
     pieces = piece_index(defs)
+    host_sizes = {}
     for name in sorted(defs):
         d, note = pick_definition(name, defs[name], own)
+        host_sizes[name] = d["size"]
         ret = retail_extent(name, d["module"], table, dtk, known, shift)
         host = d["size"]
         cut = pieces.get(name, {})
@@ -605,19 +873,49 @@ def run(a):
                          "retail": ret["size"], "basis": ret["basis"], "pal_name": ret["pal_name"], "pal_addr": ret["addr"], "note": note})
     smaller = [r for r in rows if r["kind"] == "host-smaller"]
     texts = [(f["file"], (ROOT / "src" / f["file"]).read_text(errors="replace")) for f in pal_files]
+    text_of = dict(texts)
     texts += [(str(p.relative_to(ROOT)), p.read_text(errors="replace")) for p in sorted((ROOT / "include").rglob("*.h"))]
     for r in smaller:
         u = users_of(r["name"], texts, max(r["host"], r["host_pieces_end"] or 0), pieces.get(r["name"], {}), {d["file"] for d in defs[r["name"]]})
         r["rank"] = rank_of(r["basis"], u, r["role"])
         r["users"] = u["files"][:8]
+        r["_files"] = u["files"]
         r["users_n"] = len(u["files"])
         r["past"] = [list(x) for x in u["past"][:4]]
         r["alias"], r["cast"] = u["alias"], u["cast"]
+    flags = subprocess.run([sys.executable, str(HERE / "portflags.py"), "--shell", "--version", a.version], capture_output=True, text=True, check=True).stdout.strip()
+    pal_set = {f["file"] for f in pal_files}
+    wanted, per_row = collections.defaultdict(set), {}
+    for r in smaller:
+        if r["cast"] and r["rank"] != "high":
+            per_row[id(r)] = []
+            for f in r["_files"]:
+                if f in pal_set:
+                    ts = cast_types(r["name"], text_of[f])
+                    wanted[f] |= ts
+                    per_row[id(r)] += [(f, t) for t in ts]
+    sizes = cast_sizes(wanted, flags, a.version, a.jobs) if wanted else {}
+    for r in smaller:
+        host_eff = max(r["host"], r["host_pieces_end"] or 0)
+        wide = [(f, t, sizes.get((f, t))) for f, t in per_row.get(id(r), []) if sizes.get((f, t)) is None or sizes[(f, t)] > host_eff]
+        r["cast_wide"] = wide
+        del r["_files"]
+    nbrs, usa_table = Neighbours(host_sizes), PalTable("GFZE01")
+    enabled = {x["kind"] for x in known["rules"]}
+    if not a.no_ppc:
+        import linkcheck as lc
+        short, ppc_failed = retail_layout_rows(rows, pieces, a.version, lc.port_dir(None), a.jobs, PalTable("GFZE01"), table, defs)
+        rows += short
+        failed += ["ppc32:" + f for f in ppc_failed]
+        counts[("pal", "retail-smaller")] += len(short)
     for r in rows:
         r["triage"] = triage_of(known, r)
+        if r["triage"] is None and r["kind"] == "host-smaller" and r["rank"] != "high":
+            j = judge(r, nbrs, usa_table, enabled)
+            if j:
+                r["triage"] = {"verdict": "harmless", "rule": j["rule"], "why": j["why"]}
     alias = []
     if not a.no_aliases:
-        flags = subprocess.run([sys.executable, str(HERE / "portflags.py"), "--shell", "--version", a.version], capture_output=True, text=True, check=True).stdout.strip()
         files = [f for f in pal_files if f["kind"] != "data"]
         alias, unparsed = alias_rows(files, defs, own, table, dtk, known, shift, flags, a.version, a.jobs, PalTable("GFZE01"))
         counts[("alias", "unparsed macros")] = unparsed
@@ -642,18 +940,29 @@ def fragment_table(alias):
 
 def report(a, rows, alias, counts, failed):
     show = lambda r: a.all or r["kind"] == "host-smaller" and r.get("rank") in ("high",) or r["kind"] in ("alias-past",)
-    open_rows = []
+    open_rows, open_low = [], []
     print("palextent_audit %s: %s" % (a.version, ", ".join("%s/%s %d" % (k[0], k[1], v) for k, v in sorted(counts.items()) if k[0] != "unknown")))
     print("  unknown retail extent (no PAL line of that name and no shifted PAL object): %s" % ", ".join("%s %d" % (k[1], v) for k, v in sorted(counts.items()) if k[0] == "unknown"))
     for r in sorted((x for x in rows if x["kind"] == "host-smaller"), key=lambda r: ({"high": 0, "medium": 1, "low": 2}[r["rank"]], r["file"], r["name"])):
         isopen = r["rank"] == "high" and not r["triage"]
         if isopen:
             open_rows.append(r)
-        if a.all or r["rank"] == "high":
+        elif not r["triage"]:
+            open_low.append(r)   # medium / low: never an exit status, always counted and printed
+        if a.all or r["rank"] == "high" or not r["triage"]:   # an open medium / low row is tagged `open` (lower case): `^OPEN ` stays the exit-1 rows
             print("%s %-6s %-8s %-30s host 0x%X%s < retail 0x%X (%s %s)  %s  users %d%s" % (
-                "OPEN" if isopen else ("ok  " if r["triage"] else "    "), r["rank"], r["role"], r["name"], r["host"],
+                "ok  " if r["triage"] else ("OPEN" if isopen else "open"), r["rank"], r["role"], r["name"], r["host"],
                 (" (+pieces to 0x%X)" % r["host_pieces_end"]) if r["host_pieces_end"] else "", r["retail"], r["basis"], r["pal_name"] or "@%X" % r["pal_addr"], r["file"],
-                r["users_n"], ("  past: " + ", ".join("%s+0x%X (%s)" % (f.split("/")[-1], o, h) for f, o, h in r["past"][:2])) if r["past"] else ""))
+                r["users_n"], ("  past: " + ", ".join("%s+0x%X (%s)" % (f.split("/")[-1], o, h) for f, o, h in r["past"][:2])) if r["past"] else "")
+              + ("  cast wider than the host: " + ", ".join("%s in %s = %s" % (t, f.split("/")[-1], "0x%X" % z if z else "unmeasured") for f, t, z in r["cast_wide"][:2]) if r.get("cast_wide") else ""))
+    for r in sorted((x for x in rows if x["kind"] == "retail-smaller"), key=lambda r: ({"high": 0, "medium": 1}[r["rank"]], r["file"], r["name"])):
+        isopen = r["rank"] == "high" and not r["triage"]
+        if isopen:
+            open_rows.append(r)
+        if a.all or r["rank"] == "high":
+            print("%s %-6s %-8s %-30s retail layout 0x%X < retail 0x%X (host 0x%X, %s %s, USA %s%s)  %s" % (
+                "OPEN" if isopen else ("ok  " if r["triage"] else "    "), r["rank"], "retail-smaller", r["name"], r["ppc"], r["retail"], r["host"], r["basis"],
+                r["pal_name"] or "@%X" % r["pal_addr"], "0x%X" % r["usa"] if r.get("usa") is not None else "?", ", merged " + ",".join(r["tail"][:3]) if r.get("merged") else "", r["file"]))
     for r in sorted((x for x in alias if x["kind"]), key=lambda r: (r["kind"], r["file"], r["owner"])):
         isopen = r["kind"] == "alias-past" and not r["triage"]
         if isopen:
@@ -673,10 +982,13 @@ def report(a, rows, alias, counts, failed):
                 print("    %-58s owners %3d  past host %2d  past USA %2d  past PAL %2d" % (k, v["owners"], v["past_host"], v["past_usa"], v["past_retail"]))
     for f in failed:
         print("does not compile: " + f)
-    print("palextent_audit: %d host-smaller (%d high, %d medium, %d low), %d host-larger; %d alias file-owner pairs, %d alias-past, %d alias-retail; %d open; %d not compiled" % (
-        sum(1 for r in rows if r["kind"] == "host-smaller"), *(sum(1 for r in rows if r.get("rank") == k) for k in ("high", "medium", "low")),
-        sum(1 for r in rows if r["kind"] == "host-larger"), len(alias), sum(1 for r in alias if r["kind"] == "alias-past"),
+    print("palextent_audit: %d host-smaller (%d high, %d medium, %d low), %d host-larger (%d retail-smaller); %d alias file-owner pairs, %d alias-past, %d alias-retail; %d open; %d not compiled" % (
+        sum(1 for r in rows if r["kind"] == "host-smaller"), *(sum(1 for r in rows if r.get("rank") == k and r["kind"] == "host-smaller") for k in ("high", "medium", "low")),
+        sum(1 for r in rows if r["kind"] == "host-larger"), sum(1 for r in rows if r["kind"] == "retail-smaller"), len(alias), sum(1 for r in alias if r["kind"] == "alias-past"),
         sum(1 for r in alias if r["kind"] == "alias-retail"), len(open_rows), len(failed)))
+    by_rule = collections.Counter(r["triage"].get("rule") for r in rows if r["kind"] == "host-smaller" and r["triage"] and r["triage"].get("rule"))
+    print("palextent_audit: %d open of any severity (%d high / alias-past, %d medium / low); triaged by rule: %s" % (
+        len(open_rows) + len(open_low), len(open_rows), len(open_low), ", ".join("%s %d" % kv for kv in sorted(by_rule.items())) or "none"))
     return open_rows
 
 
@@ -780,6 +1092,55 @@ def selftest():
     check("alias-past", alias_kind(r), "alias-past")
     check("alias ok", alias_kind({"host": 0x5B8, "retail": 0x5B0, "end": 0x5B0}), None)
     check("alias-retail", alias_kind({"host": 0x5B8, "retail": 0x5B0, "end": 0x5B4}), "alias-retail")
+    # the array view `(*(T (*)[N])&x)` is a promise of N * sizeof(T) bytes (a medium row like a wider extern), not a reach past by itself
+    view = [("a.c", "q = (u8 *)&(*(u32 (*)[5])&obj);\n")]
+    check("an array view past the host size is a declared extent", [(o, h) for _f, o, h in users_of("obj", view, 8)["past"]], [(19, "declared extent")])
+    check("an array view that fits is no user past", users_of("obj", view, 20)["past"], [])
+    check("an array view alone is rank medium", rank_of("dtk", users_of("obj", view, 8)), "medium")
+    check("cast types of a name", sorted(cast_types("obj", "a = (struct S *)&obj; b = *(u32 *)obj; c = (obj);\n#ifdef __MWERKS__\nd = (u16 *)obj;\n#endif\n")), ["struct S", "u32"])
+    check("a cast of another name is no cast of this one", cast_types("obj", "a = (u32 *)obj2; b = (u32 *)xobj;"), set())
+    with tempfile.TemporaryDirectory() as tmp:
+        views = [("m", "o", "0", t + " *", True) for t in ("struct S", "u32")]
+        csz = probe_sizes(views, "typedef unsigned int u32;\nstruct S { char c[0x14]; };\n", "-O0", ROOT, tmp)
+    check("sizeof of the cast types", [csz[i][1] for i in range(2)], [0x14, 4])
+    # the rules of a medium / low row (round 19): each must prove its row, and the same row stays open without the rule or when a user reaches the tail
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "config/GFZE01/main_rel").mkdir(parents=True)
+        (root / "config/GFZE01/main_rel/symbols.txt").write_text(
+            "lbl_1_bss_100 = .bss:0x00000100; // type:object size:0x4\n"
+            "lbl_1_bss_108 = .bss:0x00000108; // type:object size:0x4\n"
+            "lbl_1_bss_110 = .bss:0x00000110; // type:object size:0x10\n"
+            "lbl_1_bss_200 = .bss:0x00000200; // type:object size:0x8\n"
+            "lbl_1_bss_240 = .bss:0x00000240; // type:object size:0x8\n")
+        usa = PalTable("GFZE01", root)
+    sizes = {"lbl_1_bss_300": 4, "lbl_1_bss_304": 4, "lbl_1_bss_308": 8, "lbl_1_bss_500": 4}
+    nb = Neighbours(sizes)
+    allk = set(RULE_KINDS)
+
+    def row(name, host, retail, **kw):
+        return dict({"name": name, "host": host, "retail": retail, "module": "main_rel", "pal_addr": 0x400, "past": [], "alias": False, "host_pieces_end": None}, **kw)
+
+    def kind(r, enabled=allk):
+        j = judge(r, nb, usa, enabled)
+        return j["rule"] if j else None
+    check("padding: a string 5 bytes in an 8 byte object", kind(row("lbl_1_data_3DCB8", 5, 8)), "padding")
+    check("padding is a rule: open without it", kind(row("lbl_1_data_3DCB8", 5, 8), allk - {"padding"}), None)
+    check("padding is only below the alignment", kind(row("lbl_1_data_3DCB8", 5, 16)), None)
+    check("split-extent: the tail is two other host objects", kind(row("lbl_1_bss_300", 4, 0x10, pal_addr=0x300)), "split-extent")
+    check("split-extent is a rule: open without it", kind(row("lbl_1_bss_300", 4, 0x10, pal_addr=0x300), allk - {"split-extent"}), None)
+    check("split-extent: a hole of 40 bytes is not alignment", kind(row("lbl_1_bss_300", 4, 0x30, pal_addr=0x300)), None)
+    check("split-extent: a name that nothing defines continues nothing", kind(row("lbl_1_bss_500", 4, 0x10, pal_addr=0x500)), None)
+    check("same-as-usa: USA gives the same extent (its size, no later symbol)", kind(row("lbl_1_bss_110", 0x10, 0x10), allk - {"padding", "split-extent"}), "same-as-usa")
+    check("same-as-usa is a rule: open without it", kind(row("lbl_1_bss_110", 0x10, 0x10), allk - {"padding", "split-extent", "same-as-usa"}), None)
+    check("same-as-usa: a host below USA's own size stays open", kind(row("lbl_1_bss_110", 4, 0x10), allk - {"padding", "split-extent"}), None)
+    check("usa-merge: USA has a symbol exactly at name + extent", kind(row("lbl_1_bss_200", 8, 0x40), allk - {"padding", "split-extent", "same-as-usa"}), "usa-merge")
+    check("usa-merge is a rule: open without it", kind(row("lbl_1_bss_200", 8, 0x40), allk - {"padding", "split-extent", "same-as-usa", "usa-merge"}), None)
+    check("usa-merge: no USA symbol at the end of the extent", kind(row("lbl_1_bss_200", 8, 0x44), allk - {"padding", "split-extent", "same-as-usa"}), None)
+    check("no rule applies when a PAL file reaches past the host size", kind(row("lbl_1_data_3DCB8", 5, 8, past=[["a.c", 7, "declared extent"]])), None)
+    check("no rule applies to a name with an owner view", kind(row("lbl_1_data_3DCB8", 5, 8, alias=True)), None)
+    check("no rule applies when a cast view is wider than the host", kind(row("lbl_1_data_3DCB8", 5, 8, cast_wide=[("a.c", "struct S", 0x14)])), None)
+    check("a cast that fits leaves the rule", kind(row("lbl_1_data_3DCB8", 5, 8, cast_wide=[])), "padding")
     # the real M-168 pair, through the functions the audit runs: the pre-fix GXInit.c (git show 2a82aac1~1) defines no gxData, so the USA member's 0x500 bytes are
     # the host object (a fallback row, basis alias, rank high: OPEN); the fixed GXInit.c is an arm file whose 0x5B8 replaces it
     alias = {"aliases": {"gxData": {"pal": "lbl_8017ACA0", "module": "main", "sec": ".bss", "addr": "0x8017ACA0", "size": "0x5B0"}}}
@@ -814,6 +1175,31 @@ def selftest():
         row[label] = (d["role"], d["size"], kind, rank_of(ret["basis"], {"past": [], "alias": False, "cast": False}, d["role"]) if kind == "host-smaller" else None)
     check("pre-M-168: the USA member's 0x500 is the host object, host-smaller, rank high", row["old"], ("fallback", 0x500, "host-smaller", "high"))
     check("M-168: the arm file's 0x5B8 is not smaller than PAL's 0x5B0", row["new"][:3], ("pal", 0x5B8, "host-larger"))
+    # M-167, the retail-layout half: a host-larger row (pointers widen the records) whose definition is too short in retail's own layout. The synthetic table has 12 records
+    # of {pointer, pointer} (8 bytes each on PowerPC, 16 on the host) where PAL's object has 13; the real pair is title_pal46_regional.c before and after 22d7b12f
+    # (PAL's lbl_8_data_318 is 0x12C bytes: 13 scene records of 16 bytes and 23 trailer words)
+    fl32 = ppc_flags("GFZP01", None)
+    rec = "R tbl%d[%d];\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        sz = ppc_sizes(["tbl12", "tbl13", "nothere"], "typedef struct { char *n; void (*f)(void); } R;\n" + (rec % (12, 12)) + (rec % (13, 13)), fl32, ROOT, tmp)
+    check("ppc sizes of synthetic records", sz, {"tbl12": 96, "tbl13": 104, "nothere": None})
+    check("12 records of 8 bytes are shorter than PAL's 104", [sz["tbl12"] < 104, sz["tbl13"] < 104], [True, False])
+    ut = PalTable("GFZE01", Path(tempfile.gettempdir()) / "palextent-no-such-root")
+    for n, a_, z in (("big", 0x100, 0x30), ("s1", 0x130, 2), ("s2", 0x132, 2), ("nxt", 0x134, 8), ("long", 0x200, 0x80), ("after", 0x280, 4)):
+        ut.by_name[n].append(("m", ".bss", a_, z))
+        ut.addrs[("m", ".bss")].append(a_)
+    ut.addrs[("m", ".bss")].sort()
+    check("a tail of small objects tiles the extra bytes", usa_tail(ut, "big", "m", 0x30, 0x34), (["s1", "s2"], True))
+    check("one object that goes past the window does not tile it (M-167: the next table)", usa_tail(ut, "big", "m", 0x30, 0x10 + 0x30), (["s1", "s2", "nxt"], False))
+    check("no USA symbol in the window", usa_tail(ut, "long", "m", 0x10, 0x20), ([], False))
+    check("object_ident: an asm-labelled object", object_ident('LoadTable load_table __asm__("lbl_1_bss_384D8");\n#define lbl_1_bss_384D8 (load_table.entries)\n', "lbl_1_bss_384D8"), "load_table")
+    check("object_ident: an array with an attribute", object_ident('u8 tbl[4] __attribute__((aligned(8))) __asm__("lbl_x");', "lbl_x"), "tbl")
+    check("object_ident: a plain definition", object_ident("u8 lbl_y[4];", "lbl_y"), "lbl_y")
+    for label, rev, want in (("old", "22d7b12f~1", 284), ("new", "22d7b12f", 300)):
+        text = subprocess.run(["git", "show", "%s:src/rel/title/title_pal46_regional.c" % rev], cwd=ROOT, capture_output=True, text=True).stdout
+        with tempfile.TemporaryDirectory() as tmp:
+            got = ppc_sizes(["lbl_8_data_318"], text, fl32, ROOT / "src/rel/title", tmp)["lbl_8_data_318"]
+        check("M-167 %s: retail layout of lbl_8_data_318 in title_pal46_regional.c (PAL extent 300)" % label, (got, got < 300 if got else None), (want, want < 300))
     for b in bad:
         print("FAIL " + b)
     print("palextent_audit selftest: %s" % ("FAILED (%d)" % len(bad) if bad else "ok"))
@@ -831,6 +1217,7 @@ def main():
     ap.add_argument("--all", action="store_true", help="print the medium and low rows, alias-retail rows and the triaged ones")
     ap.add_argument("--no-aliases", action="store_true")
     ap.add_argument("--no-fallback", action="store_true", help="only the names a PAL compile file defines")
+    ap.add_argument("--no-ppc", action="store_true", help="skip the retail-layout (PowerPC 32-bit) size of the host-larger PAL definitions")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:

@@ -395,7 +395,14 @@ def selftest(root):
             ("fn_800087F4", 4, "the colour alpha byte is zero before the TEV colour cache stores it"),
             ("fn_80022EA4_usa", 1, "USA's AX voice table (0x11400 bytes) is large enough for what fn_80022EA4 clears"),
             ("lbl_801A9E48", 1, "PAL's PADReset text names PAL's callback and reset-flag objects"),
-            ("lbl_8_data_200", 2, "the title tables are defined once for the PAL host, by title_pal46_regional.c")):
+            ("lbl_8_data_200", 2, "the title tables are defined once for the PAL host, by title_pal46_regional.c"),
+            ("SPEC2_MakeStatus", 5, "PAL's barrel arm (type 0x0900xxxx, button bit 0x80 clear) zeroes the sticks and sets the lbl_801A9E4C bit before the clamps"),
+            ("coli_share_capacity", 7, "the share table's slot count wraps or hangs on a 32-bit sum: it panics past 2^27 slots"),
+            ("coli_build_polys", 4, "a polygon run whose byte size wraps 32 bits is refused, not kept"),
+            ("coli_build_object_cells", 4, "the grid cell count of an object is a 64-bit product: a wrapped count is refused"),
+            ("fn_8000613C", 2, "the glyph block is cleared on the host before fn_8000D1F0 ORs the glyph into it"),
+            ("lbl_8_data_318", 2, "the PAL scene table names fn_8_1400 in the intro slot, in title.c and in the fragment"),
+            ("lbl_8_data_62D0", 1, "the title text table is defined once for the PAL host, by title_pal46_regional.c")):
         fx = FIXTURES / (name + ".json")
         try:
             res = run_spec(load_spec(fx), root)

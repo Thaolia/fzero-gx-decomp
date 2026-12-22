@@ -29,8 +29,12 @@ row disappear; a second parse of the file as retail (powerpc, -D__MWERKS__) give
   (the full row key is accepted too) and verdict `harmless` (the evidence in `why`: what the bytes are and why no reader sees them), `fixed`
   or `held`; `why` is mandatory.
 
-  python3 tools/portable/padcopy_audit.py [FILE.c ...] [--only SUBSTR] [--regional] [--jobs N] [--all] [--strict-init] [--json OUT]
+  python3 tools/portable/padcopy_audit.py [FILE.c ...] [--only SUBSTR] [--regional | --version GFZE01|GFZP01|GFZJ01] [--jobs N] [--all] [--strict-init] [--json OUT]
         [--triage F | --no-triage] [--rev REV] [--text FILE --as REL.c] [--no-scan-cache] [--selftest]
+  --version V parse as V's host build instead of GFZE01's: V's defines and build/V/include, over the files V's manifest compiles (version_manifest.py files and arm files;
+              a *_regional.c file whole, as the port compiles it). The default parse is GFZE01's, so the `#if defined(VERSION_GFZP01) && !defined(__MWERKS__)` arms of the PAL
+              host are never seen; with `--version GFZP01` they are (and the PAL-only macros of the fragment units are defined). Not with --regional.
+              Triage entries have no version: the entries of a file V does not compile (a USA-only file under PAL) are listed as stale
   --all       also the `low` and the triaged rows
   --strict-init   `T x = {0}` is not a whole write (C leaves the padding of an automatic object unspecified, and GCC may scalarise the local):
               the rows that only this option adds are the ones whose source is zero-initialised by a list and then filled member by member
@@ -39,11 +43,15 @@ row disappear; a second parse of the file as retail (powerpc, -D__MWERKS__) give
   --text FILE --as REL.c   scans FILE's text as if it were src/REL.c (a pre-fix text from `git show REV:path`); the rest of the tree is the live one
   --selftest  inline cases, plus the pre-fix text of ax_rna.c (git show 9e803249~1:src/dol/adx/ax_rna.c): three `high` rows at the three stores,
               none in the current file. Exit 1 when a case fails.
+A file libclang reports errors for is listed (`PARSE ERRORS file: N error diagnostic(s), first ...`, not counted by the exit status): the parse goes on after an error, but a
+function it could not parse is a copy site nobody saw. The fragment units are parsed under GFZE01's defines, so a PAL-only macro (`GX_PAL_ZSCALE`) is an undeclared call there
+and a `static` declaration after a non-static one is an error; the two port-replaced files (dol/os/OSLink.c, dol/av/mmu.c) are not listed.
 Not seen: a record copied member by member through a loop over bytes, a copy through a function pointer (`memcpy` called by pointer), a record
 copied by `T *d = &g; *d = local` where `d`'s origin is a call result (rank med), unions written through another member (a union is covered by the
 union of its members), the order of a write against a copy inside a loop (the source offset decides), a callee that writes the whole record through
 `&x` (counted as unknown writes: the row stays; triage it).
 """
+import collections
 import json
 import os
 import re
@@ -59,6 +67,10 @@ if __name__ == "__main__":
     sys.path.insert(0, str(HERE))
     import _usage
     _usage.check_options(sys.argv, __doc__, [__file__, "_clang.py"])
+
+
+# retail-only code the port replaces with host code (inline asm): libclang cannot parse it and the port does not compile it (narrow_audit.py skips the same two)
+PORT_REPLACED = {"dol/os/OSLink.c", "dol/av/mmu.c"}
 
 
 def opt(name, default=None):
@@ -437,12 +449,12 @@ def analyse_function(fd, rel, lay, facts):
                 continue
             facts["seen"] += 1
             if src == ("zero",):
-                facts["skipped"] += 1
+                skip(facts, "source is a zero initialiser")
                 continue
             if src == ("mem",):
                 scls = lval_root(rhs, env)[0] if strip(rhs).kind != K.CALL_EXPR else set()
                 if scls <= {STATIC, LOCAL}:        # a static object, or no object at all: settled where it was written
-                    facts["skipped"] += 1
+                    skip(facts, "source lives in a static object (padding settled where it was written)")
                     continue
                 src = ("memptr",)
             facts["copies"].append(dict(file=rel, line=c.location.line, fn=name, kind="assign", T=canon(kids[0].type).spelling.replace("struct ", ""),
@@ -532,7 +544,7 @@ def _memcpy(c, args, env, fn, rel, lay, facts, event):
     facts["seen"] += 1
     if sd == ("mem",):
         if sroots <= {STATIC, LOCAL}:
-            facts["skipped"] += 1
+            skip(facts, "source lives in a static object (padding settled where it was written)")
             return
         sd = ("memptr",)
     facts["copies"].append(dict(file=rel, line=c.location.line, fn=fn, kind="memcpy", T=rt.spelling.replace("struct ", ""), src=sd, off=c.location.offset,
@@ -540,10 +552,47 @@ def _memcpy(c, args, env, fn, rel, lay, facts, event):
                                 scls=_cls(sroots) if sd == ("memptr",) else []))
 
 
+VERSIONS = ("GFZE01", "GFZP01", "GFZJ01")
+
+
+def set_version(version):
+    """parse as `version`'s host build: its defines and build/<version>/include in place of GFZE01's (in place: the scan workers fork from this process). Without it the
+    `#if defined(VERSION_GFZP01) && !defined(__MWERKS__)` arms of the PAL host are never parsed, so a copy site written there is never seen."""
+    old_inc = ["-I", str(C.ROOT / "build/GFZE01/include")]
+    old_def = C.portflags.version_defines("GFZE01", declspec=False)
+    args = list(C.ARGS)
+    i = next(k for k in range(len(args)) if args[k:k + 2] == old_inc)
+    args[i + 1] = str(C.ROOT / "build" / version / "include")
+    assert args[-len(old_def):] == old_def, "the version defines are not the tail of the parse flags"
+    args[-len(old_def):] = C.portflags.version_defines(version, declspec=False)
+    C.ARGS[:] = args
+
+
+def manifest_files(version):
+    """src-relative C files `version`'s host build compiles (version_manifest.py: files and arm files, no asm units), a *_regional.c file whole as the port compiles it"""
+    sys.path.insert(0, str(HERE))
+    import version_manifest as vm
+    versions, units, frags = vm.load()
+    man, _problems = vm.build(versions, units, frags)
+    v = man["versions"][version]
+    return sorted({"src/" + r["file"] for r in list(v["files"]) + list(v["arm_files"]) if r.get("kind") != "asm" and r["file"].endswith(".c") and (C.ROOT / "src" / r["file"]).exists()})
+
+
+def skip(facts, why):
+    """a copy site of a padded record that is not a row, with the reason (the summary line counts them)"""
+    facts["skipped"] += 1
+    facts["reasons"][why] = facts["reasons"].get(why, 0) + 1
+
+
 def extract(tu, path, text=None):
     """Plain data of one file (cacheable): copy sites with an unsafe-looking source, local write events, calls (argument classes, by-value sources)
     and returns of padded records."""
-    facts = {"copies": [], "locals": {}, "calls": [], "rets": {}, "seen": 0, "skipped": 0}
+    facts = {"copies": [], "locals": {}, "calls": [], "rets": {}, "seen": 0, "skipped": 0, "reasons": {}, "errors": 0, "first_error": "", "unit": C.rel(path) or path}
+    # libclang goes on after an error and drops what it cannot parse: a function missing from the AST is a copy site nobody saw
+    errs = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
+    facts["errors"] = len(errs)
+    facts["first_error"] = "%s:%d: %s" % (C.rel(errs[0].location.file.name) or errs[0].location.file.name, errs[0].location.line, errs[0].spelling) if errs and errs[0].location.file else (
+        errs[0].spelling if errs else "")
     if C.rel(path) is None:
         return facts
     lay = Layouts(path, text)
@@ -573,7 +622,10 @@ def join(results):
     """Rows from the facts of every file: resolve the sources (locals, by-value parameters, call results), then the destinations."""
     locs, rets, calls, copies = defaultdict(dict), defaultdict(list), [], []
     seen = skipped = 0
+    broken, reasons = [], collections.Counter()
     for r in results:
+        if r.get("errors") and r.get("unit", "").removeprefix("src/") not in PORT_REPLACED:
+            broken.append((r.get("unit", "?"), r["errors"], r["first_error"]))
         for fn, d in r["locals"].items():
             for k, ev in d.items():
                 locs[fn].setdefault(k, []).extend(ev)
@@ -583,6 +635,7 @@ def join(results):
         copies.extend(r["copies"])
         seen += r["seen"]
         skipped += r["skipped"]
+        reasons.update(r.get("reasons", {}))
     ret_unsafe, arg_unsafe = set(), set()
 
     def resolve(sd, fn, off, depth=0):
@@ -630,9 +683,11 @@ def join(results):
         if memptr:      # memory behind a pointer that is no static object (and no caller hands one): the allocator settled its padding
             if all(x == STATIC or (x.startswith("p") and (cp["fn"], int(x[1:])) in static_params) for x in cp["scls"]):
                 skipped += 1
+                reasons["source is memory behind a pointer a caller feeds a static (settled)"] += 1
                 continue
         elif not resolve(cp["src"], cp["fn"], cp["off"]):
             skipped += 1
+            reasons["source is a local written whole before the copy (or a call / parameter whose chain is)"] += 1
             continue
         dst = set(cp["dst"])
         if STATIC in dst:
@@ -645,6 +700,7 @@ def join(results):
             rank, dkind = "med", "pointer of unknown origin"
         else:
             skipped += 1
+            reasons["destination is a local (its padding dies with the frame)"] += 1
             continue
         if memptr:
             rank = "low"
@@ -663,7 +719,7 @@ def join(results):
         row["lines"] = [row["line"]]
         dedup[full] = row
         rows.append(row)
-    return rows, dict(seen=seen, skipped=skipped, ret_unsafe=len(ret_unsafe), arg_unsafe=len(arg_unsafe), static_params=len(static_params))
+    return rows, dict(broken=broken, reasons=dict(reasons), seen=seen, skipped=skipped, ret_unsafe=len(ret_unsafe), arg_unsafe=len(arg_unsafe), static_params=len(static_params))
 
 
 def apply_triage(rows, entries):
@@ -699,6 +755,10 @@ def show(rows, stale, stats, all_=False):
         print("    %s%s" % (r["msg"], ("\n    %s: %s" % (r["verdict"], r["why"])) if r["why"] else ""))
     for e in stale:
         print("stale triage entry (no row): %s %s %s" % (e["file"], e["fn"], e["key"]))
+    for why, k in sorted(stats.get("reasons", {}).items(), key=lambda kv: -kv[1]):
+        print("skipped %5d  %s" % (k, why))
+    for unit, count, first in stats.get("broken", []):
+        print("PARSE ERRORS %s: %d error diagnostic(s), first %s (functions libclang dropped are copy sites nobody saw)" % (unit, count, first))
     n = lambda k: sum(1 for r in rows if r["rank"] == k)
     print("%d row(s): %d high, %d med, %d low, %d triaged; %d copy site(s) of padded records seen, %d with a source that is no origin or fully written; "
           "%d function(s) return an unwritten local, %d by-value parameter(s) receive one, %d pointer parameter(s) reach a static" % (
@@ -788,6 +848,24 @@ def selftest():
     case("a record with no host padding: no row", "f_nopad" not in by)
     case("padding that retail has too (char; int): no row", "f_both" not in by)
     case("`long` + int (4 host-only tail bytes): high", by.get("f_long", {}).get("rank") == "high", by.get("f_long"))
+    # --version: a copy site written in a PAL host arm is invisible to the default (GFZE01) parse and seen under `--version GFZP01`
+    pal_text = prelude + PRE + "#if defined(VERSION_GFZP01) && !defined(__MWERKS__)\nvoid f_pal_arm(int ch) { S l; get(&l); g.c[ch] = l; }\n#endif\n"
+    saved = list(C.ARGS)
+    try:
+        before = {r["fn"] for r in join([scan_text(fake, pal_text)])[0]}
+        set_version("GFZP01")
+        after = {r["fn"] for r in join([scan_text(fake, pal_text)])[0]}
+    finally:
+        C.ARGS[:] = saved
+    case("--version GFZP01 parses the PAL host arm (a high row at f_pal_arm); the default parse does not", "f_pal_arm" not in before and "f_pal_arm" in after, (sorted(before), sorted(after)))
+    # a file libclang cannot parse is reported with its first error instead of being a silent hole (the old facts had no such field)
+    bad = scan_text(fake, prelude + PRE + "void f_syntax(void) { S l; get(&l; gs = l; }\n")
+    _, bstats = join([bad])
+    case("a file with a parse error is listed with its first error", bstats["broken"] and bstats["broken"][0][1] >= 1 and bstats["broken"][0][2], bstats["broken"])
+    _, gstats = join([facts])
+    case("a file that parses cleanly is not listed", not gstats["broken"], gstats["broken"])
+    case("every skipped copy site has a reason (the reasons add up to `skipped`, and the zero-initialised and static sources are named)",
+         gstats["skipped"] > 0 and sum(gstats["reasons"].values()) == gstats["skipped"] and any("static" in w for w in gstats["reasons"]), gstats["reasons"])
     sys.argv.append("--strict-init")
     try:
         strict = {r["fn"] for r in join([scan_text(fake, prelude + PRE)])[0]}
@@ -828,7 +906,20 @@ def main():
     pos = [a for a in argv if a.endswith(".c") and not a.startswith("--")
            and argv[argv.index(a) - 1] not in ("--only", "--json", "--jobs", "--triage", "--text", "--as")]
     only = _only.value(argv)
-    files = [str(C.ROOT / f) for f in C.source_files(_only.read_all(argv))]
+    version = opt("--version")
+    if version:
+        if version not in VERSIONS:
+            print("padcopy_audit: --version must be one of %s" % ", ".join(VERSIONS), file=sys.stderr)
+            return 2
+        if "--regional" in argv:
+            print("padcopy_audit: --version parses the version's own files (a *_regional.c whole, as the port compiles it): drop --regional", file=sys.stderr)
+            return 2
+        set_version(version)
+        files = [str(C.ROOT / f) for f in manifest_files(version)]
+        if "--only" in argv:
+            files = [f for f in files if _only.value(argv) in f]
+    else:
+        files = [str(C.ROOT / f) for f in C.source_files(_only.read_all(argv))]
     if pos:
         known = [f for f in files if any(f.endswith(p) for p in pos)]
         files = known + [str((C.ROOT / p).resolve()) for p in pos if not any(f.endswith(p) for f in known)]

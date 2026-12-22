@@ -2261,6 +2261,90 @@
    ],
    "head_exit": 0,
    "note": "fdd1b514~1: the ordering-table node pool never clears"
+  },
+  {
+   "id": "idxunder-M163",
+   "tool": "idxunder",
+   "class": 27,
+   "request": "M-163",
+   "fix": "f86b7f99",
+   "files": [
+    "src/rel/main_rel/screen_effect_b.c"
+   ],
+   "args": [
+    "--no-triage",
+    "src/rel/main_rel/screen_effect_b.c"
+   ],
+   "keys": [
+    "^idxunder\\|I-wrap\\|src/rel/main_rel/screen_effect_b\\.c\\|fn_1_7AA50\\|c \\[ 0 \\] \\. count - 1",
+    "^idxunder\\|I-wrap\\|src/rel/main_rel/screen_effect_b\\.c\\|fn_1_7AA50\\|c \\[ 1 \\] \\. count - 1",
+    "^idxunder\\|I-wrap\\|src/rel/main_rel/screen_effect_b\\.c\\|fn_1_7AA50\\|c \\[ 2 \\] \\. count - 1",
+    "^idxunder\\|I-wrap\\|src/rel/main_rel/screen_effect_b\\.c\\|fn_1_7AA50\\|c \\[ 3 \\] \\. count - 1",
+    "^idxunder\\|I-wrap\\|src/rel/main_rel/screen_effect_b\\.c\\|fn_1_7AA50\\|c \\[ 4 \\] \\. count - 1"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "screen_effect_b.c before f86b7f99 (M-163): `keys[c[k].count - 1]` with the u32 `count` of a curve that may be empty (count 0: the index wraps to 0xFFFFFFFF). The audit reports the five sites as high I-wrap with the triage OFF; the old idxunder_triage.json reason (`c[k].keys[0] is read just before`) is what hid them (it is the first read of the same empty curve, not a test). HEAD: the host guard `count == 0 -> return` makes the rows guarded (info)"
+  },
+  {
+   "id": "palextent-M167",
+   "tool": "palextent",
+   "kind": "script",
+   "script": "palextent_audit.py",
+   "class": 66,
+   "request": "M-167",
+   "fix": "22d7b12f",
+   "files": [
+    "src/rel/title/title_pal46_regional.c"
+   ],
+   "args": [
+    "--module",
+    "title"
+   ],
+   "keys": [
+    "^OPEN +high +retail-smaller +lbl_8_data_318 +retail layout 0x11C < retail 0x12C "
+   ],
+   "pre_exit": [
+    1
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^OPEN "
+   ],
+   "head_exit": 0,
+   "note": "22d7b12f~1 (M-167): title_pal46_regional.c declares PAL's scene table lbl_8_data_318 with the USA 12 records; the host size 0x1E0 is larger than PAL's 0x12C (pointers widen the records), so the host-larger test passed, but laid out as PowerPC 32-bit code the definition is 0x11C bytes against PAL's 0x12C (13 records): the retail-smaller row, high, OPEN, exit 1. HEAD: the file carries the 13th record (0x12C), no row. --module title keeps the compiles to the title module; the dtk objects come from the checkout the throwaway tree's `orig` link points into (read only)",
+   "slow": true
+  },
+  {
+   "id": "usabytes-M164",
+   "tool": "usabytes",
+   "kind": "script",
+   "script": "usabytes_audit.py",
+   "class": 66,
+   "request": "M-164",
+   "fix": "919588c0",
+   "files": [
+    "docs/pal_ownership_GFZP01.json",
+    "docs/pal_fallback_units.json"
+   ],
+   "args": [
+    "--module",
+    "main_rel",
+    "--differs"
+   ],
+   "keys": [
+    "^READ-DIFFERS lbl_1_data_7C0\\.c +lbl_1_data_7C0 +size_differs usa 0x2260 pal 0x228C readers [1-9]"
+   ],
+   "pre_exit": [
+    0
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^READ-DIFFERS \\S+ +lbl_1_data_7C0 "
+   ],
+   "head_exit": 0,
+   "note": "919588c0~1 (M-164): no PAL file defines the submode table lbl_1_data_7C0 (the fragment lbl_1_data_820_palonly.c is the fix), so the PAL link takes the USA member: 200 entries of 0x2C bytes (0x2260) under PAL's 201 (0x228C), read by _prolog.c. The name sat in docs/pal_fallback_units.json as `data/unknown` and was not residue, so `--rows` never listed it; `--differs` does. Only the two docs are restored (the fragment file stays in the tree but the ownership table of that day does not list it). HEAD: the PAL fragment defines the name (pal_definer), no row for it; the other READ-DIFFERS rows of HEAD are not triaged by this tool",
+   "slow": true
   }
  ],
  "no_witness": {
@@ -2268,6 +2352,11 @@
   "deadcopy": "not a bug-class audit (dead declarations, SAFE/KEEP/HEADER): nothing it reports is a defect fixed from a witness",
   "leakpair": "its rows are a budget (init/exit pairs that leak on retail as well), no defect was fixed from a row",
   "protomatch": "validated on the port's pre-fix b58578e00 (185 of 188 `pointer` rows), a commit of the port repository, not of this clone; r790: M-055 (fe10d829~1: sasnd_core.c, sound.c overlaid on HEAD's headers, the new sasnd_api.h is absent before the fix) gives no protomatch row: the audit judges a definition against the headers' prototypes and the callers it can match, and the fix added the prototype in the same commit; r800: 506c4d87 (mwsfdcre.c, `extern void fn_12_3AA58(void)` -> the real `u32 (MwsPlayer *)`, the only prototype fix of this clone that names a definition) overlaid at 506c4d87~1 gives 0 rows too (the audit judges a definition against the headers' prototypes and the callers it can match; the table-only use of fn_12_3AA58 has none)",
-  "threadsites": "class 28 (fn_1_106D30, ARQ callback) was bounded in the port, no fix commit in this repository (r800: `git log -S fn_1_106CAC` finds the audit's own commit, recuts and the TU collapses, none changes the state word the thread entry writes); the audit's rows are a table of thread-creating sites (T-create proved/likely) judged by threadsites_triage.json, no text was fixed from a row r810: a `pin` entry (threadsites-c28-pin) pins the creator row of fn_1_106D30 on HEAD; it is not a witness (no fixed text), so the reason stays."
+  "threadsites": "class 28 (fn_1_106D30, ARQ callback) was bounded in the port, no fix commit in this repository (r800: `git log -S fn_1_106CAC` finds the audit's own commit, recuts and the TU collapses, none changes the state word the thread entry writes); the audit's rows are a table of thread-creating sites (T-create proved/likely) judged by threadsites_triage.json, no text was fixed from a row r810: a `pin` entry (threadsites-c28-pin) pins the creator row of fn_1_106D30 on HEAD; it is not a witness (no fixed text), so the reason stays.",
+  "alloczero": "the witnesses are script entries (alloczero-M170, alloczero-M166: the tool's own run on the pre-fix text, `--all --only FILE`), kept as scripts because the tool is wired in auditall with triage keys; no auditall-key witness (r19)",
+  "ptrmask": "the witness is a script entry (ptrmask-M165: GXFifo.c at 919588c0~1 with --no-triage, a high `regaddr` row), kept as a script because the audit's own row format is what the pre-fix text produces (r19)",
+  "partinit": "the witness is a script entry (partinit-M161: light.c at 4e6283bd~1 with --no-triage, two high rows); HEAD has no row, so an auditall-key witness has nothing to key on (r19)",
+  "palextent": "the witnesses are script entries (palextent-M168 gxData, palextent-M167 the 12-record scene table, both with --module), which print the tool's OPEN rows on the pre-fix text; the auditall adapter keys are PE-* and are exercised by the N7 regression of round 19 (a removed triage entry is NEW)",
+  "versionsize": "M-168's defect (gxData sized for USA) is witnessed through palextent-M168; versionsize has `--selftest` (a retail-extent case and the contents rule) and its rows are judged in versionsize_known.json (r19)"
  }
 }

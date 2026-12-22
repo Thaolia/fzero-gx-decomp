@@ -1,5 +1,5 @@
 {
- "about": "palextent_audit.py: `aliases` give a host name that PAL's symbols.txt lacks the PAL object it stands for (module, section, PAL address; the extent is the size of the dtk object that starts there); `triage` is one entry per row the audit reports (file = the compile file of the row, fn = the name, key = the row kind) with verdict harmless / fixed / held and the arithmetic.",
+ "about": "palextent_audit.py: `aliases` give a host name that PAL's symbols.txt lacks the PAL object it stands for (module, section, PAL address; the extent is the size of the dtk object that starts there); `triage` is one entry per row the audit reports (file = the compile file of the row, fn = the name, key = the row kind) with verdict harmless / fixed / held and the arithmetic. `rules` turn the medium / low host-smaller rows into a verdict by arithmetic the tool computes itself (kinds padding, split-extent, same-as-usa, usa-merge: palextent_audit.judge); a rule applies only when no PAL file reaches the name past its host size (users scan `past` empty) and no owner view names it. A row with a user past the host size, or that no rule proves, needs a `triage` entry.",
  "aliases": {
   "gxData": {
    "pal": "lbl_8017ACA0",
@@ -121,6 +121,143 @@
    "key": "host-smaller",
    "verdict": "harmless",
    "why": "EXTENT: PAL's 0x4C-byte dtk object is the 6 pointers (0x18) + the 0x34-byte Shift-JIS string USA names lbl_1_data_418EC (PAL's symbols.txt has no line for it, so dtk merged the two); the host's 0x30 is the same 6 pointers at 8 bytes (const char *[6], data/lbl_1_data_416B8.c, a USA fallback member). All 8 PAL readers (main_rel 0x132AE8 = fn_1_1324C4; sel 0xF924, 0xF9EC, 0x10048, 0x1B760, 0x24DBC; option 0xD730; title 0xF578) do `lwz r0, lbl_801A66B4; slwi r0,r0,2; lwzx r3,r3,r0` from offset 0 (no read at +0x18), so the furthest host cell is 5*8+8 = 0x30 = H for index 5. INDEX lbl_801A66B4 (every writer read in the PAL asm): DOL main stores r0 = 0 (`li r0,0` at 0x80005614); main_rel _prolog stores 0..4 from the console language (`cmpwi` ladder at 0x60..0xE4: 0,1,2,3,4 and 5, >5, <0 -> 0); fn_1_A08(arg) stores its argument, called from option 0xB768/0xB864 with the byte 0x5637 (`cmplwi r3,4; bge -> 0`, decrement from 0 -> 4: 0..4) and from fn_1_A34 (no caller in any module; reads lbl_801A9B60, which no asm of any module or the DOL references otherwise); sel_b's `p_lbl_801A66B4` (sel_b.c:4168) is only read; the host option screen (`option_language_choice`, _prolog_b.c:5502..5512) keeps 0..4. So the index is 0..4 and 5 (Japanese, retail's `== 5` tests) would still be inside the six pointers. The one unbounded source is retail's own fn_1_F79C8 (0xF7F10): it feeds the byte 0x86 of the loaded save data to fn_1_A08 without a range check (a hand-edited save with a valid checksum reads up to 255*4 bytes past the table on retail too); the host copy (spline_d_b_pal47k_regional.c:197) has the USA shape and does NOT make that call, so the host cannot take the card byte; whoever adds the call must clamp to 0..4. CONTENT (not extent, held K7 in pal_differs_triage.json): cells 1..4 of the host table are the USA Japanese line instead of PAL's German/French/Spanish/Italian; the host option language screen can select them, so a PAL host run that picks Deutsch / Francais / Espanol / Italiano shows that line (wrong text, no out-of-range read). Not executed on hardware"
+  },
+  {
+   "file": "rel/sel/sel_pal35_regional.c",
+   "fn": "lbl_10_data_57C",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 6 = the string \"sel.c\" + NUL (sel_pal35_regional.c:211); retail 0x20 is the dtk object up to the next listed symbol (USA the same: sel.h declares u8[0x20] from it). Every PAL use passes it as the file-name C string of fn_1_4630 / fn_1_45D0 / OSPanic (sel_pal35_regional.c:2305, sel_pal43k_regional.c:1761-1782, sel_pal28_regional.c:3250-3306), read up to the NUL at byte 5 < 6; no PAL file indexes it"
+  },
+  {
+   "file": "rel/sel/sel_pal35_regional.c",
+   "fn": "lbl_10_data_7B0",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 4 = the s32 handle `lbl_10_data_7B0 = -1` (sel_pal35_regional.c:1700); retail 0x3C is USA's object of the same name (USA size 0x3C, same extent): the strings and literals of the TU that follow the handle, which the fragment carries as fzgx_gap_lbl_10_data_7B0. Every PAL use is a whole-s32 read, store or argument (sel_pal43k_regional.c:5888-6002, sel_pal28_regional.c:1643-2616): byte reach 4 = host size"
+  },
+  {
+   "file": "rel/sel/sel_b_pal43k_regional.c",
+   "fn": "lbl_10_rodata_158",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x3C = const u32[15]; retail 0x4C. Indexes: lbl_10_rodata_158[lbl_1_data_2B144[font_index]] and [lbl_1_data_2B144[machine]] (sel_b_pal43k_regional.c:2403, 4846-4850), where lbl_1_data_2B144 is the u8[0x18] table whose largest value is 0x0D (data/lbl_1_data_2AF68.c:165-166): last byte read (13 * 4 + 3) = 0x37 < 0x3C. The `(*(f32 (*)[19])&lbl_10_rodata_158)` view (line 5304: 19 * 4 = 0x4C) only initialises `pool`, which fn_10_17814 never reads again (F() is a constant table, W() is unused)"
+  },
+  {
+   "file": "rel/movie_module/cftyp422_ppc.c",
+   "fn": "lbl_12_rodata_2E10",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x31 = the 48-character CRI CFT version banner + NUL (cftyp422_ppc.c:171); retail 0x58 is USA's object of the same name (same extent), the rest holds other strings. No PAL file names it with an offset or a wider type: its one reference is the pointer `(u8 *)&lbl_12_rodata_2E10` stored in lbl_12_data_E98 (data/lbl_12_data_D38.c:42), a banner string read from its first byte, whose NUL is byte 0x30 < 0x31"
+  },
+  {
+   "file": "rel/winning/winning_pal34s_regional.c",
+   "fn": "lbl_15_bss_154",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 2 = the s16 `lbl_15_bss_154` (winning_pal34s_regional.c:518), scalar in every use (winning.c:2562, 2916-2927; PAL asm `sth r0, lbl_15_bss_154@l`). PAL's dtk object is 0x384 because PAL's symbols.txt lists no symbol for the result rows after it: PAL rows are 0x80 bytes (7 * 0x80 = 0x380, +4 = 0x384, `slwi r5, r0, 7` / `mulli r0, r6, 0x380` in the PAL asm); winning.c defines them separately as winning_pal_rows (`#define lbl_15_bss_158 winning_pal_rows`, 128-byte rows), so the tail is another host object"
+  },
+  {
+   "file": "rel/main_rel/frustum_pal58w_regional.c",
+   "fn": "lbl_1_bss_6C710",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x84 = sizeof(Frustum); retail 0x88 = 0x84 rounded up to 8 (4 bytes of alignment padding). Every user copies exactly 0x84 bytes (`fn_800794F0(..., sizeof(Frustum))`, frustum_pal58w_regional.c:224, 234; font_d_regional.c:186, 192 with the constant 0x84); font.h's u8[0x88] is the dtk extent, which no PAL code indexes past 0x83"
+  },
+  {
+   "file": "rel/main_rel/data/lbl_1_data_3DC98.c",
+   "fn": "lbl_1_data_3DCB8",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 5 = \"COIN\" + NUL, aligned 8: retail 8 is that string rounded up to 8 (3 bytes of padding). The owner view in phys.c (FZGX_DATA_STR(strtab, 0x20, lbl_1_data_3DCB8, 0x0), strcpy at phys.c:3823) reads it as a C string from offset 0 up to the NUL at byte 4"
+  },
+  {
+   "file": "rel/main_rel/coli.c",
+   "fn": "lbl_1_data_5548",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x108 = ColiTestFn[33] (33 pointers of 8 bytes on LP64; retail 0x84 = 33 * 4 inside the 0x190 object stcoli.h declares). Both uses index it with __cntlzw(flags & 0x3FE0000) (coli.c:1714, 2674): the mask keeps bits 17..25 (9 bits), so the count is 6..14, or 32 for a zero field: index <= 32 < 33; no PAL file names the name with an offset (stcoli.h's u8[0x190] is only a declaration)"
+  },
+  {
+   "file": "rel/movie/movie_pal64w_regional.c",
+   "fn": "lbl_5_data_40",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0xE0 = MovieTask[4] (4 * 0x38); retail 0x13CC is USA's object of the same name (USA size 0x13CC, same extent) that carries the other movie data tables. The only user is fn_5_320: `task = lbl_5_data_40 + (lbl_1_bss_962 - 129)` (movie_pal64w_regional.c:593-594); entries 129..132 of the main submode table are SMD_MOVIE_TOP, TEST, MPEG, BOTTOM, the four names of this table, in the USA table (data/lbl_1_data_7C0.c:190-193) and in PAL's (data/regional/lbl_1_data_820_palonly.c: SMD_OPTION_LANGUAGE inserted at 80, SMD_OPTION_DMY1 removed, SMD_TITLE_SEL50_60 inserted at 165, so entries 129..132 are unchanged; counted from entry 0): index 0..3, last byte 4 * 0x38 - 1 = 0xDF"
+  },
+  {
+   "file": "dol/adx/adx_bsc.c",
+   "fn": "lbl_800900A0",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host pieces cover 0x87B of retail 0x888 (the key table at +0x30, the strings at +0x830, +0x838, +0x858, the last ending at 0x87B). PAL's retail code (build/GFZP01 asm, auto_01_800467DC_text.s:686-782) addresses this object through one base register and uses only the displacements +0x30, +0x830, +0x838 and +0x858 (plus indexed reads inside the s16[0x400] table, +0x30..+0x82F); the 13 bytes 0x87B..0x887 are string padding nothing reads"
+  },
+  {
+   "file": "dol/av/avsystem.c",
+   "fn": "lbl_8015A860",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0xC0 = AvVertexAttrFormat[12] (12 * 0x10, the last entry is the 0xFF terminator at +0xB0); retail 0x1B0 = 0xC0 + avVertexAttrsPacked[12] (0xC0) + avVertexAttrsPositionNormal[3] (0x30), the two other tables of the same retail object, which the host defines as objects of their own (avsystem.c:163-171). fn_80070100 passes each table to fn_800726C0 by its own name (avsystem.c:336-338); the consumer stops at the 0xFF entry"
+  },
+  {
+   "file": "dol/fn_80070AC0.c",
+   "fn": "lbl_8015AB24",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x20 = \"init_system: invalid TV format\\n\" + NUL (31 characters + NUL); retail 0x4C holds the string and the next strings of the object (0x4C = USA's size, the same extent). The only readers are the two OSPanic calls of avsystem.c (lines 506, 508), which read it as a C string up to the NUL at byte 0x1F"
+  },
+  {
+   "file": "rel/sel/sel_pal35_regional.c",
+   "fn": "lbl_10_bss_0",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 8 = `void *lbl_10_bss_0` (a pointer: 8 bytes on LP64, USA/PAL size 4 inside a 0x14 object). The `(*(u32 (*)[5])&lbl_10_bss_0)` view (sel_pal43k_regional.c:3932, sel.c:4074: 20 bytes) is only an address stored in p_lbl_10_bss_0; the reads that retail makes through that base are spelled `SEL_BSS(view, object)` in the PAL files, which names the real objects (lbl_10_bss_18, _1A, _1C) outside MWCC (sel_pal35_regional.c:234-239), so no byte past 8 is read through this name"
+  },
+  {
+   "file": "rel/sel/sel_pal35_regional.c",
+   "fn": "lbl_10_bss_1C",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x390 = SelCell[6][19] (6 * 19 * 8); retail 0x3A4 is the same name's dtk extent (USA symbols.txt: size 0x390, next symbol at 0x3A4). The `(*(u32 (*)[233])&lbl_10_bss_1C)` views (233 * 4 = 0x3A4; sel_pal35_regional.c:2001-2008, sel_pal43k_regional.c:3412-3419) are address casts that fn_10_3B44 indexes as [row][col] of SelSlot[19]: row and col come from fn_1_152970 (bg_aur_b.c:417), which loops i < rows (lbl_10_bss_1A), j < cols (lbl_10_bss_18) and returns 0 with row = col = 0 when the id is not found; and the only values ever stored in them are cols 0x13 (19) and rows 2 or 6 (sel_pal43k_regional.c:1878-1884, 3223-3228; sel.c:2075-2081; initial 0): at most 6 * 19 cells of 8 bytes (SelSlot and SelCell are both 8 bytes: pad[4] + u32 flags / s16 id + pad[2] + u32 flags) = 0x390, so [row][col].flags reaches at most 0x38F, and with row = col = 0 when nothing is found"
+  },
+  {
+   "file": "rel/sel/sel_pal35_regional.c",
+   "fn": "lbl_10_bss_5197C",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x1A0 = CarPanel[4] (4 * 0x68); retail 0x200. The `(*(u8 (*)[0x200])&lbl_10_bss_5197C)` view (sel_pal43k_regional.c:5157) is passed as the first argument of fn_1_12BF7C with count 1, and the other calls (3270-3277) pass `count` panels, with count = 4 or 1 (fn_10_3350, sel_pal43k_regional.c:3196, 3262): the callee reads count * 0x68 <= 0x1A0 bytes"
+  },
+  {
+   "file": "rel/main_rel/memcard_pal56w_regional.c",
+   "fn": "lbl_1_bss_7A388",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x10 = u64[2] (one serial per memory-card channel); retail 0x14. The `#define lbl_1_bss_7A388 (*(u32 (*)[5])&lbl_1_bss_7A388)` view (memcard_pal56w_regional.c:7253, undefined at 7327; 5 * 4 = 0x14 bytes) is used only as `((u64 *)lbl_1_bss_7A388)[chan]` with chan in {0, 1} (lines 7298, 7300): last byte read 2 * 8 - 1 = 0xF"
+  },
+  {
+   "file": "rel/main_rel/memcard.c",
+   "fn": "lbl_1_data_3B74C",
+   "key": "retail-smaller",
+   "verdict": "harmless",
+   "why": "by design, the same gap as the alias above: the host table has the 113 USA rows of 6 pointers (113 x 6 x 4 = 0xA98 in retail's layout) and PAL's object lbl_1_data_43A44 has 120 rows (120 x 24 = 0xB40); the 7 PAL rows without a USA row (84..88 the data-kind names, 118 ACCESS COMPLETE, 119 WARNING) are not read through this table: the PAL copies in fn_1_B8EDC / fn_1_B5F20 hold their texts (comment above the definition, memcard.c line 1258), and the PAL code indexes rows through the +5 shift of the USA row numbers"
+  }
+ ],
+ "rules": [
+  {
+   "kind": "padding",
+   "why": "R is the host size rounded up to 2, 4 or 8 with a difference below that alignment: the retail object's tail is alignment padding (a string or scalar followed by an object of stricter alignment); computed per row from the two sizes"
+  },
+  {
+   "kind": "split-extent",
+   "why": "PAL's dtk object spans several USA-named objects that PAL's symbols.txt lists as one (dtk gives the extent up to the next listed symbol); the host defines the others under their own names (the audit lists them) and the remaining holes are below 8 bytes or the next object's alignment, so no PAL code reaches the tail through this name; computed per row from the host definitions of one USA name space"
+  },
+  {
+   "kind": "same-as-usa",
+   "why": "USA's symbols.txt gives the same extent for the same name (its size: or its distance to the next symbol) and the host covers USA's own size: PAL's object is not larger than USA's; computed per row"
+  },
+  {
+   "kind": "usa-merge",
+   "why": "the PAL object is a run of whole USA objects (USA has a symbol exactly at name + PAL extent) whose first one the host covers: PAL's symbols.txt names only the first object, the others have their own host definitions or no reader; computed per row"
   }
  ]
 }

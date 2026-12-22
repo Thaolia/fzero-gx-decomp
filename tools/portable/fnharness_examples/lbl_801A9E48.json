@@ -30,7 +30,8 @@
    "typedef struct PADStatus { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerLeft; u8 triggerRight; u8 analogA; u8 analogB; s8 err; } PADStatus;",
    "typedef struct OSContext OSContext; typedef int __OSInterrupt; typedef struct OSResetFunctionInfo { int x; } OSResetFunctionInfo;",
    "typedef void (*SPECCallback)(s32, PADStatus *, u32 *); typedef void (*PADSamplingCallback)(void); typedef void (*AIDCallback)();",
-   "#define lbl_801A697C__fzgx_offset_4 lbl_801A9E38"
+   "#define lbl_801A697C__fzgx_offset_4 lbl_801A9E38",
+   "#define FZGX_OWNER(owner) extern u8 owner##__fzgx_owner[]"
   ],
   "globals": [
    "const char *lbl_801A64B0; s32 lbl_801A64B4 = 32; u32 lbl_801A64B8, lbl_801A64BC, lbl_801A64C0; SPECCallback lbl_801A64C4; char lbl_801A64C8[4], lbl_801A64CC[4];",
@@ -38,7 +39,8 @@
    "u32 lbl_801A6990; /* the USA fallback member's object */",
    "u32 lbl_801A9E48; PADSamplingCallback lbl_801A9E50; BOOL lbl_801A9E54; BOOL lbl_801A6998; PADSamplingCallback lbl_801A6994; AIDCallback lbl_801A69A4; OSResetFunctionInfo lbl_801245E0;",
    "static u32 lbl_8015D0B0[4]; static PADStatus lbl_8015D0C0__fzgx_offset_0[4]; static u32 lbl_8015D0C0__fzgx_offset_30[4];",
-   "u32 __PADSpec; u8 GameChoice; u16 __OSWirelessPadFixMode;"
+   "u32 __PADSpec; u8 GameChoice; u16 __OSWirelessPadFixMode;",
+   "u8 lbl_8015D0B0__fzgx_owner[16]; u8 lbl_8015D0C0__fzgx_owner[64]; /* round 19 (N2): the Pad fragments name the real Type / Origin objects through FZGX_OWNER */"
   ],
   "stubs": [
    "int OSDisableInterrupts(void) { return 1; } void OSRestoreInterrupts(int e) {} void SIDisablePolling(u32 m) {} void SIEnablePolling(u32 m) {} void OSSetWirelessID(s32 c, u32 id) {}",

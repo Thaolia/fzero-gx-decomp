@@ -29,7 +29,11 @@ u32 lbl_1_bss_8F578;
 s32 lbl_1_bss_8F57C;
 s32 lbl_1_bss_8F580;
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL host: ranking_b_pal35_regional.c defines lbl_1_data_4C788 with PAL's credit tables (this one points at USA's): two strong definitions with other contents left the link to pick one (M-167 class) */
+#else
 uptr lbl_1_data_4C788[3] = {(uptr)lbl_1_data_4A430, (uptr)lbl_1_data_4B368, (uptr)lbl_1_data_4BDCC};
+#endif
 
 f32 fn_1_1577D0(u32 arg0, u32 arg1, f32 arg2) {
     lbl_1_bss_8F568 = arg0;

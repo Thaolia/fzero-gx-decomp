@@ -1,0 +1,483 @@
+{
+ "notes": "PAL SPEC2_MakeStatus (0x8001E2C8): the rest of the function (the analog-mode switch, the -128 offsets, the six clamps against the channel's Origin, the cleared barrel bit) against the host arm of Pad_pal57_r1.c; all four type words are 0x09000000 so the barrel path is taken whenever the button word has bit 0x80 clear; the Type and Origin tables are the real linker objects lbl_8015D0B0 / lbl_8015D0C0 (the PAL host aliases the fragment-local names to them), seeded here through their own definitions",
+ "function": {
+  "host": "SPEC2_MakeStatus",
+  "args": [
+   {
+    "kind": "s32",
+    "value": "$chan"
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "status"
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "data"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "chan": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "mode": [
+   0,
+   256,
+   512,
+   768,
+   1024,
+   1280,
+   1536,
+   2047
+  ],
+  "d0": {
+   "random": 8,
+   "min": 0,
+   "max": 4294967295,
+   "seed": 11
+  },
+  "d1": {
+   "random": 6,
+   "min": 0,
+   "max": 4294967295,
+   "seed": 12
+  },
+  "t": [
+   150994944
+  ],
+  "barrel0": [
+   4294967295
+  ]
+ },
+ "objects": {
+  "status": {
+   "scratch": true,
+   "size": 12,
+   "c_decl": "PADStatus ac_status;",
+   "host": "ac_status",
+   "fields": {
+    "button": {
+     "off": 0,
+     "kind": "u16",
+     "host": "$.button"
+    },
+    "stickX": {
+     "off": 2,
+     "kind": "s8",
+     "host": "$.stickX"
+    },
+    "stickY": {
+     "off": 3,
+     "kind": "s8",
+     "host": "$.stickY"
+    },
+    "substickX": {
+     "off": 4,
+     "kind": "s8",
+     "host": "$.substickX"
+    },
+    "substickY": {
+     "off": 5,
+     "kind": "s8",
+     "host": "$.substickY"
+    },
+    "triggerLeft": {
+     "off": 6,
+     "kind": "u8",
+     "host": "$.triggerLeft"
+    },
+    "triggerRight": {
+     "off": 7,
+     "kind": "u8",
+     "host": "$.triggerRight"
+    },
+    "analogA": {
+     "off": 8,
+     "kind": "u8",
+     "host": "$.analogA"
+    },
+    "analogB": {
+     "off": 9,
+     "kind": "u8",
+     "host": "$.analogB"
+    }
+   }
+  },
+  "data": {
+   "scratch": true,
+   "size": 8,
+   "c_decl": "unsigned int ac_data[2];",
+   "host": "ac_data",
+   "fields": {
+    "w0": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$[0]"
+    },
+    "w1": {
+     "off": 4,
+     "kind": "u32",
+     "host": "$[1]"
+    }
+   }
+  },
+  "type": {
+   "at": "main:0x8015FAB0",
+   "size": 16,
+   "host": "(*(unsigned int (*)[4])ac_type_real)",
+   "fields": {
+    "t0": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$[0]"
+    },
+    "t1": {
+     "off": 4,
+     "kind": "u32",
+     "host": "$[1]"
+    },
+    "t2": {
+     "off": 8,
+     "kind": "u32",
+     "host": "$[2]"
+    },
+    "t3": {
+     "off": 12,
+     "kind": "u32",
+     "host": "$[3]"
+    }
+   }
+  },
+  "origin": {
+   "retail": "lbl_8015D0C0",
+   "module": "main",
+   "size": 48,
+   "host": "(*(PADStatus (*)[4])ac_origin_real)",
+   "fields": {
+    "o0_stickX": {
+     "off": 2,
+     "kind": "s8",
+     "host": "$[0].stickX"
+    },
+    "o0_stickY": {
+     "off": 3,
+     "kind": "s8",
+     "host": "$[0].stickY"
+    },
+    "o0_substickX": {
+     "off": 4,
+     "kind": "s8",
+     "host": "$[0].substickX"
+    },
+    "o0_substickY": {
+     "off": 5,
+     "kind": "s8",
+     "host": "$[0].substickY"
+    },
+    "o0_triggerLeft": {
+     "off": 6,
+     "kind": "u8",
+     "host": "$[0].triggerLeft"
+    },
+    "o0_triggerRight": {
+     "off": 7,
+     "kind": "u8",
+     "host": "$[0].triggerRight"
+    },
+    "o1_stickX": {
+     "off": 14,
+     "kind": "s8",
+     "host": "$[1].stickX"
+    },
+    "o1_stickY": {
+     "off": 15,
+     "kind": "s8",
+     "host": "$[1].stickY"
+    },
+    "o1_substickX": {
+     "off": 16,
+     "kind": "s8",
+     "host": "$[1].substickX"
+    },
+    "o1_substickY": {
+     "off": 17,
+     "kind": "s8",
+     "host": "$[1].substickY"
+    },
+    "o1_triggerLeft": {
+     "off": 18,
+     "kind": "u8",
+     "host": "$[1].triggerLeft"
+    },
+    "o1_triggerRight": {
+     "off": 19,
+     "kind": "u8",
+     "host": "$[1].triggerRight"
+    },
+    "o2_stickX": {
+     "off": 26,
+     "kind": "s8",
+     "host": "$[2].stickX"
+    },
+    "o2_stickY": {
+     "off": 27,
+     "kind": "s8",
+     "host": "$[2].stickY"
+    },
+    "o2_substickX": {
+     "off": 28,
+     "kind": "s8",
+     "host": "$[2].substickX"
+    },
+    "o2_substickY": {
+     "off": 29,
+     "kind": "s8",
+     "host": "$[2].substickY"
+    },
+    "o2_triggerLeft": {
+     "off": 30,
+     "kind": "u8",
+     "host": "$[2].triggerLeft"
+    },
+    "o2_triggerRight": {
+     "off": 31,
+     "kind": "u8",
+     "host": "$[2].triggerRight"
+    },
+    "o3_stickX": {
+     "off": 38,
+     "kind": "s8",
+     "host": "$[3].stickX"
+    },
+    "o3_stickY": {
+     "off": 39,
+     "kind": "s8",
+     "host": "$[3].stickY"
+    },
+    "o3_substickX": {
+     "off": 40,
+     "kind": "s8",
+     "host": "$[3].substickX"
+    },
+    "o3_substickY": {
+     "off": 41,
+     "kind": "s8",
+     "host": "$[3].substickY"
+    },
+    "o3_triggerLeft": {
+     "off": 42,
+     "kind": "u8",
+     "host": "$[3].triggerLeft"
+    },
+    "o3_triggerRight": {
+     "off": 43,
+     "kind": "u8",
+     "host": "$[3].triggerRight"
+    }
+   }
+  },
+  "mode": {
+   "retail": "lbl_801A64BC",
+   "module": "main",
+   "size": 4,
+   "host": "lbl_801A64BC",
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  },
+  "barrel": {
+   "at": "main:0x801A9E4C",
+   "size": 4,
+   "host": "lbl_801A9E4C",
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "data",
+   "field": "w0",
+   "value": "$d0"
+  },
+  {
+   "object": "data",
+   "field": "w1",
+   "value": "$d1"
+  },
+  {
+   "object": "mode",
+   "field": "v",
+   "value": "$mode"
+  },
+  {
+   "object": "barrel",
+   "field": "v",
+   "value": "$barrel0"
+  },
+  {
+   "object": "type",
+   "field": "t0",
+   "value": "$t"
+  },
+  {
+   "object": "origin",
+   "field": "o0_stickX",
+   "value": 20
+  },
+  {
+   "object": "origin",
+   "field": "o0_stickY",
+   "value": 5
+  },
+  {
+   "object": "origin",
+   "field": "o0_substickX",
+   "value": 90
+  },
+  {
+   "object": "origin",
+   "field": "o0_substickY",
+   "value": 3
+  },
+  {
+   "object": "origin",
+   "field": "o0_triggerLeft",
+   "value": 48
+  },
+  {
+   "object": "origin",
+   "field": "o0_triggerRight",
+   "value": 128
+  },
+  {
+   "object": "type",
+   "field": "t1",
+   "value": "$t"
+  },
+  {
+   "object": "origin",
+   "field": "o1_stickX",
+   "value": 241
+  },
+  {
+   "object": "origin",
+   "field": "o1_stickY",
+   "value": 156
+  },
+  {
+   "object": "origin",
+   "field": "o1_substickX",
+   "value": 249
+  },
+  {
+   "object": "origin",
+   "field": "o1_substickY",
+   "value": 128
+  },
+  {
+   "object": "origin",
+   "field": "o1_triggerLeft",
+   "value": 0
+  },
+  {
+   "object": "origin",
+   "field": "o1_triggerRight",
+   "value": 255
+  },
+  {
+   "object": "type",
+   "field": "t2",
+   "value": "$t"
+  },
+  {
+   "object": "origin",
+   "field": "o2_stickX",
+   "value": 0
+  },
+  {
+   "object": "origin",
+   "field": "o2_stickY",
+   "value": 0
+  },
+  {
+   "object": "origin",
+   "field": "o2_substickX",
+   "value": 0
+  },
+  {
+   "object": "origin",
+   "field": "o2_substickY",
+   "value": 0
+  },
+  {
+   "object": "origin",
+   "field": "o2_triggerLeft",
+   "value": 16
+  },
+  {
+   "object": "origin",
+   "field": "o2_triggerRight",
+   "value": 1
+  },
+  {
+   "object": "type",
+   "field": "t3",
+   "value": "$t"
+  },
+  {
+   "object": "origin",
+   "field": "o3_stickX",
+   "value": 127
+  },
+  {
+   "object": "origin",
+   "field": "o3_stickY",
+   "value": 128
+  },
+  {
+   "object": "origin",
+   "field": "o3_substickX",
+   "value": 255
+  },
+  {
+   "object": "origin",
+   "field": "o3_substickY",
+   "value": 64
+  },
+  {
+   "object": "origin",
+   "field": "o3_triggerLeft",
+   "value": 200
+  },
+  {
+   "object": "origin",
+   "field": "o3_triggerRight",
+   "value": 127
+  }
+ ],
+ "compare": [
+  "status",
+  "barrel"
+ ],
+ "host_prelude": "unsigned char ac_type_real[16] __asm__(\"lbl_8015D0B0\") __attribute__((aligned(8)));\nunsigned char ac_origin_real[64] __asm__(\"lbl_8015D0C0\") __attribute__((aligned(8)));"
+}

@@ -1,0 +1,110 @@
+{
+ "name": "pad_SPEC2_barrel",
+ "about": "PAL DOL SPEC2_MakeStatus (0x8001E2C8): the barrel arm (type word & 0xFFFF0000 == 0x09000000 and button bit 0x80 clear: set the channel's bit of lbl_801A9E4C, zero the four sticks, return) against the PAL arm of Pad_pal57_r1.c; 2,304 cases (channel, the four type words, button / stick words, the old bit word, analog mode)",
+ "gaps": [],
+ "function": "SPEC2_MakeStatus",
+ "module": "main",
+ "host": "src/dol/pad/regional/Pad_pal57_r1.c",
+ "spec": "pad_SPEC2_barrel.json",
+ "mutations": [
+  {
+   "name": "type_value",
+   "replace": [
+    [
+     "(lbl_8015D0B0[chan] & 0xFFFF0000) == 0x09000000",
+     "(lbl_8015D0B0[chan] & 0xFFFF0000) == 0x09010000"
+    ]
+   ]
+  },
+  {
+   "name": "type_mask",
+   "replace": [
+    [
+     "lbl_8015D0B0[chan] & 0xFFFF0000",
+     "lbl_8015D0B0[chan] & 0xFFFFFF00"
+    ]
+   ]
+  },
+  {
+   "name": "type_channel",
+   "replace": [
+    [
+     "lbl_8015D0B0[chan] & 0xFFFF0000",
+     "lbl_8015D0B0[0] & 0xFFFF0000"
+    ]
+   ]
+  },
+  {
+   "name": "button_bit",
+   "replace": [
+    [
+     "((status->button & 0x0080) ^ 0x0080)",
+     "((status->button & 0x0040) ^ 0x0040)"
+    ]
+   ]
+  },
+  {
+   "name": "button_inverted",
+   "replace": [
+    [
+     "((status->button & 0x0080) ^ 0x0080)",
+     "(status->button & 0x0080)"
+    ]
+   ]
+  },
+  {
+   "name": "set_other_bit",
+   "replace": [
+    [
+     "lbl_801A9E4C |= 0x80000000u >> chan;",
+     "lbl_801A9E4C |= 0x40000000u >> chan;"
+    ]
+   ]
+  },
+  {
+   "name": "clear_wrong_bit",
+   "replace": [
+    [
+     "lbl_801A9E4C &= ~(0x80000000u >> chan);",
+     "lbl_801A9E4C &= ~(0x80000000u >> 0);"
+    ]
+   ]
+  },
+  {
+   "name": "clear_dropped",
+   "replace": [
+    [
+     "    lbl_801A9E4C &= ~(0x80000000u >> chan);\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "substickY_kept",
+   "replace": [
+    [
+     "        status->substickY = 0;\n        return;",
+     "        return;"
+    ]
+   ]
+  },
+  {
+   "name": "no_return",
+   "replace": [
+    [
+     "        status->substickY = 0;\n        return;\n    }",
+     "        status->substickY = 0;\n    }"
+    ]
+   ]
+  },
+  {
+   "name": "type_private_copy",
+   "replace": [
+    [
+     "#define lbl_8015D0B0 ((u32 *)lbl_8015D0B0__fzgx_owner)",
+     "static u32 lbl_8015D0B0_private[4];\n#define lbl_8015D0B0 lbl_8015D0B0_private"
+    ]
+   ]
+  }
+ ]
+}

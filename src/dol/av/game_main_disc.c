@@ -557,6 +557,9 @@ void fn_8000613C(void) {
                     glyph = &lbl_8015B940[i];
                     glyph->code = code;
                     glyph->image = OSAllocFromArenaLo(0x120, 32);
+#ifndef __MWERKS__
+                    __builtin_memset(glyph->image, 0, 0x120); /* fn_8000D1F0 ORs the glyph into the block */
+#endif
                     fn_8000D1F0((char *)start, glyph->image, 0, 6, (s32 *)&width);
                     DCStoreRange(glyph->image, 0x120);
                     count++;
@@ -653,6 +656,9 @@ void fn_800063AC(void) {
                 if (i < count) continue;
                 glyph->code = code;
                 glyph->image = OSAllocFromArenaLo(0x120, 32);
+#ifndef __MWERKS__
+                __builtin_memset(glyph->image, 0, 0x120); /* fn_8000D1F0 ORs the glyph into the block */
+#endif
                 fn_8000D1F0((char *)start, glyph->image, 0, 6, (s32 *)&width);
                 DCStoreRange(glyph->image, 0x120);
                 glyph->width = width;

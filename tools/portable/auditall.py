@@ -22,7 +22,7 @@ a string of the MWCC baseline reversed in a host object). sibview (class 44, r70
 `sibview_triage.json`) and rawaddr (class 46: a GameCube address folded from a constant expression and used as a pointer; HIGH/MED
 rows only, the INFO rows are listed by the tool itself) were wired in r710; rawbase (class 47, M-148: a raw offset >= 0x20 over a base
 expression nobody types; an open row is `med`, a row closed in `rawbase_triage.json` is `info`, class R-base-closed) in r720. slotwalk (class 45, M-147: a record walked as an array of pointer-wide slots whose host layout does not tile them; proved high, likely med, weak/triaged info) and idxext (class 49, M-149: a small literal that reaches the index of a smaller table; proved high, likely med, guarded/sentinel/triaged info) in r740. aliasarm (class 52, M-154, r770: the two arms of an `#ifdef __MWERKS__` pair that name one retail object, a host `#define`/extern against the MWCC arm's table or storage: another address, other content, another member on LP64, another element type; proved high, likely med, triaged info; scaffold/unused/weak/extent/decl rows are the tool's own `--all` listing) in r770.
-uidx (class 53, M-155: a 32-bit unsigned index that receives a negative value; a negative literal or a signed expression reaching an unsigned index node is high, the same through a member/global or inside `+ -` arithmetic is med, a node the function tests / a row of `uidx_triage.json` is info) in r770. deadcopy keeps one key per file for its SAFE rows (the
+uidx (class 53, M-155: a 32-bit unsigned index that receives a negative value; a negative literal or a signed expression reaching an unsigned index node is high, the same through a member/global or inside `+ -` arithmetic is med, a node the function tests / a row of `uidx_triage.json` is info) in r770. alloczero (class 69), ptrmask (class 68), partinit (class 67), versionsize (M-168, `--scope all --retail`) and palextent (M-168) were wired in r19: their adapters mark a row of the tool's triage file `info` and `(triaged)` in the key message, so that removing the entry makes the row a NEW key (the baseline compares keys, not severities). deadcopy keeps one key per file for its SAFE rows (the
 dead groups are thousands). stream and ctxview are judged by their own triage files too (portcheck --audits all
 reads them through tools/portable/portaudits.py, with portcheck_known.json for their `likely` rows); their adapters
 live here. Nothing is edited. The subprocesses run at `nice 15`.
@@ -1078,25 +1078,13 @@ NOT_WIRED = {
                         "reentry_triage.json; no adapter for auditall yet",
     "scaffold_audit.py": "run by hand (class 6/7, per-function copies); no adapter for auditall yet; the scaffolding is also reported by "
                          "lp64 X-copy / X-retail and decl",
-    "versionsize_audit.py": "run by hand (M-168, r18): same-file USA/PAL host sizes of src/dol/data (--scope dol, ~12 s) and of the 715 REL USA fallback members "
-                            "(--scope rel, ~2 min), and with --retail (needs --pal-build <main tree>/build/GFZP01) the host definition the PAL link keeps against "
-                            "PAL's retail extent, merge test and retail asm reach (~1 min warm); rows are judged in versionsize_known.json; no adapter for auditall yet",
-    "ptrmask_audit.py": "run by hand (r18, class 68, M-165: a 32-bit address mask or constant applied to a pointer-width value, and the register or field it is stored in): "
-                        "`python3 tools/portable/ptrmask_audit.py --regional`, ~75 s warm / ~115 s cold at --jobs 8; exits 1 while a high or med row is open (0 on HEAD: 49 rows, "
-                        "31 harmless, 18 held in ptrmask_triage.json); no adapter for auditall yet",
-    "partinit_audit.py": "run by hand (r18, class 67, M-161: members of a local record that no statement writes, copied into persistent memory): "
-                         "`python3 tools/portable/partinit_audit.py --regional`, 2-4 min at --jobs 7; exits 1 while a row is open (0 on HEAD, partinit_triage.json is empty); "
-                         "witness partinit-M161; no adapter for auditall yet",
-    "alloczero_audit.py": "run by hand (r18, class 69, M-166 / M-170: an allocator that hands out memory as its last user left it): `python3 tools/portable/alloczero_audit.py "
-                          "--regional`, 20-60 s; exits 1 while a high or med row is open (0 on HEAD, 74 rows judged in alloczero_triage.json, 40 held allocators); "
-                          "witnesses alloczero-M170 / alloczero-M166; no adapter for auditall yet",
     "usabytes_audit.py": "run by hand (r16, residue of the USA fallback members): a comparison tool per data name (address, size, bytes, relocation "
-                         "targets of the USA member against the PAL object), not a finding audit; needs the main tree's build/GFZP01 (--pal-build)",
-    "palextent_audit.py": "run by hand (r17, class 66, M-168, ~3 min warm / ~4 min first run: ~4,500 compiles through linkcheck's cache): host size of every PAL "
-                          "data name (PAL files, arm files, USA fallback members) against PAL's retail extent, and FZGX_OWNER views past the host object; "
-                          "the dtk objects of GFZP01 come from this tree's build/GFZP01 or, in a work copy, read only from the checkout its `orig` link "
-                          "points into (--pal-build overrides); triage and aliases in palextent_known.json; witness palextent-M168 (script entry); "
-                          "no adapter for auditall yet",
+                         "targets of the USA member against the PAL object), not a finding audit; needs the main tree's build/GFZP01 (--pal-build); `--differs` (r19, M-164) lists the "
+                         "names the PAL link takes from the USA member that differ from PAL's object and are read by PAL files (63 untriaged leads on HEAD, a listing, exit 0)",
+    "dupdef_audit.py": "run by hand (r19, class 70, M-167: two compile files of one region define one global with other contents): "
+                       "`python3 tools/portable/dupdef_audit.py --version GFZP01`, ~4.5 min cold / ~35 s warm (the linkcheck compile cache); exits 1 while a `differs` row is "
+                       "open (0 on HEAD, dupdef_triage.json is empty); `--code` lists the functions two files define with different bytes (22 on HEAD, untriaged); "
+                       "witness by selftest only (real pre-fix texts of title.c and the PAL fragment); no adapter for auditall yet",
 }
 # Files that the code of an audit names (`_reads.missing`) and that its cache fingerprint (DEPS) does not hold, with the reason that a run
 # of the audit does not read them: `--wiring` reports every other one, and an entry the code no longer reaches.
@@ -1108,6 +1096,7 @@ READS_OK = {
                                       "load_probe_build, export_tree, game_flags and selection, never its main",
     ("deadcopy", "gccone.sh"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
     ("usalabel", "gccone.sh"): "named in usalabel_audit.py's comments and error text only: it builds its include set itself, never runs the script",
+    ("partinit", "padcopy_triage.json"): "reached by partinit_audit.py's --selftest only (it imports padcopy_audit to show that tool sees no row of M-161); a run of the audit never loads it",
     ("narrow", "gccone.sh"): "named in narrow_audit.py's comments and error text only: it compiles with the include set of gccone.sh itself, never runs it",
     ("deadcopy", "regcheck.py"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
 }
@@ -1395,6 +1384,151 @@ ORDER.insert(0, "usalabel")      # ~14 min on a quiet machine: first, so that th
 _KEY_RULES.append(({"usalabel"}, re.compile(r"^U-label$"), re.compile(r"\s*<-.*$"), ""))
 KEY_RULES.append(("usalabel", r"^U-label$", r"\s*<-.*$", ""))
 
+# alloczero / ptrmask / partinit (classes 69 / 68 / 67, M-166 + M-170 / M-165 / M-161), round 19: wired here, after TOOLS / DEPS / REGIONAL / ORDER / KEY_RULES exist.
+# The three exit 1 while a high or med row is open and key their rows `file|function|expression`; their --json holds every row, triaged and low ones too. A row of the
+# tool's triage file is `info` AND carries `(triaged)` in its key message, an open row carries its rank (`(med)`): the baseline compares keys, not severities, so with the same
+# key a triage entry that is removed (or whose `key` stops matching), or a rank that rises, would stay "known" and the open row would never be NEW; with the marker it is a key
+# of its own and printed.
+_TRI_SEV = {"high": "high", "med": "med", "low": "low", "triaged": "info"}
+
+
+def _tri_msg(rank, head, witness):
+    """`head` is the finding, `witness` what the tool followed (after `<-`: KEY_RULES drops it from the key). The key carries the tool's rank of the row (`(med)`), or `(triaged)`
+    when its triage file clears it: a row whose rank rises (a reader appears, a PAL file starts to reach past the host object) is then a NEW key, not the known one."""
+    return "(%s) %s <- %s" % (rank, head, witness)
+
+
+def ad_alloczero(d):
+    """alloczero_audit.py (class 69, M-166 / M-170): an allocator that hands out memory as its last user left it, and the callers that read a block before they write it.
+    key = A-zero|file|caller-or-*|`allocator` ...: file and function are the CALLER's; an allocator-level row (function `*`, file the allocator's) says that the allocator
+    never clears (or clears on some paths) on the host and no caller proved a read; a caller-level row (high: the caller loads a member it did not write, med: it hands the
+    block to a callee that does) names the allocator it takes the block from. The counts of call sites (`N call site(s): ...`) are witnesses (`<-`). A row of
+    alloczero_triage.json is info, `(triaged)` in the key. The tool exits 1 while a high or med row is open (OK_RC)."""
+    out = []
+    for r in d["rows"]:
+        head = "`%s` allocator" % r["alloc"] if r["fn"] == "*" else "block of `%s`" % r["alloc"]
+        out.append(F("A-zero", r["file"], r["fn"], _tri_msg(r["rank"], head, r["msg"]), _TRI_SEV[r["rank"]], r.get("line")))
+    return out
+
+
+def ad_ptrmask(d):
+    """ptrmask_audit.py (class 68, M-165): a 32-bit address mask or constant applied to a pointer-width value (`mask`, `cast32`, `ulmask`, `sentinel`, `regaddr`,
+    `regcast`), and the slot it is stored in. key = PM-<cat>|file|function|`expression` (the tokens of the mask site; the readers, the destination and the counts are
+    witnesses after `<-`). high = a store of the site into a slot some code reads back as a pointer (the M-165 pair), med = the value lands in a pointer-width
+    destination or a hardware register nobody reads, low = the others; a row of ptrmask_triage.json is info, `(triaged)` in the key. The tool exits 1 while a high
+    or med row is open."""
+    return [F("PM-" + r["cat"], r["file"], r["fn"], _tri_msg(r["rank"], "`%s`" % r["key"], r["msg"]), _TRI_SEV[r["rank"]], r.get("line")) for r in d]
+
+
+def ad_partinit(d):
+    """partinit_audit.py (class 67, M-161): members of a local record that no statement writes, copied into persistent memory. key = P-partinit|file|function|`T` `local:members`
+    (the sinks are witnesses after `<-`). high = the destination is a static / global object or a heap pool, med = a destination of unknown origin, low = strict-only rows;
+    a row of partinit_triage.json (empty on HEAD) is info, `(triaged)` in the key. The tool exits 1 while a high or med row is open."""
+    return [F("P-partinit", r["file"], r["fn"], _tri_msg(r["rank"], "`%s` `%s`" % (r["T"], r["key"]), r["msg"]), _TRI_SEV[r["rank"]], r.get("line")) for r in d]
+
+
+TOOLS["alloczero"] = ("alloczero_audit.py", [], ad_alloczero, None)
+DEPS["alloczero"] = ["alloczero_triage.json"]
+OK_RC["alloczero"] = (0, 1)      # exit 1 while a high or med row is open
+REGIONAL.add("alloczero")
+ORDER.insert(ORDER.index("usalabel") + 1, "alloczero")
+TOOLS["ptrmask"] = ("ptrmask_audit.py", [], ad_ptrmask, None)
+DEPS["ptrmask"] = ["ptrmask_triage.json"]
+OK_RC["ptrmask"] = (0, 1)        # exit 1 while a high or med row is open
+REGIONAL.add("ptrmask")
+ORDER.insert(ORDER.index("usalabel") + 1, "ptrmask")       # ~2 min cold on a quiet machine (7 min at load 40): first, so that the pool is never waiting for it
+TOOLS["partinit"] = ("partinit_audit.py", [], ad_partinit, None)
+DEPS["partinit"] = ["partinit_triage.json"]
+OK_RC["partinit"] = (0, 1)       # exit 1 while a high or med row is open
+REGIONAL.add("partinit")
+ORDER.insert(ORDER.index("usalabel") + 1, "partinit")      # 2-4 min cold
+for _t, _c in (("alloczero", r"^A-zero$"), ("ptrmask", r"^PM-"), ("partinit", r"^P-partinit$")):
+    _KEY_RULES.append(({_t}, re.compile(_c), re.compile(r"\s*<-.*$"), ""))
+    KEY_RULES.append((_t, _c, r"\s*<-.*$", ""))
+
+# versionsize (class 66, M-168, round 18): wired round 19. Same-file USA/PAL host sizes of src/dol/data and of the 715 REL USA fallback members (--scope all) and, with the dtk
+# objects of PAL's split, the kept host definition against PAL's retail extent (--retail).
+def _src(f):
+    return f if str(f).startswith("src/") else "src/" + str(f)
+
+
+def ad_versionsize(d):
+    """versionsize_audit.py (M-168): a data object whose HOST size is not PAL's. `rows` = the same file compiled for USA and PAL gives two sizes (key VS-same|file|symbol; high
+    while no PAL compile file defines the symbol under PAL, info and `(triaged)` when `covered_by` names it); `retail` = the definition the PAL link keeps against PAL's retail
+    extent (key VS-<kind>|file|symbol with kind smaller-than-usa / smaller-than-retail / retail-only; info and `(triaged)` when the tool's triage clears it: same-as-usa or a
+    versionsize_known.json verdict, else high, retail-only med because the extent may be a gap); a file that does not compile for both versions (VS-nocompile) is med (not audited;
+    the two port-replaced files are seeded known). The sizes are witnesses (`<-`), not part of the key. The tool exits 1 while a row is open (OK_RC)."""
+    out = []
+    for r in d.get("rows", []):
+        cov = r.get("covered_by")
+        out.append(F("VS-same", _src(r["file"]), r["symbol"], _tri_msg("triaged" if cov else "high", "host size differs between USA and PAL", "USA %#x, PAL %#x%s" % (
+            r["usa"], r["pal"], ", defined for PAL in " + cov if cov else "")), "info" if cov else "high"))
+    for r in d.get("retail", []):
+        tri = r.get("triage")
+        sev = "info" if tri else ("med" if r["kind"] == "retail-only" else "high")
+        out.append(F("VS-" + r["kind"], _src(r["file"]), r["symbol"], _tri_msg("triaged" if tri else sev, "host object of the PAL link against PAL's retail extent",
+                                                                              "host %#x, extent %#x (%s), USA %s%s" % (r["host"], r["retail_extent"], r["basis"], "-" if r.get("usa_size") is None
+                                                                                                                      else "%#x" % r["usa_size"], ", " + tri["verdict"] if tri else "")), sev))
+    for f in list(d.get("failed", [])) + list(d.get("retail_failed", [])):
+        out.append(F("VS-nocompile", _src(f), "", "does not compile for both versions: the file is not audited", "med"))
+    return out
+
+
+def _pal_build_root():
+    """The tree that holds the dtk objects of PAL's split (build/GFZP01/obj; versionsize_audit.py --retail --pal-build): this one, else, in a work copy, the checkout its
+    `orig` link points into (read only). None when there is none: the retail pass is left out."""
+    for r in (ROOT, (ROOT / "orig").resolve().parent):
+        if (r / "build" / "GFZP01" / "obj").is_dir():
+            return r
+    return None
+
+
+_VS_BUILD = _pal_build_root()
+TOOLS["versionsize"] = ("versionsize_audit.py", ["--scope", "all"] + (["--retail", "--pal-build", str(_VS_BUILD / "build" / "GFZP01")] if _VS_BUILD else []), ad_versionsize, None)
+DEPS["versionsize"] = ["versionsize_known.json", "../../docs/pal_ownership_GFZP01.json", "palextent_audit.py", "palextent_known.json", "usabytes_audit.py", "linkcheck.py",
+                       "version_manifest.py", "portflags.py", "portflags.json"]
+OK_RC["versionsize"] = (0, 1)    # exit 1 while a row is open
+ORDER.insert(ORDER.index("usalabel") + 1, "versionsize")   # ~3 min cold on a quiet machine (the retail pass fills linkcheck's compile cache once)
+_KEY_RULES.append(({"versionsize"}, re.compile(r"^VS-"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("versionsize", r"^VS-", r"\s*<-.*$", ""))
+
+# palextent (class 66, M-168, round 17): wired round 19. The host size of every PAL data name against PAL's retail extent, and FZGX_OWNER views past the host object.
+def ad_palextent(d):
+    """palextent_audit.py (M-168): `rows` kind host-smaller (key PE-host-smaller|file|name): rank high is the tool's own open row (high; info and `(triaged)` with a
+    palextent_known.json entry), rank medium (a host object smaller than PAL's extent that no PAL file reaches past, or reaches through an alias) is info (the tool does not count it open);
+    its rank low and the host-larger / equal rows (thousands, LP64 pointers and covered gaps) are not rows here. `aliases` kind alias-past (a FZGX_OWNER view past the host
+    object: high, info and `(triaged)` with an entry) and alias-retail (the view is wider than PAL's object: info). A file that does not compile for PAL is PE-nocompile (med: the file is not audited; the two port-replaced files are seeded known).
+    Extents and sizes are witnesses (`<-`). The tool exits 1 while a high host-smaller or an alias-past row is open (OK_RC)."""
+    out = []
+    for r in d.get("rows", []):
+        if r["kind"] != "host-smaller" or r.get("rank") not in ("high", "medium"):
+            continue
+        tri = r.get("triage")
+        out.append(F("PE-host-smaller", _src(r["file"]), r["name"], _tri_msg("triaged" if tri else r["rank"], "%s object smaller than PAL's retail extent" % r["role"],
+                                                                              "host %#x, retail %#x (%s), %d user(s)%s" % (r["host"], r["retail"], r["basis"], r["users_n"],
+                                                                                                                         ", " + tri["verdict"] if tri else "")),
+                     ("info" if tri else "high") if r["rank"] == "high" else "info"))
+    for r in d.get("aliases", []):
+        if r.get("kind") not in ("alias-past", "alias-retail"):
+            continue
+        tri = r.get("triage")
+        out.append(F("PE-" + r["kind"], _src(r["file"]), r["owner"], _tri_msg("triaged" if tri else "open", "FZGX_OWNER view past the object",
+                                                                              "view end %#x (%s+%#x), host %s, retail %s%s" % (r["end"], r["last_view"], r["last_off"], "?" if r["host"] is None
+                                                                                                                             else "%#x" % r["host"], "?" if r["retail"] is None else "%#x" % r["retail"],
+                                                                                                                             ", " + tri["verdict"] if tri else "")),
+                     ("info" if tri else "high") if r["kind"] == "alias-past" else "info"))
+    for f in d.get("failed", []):
+        out.append(F("PE-nocompile", _src(f), "", "does not compile for PAL: the file is not audited", "med"))
+    return out
+
+
+TOOLS["palextent"] = ("palextent_audit.py", [], ad_palextent, None)
+DEPS["palextent"] = ["palextent_known.json", "../../docs/pal_ownership_GFZP01.json", "linkcheck.py", "version_manifest.py", "portflags.py", "portflags.json"]
+OK_RC["palextent"] = (0, 1)      # exit 1 while a high host-smaller or an alias-past row is open
+ORDER.insert(ORDER.index("versionsize") + 1, "palextent")     # after versionsize: its compile cache (linkcheck's) is the one versionsize --retail fills
+_KEY_RULES.append(({"palextent"}, re.compile(r"^PE-"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("palextent", r"^PE-", r"\s*<-.*$", ""))
+
 # stream S-proved rows name the regional fragment the buffer comes from (`src/rel/title/operation_regional.c`): a generated-path witness, not part of the finding (r810)
 _KEY_RULES.append(({"stream"}, re.compile(r"^S-"), re.compile(r"\s+src/rel/\S+_regional\.c"), ""))
 KEY_RULES.append(("stream", r"^S-", r"\s+src/rel/\S+_regional\.c", ""))
@@ -1406,6 +1540,12 @@ SEEDS = [
     # rawaddr (class 46, r710): the 11 HIGH rows of r700 are the console's own low-memory accesses in src/dol; the port's archive link
     # (game_archive.py) leaves out every object that defines a symbol the port defines (`port_clash`), and these objects do. Name-level proof:
     # the definitions at column 0 of each file against src/platform/** of the port (linkcheck.py --all lists them as L-dropped).
+    ("versionsize", r"^VS-nocompile$", r"^src/dol/(?:av/mmu|os/OSLink)\.c$", None, "known",
+     "r19: the port replaces the object (probe_build.PORT_REPLACED / os_mmu.c: dol/os/OSLink.c by src/platform/os/os_module.c, dol/av/mmu.c by os_mmu.c), so GCC's failure on the file "
+     "leaves no host data object unaudited"),
+    ("palextent", r"^PE-nocompile$", r"^src/dol/(?:av/mmu|os/OSLink)\.c$", None, "known",
+     "r19: the port replaces the object (probe_build.PORT_REPLACED / os_mmu.c: dol/os/OSLink.c by src/platform/os/os_module.c, dol/av/mmu.c by os_mmu.c), so GCC's failure on the file "
+     "leaves no host data object unaudited"),
     ("rawaddr", r"^P-cast$", r"^src/dol/os/OSLink\.c$", "high", "harmless",
      "r710: dol/os/OSLink.c is probe_build.PORT_REPLACED (src/platform/os/os_module.c defines OSLink, OSLinkFixed, OSUnlink and fn_8000DD68): "
      "the store to 0x800030D0 is never compiled for the port"),
@@ -1625,7 +1765,7 @@ def tool_inputs(name):
     (src/ include/ config/: every audit reads those): its script and the siblings it imports, DEPS, the shared flags."""
     script = TOOLS[name][0]
     rel = {"tools/portable/" + p.name for p in _digest.closure(PORT / script)}
-    rel |= {"tools/portable/" + x for x in DEPS.get(name, [])}
+    rel |= {os.path.normpath("tools/portable/" + x) for x in DEPS.get(name, [])}      # `../../docs/x.json`: a DEPS file of the repository (palextent, versionsize)
     rel |= {"tools/portable/" + x for x in ("_clang.py", "_digest.py", "portflags.py", "portflags.json")}
     if name == "gccall":
         rel |= {"tools/portable/gccone.sh", "tools/portable/regunits.py"}
@@ -1711,7 +1851,7 @@ def since_affected(rev, names):
     """(set of the audits of `names` whose inputs differ from revision `rev`'s, None), or (None, reason) when every audit must
     run: the revision cannot be read or is older than FULL_EVERY_DAYS, or a changed file may be read by any audit.
     Changed = `git diff --name-only rev` (the working tree against rev, renames as two paths) plus the untracked files.
-      * docs/, *.md, the baselines, tests/, other tools/ directories: no audit reads them;
+      * docs/ (but a table in an audit's DEPS as `../../docs/x.json`), *.md, the baselines, tests/, other tools/ directories: no audit reads them;
       * a file of tools/portable/ that is no audit's input (portcheck.py, gate.py, other triage files): none;
       * a file in an audit's inputs (tool_inputs): that audit (and every importer);
       * auditall.py itself and any other path (src/, include/, config/, state/, a new file...): every audit."""
@@ -1730,6 +1870,10 @@ def since_affected(rev, names):
     inputs = {t: tool_inputs(t) for t in names}
     affected = set()
     for p in sorted(changed):
+        docs_hit = {t for t, i in inputs.items() if p in i} if p.startswith("docs/") else set()
+        if docs_hit:
+            affected |= docs_hit        # a docs/ table that an audit reads (DEPS `../../docs/...`): the one docs/ change that is an input
+            continue
         if p.startswith(SINCE_IGNORED) or p.endswith(".md") or (p.startswith("tools/") and not p.startswith("tools/portable/")):
             continue
         if p.startswith("tools/portable/") and p != "tools/portable/auditall.py":

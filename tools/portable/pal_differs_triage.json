@@ -1806,5 +1806,17 @@
   "file": "src/rel/main_rel/ghost.c",
   "fn": "fn_1_EB8F4",
   "asm": "31e4682d607fe88f"
+ },
+ {
+  "module": "main",
+  "pal": "SPEC2_MakeStatus",
+  "usa": "SPEC2_MakeStatus",
+  "verdict": "arm_written",
+  "why": "PAL adds the barrel test (Type[chan] & 0xFFFF0000 == 0x09000000 and button bit 0x80 clear: set the channel's bit of lbl_801A9E4C, zero the four sticks, return before the clamps) and clears the bit otherwise; the rest equals USA. The host Type / Origin tables are now the real objects lbl_8015D0B0 / lbl_8015D0C0 in all 8 Pad fragments (private static copies made the arm dead).",
+  "evidence": "asmcheck SPEC2_MakeStatus GFZP01 main against Pad_pal57_r1.c: asmcheck_examples/examples.d/pad_SPEC2_barrel.json 2,304 cases + pad_SPEC2_clamps.json 1,536 cases PASS, 17 mutations FAIL (incl. a private Type / Origin copy); fnharness_examples/SPEC2_MakeStatus.json (fails with --rev HEAD); linkcheck GFZP01 no finding (not executed on hardware)",
+  "round": "round 19 (N2)",
+  "asm": "7a9d3c66acf82d6e",
+  "file": "src/dol/pad/regional/Pad_pal57_r1.c",
+  "fn": "SPEC2_MakeStatus"
  }
 ]

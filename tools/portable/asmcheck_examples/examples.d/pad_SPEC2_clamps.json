@@ -1,0 +1,65 @@
+{
+ "name": "pad_SPEC2_clamps",
+ "about": "PAL DOL SPEC2_MakeStatus (0x8001E2C8): the analog-mode switch, the -128 offsets and the six clamps against the channel's Origin (the part PAL shares with USA), with every type word 0x09000000 so the barrel arm is taken for half of the random button words; 1,536 cases",
+ "gaps": [],
+ "function": "SPEC2_MakeStatus",
+ "module": "main",
+ "host": "src/dol/pad/regional/Pad_pal57_r1.c",
+ "spec": "pad_SPEC2_clamps.json",
+ "mutations": [
+  {
+   "name": "trigger_origin",
+   "replace": [
+    [
+     "ClampU8(status->triggerLeft, origin->triggerLeft)",
+     "ClampU8(status->triggerLeft, origin->triggerRight)"
+    ]
+   ]
+  },
+  {
+   "name": "stick_offset",
+   "replace": [
+    [
+     "    status->stickX -= 128;\n    status->stickY -= 128;\n    status->substickX -= 128;\n    status->substickY -= 128;\n#if defined",
+     "    status->stickX -= 127;\n    status->stickY -= 128;\n    status->substickX -= 128;\n    status->substickY -= 128;\n#if defined"
+    ]
+   ]
+  },
+  {
+   "name": "mode_300_analog",
+   "replace": [
+    [
+     "        status->analogA = 0;\n        status->analogB = 0;\n        break;\n    case 0x00000400:",
+     "        status->analogA = 1;\n        status->analogB = 0;\n        break;\n    case 0x00000400:"
+    ]
+   ]
+  },
+  {
+   "name": "origin_stride",
+   "replace": [
+    [
+     "origin = &lbl_8015D0C0__fzgx_offset_0[chan];\n    status->stickX = ClampS8(status->stickX, origin->stickX);\n    status->stickY = ClampS8(status->stickY, origin->stickY);\n    status->substickX = ClampS8(status->substickX, origin->substickX);\n    status->substickY = ClampS8(status->substickY, origin->substickY);\n    status->triggerLeft",
+     "origin = &lbl_8015D0C0__fzgx_offset_0[chan ^ 1];\n    status->stickX = ClampS8(status->stickX, origin->stickX);\n    status->stickY = ClampS8(status->stickY, origin->stickY);\n    status->substickX = ClampS8(status->substickX, origin->substickX);\n    status->substickY = ClampS8(status->substickY, origin->substickY);\n    status->triggerLeft"
+    ]
+   ]
+  },
+  {
+   "name": "barrel_zero_x",
+   "replace": [
+    [
+     "        status->stickX = 0;\n        status->stickY = 0;",
+     "        status->stickX = 1;\n        status->stickY = 0;"
+    ]
+   ]
+  },
+  {
+   "name": "origin_private_copy",
+   "replace": [
+    [
+     "#define lbl_8015D0C0__fzgx_offset_0 ((PADStatus *)lbl_8015D0C0__fzgx_owner)",
+     "static PADStatus lbl_8015D0C0_private[4];\n#define lbl_8015D0C0__fzgx_offset_0 lbl_8015D0C0_private"
+    ]
+   ]
+  }
+ ]
+}

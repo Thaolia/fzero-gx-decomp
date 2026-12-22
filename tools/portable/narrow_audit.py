@@ -42,9 +42,10 @@ a value through two narrow locals, and a macro that hides the store is read at i
 Default scan set: every C file `version_manifest.py` lists for the version (files + arm_files, asm units left out), each compiled as ONE translation
 unit (a `*_regional.c` too, as `gccone.sh --whole` does); FILE.c narrows it (path under src/, or a bare name). --version GFZE01 / GFZJ01 work the same
 way (JP is unverified: its rows are information). A header's rows are reported once, under the header. --all also lists the `offset` rows.
-A file that does not compile as one unit is ONE ROW of class `uncompilable` (key `does not compile`, the compiler's first error in the listing and in --json
-`error`), never an abort: its narrowing rows are missing, so the row is open (med) for GFZE01 / GFZP01 and information for GFZJ01 (JP is unverified: eight
-`*_regional.c` files do not compile as one unit with JP flags). The two files the port replaces (dol/os/OSLink.c, dol/av/mmu.c) and the data units that include
+A `*_regional.c` file that does not compile as one unit (it is a collection of fragments the build compiles one object each: eight of them under JP flags) is compiled
+as its fragment units for the version (`fragment_texts`); its rows are the fragments' (the file and the function name them, the line is the unit's). A file that does
+not compile at all (or whose fragment units do not) is ONE ROW of class `uncompilable` (key `does not compile`, the compiler's first error in the listing and in --json
+`error`), never an abort: its narrowing rows are missing, so the row is open (med) for GFZE01 / GFZP01 and information for GFZJ01 (JP is unverified). The two files the port replaces (dol/os/OSLink.c, dol/av/mmu.c) and the data units that include
 a generated assets/*.inc are skipped, not rows.
 Triage entries have no version: --check-triage judges only the entries of files the run scanned, and a row that exists in one version only (a PAL arm
 of sasnd_core.c, a USA-only file under PAL) is STALE in the other: read the list for the version the entries were written for (GFZP01, the default).
@@ -887,13 +888,38 @@ def manifest_files(version):
     return [r["file"] for r in list(v["files"]) + list(v["arm_files"]) if r.get("kind") != "asm" and r["file"].endswith(".c") and (ROOT / "src" / r["file"]).exists()]
 
 
-def audit_unit(tree, version, flags, rel, text=None):
-    """Compile one unit and return (rows, error or None)."""
+def fragment_texts(tree, version, rel, text=None):
+    """[(fragment source, unit text)] of the PAL/JP fragments `version` compiles out of the `*_regional.c` file `rel`: what the build compiles, one object per fragment
+    (regional_fragments.json, tufile.units_gen_text as regunits.py writes them). The file as a whole is a collection of blocks that each carry their own prologue and
+    declare the same names again: it need not be one compilable unit. [] when the file has no fragment of that version."""
+    sys.path.insert(0, str(HERE.parent))
+    from fzgx import tufile
+    frags = json.loads((tree / "config/GFZE01/regional_fragments.json").read_text())
+    mine = [u for u in frags if u.get("tu") == rel and version in u["matching_for"] and not u.get("compile_source")]
+    if not mine:
+        return []
+    tf = tufile.parse(text if text is not None else (tree / "src" / rel).read_text())
+    return [(u["source"], tufile.units_gen_text(tf, u["symbols"])) for u in mine]
+
+
+def audit_unit(tree, version, flags, rel, text=None, fragments=True):
+    """Compile one unit and return (rows, error or None). A `*_regional.c` file that does not compile as one unit is compiled as the fragment units the build compiles:
+    the rows of the fragments that compile, and one error naming the fragments that do not."""
     if rel in PORT_REPLACED and text is None:
         return [], None
     rc, err, _out = run_gcc(tree, flags, rel, text)
     if rc != 0 and re.search(r"fatal error: assets/[\w.]+: No such file", err):
         return [], None         # a data unit whose bytes are generated from orig/ (not in a checkout without the disc)
+    if rc != 0 and fragments and rel.endswith("_regional.c"):
+        units = fragment_texts(tree, version, rel, text)
+        if units:
+            rows, bad = [], []
+            for source, ftext in units:
+                got, e = audit_unit(tree, version, flags, rel, ftext, fragments=False)
+                rows += got
+                if e:
+                    bad.append(f"{source}: " + e.split("gcc failed: ", 1)[-1])
+            return rows, (f"{rel}: {len(bad)} of {len(units)} fragment unit(s) do not compile: " + " | ".join(bad))[:400] if bad else None
     if rc != 0:
         return [], f"{rel}: gcc failed: " + "; ".join(l for l in err.splitlines() if "error" in l)[:300]
     warns = parse_warnings(err, tree)
@@ -932,7 +958,7 @@ def audit(tree, version, files, jobs, texts=None):
         for w, (got, err) in zip(work, pool.map(lambda w: audit_unit(tree, version, flags, w[0], w[1]), work)):
             if err:
                 errors.append(err)
-                got = [uncompilable_row(version, w[0], err)]
+                got = got + [uncompilable_row(version, w[0], err)]
             for r in got:
                 k = (r["file"], r["line"], r["col"], r["from"], r["to"], r["fn"])
                 if k not in seen:
@@ -1131,6 +1157,12 @@ def selftest(tree, version, root_for_git):
         line, open_rows = summary(got, 0, 2)
         case(f"{ver}: the uncompilable row is " + ("open" if rank == "med" else "information (not open)"),
              any(r["cls"] == "uncompilable" for r in open_rows) == (rank == "med"), line)
+    # a JP `*_regional.c` file is a collection of fragments (one object each in the build): as one unit it does not compile, as its fragment units it does
+    if (tree / "config/GFZE01/regional_fragments.json").exists() and (tree / "src/rel/main_rel/sound_regional.c").exists():
+        got, errs, _s = audit(tree, "GFZJ01", ["rel/main_rel/sound_regional.c"], 1)
+        case("GFZJ01: sound_regional.c (does not compile whole) is audited as its fragment units: no `uncompilable` row", not errs and not [r for r in got if r["cls"] == "uncompilable"], errs)
+        frag = fragment_texts(tree, "GFZJ01", "rel/main_rel/sound_regional.c")
+        case("fragment_texts: the JP fragments of the file, none for a version that has none", len(frag) > 1 and not fragment_texts(tree, "GFZE01", "rel/main_rel/sound_regional.c"), len(frag))
     try:
         old = subprocess.run(["git", "show", "a980f850~1:src/dol/sasnd/sasnd_core.c"], capture_output=True, text=True, errors="replace",
                              cwd=root_for_git, check=True).stdout

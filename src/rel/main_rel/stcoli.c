@@ -513,8 +513,9 @@ static void *coli_host_alloc(s32 count, u32 size) {
 #define COLI_P(off) ((void *)(stcoli_disc + (off)))
 #define COLI_RP(off) ((off) != 0 ? COLI_P(off) : NULL)
 
-/* Is [p, p + bytes) inside the loaded file? */
-static s32 coli_inside(const void *p, u32 bytes) {
+/* Is [p, p + bytes) inside the loaded file? bytes is 64 bits: callers pass `count * size` of a count read from the file, which a
+   32-bit product would wrap to a few bytes that "fit" (the loop that follows then runs the real count). */
+static s32 coli_inside(const void *p, u64 bytes) {
     uptr off = (uptr)p - (uptr)stcoli_disc;
 
     return (uptr)p >= (uptr)stcoli_disc && off <= stcoli_size && bytes <= stcoli_size - off;
@@ -699,11 +700,15 @@ static void **coli_build_ptr_array(u32 off, s32 count) {
 
 static void coli_build_object(ColiObject *dst, const ColiDiscObject *src) {
     s32 j;
-    s32 cells = DS(src->columns) * DS(src->rows);
+    /* columns * rows in 64 bits: the s32 product wrapped to a small (or negative, so empty) table for a 64k x 64k grid, while
+       columns and rows kept their real values for the readers of the cell lists (coli.c). Beyond s32 nothing can be allocated. */
+    s64 wide = (s64)DS(src->columns) * DS(src->rows);
+    s32 cells;
 
-    if (cells < 0) {
-        cells = 0;
+    if (wide > 0x7FFFFFFF) {
+        OSPanic("stcoli.c", __LINE__, "collision object grid does not fit (%d x %d cells)", (int)DS(src->columns), (int)DS(src->rows));
     }
+    cells = wide < 0 ? 0 : (s32)wide;
     dst->x = DF(src->x);
     dst->y = DF(src->y);
     dst->z = DF(src->z);
@@ -786,7 +791,7 @@ static u32 coli_word(const void *p, u32 index) {
 static void *coli_build_polys(s32 *count, u32 off, u32 bytes) {
     void *polys;
 
-    if (*count <= 0 || off == 0 || !coli_inside(COLI_P(off), (u32)*count * bytes)) {
+    if (*count <= 0 || off == 0 || !coli_inside(COLI_P(off), (u64)(u32)*count * bytes)) {
         *count = 0;
         return NULL;
     }
@@ -828,7 +833,7 @@ static ColiModelFrame *coli_build_frames(u32 off, s32 count) {
     ColiModelFrame *f;
     s32 k;
 
-    if (off == 0 || count <= 0 || !coli_inside(COLI_P(off), (u32)count * 0x10)) {
+    if (off == 0 || count <= 0 || !coli_inside(COLI_P(off), (u64)(u32)count * 0x10)) {
         return NULL;
     }
     slot = coli_share_slot(off);
@@ -874,7 +879,7 @@ static ColiModelEntry *coli_build_model_entry(u32 off) {
 
 /* A record count read from the file, kept only when `count` records of `bytes` fit at `off`. */
 static s32 coli_record_count(s32 count, u32 off, u32 bytes) {
-    if (count <= 0 || off == 0 || (u32)count > stcoli_size / bytes || !coli_inside(COLI_P(off), (u32)count * bytes)) {
+    if (count <= 0 || off == 0 || (u32)count > stcoli_size / bytes || !coli_inside(COLI_P(off), (u64)(u32)count * bytes)) {
         return 0;
     }
     return count;
@@ -1078,7 +1083,7 @@ static void coli_build_node(ColiNode *dst, const ColiDiscNode *src, s32 depth) {
         const ColiDiscNode *e = COLI_P(DU(src->entries));
         s32 i;
 
-        if (coli_inside(e, (u32)count * sizeof(ColiDiscNode))) {
+        if (coli_inside(e, (u64)(u32)count * sizeof(ColiDiscNode))) {
             dst->entries = COLI_NEW(count, ColiNode);
             for (i = 0; i < count; i++) {
                 coli_build_node(&dst->entries[i], &e[i], depth + 1);
@@ -1091,7 +1096,7 @@ static void coli_build_host(void *disc, u32 size) {
     const ColiDiscHeader *src = disc;
     ColiHeader *dst;
     s32 i;
-    u32 effectRefs = 0;
+    u64 effectRefs = 0; /* a sum over the objects, each run may be shared: not bounded by the file */
 
     stcoli_disc = disc;
     stcoli_size = size;
@@ -1183,7 +1188,7 @@ static void coli_build_host(void *disc, u32 size) {
 
         dst->rec24 = COLI_NEW(dst->rec24Count, ColiRec24);
         for (i = 0; i < dst->rec24Count; i++) {
-            dst->rec24[i].unk_0 = COLI_P(FZGX_BE32_LOAD(r + i * 0x24));
+            dst->rec24[i].unk_0 = COLI_P(FZGX_BE32_LOAD(r + (uptr)i * 0x24));
         }
     }
     if (DU(src->words) != 0) {
@@ -1279,8 +1284,14 @@ static void coli_build_host(void *disc, u32 size) {
         }
     }
     if (DU(src->grid) != 0) {
-        s32 cells = dst->gridColumns * dst->gridRows;
+        s64 wide = (s64)dst->gridColumns * dst->gridRows; /* 64 bits for the reason given in coli_build_object */
+        s32 cells;
         s32 k;
+
+        if (wide > 0x7FFFFFFF) {
+            OSPanic("stcoli.c", __LINE__, "collision course grid does not fit (%d x %d cells)", (int)dst->gridColumns, (int)dst->gridRows);
+        }
+        cells = wide < 0 ? 0 : (s32)wide;
 
         dst->grid = (s16 **)coli_build_ptr_array(DU(src->grid), cells);
         for (k = 0; k < cells; k++) {
@@ -1291,8 +1302,15 @@ static void coli_build_host(void *disc, u32 size) {
     }
     if (DU(src->sub54) != 0 || effectRefs != 0) {
         u32 cap = 16;
+        /* One entry per sub54 record, group and effect reference, 8 slots each. 64 bits: the u32 terms wrapped, a negative sub54Count
+           read as 4G, and cap <<= 1 reached 0 (never below the bound) or 0x80000000 (a negative count for COLI_NEW). A ColiShare is
+           16 bytes here and the allocator takes at most 0xFFFFFFFF - sizeof(ColiHostBlock), so 2^27 slots is the last table that fits. */
+        u64 want = ((DU(src->sub54) != 0 && dst->sub54Count > 0 ? (u64)dst->sub54Count : 0) + (dst->groupCount > 0 ? (u64)dst->groupCount : 0) + effectRefs) * 8;
 
-        while (cap < (DU(src->sub54) != 0 ? (u32)dst->sub54Count : 0) * 8 + (dst->groupCount > 0 ? (u32)dst->groupCount : 0) * 8 + effectRefs * 8) {
+        if (want > 0x8000000) {
+            OSPanic("stcoli.c", __LINE__, "collision share table does not fit the allocator (%d sub54, %d groups)", (int)dst->sub54Count, (int)dst->groupCount);
+        }
+        while (cap < want) {
             cap <<= 1;
         }
         stcoli_share = COLI_NEW(cap, ColiShare);

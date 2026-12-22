@@ -1,0 +1,99 @@
+{
+ "name": "coli_build_object_cells",
+ "about": "Round 19 (lot N3): stcoli.c coli_build_object sized the cell lists of a collision object with `s32 cells = DS(src->columns) * DS(src->rows)`: columns and rows are read from the file and kept as they are in the object (coli.c indexes its lists by them), while the 32-bit product wrapped: 65537 x 65537 allocated 131073 cells, 65536 x 65536 none, so a damaged grid made every lookup run past the lists. The product is 64 bits now, a negative one is an empty grid as before, and one beyond s32 is refused (OSPanic, like a full heap). coli_build_host's own `gridColumns * gridRows` has the same text. The runner extracts the function and the `lists` variant strips the field copies and the other record pointers around the call under test (coli_build_lists is a stub that prints its cell count). `--rev HEAD` is the old text: the wrap runs must fail there (a small or empty table instead of the panic). The real grids are small (the representative run). Not executed on hardware.",
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "stcoli",
+   "file": "src/rel/main_rel/stcoli.c",
+   "start": "^static void coli_build_object\\(ColiObject \\*dst, const ColiDiscObject \\*src\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef signed int s32; typedef unsigned int u32; typedef signed long long s64;",
+   "typedef struct ColiDiscObject { s32 columns; s32 rows; u32 unk_24; u32 banks0[1]; } ColiDiscObject;",
+   "typedef struct ColiPoly3 { float v[12]; } ColiPoly3;",
+   "typedef struct ColiObject { void *lists58; void *polys58; } ColiObject;",
+   "#define DS(field) (field)",
+   "#define DU(field) (field)",
+   "#define COLI_RP(off) ((void *)(uintptr_t)(off))"
+  ],
+  "globals": [],
+  "stubs": [
+   "/* what the text hands to the list builder is what is printed */",
+   "static void coli_build_lists(void *dst, const u32 *src, s32 cells, void *polys, u32 polyWords) { printf(\"lists %d\\n\", cells); }",
+   "void OSPanic(const char *file, int line, const char *msg, ...) { printf(\"panic: %s\\n\", msg); exit(3); }"
+  ]
+ },
+ "main": [
+  "    static ColiDiscObject src; static ColiObject dst;",
+  "    src.columns = (s32)strtoul(argv[1], NULL, 0);",
+  "    src.rows = (s32)strtoul(argv[2], NULL, 0);",
+  "    coli_build_object(&dst, &src);",
+  "    return 0;"
+ ],
+ "variants": {
+  "lists": {
+   "strip": [
+    "\\n    dst->x = DF\\(src->x\\);.*?(?=\\n    dst->polys58 = )",
+    "\\n    dst->polys70 = .*(?=\\n\\}$)"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "representative",
+   "variant": "lists",
+   "args": ["20", "30"],
+   "expect": {
+    "exit": 0,
+    "stdout": ["lists 600"],
+    "stdout_absent": ["panic"]
+   }
+  },
+  {
+   "name": "negative-product",
+   "variant": "lists",
+   "args": ["-3", "5"],
+   "expect": {
+    "exit": 0,
+    "stdout": ["lists 0"]
+   }
+  },
+  {
+   "name": "wrap-to-small",
+   "variant": "lists",
+   "args": ["65537", "65537"],
+   "expect": {
+    "exit": 3,
+    "stdout": ["panic: collision object grid does not fit"],
+    "stdout_absent": ["lists 131073"]
+   }
+  },
+  {
+   "name": "wrap-to-zero",
+   "variant": "lists",
+   "args": ["65536", "65536"],
+   "expect": {
+    "exit": 3,
+    "stdout": ["panic: collision object grid does not fit"],
+    "stdout_absent": ["lists 0"]
+   }
+  }
+ ]
+}

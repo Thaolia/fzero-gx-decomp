@@ -9,12 +9,16 @@ typedef void (*PADSamplingCallback)(void);
  * of PADRead / PADReset, PADSetSamplingCallback_Pad and OnReset_Pad (fn_8001E7AC) read and store those addresses). PAL has no object under the USA names;
  * lbl_801A9E54 is the neighbour of the other two, so it is defined here and not in dol/data/lbl_801A6998.c, which stays the USA unit. */
 extern u32 lbl_801A9E48;
+extern u32 lbl_801A9E4C;
 extern PADSamplingCallback lbl_801A9E50;
 extern BOOL lbl_801A9E54;
 
 __declspec(section ".sdata") BOOL lbl_801A9E54 __attribute__((aligned(4)));
 
 __declspec(section ".sdata") PADSamplingCallback lbl_801A9E50 __attribute__((aligned(4)));
+
+/* PAL only: the channel mask SPEC2_MakeStatus (Pad_pal57_r1.c) sets and clears; USA has no such word */
+__declspec(section ".sdata") u32 lbl_801A9E4C __attribute__((aligned(4)));
 
 __declspec(section ".sdata") u32 lbl_801A9E48 __attribute__((aligned(4)));
 #else

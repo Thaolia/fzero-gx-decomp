@@ -49,6 +49,7 @@ extern u32 lbl_801A698C;
  * PADSetSamplingCallback_Pad stores lbl_801A9E50) and lbl_801A6998 (the PADRecalibrate result of OnReset_Pad: PAL fn_8001E7AC stores lbl_801A9E54) are objects
  * of their own, defined for the host by dol/data/lbl_801A6990.c; every PAL host user names them */
 extern u32 lbl_801A9E48;
+extern u32 lbl_801A9E4C;
 extern PADSamplingCallback lbl_801A9E50;
 extern BOOL lbl_801A9E54;
 #define lbl_801A6990 lbl_801A9E48
@@ -67,9 +68,20 @@ u8 GameChoice : FZGX_ADDR_GameChoice;
 u16 __OSWirelessPadFixMode : FZGX_ADDR___OSWirelessPadFixMode;
 #endif
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL host: the PAD type words and the origin records are the objects lbl_8015D0B0 (16 bytes, the Type of each channel) and lbl_8015D0C0 (64 bytes: four 12-byte
+ * Origin records, then four words at +0x30), defined once by dol/data/regional/lbl_8015CF68_pal55_r1.c. A static copy per fragment would be written by one
+ * fragment (PADTypeAndStatusCallback, UpdateOrigin, the SITransfer receive buffers) and read as zeros by another (SPEC2_MakeStatus, PADRead) */
+FZGX_OWNER(lbl_8015D0B0);
+FZGX_OWNER(lbl_8015D0C0);
+#define lbl_8015D0B0 ((u32 *)lbl_8015D0B0__fzgx_owner)
+#define lbl_8015D0C0__fzgx_offset_0 ((PADStatus *)lbl_8015D0C0__fzgx_owner)
+#define lbl_8015D0C0__fzgx_offset_30 ((u32 *)(lbl_8015D0C0__fzgx_owner + 0x30))
+#else
 static u32 lbl_8015D0B0[4];
 static PADStatus lbl_8015D0C0__fzgx_offset_0[4];
 static u32 lbl_8015D0C0__fzgx_offset_30[4];
+#endif
 
 void *memset(void *dst, int val, unsigned long size);
 void OSRegisterVersion(const char *id);
@@ -640,6 +652,19 @@ void SPEC2_MakeStatus(s32 chan, PADStatus *status, u32 data[2]) {
     status->stickY -= 128;
     status->substickX -= 128;
     status->substickY -= 128;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL's retail SPEC2_MakeStatus: a pad whose type word is 0x0900xxxx and whose button word has bit 0x80 clear sets its bit of lbl_801A9E4C,
+     * zeroes the four stick bytes and returns before the clamps; every other pad clears its bit. USA has neither the word nor the test. */
+    if ((lbl_8015D0B0[chan] & 0xFFFF0000) == 0x09000000 && ((status->button & 0x0080) ^ 0x0080)) {
+        lbl_801A9E4C |= 0x80000000u >> chan;
+        status->stickX = 0;
+        status->stickY = 0;
+        status->substickX = 0;
+        status->substickY = 0;
+        return;
+    }
+    lbl_801A9E4C &= ~(0x80000000u >> chan);
+#endif
     origin = &lbl_8015D0C0__fzgx_offset_0[chan];
     status->stickX = ClampS8(status->stickX, origin->stickX);
     status->stickY = ClampS8(status->stickY, origin->stickY);
