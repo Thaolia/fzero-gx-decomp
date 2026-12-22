@@ -107,6 +107,12 @@ s32 fn_80006DAC(AvFile *file, void *dest, s32 size, s32 offset, DVDCallback call
     if ((s32)file->kind != 1) {
         result = DVDReadAsyncPrio(&file->info, dest, size, offset, callback, 2);
     }
+#ifndef __MWERKS__
+    /* callers pass a code address as the sentinel: keep a non-zero result when its low 32 bits are 0 */
+    if (result != 0 && (s32)result == 0) {
+        return 1;
+    }
+#endif
     return result;
 }
 

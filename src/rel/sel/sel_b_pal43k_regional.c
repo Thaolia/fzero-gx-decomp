@@ -1138,11 +1138,17 @@ extern void fn_10_1772C(void);
 extern void fn_10_17814(sptr arg0);
 extern void fn_10_17E44(const struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *arg0, s32 arg1, s32 arg2);
 extern u16 fn_1_A5D88(void);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* the u16 that follows the 1-byte lbl_10_bss_51750 in retail is an object of its own on the host, lbl_10_bss_51752: +2 from the 1-byte object is whatever the
+ * link places after it */
+#define lbl_10_bss_51750__fzgx_offset_2 (&lbl_10_bss_51752)
+#else
 #ifdef __MWERKS__
 extern u16 lbl_10_bss_51750__fzgx_offset_2[27];
 #else
 FZGX_OWNER(lbl_10_bss_51750);
 #define lbl_10_bss_51750__fzgx_offset_2 ((u16 *)(lbl_10_bss_51750__fzgx_owner + 0x2))
+#endif
 #endif
 extern void fn_1_13E080(u32, u32, u32, u32);
 extern void fn_1_52250(struct Sig_fn_1_52250_fn_1_52250_Arg0 *, struct Sig_fn_1_52250_fn_1_52250_Arg1 *);

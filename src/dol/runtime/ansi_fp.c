@@ -381,7 +381,7 @@ static inline int __count_trailing_zerol(u32 x) {
     int bits_not_checked = sizeof(u32) * 8;
     int n = bits_not_checked / 2;
     int mask_size = n;
-    u32 mask = (~0UL) >> (bits_not_checked - n);
+    u32 mask = (u32)(~0UL) >> (bits_not_checked - n); /* ~0UL is 64 bits on LP64: the shift must start from the 32-bit all-ones */
     while (bits_not_checked) {
         if (!(x & mask)) {
             result += mask_size;

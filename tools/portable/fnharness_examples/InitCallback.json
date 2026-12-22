@@ -1,0 +1,57 @@
+{
+ "name": "InitCallback",
+ "about": "Round 17 L5: InitCallback (CARDUnlock.c) sent `(uptr)card->workArea` to the DSP as a 32-bit mail: on LP64 the upper half of the pointer was cut and the mail named another address. It now goes through FZGX_MMU_HANDLE like the other DSP mails (AXOut.c, dsp_task.c). The stub handle table maps a registered host pointer back to a 32-bit handle (what the port's fzgx_platform_mmu_handle does); the old text sends the low half of the pointer instead. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/dol/card/CARDUnlock.c",
+   "start": "^void InitCallback\\(void \\*_task\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef uintptr_t uptr;",
+   "typedef struct DSPTaskInfo { u32 pad[4]; } DSPTaskInfo;",
+   "typedef struct DecodeParameters { u32 pad[4]; } DecodeParameters;",
+   "typedef struct CARDControl { DSPTaskInfo task; void *workArea; } CARDControl;"
+  ],
+  "globals": [
+   "static CARDControl lbl_80177960[2];",
+   "static const void *handle_table[4]; static int handle_count;",
+   "static u32 mmu_handle(const void *p) { for (int i = 0; i < handle_count; i++) if (handle_table[i] == p) return 0x80100000u + (u32)i; return 0xDEAD0000u; }",
+   "#define FZGX_MMU_HANDLE(p) mmu_handle(p)"
+  ],
+  "stubs": [
+   "u32 DSPCheckMailToDSP(void) { return 0; }",
+   "void DSPSendMailToDSP(u32 mail) { printf(\"mail=0x%08x\\n\", mail); }"
+  ]
+ },
+ "main": [
+  "    void *wa = (void *)(uintptr_t)0x7f1234567000ull; /* a heap-like pointer above 4 GiB */",
+  "    handle_table[handle_count++] = wa;",
+  "    lbl_80177960[1].workArea = wa;",
+  "    InitCallback(&lbl_80177960[1].task);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "handle",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "mail=0xff000000",
+     "mail=0x80100000"
+    ],
+    "stdout_absent": [
+     "mail=0x34567000"
+    ]
+   }
+  }
+ ]
+}

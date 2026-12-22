@@ -7,7 +7,13 @@
 
 extern BOOL OSDisableInterrupts(void);
 extern BOOL OSRestoreInterrupts(BOOL);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's table (retail lbl_801679E0) is 0x40 AXPB of 0xF4 bytes, 0x40 buffers of 0x40 and of 0x100 bytes and 0x40 AXVPB of 0x22C bytes: 0x11800 bytes,
+ * 0x400 more than the USA object (35328 u16) that the port would link from its USA fallback member; fn_80022EA4 stores into all of it (M-168 class) */
+u16 lbl_80164D60[0x11800 / 2] __attribute__((aligned(8), nocommon));
+#else
 extern u16 lbl_80164D60[35328];
+#endif
 extern u32 lbl_801A6B60;
 extern u32 lbl_801A6B64;
 extern u32 lbl_801A6B68;
@@ -81,12 +87,13 @@ u8 fzgx_obj_lbl_80164D60__fzgx_offset_3B00[0x40][0x40];
 u8 fzgx_obj_lbl_80164D60__fzgx_offset_4B00[0x40][0x100];
 fn_80022EA4_Entry fzgx_obj_lbl_80164D60__fzgx_offset_8B00[0x40];
 #else
-/* the tables are views of lbl_80164D60, which the other AX code reads and writes */
+/* the tables are views of lbl_80164D60, which the other AX code reads and writes; PAL's AXPB is 0xF4 bytes (ax.h), so the tables follow at 0x3D00, 0x4D00 and
+ * 0x8D00 (PAL retail fn_80023B18 zeroes 0x3D00 bytes at the base, 0x1000 at +0x3D00 and 0x8B00 at +0x8D00); the offsets in the names are USA's */
 FZGX_OWNER(lbl_80164D60);
 #define fzgx_obj_lbl_80164D60 (*(fn_80022EA4_Block (*)[0x40])(lbl_80164D60__fzgx_owner + 0x0))
-#define fzgx_obj_lbl_80164D60__fzgx_offset_3B00 (*(u8 (*)[0x40][0x40])(lbl_80164D60__fzgx_owner + 0x3B00))
-#define fzgx_obj_lbl_80164D60__fzgx_offset_4B00 (*(u8 (*)[0x40][0x100])(lbl_80164D60__fzgx_owner + 0x4B00))
-#define fzgx_obj_lbl_80164D60__fzgx_offset_8B00 (*(fn_80022EA4_Entry (*)[0x40])(lbl_80164D60__fzgx_owner + 0x8B00))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_3B00 (*(u8 (*)[0x40][0x40])(lbl_80164D60__fzgx_owner + 0x3D00))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_4B00 (*(u8 (*)[0x40][0x100])(lbl_80164D60__fzgx_owner + 0x4D00))
+#define fzgx_obj_lbl_80164D60__fzgx_offset_8B00 (*(fn_80022EA4_Entry (*)[0x40])(lbl_80164D60__fzgx_owner + 0x8D00))
 #endif
 
 #pragma section code_type ".fzgxpool"

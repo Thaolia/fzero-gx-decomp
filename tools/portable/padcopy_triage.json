@@ -1,0 +1,142 @@
+[
+ {
+  "file": "src/rel/main_rel/screen_effect_b_pal45_regional.c",
+  "fn": "fn_1_789E8",
+  "key": "ScreenFadeChannel|*src|*cur",
+  "verdict": "harmless",
+  "why": "`*src` is one of the two static objects `screen_fade.preset` / `screen_fade.idle` (`src = (ScreenFadeChannel *)&lbl_1_bss_6D740 / 6D758`) or `cur->src`, and `->src` is written only by `cur->src = src` and `prev->src = cur->src` of this function (grep of `[>.]src *=` over src/ and include/ finds no other writer of a ScreenFadeChannel); source and destination are all in the static block `screen_fade` (zero at start, no whole copy into it comes from outside it), so the 4 bytes after `key.unk_10` stay what static memory holds"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b_pal45_regional.c",
+  "fn": "fn_1_789E8",
+  "key": "ScreenFadeChannel|*src|*next",
+  "verdict": "harmless",
+  "why": "`*src` is one of the two static objects `screen_fade.preset` / `screen_fade.idle` (`src = (ScreenFadeChannel *)&lbl_1_bss_6D740 / 6D758`) or `cur->src`, and `->src` is written only by `cur->src = src` and `prev->src = cur->src` of this function (grep of `[>.]src *=` over src/ and include/ finds no other writer of a ScreenFadeChannel); source and destination are all in the static block `screen_fade` (zero at start, no whole copy into it comes from outside it), so the 4 bytes after `key.unk_10` stay what static memory holds"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b_pal56w_regional.c",
+  "fn": "fn_1_789E8",
+  "key": "ScreenFadeChannel|*src|*cur",
+  "verdict": "harmless",
+  "why": "`*src` is one of the two static objects `screen_fade.preset` / `screen_fade.idle` (`src = (ScreenFadeChannel *)&lbl_1_bss_6D740 / 6D758`) or `cur->src`, and `->src` is written only by `cur->src = src` and `prev->src = cur->src` of this function (grep of `[>.]src *=` over src/ and include/ finds no other writer of a ScreenFadeChannel); source and destination are all in the static block `screen_fade` (zero at start, no whole copy into it comes from outside it), so the 4 bytes after `key.unk_10` stay what static memory holds"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b_pal56w_regional.c",
+  "fn": "fn_1_789E8",
+  "key": "ScreenFadeChannel|*src|*next",
+  "verdict": "harmless",
+  "why": "`*src` is one of the two static objects `screen_fade.preset` / `screen_fade.idle` (`src = (ScreenFadeChannel *)&lbl_1_bss_6D740 / 6D758`) or `cur->src`, and `->src` is written only by `cur->src = src` and `prev->src = cur->src` of this function (grep of `[>.]src *=` over src/ and include/ finds no other writer of a ScreenFadeChannel); source and destination are all in the static block `screen_fade` (zero at start, no whole copy into it comes from outside it), so the 4 bytes after `key.unk_10` stay what static memory holds"
+ },
+ {
+  "file": "src/rel/main_rel/coli.c",
+  "fn": "fn_1_17098",
+  "key": "ColiContact|*best|lbl_801A66CC->hits[2]",
+  "verdict": "held",
+  "why": "the source `*best` is an element of `lbl_801A66CC->contacts`, memory of the work block `fn_800702E4(3)` (3 KB of the 16 KB pool of avsystem.c, reused after a free and not zeroed on the host); the 4 bytes after `position.z` are whatever the block held when the contacts were filled member by member. Allocator-level fix to decide (zero what fn_800702E4 / alloc_blocks hand out under !__MWERKS__, as M-170 does for heap blocks): text in the L2 report. Not executed on hardware"
+ },
+ {
+  "file": "src/rel/main_rel/coli.c",
+  "fn": "fn_1_17098",
+  "key": "ColiContact|*best|lbl_801A66CC->hits[3]",
+  "verdict": "held",
+  "why": "the source `*best` is an element of `lbl_801A66CC->contacts`, memory of the work block `fn_800702E4(3)` (3 KB of the 16 KB pool of avsystem.c, reused after a free and not zeroed on the host); the 4 bytes after `position.z` are whatever the block held when the contacts were filled member by member. Allocator-level fix to decide (zero what fn_800702E4 / alloc_blocks hand out under !__MWERKS__, as M-170 does for heap blocks): text in the L2 report. Not executed on hardware"
+ },
+ {
+  "file": "src/rel/main_rel/coli.c",
+  "fn": "fn_1_17098",
+  "key": "ColiContact|lbl_801A66CC->hits[1]|lbl_801A66CC->hits[3]",
+  "verdict": "held",
+  "why": "the source `*best` is an element of `lbl_801A66CC->contacts`, memory of the work block `fn_800702E4(3)` (3 KB of the 16 KB pool of avsystem.c, reused after a free and not zeroed on the host); the 4 bytes after `position.z` are whatever the block held when the contacts were filled member by member. Allocator-level fix to decide (zero what fn_800702E4 / alloc_blocks hand out under !__MWERKS__, as M-170 does for heap blocks): text in the L2 report. Not executed on hardware"
+ },
+ {
+  "file": "src/rel/main_rel/coli.c",
+  "fn": "fn_1_17098",
+  "key": "ColiContact|lbl_801A66CC->hits[2]|lbl_801A66CC->hits[3]",
+  "verdict": "held",
+  "why": "the source `*best` is an element of `lbl_801A66CC->contacts`, memory of the work block `fn_800702E4(3)` (3 KB of the 16 KB pool of avsystem.c, reused after a free and not zeroed on the host); the 4 bytes after `position.z` are whatever the block held when the contacts were filled member by member. Allocator-level fix to decide (zero what fn_800702E4 / alloc_blocks hand out under !__MWERKS__, as M-170 does for heap blocks): text in the L2 report. Not executed on hardware"
+ },
+ {
+  "file": "src/rel/main_rel/mdlload.c",
+  "fn": "fn_1_D47F0",
+  "key": "ScreenFx|*cached|*entry",
+  "verdict": "held",
+  "why": "`cached` is `(u8 *)base + index * sizeof(ScreenFx) + 0xe780` with `base` a parameter: the origin of that block (a caller's heap or pool block) was not traced; the destination `*entry` is the static screen_fade block"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b.c",
+  "fn": "fn_1_789E8",
+  "key": "ScreenFadeChannel|*src|*cur",
+  "verdict": "harmless",
+  "why": "`*src` is one of the two static objects `screen_fade.preset` / `screen_fade.idle` (`src = (ScreenFadeChannel *)&lbl_1_bss_6D740 / 6D758`) or `cur->src`, and `->src` is written only by `cur->src = src` and `prev->src = cur->src` of this function (grep of `[>.]src *=` over src/ and include/ finds no other writer of a ScreenFadeChannel); source and destination are all in the static block `screen_fade` (zero at start, no whole copy into it comes from outside it), so the 4 bytes after `key.unk_10` stay what static memory holds"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b.c",
+  "fn": "fn_1_789E8",
+  "key": "ScreenFadeChannel|*src|*next",
+  "verdict": "harmless",
+  "why": "`*src` is one of the two static objects `screen_fade.preset` / `screen_fade.idle` (`src = (ScreenFadeChannel *)&lbl_1_bss_6D740 / 6D758`) or `cur->src`, and `->src` is written only by `cur->src = src` and `prev->src = cur->src` of this function (grep of `[>.]src *=` over src/ and include/ finds no other writer of a ScreenFadeChannel); source and destination are all in the static block `screen_fade` (zero at start, no whole copy into it comes from outside it), so the 4 bytes after `key.unk_10` stay what static memory holds"
+ },
+ {
+  "file": "src/rel/movie_module/fn_12_2CD8C.c",
+  "fn": "fn_12_2CDD0",
+  "key": "SfdPtsEntry|*(SfdPtsEntry*)v18|*arg3",
+  "verdict": "held",
+  "why": "the source is memory of a Sofdec work area (*(SfdPtsEntry*)v18 -> *arg3); its padding is zero only if the area comes from a zeroed block (fn_80009830 since M-170, fn_1_548AC since M-166): the allocation of this area was not traced, so the row stays open as `held`"
+ },
+ {
+  "file": "src/rel/movie_module/fn_12_2CD8C.c",
+  "fn": "fn_12_2CF20",
+  "key": "SfdPtsEntry|*cmd|*slot",
+  "verdict": "held",
+  "why": "the source is memory of a Sofdec work area (*cmd -> *slot); its padding is zero only if the area comes from a zeroed block (fn_80009830 since M-170, fn_1_548AC since M-166): the allocation of this area was not traced, so the row stays open as `held`"
+ },
+ {
+  "file": "src/rel/movie_module/mpv_frm.c",
+  "fn": "fn_12_A858",
+  "key": "MPVFrameBuffers|*buffers|context->frame_buffers",
+  "verdict": "held",
+  "why": "the source is memory of a Sofdec work area (*buffers -> context->frame_buffers); its padding is zero only if the area comes from a zeroed block (fn_80009830 since M-170, fn_1_548AC since M-166): the allocation of this area was not traced, so the row stays open as `held`"
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdcre.c",
+  "fn": "fn_12_364CC",
+  "key": "MwsCreateParams|*params|player->create",
+  "verdict": "held",
+  "why": "the source is memory of a Sofdec work area (*params -> player->create); its padding is zero only if the area comes from a zeroed block (fn_80009830 since M-170, fn_1_548AC since M-166): the allocation of this area was not traced, so the row stays open as `held`"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_adxt.c",
+  "fn": "fn_12_204DC",
+  "key": "SfdAdxtParameters|movie_data->para|*(SfdAdxtParameters*)lbl_12_bss_6990",
+  "verdict": "held",
+  "why": "the source is memory of a Sofdec work area (movie_data->para -> *(SfdAdxtParameters*)lbl_12_bss_6990); its padding is zero only if the area comes from a zeroed block (fn_80009830 since M-170, fn_1_548AC since M-166): the allocation of this area was not traced, so the row stays open as `held`"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_mpv.c",
+  "fn": "fn_12_26C2C",
+  "key": "SfdMpvInfo|entry->info|(lbl_12_bss_96A0.info)#define lbl_12_bss_96A0_head(lbl_12_bss_96A0.head)#endif#ifdef __MWERKS__ u8 lbl_12_bss_9710[MPV_POOL_SIZE(8)];#else u8 lbl_12_bss_9710...",
+  "verdict": "held",
+  "why": "the source is memory of a Sofdec work area (entry->info -> (lbl_12_bss_96A0.info)#define lbl_12_bss_96A0_head(lbl_12_bs); its padding is zero only if the area comes from a zeroed block (fn_80009830 since M-170, fn_1_548AC since M-166): the allocation of this area was not traced, so the row stays open as `held`"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_mpv.c",
+  "fn": "fn_12_27224",
+  "key": "MPVPlaneSet|*row_cur|arg2->forward",
+  "verdict": "held",
+  "why": "the source is memory of a Sofdec work area (*row_cur -> arg2->forward); its padding is zero only if the area comes from a zeroed block (fn_80009830 since M-170, fn_1_548AC since M-166): the allocation of this area was not traced, so the row stays open as `held`"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_mpv.c",
+  "fn": "fn_12_27224",
+  "key": "MPVPlaneSet|*row_half|arg2->backward",
+  "verdict": "held",
+  "why": "the source is memory of a Sofdec work area (*row_half -> arg2->backward); its padding is zero only if the area comes from a zeroed block (fn_80009830 since M-170, fn_1_548AC since M-166): the allocation of this area was not traced, so the row stays open as `held`"
+ },
+ {
+  "file": "src/rel/movie_module/sfd_mpv.c",
+  "fn": "calc_pts",
+  "key": "SfdPtsEntry|*entry|work->pts_entry",
+  "verdict": "held",
+  "why": "the source is memory of a Sofdec work area (*entry -> work->pts_entry); its padding is zero only if the area comes from a zeroed block (fn_80009830 since M-170, fn_1_548AC since M-166): the allocation of this area was not traced, so the row stays open as `held`"
+ }
+]

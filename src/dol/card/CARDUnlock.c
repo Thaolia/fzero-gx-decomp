@@ -2,6 +2,7 @@
 #include <dolphin/dsp.h>
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OSTime.h>
+#include "mmu_addr.h"
 #ifndef __MWERKS__
 void *memset(void *, int, unsigned long);
 #endif
@@ -288,7 +289,7 @@ void InitCallback(void *_task) {
     DSPSendMailToDSP(0xff000000);
     while (DSPCheckMailToDSP())
         ;
-    DSPSendMailToDSP((uptr)param);
+    DSPSendMailToDSP(FZGX_MMU_HANDLE(param));
     while (DSPCheckMailToDSP())
         ;
 }

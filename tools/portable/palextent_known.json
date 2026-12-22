@@ -1,0 +1,119 @@
+{
+ "about": "palextent_audit.py: `aliases` give a host name that PAL's symbols.txt lacks the PAL object it stands for (module, section, PAL address; the extent is the size of the dtk object that starts there); `triage` is one entry per row the audit reports (file = the compile file of the row, fn = the name, key = the row kind) with verdict harmless / fixed / held and the arithmetic.",
+ "aliases": {
+  "gxData": {
+   "pal": "lbl_8017ACA0",
+   "module": "main",
+   "sec": ".bss",
+   "addr": "0x8017ACA0",
+   "why": "M-168: PAL's symbols.txt has no gxData; the dtk object of the PAL split that holds GXData is the 0x5B0-byte label lbl_8017ACA0 (auto_06_8017AC20_bss, after FifoObj_8017AC20, before lbl_80178118 at 0x8017B250); USA's gxData is 0x80177BA0, size 0x4F8, and PAL's GXData is 0xB8 bytes longer"
+  }
+ },
+ "triage": [
+  {
+   "file": "rel/customize/customize_pal_regional.c",
+   "fn": "lbl_3_data_C4",
+   "key": "alias-past",
+   "verdict": "harmless",
+   "why": "the view `fzgx_pool_init_fzgx_obj_lbl_3_data_C4` is the 4-byte union { u32 w[1]; s16 v[2]; } at +0 of the 2-byte host object lbl_3_data_C4 (an s16, PAL's extent 2), but the file only reaches it as `.v[0]` (lines 757, 758, 761: bytes 0-1) and as one byte (the `*(u8 *)&....v` sink, line 680); `.w` is never named, so the furthest byte touched is 2 = the host size"
+  },
+  {
+   "file": "rel/main_rel/sel_static_disp_c.c",
+   "fn": "lbl_1_data_462A0",
+   "key": "alias-past",
+   "verdict": "harmless",
+   "why": "`fn_1_14FDAC__fzgx_pool_data_lbl_1_data_462A0` is a u32 * view of the 2-byte host object lbl_1_data_462A0 (the string \" \" + NUL, dol/data lbl_1_data_45230.c), but it is only used as the delimiter string of strtok (`(char *)((u8 *)view)`, three calls) and as a one-byte sink: strtok stops at the NUL at byte 1, so bytes 0-1 are read and the host size is 2"
+  },
+  {
+   "file": "rel/main_rel/sel_static_disp_c_pal_regional.c",
+   "fn": "lbl_1_data_462A0",
+   "key": "alias-past",
+   "verdict": "harmless",
+   "why": "same as sel_static_disp_c.c: the u32 * view of the 2-byte string \" \" + NUL is only the strtok delimiter (lines 2490, 2501, 2512) and a one-byte sink (line 2410); the read ends at the NUL, byte 1 of 2"
+  },
+  {
+   "file": "dol/gx/GXDisplayList.c",
+   "fn": "lbl_801783A0",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "USA fallback object of 0x540 host bytes (FifoBackup) against PAL's 0x5D8-byte object (0x520 + 0xB8, PAL's GXData growth). Nothing in the PAL compile set names lbl_801783A0: the PAL fragment dol/gx/regional/GXDisplayList_pal36_r1.c holds all three functions of the USA file (fn_8003887C, fn_80038944, GXCallDisplayList) and keeps its own `static FifoBackup lbl_801783A0_pal36`, so no PAL code reads or writes the USA-sized object"
+  },
+  {
+   "file": "rel/main_rel/camera_c.c",
+   "fn": "lbl_1_bss_104C",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x10 (Bss_104C) against PAL's 0x40 dtk object (it merges neighbours). The only PAL code that names it through an alias is camera_snapshot (camera_c_regional.c:213), which stores one u32 at +0"
+  },
+  {
+   "file": "rel/main_rel/camera_c.c",
+   "fn": "lbl_1_bss_10D8",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x48 = 2 * sizeof(CameraState) 0x24 against PAL's 0x70 dtk object (merged neighbours). camera_snapshot (camera_c_regional.c:206-211) reads 9 u32 = 0x24 bytes from +0, the first of the two entries"
+  },
+  {
+   "file": "rel/interview/data/lbl_17_data_64328.c",
+   "fn": "lbl_17_data_6445C",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x8C against PAL's 0x98. The reach is IV_DATA_ABS's last branch (`(char *)lbl_17_data_6445C + (a - 0x6445C)`, a >= 0x64458): in interview_pal_regional.c the 51 IV_DATA uses map to USA addresses up to 0x64438, below the branch; in interview.c the 62 uses reach 0x644C4 at most, offset 0x68 < 0x8C (scripted over the IV_DATA(base, off) arguments, a = 0x60000 + off - 0x23D4 for PAL, 0x60000 + off for USA)"
+  },
+  {
+   "file": "rel/interview/data/lbl_17_data_64328.c",
+   "fn": "lbl_17_data_644F8",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x66 against PAL's 0x84; its one use (interview.c:147163) is the view `*(u8 (*)[102])&lbl_17_data_644F8` = 0x66 bytes, the host size, passed as a format string"
+  },
+  {
+   "file": "rel/main_rel/data/lbl_1_bss_17F8.c",
+   "fn": "lbl_1_bss_17F8",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x8 against PAL's 0x20 dtk object (merged neighbours); live_camera.c reads and writes it as a scalar (s32 index, 4 bytes) at +0 only (lines 3814-3978)"
+  },
+  {
+   "file": "rel/main_rel/data/lbl_1_bss_58.c",
+   "fn": "lbl_1_bss_58",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x2C against PAL's 0x30; every user (story, title, profile, movie, interview fragments) goes through the MovieParams fields unk_0..unk_1C, so the furthest byte touched is 0x1C + 4 = 0x20 < 0x2C"
+  },
+  {
+   "file": "rel/main_rel/data/lbl_1_data_41EC8.c",
+   "fn": "lbl_1_data_42018",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0xB (\"Novice SPA\" + NUL) against PAL's 0xD; the only PAL text that names it is the pointer table of rod83C0_pal51_f5c.c:410 (`(u8 *)&lbl_1_data_42018`, an address), consumed as a C string that ends at the host's own NUL"
+  },
+  {
+   "file": "rel/main_rel/data/lbl_1_data_41EC8.c",
+   "fn": "lbl_1_data_42024",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0xB (\"Novice ITA\" + NUL) against PAL's 0xD; a C string reached by address only, as lbl_1_data_42018"
+  },
+  {
+   "file": "rel/main_rel/data/lbl_1_data_41EC8.c",
+   "fn": "lbl_1_data_42048",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0xD (\"Standard GER\" + NUL) against PAL's 0x12; a C string reached by address only, as lbl_1_data_42018"
+  },
+  {
+   "file": "dol/data/lbl_8012AA50.c",
+   "fn": "lbl_8012AA50",
+   "key": "host-smaller",
+   "verdict": "harmless",
+   "why": "host 0x20 (Data_lbl_8012AA50) against PAL's 0x28; no code names it: its five users are the dol/data initializer files that include its header (lbl_8012A848.c, lbl_8012AA60.c, lbl_8012AA60_pal55_r2.c ...)"
+  },
+  {
+   "file": "rel/main_rel/data/lbl_1_data_416B8.c",
+   "fn": "lbl_1_data_418D4",
+   "key": "host-smaller",
+   "verdict": "held",
+   "why": "host 0x30 (6 pointers of 8 bytes: the archive path of language index 0..5) against PAL's 0x4C-byte dtk object. The users index it with lbl_801A66B4 (name_entry.c:1150, sel_b.c:2504/2521/2694/6548, name_entry_pal63w_regional.c:474); the index is the language code (`_prolog_b.c:5586 lbl_801A66B4 = language`, `_prolog.c:744 = lbl_801A66BC`), whose upper bound is not proved here: held until the range of `language` is read"
+  }
+ ]
+}

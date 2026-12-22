@@ -4,7 +4,7 @@
 /* --- dol/fclose.c --- */
 #include "msl/file.h"
 
-extern int __flush_buffer(FILE *file, u32 *bytes_flushed);
+extern int __flush_buffer(FILE *file, size_t *bytes_flushed);
 extern void __begin_critical_region(int region);
 extern void __end_critical_region(int region);
 extern int lbl_801A6DE0;

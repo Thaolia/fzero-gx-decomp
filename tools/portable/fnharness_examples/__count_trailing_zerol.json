@@ -1,0 +1,48 @@
+{
+ "name": "__count_trailing_zerol",
+ "about": "R17 L4: the MSL helper behind __num2dec_internal (every %f/%e/%g of printf) started its binary search from `(~0UL) >> 16`, which is 0x0000FFFFFFFFFFFF on LP64 (0xFFFFFFFF after the u32 store): the first probe tested the whole word, so the loop never ends for x = 2 and most other values: __num2dec_internal (printf of a float) hung. `(u32)(~0UL)` gives retail's 0xFFFF. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/dol/runtime/ansi_fp.c",
+   "start": "^static inline int __count_trailing_zerol\\(u32 x\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h"
+  ],
+  "types": [
+   "typedef uint32_t u32;"
+  ],
+  "globals": [],
+  "stubs": []
+ },
+ "main": [
+  "    int bad = 0, first = -1; u32 firstx = 0;",
+  "    for (int b = 0; b < 32; b++) {",
+  "        u32 x = (u32)1 << b;",
+  "        int got = __count_trailing_zerol(x);",
+  "        if (got != b) { if (!bad) { first = got; firstx = x; } bad++; }",
+  "    }",
+  "    for (u32 x = 1; x < 0x40000; x += 7) {",
+  "        if (__count_trailing_zerol(x) != __builtin_ctz(x)) bad++;",
+  "    }",
+  "    printf(\"bad=%d first_got=%d first_x=0x%x\\n\", bad, first, firstx);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "matches-ctz",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "bad=0 "
+    ]
+   }
+  }
+ ]
+}

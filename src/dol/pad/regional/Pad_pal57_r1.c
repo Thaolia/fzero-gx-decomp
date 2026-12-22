@@ -28,11 +28,18 @@ extern char lbl_801A64CC[4];
 extern u32 lbl_801A6818;
 extern BOOL lbl_801A6978;
 extern u32 lbl_801A697C;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL keeps the second word of USA's 8-byte lbl_801A697C as an object of its own, lbl_801A9E38 (dol/data/regional/lbl_801A6978_pal55.c); the host object
+ * lbl_801A697C is 4 bytes, so +4 from it is whatever the link places after it */
+extern u32 lbl_801A9E38;
+#define lbl_801A697C__fzgx_offset_4 lbl_801A9E38
+#else
 #ifdef __MWERKS__
 extern u32 lbl_801A697C__fzgx_offset_4;
 #else
 FZGX_OWNER(lbl_801A697C);
 #define lbl_801A697C__fzgx_offset_4 (*(u32 *)(lbl_801A697C__fzgx_owner + 0x4))
+#endif
 #endif
 extern u32 lbl_801A6984;
 extern u32 lbl_801A6988;

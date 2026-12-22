@@ -2033,6 +2033,65 @@
     0
    ],
    "note": "fdc843ae (round 13, tool version 5): adding a triage entry took four runs (add it with \"asm\": \"0\", run, read `the retail asm changed (entry 0, now XXXX)`, paste the digest, run again). Tool version 6 has `--fill-digests OUT` (writes only the `asm` field of the entries whose digest is blank, prints every entry filled, refuses a triage file in another json layout). `--selftest 'gap B'` runs the synthetic cases (blank digest with and without the option, fill_digests keeps every other byte, another layout refused); the pre-fix tool has no --selftest, so the pre-fix half only shows that the cases are new (the old module's answer to a blank digest is the stale message without the option hint). `fix` is PENDING until the commit that adds the tool exists (witness.py --resolve-pending SHA)"
+  },
+  {
+   "id": "narrow-M171",
+   "tool": "narrow",
+   "kind": "script",
+   "script": "narrow_audit.py",
+   "class": 64,
+   "request": "M-171",
+   "fix": "a980f850",
+   "files": [
+    "src/dol/sasnd/sasnd_core.c"
+   ],
+   "args": [
+    "src/dol/sasnd/sasnd_core.c",
+    "--no-triage"
+   ],
+   "keys": [
+    "^src/dol/sasnd/sasnd_core\\.c:\\d+: \\[value/high\\] fn_800678E4: end = lbl_801A6C80->unk_104\\[i - 1\\] \\+ \\*arg0$"
+   ],
+   "pre_exit": [
+    1
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^src/dol/sasnd/sasnd_core\\.c:\\d+: \\[value/\\w+\\] fn_800678E4: end = lbl_801A6C80->unk_104\\[i - 1\\]"
+   ],
+   "head_exit": [
+    0,
+    1
+   ],
+   "note": "a980f850~1: `u32 end = ...unk_104[i - 1] + *arg0` stored back into the uptr table; the audit reports a value/high row (member unk_104 declared uptr, later store into it). HEAD has no row for that expression; its open row (`unk_1AC[j] = end`, med) makes the exit status 1, hence head_exit [0, 1]"
+  },
+  {
+   "id": "fallbackdiff-M168",
+   "tool": "fallbackdiff",
+   "kind": "script",
+   "script": "fallbackdiff_audit.py",
+   "class": 66,
+   "request": "M-168",
+   "fix": "2a82aac1",
+   "files": [
+    "src/dol/gx/GXInit.c"
+   ],
+   "args": [
+    "--unit",
+    "gxData.c"
+   ],
+   "keys": [
+    "^OPEN  gxData .*size 0x500 vs 0x5b8"
+   ],
+   "pre_exit": [
+    1
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^OPEN  "
+   ],
+   "head_exit": 0,
+   "note": "2a82aac1~1: no PAL file defines gxData, the USA fallback member sizes it 0x500 under PAL GX code (0x5B8)"
   }
  ],
  "no_witness": {

@@ -14078,12 +14078,28 @@ void fn_1_BFE20(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 
 /* retail allocates the size of the second call apart from its table lookup: a temporary kept by
  * opt_propagation off */
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail fn_1_C0600): the text box is 97.0 wide (lbl_1_rodata_5464, USA 117.0) and the pair is printed with a space, "%s (%s)" (rgn_lbl_1_data_4556C) */
+#define MC_C00EC_WIDTH 97.0f
+#define MC_C00EC_PAIR "%s (%s)"
+#else
+#define MC_C00EC_WIDTH 117.0f
+#define MC_C00EC_PAIR "%s(%s)"
+#endif
+
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_propagation off
 
 void fn_1_C00EC(u8 a, u8 b, s32 x, s32 y, f32 scale) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL (retail fn_1_C0600, tables lbl_1_data_45468 / rgn_lbl_1_data_4550C): the five Western languages use the English text, row 5 is the Japanese one;
+       USA leaves rows 1 to 4 empty, so the host printed blank mode and level names */
+    static char *lbl_1_data_3CF9C[6][3] = {"VS BATTLE", "GRAND PRIX", "TIME ATTACK", "VS BATTLE", "GRAND PRIX", "TIME ATTACK", "VS BATTLE", "GRAND PRIX", "TIME ATTACK", "VS BATTLE", "GRAND PRIX", "TIME ATTACK", "VS BATTLE", "GRAND PRIX", "TIME ATTACK", "VS\203o\203g\203\213", "\203O\203\211\203\223\203v\203\212", "\203^\203C\203\200\203A\203^\203b\203N"};
+    static char *lbl_1_data_3D040[6][4] = {"Novice", "Standard", "Expert", "Master", "Novice", "Standard", "Expert", "Master", "Novice", "Standard", "Expert", "Master", "Novice", "Standard", "Expert", "Master", "Novice", "Standard", "Expert", "Master", "\203m\201[\203r\203X", "\203X\203^\203\223\203_\201[\203h", "\203G\203L\203X\203p\201[\203g", "\203}\203X\203^\201["};
+#else
     static char *lbl_1_data_3CF9C[6][3] = {"VS BATTLE", "GRAND PRIX", "TIME ATTACK", "", "", "", "", "", "", "", "", "", "", "", "", "VS\203o\203g\203\213", "\203O\203\211\203\223\203v\203\212", "\203^\203C\203\200\203A\203^\203b\203N"};
     static char *lbl_1_data_3D040[6][4] = {"Novice", "Standard", "Expert", "Master", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "\203m\201[\203r\203X", "\203X\203^\203\223\203_\201[\203h", "\203G\203L\203X\203p\201[\203g", "\203}\203X\203^\201["};
+#endif
     f32 size;
 
     if (a <= 2 && b <= 3) {
@@ -14094,15 +14110,17 @@ void fn_1_C00EC(u8 a, u8 b, s32 x, s32 y, f32 scale) {
         }
         fn_1_4955C(scale, scale);
         if (a == 1) {
-            fn_1_4CF3C("%s(%s)", 117.0f, lbl_1_data_3CF9C[lbl_801A66B4][a], lbl_1_data_3D040[lbl_801A66B4][b]);
+            fn_1_4CF3C(MC_C00EC_PAIR, MC_C00EC_WIDTH, lbl_1_data_3CF9C[lbl_801A66B4][a], lbl_1_data_3D040[lbl_801A66B4][b]);
         } else {
-            size = 117.0f;
+            size = MC_C00EC_WIDTH;
             fn_1_4CF3C(lbl_1_data_3CF9C[lbl_801A66B4][a], size);
         }
     }
 }
 
 #pragma opt_propagation reset
+#undef MC_C00EC_WIDTH
+#undef MC_C00EC_PAIR
 #undef lbl_1_rodata_26F8
 #undef lbl_801A66B4
 #undef CLAMP01

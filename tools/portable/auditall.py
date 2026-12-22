@@ -1082,8 +1082,20 @@ NOT_WIRED = {
                             "no adapter for auditall yet",
     "usabytes_audit.py": "run by hand (r16, residue of the USA fallback members): a comparison tool per data name (address, size, bytes, relocation "
                          "targets of the USA member against the PAL object), not a finding audit; needs the main tree's build/GFZP01 (--pal-build)",
-    "usalabel_audit.py": "run by hand (class 63, r15): a full scan takes ~14 min and reports 261 USA-label uses in PAL host code that are not triaged "
-                         "yet (usalabel_triage.json is empty); wire it (adapter text in the round-15 J1 report) once those rows have verdicts",
+    "narrow_audit.py": "run by hand (r17, class 64, M-171: implicit narrowing of a pointer-width value): GCC -Wconversion of every file of the "
+                       "manifest, ~25-50 s at --jobs 8; all 665 rows on GFZP01 are judged in narrow_triage.json (--check-triage lists stale ones); "
+                       "witness narrow-M171 (script entry); no adapter for auditall yet",
+    "padcopy_audit.py": "run by hand (r17, class 65, M-169: whole-struct copy whose host-only padding the source never writes): exits 1 while a high or "
+                        "med row is open (0 on HEAD); the 14 held low rows are in padcopy_triage.json; no adapter for auditall yet, no witness entry",
+    "fallbackdiff_audit.py": "run by hand (r17, class 66, M-168 / M-171: a USA fallback member built with the USA defines under PAL code): compiles the "
+                             "188 files behind a weak USA fallback unit for USA and PAL (~40 s warm) and compares the objects symbol by symbol; only "
+                             "weak rows of member files count, covered rows are in fallbackdiff_known.json; witness fallbackdiff-M168; no adapter yet",
+    "palextent_audit.py": "run by hand (r17, class 66, M-168, ~3 min warm / ~4 min first run: ~4,500 compiles through linkcheck's cache; needs --pal-build "
+                          "with the dtk objects of GFZP01, which a work copy lacks): host size of every PAL data name (PAL files, arm files, USA fallback "
+                          "members) against PAL's retail extent, and FZGX_OWNER views past the host object; triage and aliases in palextent_known.json; "
+                          "no adapter for auditall yet",
+    "usalabel_audit.py": "run by hand (class 63, r15): a full scan takes ~14 min; 297 rows are judged in usalabel_triage.json (r17), 3 fixed and 3 held "
+                         "rows are left open on purpose; wire it (adapter text in the round-15 J1 report) once those six have a verdict",
 }
 # Files that the code of an audit names (`_reads.missing`) and that its cache fingerprint (DEPS) does not hold, with the reason that a run
 # of the audit does not read them: `--wiring` reports every other one, and an entry the code no longer reaches.

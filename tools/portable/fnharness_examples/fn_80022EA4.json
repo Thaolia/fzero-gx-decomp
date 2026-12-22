@@ -1,0 +1,88 @@
+{
+ "name": "fn_80022EA4",
+ "about": "M-168 class (PAL AX voice table): PAL's AXPB is 0xF4 bytes and its AXVPB 0x22C (include/dolphin/ax.h under VERSION_GFZP01), so the table lbl_80164D60 (PAL retail lbl_801679E0) is 0x40 blocks, 0x40 buffers of 0x40, 0x40 of 0x100 and 0x40 entries = 0x11800 bytes, the buffer tables at +0x3D00 / +0x4D00 and the entries at +0x8D00 (PAL retail fn_80023B18). The host views of AXVPB_pal36_r1.c used USA's +0x3B00 / +0x4B00 / +0x8B00 under PAL's 0xF4 / 0x22C types: the buffer tables overlapped the last blocks and the entries ended at 0x11600, past the 0x11400-byte USA object the port linked. `--rev HEAD` reads the text before the fix: the run must fail on the entry / buffer offsets. The prelude holds the PAL-sized object with a guard behind it (its definition in the file lies above the extracted text; its size is by construction 0x11800 = PAL retail's symbol size). Not executed on hardware.",
+ "cflags": [
+  "-O1",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZP01",
+  "-I",
+  "include",
+  "-I",
+  ".fzgx/portable/port_include/GFZP01"
+ ],
+ "targets": [
+  {
+   "label": "pal",
+   "file": "src/dol/ax/regional/AXVPB_pal36_r1.c",
+   "start": "^/\\* one 0xEC-byte parameter block of the table at lbl_80164D60",
+   "end": "^// fn_800230A0: empty in retail"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "string.h",
+   "types.h",
+   "dolphin/ax.h",
+   "fzgx_interior.h",
+   "mmu_addr.h"
+  ],
+  "types": [
+   "#define OS_BUS_CLOCK 162000000u",
+   "#define AX_TABLE_BYTES 0x11800"
+  ],
+  "globals": [
+   "/* the PAL-sized object of the file (`u16 lbl_80164D60[0x11800 / 2]`) with a guard behind it; the symbol is the asm label FZGX_OWNER reads */",
+   "struct { u8 table[AX_TABLE_BYTES]; u8 guard[0x400]; } ax_blk __asm__(\"lbl_80164D60\") __attribute__((aligned(8)));",
+   "u32 lbl_801A6B60, lbl_801A6B64, lbl_801A6B68;",
+   "static u32 hi16_of(u32 h) { return h >> 16; }"
+  ],
+  "stubs": [
+   "/* the MMU handle of a pointer inside the table is its offset from the table: the test then reads where each pointer was aimed */",
+   "u32 fzgx_platform_mmu_handle(const void *p) { return (u32)((const u8 *)p - (const u8 *)&ax_blk); }",
+   "void *fzgx_platform_mmu_address(uptr va) { return (void *)((u8 *)&ax_blk + va); }",
+   "void DCFlushRange(void *p, u32 n) { printf(\"flush base+0x%x len 0x%x\\n\", (unsigned)((u8 *)p - (u8 *)&ax_blk), (unsigned)n); }",
+   "void DCInvalidateRange(void *p, u32 n) { }",
+   "BOOL OSDisableInterrupts(void) { return 0; }",
+   "BOOL OSRestoreInterrupts(BOOL b) { return 0; }",
+   "void fn_800209DC(AXVPB *entry) { }"
+  ]
+ },
+ "main": [
+  "    u8 *base = (u8 *)&ax_blk;",
+  "    memset(&ax_blk, 0xAA, sizeof(ax_blk));",
+  "    fn_80022EA4();",
+  "    AXVPB *e0 = (AXVPB *)(base + 0x8D00), *e63 = (AXVPB *)(base + 0x8D00 + 63 * 0x22C);",
+  "    int guard_ok = 1;",
+  "    for (unsigned i = 0; i < sizeof(ax_blk.guard); i++) if (ax_blk.guard[i] != 0xAA) guard_ok = 0;",
+  "    printf(\"sizeof AXPB 0x%x AXVPB 0x%x\\n\", (unsigned)sizeof(AXPB), (unsigned)sizeof(AXVPB));",
+  "    printf(\"entry0 index %u itd buffer +0x%x update data +0x%x\\n\", e0->index, (e0->pb.itd.bufferHi << 16) | e0->pb.itd.bufferLo, (e0->pb.update.dataHi << 16) | e0->pb.update.dataLo);",
+  "    printf(\"entry63 index %u next 0x%x curr +0x%x\\n\", e63->index, (e63->pb.nextHi << 16) | e63->pb.nextLo, (e63->pb.currHi << 16) | e63->pb.currLo);",
+  "    AXPB *b1 = (AXPB *)(base + 0xF4);",
+  "    printf(\"block1 curr +0x%x next +0x%x\\n\", (b1->currHi << 16) | b1->currLo, (b1->nextHi << 16) | b1->nextLo);",
+  "    printf(\"guard %s\\n\", guard_ok ? \"intact\" : \"OVERWRITTEN\");",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "pal-layout",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "sizeof AXPB 0xf4 AXVPB 0x22c",
+     "entry0 index 0 itd buffer +0x3d00 update data +0x4d00",
+     "entry63 index 63 next 0x0 curr +0x3c0c",
+     "block1 curr +0xf4 next +0x1e8",
+     "flush base+0x0 len 0x3d00",
+     "guard intact"
+    ]
+   }
+  }
+ ]
+}

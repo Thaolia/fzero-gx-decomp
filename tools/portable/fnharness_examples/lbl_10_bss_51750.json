@@ -1,0 +1,54 @@
+{
+ "name": "lbl_10_bss_51750",
+ "about": "M-172 (palextent_audit): sel_b_pal43k_regional.c reads `lbl_10_bss_51750__fzgx_offset_2[0]` (a u16 two bytes after the 1-byte object lbl_10_bss_51750) through FZGX_OWNER; on the host lbl_10_bss_51752 is an object of its own (PAL's sel_pal35 / pal43k define it), so +2 from the 1-byte object is whatever the link places after it. The host arm names lbl_10_bss_51752. The prelude models the link (the 1-byte object, then an unrelated u16). The old text (--rev HEAD before the fix) reads the unrelated word. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "pal43k",
+   "file": "src/rel/sel/sel_b_pal43k_regional.c",
+   "start": "^extern u16 fn_1_A5D88\\(void\\);$",
+   "end": "^extern void fn_1_13E080\\(u32, u32, u32, u32\\);$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h"
+  ],
+  "types": [
+   "typedef uint16_t u16; typedef uint32_t u32; typedef uint8_t u8;",
+   "#define FZGX_OWNER(owner) extern u8 owner##__fzgx_owner[] __asm__(#owner)"
+  ],
+  "globals": [
+   "struct Lay { u8 b; u8 pad; u16 next; } fzgx_lay __asm__(\"lbl_10_bss_51750\");",
+   "u16 lbl_10_bss_51752;"
+  ],
+  "stubs": []
+ },
+ "main": [
+  "    lbl_10_bss_51752 = 0x1234;",
+  "    fzgx_lay.next = 0x5678;",
+  "    printf(\"second=%04x\\n\", (unsigned)lbl_10_bss_51750__fzgx_offset_2[0]);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "read",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "second=1234"
+    ]
+   }
+  }
+ ]
+}

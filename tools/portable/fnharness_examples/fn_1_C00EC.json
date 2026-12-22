@@ -1,0 +1,68 @@
+{
+ "name": "fn_1_C00EC",
+ "about": "M-160 round 17 (L7): fn_1_C00EC (the memory-card file list's mode and level names) kept USA's text on the PAL host: per-language tables whose rows 1 to 4 (the four Western languages PAL adds) are empty strings, the pair format \"%s(%s)\" and the text width 117.0. PAL's retail twin fn_1_C0600 reads lbl_1_data_45468 / rgn_lbl_1_data_4550C (rows 0 to 4 are the English text), the format \"%s (%s)\" (rgn_lbl_1_data_4556C) and the width lbl_1_rodata_5464 = 97.0. The run is compiled with -DVERSION_GFZP01; `--rev HEAD` is the old text (blank names, \"(\" without space, width 117). Not executed on hardware.",
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZP01"
+ ],
+ "targets": [
+  {
+   "label": "memcard",
+   "file": "src/rel/main_rel/memcard.c",
+   "marker": "fn_1_C00EC"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdarg.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef int32_t s32; typedef uint32_t u32; typedef float f32;",
+   "typedef struct { u8 r, g, b, a; } Color;",
+   "#define FONT_COLOR_BYTES_AT(p) ((const void *)(p))"
+  ],
+  "globals": [
+   "u32 lbl_801A66B4;"
+  ],
+  "stubs": [
+   "void fn_1_496FC(f32 x, f32 y) {}",
+   "void fn_1_49514(const void *c) {}",
+   "void fn_1_4955C(f32 x, f32 y) {}",
+   "void fn_1_4CF3C(const char *fmt, f32 width, ...) { va_list ap; va_start(ap, width); printf(\"w=%g \", (double)width); vprintf(fmt, ap); va_end(ap); printf(\"\\n\"); }"
+  ]
+ },
+ "main": [
+  "    for (u32 lang = 0; lang < 5; lang++) {",
+  "        lbl_801A66B4 = lang;",
+  "        printf(\"L%u mode: \", lang); fn_1_C00EC(0, 0, 0, 0, 1.0f);",
+  "        printf(\"L%u pair: \", lang); fn_1_C00EC(1, 2, 0, 0, 1.0f);",
+  "        printf(\"L%u time: \", lang); fn_1_C00EC(2, 3, 0, 0, 1.0f);",
+  "    }",
+  "    return 0;"
+ ],
+ "variants": {},
+ "runs": [
+  {
+   "name": "pal-text",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "L0 mode: w=97 VS BATTLE",
+     "L1 mode: w=97 VS BATTLE",
+     "L4 mode: w=97 VS BATTLE",
+     "L1 pair: w=97 GRAND PRIX (Expert)",
+     "L4 pair: w=97 GRAND PRIX (Expert)",
+     "L3 time: w=97 TIME ATTACK"
+    ]
+   }
+  }
+ ]
+}

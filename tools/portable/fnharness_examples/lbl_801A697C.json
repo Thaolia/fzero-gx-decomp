@@ -1,0 +1,108 @@
+{
+ "name": "lbl_801A697C",
+ "about": "M-172 (palextent_audit): the PAL Pad fragments read the second word of USA's 8-byte lbl_801A697C (PADSync / DoReset: the mask of channels still to reset) as `lbl_801A697C + 4` through FZGX_OWNER. PAL's data file dol/data/regional/lbl_801A6978_pal55.c makes it two 4-byte objects, lbl_801A697C and lbl_801A9E38, so on the host +4 from the 4-byte object is whatever the link places after it. The host arm now names lbl_801A9E38. The prelude models the link: `fzgx_lay` is the 4-byte object followed by an unrelated word (`next`), lbl_801A9E38 is the PAL object. The old text (--rev HEAD before the fix) writes `next`. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "r1",
+   "file": "src/dol/pad/regional/Pad_r1.c",
+   "start": "^extern u32 lbl_801A697C;$",
+   "end": "^extern u32 lbl_801A6984;$"
+  },
+  {
+   "label": "r2",
+   "file": "src/dol/pad/regional/Pad_r2.c",
+   "start": "^extern u32 lbl_801A697C;$",
+   "end": "^extern u32 lbl_801A6984;$"
+  },
+  {
+   "label": "r3",
+   "file": "src/dol/pad/regional/Pad_r3.c",
+   "start": "^extern u32 lbl_801A697C;$",
+   "end": "^extern u32 lbl_801A6984;$"
+  },
+  {
+   "label": "r4",
+   "file": "src/dol/pad/regional/Pad_r4.c",
+   "start": "^extern u32 lbl_801A697C;$",
+   "end": "^extern u32 lbl_801A6984;$"
+  },
+  {
+   "label": "r5",
+   "file": "src/dol/pad/regional/Pad_r5.c",
+   "start": "^extern u32 lbl_801A697C;$",
+   "end": "^extern u32 lbl_801A6984;$"
+  },
+  {
+   "label": "r6",
+   "file": "src/dol/pad/regional/Pad_r6.c",
+   "start": "^extern u32 lbl_801A697C;$",
+   "end": "^extern u32 lbl_801A6984;$"
+  },
+  {
+   "label": "pal36_r1",
+   "file": "src/dol/pad/regional/Pad_pal36_r1.c",
+   "start": "^extern u32 lbl_801A697C;$",
+   "end": "^extern u32 lbl_801A6984;$"
+  },
+  {
+   "label": "pal57_r1",
+   "file": "src/dol/pad/regional/Pad_pal57_r1.c",
+   "start": "^extern u32 lbl_801A697C;$",
+   "end": "^extern u32 lbl_801A6984;$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef uint8_t u8;",
+   "#define FZGX_OWNER(owner) extern u8 owner##__fzgx_owner[] __asm__(#owner)"
+  ],
+  "globals": [
+   "struct Lay { u32 w; u32 next; } fzgx_lay __asm__(\"lbl_801A697C\");",
+   "u32 lbl_801A9E38;"
+  ],
+  "stubs": []
+ },
+ "main": [
+  "    if (argc > 1 && argv[1][0] == 'r') { lbl_801A9E38 = 0x80000000u; printf(\"read=%08x\\n\", (unsigned)lbl_801A697C__fzgx_offset_4); return 0; }",
+  "    lbl_801A697C__fzgx_offset_4 = 0xA0000000u;",
+  "    printf(\"pal=%08x next=%08x\\n\", (unsigned)lbl_801A9E38, (unsigned)fzgx_lay.next);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "write",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "pal=a0000000 next=00000000"
+    ]
+   }
+  },
+  {
+   "name": "read",
+   "args": [
+    "r"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "read=80000000"
+    ]
+   }
+  }
+ ]
+}

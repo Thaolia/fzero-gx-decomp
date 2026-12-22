@@ -127,7 +127,17 @@ def scan(pre, target, interest):
 
     def end_statement():
         nonlocal stmt, pending
-        toks = [t for t, _l, _f, outer in stmt if outer]
+        toks, attr = [], 0              # attr: 0 outside, -1 after `__attribute__`, n inside its n open outer parens
+        for t, _l, _f, outer in stmt:   # `__attribute__((...))` belongs to the declarator: `u8 x __attribute__((aligned(4)));` is a definition, not a prototype
+            if not outer:
+                continue
+            if attr:
+                attr = (1 if t == "(" else -1) if attr == -1 else attr + (t == "(") - (t == ")")
+                continue
+            if t == "__attribute__":
+                attr = -1
+                continue
+            toks.append(t)
         extern = "extern" in toks or "typedef" in toks
         proto = bool(toks) and toks[-1] == ";" and ")" in toks[-2:] and "=" not in toks
         names = set()
@@ -135,6 +145,11 @@ def scan(pre, target, interest):
             for i, t in enumerate(toks):
                 if re.match(r"[A-Za-z_]\w*$", t) and i + 1 < len(toks) and toks[i + 1] in ("=", ";", "[", ","):
                     names.add(t)
+        if not extern:
+            allt = [t for t, _l, _f, _o in stmt]
+            for i in range(len(allt) - 3):          # a function-pointer object `T (*name)(...)` / `T (*name[3])(...)` is a definition, whatever follows
+                if allt[i] == "(" and allt[i + 1] == "*" and re.match(r"[A-Za-z_]\w*$", allt[i + 2]) and allt[i + 3] in (")", "["):
+                    names.add(allt[i + 2])
         defined.update(names)
         for o, outer in pending:
             if not outer:
@@ -468,7 +483,8 @@ def build_rows(occs, usa_only, defined_anywhere, rel, fn_module, twin=None, usa_
 
 
 def triaged(row, triage):
-    return any(t.get("file") == row["file"] and t.get("name") == row["name"] for t in triage)
+    # a row's file is relative to src/; an entry may carry the repository path (`src/` + file), which triagecheck.py can resolve
+    return any(t.get("file") in (row["file"], "src/" + row["file"]) and t.get("name") == row["name"] for t in triage)
 
 
 def load_triage(path):
@@ -660,6 +676,12 @@ def selftest(root, tree, version, usa_version):
     case("a name the file defines (static table) is no row", rows_of(LOCAL_DEF) == [])
     case("a struct member of that name is no row", rows_of(MEMBER) == [])
     case("a declaration in a header that nothing uses is no row", rows_of(HEADER_DECL) == [])
+    attr_def = scan("const float lbl_1_rodata_27B0 __attribute__((aligned(4))) = 1.0f;\nunsigned char lbl_12_rodata_27B0 __attribute__((aligned(4)));\n", "x.c", interest)[1]
+    case("definitions that carry __attribute__ ((initialised or not) define the name", {"lbl_1_rodata_27B0", "lbl_12_rodata_27B0"} <= attr_def, attr_def)
+    fp_def = scan("void (*lbl_1_rodata_27B0[3])(void) = {a, b, c};\nvoid (*lbl_12_rodata_27B0)(void) __attribute__((aligned(4)));\n", "x.c", interest)[1]
+    case("function-pointer objects `T (*name[3])(void)` define the name", {"lbl_1_rodata_27B0", "lbl_12_rodata_27B0"} <= fp_def, fp_def)
+    case("a prototype `void lbl_1_rodata_27B0(int);` and an extern pointer define nothing",
+         not (scan("void lbl_1_rodata_27B0(int);\nextern void (*lbl_12_rodata_27B0)(void);\n", "x.c", interest)[1] & interest))
     d = rows_of("extern int lbl_1_rodata_27B0;\nint fn_1_4(void) { return 1; }\n")
     case("an extern nobody uses is `decl-only`", len(d) == 1 and d[0]["kind"] == "decl-only", d)
     u = rows_of(PRE_FIX)

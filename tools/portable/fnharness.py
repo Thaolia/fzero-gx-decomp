@@ -381,6 +381,21 @@ def selftest(root):
              all(r[2] for r in res) and len(res) >= 4, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
     except SpecError as e:
         case("fixture fn_800678E4 loads and runs", False, str(e))
+    for name, runs, what in (
+            ("InitCallback", 1, "the DSP mail carries the MMU handle of the work area, not the low half of its pointer"),
+            ("__count_trailing_zerol", 1, "the 32-bit mask `(u32)(~0UL)` ends the loop and matches the reference count"),
+            ("fn_80006DAC", 2, "a result with zero low 32 bits is not read as success, the text without the guard is"),
+            ("fn_1_C00EC", 1, "the PAL arm reads PAL's language rows"),
+            ("fn_80022EA4", 1, "PAL's fn_80022EA4 lays out the voice table over 0x11800 bytes (AXPB 0xF4, AXVPB 0x22C)"),
+            ("lbl_10_bss_51750", 1, "the PAL read at +2 is lbl_10_bss_51752"),
+            ("lbl_801A697C", 16, "every Pad PAL fragment reads PAL's word, lbl_801A9E38")):
+        fx = FIXTURES / (name + ".json")
+        try:
+            res = run_spec(load_spec(fx), root)
+            case("fixture %s: %s" % (name, what),
+                 all(r[2] for r in res) and len(res) >= runs, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
+        except SpecError as e:
+            case("fixture %s loads and runs" % name, False, str(e))
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "-h"], capture_output=True, text=True)
     case("-h exits 0", r.returncode == 0 and "fnharness" in r.stdout, r.stdout + r.stderr)
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "--nope"], capture_output=True, text=True)

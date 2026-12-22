@@ -1,0 +1,64 @@
+{
+ "name": "fn_80006DAC",
+ "about": "R17 L4 wave 2: fn_80006DAC (the asset read of load.c) returns its `uptr result` as an s32 when the handle is not a DVD file; the callers pass a function address there as a non-zero sentinel and test `!ret` (load.c 'cannot read file' panic). On LP64 the s32 return keeps the low 32 bits: an address whose low half is 0 reads as failure. The host-only guard returns 1 then; the `nosentinel` variant is the text before. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/dol/av/avfile.c",
+   "start": "^s32 fn_80006DAC\\(AvFile \\*file, void \\*dest, s32 size, s32 offset, DVDCallback callback,",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h"
+  ],
+  "types": [
+   "typedef int32_t s32; typedef uintptr_t uptr;",
+   "typedef void (*DVDCallback)(s32, void *);",
+   "typedef struct { int dummy; } DVDFileInfo;",
+   "typedef struct { s32 kind; DVDFileInfo info; } AvFile;"
+  ],
+  "globals": [],
+  "stubs": [
+   "static s32 DVDReadAsyncPrio(DVDFileInfo *i, void *d, s32 n, s32 o, DVDCallback cb, s32 prio) { (void)i; (void)d; (void)n; (void)o; (void)cb; (void)prio; return 1; }"
+  ]
+ },
+ "main": [
+  "    AvFile f = { 1 };",
+  "    s32 r = fn_80006DAC(&f, 0, 0, 0, 0, (uptr)0x100000000ull);",
+  "    printf(\"ret=%d\\n\", r);",
+  "    return 0;"
+ ],
+ "variants": {
+  "nosentinel": {
+   "strip": [
+    "#ifndef __MWERKS__\\n.*?#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "sentinel-stays-nonzero",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "ret=1"
+    ]
+   }
+  },
+  {
+   "name": "before-guard-reads-as-failure",
+   "variant": "nosentinel",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "ret=0"
+    ]
+   }
+  }
+ ]
+}
