@@ -691,6 +691,14 @@ s32 fn_1_12A7C4(const char *path, void *dest, u32 size) {
             result = 0;
         }
         if (result != 0) {
+#ifndef __MWERKS__
+            /* host only: a .fmi shorter than `size` must not pull in what follows it (the archive's last file: heap bytes); the rest is zero */
+            u32 length = fn_8006A9AC(work);
+            if (length < size) {
+                fn_80008BEC((u8 *)dest + length, 0, size - length);
+                size = length;
+            }
+#endif
             fn_80008BA8(dest, result, size);
         } else {
             return 0;
