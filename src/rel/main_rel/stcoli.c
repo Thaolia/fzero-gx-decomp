@@ -480,15 +480,24 @@ static u8 *stcoli_done;
 static ColiModelEntry **stcoli_group_twin;
 
 static void *coli_host_alloc(s32 count, u32 size) {
-    u32 bytes = (count > 0 ? (u32)count : 0) * size;
-    ColiHostBlock *block = fn_1_45D0(lbl_801A6410, bytes + sizeof(ColiHostBlock), "stcoli.c", 0x1FF);
+    /* count and size are both read as 32 bits, so the product is 64 bits: a count from a damaged file (0x20000000 pointers) must
+       not wrap to a few bytes that the caller's loop then overruns. fn_1_45D0 takes a u32, so a request that does not fit is
+       refused the way a full heap is (the callers never test for NULL). A valid file keeps every call under twice its size
+       (retail reads the records in place), and the file lies in the race heap of at most 0xC00000 bytes. */
+    u64 bytes = (u64)(count > 0 ? (u32)count : 0) * size;
+    ColiHostBlock *block;
+
+    if (bytes > 0xFFFFFFFFu - sizeof(ColiHostBlock)) {
+        OSPanic("stcoli.c", __LINE__, "collision record request does not fit the allocator (count %d, size %u)", (int)count, size);
+    }
+    block = fn_1_45D0(lbl_801A6410, (u32)bytes + sizeof(ColiHostBlock), "stcoli.c", 0x1FF);
 
     /* The only allocation of this unit that retail does not have: fn_1_45D0 has logged a full heap and returned NULL, and
        the memset below would fault at 0 far from the cause (M-105). */
     if (block == NULL) {
         OSPanic("stcoli.c", __LINE__, "heap allocation failed (see the line above)");
     }
-    fn_800793D4(block, 0, bytes + sizeof(ColiHostBlock));
+    fn_800793D4(block, 0, (u32)bytes + sizeof(ColiHostBlock));
     block->next = stcoli_blocks;
     stcoli_blocks = block;
     return block + 1;

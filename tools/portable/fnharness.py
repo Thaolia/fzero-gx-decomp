@@ -388,7 +388,14 @@ def selftest(root):
             ("fn_1_C00EC", 1, "the PAL arm reads PAL's language rows"),
             ("fn_80022EA4", 1, "PAL's fn_80022EA4 lays out the voice table over 0x11800 bytes (AXPB 0xF4, AXVPB 0x22C)"),
             ("lbl_10_bss_51750", 1, "the PAL read at +2 is lbl_10_bss_51752"),
-            ("lbl_801A697C", 16, "every Pad PAL fragment reads PAL's word, lbl_801A9E38")):
+            ("lbl_801A697C", 16, "every Pad PAL fragment reads PAL's word, lbl_801A9E38"),
+            ("OSCreateThread", 1, "the stack top is aligned with `& ~(uptr)7`: a stack above 4 GiB keeps its upper half"),
+            ("coli_host_alloc", 4, "a count * size that wraps 32 bits panics instead of handing out a small block"),
+            ("fn_1_8F62C_part", 10, "the result record's unk_A is zero before it is copied into the car object"),
+            ("fn_800087F4", 4, "the colour alpha byte is zero before the TEV colour cache stores it"),
+            ("fn_80022EA4_usa", 1, "USA's AX voice table (0x11400 bytes) is large enough for what fn_80022EA4 clears"),
+            ("lbl_801A9E48", 1, "PAL's PADReset text names PAL's callback and reset-flag objects"),
+            ("lbl_8_data_200", 2, "the title tables are defined once for the PAL host, by title_pal46_regional.c")):
         fx = FIXTURES / (name + ".json")
         try:
             res = run_spec(load_spec(fx), root)

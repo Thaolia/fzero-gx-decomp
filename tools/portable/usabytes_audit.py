@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """usabytes_audit.py: for the data names a USA-only member defines, compare the USA bytes with the PAL bytes (M-164, residue of the PAL link).
 
-  python3 tools/portable/usabytes_audit.py [--module main_rel] [--member SUBSTR] [--out FILE.json] [--rows] [--pal-build DIR] [--usa-build DIR]
+  python3 tools/portable/usabytes_audit.py [--module main_rel] [--member SUBSTR] [--out FILE.json] [--rows] [--unread] [--pal-build DIR] [--usa-build DIR]
   python3 tools/portable/usabytes_audit.py --selftest
 
 The Switch port links PAL from the PAL fragments plus the USA objects the PAL build does not compile (the "USA fallback" members: the compile files of
@@ -24,12 +24,19 @@ under a PAL name. This tool says, for each such data name, whether that is harml
               bytes_differ   same size; some word differs. Words with a relocation are compared by the relocation's target NAME (+ addend, type),
                              never by the bytes the object stores there; the other bytes are compared raw. `diff` gives the first offset and counts
               equal          same bytes (and .bss: same size)
+  readers     `pal_readers`: how many files compiled for GFZP01 name the symbol (a word search over the PAL compile files of docs/pal_ownership_GFZP01.json
+              `files` and the manifest's `arm_files`, which the port compiles with PAL's defines: the definers are among them), `pal_reader_files` the first
+              few. A residue row with 0 readers is one nobody on the PAL side reads or writes: the USA bytes under that name cannot be seen by PAL code
+              (`--unread` prints only those residue rows; the summary counts them). The word search ignores comments and plain `extern T name;`
+              declarations (a declaration nobody reads is no reader: spline_e_pal37_regional.c declares five USA strings it never names again); it
+              sees a name in code or a macro. A file that reaches the object only through another name (an `__asm__("name")` label is a name; a
+              `FZGX_OWNER` alias is not) is missed
   shift       PAL address - USA address (same section). `run` numbers the maximal runs of consecutive names (USA order inside the member) with one
               delta; `agrees` is true when the previous or next name has the same delta, false for a name whose delta stands alone (not shifted
               with its neighbours: PAL may keep another object under that name)
 
 --out writes {tool_version, summary, members[], names[]} as JSON (every name, with the residue flag); stdout prints the per-member table
-(--rows also prints one line per residue name that is not `equal`). The tool writes only --out (the selftest also rewrites its small fixture objects under the ignored
+(--rows also prints one line per residue name that is not `equal`, with its reader count). The tool writes only --out (the selftest also rewrites its small fixture objects under the ignored
 .fzgx/portable/usabytes_selftest/) and exits 0 when it ran (a missing input is an error exit). It reads build/GFZP01/<module>/obj, which a work copy lacks: --pal-build takes the main tree (read-only). `--selftest` runs synthetic
 cases for the comparison, the shift runs and the verdict order, and a mutant of the comparison (raw bytes, no relocation targets) that the cases
 must catch."""
@@ -322,6 +329,41 @@ def member_files(units, frags, version="GFZP01"):
     return [(m, f, s) for (m, f), s in rows.items()]
 
 
+IDENT = re.compile(r"[A-Za-z_]\w*")
+COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+EXTERN = re.compile(r"^[ \t]*extern\b[^;{}()]*;[ \t]*$", re.M)   # a plain `extern T name[N];` declaration (no initialiser, no function)
+
+
+def code_words(text):
+    """the identifiers a file USES: its text without comments and without the plain extern declarations (a declaration nobody reads is no reader)"""
+    return set(IDENT.findall(EXTERN.sub("", COMMENT.sub(" ", text))))
+
+
+def pal_reader_index(names, texts, by_substring=False):
+    """{name: [file]} for `names`: the files of `texts` ({file: source text}) that contain the name as a whole identifier. `by_substring` is the mutant
+    the selftest must catch (`lbl_1_bss_26C6` is a prefix of `lbl_1_bss_26C68`, not a reader of it)."""
+    out = {n: [] for n in names}
+    for f, text in texts.items():
+        if by_substring:
+            for n in names:
+                if n in text:
+                    out[n].append(f)
+        else:
+            for n in code_words(text) & out.keys():
+                out[n].append(f)
+    return {n: sorted(v) for n, v in out.items()}
+
+
+def pal_compile_texts():
+    """{file: text} of every source file compiled for GFZP01: `files` of the ownership table (asm units have no C) and the manifest's arm files"""
+    import version_manifest as vm
+    versions, units, frags = vm.load()
+    manifest, _problems = vm.build(versions, units, frags)
+    own = json.loads(Path(ROOT / "docs/pal_ownership_GFZP01.json").read_text())
+    files = {f["file"] for f in own["files"] if f["kind"] != "asm"} | {f["file"] for f in manifest["versions"]["GFZP01"]["arm_files"]}
+    return {f: (ROOT / "src" / f).read_text(errors="replace") for f in sorted(files) if (ROOT / "src" / f).exists()}
+
+
 def member_names(obj_path):
     """[(name, section)] global data definitions of one MWCC member object"""
     e = _elfmini.Elf(obj_path)
@@ -330,7 +372,7 @@ def member_names(obj_path):
             and e.sections[y.shndx].name.startswith(DATA_SECS)]
 
 
-def run(modules, usa_build, pal_build, member_filter=None, ownership=None, fallback=None, log=print):
+def run(modules, usa_build, pal_build, member_filter=None, ownership=None, fallback=None, log=print, texts=None):
     import version_manifest as vm
     versions, units, frags = vm.load()
     own = json.loads(Path(ownership or ROOT / "docs/pal_ownership_GFZP01.json").read_text())
@@ -411,6 +453,10 @@ def run(modules, usa_build, pal_build, member_filter=None, ownership=None, fallb
             members.append({"module": m, "file": f, "object": str(obj.relative_to(usa_build)) if usa_build else str(obj), "units": len(srcs), "names": len(rows),
                             "residue": sum(1 for r in rows if r.get("residue")), "verdicts": dict(cnt), "residue_verdicts": dict(rc),
                             "deltas": {("%+d" % d): n for d, n in sorted(deltas.items())}})
+    readers = pal_reader_index({r["name"] for r in names}, pal_compile_texts() if texts is None else texts)
+    for r in names:
+        r["pal_readers"] = len(readers[r["name"]])
+        r["pal_reader_files"] = readers[r["name"]][:3]
     pop = [r for r in names if r.get("port_pop")]
     total = collections.Counter(r["verdict"] for r in names)
     res = collections.Counter(r["verdict"] for r in names if r.get("residue"))
@@ -418,11 +464,13 @@ def run(modules, usa_build, pal_build, member_filter=None, ownership=None, fallb
                "port_population": len(pop), "port_population_owner_defined": sum(1 for r in pop if r["pal_definer"]),
                "port_population_verdicts": dict(collections.Counter(r["verdict"] for r in pop)),
                "port_population_owner_defined_verdicts": dict(collections.Counter(r["verdict"] for r in pop if r["pal_definer"])),
-               "residue_verdicts": dict(res), "modules": list(modules)}
+               "residue_verdicts": dict(res), "modules": list(modules),
+               "residue_unread": sum(1 for r in names if r.get("residue") and not r["pal_readers"]),
+               "residue_unread_size_differs": sum(1 for r in names if r.get("residue") and not r["pal_readers"] and r["verdict"] == "size_differs")}
     return {"tool_version": TOOL_VERSION, "summary": summary, "members": members, "names": names}
 
 
-def table(rep, rows=False):
+def table(rep, rows=False, unread=False):
     out = []
     s = rep["summary"]
     if s["pal_tree_missing_fragments"]:
@@ -435,17 +483,18 @@ def table(rep, rows=False):
     out.append("    ... of the owner-defined ones:   %s" % ", ".join("%s %d" % kv for kv in sorted(s["port_population_owner_defined_verdicts"].items())))
     out.append("  verdicts (all names):     %s" % ", ".join("%s %d" % (k, s["verdicts"][k]) for k in VERDICT_ORDER + ["no_usa_object"] if k in s["verdicts"]))
     out.append("  verdicts (residue names): %s" % ", ".join("%s %d" % (k, s["residue_verdicts"][k]) for k in VERDICT_ORDER + ["no_usa_object"] if k in s["residue_verdicts"]))
+    out.append("  residue names no file compiled for GFZP01 names (pal_readers 0): %d, of which size_differs %d" % (s["residue_unread"], s["residue_unread_size_differs"]))
     out.append("")
     out.append("%-52s %5s %5s  %s" % ("member (residue verdicts)", "names", "resid", "verdicts / deltas"))
     for m in sorted([m for m in rep["members"] if m.get("names")], key=lambda m: -m["names"])[:60]:
         rv = " ".join("%s=%d" % (k[:6], v) for k, v in sorted(m["residue_verdicts"].items()))
         out.append("%-52s %5d %5d  %s | %s" % (m["file"][-52:], m["names"], m["residue"], rv, " ".join("%s:%d" % kv for kv in list(m["deltas"].items())[:6])))
-    if rows:
+    if rows or unread:
         out.append("")
         for r in rep["names"]:
-            if r.get("residue") and r["verdict"] != "equal":
-                out.append("%s %-28s %s usa %05X pal %s %s" % (r["member"].split("/")[-1][:24], r["name"], r["verdict"], r.get("usa_addr", 0),
-                           "%05X" % r["pal_addr"] if "pal_addr" in r else "-", json.dumps(r.get("diff", ""), separators=(",", ":"))))
+            if r.get("residue") and r["verdict"] != "equal" and (not unread or not r["pal_readers"]):
+                out.append("%s %-28s %s usa %05X pal %s readers %d %s" % (r["member"].split("/")[-1][:24], r["name"], r["verdict"], r.get("usa_addr", 0),
+                           "%05X" % r["pal_addr"] if "pal_addr" in r else "-", r["pal_readers"], json.dumps(r.get("diff", ""), separators=(",", ":"))))
     return "\n".join(out)
 
 
@@ -569,8 +618,17 @@ def selftest():
     # the verdict of a name whose PAL symbol exists but whose delta stands alone is still decided by the bytes (shift is independent)
     if shift_runs([])  != []:
         fails.append("shift_runs: empty input")
+    # readers: a whole identifier counts, a longer name that contains it does not; the substring mutant must be caught; a name nobody mentions has none
+    texts = {"a.c": "u16 lbl_1_bss_26C68; void f(void) { lbl_1_bss_26C68 = 0; }", "b.c": "extern u8 lbl_1_bss_26C6; /* lbl_1_bss_26C68_x */\nvoid g(void) { lbl_1_bss_26C6 = 1; }",
+             "c.c": "extern char lbl_1_data_3E9C8[7]; /* .data 0x3e9d0 size 0x8 */\n// lbl_1_data_3E9C8\n"}
+    want = {"lbl_1_bss_26C68": ["a.c"], "lbl_1_bss_26C6": ["b.c"], "lbl_1_bss_9999": [], "lbl_1_data_3E9C8": []}
+    got = pal_reader_index(set(want), texts)
+    if got != want:
+        fails.append("pal_reader_index: want %s, got %s" % (want, got))
+    if pal_reader_index(set(want), texts, by_substring=True) == want:
+        fails.append("pal_reader_index: the substring mutant agrees with the word search (the cases cannot tell them apart)")
     print("usabytes_audit selftest: %d comparison cases (each also against the raw-bytes mutant), 3 target cases, shift runs, region delta, "
-          "stale and overlapping object lookup: %s" % (len(cases), "FAIL" if fails else "PASS"))
+          "stale and overlapping object lookup, PAL readers (word search and its substring mutant): %s" % (len(cases), "FAIL" if fails else "PASS"))
     for f in fails:
         print("  FAIL", f)
     return 1 if fails else 0
@@ -586,6 +644,7 @@ def main(argv):
     ap.add_argument("--member", help="only members whose compile file contains this text")
     ap.add_argument("--out", help="write the JSON report here")
     ap.add_argument("--rows", action="store_true", help="also print one line per residue name that is not equal")
+    ap.add_argument("--unread", action="store_true", help="print only the residue rows no file compiled for GFZP01 names")
     ap.add_argument("--usa-build", default=str(ROOT / "build/GFZE01"))
     ap.add_argument("--pal-build", default=str(ROOT / "build/GFZP01"), help="a build/GFZP01 that holds <module>/obj (the main tree, read-only, for a work copy)")
     ap.add_argument("--ownership", help="docs/pal_ownership_GFZP01.json (default)")
@@ -594,7 +653,7 @@ def main(argv):
     rep = run(a.module or ["main_rel"], a.usa_build, a.pal_build, a.member, a.ownership, a.fallback_units)
     if a.out:
         Path(a.out).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
-    print(table(rep, a.rows))
+    print(table(rep, a.rows, a.unread))
     return 0
 
 

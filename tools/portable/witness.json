@@ -2037,8 +2037,6 @@
   {
    "id": "narrow-M171",
    "tool": "narrow",
-   "kind": "script",
-   "script": "narrow_audit.py",
    "class": 64,
    "request": "M-171",
    "fix": "a980f850",
@@ -2046,30 +2044,18 @@
     "src/dol/sasnd/sasnd_core.c"
    ],
    "args": [
-    "src/dol/sasnd/sasnd_core.c",
-    "--no-triage"
+    "src/dol/sasnd/sasnd_core.c"
    ],
    "keys": [
-    "^src/dol/sasnd/sasnd_core\\.c:\\d+: \\[value/high\\] fn_800678E4: end = lbl_801A6C80->unk_104\\[i - 1\\] \\+ \\*arg0$"
+    "^narrow\\|N-value\\|src/dol/sasnd/sasnd_core\\.c\\|fn_800678E4\\|end = lbl_801A6C80->unk_104\\[i - 1\\] \\+ \\*arg0$"
    ],
-   "pre_exit": [
-    1
-   ],
+   "min_sev": "high",
    "expect_head_silent": true,
-   "head_keys": [
-    "^src/dol/sasnd/sasnd_core\\.c:\\d+: \\[value/\\w+\\] fn_800678E4: end = lbl_801A6C80->unk_104\\[i - 1\\]"
-   ],
-   "head_exit": [
-    0,
-    1
-   ],
-   "note": "a980f850~1: `u32 end = ...unk_104[i - 1] + *arg0` stored back into the uptr table; the audit reports a value/high row (member unk_104 declared uptr, later store into it). HEAD has no row for that expression; its open row (`unk_1AC[j] = end`, med) makes the exit status 1, hence head_exit [0, 1]"
+   "note": "a980f850~1: `u32 end = ...unk_104[i - 1] + *arg0` stored back into the uptr table; the audit reports a value/high row (member unk_104 declared uptr, later store into it). HEAD has no row for that expression (its other rows are all judged in narrow_triage.json: info). Audit entry since round 18 (the tool is wired in auditall.py: key `narrow|N-value|file|function|DEST = EXPR`)"
   },
   {
    "id": "fallbackdiff-M168",
    "tool": "fallbackdiff",
-   "kind": "script",
-   "script": "fallbackdiff_audit.py",
    "class": 66,
    "request": "M-168",
    "fix": "2a82aac1",
@@ -2081,17 +2067,200 @@
     "gxData.c"
    ],
    "keys": [
-    "^OPEN  gxData .*size 0x500 vs 0x5b8"
+    "^fallbackdiff\\|FB-weak\\|src/dol/data/gxData\\.c\\|gxData\\|weak USA fallback symbol differs between the USA and the PAL host object$"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "2a82aac1~1: no PAL file defines gxData, the USA fallback member sizes it 0x500 under PAL GX code (0x5B8): a weak row, open (high). On HEAD GXInit.c defines it at PAL's size and the row is covered (fallbackdiff_known.json: info). Audit entry since round 18 (wired in auditall.py)"
+  },
+  {
+   "id": "padcopy-M169",
+   "tool": "padcopy",
+   "class": 65,
+   "request": "M-169",
+   "fix": "9e803249",
+   "files": [
+    "src/dol/adx/ax_rna.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^padcopy\\|P-copy\\|src/dol/adx/ax_rna\\.c\\|axrna_transfer\\|`SJCK`: `input_chunk` -> `handle->input_chunks\\[channel\\]`",
+    "^padcopy\\|P-copy\\|src/dol/adx/ax_rna\\.c\\|axrna_transfer\\|`SJCK`: `buffer_chunk` -> `handle->buffer_chunks\\[channel\\]`",
+    "^padcopy\\|P-copy\\|src/dol/adx/ax_rna\\.c\\|axrna_flash\\|`SJCK`: `flash_chunk` -> `handle->buffer_chunks\\[channel\\]`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "ax_rna.c before 9e803249: SJCK {unsigned char *data; int len;} is 8 bytes on retail, 16 on LP64; the 3 whole-struct stores of get_chunk-filled locals into the static AXRNA handle copy 4 padding bytes of stack garbage"
+  },
+  {
+   "id": "palextent-M168",
+   "tool": "palextent",
+   "kind": "script",
+   "script": "palextent_audit.py",
+   "class": 66,
+   "request": "M-168",
+   "fix": "2a82aac1",
+   "files": [
+    "src/dol/gx/GXInit.c"
+   ],
+   "args": [
+    "--module",
+    "main"
+   ],
+   "keys": [
+    "^OPEN +high +fallback +gxData +host 0x500 < retail 0x5B[08] "
+   ],
+   "expect_head_silent": true,
+   "pre_exit": [
+    1
+   ],
+   "head_keys": [
+    "^OPEN "
+   ],
+   "head_exit": 0,
+   "note": "2a82aac1~1: no PAL file defines gxData (GXInit.c did not), so the PAL link keeps the USA fallback member's 0x500 bytes under PAL GX code that stores up to PAL's 0x5B8: a high host-smaller row, OPEN, exit 1. HEAD: GXInit.c defines it at 0x5B8 (host-larger than the 0x5B0 alias size), no open row. --module main keeps the compiles to the DOL; the dtk objects come from the checkout the throwaway tree's `orig` link points into (read only)",
+   "slow": true
+  },
+  {
+   "id": "usalabel-r14-27B0",
+   "tool": "usalabel",
+   "class": 63,
+   "request": "M-160 round 14 (font_b_regional.c:1511)",
+   "fix": "a945a2e0",
+   "files": [
+    "src/rel/main_rel/font_b_regional.c"
+   ],
+   "args": [
+    "src/rel/main_rel/font_b_regional.c"
+   ],
+   "keys": [
+    "^usalabel\\|U-label\\|src/rel/main_rel/font_b_regional\\.c\\|lbl_1_rodata_27B0\\|USA label named in PAL host code$"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "font_b_regional.c before a945a2e0: the PAL shadow table of fn_1_5233C was still named `lbl_1_rodata_27B0` (USA's label; PAL's object is `lbl_1_rodata_2A98`). The text compiles (the fragment's pool map renames it in the MWCC object) but the host names a symbol no PAL file defines, so the port needed `--defsym lbl_1_rodata_27B0=lbl_1_rodata_2A98`. Four rows on that text (27B0 high by twin evidence, 2758/2764/2768 by shift); the key pins the 27B0 one. HEAD: no row for it. The audit reads build/GFZP01 from the checkout the tree's `orig` link points into (auditall's _usalabel_root)",
+   "slow": true
+  },
+  {
+   "id": "ptrmask-M165",
+   "tool": "ptrmask",
+   "kind": "script",
+   "script": "ptrmask_audit.py",
+   "class": 68,
+   "request": "M-165",
+   "fix": "919588c0",
+   "files": [
+    "src/dol/gx/GXFifo.c"
+   ],
+   "args": [
+    "src/dol/gx/GXFifo.c",
+    "--no-triage"
+   ],
+   "keys": [
+    "^src/dol/gx/GXFifo\\.c:\\d+: \\[high\\] GXSetCPUFifo: \\(uptr\\)fifo->base&0x3FFFFFFF$"
    ],
    "pre_exit": [
     1
    ],
    "expect_head_silent": true,
    "head_keys": [
-    "^OPEN  "
+    "^src/dol/gx/GXFifo\\.c:\\d+: \\[(high|med)\\] "
+   ],
+   "head_exit": [
+    0
+   ],
+   "note": "919588c0~1: the PI registers got `(uptr)fifo->base & 0x3FFFFFFF` while the readers map them back with FZGX_GX_CPU_POINTER: a high row (store plus reader of __piReg[3]); HEAD goes through FZGX_GX_ADDRESS: no row"
+  },
+  {
+   "id": "partinit-M161",
+   "tool": "partinit",
+   "kind": "script",
+   "script": "partinit_audit.py",
+   "class": 67,
+   "request": "M-161",
+   "fix": "4e6283bd",
+   "files": [
+    "src/rel/main_rel/light.c"
+   ],
+   "args": [
+    "--only",
+    "src/rel/main_rel/light.c",
+    "--no-triage"
+   ],
+   "keys": [
+    "^\\[HIGH\\] P-partinit src/rel/main_rel/spline_d\\.c:\\d+ fn_1_F75D8: .*`obj:dummy\\[0\\.\\.2\\]`",
+    "^\\[HIGH\\] P-partinit src/rel/car_colchg/car_colchg\\.c:\\d+ fn_9_1AFC: .*`light:data\\[0\\.\\.11\\]`"
+   ],
+   "pre_exit": [
+    1
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "dummy\\[0\\.\\.2\\]",
+    "data\\[0\\.\\.11\\]"
    ],
    "head_exit": 0,
-   "note": "2a82aac1~1: no PAL file defines gxData, the USA fallback member sizes it 0x500 under PAL GX code (0x5B8)"
+   "note": "4e6283bd~1: the GXLightObj locals of spline_d / car_test / car_colchg / emb_memcard_b reach the light array with members nothing wrote; padcopy_audit sees none of them (padding only)"
+  },
+  {
+   "id": "alloczero-M170",
+   "tool": "alloczero",
+   "kind": "script",
+   "script": "alloczero_audit.py",
+   "class": 69,
+   "request": "M-170",
+   "fix": "d320513f",
+   "files": [
+    "src/dol/os/heap.c"
+   ],
+   "args": [
+    "--all",
+    "--only",
+    "src/dol/os/heap.c"
+   ],
+   "keys": [
+    "^\\[LOW\\] A-zero src/dol/os/heap.c:\\d+ \\*: fn_80009830 "
+   ],
+   "pre_exit": [
+    0
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^\\[LOW\\] "
+   ],
+   "head_exit": 0,
+   "note": "d320513f~1: the game heap's fn_80009830 never clears the block it hands out"
+  },
+  {
+   "id": "alloczero-M166",
+   "tool": "alloczero",
+   "kind": "script",
+   "script": "alloczero_audit.py",
+   "class": 69,
+   "request": "M-166",
+   "fix": "fdd1b514",
+   "files": [
+    "src/rel/main_rel/ord_tbl.c"
+   ],
+   "args": [
+    "--all",
+    "--only",
+    "src/rel/main_rel/ord_tbl.c"
+   ],
+   "keys": [
+    "^\\[LOW\\] A-zero src/rel/main_rel/ord_tbl.c:\\d+ \\*: fn_1_548AC "
+   ],
+   "pre_exit": [
+    0
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^\\[LOW\\] "
+   ],
+   "head_exit": 0,
+   "note": "fdd1b514~1: the ordering-table node pool never clears"
   }
  ],
  "no_witness": {

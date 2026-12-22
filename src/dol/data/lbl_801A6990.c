@@ -4,6 +4,20 @@
 /* Pad.c's sampling callback. */
 typedef void (*PADSamplingCallback)(void);
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL host: USA's lbl_801A6990 / lbl_801A6994 / lbl_801A6998 are PAL's lbl_801A9E48 / lbl_801A9E50 / lbl_801A9E54 (dol/pad/regional/Pad_*.c name them; the PAL twins
+ * of PADRead / PADReset, PADSetSamplingCallback_Pad and OnReset_Pad (fn_8001E7AC) read and store those addresses). PAL has no object under the USA names;
+ * lbl_801A9E54 is the neighbour of the other two, so it is defined here and not in dol/data/lbl_801A6998.c, which stays the USA unit. */
+extern u32 lbl_801A9E48;
+extern PADSamplingCallback lbl_801A9E50;
+extern BOOL lbl_801A9E54;
+
+__declspec(section ".sdata") BOOL lbl_801A9E54 __attribute__((aligned(4)));
+
+__declspec(section ".sdata") PADSamplingCallback lbl_801A9E50 __attribute__((aligned(4)));
+
+__declspec(section ".sdata") u32 lbl_801A9E48 __attribute__((aligned(4)));
+#else
 extern u32 lbl_801A6990;
 extern PADSamplingCallback lbl_801A6994;
 
@@ -14,3 +28,4 @@ __declspec(section ".sdata") PADSamplingCallback lbl_801A6994 __attribute__((ali
 
 
 __declspec(section ".sdata") u32 lbl_801A6990 __attribute__((aligned(16)));
+#endif

@@ -15,8 +15,8 @@
 },
 "summary":{
 "by_class":{
-"code/differs_with_arm":202,
-"code/differs_without_arm":64,
+"code/differs_with_arm":205,
+"code/differs_without_arm":61,
 "code/equivalent":47,
 "code/equivalent_initial":34,
 "code/held":13,
@@ -835,25 +835,25 @@
 "usa_symbols":15
 },
 {
-"counts":{"code/differs_with_arm":4,"code/differs_without_arm":5},
+"counts":{"code/differs_with_arm":6,"code/differs_without_arm":3},
 "file":"dol/pad/Pad.c",
 "host_only":[],
 "hosts":{"strong:only_definer|copy":9},
 "kind":"unit",
 "module":"main",
 "pal_listed":13,
-"symbols":[{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"OnReset_Pad","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_without_arm","host":{"file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":false},"kind":"code","name":"PADInit","reason":"retail: call target differs: OSDisableInterrupts (usa)  =>  PADReset (pal), not twins","table_class":"differs","triage":null},{"class":"differs_without_arm","host":{"file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":false},"kind":"code","name":"PADOriginUpdateCallback","pal":"fn_8001D178","reason":"retail: data reference differs: lwz r0,0(0) lbl_801A6990+0x0  =>  lwz r4,0(0) lbl_801A9E48+0x0 [usa .sbss:0x801a6990, pal .sbss:0x801a9e48, delta +0x34b8]","table_class":"differs","triage":null},{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"PADRead","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"PADRecalibrate","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_without_arm","host":{"file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":false},"kind":"code","name":"PADReceiveCheckCallback","pal":"fn_8001D648","reason":"retail: data reference differs: lwz r0,0(0) lbl_801A6990+0x0  =>  lwz r4,0(0) lbl_801A9E48+0x0 [usa .sbss:0x801a6990, pal .sbss:0x801a9e48, delta +0x34b8]","table_class":"differs","triage":null},{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"PADReset","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_without_arm","host":{"file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":false},"kind":"code","name":"SPEC2_MakeStatus","reason":"retail: data reference differs: addi r0,r5,0 lbl_8015D0C0+0x0  =>  addi r0,r5,0 lbl_8015FAB0+0x0 [usa .bss:0x8015d0c0, pal .bss:0x8015fab0, delta +0x29f0]","table_class":"differs","triage":null},{"class":"differs_without_arm","host":{"file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":false},"kind":"code","name":"fn_8001D32C","reason":"retail: immediate differs: stmw r27,20(r1)  =>  stmw r26,16(r1)","table_class":"differs","triage":null}],
+"symbols":[{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"OnReset_Pad","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_without_arm","host":{"file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":false},"kind":"code","name":"PADInit","reason":"retail: call target differs: OSDisableInterrupts (usa)  =>  PADReset (pal), not twins","table_class":"differs","triage":null},{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"PADOriginUpdateCallback","pal":"fn_8001D178","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"PADRead","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"PADRecalibrate","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"PADReceiveCheckCallback","pal":"fn_8001D648","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"PADReset","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null},{"class":"differs_without_arm","host":{"file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":false},"kind":"code","name":"SPEC2_MakeStatus","reason":"retail: data reference differs: addi r0,r5,0 lbl_8015D0C0+0x0  =>  addi r0,r5,0 lbl_8015FAB0+0x0 [usa .bss:0x8015d0c0, pal .bss:0x8015fab0, delta +0x29f0]","table_class":"differs","triage":null},{"class":"differs_without_arm","host":{"file":"dol/pad/regional/Pad_pal57_r1.c","how":"strong:only_definer","role":"copy","version_arm":false},"kind":"code","name":"fn_8001D32C","reason":"retail: immediate differs: stmw r27,20(r1)  =>  stmw r26,16(r1)","table_class":"differs","triage":null}],
 "usa_symbols":22
 },
 {
-"counts":{"code/differs_without_arm":1},
+"counts":{"code/differs_with_arm":1},
 "file":"dol/render/render_util.c",
 "host_only":[{"line":255,"name":"fn_800081C8","static":false}],
 "hosts":{"strong:only_definer|copy":1},
 "kind":"collapsed",
 "module":"main",
 "pal_listed":12,
-"symbols":[{"class":"differs_without_arm","host":{"file":"dol/render/regional/render_util_pal42_r1.c","how":"strong:only_definer","role":"copy"},"kind":"code","name":"fn_80008E30","reason":"retail: insert usa[0:0] pal[0:34]:   =>  stwu r1,-32(r1) ; mflr r0 ; stw r0,36(r1) ; stw r31,28(r1) ; mr r31,r3","table_class":"differs","triage":null}],
+"symbols":[{"class":"differs_with_arm","host":{"arm_by":"code","file":"dol/render/regional/render_util_pal42_r1.c","how":"strong:only_definer","role":"copy","version_arm":true},"kind":"code","name":"fn_80008E30","reason":"PAL arm in the host C (code)","table_class":"differs","triage":null}],
 "usa_symbols":13
 },
 {
@@ -2080,7 +2080,7 @@
 {
 "counts":{"code/differs_without_arm":1,"code/identical":10,"code/unknown":1},
 "file":"rel/main_rel/rob.c",
-"host_only":[{"line":5513,"name":"rob_track_to_host","static":true}],
+"host_only":[{"line":5518,"name":"rob_track_to_host","static":true}],
 "hosts":{"strong:equivalent|copy":2,"weak_usa_fallback":10},
 "kind":"collapsed",
 "module":"main_rel",

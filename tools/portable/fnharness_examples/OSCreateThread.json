@@ -1,0 +1,66 @@
+{
+ "name": "OSCreateThread",
+ "about": "OSCreateThread aligned the stack top with `(uptr)stack & 0xFFFFFFF8`, a 32-bit retail mask that cuts a 64-bit host address to its low half; the two zero words under the stack top (`*(u32 *)(stackThing - 8) = 0`) then went to an unrelated low address. The text is now `& ~(uptr)7` (the same constant under MWCC). Run with --rev HEAD (or the commit before the fix) to see the old text fault. The stack is mapped above 4 GiB with its low half in the unmapped first 64 KiB. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/dol/os/OSThread.c",
+   "start": "^BOOL OSCreateThread\\(OSThread \\*thread, OSThreadStartFunction func, void \\*param, void \\*stack,",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "string.h",
+   "sys/mman.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint16_t u16; typedef uint64_t u64; typedef uintptr_t uptr; typedef int BOOL; typedef s32 OSPriority;",
+   "#define OS_THREAD_SET_ENTRY(ctx, ret, arg) ((void)(ctx), (void)(ret), (void)(arg))",
+   "struct OSThread;",
+   "typedef struct OSThreadQueue { struct OSThread *head, *tail; } OSThreadQueue;",
+   "typedef struct OSThreadLink { struct OSThread *next, *prev; } OSThreadLink;",
+   "typedef struct OSMutexQueue { void *head, *tail; } OSMutexQueue;",
+   "typedef struct OSContext { u32 srr1; u16 state; u32 fpscr; double fpr[32]; double psf[32]; } OSContext;",
+   "typedef struct OSThread { OSContext context; u16 state; u16 attr; s32 base; s32 priority; s32 suspend; void *val; void *mutex; OSThreadQueue queueJoin; OSMutexQueue queueMutex; void *stackBase; u32 *stackEnd; s32 error; u32 specific[2]; OSThreadLink linkActive; } OSThread;",
+   "typedef void *(*OSThreadStartFunction)(void *);",
+   "typedef void (*OSErrorHandler)(void);",
+   "enum { OS_THREAD_STATE_READY = 1 };"
+  ],
+  "globals": [
+   "static OSThread th; static OSThreadQueue __OSActiveThreadQueue; static OSErrorHandler __OSErrorTable[17]; static u32 lbl_801A6430;"
+  ],
+  "stubs": [
+   "static void InitThreadQueueInline(OSThreadQueue *q) { q->head = q->tail = 0; }",
+   "static void OSInitMutexQueue(OSMutexQueue *q) { q->head = q->tail = 0; }",
+   "static void OSInitContext(OSContext *c, uptr pc, uptr sp) { (void)c; (void)pc; (void)sp; }",
+   "static void OSExitThread(void *v) { (void)v; }",
+   "static BOOL OSDisableInterrupts(void) { return 1; }",
+   "static void OSRestoreInterrupts(BOOL e) { (void)e; }",
+   "static void *entry(void *a) { return a; }"
+  ]
+ },
+ "main": [
+  "    u32 *region = mmap((void *)0x100001000ull, 0x2000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);",
+  "    if (region == MAP_FAILED || (uptr)region != 0x100001000ull) { printf(\"skip: no mapping above 4 GiB\\n\"); return 0; }",
+  "    memset(region, 0xAB, 0x2000);",
+  "    u32 *top = region + 0x1000 / 4;",
+  "    BOOL r = OSCreateThread(&th, entry, 0, top, 0x800, 8, 0);",
+  "    printf(\"ret=%d top-8=0x%x top-4=0x%x end=0x%llx magic=0x%x\\n\", r, top[-2], top[-1], (unsigned long long)(uptr)th.stackEnd, *th.stackEnd);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "stack-above-4gib",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "ret=1 top-8=0x0 top-4=0x0 end=0x100001800 magic=0xdeadbabe"
+    ]
+   }
+  }
+ ]
+}

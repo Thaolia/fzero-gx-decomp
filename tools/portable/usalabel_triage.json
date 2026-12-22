@@ -1340,26 +1340,6 @@
   "why": "not a USA label missing from PAL: the PAL compile set defines it (rel/title/data/lbl_8_bss_550.c:13 `__declspec(section \".data\") u8 lbl_8_bss_554 __attribute__((aligned(4)));`, manifest files); usalabel_audit.scan() reads a definition only when `=`, `;`, `[` or `,` follows the name, so `__attribute__((aligned(N)))` after the name or a `(*name)` declarator hides it; the definer builds for PAL (fragment / unit matching_for GFZP01, so its bytes are covered by the PAL dtk shasum 16/16) and the definition is live in the gcc -E host view (the fixed audit no longer lists the row)"
  },
  {
-  "file": "src/rel/title/title.c",
-  "name": "lbl_8_data_200",
-  "why": "not a USA label missing from PAL: the PAL compile set defines it (rel/title/title.c:819 `__declspec(section \".data\") Data_lbl_8_data_200 lbl_8_data_200 __attribute__((aligned(8))) = {`, manifest arm_files); usalabel_audit.scan() reads a definition only when `=`, `;`, `[` or `,` follows the name, so `__attribute__((aligned(N)))` after the name or a `(*name)` declarator hides it; NOTE for the lead: the two names are defined in the host view of BOTH rel/title/title.c (arm_file, USA cells) and rel/title/title_pal46_regional.c (PAL fragment, the only definer in pal_ownership_GFZP01.json): the known defined-twice class, which of the two is linked is not decided by this row"
- },
- {
-  "file": "src/rel/title/title.c",
-  "name": "lbl_8_data_6C4",
-  "why": "not a USA label missing from PAL: the PAL compile set defines it (rel/title/title.c:2136 `__declspec(section \".data\") Data_lbl_8_data_6C4 lbl_8_data_6C4 __attribute__((aligned(4))) = {`, manifest arm_files); usalabel_audit.scan() reads a definition only when `=`, `;`, `[` or `,` follows the name, so `__attribute__((aligned(N)))` after the name or a `(*name)` declarator hides it; NOTE for the lead: the two names are defined in the host view of BOTH rel/title/title.c (arm_file, USA cells) and rel/title/title_pal46_regional.c (PAL fragment, the only definer in pal_ownership_GFZP01.json): the known defined-twice class, which of the two is linked is not decided by this row"
- },
- {
-  "file": "src/rel/title/title_pal46_regional.c",
-  "name": "lbl_8_data_200",
-  "why": "not a USA label missing from PAL: the PAL compile set defines it (rel/title/title_pal46_regional.c:516 `Data_lbl_8_data_200 lbl_8_data_200 __attribute__((aligned(8))) = {`, manifest files); usalabel_audit.scan() reads a definition only when `=`, `;`, `[` or `,` follows the name, so `__attribute__((aligned(N)))` after the name or a `(*name)` declarator hides it; NOTE for the lead: the two names are defined in the host view of BOTH rel/title/title.c (arm_file, USA cells) and rel/title/title_pal46_regional.c (PAL fragment, the only definer in pal_ownership_GFZP01.json): the known defined-twice class, which of the two is linked is not decided by this row"
- },
- {
-  "file": "src/rel/title/title_pal46_regional.c",
-  "name": "lbl_8_data_6C4",
-  "why": "not a USA label missing from PAL: the PAL compile set defines it (rel/title/title_pal46_regional.c:1570 `Data_lbl_8_data_6C4 lbl_8_data_6C4 __attribute__((aligned(4))) = {`, manifest files); usalabel_audit.scan() reads a definition only when `=`, `;`, `[` or `,` follows the name, so `__attribute__((aligned(N)))` after the name or a `(*name)` declarator hides it; NOTE for the lead: the two names are defined in the host view of BOTH rel/title/title.c (arm_file, USA cells) and rel/title/title_pal46_regional.c (PAL fragment, the only definer in pal_ownership_GFZP01.json): the known defined-twice class, which of the two is linked is not decided by this row"
- },
- {
   "file": "src/dol/av/game_main.c",
   "name": "lbl_801A7900",
   "why": "USA .sbss2 object of 8 zero bytes, PAL lbl_801AAE40 4 zero bytes; fn_80005738 only reads word 0 (`value[1] = lbl_801A7900[0]`), nothing in src/ writes it (grep: its data unit, three extern decls, this read); the USA fallback member is weak; the PAL twin row 5 loads the same word"

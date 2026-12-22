@@ -4653,5 +4653,68 @@
   "key": "offset = row + lbl_801A66B4 * CB4_SLOT #3",
   "verdict": "harmless",
   "why": "byte offset into the path table lbl_3_data_E80 [2][6] of char *: row (0..1) * 6 * sizeof(char *) + slot (0..5) * sizeof(char *) <= 11 * 8 = 88 on LP64 (44 on retail); the stride is the host pointer size on purpose. (a repeat of the same statement text in this function)"
+ },
+ {
+  "file": "src/dol/gx/GXFifo.c",
+  "fn": "GXGetFifoPtrs",
+  "key": "fifo->rw_dst = (u8 *)fifo->write_ptr - (u8 *)fifo->read_ptr",
+  "verdict": "harmless",
+  "why": "a pointer difference between the read and write pointers of ONE FIFO ring: both lie in [base, base + size - 4] (GXInitFifoBase), so |difference| < size, a u32 the caller passes (the game's FIFOs are a few hundred KB); the destination `rw_dst` is an s32 on retail too (include/dolphin/gx/GXFifo.h), the same bound. A distance, not an address."
+ },
+ {
+  "file": "src/dol/gx/GXFifo.c",
+  "fn": "GXInitFifoPtrs",
+  "key": "fifo->rw_dst = (u8 *)writePtr - (u8 *)readPtr",
+  "verdict": "harmless",
+  "why": "a pointer difference between the read and write pointers of ONE FIFO ring: both lie in [base, base + size - 4] (GXInitFifoBase), so |difference| < size, a u32 the caller passes (the game's FIFOs are a few hundred KB); the destination `rw_dst` is an s32 on retail too (include/dolphin/gx/GXFifo.h), the same bound. A distance, not an address."
+ },
+ {
+  "file": "src/dol/gx/GXFifo.c",
+  "fn": "__GXSaveCPUFifoAux",
+  "key": "FZGX_GX_CPU_POINTER#0 = temp",
+  "verdict": "harmless",
+  "why": "`temp` = (u16 register << 16) | u16 register: the CP read-pointer pair (__cpReg[29] / [28]), a 32-bit GX physical address by construction (the window is 64 MB), widened to uptr and narrowed back to the macro's `u32 phys` parameter (include/dolphin/gx_platform.h): the low 32 bits ARE the value, nothing is cut. The host pointer is built from it by fzgx_platform_gx_pointer, not kept in 32 bits."
+ },
+ {
+  "file": "src/dol/gx/GXFifo.c",
+  "fn": "__GXSaveCPUFifoAux",
+  "key": "fifo->rw_dst = (uptr)fifo->write_ptr - (uptr)fifo->read_ptr",
+  "verdict": "harmless",
+  "why": "a pointer difference between the read and write pointers of ONE FIFO ring: both lie in [base, base + size - 4] (GXInitFifoBase), so |difference| < size, a u32 the caller passes (the game's FIFOs are a few hundred KB); the destination `rw_dst` is an s32 on retail too (include/dolphin/gx/GXFifo.h), the same bound. A distance, not an address."
+ },
+ {
+  "file": "src/dol/gx/GXFrameBuf.c",
+  "fn": "GXAdjustForOverscan",
+  "key": "rmout->efbHeight = rmin->efbHeight - verf",
+  "verdict": "harmless",
+  "why": "`efbHeight` is a u16 (<= 574); `verf` (unsigned long) = ver2 * efbHeight / xfbHeight. When verf > efbHeight the subtraction wraps modulo 2^64 on LP64 (2^32 under MWCC) and the store keeps the low 16 bits: both moduli are multiples of 2^16, so the u16 stored is identical on retail and host."
+ },
+ {
+  "file": "src/dol/gx/GXMisc.c",
+  "fn": "GXPeekZ",
+  "key": "return = v0",
+  "verdict": "harmless",
+  "why": "same as fn_8003432C: `v0` is a u32-only mask expression (| 0x400000), < 2^32, nothing is cut; the return is never read (background_c.c and enemy_ctrl_c.c discard it)."
+ },
+ {
+  "file": "src/dol/gx/GXMisc.c",
+  "fn": "fn_8003432C",
+  "key": "return = v0",
+  "verdict": "harmless",
+  "why": "`v0` is built only from `u32` operands masked into one 32-bit word (`& 0xFFFF << 2 | 0xC8000000` ... `& 0xFF3FFFFF`), so it is < 2^32 and the return narrowing loses nothing. No caller reads the result (grep of src/: enemy_ctrl_c.c and background_c.c declare it void and ignore it). The dereference of the 0xC8xxxxxx EFB address is the rawaddr class, not this one."
+ },
+ {
+  "file": "src/dol/gx/GXTransform.c",
+  "fn": "GXSetScissorBoxOffset",
+  "key": "return = (uptr)context",
+  "verdict": "harmless",
+  "why": "returns `(uptr)context`, a host pointer (the `gx` object), cut to u32: retail leaves the GXData pointer in r3 by accident. Nobody reads it: GXInit.c declares `void GXSetScissorBoxOffset(s32, s32)` and calls it as a statement (line 819); no other file names the function (grep of src/ and include/). Harmless while that holds; a reader of the result would need the return type widened to uptr."
+ },
+ {
+  "file": "src/dol/render/render_util.c",
+  "fn": "fn_80008BA8",
+  "key": "bits = (uptr)src | (uptr)dst",
+  "verdict": "harmless",
+  "why": "`bits = (uptr)src | (uptr)dst` is only tested with `bits & 3` and `bits & 0x1F` (the alignment of the copy): the low 5 bits survive the cut to u32, the upper half is never read."
  }
 ]

@@ -418,7 +418,7 @@ BOOL OSCreateThread(OSThread *thread, OSThreadStartFunction func, void *param, v
     if (priority < 0 || priority > 31) {
         return 0;
     }
-    stackThing = ((uptr)stack & 0xFFFFFFF8);
+    stackThing = ((uptr)stack & ~(uptr)7); /* 0xFFFFFFF8 cut a 64-bit stack address to its low half */
     thread->state = OS_THREAD_STATE_READY;
     thread->attr = attr & 0x0001u;
     thread->base = priority;

@@ -7,6 +7,13 @@
    "sec": ".bss",
    "addr": "0x8017ACA0",
    "why": "M-168: PAL's symbols.txt has no gxData; the dtk object of the PAL split that holds GXData is the 0x5B0-byte label lbl_8017ACA0 (auto_06_8017AC20_bss, after FifoObj_8017AC20, before lbl_80178118 at 0x8017B250); USA's gxData is 0x80177BA0, size 0x4F8, and PAL's GXData is 0xB8 bytes longer"
+  },
+  "lbl_1_data_3B74C": {
+   "pal": "lbl_1_data_43A44",
+   "module": "main_rel",
+   "sec": ".data",
+   "addr": "0x43A44",
+   "why": "M-160 / round 18: USA's memory-card text table lbl_1_data_3B74C (113 rows x 6 pointers, 0xA98) is PAL's unnamed dtk object lbl_1_data_43A44 (120 rows, 0xB40; PAL's symbols.txt has no line for it); the PAL host defines it in USA row order (memcard.c), so a smaller host size is by design"
   }
  },
  "triage": [
@@ -112,8 +119,8 @@
    "file": "rel/main_rel/data/lbl_1_data_416B8.c",
    "fn": "lbl_1_data_418D4",
    "key": "host-smaller",
-   "verdict": "held",
-   "why": "host 0x30 (6 pointers of 8 bytes: the archive path of language index 0..5) against PAL's 0x4C-byte dtk object. The users index it with lbl_801A66B4 (name_entry.c:1150, sel_b.c:2504/2521/2694/6548, name_entry_pal63w_regional.c:474); the index is the language code (`_prolog_b.c:5586 lbl_801A66B4 = language`, `_prolog.c:744 = lbl_801A66BC`), whose upper bound is not proved here: held until the range of `language` is read"
+   "verdict": "harmless",
+   "why": "EXTENT: PAL's 0x4C-byte dtk object is the 6 pointers (0x18) + the 0x34-byte Shift-JIS string USA names lbl_1_data_418EC (PAL's symbols.txt has no line for it, so dtk merged the two); the host's 0x30 is the same 6 pointers at 8 bytes (const char *[6], data/lbl_1_data_416B8.c, a USA fallback member). All 8 PAL readers (main_rel 0x132AE8 = fn_1_1324C4; sel 0xF924, 0xF9EC, 0x10048, 0x1B760, 0x24DBC; option 0xD730; title 0xF578) do `lwz r0, lbl_801A66B4; slwi r0,r0,2; lwzx r3,r3,r0` from offset 0 (no read at +0x18), so the furthest host cell is 5*8+8 = 0x30 = H for index 5. INDEX lbl_801A66B4 (every writer read in the PAL asm): DOL main stores r0 = 0 (`li r0,0` at 0x80005614); main_rel _prolog stores 0..4 from the console language (`cmpwi` ladder at 0x60..0xE4: 0,1,2,3,4 and 5, >5, <0 -> 0); fn_1_A08(arg) stores its argument, called from option 0xB768/0xB864 with the byte 0x5637 (`cmplwi r3,4; bge -> 0`, decrement from 0 -> 4: 0..4) and from fn_1_A34 (no caller in any module; reads lbl_801A9B60, which no asm of any module or the DOL references otherwise); sel_b's `p_lbl_801A66B4` (sel_b.c:4168) is only read; the host option screen (`option_language_choice`, _prolog_b.c:5502..5512) keeps 0..4. So the index is 0..4 and 5 (Japanese, retail's `== 5` tests) would still be inside the six pointers. The one unbounded source is retail's own fn_1_F79C8 (0xF7F10): it feeds the byte 0x86 of the loaded save data to fn_1_A08 without a range check (a hand-edited save with a valid checksum reads up to 255*4 bytes past the table on retail too); the host copy (spline_d_b_pal47k_regional.c:197) has the USA shape and does NOT make that call, so the host cannot take the card byte; whoever adds the call must clamp to 0..4. CONTENT (not extent, held K7 in pal_differs_triage.json): cells 1..4 of the host table are the USA Japanese line instead of PAL's German/French/Spanish/Italian; the host option language screen can select them, so a PAL host run that picks Deutsch / Francais / Espanol / Italiano shows that line (wrong text, no out-of-range read). Not executed on hardware"
   }
  ]
 }

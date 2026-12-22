@@ -816,6 +816,9 @@ extern char lbl_8_data_E8[];
 extern char lbl_8_data_F0[];
 extern char lbl_8_data_FC[];
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL host: title_pal46_regional.c defines lbl_8_data_200 (the same cells, 0x168 bytes on LP64): two strong definitions left the link to pick one (M-167 class) */
+#else
 __declspec(section ".data") Data_lbl_8_data_200 lbl_8_data_200 __attribute__((aligned(8))) = {
     (u8 *)&lbl_8_data_0,
     (u8 *)&lbl_8_data_4,
@@ -863,6 +866,7 @@ __declspec(section ".data") Data_lbl_8_data_200 lbl_8_data_200 __attribute__((al
     (u8 *)&lbl_8_data_1F0,
     (u8 *)&lbl_8_data_1F8
 };
+#endif
 #pragma explicit_zero_data reset
 
 
@@ -2133,6 +2137,9 @@ __declspec(section ".data") char lbl_8_data_6B4[16] __attribute__((aligned(4))) 
 
 
 #pragma explicit_zero_data on
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL host: title_pal46_regional.c defines lbl_8_data_6C4 (the same cells, 0x150 bytes on LP64): two strong definitions left the link to pick one (M-167 class) */
+#else
 __declspec(section ".data") Data_lbl_8_data_6C4 lbl_8_data_6C4 __attribute__((aligned(4))) = {
     TITLE_TEXT_WORD(0x83658358U),
     TITLE_TEXT_WORD(0x83678382U),
@@ -2180,6 +2187,7 @@ __declspec(section ".data") Data_lbl_8_data_6C4 lbl_8_data_6C4 __attribute__((al
     (u8 *)&lbl_8_data_6C4,
     0x00000004U
 };
+#endif
 #pragma explicit_zero_data reset
 
 

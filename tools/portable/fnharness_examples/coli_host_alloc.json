@@ -1,0 +1,88 @@
+{
+ "name": "coli_host_alloc",
+ "about": "Round 18 (lot M2): stcoli.c coli_host_alloc(s32 count, u32 size) multiplied in 32 bits, so a count read from a damaged course file (0x20000000 pointers of 8 bytes = 2^32) wrapped to a 16-byte block that the caller's loop then overran. The guard is a 64-bit product refused (OSPanic, like a full heap: the callers never test for NULL) when it does not fit the u32 the allocator takes. `--rev HEAD` reads the text before the fix: the wrap runs must fail there (exit 0 with `alloc 16`, no panic). The real range is far below 4 GiB (each call is at most twice the course file, which lies in the race heap of at most 0xC00000 bytes; one course holds 0xFD380 bytes in 1331 blocks, game_pal32k_regional.c): the `representative` run (1000 ColiObject of 1408 bytes on the host, a value in the real range) must pass on both texts. Not executed on hardware.",
+ "cflags": [
+  "-O1",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "stcoli",
+   "file": "src/rel/main_rel/stcoli.c",
+   "start": "^static void \\*coli_host_alloc\\(",
+   "end": "^}"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef signed int s32;",
+   "typedef unsigned int u32;",
+   "typedef unsigned long long u64;",
+   "typedef struct ColiHostBlock { struct ColiHostBlock *next; u32 pad[2]; } ColiHostBlock;"
+  ],
+  "globals": [
+   "static ColiHostBlock *stcoli_blocks;",
+   "u32 lbl_801A6410;"
+  ],
+  "stubs": [
+   "/* the allocator the text calls: it takes u32 like the real one, so what the text computed is what is printed */",
+   "void *fn_1_45D0(u32 heap, u32 size, char *file, s32 line) { printf(\"alloc %u\\n\", size); return size > 0x10000000u ? NULL : malloc(size); }",
+   "void fn_800793D4(void *p, int v, u32 n) { memset(p, v, n); }",
+   "void OSPanic(const char *file, int line, const char *msg, ...) { printf(\"panic: %s\\n\", msg); exit(3); }"
+  ]
+ },
+ "main": [
+  "    s32 count = (s32)strtoul(argv[1], NULL, 0);",
+  "    u32 size = (u32)strtoul(argv[2], NULL, 0);",
+  "    void *p = coli_host_alloc(count, size);",
+  "    printf(\"returned a block, next is %s\\n\", stcoli_blocks->next == NULL ? \"empty\" : \"set\");",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "representative",
+   "args": ["1000", "1408"],
+   "expect": {
+    "exit": 0,
+    "stdout": ["alloc 1408016", "returned a block"],
+    "stdout_absent": ["panic"]
+   }
+  },
+  {
+   "name": "negative-count",
+   "args": ["-5", "8"],
+   "expect": {
+    "exit": 0,
+    "stdout": ["alloc 16", "returned a block"]
+   }
+  },
+  {
+   "name": "wrap-to-zero",
+   "args": ["0x20000000", "8"],
+   "expect": {
+    "exit": 3,
+    "stdout": ["panic: collision record request does not fit"],
+    "stdout_absent": ["alloc 16", "returned a block"]
+   }
+  },
+  {
+   "name": "wrap-large",
+   "args": ["0x7FFFFFFF", "0x100"],
+   "expect": {
+    "exit": 3,
+    "stdout": ["panic: collision record request does not fit"],
+    "stdout_absent": ["returned a block"]
+   }
+  }
+ ]
+}

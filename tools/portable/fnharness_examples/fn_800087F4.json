@@ -1,0 +1,93 @@
+{
+ "name": "fn_800087F4",
+ "about": "M-161 class (partinit_audit.py, round 18): case 1 of fn_800087F4 builds a local GXColor with r, g, b only and hands it BY VALUE to fn_800736C0, which stores the whole 4 bytes in the TEV colour cache `unk_704[index]`; the byte `a` is stack garbage on the host (retail has the same garbage: `stb` of r, g, b only, then `lwz`/`stw` of the whole word). The host-only `color.a = 0` makes the stored byte deterministic. The `unfixed` variant is the text before the fix (use `--rev HEAD` before the edit is committed). The harness runs at -O0 after a call that fills the stack with 0xAA (the function runs one padded frame deeper, so its locals sit inside the dirtied region), so the unwritten byte reads 0xAA when nothing writes it. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/dol/render/render_util.c",
+   "start": "^void fn_800087F4\\(void \\*texture, RenderRect \\*rect\\) \\{",
+   "end": "^\\}$"
+  },
+  {
+   "label": "pal42_r1",
+   "file": "src/dol/render/regional/render_util_pal42_r1.c",
+   "start": "^void fn_800087F4\\(void \\*texture, RenderRect \\*rect\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint8_t u8; typedef float f32;",
+   "typedef struct { u8 r, g, b, a; } GXColor;",
+   "typedef GXColor AvDispCacheColor;",
+   "typedef struct { f32 x, y, z; } RenderVec;",
+   "typedef struct RenderRect { f32 z; f32 left; f32 top; f32 right; f32 bottom; s32 mode; GXColor color; s32 show_corners; RenderVec corners[4]; } RenderRect;"
+  ],
+  "globals": [
+   "static AvDispCacheColor cache[4];"
+  ],
+  "stubs": [
+   "void fn_80073778() {} void fn_800728A8() {} void fn_80074918() {} void fn_800720B0() {} void fn_80072864() {} void fn_80073C6C() {}",
+   "void fn_800745A4() {} void fn_800734A8() {} void fn_80073620() {} void fn_80072C24() {} void fn_80072D64() {} void fn_80072CC4() {}",
+   "void fn_80072E20() {} void fn_80073678() {} void fn_80074660() {} void fn_80073898() {} void fn_80074788() {} void fn_8007245C() {} void fn_800735C8() {}",
+   "void fn_800736C0(s32 index, AvDispCacheColor color) { cache[index] = color; }",
+   "__attribute__((noinline)) void dirty(void) { volatile unsigned char junk[4096]; for (int i = 0; i < 4096; i++) junk[i] = 0xAA; }",
+   "void fn_800087F4(void *texture, RenderRect *rect);",
+   "__attribute__((noinline)) void run(RenderRect *r) { volatile unsigned char pad[96]; pad[0] = 0; fn_800087F4((void *)0, r); }"
+  ]
+ },
+ "main": [
+  "    RenderRect rect; memset(&rect, 0, sizeof rect); rect.mode = argc > 1 ? atoi(argv[1]) : 1;",
+  "    dirty();",
+  "    run(&rect);",
+  "    printf(\"rgba=%02x%02x%02x%02x\\n\", cache[0].r, cache[0].g, cache[0].b, cache[0].a);",
+  "    return 0;"
+ ],
+ "variants": {
+  "unfixed": {
+   "strip": [
+    "#ifndef __MWERKS__\\n[^#]*#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "fixed",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "rgba=ff000000"
+    ]
+   }
+  },
+  {
+   "name": "unfixed",
+   "variant": "unfixed",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "rgba=ff0000aa"
+    ]
+   }
+  }
+ ]
+}

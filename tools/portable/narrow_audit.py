@@ -42,8 +42,14 @@ a value through two narrow locals, and a macro that hides the store is read at i
 Default scan set: every C file `version_manifest.py` lists for the version (files + arm_files, asm units left out), each compiled as ONE translation
 unit (a `*_regional.c` too, as `gccone.sh --whole` does); FILE.c narrows it (path under src/, or a bare name). --version GFZE01 / GFZJ01 work the same
 way (JP is unverified: its rows are information). A header's rows are reported once, under the header. --all also lists the `offset` rows.
-Exit status: 1 when a row is open (class other than offset, not triaged) or, with --check-triage / --selftest, a stale entry / a failed case; 2 a bad
-argument, a missing input or a file that did not compile (its rows are missing: the list is printed; the two files the port replaces, dol/os/OSLink.c and dol/av/mmu.c, and the data units that include a generated assets/*.inc are skipped); 0 otherwise.
+A file that does not compile as one unit is ONE ROW of class `uncompilable` (key `does not compile`, the compiler's first error in the listing and in --json
+`error`), never an abort: its narrowing rows are missing, so the row is open (med) for GFZE01 / GFZP01 and information for GFZJ01 (JP is unverified: eight
+`*_regional.c` files do not compile as one unit with JP flags). The two files the port replaces (dol/os/OSLink.c, dol/av/mmu.c) and the data units that include
+a generated assets/*.inc are skipped, not rows.
+Triage entries have no version: --check-triage judges only the entries of files the run scanned, and a row that exists in one version only (a PAL arm
+of sasnd_core.c, a USA-only file under PAL) is STALE in the other: read the list for the version the entries were written for (GFZP01, the default).
+Exit status: 1 when a row is open (not `offset` / information, not triaged) or, with --check-triage / --selftest, a stale entry / a failed case; 2 a bad
+argument or a missing input; 0 otherwise.
 """
 import json
 import os
@@ -65,6 +71,7 @@ TRIAGE = HERE / "narrow_triage.json"
 GCC = os.path.join(os.environ.get("DEVKITA64", "/opt/devkitpro/devkitA64"), "bin", "aarch64-none-elf-gcc")
 VERDICTS = ("harmless", "fixed", "held")
 # retail-only code the port replaces with host code (inline asm, the disc image as data): not compiled by the port either (trunc_audit.py lists the same two)
+UNCOMPILABLE_KEY = "does not compile"
 PORT_REPLACED = {"dol/os/OSLink.c", "dol/av/mmu.c"}
 WARN_FLAGS = ["-Wconversion", "-Wno-sign-conversion", "-Wno-float-conversion", "-fsyntax-only", "-fdiagnostics-column-unit=byte",
               "-fno-diagnostics-show-caret", "-fmessage-length=0", "-fdiagnostics-color=never"]
@@ -862,10 +869,12 @@ def apply_triage(rows, triage):
     return index
 
 
-def stale_entries(rows, triage, scope):
-    """The triage entries that match no row. scope: [src/FILE.c...] of a run that was narrowed to files (only their entries can be judged), [] for a full run."""
+def stale_entries(rows, triage, scope, scanned=None):
+    """The triage entries that match no row. scope: [src/FILE.c...] of a run that was narrowed to files (only their entries can be judged), [] for a full run.
+    scanned: the set of src/ files this run compiled (a version's manifest): an entry of a file it did not scan (a USA-only file under PAL) is not judged."""
     have = {(r["file"], r["fn"], norm(r["key"])) for r in rows}
-    return [e for e in triage if (not scope or any(e["file"].endswith(x) for x in scope)) and (e["file"], e["fn"], norm(e["key"])) not in have]
+    return [e for e in triage if (not scope or any(e["file"].endswith(x) for x in scope)) and (scanned is None or e["file"] in scanned)
+            and (e["file"], e["fn"], norm(e["key"])) not in have]
 
 
 # ---------------------------------------------------------------------------------------------------------------- the audit
@@ -907,16 +916,23 @@ def audit_unit(tree, version, flags, rel, text=None):
     return make_rows(warns, load_source, lambda _p: mac, tree), None
 
 
+def uncompilable_row(version, rel, err):
+    """The one row of a file that does not compile as a unit: its narrowing rows are missing, so it is open (med), except for JP (unverified: information)."""
+    return {"file": f"src/{rel}", "line": 0, "col": 0, "fn": "", "from": "", "to": "", "dest_kind": "", "dest": "", "expr": "", "key": UNCOMPILABLE_KEY,
+            "cls": "uncompilable", "ptrwidth": [], "defs": [], "uses": [], "via": [], "rank": "info" if version == "GFZJ01" else "med", "error": err}
+
+
 def audit(tree, version, files, jobs, texts=None):
-    """-> (rows, errors, seconds). `texts` {rel: text}: audited from that text instead of the file."""
+    """-> (rows, errors, seconds). `texts` {rel: text}: audited from that text instead of the file. A file that does not compile is one `uncompilable` row."""
     flags = host_flags(tree, version)
     t0 = time.time()
     work = [(f, texts.get(f) if texts else None) for f in files]
     rows, errors, seen = [], [], set()
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        for got, err in pool.map(lambda w: audit_unit(tree, version, flags, w[0], w[1]), work):
+        for w, (got, err) in zip(work, pool.map(lambda w: audit_unit(tree, version, flags, w[0], w[1]), work)):
             if err:
                 errors.append(err)
+                got = [uncompilable_row(version, w[0], err)]
             for r in got:
                 k = (r["file"], r["line"], r["col"], r["from"], r["to"], r["fn"])
                 if k not in seen:
@@ -938,7 +954,7 @@ def number_repeats(rows):
 
 
 def counts(rows):
-    c = {"offset": 0, "index": 0, "value": 0, "high": 0, "med": 0}
+    c = {"offset": 0, "index": 0, "value": 0, "uncompilable": 0, "high": 0, "med": 0}
     for r in rows:
         c[r["cls"]] += 1
         if r["cls"] == "value":
@@ -953,6 +969,9 @@ def show(rows, everything, out=print):
         t = r.get("triage")
         tag = f"info/{t['verdict']}" if t else r["rank"]
         out(f"{r['file']}:{r['line']}: [{r['cls']}/{tag}] {r['fn'] or '-'}: {r['key']}")
+        if r["cls"] == "uncompilable":
+            out(f"    {r['error']}")
+            continue
         out(f"    {r['from']} -> {r['to']}; dest {r['dest_kind']} {r['dest']}" + (f"; via {','.join(r['via'])}" if r["via"] else "")
             + (f"; evidence: {', '.join(r['ptrwidth'])}" if r["ptrwidth"] else ""))
         for d in r.get("defs", [])[:2]:
@@ -963,9 +982,9 @@ def show(rows, everything, out=print):
 
 def summary(rows, seconds, nfiles):
     c = counts(rows)
-    open_rows = [r for r in rows if r["cls"] != "offset" and not r.get("triage")]
+    open_rows = [r for r in rows if r["rank"] != "info" and not r.get("triage")]
     line = (f"=== {len(rows)} row(s) in {nfiles} file(s) ({seconds:.0f} s): offset {c['offset']}, index {c['index']}, value {c['value']} "
-            f"(high {c['high']}, med {c['med']}); {len(open_rows)} open, {sum(1 for r in rows if r.get('triage'))} triaged")
+            f"(high {c['high']}, med {c['med']}), uncompilable {c['uncompilable']}; {len(open_rows)} open, {sum(1 for r in rows if r.get('triage'))} triaged")
     return line, open_rows
 
 
@@ -1095,8 +1114,23 @@ def selftest(tree, version, root_for_git):
     case("triage: an entry (whitespace-insensitive key) clears its row", (cm.get("triage") or {}).get("verdict") == "held", cm.get("triage"))
     case("triage: --check-triage lists the entries that match no row (the changed key and the gone function)",
          [e["key"] for e in stale_entries(rows, tri, [])] == ["pool->narrow = pool->unk_104[1]", "a = b"], stale_entries(rows, tri, []))
+    case("triage: an entry of a file this run did not scan (a USA-only file under PAL) is not stale",
+         [e["key"] for e in stale_entries(rows, tri, [], {"src/rel/selftest/x.c"})] == ["pool->narrow = pool->unk_104[1]", "a = b"]
+         and stale_entries(rows, tri, [], {"src/other.c"}) == [], stale_entries(rows, tri, [], {"src/other.c"}))
 
     # the witness: the text before the fix has the row, the file as it is has none for that expression
+    # a file that does not compile is one row, not an abort (JP: eight *_regional.c files do not compile as one unit)
+    broken = "typedef unsigned int u32;\nvoid f(void) { u32 x = ; }\n"
+    for ver, rank in (("GFZP01", "med"), ("GFZJ01", "info")):
+        got, errs, _s = audit(tree, ver, ["rel/selftest/bad.c", "rel/selftest/ok.c"], 2,
+                              {"rel/selftest/bad.c": broken, "rel/selftest/ok.c": M171})
+        bad = [r for r in got if r["cls"] == "uncompilable"]
+        case(f"{ver}: a file that does not compile is one `uncompilable` row ({rank}), the other file keeps its rows",
+             len(bad) == 1 and bad[0]["file"] == "src/rel/selftest/bad.c" and bad[0]["rank"] == rank and bad[0]["key"] == UNCOMPILABLE_KEY
+             and bad[0]["error"] and len(errs) == 1 and any(r["fn"] == "fn_pre" for r in got), got)
+        line, open_rows = summary(got, 0, 2)
+        case(f"{ver}: the uncompilable row is " + ("open" if rank == "med" else "information (not open)"),
+             any(r["cls"] == "uncompilable" for r in open_rows) == (rank == "med"), line)
     try:
         old = subprocess.run(["git", "show", "a980f850~1:src/dol/sasnd/sasnd_core.c"], capture_output=True, text=True, errors="replace",
                              cwd=root_for_git, check=True).stdout
@@ -1196,20 +1230,17 @@ def main(argv):
             return 2
     index = apply_triage(rows, triage)
     if flag["--check-triage"]:
-        stale = stale_entries(rows, triage, [f"src/{rel_of(x)}" for x in args])
+        broken = {r["file"] for r in rows if r["cls"] == "uncompilable"}      # its entries cannot be judged: the file gave no rows
+        stale = [e for e in stale_entries(rows, triage, [f"src/{rel_of(x)}" for x in args], {f"src/{f}" for f in files}) if e["file"] not in broken]
         for e in stale:
             print(f"STALE {e['file']}|{e['fn']}|{e['key']}  ({e['verdict']})")
         print(f"=== {len(triage)} triage entr(ies), {len(stale)} matching no row" + ("" if not errors else f"; {len(errors)} file(s) did not compile"))
-        return 1 if stale else (2 if errors else 0)
+        return 1 if stale else 0
     show(rows, flag["--all"])
     line, open_rows = summary(rows, secs, len(files))
-    for e in errors:
-        print("FAIL " + e)
     print(line)
     if out:
         Path(out).write_text(json.dumps(rows, indent=1, default=list))
-    if errors:
-        return 2
     return 1 if open_rows else 0
 
 

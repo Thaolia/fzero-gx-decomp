@@ -1,0 +1,345 @@
+[
+ {
+  "file": "src/dol/OSError.c",
+  "fn": "OSPanic",
+  "key": "(uptr)p!=0xffffffff",
+  "verdict": "harmless",
+  "why": "The comparison ends a diagnostic stack walk (`p && (uptr)p != 0xffffffff && i++ < 16`): a host frame pointer is never the 32-bit all-ones value, so the test is simply true for any non-null p and the loop is bounded by the 16-step counter. Nothing is masked, stored or converted back, and OSPanic ends in PPCHalt (the dump is a panic path). Not a pointer round trip."
+ },
+ {
+  "file": "src/dol/os/OSContext.c",
+  "fn": "OSDumpContext",
+  "key": "(uptr)p!=0xffffffff",
+  "verdict": "harmless",
+  "why": "The comparison ends a diagnostic stack walk (`p && (uptr)p != 0xffffffff && i++ < 16`): a host frame pointer is never the 32-bit all-ones value, so the test is simply true for any non-null p and the loop is bounded by the 16-step counter. Nothing is masked or stored; the function only prints (OSDumpContext is called from the panic and exception paths)."
+ },
+ {
+  "file": "src/dol/adx/gcci.c",
+  "fn": "gcci_StopTr",
+  "key": "0xFFFFFFFF-start",
+  "verdict": "harmless",
+  "why": "Millisecond wrap arithmetic, not an address: start and current are OSTicksToMilliseconds(OSGetTick()) with OSGetTick a u32, so both are below 2^32 / (OS_TIMER_CLOCK / 1000) = 106,000; when current < start the term 0xFFFFFFFF - start + current is below 2^32 on both targets (no 64-bit wrap) and is compared with GCCI_CANCEL_TIMEOUT_MS = 2000."
+ },
+ {
+  "file": "src/dol/adx/gcci.c",
+  "fn": "fn_800557CC",
+  "key": "0xFFFFFFFF-start",
+  "verdict": "harmless",
+  "why": "Millisecond wrap arithmetic, not an address: start and current are OSTicksToMilliseconds(OSGetTick()) with OSGetTick a u32, so both are below 2^32 / (OS_TIMER_CLOCK / 1000) = 106,000; when current < start the term 0xFFFFFFFF - start + current is below 2^32 on both targets (no 64-bit wrap) and is compared with GCCI_CANCEL_TIMEOUT_MS = 2000."
+ },
+ {
+  "file": "src/dol/av/avdisp_mat.c",
+  "fn": "fn_8007785C",
+  "key": "(count*sizeof(void*))&0xFFFFFFE0",
+  "verdict": "harmless",
+  "why": "A byte size, not an address: `top -= (count * sizeof(void *)) & 0xFFFFFFE0` aligns the size down to 32 bytes; count is a u32 entry count and count * 8 stays below 2^32 for any count below 2^29, so the 32-bit constant keeps every bit. The line is in the `useArena != 0` branch and the only call in src/ and include/ (grep `fn_8007785C(` without exclusions: _prolog_b.c:2656 `fn_8007785C(fn_1_566DC(), 0)`) passes 0: it never runs."
+ },
+ {
+  "file": "src/dol/av/regional/avdisp_mat_pal41_r1.c",
+  "fn": "fn_8007785C",
+  "key": "(count*sizeof(void*))&0xFFFFFFE0",
+  "verdict": "harmless",
+  "why": "A byte size, not an address: `top -= (count * sizeof(void *)) & 0xFFFFFFE0` aligns the size down to 32 bytes; count is a u32 entry count and count * 8 stays below 2^32 for any count below 2^29, so the 32-bit constant keeps every bit. The line is in the `useArena != 0` branch and the only call in src/ and include/ (grep `fn_8007785C(` without exclusions: _prolog_b.c:2656 `fn_8007785C(fn_1_566DC(), 0)`) passes 0: it never runs."
+ },
+ {
+  "file": "src/dol/av/mmu.c",
+  "fn": "fn_800071B8",
+  "key": "(arena&0x0FFFFFFF)|0xC0000000",
+  "verdict": "harmless",
+  "why": "fn_800071B8 programs SDR1, the segment registers and the BATs of the PowerPC MMU (inline asm mfmsr/mtsdr1/mtsrin in the same function): gccall cannot compile the file (docs/PAL_OWNERSHIP.md: mmu.c is one of the two files the port replaces) and the port's MMU layer provides the page table. On the console `arena` is a 32-bit MEM1 address, so the mask and the 0xC0000000 uncached base are exact there."
+ },
+ {
+  "file": "src/dol/av/mmu.c",
+  "fn": "fn_800071B8",
+  "key": "arena&0x0FFFFFFF",
+  "verdict": "harmless",
+  "why": "Same function, same reason: port-replaced PowerPC MMU initialisation (SDR1 / segment registers / BAT asm); `arena` is a 32-bit MEM1 address on the console and the host never executes this text."
+ },
+ {
+  "file": "src/dol/db/db.c",
+  "fn": "__DBExceptionDestinationAux",
+  "key": "context+0x80000000",
+  "verdict": "held",
+  "why": "The word at OS low memory +0xC0 is the physical address of the interrupted OSContext and `+ 0x80000000` is retail's cached mapping of it. The function is only entered through the exception vector word that DBInit stores into low memory (`base[0x12]`), which no host code jumps through (the port takes no PowerPC exceptions); if the port ever delivers one, the mapping needs the platform address map (FZGX_GX_CPU_POINTER style), not this addition. Left: no host path reaches it."
+ },
+ {
+  "file": "src/dol/ldexp.c",
+  "fn": "ldexp",
+  "key": "hx&0x7ff00000",
+  "verdict": "harmless",
+  "why": "hx is the high word of a double (FZGX_F64_HI, 32 bits) held in a `long` (64 bits on LP64): `(hx & 0x7ff00000) >> 20` is the 11-bit exponent field, a value in 0..0x7ff whatever the upper 32 bits of hx are. Not an address."
+ },
+ {
+  "file": "src/dol/ldexp.c",
+  "fn": "ldexp",
+  "key": "hx&0x7fffffff",
+  "verdict": "harmless",
+  "why": "hx is the high word of a double held in a `long`; `(lx | (hx & 0x7fffffff)) == 0` tests whether the magnitude bits are zero: the mask keeps exactly the 31 bits of the word, the sign extension above bit 31 is what it removes. Not an address."
+ },
+ {
+  "file": "src/dol/ldexp.c",
+  "fn": "ldexp",
+  "key": "hx&0x800fffff",
+  "verdict": "harmless",
+  "why": "hx is the high word of a double held in a `long`; `(hx & 0x800fffff) | (k << 20)` is stored back to FZGX_F64_HI (u32): the unsigned constant keeps sign and mantissa bits 0..19 and 31, the store truncates to the same 32 bits retail has (see narrow_triage.json, same expression). Not an address."
+ },
+ {
+  "file": "src/dol/runtime/strtoul.c",
+  "fn": "__strtoul",
+  "key": "0xFFFFFFFFUL",
+  "verdict": "harmless",
+  "why": "Numeric limit of the console's 32-bit `unsigned long` (overflow limit 0xFFFFFFFF / base, saturation value of strtoul, the int range of atoi), the operands are digit accumulators, never pointers. Until the first overflow the host value equals the console's (the overflow test `value > value_max` / `c > 0xFFFFFFFF - value` runs before every multiply and add, so both targets flag the overflow at the same digit); after it the host keeps counting in 64 bits while the console wraps, and the two agree modulo 2^32. Every caller either replaces the value when the flag is set (strtoul: 0xFFFFFFFF, atoi: 0x7FFFFFFF / 0x80000000) or stores it into a 32-bit object (scanf.c: `u32 u_long_num = __strtoul(...)` at lines 294 and 349, then `(u8)`/`(u16)`/`(u32)` stores), which keeps the low 32 bits = the console's wrapped value (grep `__strtoul(` in src: scanf.c twice, strtoul.c twice). The negative path `(unsigned long)-(long)value` of strtoul is read only by mfci_get_adr_size (an 8-digit hex text, never negative) and atoi's callers take an int."
+ },
+ {
+  "file": "src/dol/runtime/strtoul.c",
+  "fn": "__strtoul",
+  "key": "0xFFFFFFFFUL-value",
+  "verdict": "harmless",
+  "why": "Numeric limit of the console's 32-bit `unsigned long` (overflow limit 0xFFFFFFFF / base, saturation value of strtoul, the int range of atoi), the operands are digit accumulators, never pointers. Until the first overflow the host value equals the console's (the overflow test `value > value_max` / `c > 0xFFFFFFFF - value` runs before every multiply and add, so both targets flag the overflow at the same digit); after it the host keeps counting in 64 bits while the console wraps, and the two agree modulo 2^32. Every caller either replaces the value when the flag is set (strtoul: 0xFFFFFFFF, atoi: 0x7FFFFFFF / 0x80000000) or stores it into a 32-bit object (scanf.c: `u32 u_long_num = __strtoul(...)` at lines 294 and 349, then `(u8)`/`(u16)`/`(u32)` stores), which keeps the low 32 bits = the console's wrapped value (grep `__strtoul(` in src: scanf.c twice, strtoul.c twice). The negative path `(unsigned long)-(long)value` of strtoul is read only by mfci_get_adr_size (an 8-digit hex text, never negative) and atoi's callers take an int."
+ },
+ {
+  "file": "src/dol/runtime/strtoul.c",
+  "fn": "strtoul",
+  "key": "0xFFFFFFFFUL",
+  "verdict": "harmless",
+  "why": "Numeric limit of the console's 32-bit `unsigned long` (overflow limit 0xFFFFFFFF / base, saturation value of strtoul, the int range of atoi), the operands are digit accumulators, never pointers. Until the first overflow the host value equals the console's (the overflow test `value > value_max` / `c > 0xFFFFFFFF - value` runs before every multiply and add, so both targets flag the overflow at the same digit); after it the host keeps counting in 64 bits while the console wraps, and the two agree modulo 2^32. Every caller either replaces the value when the flag is set (strtoul: 0xFFFFFFFF, atoi: 0x7FFFFFFF / 0x80000000) or stores it into a 32-bit object (scanf.c: `u32 u_long_num = __strtoul(...)` at lines 294 and 349, then `(u8)`/`(u16)`/`(u32)` stores), which keeps the low 32 bits = the console's wrapped value (grep `__strtoul(` in src: scanf.c twice, strtoul.c twice). The negative path `(unsigned long)-(long)value` of strtoul is read only by mfci_get_adr_size (an 8-digit hex text, never negative) and atoi's callers take an int."
+ },
+ {
+  "file": "src/dol/runtime/strtoul.c",
+  "fn": "atoi",
+  "key": "0x7FFFFFFFUL",
+  "verdict": "harmless",
+  "why": "Numeric limit of the console's 32-bit `unsigned long` (overflow limit 0xFFFFFFFF / base, saturation value of strtoul, the int range of atoi), the operands are digit accumulators, never pointers. Until the first overflow the host value equals the console's (the overflow test `value > value_max` / `c > 0xFFFFFFFF - value` runs before every multiply and add, so both targets flag the overflow at the same digit); after it the host keeps counting in 64 bits while the console wraps, and the two agree modulo 2^32. Every caller either replaces the value when the flag is set (strtoul: 0xFFFFFFFF, atoi: 0x7FFFFFFF / 0x80000000) or stores it into a 32-bit object (scanf.c: `u32 u_long_num = __strtoul(...)` at lines 294 and 349, then `(u8)`/`(u16)`/`(u32)` stores), which keeps the low 32 bits = the console's wrapped value (grep `__strtoul(` in src: scanf.c twice, strtoul.c twice). The negative path `(unsigned long)-(long)value` of strtoul is read only by mfci_get_adr_size (an 8-digit hex text, never negative) and atoi's callers take an int."
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "fn": "fn_3_368C",
+  "key": "v3&0x10000000",
+  "verdict": "harmless",
+  "why": "v3 is declared uptr but holds the u32 flag word F368C_F0 at these tests (`v3 = v2;` just before the else-chain, the pointer is assigned to v3 only in the branches that do not reach the test): bit 28 / bit 29 of a zero-extended 32-bit flag word, never of an address."
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "fn": "fn_3_368C",
+  "key": "v3&0x20000000",
+  "verdict": "harmless",
+  "why": "v3 is declared uptr but holds the u32 flag word F368C_F0 at these tests (`v3 = v2;` just before the else-chain, the pointer is assigned to v3 only in the branches that do not reach the test): bit 28 / bit 29 of a zero-extended 32-bit flag word, never of an address."
+ },
+ {
+  "file": "src/rel/main_rel/bg_lig.c",
+  "fn": "fn_1_D5FA8",
+  "key": "((uptr)block+block->size)+0x80000000",
+  "verdict": "harmless",
+  "why": "Debug heap-map drawing: the sum is only divided by 25165824.0f and added to a vertex x coordinate (`pos->x + (addr + 0x80000000) * width / 25165824.0f`), never dereferenced or stored as an address; on LP64 the bars are drawn at the wrong x (no wrap at 2^32) but nothing is read or written through the value. fn_1_D5FA8 has no caller in src/ or include/."
+ },
+ {
+  "file": "src/rel/main_rel/bg_lig.c",
+  "fn": "fn_1_D5FA8",
+  "key": "((uptr)head+head->size)+0x80000000",
+  "verdict": "harmless",
+  "why": "Debug heap-map drawing: the sum is only divided by 25165824.0f and added to a vertex x coordinate (`pos->x + (addr + 0x80000000) * width / 25165824.0f`), never dereferenced or stored as an address; on LP64 the bars are drawn at the wrong x (no wrap at 2^32) but nothing is read or written through the value. fn_1_D5FA8 has no caller in src/ or include/."
+ },
+ {
+  "file": "src/rel/main_rel/bg_lig.c",
+  "fn": "fn_1_D5FA8",
+  "key": "(hi)+0x80000000",
+  "verdict": "harmless",
+  "why": "Debug heap-map drawing: the sum is only divided by 25165824.0f and added to a vertex x coordinate (`pos->x + (addr + 0x80000000) * width / 25165824.0f`), never dereferenced or stored as an address; on LP64 the bars are drawn at the wrong x (no wrap at 2^32) but nothing is read or written through the value. fn_1_D5FA8 has no caller in src/ or include/."
+ },
+ {
+  "file": "src/rel/main_rel/bg_lig.c",
+  "fn": "fn_1_D5FA8",
+  "key": "(lo)+0x80000000",
+  "verdict": "harmless",
+  "why": "Debug heap-map drawing: the sum is only divided by 25165824.0f and added to a vertex x coordinate (`pos->x + (addr + 0x80000000) * width / 25165824.0f`), never dereferenced or stored as an address; on LP64 the bars are drawn at the wrong x (no wrap at 2^32) but nothing is read or written through the value. fn_1_D5FA8 has no caller in src/ or include/."
+ },
+ {
+  "file": "src/rel/main_rel/bg_lig.c",
+  "fn": "fn_1_D5FA8",
+  "key": "(uptr)(block)+0x80000000",
+  "verdict": "harmless",
+  "why": "Debug heap-map drawing: the sum is only divided by 25165824.0f and added to a vertex x coordinate (`pos->x + (addr + 0x80000000) * width / 25165824.0f`), never dereferenced or stored as an address; on LP64 the bars are drawn at the wrong x (no wrap at 2^32) but nothing is read or written through the value. fn_1_D5FA8 has no caller in src/ or include/."
+ },
+ {
+  "file": "src/rel/main_rel/bg_lig.c",
+  "fn": "fn_1_D5FA8",
+  "key": "(uptr)(head)+0x80000000",
+  "verdict": "harmless",
+  "why": "Debug heap-map drawing: the sum is only divided by 25165824.0f and added to a vertex x coordinate (`pos->x + (addr + 0x80000000) * width / 25165824.0f`), never dereferenced or stored as an address; on LP64 the bars are drawn at the wrong x (no wrap at 2^32) but nothing is read or written through the value. fn_1_D5FA8 has no caller in src/ or include/."
+ },
+ {
+  "file": "src/rel/main_rel/replay.c",
+  "fn": "fn_1_F3BC0",
+  "key": "v9&0x80000000",
+  "verdict": "harmless",
+  "why": "v9 is an uptr that holds the u32 member `ReplayGhost_F3BC0.unk_0` at this test (replay.c:1130 `v9 = ((ReplayGhost_F3BC0 *)(t20 + v12))->unk_0;` three lines above the test; the earlier `v9 = (uptr)&...` at 1121 is overwritten): bit 31 of a zero-extended 32-bit flag word, never of an address."
+ },
+ {
+  "file": "src/rel/movie_module/mpv_lib.c",
+  "fn": "fn_12_CBC8",
+  "key": "lbl_12_bss_528C[18]&0x10000000",
+  "verdict": "harmless",
+  "why": "lbl_12_bss_528C is an uptr table; element 18 is written once, `lbl_12_bss_528C[18] = hid2;` (mpv_lib.c:118; hid2 = PPCMfhid2() with bit 28 cleared when the work area is absent, a u32). The only other store with a variable index is `lbl_12_bss_528C[index] = ...` in fn_12_CAE4 (line 299): index is the Sofdec condition number (sfd_mpv.c:834-842 and 2360 pass the constants 1..9; fn_12_2A5C8 forwards its caller's `arg1`, the same condition numbers), and the same index selects `conditions[index]` of each MovieObject, so a value of 18 would overrun that array on the console too. The tested word is therefore a zero-extended 32-bit flag word, bit 28; the address elements of the table are 8, 19, 20, 22 and 23."
+ },
+ {
+  "file": "src/rel/movie_module/mpv_lib.c",
+  "fn": "fn_12_D038",
+  "key": "lbl_12_bss_528C[18]&0x10000000",
+  "verdict": "harmless",
+  "why": "lbl_12_bss_528C is an uptr table; element 18 is written once, `lbl_12_bss_528C[18] = hid2;` (mpv_lib.c:118; hid2 = PPCMfhid2() with bit 28 cleared when the work area is absent, a u32). The only other store with a variable index is `lbl_12_bss_528C[index] = ...` in fn_12_CAE4 (line 299): index is the Sofdec condition number (sfd_mpv.c:834-842 and 2360 pass the constants 1..9; fn_12_2A5C8 forwards its caller's `arg1`, the same condition numbers), and the same index selects `conditions[index]` of each MovieObject, so a value of 18 would overrun that array on the console too. The tested word is therefore a zero-extended 32-bit flag word, bit 28; the address elements of the table are 8, 19, 20, 22 and 23."
+ },
+ {
+  "file": "src/rel/movie_module/mpv_lib.c",
+  "fn": "fn_12_D0B8",
+  "key": "lbl_12_bss_528C[18]&0x10000000",
+  "verdict": "harmless",
+  "why": "lbl_12_bss_528C is an uptr table; element 18 is written once, `lbl_12_bss_528C[18] = hid2;` (mpv_lib.c:118; hid2 = PPCMfhid2() with bit 28 cleared when the work area is absent, a u32). The only other store with a variable index is `lbl_12_bss_528C[index] = ...` in fn_12_CAE4 (line 299): index is the Sofdec condition number (sfd_mpv.c:834-842 and 2360 pass the constants 1..9; fn_12_2A5C8 forwards its caller's `arg1`, the same condition numbers), and the same index selects `conditions[index]` of each MovieObject, so a value of 18 would overrun that array on the console too. The tested word is therefore a zero-extended 32-bit flag word, bit 28; the address elements of the table are 8, 19, 20, 22 and 23."
+ },
+ {
+  "file": "src/rel/movie_module/mpv_lib.c",
+  "fn": "movie_lc_clear",
+  "key": "lbl_12_bss_528C[18]&0x10000000",
+  "verdict": "harmless",
+  "why": "lbl_12_bss_528C is an uptr table; element 18 is written once, `lbl_12_bss_528C[18] = hid2;` (mpv_lib.c:118; hid2 = PPCMfhid2() with bit 28 cleared when the work area is absent, a u32). The only other store with a variable index is `lbl_12_bss_528C[index] = ...` in fn_12_CAE4 (line 299): index is the Sofdec condition number (sfd_mpv.c:834-842 and 2360 pass the constants 1..9; fn_12_2A5C8 forwards its caller's `arg1`, the same condition numbers), and the same index selects `conditions[index]` of each MovieObject, so a value of 18 would overrun that array on the console too. The tested word is therefore a zero-extended 32-bit flag word, bit 28; the address elements of the table are 8, 19, 20, 22 and 23."
+ },
+ {
+  "file": "src/dol/SetExiInterruptMask.c",
+  "fn": "EXIDma",
+  "key": "(uptr)buf&0x3ffffe0",
+  "verdict": "held",
+  "why": "EXIDma stores `(uptr)buf & 0x3ffffe0` (retail's 26-bit, 32-byte aligned bus address) in __EXIRegs[chan * 5 + 1]; buf is a real host pointer (CARDBios.c passes `card->buffer`, OSRtc.c a stack or static buffer), so on LP64 the mask keeps bits 5..25 of the address. No code of the tree reads __EXIRegs[*5+1] back as a pointer (grep), so the reader is the port's EXI DMA emulation. Missing to decide: the address form it expects in the register (a FZGX_MMU_HANDLE word as dvdlow.c's __DIRegs[5], or a FZGX_GX_ADDRESS-style address as GXFifo.c); the host path needs the one the port reads. Held: same question as the ARStartDMA rows."
+ },
+ {
+  "file": "src/dol/ar/ar.c",
+  "fn": "ARStartDMA",
+  "key": "(u16)(__DSPRegs[16]&~0x3ff)|(u16)(mainmem_addr>>16)",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/ar.c",
+  "fn": "ARStartDMA",
+  "key": "(u16)(__DSPRegs[17]&~0xffe0)|(u16)(mainmem_addr&0xffff)",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/ar.c",
+  "fn": "__ARWriteDMA",
+  "key": "(u16)((__DSPRegs[16]&~0x03ff)|(u16)(mmem_addr>>16))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/ar.c",
+  "fn": "__ARWriteDMA",
+  "key": "(u16)((__DSPRegs[16+1]&~0xffe0)|(u16)(mmem_addr&0xffff))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/ar.c",
+  "fn": "__ARReadDMA",
+  "key": "(u16)((__DSPRegs[16]&~0x03ff)|(u16)(mmem_addr>>16))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/ar.c",
+  "fn": "__ARReadDMA",
+  "key": "(u16)((__DSPRegs[16+1]&~0xffe0)|(u16)(mmem_addr&0xffff))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_a.c",
+  "fn": "ARStartDMA",
+  "key": "(u16)(__DSPRegs[16]&~0x3ff)|(u16)(mainmem_addr>>16)",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_a.c",
+  "fn": "ARStartDMA",
+  "key": "(u16)(__DSPRegs[17]&~0xffe0)|(u16)(mainmem_addr&0xffff)",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_a.c",
+  "fn": "__ARWriteDMA",
+  "key": "(u16)((__DSPRegs[16]&~0x03ff)|(u16)(mmem_addr>>16))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_a.c",
+  "fn": "__ARWriteDMA",
+  "key": "(u16)((__DSPRegs[16+1]&~0xffe0)|(u16)(mmem_addr&0xffff))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_a.c",
+  "fn": "__ARReadDMA",
+  "key": "(u16)((__DSPRegs[16]&~0x03ff)|(u16)(mmem_addr>>16))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_a.c",
+  "fn": "__ARReadDMA",
+  "key": "(u16)((__DSPRegs[16+1]&~0xffe0)|(u16)(mmem_addr&0xffff))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_b.c",
+  "fn": "__ARWriteDMA",
+  "key": "(u16)((__DSPRegs[16]&~0x03ff)|(u16)(mmem_addr>>16))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_b.c",
+  "fn": "__ARWriteDMA",
+  "key": "(u16)((__DSPRegs[16+1]&~0xffe0)|(u16)(mmem_addr&0xffff))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_b.c",
+  "fn": "__ARReadDMA",
+  "key": "(u16)((__DSPRegs[16]&~0x03ff)|(u16)(mmem_addr>>16))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/ar/regional/ar_b.c",
+  "fn": "__ARReadDMA",
+  "key": "(u16)((__DSPRegs[16+1]&~0xffe0)|(u16)(mmem_addr&0xffff))",
+  "verdict": "held",
+  "why": "ARStartDMA copies the main-memory address of a DMA into the halves of DSP registers 16 and 17 (`(u16)(addr >> 16)`, `(u16)(addr & 0xffff)`: bits 0..31 of the pointer) and a real host pointer reaches it (avload.c: `ARStartDMA(1, data, arg0, size)` with `data` a heap pointer; arq.c and fn_800206FC.c pass uptr members). No code of the tree reads __DSPRegs[16]/[17] back (grep: only __OSInitAudioSystem's constant stores), so the reader is the port's AR DMA emulation. Missing to decide: which address form that emulation expects in the pair (a handle like the one dvdlow.c stores in __DIRegs[5] with FZGX_MMU_HANDLE, or a GX-style address like FZGX_GX_ADDRESS); with 64-bit pointers above 4 GiB the halves cannot rebuild the pointer. Held: the port has to name the convention."
+ },
+ {
+  "file": "src/dol/av/mmu.c",
+  "fn": "fn_800071B8",
+  "key": "arena&0x0FFF0000",
+  "verdict": "harmless",
+  "why": "Same function as the other two mmu.c rows (SDR1 value `(arena & 0x0FFF0000) | ((lbl_801A6718 - 1) >> 16)` fed to the inline-asm `mtsdr1`): port-replaced PowerPC MMU initialisation that GCC cannot compile (docs/PAL_OWNERSHIP.md), never run on the host; on the console `arena` is a 32-bit MEM1 address and the 0x0FFF0000 mask is the SDR1 HTABORG field."
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "fn": "fn_3_368C",
+  "key": "v3&0x8000000",
+  "verdict": "harmless",
+  "why": "v3 is declared uptr but holds the u32 flag word F368C_F0 at these tests (`v3 = v2;` before the else-chain; the pointer is assigned to v3 only inside the branches that do not reach the tests below them): bit 27 of a zero-extended 32-bit flag word, never of an address."
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "fn": "fn_3_368C",
+  "key": "v3&0x4000000",
+  "verdict": "harmless",
+  "why": "v3 is declared uptr but holds the u32 flag word F368C_F0 at these tests (`v3 = v2;` before the else-chain; the pointer is assigned to v3 only inside the branches that do not reach the tests below them): bit 26 of a zero-extended 32-bit flag word, never of an address."
+ }
+]

@@ -2436,6 +2436,11 @@ static inline void fn_1_8F62C_part(Fn8E7D0Car *car, Fn8E7D0Part *part, u32 index
         }
         return;
     }
+#ifndef __MWERKS__
+    /* fn_1_41E34 writes the first 10 bytes of the result (its own type ends with padding there); `unk_A` stays stack garbage and the
+       whole copy into part->unk_10 below would store it in the car (two machines then differ) */
+    result.unk_A = 0;
+#endif
     fn_1_41E34((void *)car->unk_1C, index, (void *)&result);
     if (part->unk_10.unk_2 != result.unk_2 || part->unk_10.unk_8 != result.unk_8 || part->unk_10.unk_4 != result.unk_4) {
         fn_1_933D8((void *)car, (void *)part, result.unk_2 != 0 ? (u16)(result.unk_2 - 1) : 0);

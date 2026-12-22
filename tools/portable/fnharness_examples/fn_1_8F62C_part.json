@@ -1,0 +1,101 @@
+{
+ "name": "fn_1_8F62C_part",
+ "about": "M-161 class (partinit_audit.py, round 18): fn_1_8F62C_part (rob.c, the lip-sync part update) lets fn_1_41E34 fill a local Fn8F62CResult and stores the whole 12 bytes in the car part (`part->unk_10 = result`). fn_1_41E34's own result type (MotasglistResult) ends at +10 with padding, so `unk_A` is never written: on the host it is stack garbage in the car object (retail copies the same 2 garbage bytes). The host-only `result.unk_A = 0` makes the stored half-word deterministic. The `unfixed` variant is the text before the fix. The harness runs at -O0 after a call that fills the stack with 0xAA (the function runs one padded frame deeper, so its locals sit inside the dirtied region). Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/rel/main_rel/rob.c",
+   "start": "^static inline void fn_1_8F62C_part\\(Fn8E7D0Car \\*car, Fn8E7D0Part \\*part, u32 index\\) \\{",
+   "end": "^\\}$"
+  },
+  {
+   "label": "pal33",
+   "file": "src/rel/main_rel/rob_pal33_regional.c",
+   "start": "^static inline void fn_1_8F62C_part\\(Fn8E7D0Car \\*car, Fn8E7D0Part \\*part, u32 index\\) \\{",
+   "end": "^\\}$"
+  },
+  {
+   "label": "pal33_8E4A4",
+   "file": "src/rel/main_rel/rob_pal33_fn_1_8E4A4_regional.c",
+   "start": "^static inline void fn_1_8F62C_part\\(Fn8E7D0Car \\*car, Fn8E7D0Part \\*part, u32 index\\) \\{",
+   "end": "^\\}$"
+  },
+  {
+   "label": "pal56w",
+   "file": "src/rel/main_rel/rob_pal56w_regional.c",
+   "start": "^static inline void fn_1_8F62C_part\\(Fn8E7D0Car \\*car, Fn8E7D0Part \\*part, u32 index\\) \\{",
+   "end": "^\\}$"
+  },
+  {
+   "label": "pal59w",
+   "file": "src/rel/main_rel/rob_pal59w_regional.c",
+   "start": "^static inline void fn_1_8F62C_part\\(Fn8E7D0Car \\*car, Fn8E7D0Part \\*part, u32 index\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint16_t u16; typedef uint8_t u8; typedef float f32;",
+   "typedef struct Fn8F62CResult { u16 unk_0; u16 unk_2; f32 unk_4; u16 unk_8; u16 unk_A; } Fn8F62CResult;",
+   "typedef struct Fn8E7D0Part { u16 unk_0; u8 pad_2[2]; u16 *unk_4; void *unk_8; void *unk_C; Fn8F62CResult unk_10; s32 unk_1C; } Fn8E7D0Part;",
+   "typedef struct Fn8E7D0Car { void *unk_1C; } Fn8E7D0Car;"
+  ],
+  "globals": [],
+  "stubs": [
+   "void fn_1_42E74(void *p) {} void fn_1_933D8(void *a, void *b, u16 c) {} void fn_1_43058(void *a, int b, int c, f32 d) {}",
+   "void fn_1_41E34(void *data, u32 index, void *out) { Fn8F62CResult *r = out; r->unk_0 = 1; r->unk_2 = 2; r->unk_4 = 3.0f; r->unk_8 = 4; }",
+   "__attribute__((noinline)) void dirty(void) { volatile unsigned char junk[4096]; for (int i = 0; i < 4096; i++) junk[i] = 0xAA; }",
+   "static inline void fn_1_8F62C_part(Fn8E7D0Car *car, Fn8E7D0Part *part, u32 index);",
+   "__attribute__((noinline)) void run(Fn8E7D0Car *c, Fn8E7D0Part *p) { volatile unsigned char pad[96]; pad[0] = 0; fn_1_8F62C_part(c, p, 0); }"
+  ]
+ },
+ "main": [
+  "    Fn8E7D0Car car = {0}; Fn8E7D0Part part; memset(&part, 0, sizeof part);",
+  "    dirty();",
+  "    run(&car, &part);",
+  "    printf(\"unk_2=%u unk_8=%u unk_A=0x%04x\\n\", part.unk_10.unk_2, part.unk_10.unk_8, part.unk_10.unk_A);",
+  "    return 0;"
+ ],
+ "variants": {
+  "unfixed": {
+   "strip": [
+    "#ifndef __MWERKS__\\n[^#]*#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "fixed",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "unk_2=2 unk_8=4 unk_A=0x0000"
+    ]
+   }
+  },
+  {
+   "name": "unfixed",
+   "variant": "unfixed",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "unk_2=2 unk_8=4 unk_A=0xaaaa"
+    ]
+   }
+  }
+ ]
+}

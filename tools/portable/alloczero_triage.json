@@ -1,0 +1,520 @@
+[
+ {
+  "file": "src/dol/fn_800206FC.c",
+  "fn": "fn_80020800",
+  "key": "fn_80020A0C",
+  "verdict": "harmless",
+  "why": "fn_80020A0C pops the stack lbl_801A6AB8 (emptied by fn_80020874 / fn_80020928, AXAlloc.c:51/93), which only fn_800209FC fills (AXVPB.c:357, a live voice node). The nodes are the 0x40 voice entries AXInit writes in AXVPB.c:466-500 (all words zeroed, `entry->index = i`), not fresh memory; `node->priority` and `node->callback` are written by fn_80020B3C when the voice is acquired (AXAlloc.c:268-269, `node->priority = idx; node->callback = arg1`) and `priority` is reset to 0 by fn_80020ABC (AXAlloc.c:~190) and fn_800209DC (AXAlloc.c:134). fn_80020800 reads exactly those two fields to test whether the voice is in use: it reads what the acquire / release path wrote."
+ },
+ {
+  "file": "src/dol/adx/ax_rna.c",
+  "fn": "AXRNA_Create",
+  "key": "RNARES_Create",
+  "verdict": "harmless",
+  "why": "RNARES_Create (rna_res.c:55) takes an entry of the static table lbl_80192BE4 and sets `used`; the fields fn_8005BE80 reads (`unk04` = RNAResource.buffer, +4) are written for all 32 entries by fn_8005C120 (rna_res.c:140-160: `memset(s->entries, 0, 0x180)` then `e->unk_4 = addr >> 1; e->unk_8 = 0x1000` in a loop over the 32 entries), which AXRNA_Init calls on its first call (ax_rna.c:1244-1246, `if (axrna_init_cnt == 0) fn_8005C120();`), i.e. before any AXRNA_Create. The caller reads that pre-filled table member, not memory the allocator left over."
+ },
+ {
+  "file": "src/dol/adx/ax_rna.c",
+  "fn": "AXRNA_Create",
+  "key": "fn_80020B3C",
+  "verdict": "harmless",
+  "why": "fn_80020B3C returns an AX voice node (one of the 0x40 entries AXInit fills, AXVPB.c:466-500) and writes priority, callback, userContext and the list links itself (AXAlloc.c:268-272); the field fn_80025EF4 reads in the caller, `index` (AXVPB +0x18), is set once per node by AXInit (`entry->index = i`, AXVPB.c:490). The node is a persistent pool object, so what the callee reads was written by AXInit, never by a previous user of freed memory."
+ },
+ {
+  "file": "src/dol/dvd/dvd.c",
+  "fn": "DVDCancelAllAsync",
+  "key": "__DVDPopWaitingQueue",
+  "verdict": "harmless",
+  "why": "__DVDPopWaitingQueue returns a DVDCommandBlock the caller of the DVD API owns, taken from WaitingQueue[] (dvdqueue.c). Every producer sets the field DVDCancelAsync reads right before queueing it: `block->state = 2; __DVDPushWaitingQueue(prio, block);` at dvd.c:1012, 1045, 1078, 1106 and 1138 (the only five pushers). The queue heads are written by __DVDClearWaitingQueue (dvdqueue.c:21-27). Nothing in this path is memory handed out by an allocator."
+ },
+ {
+  "file": "src/rel/sample/_prolog.c",
+  "fn": "_prolog",
+  "key": "OSAllocFromArenaLo",
+  "verdict": "held",
+  "why": "the block is the one sample_lz_decode(data, module) has just written: `module = v0 + OSGetArenaLo()` (the REL image is decoded there), `OSSetArenaLo(module)` rewinds the arena mark to it, and OSAllocFromArenaLo(moduleSize, 32) returns ROUND(arenaLo, 32) = module when module is 32-aligned: v0 = t0 * (tick & (t0 - 1)) + t0 with t0 = fn_18_3FC(0x20000 - 13115, 9561, 324, 0x310000 + 4425) = 117957 + (324 * 9561 - 3215689) = 117957 - 117925 = 32, so v0 is a multiple of 32 and module is as aligned as the arena mark. The `->version` OSLinkFixed reads is the decoded REL header. This is the loader stub of line__.bin (module 18), not game code. HELD for one missing fact: that the host's arena mark is 32-aligned (nothing in this tree sets it: OS.c:352 takes `__ArenaLo` or the boot info's arenaLo, both defined outside the sources) ; if it is not, the allocation moves up and OSLinkFixed reads another address: an alignment hazard of the stub, not stale memory. Everything else the row asks (what OSLinkFixed reads was written by sample_lz_decode into the same bytes) is shown above."
+ },
+ {
+  "file": "src/dol/regional/fn_800206FC_b.c",
+  "fn": "fn_80020800",
+  "key": "fn_80020A0C",
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/dol/fn_800206FC.c, same body (the AXAlloc.c allocator and the AXVPB.c voice array are shared by every region): fn_80020A0C pops the stack lbl_801A6AB8 (emptied by fn_80020874 / fn_80020928, AXAlloc.c:51/93), which only fn_800209FC fills (AXVPB.c:357, a live voice node). The nodes are the 0x40 voice entries AXInit writes in AXVPB.c:466-500 (all words zeroed, `entry->index = i`), not fresh memory; `node->priority` and `node->callback` are written by fn_80020B3C when the voice is acquired (AXAlloc.c:268-269, `node->priority = idx; node->callback = arg1`) and `priority` is reset to 0 by fn_80020ABC (AXAlloc.c:~190) and fn_800209DC (AXAlloc.c:134). fn_80020800 reads exactly those two fields to test whether the voice is in use: it reads what the acquire / release path wrote."
+ },
+ {
+  "file": "src/dol/dvd/regional/dvd.c",
+  "fn": "DVDCancelAllAsync",
+  "key": "__DVDPopWaitingQueue",
+  "verdict": "harmless",
+  "why": "PAL copy of src/dol/dvd/dvd.c: each of the five pushes (regional/dvd.c:1014, 1047, 1080, 1108, 1140) is preceded by `block->state = 2;` on the line before; otherwise as the USA row: __DVDPopWaitingQueue returns a DVDCommandBlock the caller of the DVD API owns, taken from WaitingQueue[] (dvdqueue.c). Every producer sets the field DVDCancelAsync reads right before queueing it."
+ },
+ {
+  "file": "src/dol/__va_arg.c",
+  "fn": "*",
+  "key": "__va_arg",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): a va_list cursor: it returns the address of the next argument inside the caller's register-save / overflow area and advances list->gpr / list->fpr / the overflow pointer; nothing is allocated (the `store` that matches the bump shape is the cursor)"
+ },
+ {
+  "file": "src/dol/adx/adx_rnaa.c",
+  "fn": "*",
+  "key": "fn_8004EF28",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/adx/adx_sjd.c",
+  "fn": "*",
+  "key": "fn_80042228",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/adx/adx_sje.c",
+  "fn": "*",
+  "key": "adxsje_create_filter",
+  "verdict": "held",
+  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/adx/adx_sje.c",
+  "fn": "*",
+  "key": "fn_80047C94",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/adx/adx_stmc.c",
+  "fn": "*",
+  "key": "adxstm_CreateIn",
+  "verdict": "held",
+  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/adx/adx_stmc.c",
+  "fn": "*",
+  "key": "fn_8004B4E0",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/adx/ax_rna.c",
+  "fn": "*",
+  "key": "AXRNA_Create",
+  "verdict": "held",
+  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/adx/rna_res.c",
+  "fn": "*",
+  "key": "RNARES_Create",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/adx/sj_mem.c",
+  "fn": "*",
+  "key": "fn_80057B9C",
+  "verdict": "held",
+  "why": "never clears on the host and 5 call site(s) were followed: 0 read first, 2 filled whole, 0 partly written, 1 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/adx/sj_rbf.c",
+  "fn": "*",
+  "key": "fn_80058498",
+  "verdict": "held",
+  "why": "never clears on the host and 8 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 6 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/ahx/ahx_decode.c",
+  "fn": "*",
+  "key": "fn_800517C0",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/ahx/ahx_player.c",
+  "fn": "*",
+  "key": "fn_80054354",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/ahx/ahx_synthobj.c",
+  "fn": "*",
+  "key": "fn_80053A84",
+  "verdict": "held",
+  "why": "never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/av/avsystem.c",
+  "fn": "*",
+  "key": "fn_800702E4",
+  "verdict": "held",
+  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/ax/AXAlloc.c",
+  "fn": "*",
+  "key": "fn_80020A0C",
+  "verdict": "held",
+  "why": "never clears on the host and 2 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/ax/AXAlloc.c",
+  "fn": "*",
+  "key": "fn_80020A28",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): AXAlloc.c: removes the node `arg0` from the voice list of its priority and returns the new head / tail node (an AXVPB of the voice array AXInit fills); not an allocation"
+ },
+ {
+  "file": "src/dol/ax/AXAlloc.c",
+  "fn": "*",
+  "key": "fn_80020B3C",
+  "verdict": "held",
+  "why": "never clears on the host and 2 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/ax/AXAux.c",
+  "fn": "*",
+  "key": "fn_80021200",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): AXAux.c: alternates between the two static 0x300-byte aux buffers lbl_8015FF00 (index flips 0/1) and hands out the one the AX frame code fills whole (the audit's one followed site fills it whole)"
+ },
+ {
+  "file": "src/dol/dvd/dvdqueue.c",
+  "fn": "*",
+  "key": "PopWaitingQueuePrio",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): dvdqueue.c: pops a DVDCommandBlock the DVD API caller owns (state set to 2 before the push, see the DVDCancelAllAsync row); not an allocation"
+ },
+ {
+  "file": "src/dol/dvd/dvdqueue.c",
+  "fn": "*",
+  "key": "__DVDPopWaitingQueue",
+  "verdict": "held",
+  "why": "never clears on the host and 2 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/fn_80070AC0.c",
+  "fn": "*",
+  "key": "alloc_blocks",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/fn_80070AC0.c",
+  "fn": "*",
+  "key": "fn_80070CF8",
+  "verdict": "held",
+  "why": "never clears on the host and 6 call site(s) were followed: 0 read first, 2 filled whole, 0 partly written, 0 untouched, 4 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "*",
+  "key": "fn_80026D70",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): mix.c channel accessor: returns &lbl_80176160[arg0->unk_18] after setting one field of that MIXChannel (an element of a static table)"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "*",
+  "key": "fn_80026D90",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): mix.c channel accessor: returns &lbl_80176160[arg0->unk_18] after setting `input` and `mode` of that MIXChannel (an element of a static table)"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "*",
+  "key": "fn_80026DD4",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): mix.c channel accessor over the static table lbl_80176160 (one field set, the element returned)"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "*",
+  "key": "fn_80026E04",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): mix.c channel accessor over the static table lbl_80176160 (one field set, the element returned)"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "*",
+  "key": "fn_80026E2C",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): mix.c channel accessor over the static table lbl_80176160 (one field set, the element returned)"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "*",
+  "key": "fn_80026E84",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): mix.c channel accessor over the static table lbl_80176160 (one field set, the element returned)"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "*",
+  "key": "fn_80026EAC",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): mix.c channel accessor over the static table lbl_80176160 (one field set, the element returned)"
+ },
+ {
+  "file": "src/dol/mix/mix.c",
+  "fn": "*",
+  "key": "fn_80026FB8",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): mix.c channel accessor over the static table lbl_80176160 (one field set, the element returned)"
+ },
+ {
+  "file": "src/dol/os/OSArena.c",
+  "fn": "*",
+  "key": "OSAllocFromArenaLo",
+  "verdict": "held",
+  "why": "never clears on the host and 6 call site(s) were followed: 1 read first, 0 filled whole, 0 partly written, 0 untouched, 5 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/os/OSArena.c",
+  "fn": "*",
+  "key": "OSAllocFromArenaHi",
+  "verdict": "held",
+  "why": "never clears on the host and 9 call site(s) were followed: 0 read first, 3 filled whole, 0 partly written, 0 untouched, 6 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/os/OSThread.c",
+  "fn": "*",
+  "key": "SelectThread",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): OSThread.c: the scheduler's choice of the next OSThread of RunQueue; returns an existing thread"
+ },
+ {
+  "file": "src/dol/printf.c",
+  "fn": "*",
+  "key": "float2str",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): a formatter: it writes into the caller's buffer `buff` and returns a pointer inside it; nothing is allocated"
+ },
+ {
+  "file": "src/dol/runtime/alloc.c",
+  "fn": "*",
+  "key": "fn_8007A1C0",
+  "verdict": "held",
+  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 1 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/runtime/alloc.c",
+  "fn": "*",
+  "key": "fn_8007A294",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/runtime/alloc.c",
+  "fn": "*",
+  "key": "fn_8007A440",
+  "verdict": "held",
+  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/dol/runtime/string.c",
+  "fn": "*",
+  "key": "strtok",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): a string tokenizer: it returns a pointer into the caller's own string and moves the saved cursor lbl_801A6644 along it; nothing is allocated"
+ },
+ {
+  "file": "src/rel/main_rel/_prolog_b.c",
+  "fn": "*",
+  "key": "fn_1_48B0",
+  "verdict": "held",
+  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/burner.c",
+  "fn": "*",
+  "key": "fn_1_986A4",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/load.c",
+  "fn": "*",
+  "key": "fn_1_45BF0",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b.c",
+  "fn": "*",
+  "key": "fn_1_7B2E8_center",
+  "verdict": "harmless",
+  "why": "not an allocator (shape match only): screen_effect_b.c: returns the host copy `fn_1_7B2E8_center_copy` it has just filled with the three big-endian floats; not an allocation"
+ },
+ {
+  "file": "src/rel/main_rel/sprite.c",
+  "fn": "*",
+  "key": "fn_1_4DE04",
+  "verdict": "held",
+  "why": "never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/sprite.c",
+  "fn": "*",
+  "key": "fn_1_4DF60",
+  "verdict": "held",
+  "why": "never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/fn_12_3DB8.c",
+  "fn": "*",
+  "key": "fn_12_48C4",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/mpv_cdec.c",
+  "fn": "*",
+  "key": "write_block",
+  "verdict": "held",
+  "why": "never clears on the host and 5 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 3 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdcre.c",
+  "fn": "*",
+  "key": "mwsfcre_Alloc",
+  "verdict": "held",
+  "why": "never clears on the host and 5 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 4 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdcre.c",
+  "fn": "*",
+  "key": "mwsfcre_MallocWk",
+  "verdict": "held",
+  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdcre.c",
+  "fn": "*",
+  "key": "mwsfcre_MallocX",
+  "verdict": "held",
+  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdcre.c",
+  "fn": "*",
+  "key": "fn_12_38340_mwsfcre_Alloc",
+  "verdict": "held",
+  "why": "never clears on the host and 2 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/mwsfdsfx.c",
+  "fn": "*",
+  "key": "fn_12_354BC",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 1 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/mwstm.c",
+  "fn": "*",
+  "key": "fn_12_34F84",
+  "verdict": "held",
+  "why": "never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/sfd_mpvf.c",
+  "fn": "*",
+  "key": "fn_12_2AB68",
+  "verdict": "held",
+  "why": "never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 2 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/movie_module/sfh_main.c",
+  "fn": "*",
+  "key": "fn_12_3310C",
+  "verdict": "held",
+  "why": "never clears on the host and 6 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 6 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/font_b_regional.c",
+  "fn": "*",
+  "key": "fn_1_4DE04",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/font_b_regional.c",
+  "fn": "*",
+  "key": "fn_1_4DF60",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/load_pal33_regional.c",
+  "fn": "*",
+  "key": "fn_1_45BF0",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/load.c (same body): never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/load_pal58k_regional.c",
+  "fn": "*",
+  "key": "fn_1_45BF0",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/load.c (same body): never clears on the host and 1 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 1 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b_pal34_regional.c",
+  "fn": "*",
+  "key": "fn_1_7B2E8_center",
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/screen_effect_b.c (same body): not an allocator (shape match only): screen_effect_b.c: returns the host copy `fn_1_7B2E8_center_copy` it has just filled with the three big-endian floats; not an allocation"
+ },
+ {
+  "file": "src/rel/main_rel/screen_effect_b_pal56w_regional.c",
+  "fn": "*",
+  "key": "fn_1_7B2E8_center",
+  "verdict": "harmless",
+  "why": "PAL/JP copy of src/rel/main_rel/screen_effect_b.c (same body): not an allocator (shape match only): screen_effect_b.c: returns the host copy `fn_1_7B2E8_center_copy` it has just filled with the three big-endian floats; not an allocation"
+ },
+ {
+  "file": "src/rel/main_rel/sprite_pal28_regional.c",
+  "fn": "*",
+  "key": "fn_1_4DE04",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/sprite_pal28_regional.c",
+  "fn": "*",
+  "key": "fn_1_4DF60",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/sprite_pal56w_regional.c",
+  "fn": "*",
+  "key": "fn_1_4DE04",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/sprite_pal56w_regional.c",
+  "fn": "*",
+  "key": "fn_1_4DF60",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/sprite_pal59w_regional.c",
+  "fn": "*",
+  "key": "fn_1_4DE04",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 0 call site(s) were followed: 0 read first, 0 filled whole, 0 partly written, 0 untouched, 0 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ },
+ {
+  "file": "src/rel/main_rel/sprite_pal59w_regional.c",
+  "fn": "*",
+  "key": "fn_1_4DF60",
+  "verdict": "held",
+  "why": "PAL/JP copy of src/rel/main_rel/sprite.c (same body): never clears on the host and 3 call site(s) were followed: 0 read first, 0 filled whole, 1 partly written, 0 untouched, 2 not followed (the block is stored, returned or handed to a callee with no verdict). No caller read-before-write was found, so no row is open; what the audit cannot judge is the part that leaves the function, and whether the memory this pool hands out is zero or deterministic at first use, which depends on the port's arena / heap (outside this tree). Listed, not cleared."
+ }
+]

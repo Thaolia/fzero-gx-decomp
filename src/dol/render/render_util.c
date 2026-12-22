@@ -441,6 +441,11 @@ void fn_800087F4(void *texture, RenderRect *rect) {
         color.r = 0xFF;
         color.g = 0;
         color.b = 0;
+#ifndef __MWERKS__
+        /* retail leaves `a` unwritten as well (stb of r, g, b only); fn_800736C0 stores all four bytes in the TEV colour cache, so on the
+           host the byte is stack garbage in game memory (two machines then differ) */
+        color.a = 0;
+#endif
         fn_800736C0(0, color);
         fn_800735C8(0, 0xC);
         fn_80073620(0, 0);

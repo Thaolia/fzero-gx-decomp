@@ -16,7 +16,7 @@ extent PAL gives it. This does, for the two kinds of host definition the PAL lin
 
 Host sizes come from `nm -P -g` of each file compiled with the port's flags (linkcheck.py's compile cache; the PAL files with the PAL defines, the
 fallback members with the USA ones). The retail extent is, in this order: the size of the dtk object of PAL's split (`build/GFZP01/<module>/obj`,
-`--pal-build`: a work copy has none, pass the main tree read-only) at the address symbols.txt gives the name (`dtk`); the `size:` of the PAL symbols.txt
+`--pal-build`: default this tree's build/GFZP01, else, in a work copy, the checkout its `orig` link points into, read only) at the address symbols.txt gives the name (`dtk`); the `size:` of the PAL symbols.txt
 line (`symbols`); the distance to the next symbol of that section (`next`: PAL lines carry no size, a missing symbol makes it too large, never too small).
 PAL reuses USA names at PAL addresses, so the name is the key; a host name with no PAL line may be given one in `palextent_known.json` `aliases`
 (`gxData` is PAL's `lbl_8017ACA0`: the dtk label of an object PAL's symbols.txt does not name). A name with no extent at all (no PAL line and no alias, the
@@ -557,6 +557,20 @@ def triage_of(known, row):
     return None
 
 
+def find_pal_build(root, version):
+    """build/<version> holding the dtk objects (`obj/`): the tree's own, else the checkout a work copy was made from (its `orig` link points into it; read only). None if neither."""
+    own = Path(root) / "build" / version
+    if (own / "obj").is_dir():
+        return own
+    try:
+        main = (Path(root) / "orig").resolve().parent
+    except OSError:
+        return None
+    if main != Path(root).resolve() and (main / "build" / version / "obj").is_dir():
+        return main / "build" / version
+    return None
+
+
 def row_key(r):
     return "%s|%s|%s" % (r["file"], r["name"], r["kind"])
 
@@ -693,6 +707,20 @@ def selftest():
         check("next basis", retail_extent("lbl_b", "main", t, None, {})["basis"], "next")
         check("last is unknown", retail_extent("lbl_c", "main", t, None, {}), None)
         check("alias size", retail_extent("gxData", "main", t, None, {"aliases": {"gxData": {"pal": "lbl_x", "addr": "0x80001000", "size": "0x5B0"}}})["size"], 0x5B0)
+    # a work copy has no dtk objects: its `orig` link names the checkout that has them (read only)
+    with tempfile.TemporaryDirectory() as tmp:
+        main_t, copy_t, lone = Path(tmp) / "main", Path(tmp) / "copy", Path(tmp) / "lone"
+        (main_t / "build/GFZP01/obj").mkdir(parents=True)
+        (main_t / "orig").mkdir()
+        copy_t.mkdir()
+        (copy_t / "orig").symlink_to(main_t / "orig")
+        (copy_t / "build/GFZP01").mkdir(parents=True)
+        (lone / "build/GFZP01").mkdir(parents=True)
+        check("pal-build: a copy without dtk objects reads its origin's", find_pal_build(copy_t, "GFZP01"), (main_t / "orig").resolve().parent / "build/GFZP01")
+        check("pal-build: the origin's own tree", find_pal_build(main_t, "GFZP01"), main_t / "build/GFZP01")
+        (copy_t / "build/GFZP01/obj").mkdir()
+        check("pal-build: a copy's own objects come first", find_pal_build(copy_t, "GFZP01"), copy_t / "build/GFZP01")
+        check("pal-build: none anywhere", find_pal_build(lone, "GFZP01"), None)
     # users: the reach past the host size
     text = [("a.c", "FZGX_OWNER(obj);\n#define F__obj (*(T *)(obj__fzgx_owner + 0x540))\n"), ("b.c", "x = obj__fzgx_offset_20;\n")]
     u = users_of("obj", text, 0x500)
@@ -706,7 +734,7 @@ def selftest():
              "#define F__a (*(V *)(obj__fzgx_owner + 0x500))\n#define F__b (*(u8 (*)[8])(obj__fzgx_owner + 0x10))\n#define F__c ((V *)(obj__fzgx_owner + 0x8))\n"
              "#define F__d (*(Nope *)(obj__fzgx_owner + 0x0))\n#define F__e (*(V *)obj__fzgx_owner)\n"
              "#define F__f (*(V (*)[2])(obj__fzgx_owner + 4 * sizeof(V)))\n")
-    views, bad = alias_views(atext)
+    views, _unparsed = alias_views(atext)      # not `bad`: rebinding it dropped every failure recorded above this line
     check("alias parse", [(v[0], v[1], v[2], v[4]) for v in views],
           [("F__a", "obj", "0x500", True), ("F__b", "obj", "0x10", True), ("F__c", "obj", "0x8", False), ("F__d", "obj", "0x0", True), ("F__e", "obj", "0", True),
            ("F__f", "obj", "4 * sizeof(V)", True)])
@@ -797,7 +825,7 @@ def main():
     ap.add_argument("--version", default="GFZP01")
     ap.add_argument("--module")
     ap.add_argument("--json")
-    ap.add_argument("--pal-build", help="build/GFZP01 of a tree that has the dtk objects (a work copy has none: the main tree, read-only)")
+    ap.add_argument("--pal-build", help="build/GFZP01 of a tree that has the dtk objects (default: this tree's, else the checkout this work copy was made from, read only)")
     ap.add_argument("--ownership", default="docs/pal_ownership_GFZP01.json")
     ap.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 4))
     ap.add_argument("--all", action="store_true", help="print the medium and low rows, alias-retail rows and the triaged ones")
@@ -807,8 +835,12 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    if a.pal_build is None and (ROOT / "build" / a.version / "obj").is_dir():
-        a.pal_build = str(ROOT / "build" / a.version)
+    if a.pal_build is None:
+        found = find_pal_build(ROOT, a.version)
+        if found:
+            a.pal_build = str(found)
+            if found != ROOT / "build" / a.version:
+                print("palextent_audit: no dtk objects in this tree: reading %s (read only)" % found, file=sys.stderr)
     rows, alias, counts, failed = run(a)
     open_rows = report(a, rows, alias, counts, failed)
     if a.json:

@@ -1,0 +1,82 @@
+{
+ "name": "lbl_801A9E48",
+ "about": "M1 (round 18, usalabel_audit): the PAL Pad host code named USA's lbl_801A6990 (the mask of channels to reset: PAL PADRead / PADReset / the inlined PADDisable use lbl_801A9E48, PAL's twin by the PADRead and PADReset rows of paltwin) and lbl_801A6994 (the sampling callback, PAL lbl_801A9E50). PAL has no object under the USA names, so the host arm now routes both names to the PAL objects, which dol/data/lbl_801A6990.c defines for PAL. The prelude models the link as it was: `lbl_801A6990` is an object of its own (the USA fallback member) beside the PAL object `lbl_801A9E48`; the run sets the PAL object as PAL retail would hold it (channel 1 flagged for reset), calls PADReset(0) and reads the PAL object back. The same names route the sampling callback (lbl_801A6994 -> lbl_801A9E50) and the PADRecalibrate result of OnReset_Pad (lbl_801A6998 -> lbl_801A9E54). The old text (--rev HEAD) clears the USA-named object and leaves the PAL object set. Not executed on hardware. The text runs to the header of PADRecalibrate, which the `cut` variant strips (the extraction takes whole lines, up to the first line that ends it). PADReset(0) takes the pending channels from the PAL object, clears it and starts the reset of channel 1 (lbl_801A64B4 = 1); with the USA-named object it finds nothing to reset (lbl_801A64B4 stays 32).",
+ "targets": [
+  {
+   "label": "pal57",
+   "file": "src/dol/pad/regional/Pad_pal57_r1.c",
+   "start": "^extern u32 lbl_801A698C;$",
+   "end": "^BOOL PADRecalibrate\\(u32 mask\\) \\{$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-D__declspec(x)=",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint16_t u16; typedef uint8_t u8; typedef int8_t s8; typedef uint64_t u64; typedef int BOOL;",
+   "typedef struct PADStatus { u16 button; s8 stickX; s8 stickY; s8 substickX; s8 substickY; u8 triggerLeft; u8 triggerRight; u8 analogA; u8 analogB; s8 err; } PADStatus;",
+   "typedef struct OSContext OSContext; typedef int __OSInterrupt; typedef struct OSResetFunctionInfo { int x; } OSResetFunctionInfo;",
+   "typedef void (*SPECCallback)(s32, PADStatus *, u32 *); typedef void (*PADSamplingCallback)(void); typedef void (*AIDCallback)();",
+   "#define lbl_801A697C__fzgx_offset_4 lbl_801A9E38"
+  ],
+  "globals": [
+   "const char *lbl_801A64B0; s32 lbl_801A64B4 = 32; u32 lbl_801A64B8, lbl_801A64BC, lbl_801A64C0; SPECCallback lbl_801A64C4; char lbl_801A64C8[4], lbl_801A64CC[4];",
+   "u32 lbl_801A6818; BOOL lbl_801A6978; u32 lbl_801A697C, lbl_801A9E38, lbl_801A6984, lbl_801A6988, lbl_801A698C;",
+   "u32 lbl_801A6990; /* the USA fallback member's object */",
+   "u32 lbl_801A9E48; PADSamplingCallback lbl_801A9E50; BOOL lbl_801A9E54; BOOL lbl_801A6998; PADSamplingCallback lbl_801A6994; AIDCallback lbl_801A69A4; OSResetFunctionInfo lbl_801245E0;",
+   "static u32 lbl_8015D0B0[4]; static PADStatus lbl_8015D0C0__fzgx_offset_0[4]; static u32 lbl_8015D0C0__fzgx_offset_30[4];",
+   "u32 __PADSpec; u8 GameChoice; u16 __OSWirelessPadFixMode;"
+  ],
+  "stubs": [
+   "int OSDisableInterrupts(void) { return 1; } void OSRestoreInterrupts(int e) {} void SIDisablePolling(u32 m) {} void SIEnablePolling(u32 m) {} void OSSetWirelessID(s32 c, u32 id) {}",
+   "void SIGetResponse(s32 c, void *d) {} void SISetCommand(s32 c, u32 cmd) {} int SIBusy(void) { return 0; } u32 SIGetType(s32 c) { return 0; } void SIGetTypeAsync(s32 c, void *cb) {}",
+   "int SITransfer(s32 c, void *o, u32 on, void *i, u32 inn, void *cb, u64 t) { return 1; } int SIIsChanBusy(s32 c) { return 0; } u32 SIGetStatus(s32 c) { return 0; } void SIRefreshSamplingRate(void) {}",
+   "void OSRegisterVersion(const char *v) {} void OSRegisterResetFunction(OSResetFunctionInfo *i) {} u64 OSGetTime(void) { return 0; } void PADSetSpec(u32 s);",
+   "void PADTypeAndStatusCallback(s32 chan, u32 type); static inline u32 __cntlzw(u32 v) { return v ? __builtin_clz(v) : 32; }"
+  ]
+ },
+ "main": [
+  "    lbl_801A9E48 = 0x40000000u; lbl_801A6990 = 0x40000000u;",
+  "    lbl_801A64B4 = 32; lbl_801A697C = 0; lbl_801A9E38 = 0; lbl_801A6988 = 0; lbl_801A698C = 0; lbl_801A64C0 = 0; lbl_801A6984 = 0;",
+  "    PADReset(0);",
+  "    printf(\"pal=%08x usa=%08x chan=%d\\n\", (unsigned)lbl_801A9E48, (unsigned)lbl_801A6990, (int)lbl_801A64B4);",
+  "    lbl_801A6994 = (PADSamplingCallback)(void (*)(void))PADReset; lbl_801A6998 = 7;",
+  "    printf(\"cb=%d flag=%d\\n\", lbl_801A9E50 != 0, (int)lbl_801A9E54);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "reset_clears_pal_mask",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "pal=00000000",
+     "chan=1",
+     "cb=1 flag=7"
+    ]
+   },
+   "variant": "cut"
+  }
+ ],
+ "variants": {
+  "cut": {
+   "strip": [
+    "__declspec\\(section \"\\.fzgxpool\"\\)\\nBOOL PADRecalibrate\\(u32 mask\\) \\{\\Z"
+   ]
+  }
+ }
+}

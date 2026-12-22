@@ -44,9 +44,21 @@ FZGX_OWNER(lbl_801A697C);
 extern u32 lbl_801A6984;
 extern u32 lbl_801A6988;
 extern u32 lbl_801A698C;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's words of USA's lbl_801A6990 (the mask of channels to reset: PAL PADRead / PADReset read lbl_801A9E48), lbl_801A6994 (the sampling callback: PAL
+ * PADSetSamplingCallback_Pad stores lbl_801A9E50) and lbl_801A6998 (the PADRecalibrate result of OnReset_Pad: PAL fn_8001E7AC stores lbl_801A9E54) are objects
+ * of their own, defined for the host by dol/data/lbl_801A6990.c; every PAL host user names them */
+extern u32 lbl_801A9E48;
+extern PADSamplingCallback lbl_801A9E50;
+extern BOOL lbl_801A9E54;
+#define lbl_801A6990 lbl_801A9E48
+#define lbl_801A6994 lbl_801A9E50
+#define lbl_801A6998 lbl_801A9E54
+#else
 extern u32 lbl_801A6990;
 extern PADSamplingCallback lbl_801A6994;
 extern BOOL lbl_801A6998;
+#endif
 extern AIDCallback lbl_801A69A4;
 extern OSResetFunctionInfo lbl_801245E0;
 

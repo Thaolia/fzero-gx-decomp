@@ -314,6 +314,7 @@ KEY_GUARD_OK = [
     ("stride", r".", "digits", "the literal of the call site (memset size, index step) is the finding"),
     ("numconv", r".", "digits", "the expression text of the site"),
     ("handle", r"^H-widen$", "digits", "the expression text of the site"),
+    ("narrow", r".", "digits", "the expression text of the site (`/ (8 * 1024)`): the key is the statement the triage entry judges"),
 ]
 _G_PATH = re.compile(r"(?<![\w/.-])(?:src|include|config|tools|build)/[\w./+-]+")
 _G_COUNT = re.compile(r"\b\d+ (?:hops?|calls?|sites?|casts?|reads?|callers?|uses?|accesses|entries|members?|leaf|leaves|"
@@ -1077,25 +1078,25 @@ NOT_WIRED = {
                         "reentry_triage.json; no adapter for auditall yet",
     "scaffold_audit.py": "run by hand (class 6/7, per-function copies); no adapter for auditall yet; the scaffolding is also reported by "
                          "lp64 X-copy / X-retail and decl",
-    "versionsize_audit.py": "run by hand (M-168, ~3 min): compiles every dol/data file for USA and PAL and lists the objects whose host size differs "
-                            "(a USA fallback member would size them for USA under PAL code); covered rows are named in versionsize_known.json; "
-                            "no adapter for auditall yet",
+    "versionsize_audit.py": "run by hand (M-168, r18): same-file USA/PAL host sizes of src/dol/data (--scope dol, ~12 s) and of the 715 REL USA fallback members "
+                            "(--scope rel, ~2 min), and with --retail (needs --pal-build <main tree>/build/GFZP01) the host definition the PAL link keeps against "
+                            "PAL's retail extent, merge test and retail asm reach (~1 min warm); rows are judged in versionsize_known.json; no adapter for auditall yet",
+    "ptrmask_audit.py": "run by hand (r18, class 68, M-165: a 32-bit address mask or constant applied to a pointer-width value, and the register or field it is stored in): "
+                        "`python3 tools/portable/ptrmask_audit.py --regional`, ~75 s warm / ~115 s cold at --jobs 8; exits 1 while a high or med row is open (0 on HEAD: 49 rows, "
+                        "31 harmless, 18 held in ptrmask_triage.json); no adapter for auditall yet",
+    "partinit_audit.py": "run by hand (r18, class 67, M-161: members of a local record that no statement writes, copied into persistent memory): "
+                         "`python3 tools/portable/partinit_audit.py --regional`, 2-4 min at --jobs 7; exits 1 while a row is open (0 on HEAD, partinit_triage.json is empty); "
+                         "witness partinit-M161; no adapter for auditall yet",
+    "alloczero_audit.py": "run by hand (r18, class 69, M-166 / M-170: an allocator that hands out memory as its last user left it): `python3 tools/portable/alloczero_audit.py "
+                          "--regional`, 20-60 s; exits 1 while a high or med row is open (0 on HEAD, 74 rows judged in alloczero_triage.json, 40 held allocators); "
+                          "witnesses alloczero-M170 / alloczero-M166; no adapter for auditall yet",
     "usabytes_audit.py": "run by hand (r16, residue of the USA fallback members): a comparison tool per data name (address, size, bytes, relocation "
                          "targets of the USA member against the PAL object), not a finding audit; needs the main tree's build/GFZP01 (--pal-build)",
-    "narrow_audit.py": "run by hand (r17, class 64, M-171: implicit narrowing of a pointer-width value): GCC -Wconversion of every file of the "
-                       "manifest, ~25-50 s at --jobs 8; all 665 rows on GFZP01 are judged in narrow_triage.json (--check-triage lists stale ones); "
-                       "witness narrow-M171 (script entry); no adapter for auditall yet",
-    "padcopy_audit.py": "run by hand (r17, class 65, M-169: whole-struct copy whose host-only padding the source never writes): exits 1 while a high or "
-                        "med row is open (0 on HEAD); the 14 held low rows are in padcopy_triage.json; no adapter for auditall yet, no witness entry",
-    "fallbackdiff_audit.py": "run by hand (r17, class 66, M-168 / M-171: a USA fallback member built with the USA defines under PAL code): compiles the "
-                             "188 files behind a weak USA fallback unit for USA and PAL (~40 s warm) and compares the objects symbol by symbol; only "
-                             "weak rows of member files count, covered rows are in fallbackdiff_known.json; witness fallbackdiff-M168; no adapter yet",
-    "palextent_audit.py": "run by hand (r17, class 66, M-168, ~3 min warm / ~4 min first run: ~4,500 compiles through linkcheck's cache; needs --pal-build "
-                          "with the dtk objects of GFZP01, which a work copy lacks): host size of every PAL data name (PAL files, arm files, USA fallback "
-                          "members) against PAL's retail extent, and FZGX_OWNER views past the host object; triage and aliases in palextent_known.json; "
+    "palextent_audit.py": "run by hand (r17, class 66, M-168, ~3 min warm / ~4 min first run: ~4,500 compiles through linkcheck's cache): host size of every PAL "
+                          "data name (PAL files, arm files, USA fallback members) against PAL's retail extent, and FZGX_OWNER views past the host object; "
+                          "the dtk objects of GFZP01 come from this tree's build/GFZP01 or, in a work copy, read only from the checkout its `orig` link "
+                          "points into (--pal-build overrides); triage and aliases in palextent_known.json; witness palextent-M168 (script entry); "
                           "no adapter for auditall yet",
-    "usalabel_audit.py": "run by hand (class 63, r15): a full scan takes ~14 min; 297 rows are judged in usalabel_triage.json (r17), 3 fixed and 3 held "
-                         "rows are left open on purpose; wire it (adapter text in the round-15 J1 report) once those six have a verdict",
 }
 # Files that the code of an audit names (`_reads.missing`) and that its cache fingerprint (DEPS) does not hold, with the reason that a run
 # of the audit does not read them: `--wiring` reports every other one, and an entry the code no longer reaches.
@@ -1106,6 +1107,8 @@ READS_OK = {
     ("gccsweep", "extsize_audit.py"): "linkcheck.py's --extsize path only: gccsweep loads linkcheck.py as a module and calls port_dir, "
                                       "load_probe_build, export_tree, game_flags and selection, never its main",
     ("deadcopy", "gccone.sh"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
+    ("usalabel", "gccone.sh"): "named in usalabel_audit.py's comments and error text only: it builds its include set itself, never runs the script",
+    ("narrow", "gccone.sh"): "named in narrow_audit.py's comments and error text only: it compiles with the include set of gccone.sh itself, never runs it",
     ("deadcopy", "regcheck.py"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
 }
 # Per-audit time limit (r720). An audit that loops (a libclang worker stuck on an aggregate initialiser, a GCC that never returns)
@@ -1308,6 +1311,89 @@ DEPS["splitcopy"] = ["splitcopy_triage.json", "version_manifest.py"]
 ORDER.insert(ORDER.index("stridemix") + 1, "splitcopy")
 _KEY_RULES.append(({"splitcopy"}, re.compile(r"^C-(?:alias|twin)$"), re.compile(r"\s*<-.*$"), ""))
 KEY_RULES.append(("splitcopy", r"^C-(?:alias|twin)$", r"\s*<-.*$", ""))
+
+# narrow / padcopy / fallbackdiff (classes 64-66, M-171 / M-169 / M-168, round 18): wired here, after TOOLS / DEPS / REGIONAL / ORDER / KEY_RULES exist.
+def ad_narrow(d):
+    """narrow_audit.py (class 64, M-171): a pointer-width value (`uptr`/`sptr`/`long`/`size_t`) converted to a 32-bit or narrower integer without a cast, from GCC's
+    -Wconversion. key = N-<class>|file|function|`DEST OP EXPR` (the tool's own row key; a repeat of one statement in a function carries ` #2`). high / med / low as the tool
+    ranks the row (`value`: strong or weak evidence of an address; `index`: a pointer difference); a row of narrow_triage.json and the `offset` class (a constant by
+    construction) are info. Evidence (strong/weak, defs, later reads) is in the tool's --json only."""
+    return [F("N-" + r["cls"], r["file"], r["fn"], r["key"], "info" if r.get("triage") else r["rank"], r.get("line")) for r in d]
+
+
+def ad_padcopy(d):
+    """padcopy_audit.py (class 65, M-169): a whole-struct copy (assignment, or memcpy of sizeof) whose type has host-only padding (LP64 holes retail does not have) and
+    whose source is a local record, a by-value parameter or a call result that nothing writes whole. key = P-copy|file|function|`T`: `source` -> `destination`.
+    high = the destination is a static object (directly, or through a pointer parameter that some caller feeds with a static), med = a pointer of unknown origin or a
+    parameter nobody feeds a static; low (memory behind a pointer of unknown origin) is info; a row of padcopy_triage.json is info. The tool exits 1 while a high or
+    med row is open (OK_RC)."""
+    sev = {"high": "high", "med": "med", "low": "info", "triaged": "info"}
+    return [F("P-copy", r["file"], r["fn"], "`%s`: `%s` -> `%s`" % (r["T"], r["src"], r["dst"]), sev[r["rank"]], r.get("line")) for r in d]
+
+
+def ad_fallbackdiff(d):
+    """fallbackdiff_audit.py (class 66, M-168): a source file behind a weak USA fallback unit that compiles to another host object for USA and for PAL. Only the rows the
+    PAL link takes from the USA-built member count (scope `weak`; the thousands of `built-for-PAL` and `pal-listed` rows are the arm files and the PAL-defined names, info
+    in the tool and not rows here). key = FB-weak|file|symbol|...: high = open, info = covered by a PAL-compiled definition (fallbackdiff_known.json). FB-nocompile =
+    a file that does not compile for one of the versions (high: the port could not build it either)."""
+    out = []
+    for f in d["results"]:
+        for r in f["rows"]:
+            if f["status"] == "nocompile":
+                out.append(F("FB-nocompile", f["file"], r["symbol"], "does not compile for USA or PAL <- %s" % r["cause"], "high"))
+            elif r["scope"] == "weak":
+                out.append(F("FB-weak", f["file"], r["symbol"], "weak USA fallback symbol differs between the USA and the PAL host object <- %s%s" % (
+                    r["cause"], "; covered by " + r["covered_by"] if r.get("covered_by") else ""), "info" if r.get("covered_by") else "high"))
+    return out
+
+
+TOOLS["narrow"] = ("narrow_audit.py", [], ad_narrow, None)
+DEPS["narrow"] = ["narrow_triage.json", "version_manifest.py", "portflags.py", "portflags.json"]
+OK_RC["narrow"] = (0, 1)         # exit 1 while an untriaged row is open
+ORDER.insert(ORDER.index("gccsweep") + 1, "narrow")
+TOOLS["padcopy"] = ("padcopy_audit.py", [], ad_padcopy, None)
+DEPS["padcopy"] = ["padcopy_triage.json"]
+OK_RC["padcopy"] = (0, 1)        # exit 1 while a high or med row is open
+REGIONAL.add("padcopy")
+ORDER.insert(ORDER.index("narrow") + 1, "padcopy")
+TOOLS["fallbackdiff"] = ("fallbackdiff_audit.py", [], ad_fallbackdiff, None)
+DEPS["fallbackdiff"] = ["fallbackdiff_known.json", "version_manifest.py", "portflags.py", "portflags.json"]
+OK_RC["fallbackdiff"] = (0, 1)   # exit 1 while a weak row is open
+ORDER.insert(ORDER.index("padcopy") + 1, "fallbackdiff")
+for _t in ("narrow", "padcopy", "fallbackdiff"):
+    _KEY_RULES.append(({_t}, re.compile(r"^(?:N-|P-copy|FB-)"), re.compile(r"\s*<-.*$"), ""))
+    KEY_RULES.append((_t, r"^(?:N-|P-copy|FB-)", r"\s*<-.*$", ""))
+
+# usalabel (class 63, round 15; font_b_regional.c:1511): wired round 18 after the six held / fixed rows got their verdicts.
+def ad_usalabel(d):
+    """usalabel_audit.py (class 63): a dtk address name of the USA build that a PAL fragment / PAL arm names in its host view, that PAL has no object of and that no file
+    of the PAL compile set defines (the port needs a --defsym). high = a use with a proved PAL candidate (twin / shift), med = a use without one (value / unresolved);
+    decl-only rows (low) are not reported. key = U-label|file|name|message without the candidate (witness: KEY_RULES); a row of usalabel_triage.json is info.
+    The tool exits 0 whatever the rows are."""
+    out = []
+    for r in d:
+        if r["rank"] not in ("high", "med"):
+            continue
+        sev = "info" if r.get("triaged") else r["rank"]
+        cand = ", ".join(c["name"] + ("+%#x" % c["addend_delta"] if c["addend_delta"] else "") for c in r["candidates"]) or "none"
+        out.append(F("U-label", "src/" + r["file"], r["name"], "USA label named in PAL host code <- PAL candidate %s (%s)" % (cand, r["verdict"]), sev, r.get("line")))
+    return out
+
+
+def _usalabel_root():
+    """The tree that holds build/GFZP01/config.json and the split objects (usalabel_audit.py --root): this one, else, in a work copy, the checkout its `orig` link
+    points into (read only; the tool writes nothing there)."""
+    for r in (ROOT, (ROOT / "orig").resolve().parent):
+        if (r / "build" / "GFZP01" / "config.json").exists():
+            return r
+    return ROOT
+
+
+TOOLS["usalabel"] = ("usalabel_audit.py", ["--root", str(_usalabel_root())], ad_usalabel, None)
+DEPS["usalabel"] = ["usalabel_triage.json", "version_manifest.py", "paltwin.py", "portflags.json"]
+ORDER.insert(0, "usalabel")      # ~14 min on a quiet machine: first, so that the pool is never waiting for it
+_KEY_RULES.append(({"usalabel"}, re.compile(r"^U-label$"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("usalabel", r"^U-label$", r"\s*<-.*$", ""))
 
 # stream S-proved rows name the regional fragment the buffer comes from (`src/rel/title/operation_regional.c`): a generated-path witness, not part of the finding (r810)
 _KEY_RULES.append(({"stream"}, re.compile(r"^S-"), re.compile(r"\s+src/rel/\S+_regional\.c"), ""))

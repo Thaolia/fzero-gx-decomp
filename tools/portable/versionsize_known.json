@@ -1,3 +1,19 @@
 {
- "gxData": "src/dol/gx/GXInit.c"
+ "gxData": "src/dol/gx/GXInit.c",
+ "retail": [
+  {
+   "file": "rel/option/_prolog_b_pal35_regional.c",
+   "fn": "lbl_4_bss_5618",
+   "key": "smaller-than-retail",
+   "verdict": "harmless",
+   "why": "a u8 flag (host 1 byte, USA's too). PAL's symbols.txt has lbl_4_bss_5618 at 0x5618 and lbl_4_bss_5628 at 0x5638, USA 0x5618 and 0x5628: the 0x20-byte extent (`.obj lbl_4_bss_5618 .skip 0x20` in the PAL dtk split, build/GFZP01/option/asm/auto_05_00000000_bss.s:61) holds USA's nine objects 5618..5624 (1+1+1+1+4+1+1+1+pad+4 = 0x10, each its own host definition in the same file, lines 1481-1489) and 0x10 bytes of PAL-only .bss. The retail PAL asm reaches the label once, `lis r3, lbl_4_bss_5618@ha; lbz r0, lbl_4_bss_5618@l(r3)` (offset 0, one byte; build/GFZP01/option/asm, text at 0xA404; no `lbl_4_bss_5618+N` anywhere), so no PAL code reaches the inserted bytes through this label. The host code agrees: `!= 0` (_prolog_b_pal28_regional.c:911), `= 1` (_prolog_b_pal35_regional.c:2214), one-byte sink (line 1544)"
+  },
+  {
+   "file": "rel/winning/winning_pal34s_regional.c",
+   "fn": "lbl_15_bss_154",
+   "key": "smaller-than-retail",
+   "verdict": "harmless",
+   "why": "an s16 index (host 2 bytes, USA's too). PAL's extent 0x384 (`.obj lbl_15_bss_154 .skip 0x384`, build/GFZP01/winning/asm/auto_05_00000000_bss.s:90) = 0x4D8 (lbl_15_bss_3F8 in PAL) - 0x154 = 2 + 2 pad + 7 rows * 128 (0x380): the growth is lbl_15_bss_158, whose PAL rows are 128 bytes against USA's 96 (7 * 96 = 0x2A0; the 0xE0 difference is 7 * 32). The retail PAL asm reaches lbl_15_bss_154 once, `lis r3, lbl_15_bss_154@ha; sth r0, lbl_15_bss_154@l(r3)` (offset 0, fn_15_4568), no `lbl_15_bss_154+N`. winning.c keeps PAL's 128-byte rows for the host under another name (`winning_pal_rows`, RESULT_LABEL_SIZE 50, comment at winning.c:236); the 96-byte lbl_15_bss_158 is defined by this fragment (pal_ownership: one definer, `referenced_by` 0) and by winning_pal46/64w_regional.c, and the PAL fragments name it only in declarations and a one-byte sink (`*(u8 *)&`, pal46:816, pal64w:570); winning.c's own uses are renamed to `winning_pal_rows` by the PAL arm (#define at winning.c:240). lbl_15_bss_154 itself is assigned and compared as a scalar (winning.c:2562, 2916-2938; winning_pal64w_regional.c:2029)"
+  }
+ ]
 }
