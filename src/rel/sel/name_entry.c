@@ -580,8 +580,11 @@ v1 = (fn_10_23990_u32)state_value >> 31;
 v1 = v1 + state_value;
 state_value = (fn_10_23990_u32)v3 >> 2;
 v1 >>= 1;
+#ifdef __MWERKS__
 v3 = (fn_10_23990_u32)&loc_14;
+#endif
 v2 = v1 - state_value;
+#ifdef __MWERKS__
 state_value = (fn_10_23990_u32)p_lbl_1_rodata_26F8 - 4;
 for (v21 = 11; v21 != 0; v21--) {
 v1 = *(fn_10_23990_u32 *)((fn_10_23990_u8 *)state_value + 4);
@@ -591,6 +594,10 @@ state_value += 8;
 *(fn_10_23990_u32 *)((fn_10_23990_u8 *)v3 + 8) = v22;
 v3 += 8;
 }
+#else
+/* retail's word loop writes 0x58 bytes from &loc_14 + 4, which is loc_18 only in retail's frame */
+loc_18 = *(FontDrawPacket *)(&lbl_1_rodata_26F8);
+#endif
 loc_18.image = (u32)v15;
 v3 = *(fn_10_23990_u8 *)((fn_10_23990_u8 *)arg0 + 1);
 v1 = (fn_10_23990_s8)v3;

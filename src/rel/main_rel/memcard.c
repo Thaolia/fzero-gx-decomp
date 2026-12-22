@@ -8257,6 +8257,10 @@ rec = (McFile *)ctx->unk_24->unk_DC + ctx->unk_2D - 1;
             UnkHdr10_1_B277C hdr10;
 
             fn_1_AAB98_Obj *w = ctx->unk_24;
+#ifndef __MWERKS__
+            /* buf8 is filled only when rec->info was set, and copied into the new block either way */
+            __builtin_memset(&buf8, 0, sizeof buf8);
+#endif
             switch (w->unk_4) {
             case -128:
             case -6:
