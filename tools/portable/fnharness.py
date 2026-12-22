@@ -403,7 +403,11 @@ def selftest(root):
             ("fn_8000613C", 2, "the glyph block is cleared on the host before fn_8000D1F0 ORs the glyph into it"),
             ("lbl_8_data_318", 2, "the PAL scene table names fn_8_1400 in the intro slot, in title.c and in the fragment"),
             ("lbl_8_data_62D0", 1, "the title text table is defined once for the PAL host, by title_pal46_regional.c"),
-            ("fn_80021BB0", 2, "the PAL host loads PAL's 7,872-byte DSP image lbl_80128B00, not USA's lbl_80126240")):
+            ("fn_80021BB0", 2, "the PAL host loads PAL's 7,872-byte DSP image lbl_80128B00, not USA's lbl_80126240"),
+            ("fn_1_F79C8", 8, "the PAL host restores the language the save holds (byte 0..4), and ignores a byte above 4"),
+            ("lbl_17_data_6445C", 9, "the PAL host's 0x98-byte object holds PAL's fallback file name falcon_int_e.bin"),
+            ("lbl_1_data_418D4", 6, "the six cells of the PAL language table are PAL's texts (English, German, French, Spanish, Italian, Japanese)"),
+            ("lbl_1_data_42018", 24, "the 15 difficulty-name objects of lbl_1_rodata_90F0 hold PAL's text")):
         fx = FIXTURES / (name + ".json")
         try:
             res = run_spec(load_spec(fx), root)

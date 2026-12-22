@@ -190,12 +190,27 @@ s32 fn_1_F7954(void) {
     fn_1_F85A0(&lbl_1_bss_7F0C0, workspace);
     return 1;
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern s32 lbl_801A66B4;
+extern void fn_1_A08(s32 language);
+#endif
 #if !FZGX_IN(5)
 __declspec(section ".fzgxpool")
 #endif
 void fn_1_F79C8(void) {
     fn_1_F8918(&lbl_1_bss_718E0.pad_1A2[0x1e], (u8 *)&lbl_1_bss_7F0C0);
     lbl_1_bss_84420 = (uptr)((u8 *)&lbl_1_bss_7F0C0 + 0x4b5c);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    {
+        /* PAL restores the language the save holds (byte 0x86 of the save block) through fn_1_A08; retail passes the byte unchecked, so a save with a
+           value above 4 indexes the language tables past their end. The host takes only 0..4 and treats anything else as no language to restore. */
+        u8 saved = ((u8 *)lbl_1_bss_84420)[0x86];
+
+        if (saved <= 4 && (s32)saved != lbl_801A66B4) {
+            fn_1_A08(saved);
+        }
+    }
+#endif
     lbl_1_data_414[0] = 0xffff;
 }
 extern void fn_1_F7B2C(void);

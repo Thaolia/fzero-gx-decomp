@@ -1,0 +1,175 @@
+{
+ "name": "lbl_17_data_6445C",
+ "about": "K7 (round 20): the interview file-name table lbl_17_data_6445C is 0x98 bytes in PAL retail (USA 0x8C) and its fallback file name at +0x68 is \"falcon_int_e.bin\" (USA \"falcon_int.bin\"); fn_17_72C0 opens it when the language file <name>_int_<lang>.bin is missing. The PAL host linked the weak USA member, so it tried the USA name. The prelude models the member as usa_member (the weak undefined reference in the old text); the new text is the host-only PAL definition at the end of interview.c (label lbl_17_data_6445C, 0x98 bytes of retail). The runs read, as C strings, every offset the host reads (+0 strcmp, 0x08 .. 0x58 the sprintf formats, +0x68 the fallback) and compare with PAL retail; the old text fails at +0x68 only (the other offsets are equal in both). Not executed on hardware.",
+ "targets": [
+  {
+   "label": "interview_6445C",
+   "file": "src/rel/interview/interview.c",
+   "start": "^/\\* fzgx:end fn_17_9314 \\*/$",
+   "end": "^(#endif)?$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-no-pie",
+  "-fno-pie",
+  "-D__declspec(x)=",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [],
+  "globals": [
+   "extern char lbl_17_data_6445C[] __attribute__((weak));",
+   "static const char usa_member[0x8C] = \"int_50\\000\\000dlg\\000%s_int.bin\\000\\000%s_int_e.bin\\000\\000\\000\\000%s_int_g.bin\\000\\000\\000\\000%s_int_f.bin\\000\\000\\000\\000%s_int_s.bin\\000\\000\\000\\000%s_int_i.bin\\000\\000\\000\\000falcon_int.bin\\000\\000%s\\000\\000%s!!\\n\\000\\000\\000%s!!\\000\\000\\000\\000\";",
+   "static const char pal_retail[0x98] = \"int_50\\000\\000dlg\\000%s_int.bin\\000\\000%s_int_e.bin\\000\\000\\000\\000%s_int_g.bin\\000\\000\\000\\000%s_int_f.bin\\000\\000\\000\\000%s_int_s.bin\\000\\000\\000\\000%s_int_i.bin\\000\\000\\000\\000falcon_int_e.bin\\000\\000\\000\\000%s\\000\\000%s%s\\000\\000\\000\\000\\241\\241%s!!\\n\\000%s!!\\n\\000\\000\\000\";"
+  ],
+  "stubs": []
+ },
+ "main": [
+  "int off = (int)strtol(argv[1], 0, 0);",
+  "/* fn_17_72C0: fn_1_45730((char *)(IV_DATA(base, 0x44c4)), &file) = lbl_17_data_6445C + 0x68, the file name tried when the language file is missing; the strcmp of interview.c:145044 reads +0 */",
+  "const char *obj = lbl_17_data_6445C ? (const char *)lbl_17_data_6445C : (const char *)usa_member;",
+  "const char *want = (const char *)pal_retail;",
+  "printf(\"+0x%02x: [%s] %s\\n\", off, obj + off, strcmp(obj + off, want + off) == 0 ? \"equals PAL retail\" : \"DIFFERS from PAL retail\");",
+  "return 0;"
+ ],
+ "runs": [
+  {
+   "name": "offset_00",
+   "args": [
+    "0x0"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "offset_08",
+   "args": [
+    "0x8"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "offset_0c",
+   "args": [
+    "0xc"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "offset_18",
+   "args": [
+    "0x18"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "offset_28",
+   "args": [
+    "0x28"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "offset_38",
+   "args": [
+    "0x38"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "offset_48",
+   "args": [
+    "0x48"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "offset_58",
+   "args": [
+    "0x58"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "offset_68",
+   "args": [
+    "0x68"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "name": "fn_1_F79C8",
+ "about": "K7 (round 20): PAL's fn_1_F79C8 (the save-load step of the spline block) ends by restoring the language the save holds: `lbz r3, 0x86(r5); cmpw r3, lbl_801A66B4; beq; bl fn_1_A08` (retail 0xF7F10, the byte is passed unchecked). The host copy lacked the call, so a German save opened in English; the PAL arm calls fn_1_A08 for a byte 0..4 that differs from the current language and ignores a byte above 4 (the old retail form would index the language tables past their end: the `unchecked` run shows it). The old text (--rev HEAD) has no call, so the runs `restore_*` fail on it. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "spline_d_b_pal47k",
+   "file": "src/rel/main_rel/spline_d_b_pal47k_regional.c",
+   "start": "^void fn_1_F79C8\\(void\\) \\{$",
+   "end": "^\\}$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-D__declspec(x)=",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef uint16_t u16; typedef int32_t s32; typedef uint32_t u32; typedef uintptr_t uptr;",
+   "struct { u8 pad_0[0x1A2]; u8 pad_1A2[0x400]; } lbl_1_bss_718E0;"
+  ],
+  "globals": [
+   "static u8 lbl_1_bss_7F0C0[0x4B5C + 0x100];",
+   "static uptr lbl_1_bss_84420;",
+   "static u16 lbl_1_data_414[2];",
+   "static s32 lbl_801A66B4;",
+   "static int saved_byte, a08_calls, a08_last;"
+  ],
+  "stubs": [
+   "static void fn_1_F8918(void *src, void *dst) { (void)src; ((u8 *)dst)[0x4B5C + 0x86] = (u8)saved_byte; }",
+   "void fn_1_A08(s32 language) { a08_calls++; a08_last = language; lbl_801A66B4 = language; }"
+  ]
+ },
+ "main": [
+  "saved_byte = atoi(argv[1]);",
+  "lbl_801A66B4 = atoi(argv[2]);",
+  "fn_1_F79C8();",
+  "printf(\"a08 calls=%d last=%d language=%d marker=%04x\\n\", a08_calls, a08_last, (int)lbl_801A66B4, (unsigned)lbl_1_data_414[0]);",
+  "return 0;"
+ ],
+ "variants": {
+  "retail_unchecked": {
+   "strip": [
+    "saved <= 4 && "
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "restore_german",
+   "args": [
+    "1",
+    "0"
+   ],
+   "expect": {
+    "stdout": [
+     "a08 calls=1 last=1 language=1"
+    ]
+   }
+  },
+  {
+   "name": "restore_italian",
+   "args": [
+    "4",
+    "2"
+   ],
+   "expect": {
+    "stdout": [
+     "a08 calls=1 last=4 language=4"
+    ]
+   }
+  },
+  {
+   "name": "restore_english",
+   "args": [
+    "0",
+    "3"
+   ],
+   "expect": {
+    "stdout": [
+     "a08 calls=1 last=0 language=0"
+    ]
+   }
+  },
+  {
+   "name": "same_language_no_call",
+   "args": [
+    "2",
+    "2"
+   ],
+   "expect": {
+    "stdout": [
+     "a08 calls=0"
+    ]
+   }
+  },
+  {
+   "name": "byte_above_4_ignored",
+   "args": [
+    "200",
+    "0"
+   ],
+   "expect": {
+    "stdout": [
+     "a08 calls=0 last=0 language=0"
+    ]
+   }
+  },
+  {
+   "name": "byte_5_ignored",
+   "args": [
+    "5",
+    "1"
+   ],
+   "expect": {
+    "stdout": [
+     "a08 calls=0 last=0 language=1"
+    ]
+   }
+  },
+  {
+   "name": "unchecked_retail_form_passes_200",
+   "variant": "retail_unchecked",
+   "args": [
+    "200",
+    "0"
+   ],
+   "expect": {
+    "stdout": [
+     "a08 calls=1 last=200 language=200"
+    ]
+   }
+  },
+  {
+   "name": "marker_kept",
+   "args": [
+    "0",
+    "0"
+   ],
+   "expect": {
+    "stdout": [
+     "marker=ffff"
+    ]
+   }
+  }
+ ]
+}

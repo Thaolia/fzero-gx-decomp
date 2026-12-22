@@ -1,0 +1,110 @@
+{
+ "notes": "PAL main_rel fn_1_F79C8 (retail 0xF7F10): decode the save block (fn_1_F8918 into lbl_1_bss_7F0C0), point lbl_1_bss_84420 at +0x4B5C of it, restore the language the save holds (byte 0x86 of that block: `lbz r3, 0x86(r5); cmpw r3, lbl_801A66B4; beq; bl fn_1_A08`), set lbl_1_data_414[0] = 0xFFFF. The cases keep the byte 0..4: the host deliberately ignores a byte above 4 (retail would pass it unchecked), which this spec does not cover",
+ "function": {
+  "host": "fn_1_F79C8",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "saved": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cur": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "objects": {
+  "lbl_1_bss_718E0": {
+   "module": "main_rel",
+   "size": 22000,
+   "define": true,
+   "fields": {}
+  },
+  "lbl_1_bss_7F0C0": {
+   "module": "main_rel",
+   "size": 21344,
+   "fields": {
+    "save_lang": {
+     "off": 19426,
+     "kind": "u8",
+     "host": "((u8 *)&$)[19426]"
+    }
+   }
+  },
+  "lbl_1_bss_84420": {
+   "module": "main_rel",
+   "size": 4,
+   "fields": {
+    "p": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "(void *)$"
+    }
+   }
+  },
+  "lbl_801A66B4": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_1_data_414": {
+   "module": "main_rel",
+   "size": 72,
+   "fields": {
+    "w0": {
+     "off": 0,
+     "kind": "u16",
+     "host": "$[0]"
+    }
+   },
+   "define": true
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_1_bss_7F0C0",
+   "field": "save_lang",
+   "value": "$saved"
+  },
+  {
+   "object": "lbl_801A66B4",
+   "field": "v",
+   "value": "$cur"
+  }
+ ],
+ "callees": {
+  "fn_1_F8918": {
+   "module": "main_rel",
+   "args": [
+    "ptr",
+    "ptr"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_1_F8918(u8 *src, u8 *dst)"
+  },
+  "fn_1_A08": {
+   "module": "main_rel",
+   "args": [
+    "s32"
+   ],
+   "ret": "void"
+  }
+ }
+}

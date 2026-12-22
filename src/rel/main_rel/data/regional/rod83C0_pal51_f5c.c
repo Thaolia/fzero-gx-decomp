@@ -402,6 +402,26 @@ extern u8 lbl_1_data_42030[];
 extern u8 lbl_1_data_42088[];
 extern u8 lbl_1_data_420D0[];
 extern u8 lbl_1_data_42118[];
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* Host only. The difficulty names that lbl_1_rodata_90F0 points at are USA's English-plus-suffix placeholders ("Novice SPA", "Standard GER") in the weak USA member
+   lbl_1_data_41EC8.c; PAL retail holds the real German / French / Spanish / Italian words at the same names (PAL .data 0x4BEC4..0x4BFB1, bytes of retail, each object is
+   its string and the NUL). The eight cells that are the same text in both versions (the English words, the Japanese words, lbl_1_data_42118) stay with the member. */
+char lbl_1_data_42000[11] __attribute__((aligned(4))) = "Einsteiger";  /* PAL 0x4bec4 */
+char lbl_1_data_4200C[9] __attribute__((aligned(4))) = "DEBUTANT";  /* PAL 0x4bed0 */
+char lbl_1_data_42018[13] __attribute__((aligned(4))) = "principiante";  /* PAL 0x4bedc */
+char lbl_1_data_42024[13] __attribute__((aligned(4))) = "Principiante";  /* PAL 0x4beec */
+char lbl_1_data_42048[18] __attribute__((aligned(4))) = "Fortgeschrittener";  /* PAL 0x4bf14 */
+char lbl_1_data_42058[9] __attribute__((aligned(4))) = "STANDART";  /* PAL 0x4bf28 */
+char lbl_1_data_42068[7] __attribute__((aligned(4))) = "normal";  /* PAL 0x4bf34 */
+char lbl_1_data_420A0[6] __attribute__((aligned(4))) = "Profi";  /* PAL 0x4bf54 */
+char lbl_1_data_420AC[7] __attribute__((aligned(4))) = "EXPERT";  /* PAL 0x4bf5c */
+char lbl_1_data_420B8[8] __attribute__((aligned(4))) = "experto";  /* PAL 0x4bf64 */
+char lbl_1_data_420C4[8] __attribute__((aligned(4))) = "Esperto";  /* PAL 0x4bf6c */
+char lbl_1_data_420E8[11] __attribute__((aligned(4))) = "Experte(n)";  /* PAL 0x4bf8c */
+char lbl_1_data_420F4[7] __attribute__((aligned(4))) = "MAITRE";  /* PAL 0x4bf98 */
+char lbl_1_data_42100[8] __attribute__((aligned(4))) = "campe\363n";  /* PAL 0x4bfa0 */
+char lbl_1_data_4210C[9] __attribute__((aligned(4))) = "Campione";  /* PAL 0x4bfa8 */
+#endif
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const Data_lbl_1_rodata_90F0 lbl_1_rodata_90F0 __attribute__((aligned(8))) = {
     (u8 *)&lbl_1_data_41FF8,

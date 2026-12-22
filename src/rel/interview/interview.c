@@ -147663,3 +147663,12 @@ void fn_17_9314(const char *text) {
     }
 }
 /* fzgx:end fn_17_9314 */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL's lbl_17_data_6445C is 0x98 bytes against USA's 0x8C: the file name fn_17_72C0 opens when the language file is missing is "falcon_int_e.bin" (USA
+   "falcon_int.bin"), and the format strings after it sit 4 bytes later. Bytes of retail (PAL .data 0x6682C). The host reads this object at +0 (strcmp)
+   and at 0x08..0x68 (IV_DATA 0x4464..0x44c4), all equal to USA's bytes except +0x68, and never past +0x78; the label gives the PAL size to the object the
+   weak USA member also defines (interview.h declares USA's 0x8C). */
+char fzgx_iv_pal_6445C[0x98] __asm__("lbl_17_data_6445C") =
+    "int_50\000\000dlg\000%s_int.bin\000\000%s_int_e.bin\000\000\000\000%s_int_g.bin\000\000\000\000%s_int_f.bin\000\000\000\000"
+    "%s_int_s.bin\000\000\000\000%s_int_i.bin\000\000\000\000falcon_int_e.bin\000\000\000\000%s\000\000%s%s\000\000\000\000\241\241%s!!\n\000%s!!\n\000\000\000";
+#endif

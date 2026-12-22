@@ -1,0 +1,409 @@
+{
+ "name": "lbl_1_data_42018",
+ "about": "K7 (round 20): the 24 cells of lbl_1_rodata_90F0 (difficulty names x six languages, `rod83C0_pal51_f5c.c`) point at USA-named objects; 15 of them were the weak USA member's placeholders (\"Novice SPA\", \"Novice ITA\", \"Standard GER\", ... from lbl_1_data_41EC8.c) while PAL retail has \"principiante\", \"Principiante\", \"Fortgeschrittener\", ... (PAL .data 0x4BEC4..0x4BFB1). The prelude models the member (usa_member[], weak undefined references in the old text: the PAL host would link the member); the new text defines the 15 objects (host-only arm). The run reads cell i of the real table the way a reader does and compares the string with PAL retail's bytes (dumped from the dtk object). Old text (--rev HEAD): the 15 cells print the placeholders and fail, the 9 equal cells pass (so the run proves both that equal cells stay with the member and that only differing ones were redefined). Not executed on hardware.",
+ "targets": [
+  {
+   "label": "rod83C0_pal51_f5c",
+   "file": "src/rel/main_rel/data/regional/rod83C0_pal51_f5c.c",
+   "start": "^extern char lbl_1_data_41FF8\\[\\];$",
+   "end": "^#pragma explicit_zero_data reset$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-no-pie",
+  "-fno-pie",
+  "-D__declspec(x)=",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef uint32_t u32;",
+   "typedef struct { u8 *p[24]; } Data_lbl_1_rodata_90F0;"
+  ],
+  "globals": [
+   "extern char lbl_1_data_41FF8[] __attribute__((weak));",
+   "extern char lbl_1_data_42000[] __attribute__((weak));",
+   "extern char lbl_1_data_4200C[] __attribute__((weak));",
+   "extern char lbl_1_data_42018[] __attribute__((weak));",
+   "extern char lbl_1_data_42024[] __attribute__((weak));",
+   "extern u8 lbl_1_data_42030[] __attribute__((weak));",
+   "extern char lbl_1_data_4203C[] __attribute__((weak));",
+   "extern char lbl_1_data_42048[] __attribute__((weak));",
+   "extern char lbl_1_data_42058[] __attribute__((weak));",
+   "extern char lbl_1_data_42068[] __attribute__((weak));",
+   "extern u8 lbl_1_data_42088[] __attribute__((weak));",
+   "extern char lbl_1_data_42098[] __attribute__((weak));",
+   "extern char lbl_1_data_420A0[] __attribute__((weak));",
+   "extern char lbl_1_data_420AC[] __attribute__((weak));",
+   "extern char lbl_1_data_420B8[] __attribute__((weak));",
+   "extern char lbl_1_data_420C4[] __attribute__((weak));",
+   "extern u8 lbl_1_data_420D0[] __attribute__((weak));",
+   "extern char lbl_1_data_420E0[] __attribute__((weak));",
+   "extern char lbl_1_data_420E8[] __attribute__((weak));",
+   "extern char lbl_1_data_420F4[] __attribute__((weak));",
+   "extern char lbl_1_data_42100[] __attribute__((weak));",
+   "extern char lbl_1_data_4210C[] __attribute__((weak));",
+   "extern u8 lbl_1_data_42118[] __attribute__((weak));",
+   "static const char *usa_member[24] = { \"Novice\", \"Novice GER\", \"Novice FRA\", \"Novice SPA\", \"Novice ITA\", \"\\203m\\201[\\203r\\203X\", \"Standard\", \"Standard GER\", \"Standard FRA\", \"Standard SPA\", \"Standard\", \"\\203X\\203^\\203\\223\\203_\\201[\\203h\", \"Expert\", \"Expert GER\", \"Expert FRA\", \"Expert SPA\", \"Expert ITA\", \"\\203G\\203L\\203X\\203p\\201[\\203g\", \"Master\", \"Master GER\", \"Master FRA\", \"Master SPA\", \"Master ITA\", \"\\203}\\203X\\203^\\201[\" };",
+   "static const char *retail[24] = { \"Novice\", \"Einsteiger\", \"DEBUTANT\", \"principiante\", \"Principiante\", \"\\203m\\201[\\203r\\203X\", \"Standard\", \"Fortgeschrittener\", \"STANDART\", \"normal\", \"Standard\", \"\\203X\\203^\\203\\223\\203_\\201[\\203h\", \"Expert\", \"Profi\", \"EXPERT\", \"experto\", \"Esperto\", \"\\203G\\203L\\203X\\203p\\201[\\203g\", \"Master\", \"Experte(n)\", \"MAITRE\", \"campe\\363n\", \"Campione\", \"\\203}\\203X\\203^\\201[\" };"
+  ],
+  "stubs": []
+ },
+ "main": [
+  "int i = atoi(argv[1]);",
+  "/* the reader: a language-dependent difficulty name is the C string lbl_1_rodata_90F0 cell i points at (the weak USA member answers where the host defines no PAL object) */",
+  "const char *shown = lbl_1_rodata_90F0.p[i] ? (const char *)lbl_1_rodata_90F0.p[i] : usa_member[i];",
+  "printf(\"cell %d: [%s] %s\\n\", i, shown, strcmp(shown, retail[i]) == 0 ? \"equals PAL retail\" : \"DIFFERS from PAL retail\");",
+  "return 0;"
+ ],
+ "runs": [
+  {
+   "name": "cell_00_41FF8",
+   "args": [
+    "0"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_01_42000",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_02_4200C",
+   "args": [
+    "2"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_03_42018",
+   "args": [
+    "3"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_04_42024",
+   "args": [
+    "4"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_05_42030",
+   "args": [
+    "5"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_06_4203C",
+   "args": [
+    "6"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_07_42048",
+   "args": [
+    "7"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_08_42058",
+   "args": [
+    "8"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_09_42068",
+   "args": [
+    "9"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_10_4203C",
+   "args": [
+    "10"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_11_42088",
+   "args": [
+    "11"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_12_42098",
+   "args": [
+    "12"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_13_420A0",
+   "args": [
+    "13"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_14_420AC",
+   "args": [
+    "14"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_15_420B8",
+   "args": [
+    "15"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_16_420C4",
+   "args": [
+    "16"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_17_420D0",
+   "args": [
+    "17"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_18_420E0",
+   "args": [
+    "18"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_19_420E8",
+   "args": [
+    "19"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_20_420F4",
+   "args": [
+    "20"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_21_42100",
+   "args": [
+    "21"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_22_4210C",
+   "args": [
+    "22"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_23_42118",
+   "args": [
+    "23"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  }
+ ]
+}

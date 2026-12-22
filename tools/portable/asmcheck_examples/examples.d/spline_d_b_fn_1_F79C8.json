@@ -1,0 +1,55 @@
+{
+ "name": "spline_d_b_fn_1_F79C8",
+ "about": "PAL main_rel fn_1_F79C8 (save load step): decode the save block, point lbl_1_bss_84420 at +0x4B5C of it, restore the language the save holds through fn_1_A08 when it differs from the current one, set lbl_1_data_414[0] = 0xFFFF. Host arm: the byte is taken only when it is 0..4",
+ "function": "fn_1_F79C8",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/spline_d_b_pal47k_regional.c",
+ "spec": "spline_d_b_fn_1_F79C8.json",
+ "mutations": [
+  {
+   "name": "no_restore",
+   "replace": [
+    [
+     "        if (saved <= 4 && (s32)saved != lbl_801A66B4) {\n            fn_1_A08(saved);\n        }",
+     "        if (0) {\n            fn_1_A08(saved);\n        }"
+    ]
+   ]
+  },
+  {
+   "name": "always_call",
+   "replace": [
+    [
+     "        if (saved <= 4 && (s32)saved != lbl_801A66B4) {",
+     "        if (saved <= 4) {"
+    ]
+   ]
+  },
+  {
+   "name": "bound_3",
+   "replace": [
+    [
+     "saved <= 4 &&",
+     "saved <= 3 &&"
+    ]
+   ]
+  },
+  {
+   "name": "wrong_offset",
+   "replace": [
+    [
+     "((u8 *)lbl_1_bss_84420)[0x86]",
+     "((u8 *)lbl_1_bss_84420)[0x85]"
+    ]
+   ]
+  },
+  {
+   "name": "marker_lost",
+   "replace": [
+    [
+     "lbl_1_data_414[0] = 0xffff;",
+     "lbl_1_data_414[0] = 0xfffe;"
+    ]
+   ]
+  }
+ ]
+}

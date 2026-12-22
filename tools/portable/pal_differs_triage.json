@@ -1439,10 +1439,10 @@
   "module": "main_rel",
   "pal": "fn_1_1324C4",
   "usa": "fn_1_1324C4",
-  "verdict": "held",
-  "why": "The code is equal to USA (paltwin: retail instruction text equal); the one real finding is DATA: the 6-pointer language table lbl_1_data_418D4 (PAL .data 0x4AAFC) reads PAL strings. USA: English, then the same Japanese line five times; PAL: English, German, French, Spanish, Italian, Japanese. The host reads the USA table (the text-cell class of M-160). Missing: a PAL data fragment for the six strings (USA object lbl_1_data_416B8 +0x204.. is PAL +0x214..) that does not give the PAL link a second definer of lbl_1_data_418D4 / 416B8.",
-  "evidence": "paltwin main_rel --diff fn_1_1324C4: 0 operand rows, 1 pool-value row (lwzx r3,r3,r0 over lbl_1_data_418D4, first difference at +0x8: &lbl_1_data_416B8+0x204 -> +0x214). Strings read through the six pointers of both retail files: [0] 'Please wait a moment. ' / 'Please wait a moment.', [1] JP / 'Bitte warten!', [2] JP / 'Veuillez patienter un instant.', [3] JP / 'Espera un momento.', [4] JP / 'Un momento per favore.', [5] JP / the JP line.",
-  "round": "M-160 round 16 (K7)",
+  "verdict": "no_arm_needed",
+  "why": "The code equals USA; the data difference, the six-cell language table lbl_1_data_418D4, is now PAL's: host-only definition in rel/main_rel/data/regional/lbl_1_data_416B8_pal50.c (English, German, French, Spanish, Italian, Japanese from PAL 0x4AA6C..0x4AAFC; all six cells differed from the USA member, cell 0 by a trailing space).",
+  "evidence": "K7o/hostbytes.py: 6 cells equal to the dtk bytes; fnharness lbl_1_data_418D4 PASS, --rev HEAD 6 of 6 fail; versionsize --retail rows unaffected; pal_ownership +1 only_definer row. Not executed on hardware.",
+  "round": "M-160 round 20 (K7)",
   "file": "src/rel/main_rel/custom_memcard.c",
   "fn": "fn_1_1324C4",
   "asm": "5fdf2e745b2b1426"
@@ -1818,5 +1818,17 @@
   "asm": "7a9d3c66acf82d6e",
   "file": "src/dol/pad/regional/Pad_pal57_r1.c",
   "fn": "SPEC2_MakeStatus"
+ },
+ {
+  "module": "main_rel",
+  "pal": "fn_1_F79C8",
+  "usa": "fn_1_F79C8",
+  "verdict": "arm_written",
+  "why": "PAL ends the save-load step by restoring the language the save holds: lbz r3,0x86(r5); cmpw r3,lbl_801A66B4; beq; bl fn_1_A08. The host-only arm calls fn_1_A08 for a byte 0..4 that differs from lbl_801A66B4 and ignores a byte above 4 (retail passes it unchecked: a hand-edited save would index the language tables past their end).",
+  "evidence": "asmcheck fn_1_F79C8 --version GFZP01 --host-source src/rel/main_rel/spline_d_b_pal47k_regional.c --spec tools/portable/asmcheck_examples/spline_d_b_fn_1_F79C8.json: PASS 30 cases (saved byte 0..4 x language 0..5); the old text FAILS 25 of 30; 5 mutants caught (example spline_d_b_fn_1_F79C8); fnharness fn_1_F79C8 PASS, --rev HEAD 4 runs fail. The bound is a deliberate divergence, outside the cases. Not executed on hardware.",
+  "round": "M-160 round 20 (K7)",
+  "asm": "f3200f26d27a5d36",
+  "file": "src/rel/main_rel/spline_d_b_pal47k_regional.c",
+  "fn": "fn_1_F79C8"
  }
 ]

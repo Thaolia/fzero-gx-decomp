@@ -1,0 +1,135 @@
+{
+ "name": "lbl_1_data_418D4",
+ "about": "K7 (round 20): PAL's language table lbl_1_data_418D4 (PAL .data 0x4AAFC: six pointers to the English, German, French, Spanish, Italian and Japanese 'Please wait' lines at 0x4AA6C..0x4AAFC) was the weak USA member on the PAL host: cell 0 USA's English line with a trailing space and cells 1..5 USA's Japanese line, so a German, French, Spanish or Italian game showed Japanese text. The prelude models the member as usa_member_418D4 (weak undefined in the old text: the PAL host would link the member); the new text defines the table (host-only arm of lbl_1_data_416B8_pal50.c). The run reads cell `lang` the way fn_1_1324C4 does and compares the string with PAL's retail bytes (dumped from the dtk object, octal escapes). Old text (--rev HEAD): the table is not defined, the member answers, runs 0..5 fail. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "lbl_1_data_416B8_pal50",
+   "file": "src/rel/main_rel/data/regional/lbl_1_data_416B8_pal50.c",
+   "start": "^extern char lbl_1_data_418EC\\[51\\];$",
+   "end": "^#pragma explicit_zero_data on$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-no-pie",
+  "-fno-pie",
+  "-D__declspec(x)=",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef int32_t s32;"
+  ],
+  "globals": [
+   "extern const char *lbl_1_data_418D4[6] __attribute__((weak));",
+   "static const char *usa_member_418D4[6] = { \"Please wait a moment. \", \"\\202\\265\\202\\316\\202\\347\\202\\255\\202\\250\\221\\322\\202\\277\\211\\272\\202\\263\\202\\242\\201B\", \"\\202\\265\\202\\316\\202\\347\\202\\255\\202\\250\\221\\322\\202\\277\\211\\272\\202\\263\\202\\242\\201B\", \"\\202\\265\\202\\316\\202\\347\\202\\255\\202\\250\\221\\322\\202\\277\\211\\272\\202\\263\\202\\242\\201B\", \"\\202\\265\\202\\316\\202\\347\\202\\255\\202\\250\\221\\322\\202\\277\\211\\272\\202\\263\\202\\242\\201B\", \"\\202\\265\\202\\316\\202\\347\\202\\255\\202\\250\\221\\322\\202\\277\\211\\272\\202\\263\\202\\242\\201B\" };",
+   "static const char *retail[6] = { \"Please wait a moment.\", \"Bitte warten!\", \"Veuillez patienter un instant.\", \"Espera un momento.\", \"Un momento per favore.\", \"\\202\\265\\202\\316\\202\\347\\202\\255\\202\\250\\221\\322\\202\\277\\202\\255\\202\\276\\202\\263\\202\\242\\201B\" };"
+  ],
+  "stubs": []
+ },
+ "main": [
+  "int lang = atoi(argv[1]);",
+  "const char **t = lbl_1_data_418D4 ? (const char **)lbl_1_data_418D4 : usa_member_418D4;",
+  "/* the reader of custom_memcard.c fn_1_1324C4: fn_1_1380F0(((void **)lbl_1_data_418D4)[lbl_801A66B4]) */",
+  "const char *shown = (const char *)((void **)t)[lang];",
+  "printf(\"cell %d: [%s] %s\\n\", lang, shown, strcmp(shown, retail[lang]) == 0 ? \"equals PAL retail\" : \"DIFFERS from PAL retail\");",
+  "return 0;"
+ ],
+ "runs": [
+  {
+   "name": "cell_0",
+   "args": [
+    "0"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_1",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_2",
+   "args": [
+    "2"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_3",
+   "args": [
+    "3"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_4",
+   "args": [
+    "4"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  },
+  {
+   "name": "cell_5",
+   "args": [
+    "5"
+   ],
+   "expect": {
+    "stdout": [
+     "equals PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS"
+    ]
+   }
+  }
+ ]
+}
