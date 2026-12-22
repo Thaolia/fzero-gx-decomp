@@ -1,0 +1,117 @@
+{
+ "about": "castpast_audit.py: one entry per (file, fn, key `NAME|KIND`) row; verdict harmless / fixed / held; `why` is the arithmetic. Round 20: HEAD 85cdaeea + the M-174 fix, 16 rows, all judged harmless (the real one, fn_1_49410 / lbl_1_rodata_FD0, is fixed in font_regional.c and is no row).",
+ "triage": [
+  {
+   "file": "dol/OSError.c",
+   "fn": "__OSUnhandledException",
+   "key": "__OSErrorTable|index",
+   "verdict": "harmless",
+   "why": "OSErrorHandler __OSErrorTable[17] is 17 * 8 = 0x88 bytes on the host (the index [16] ends at +0x88). The data unit dol/data/__OSErrorTable.c (u8[68] = 0x44) and OSError.c (OSErrorHandler[17], a tentative definition) both define it without an initialiser, so under the port's -fcommon both are COMMON symbols (nm: `C 0x44` from the data unit, `C 0x88` from OSError.c, read in the work copy of round 20) and ld merges them at the larger size, 0x88: nothing is read past the linked object. Fragile (a -fno-common build would link the 0x44 one): the data unit could define uptr[17] on a non-retail layout; held back, no row today."
+  },
+  {
+   "file": "dol/os/OSMemory.c",
+   "fn": "MEMIntrruptHandler",
+   "key": "__OSErrorTable|index",
+   "verdict": "harmless",
+   "why": "OSErrorHandler __OSErrorTable[17] is 17 * 8 = 0x88 bytes on the host (the index [16] ends at +0x88). The data unit dol/data/__OSErrorTable.c (u8[68] = 0x44) and OSError.c (OSErrorHandler[17], a tentative definition) both define it without an initialiser, so under the port's -fcommon both are COMMON symbols (nm: `C 0x44` from the data unit, `C 0x88` from OSError.c, read in the work copy of round 20) and ld merges them at the larger size, 0x88: nothing is read past the linked object. Fragile (a -fno-common build would link the 0x44 one): the data unit could define uptr[17] on a non-retail layout; held back, no row today."
+  },
+  {
+   "file": "dol/os/OSThread.c",
+   "fn": "OSCreateThread",
+   "key": "__OSErrorTable|index",
+   "verdict": "harmless",
+   "why": "OSErrorHandler __OSErrorTable[17] is 17 * 8 = 0x88 bytes on the host (the index [16] ends at +0x88). The data unit dol/data/__OSErrorTable.c (u8[68] = 0x44) and OSError.c (OSErrorHandler[17], a tentative definition) both define it without an initialiser, so under the port's -fcommon both are COMMON symbols (nm: `C 0x44` from the data unit, `C 0x88` from OSError.c, read in the work copy of round 20) and ld merges them at the larger size, 0x88: nothing is read past the linked object. Fragile (a -fno-common build would link the 0x44 one): the data unit could define uptr[17] on a non-retail layout; held back, no row today."
+  },
+  {
+   "file": "rel/sel/sel_pal28_regional.c",
+   "fn": "fn_10_436C",
+   "key": "lbl_10_bss_0|cast",
+   "verdict": "harmless",
+   "why": "`base = (*(u8 (*)[N])&(*((Obj_10_bss_0 *)&lbl_10_bss_0))) + 0x50000;` is the only mention of base in the expanded function (the preprocessed text has its declaration and this assignment and nothing else): an address that nothing dereferences, so the 0x14-byte Obj_10_bss_0 view over the 8-byte host object (`void *`, PAL extent 0x14) reads no byte. The reads retail makes through that base are SEL_BSS(view, object) and name the real objects (palextent_known.json, same name)."
+  },
+  {
+   "file": "rel/sel/sel_pal43k_regional.c",
+   "fn": "fn_10_436C",
+   "key": "lbl_10_bss_0|cast",
+   "verdict": "harmless",
+   "why": "`base = (*(u8 (*)[N])&(*((Obj_10_bss_0 *)&lbl_10_bss_0))) + 0x50000;` is the only mention of base in the expanded function (the preprocessed text has its declaration and this assignment and nothing else): an address that nothing dereferences, so the 0x14-byte Obj_10_bss_0 view over the 8-byte host object (`void *`, PAL extent 0x14) reads no byte. The reads retail makes through that base are SEL_BSS(view, object) and name the real objects (palextent_known.json, same name)."
+  },
+  {
+   "file": "rel/sel/sel_pal43k_regional.c",
+   "fn": "fn_10_7E84",
+   "key": "lbl_10_bss_0|cast",
+   "verdict": "harmless",
+   "why": "`base = (*(u8 (*)[N])&(*((Obj_10_bss_0 *)&lbl_10_bss_0))) + 0x50000;` is the only mention of base in the expanded function (the preprocessed text has its declaration and this assignment and nothing else): an address that nothing dereferences, so the 0x14-byte Obj_10_bss_0 view over the 8-byte host object (`void *`, PAL extent 0x14) reads no byte. The reads retail makes through that base are SEL_BSS(view, object) and name the real objects (palextent_known.json, same name)."
+  },
+  {
+   "file": "rel/interview/interview.c",
+   "fn": "fn_17_67C4",
+   "key": "lbl_17_bss_0|cast",
+   "verdict": "harmless",
+   "why": "fn_17_67C4: `state` (the 0xE8-byte InterviewState view over the 1-byte struct InterviewTuBss host object) is used once, `ref = (uptr)state + 0xd8;`, and `ref` is never read (17 lines, expanded text); the function reads lbl_17_bss_D8.unk_4, lbl_17_bss_2 and lbl_17_bss_3 by name. The address is computed, no byte of it is loaded."
+  },
+  {
+   "file": "rel/main_rel/phys.c",
+   "fn": "fn_1_E4A38",
+   "key": "lbl_1_data_3DC98|cast",
+   "verdict": "harmless",
+   "why": "fn_1_E4A38: the 0x2D0-byte `struct D` over the 6-byte host object (\"PYLON\") is reached only through PHYS_D_STR / PHYS_D_PTR30 (phys.c:5530-5533), whose host arm is `((void)(p), lbl_1_data_3DE40__fzgx_owner + offsetof(...) - 0x1b0 + 8)` / `lbl_1_data_3DCC8__fzgx_owner`: the members sit in the separate objects they are in retail and p is never dereferenced."
+  },
+  {
+   "file": "rel/customize/_prolog.c",
+   "fn": "fn_3_368C",
+   "key": "lbl_3_bss_0|cast",
+   "verdict": "harmless",
+   "why": "fn_3_368C: `p_lbl_3_bss_0` (0x124-byte view over the 8-byte host object) appears only in `v0 = (uptr)p_lbl_3_bss_0 + 0x20000;` and `v0` appears nowhere else in the expanded function (49 lines): an address that is never loaded."
+  },
+  {
+   "file": "rel/customize/_prolog.c",
+   "fn": "_epilog",
+   "key": "lbl_3_data_0|cast",
+   "verdict": "harmless",
+   "why": "_epilog: every use of `data` in the expanded function is `((void)(data), (char *)lbl_3_data_11DC)` (EPILOG_FILE / EPILOG_FMT name the string object on the host): data is never dereferenced, the 0x1228 / 0x2D8C is sizeof(EpilogData) only. fn_3_4380: the one use beyond the binding is `fn_1_152208((u8 *)p_lbl_3_data_0 + 84, 42, ...)`: 42 s16 ids = 84 bytes from +84, i.e. up to +0xA8, the host object's own size (0xA8); the 0xC8 is sizeof of the view struct."
+  },
+  {
+   "file": "rel/customize/_prolog.c",
+   "fn": "fn_3_4380",
+   "key": "lbl_3_data_0|cast",
+   "verdict": "harmless",
+   "why": "_epilog: every use of `data` in the expanded function is `((void)(data), (char *)lbl_3_data_11DC)` (EPILOG_FILE / EPILOG_FMT name the string object on the host): data is never dereferenced, the 0x1228 / 0x2D8C is sizeof(EpilogData) only. fn_3_4380: the one use beyond the binding is `fn_1_152208((u8 *)p_lbl_3_data_0 + 84, 42, ...)`: 42 s16 ids = 84 bytes from +84, i.e. up to +0xA8, the host object's own size (0xA8); the 0xC8 is sizeof of the view struct."
+  },
+  {
+   "file": "rel/customize/_prolog_pal_regional.c",
+   "fn": "_epilog",
+   "key": "lbl_3_data_0|cast",
+   "verdict": "harmless",
+   "why": "_epilog: every use of `data` in the expanded function is `((void)(data), (char *)lbl_3_data_11DC)` (EPILOG_FILE / EPILOG_FMT name the string object on the host): data is never dereferenced, the 0x1228 / 0x2D8C is sizeof(EpilogData) only. fn_3_4380: the one use beyond the binding is `fn_1_152208((u8 *)p_lbl_3_data_0 + 84, 42, ...)`: 42 s16 ids = 84 bytes from +84, i.e. up to +0xA8, the host object's own size (0xA8); the 0xC8 is sizeof of the view struct."
+  },
+  {
+   "file": "rel/customize/toolkit_b.c",
+   "fn": "fn_3_2BFB4",
+   "key": "lbl_3_data_3D50|cast",
+   "verdict": "harmless",
+   "why": "fn_3_2BFB4: the 0x10F8-byte view over the 9-byte host object is only used through TB_V2_ROW / TB_V2_ROW0 / TB_STR / TB_READ (toolkit_b.c:9219-9231): their host arms are `(u8 *)&lbl_3_data_4648`, `((void)(p), (const char *)lbl_3_data_4BA0 + off)` and `*(u8 **)((v2) + k / 4 * sizeof(u8 *))` over lbl_3_data_4648: every read lands in a named real object, p only appears in `(void)(p)`."
+  },
+  {
+   "file": "rel/customize/toolkit_b_pal_regional.c",
+   "fn": "fn_3_2BFB4",
+   "key": "lbl_3_data_3D50|cast",
+   "verdict": "harmless",
+   "why": "fn_3_2BFB4: the 0x10F8-byte view over the 9-byte host object is only used through TB_V2_ROW / TB_V2_ROW0 / TB_STR / TB_READ (toolkit_b.c:9219-9231): their host arms are `(u8 *)&lbl_3_data_4648`, `((void)(p), (const char *)lbl_3_data_4BA0 + off)` and `*(u8 **)((v2) + k / 4 * sizeof(u8 *))` over lbl_3_data_4648: every read lands in a named real object, p only appears in `(void)(p)`."
+  },
+  {
+   "file": "rel/customize/_prolog.c",
+   "fn": "fn_3_CB4",
+   "key": "lbl_3_rodata_0|cast",
+   "verdict": "harmless",
+   "why": "fn_3_CB4: the view's reads of lbl_3_rodata_0 itself are `pool->values[0x14 / 4]` (+0x14..+0x18) and `pool->values[1]` (+0x4..+0x8), inside the 0x44-byte object; every other access is FZGX_RUN(pool->more[k] / pool->color / pool->values[0x44 / 4], lbl_3_rodata_58 .. 7C / lbl_3_rodata_44[0]), which names the real object. The 0x58 of the row is the whole `values` array member, not a read."
+  },
+  {
+   "file": "rel/customize/_prolog_pal_regional.c",
+   "fn": "fn_3_CB4",
+   "key": "lbl_3_rodata_0|cast",
+   "verdict": "harmless",
+   "why": "fn_3_CB4: the view's reads of lbl_3_rodata_0 itself are `pool->values[0x14 / 4]` (+0x14..+0x18) and `pool->values[1]` (+0x4..+0x8), inside the 0x44-byte object; every other access is FZGX_RUN(pool->more[k] / pool->color / pool->values[0x44 / 4], lbl_3_rodata_58 .. 7C / lbl_3_rodata_44[0]), which names the real object. The 0x58 of the row is the whole `values` array member, not a read."
+  }
+ ]
+}

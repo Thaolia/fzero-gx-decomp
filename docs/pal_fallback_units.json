@@ -28,9 +28,9 @@
 "by_host":{
 "strong:equivalent|copy":63,
 "strong:foreign_only":6,
-"strong:only_definer|copy":147,
+"strong:only_definer|copy":148,
 "strong:only_definer|usa_block":114,
-"weak_usa_fallback":554
+"weak_usa_fallback":553
 },
 "code":572,
 "data":312,
@@ -1817,11 +1817,11 @@
 "counts":{"data/unknown":1},
 "file":"rel/main_rel/data/lbl_1_data_414D8.c",
 "host_only":[],
-"hosts":{"weak_usa_fallback":1},
+"hosts":{"strong:only_definer|copy":1},
 "kind":"data",
 "module":"main_rel",
 "pal_listed":0,
-"symbols":[{"class":"unknown","host":{"how":"weak_usa_fallback"},"kind":"data","name":"lbl_1_data_414D8","reason":"PAL symbol present, size not given in both; bytes are not compared","table_class":"unknown","triage":null}],
+"symbols":[{"class":"unknown","host":{"file":"rel/main_rel/data/regional/lbl_1_data_414C0_pal50.c","how":"strong:only_definer","role":"copy"},"kind":"data","name":"lbl_1_data_414D8","reason":"PAL symbol present, size not given in both; bytes are not compared","table_class":"unknown","triage":null}],
 "usa_symbols":1
 },
 {
@@ -2102,7 +2102,7 @@
 {
 "counts":{"code/differs_with_arm":4,"code/equivalent_initial":2,"code/held":1,"code/identical":2,"code/unknown":1},
 "file":"rel/main_rel/sel_static_disp.c",
-"host_only":[{"line":701,"name":"fn_1_539CC_word","static":true},{"line":709,"name":"FN_1_539CC_WORD","static":false},{"line":3839,"name":"fn_1_13BA28","static":false}],
+"host_only":[{"line":704,"name":"fn_1_539CC_word","static":true},{"line":712,"name":"FN_1_539CC_WORD","static":false},{"line":3847,"name":"fn_1_13BA28","static":false}],
 "hosts":{"strong:only_definer|usa_block":10},
 "kind":"tu_split",
 "module":"main_rel",

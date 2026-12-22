@@ -1,0 +1,79 @@
+[
+ {
+  "file": "src/rel/interview/data/lbl_17_data_64328.c",
+  "fn": "lbl_17_data_64458",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "PAL's object at 0x64A20 is 4 zero bytes followed at once by the next text object (extent 0x3FC is the distance to the next NAMED symbol); interview.c names it twice (lines 145031, 145066) as the empty-string `value` that `fn_1_97204` and `strcmp` read from byte 0 and stop at its NUL (PAL bytes 00 00 00 00 = USA's 4), so the furthest byte read is 1 and the member's 4 bytes are enough"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_bss_0.c",
+  "fn": "lbl_1_bss_4",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "PAL's 0x54 is the distance to the next named symbol (lbl_1_bss_54 at 0x58): the bytes between are USA objects PAL's symbols.txt does not name. Every reader (_prolog.c:755, _prolog_pal29_regional.c:180) goes through struct fn_1_904_lbl_1_bss_4 { u32 unk_0; }: the furthest byte read is 4 against USA's 8"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_bss_17F8.c",
+  "fn": "lbl_1_bss_17F8",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "already judged by palextent_known (host-smaller, harmless): live_camera.c and live_camera_regional.c use it as one u32 index at +0 (4 bytes) against USA's 0x8; PAL's 0x20 is the dtk object that merges its neighbours"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_bss_58.c",
+  "fn": "lbl_1_bss_58",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "already judged by palextent_known (host-smaller, harmless): every user goes through the MovieParams fields unk_0..unk_1C, so the furthest byte touched is 0x1C + 4 = 0x20 < 0x2C (USA) and < 0x30 (PAL)"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_bss_8E518.c",
+  "fn": "lbl_1_bss_8E51D",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "a one-byte member of lbl_1_bss_8E518 (include/rel/main_rel/sel_static_disp_bss.h: u8 unk_8E51D, `#define lbl_1_bss_8E51D (lbl_1_bss_8E518.unk_8E51D)`); PAL's 3 is the padding to the next object at 0x8E520, every reader names the byte: furthest byte read 1"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_data_41B90.c",
+  "fn": "lbl_1_data_41BB4",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "a C string (` \\203X\\203L\\203b\\203v`, 12 bytes with its padding) that rod83C0_pal51_f4.c takes the address of in a pointer table; PAL's 0xF4 is the distance to the next named symbol; the PAL bytes up to the NUL equal USA's (compared against both REL files), so the string read is 9 characters + NUL = 10 bytes < 12"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_data_41EC8.c",
+  "fn": "lbl_1_data_41FF8",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "a difficulty-name string `Novice` (7 bytes with its NUL; PAL's 8 is alignment padding), taken by address in the lbl_1_rodata_90F0 table of rod83C0_pal51_f5c.c; PAL bytes equal USA's (REL files compared); nothing indexes the object"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_data_41EC8.c",
+  "fn": "lbl_1_data_4203C",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "the string `Standard` (9 bytes with its NUL; PAL's 0xC is padding to the next object), taken by address in the lbl_1_rodata_90F0 table; PAL bytes equal USA's; nothing indexes the object"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_data_41EC8.c",
+  "fn": "lbl_1_data_42098",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "the string `Expert` (7 bytes with its NUL; PAL's 8 is padding), taken by address in the lbl_1_rodata_90F0 table; PAL bytes equal USA's; nothing indexes the object"
+ },
+ {
+  "file": "src/rel/main_rel/data/lbl_1_data_41EC8.c",
+  "fn": "lbl_1_data_420E0",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "the string `Master` (7 bytes with its NUL; PAL's 8 is padding), taken by address in the lbl_1_rodata_90F0 table; PAL bytes equal USA's; nothing indexes the object"
+ },
+ {
+  "file": "src/rel/title/data/lbl_8_bss_238.c",
+  "fn": "lbl_8_bss_238",
+  "key": "retail-larger",
+  "verdict": "harmless",
+  "why": "a `uptr unk_238` member of TitleState (include/rel/title/title_state.h), so the host object is one pointer word and the 0x70 / 0x80 retail extent is not a host object; the five readers (title.c 344, 368, 8668, title_pal34_regional.c 4003, 4021) pass its VALUE (`fn_1_435C(lbl_8_bss_238)`, `fn_1_A66FC(lbl_8_bss_238)`), nothing indexes it. Not settled by this row: PAL's title state is 0x10 bytes longer after 0x238 (lbl_8_bss_2A8 at 0x2B8), the host TitleState has the USA layout; the PAL title files name members, none by a PAL-only offset"
+ }
+]

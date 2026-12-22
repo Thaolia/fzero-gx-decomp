@@ -1084,6 +1084,11 @@ NOT_WIRED = {
     "fontpacket_audit.py": "run by hand (r20, class 71, M-173: a retail-size object handed to a function that copies a larger host record, FontDrawPacket 0x58 -> 0x68): "
                            "`python3 tools/portable/fontpacket_audit.py --regional` (139 s) or `--version GFZP01` (77 s); exits 1 while a high or med row is open (0 on HEAD, 13 judged in "
                            "fontpacket_triage.json: 11 harmless, 2 held); witness by selftest only (the pre-fix text pinned to 21e979d5); no adapter for auditall yet",
+    "castpast_audit.py": "run by hand (r20, class 72, M-174: a view / index / offset past the host definition of a PAL data object): `python3 tools/portable/castpast_audit.py` (about 9 min loaded, 4.5 min idle, host compiles cached); exits 1 while a high or med row is open (0 on HEAD, 16 judged in castpast_known.json: 16 harmless); witness by selftest only (the pre-fix text pinned to 85cdaeea); no adapter for auditall yet",
+    "rowindex_audit.py": "run by hand (r20, class 73, M-175: a name the PAL link takes from the weak USA member whose PAL retail object is larger than USA's and that a PAL file indexes): "
+                         "`python3 tools/portable/rowindex_audit.py` (about 18 s; needs docs/pal_fallback_units.json regenerated); exits 1 while a high or medium row is open "
+                         "(0 on HEAD, 11 judged in rowindex_triage.json, all harmless); selftest only (the pre-fix text pinned to 85cdaeea: lbl_1_data_414D8, USA 0x1E0, PAL 0x1F8); "
+                         "no adapter for auditall yet (`--json OUT` writes the rows)",
     "dupdef_audit.py": "run by hand (r19, class 70, M-167: two compile files of one region define one global with other contents): "
                        "`python3 tools/portable/dupdef_audit.py --version GFZP01`, ~4.5 min cold / ~35 s warm (the linkcheck compile cache); exits 1 while a `differs` row is "
                        "open (0 on HEAD, dupdef_triage.json is empty); `--code` lists the functions two files define with different bytes (22 on HEAD, untriaged); "

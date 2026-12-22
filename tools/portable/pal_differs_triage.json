@@ -1381,7 +1381,7 @@
   "usa": "fn_1_141A80",
   "verdict": "arm_written",
   "why": "PAL draws the label at x 320.0 (USA 220.0) with scale 150.0 (USA 100.0) and brackets the text with fn_1_495C8(2) / fn_1_495C8(0).",
-  "evidence": "asmcheck fn_1_141A80 --version GFZP01 --host-source src/rel/main_rel/sel_static_disp.c --spec tools/portable/asmcheck_examples/sel_static_disp_fn_1_141A80.json: PASS, 84 cases; old text FAILS 84 of 84; 5 mutants caught (example sel_static_disp_fn_1_141A80). The text table lbl_1_data_414D8 (PAL 65 of 120 entries read another string) stays a data difference.",
+  "evidence": "asmcheck fn_1_141A80 --version GFZP01 --host-source src/rel/main_rel/sel_static_disp.c --spec tools/portable/asmcheck_examples/sel_static_disp_fn_1_141A80.json: PASS, 84 cases; old text FAILS 84 of 84; 5 mutants caught (example sel_static_disp_fn_1_141A80). The text table lbl_1_data_414D8 is PAL's 21x6 table in lbl_1_data_414C0_pal50.c (M-175, round 20, harness fnharness_examples/fn_1_13F7F8.json: fails with --rev HEAD).",
   "round": "M-160 round 16 (K7)",
   "file": "src/rel/main_rel/sel_static_disp.c",
   "fn": "fn_1_141A80",

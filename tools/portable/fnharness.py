@@ -409,7 +409,9 @@ def selftest(root):
             ("lbl_1_data_418D4", 6, "the six cells of the PAL language table are PAL's texts (English, German, French, Spanish, Italian, Japanese)"),
             ("lbl_1_data_42018", 24, "the 15 difficulty-name objects of lbl_1_rodata_90F0 hold PAL's text"),
             ("fn_1_13A460", 12, "the six retail-size packet structs of sel_static_disp end with FONT_PACKET_HOST_TAIL (USA unit and five PAL regionals): the 16 bytes after the local no longer reach the sprite buffer"),
-            ("fn_1_139D60", 2, "the packet array is sizeof(FontDrawPacket) and its 16 host tail bytes are zeroed")):
+            ("fn_1_139D60", 2, "the packet array is sizeof(FontDrawPacket) and its 16 host tail bytes are zeroed"),
+            ("fn_1_49410", 1, "the PAL host fn_1_49410 gives the font state PAL's retail defaults (colour FFFFFFFF, z 3D4CCCCD = 0.05f, scales 1.0f, shadow 0.75f) from the objects 10C0 / 10D4 / 10E0, not from the bytes behind FD0"),
+            ("fn_1_13F7F8", 21, "the PAL host's text table lbl_1_data_414D8 has PAL's 21 rows of six cells (id 20 read the object after the 20-row USA member)")):
         fx = FIXTURES / (name + ".json")
         try:
             res = run_spec(load_spec(fx), root)
@@ -417,6 +419,13 @@ def selftest(root):
                  all(r[2] for r in res) and len(res) >= runs, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res if not ok) or "only %d run(s)" % len(res))
         except SpecError as e:
             case("fixture %s loads and runs" % name, False, str(e))
+    try:
+        res = run_spec(load_spec(FIXTURES / "fn_1_49410.json"), root, rev="85cdaeea")
+        shown = [r for r in res if not r[2]]
+        case("fixture fn_1_49410 on the text of 85cdaeea (the FD0 view): the retail-defaults run FAILS (colour 00007A44, z 0)",
+             len(shown) == 1 and "lacks 'color=FFFFFFFF" in shown[0][3], "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res))
+    except SpecError as e:
+        case("fixture fn_1_49410 on the old text loads and runs", False, str(e))
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "-h"], capture_output=True, text=True)
     case("-h exits 0", r.returncode == 0 and "fnharness" in r.stdout, r.stdout + r.stderr)
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "--nope"], capture_output=True, text=True)

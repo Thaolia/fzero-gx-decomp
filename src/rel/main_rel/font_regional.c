@@ -103,9 +103,41 @@ struct fn_1_49410_lbl_1_bss_4B9CC {
 
 
 
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* M-174: retail reads the defaults as FD0 + 0xF0..0x120, which in PAL are the objects 10C0, 10D4 and 10E0 (FD0 itself ends at +0xF0);
+ * the host defines them apart, so a view of FD0 read whatever the host link put behind it (dark blue text). 10E0 is f64, u8[4], u32, f64
+ * (dtk's classes): retail's f32 at +0x120 is the high word of the last double, taken from its value so that the byte order does not matter. */
+extern const u8 lbl_1_rodata_10E0[0x18];
+
+static f32 fn_1_49410_high_f32(const u8 *object) {
+    f64 whole;
+    u64 bits;
+    u32 high;
+    f32 out;
+
+    __builtin_memcpy(&whole, object, sizeof whole);
+    __builtin_memcpy(&bits, &whole, sizeof bits);
+    high = (u32)(bits >> 32);
+    __builtin_memcpy(&out, &high, sizeof out);
+    return out;
+}
+#endif
+
 void fn_1_49410(void) {
     f32 fzgx_live;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    struct fn_1_49410_lbl_1_rodata_FD0 pal_defaults;
+    struct fn_1_49410_lbl_1_rodata_FD0 *q = &pal_defaults;
+
+    pal_defaults.unk_F0 = lbl_1_rodata_10C0[0];
+    pal_defaults.unk_100 = lbl_1_rodata_10C0[4];
+    pal_defaults.unk_104 = lbl_1_rodata_10D4;
+    __builtin_memcpy(&pal_defaults.unk_118, lbl_1_rodata_10E0 + 0x8, sizeof pal_defaults.unk_118);
+    __builtin_memcpy(&pal_defaults.unk_11C, lbl_1_rodata_10E0 + 0xC, sizeof pal_defaults.unk_11C);
+    pal_defaults.unk_120 = fn_1_49410_high_f32(lbl_1_rodata_10E0 + 0x10);
+#else
     struct fn_1_49410_lbl_1_rodata_FD0 *q = &(*(struct fn_1_49410_lbl_1_rodata_FD0 *)&lbl_1_rodata_FD0);
+#endif
 
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_C = 42;
     (*(struct fn_1_49410_lbl_1_bss_4B9CC *)&lbl_1_bss_4B9CC).unk_10 = q->unk_118;

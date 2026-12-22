@@ -1,0 +1,371 @@
+{
+ "name": "fn_1_13F7F8",
+ "about": "P3 (round 20, M-175): fn_1_13F7F8(id, lang) returns lbl_1_data_414D8[id][lang]. On the PAL host the table was the weak USA member: 20 rows, the placeholder 4122C in the four European cells of most rows, and id 20 (DRAW_CASE_PAL(4, 20, ...) of fn_1_13ABA8, PAL only) read the object after it (the port saw 0x3f80000000643125 and faulted in fn_1_4B1D4). PAL's table (PAL .data 0x4A688) has 21 rows. The support file fn_1_13F7F8_usa_member.c is the model of the member (weak lbl_1_data_414D8 of 20 rows followed by the word the port saw, and USA's strings) and is linked next to the extracted text, as the PAL link puts the USA member next to the PAL objects; a strong definition in the extracted text replaces it. Run from the repository root (the support file path is relative). The run `row_N` reads the six cells of row N through fn_1_13F7F8 (stub of the prelude: the one-line text of sel_static_disp.c and sel_static_disp_pal_regional.c, which the PAL host reads the table with; the table definition is the extracted text, from lbl_1_data_414C0_pal50.c) and compares each string with PAL's retail bytes (dumped from the PAL REL, octal escapes). Old text (--rev HEAD): row 20 returns a word that is not an address, and the rows 2..19 differ in cells 1..4 (the placeholder); rows 0, 1, 10 and 16 equal PAL's. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "lbl_1_data_414C0_pal50",
+   "file": "src/rel/main_rel/data/regional/lbl_1_data_414C0_pal50.c",
+   "start": "^extern char lbl_1_data_414C0\\[24\\];$",
+   "end": "^#pragma explicit_zero_data on$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-no-pie",
+  "-fno-pie",
+  "-D__declspec(x)=",
+  "-DVERSION_GFZP01",
+  "tools/portable/fnharness_examples/fn_1_13F7F8_usa_member.c"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef int16_t s16; typedef uintptr_t uptr;"
+  ],
+  "globals": [
+   "extern char lbl_1_data_414D8[];",
+   "static const char *retail[21][6] = {\n    { \"Controller %d is disconnected\\n\", \"\", \"\", \"\", \"\", \"\\203R\\203\\223\\203g\\203\\215\\201[\\203\\211%d\\202\\252\\202\\312\\202\\257\\202\\304\\202\\242\\202\\334\\202\\267\\n\\203R\\203\\223\\203g\\203\\215\\201[\\203\\211\\203|\\201[\\203g%d\\202\\311\\202\\263\\202\\265\\202\\304\\202\\255\\202\\276\\202\\263\\202\\242\" },\n    { \"Please set up your machine. \", \"\", \"\", \"\", \"\", \"\\203}\\203V\\203\\223\\202\\360\\203Z\\203b\\203e\\203B\\203\\223\\203O\\202\\265\\202\\304\\202\\255\\202\\276\\202\\263\\202\\242\\201B\" },\n    { \"Press the Control Stick Left or Right to select Machine Settings.\", \"Dr\\374cke \\203\\255 nach rechts oder links, um die Einstellung des Gleiters zu w\\344hlen.\", \"Utilisez le Stick directionnel pour la mise au point de la machine.\", \"Mueve el Stick de Control a derecha o izquierda para seleccionar la configuraci\\363n de la nave.\", \"Muovi il Control Stick a sinistra e a destra per  scegliere le impostazioni vettura.\", \"\\203R\\203\\223\\203g\\203\\215\\201[\\203\\213\\203X\\203e\\203B\\203b\\203N\\202\\314\\215\\266\\211E\\202\\305\\201A\\203}\\203V\\203\\223\\202\\360\\203Z\\203b\\203e\\203B\\203\\223\\203O\\202\\265\\202\\304\\202\\255\\202\\276\\202\\263\\202\\242\\201B\" },\n    { \" Enter\", \" O.K.\", \" Confirmer\", \" Confirmar\", \" Conferma\", \" \\214\\210\\222\\350\" },\n    { \" Cancel\", \" Abbruch\", \" Annuler\", \" Cancelar\", \" Esci\", \" \\203L\\203\\203\\203\\223\\203Z\\203\\213\" },\n    { \" Change Color\", \" Farbe \\344ndern\", \" Changer de couleur\", \" Cambiar color\", \" Cambia colore\", \" \\220F\\221\\326\\202\\246\" },\n    { \" Return\", \" Zur\\374ck\", \" Retour\", \" Volver\", \" Indietro\", \" \\226\\337\\202\\351\" },\n    { \" Delete \", \" L\\366schen \", \" Effacer \", \" Borrar \", \" Cancella \", \" \\217\\301\\202\\267\" },\n    { \" Load Ghost\", \" Geist laden\", \" Charger un fant\\364me\", \" Cargar fantasmas\", \" Fantasma\", \" \\203S\\201[\\203X\\203g\\203\\215\\201[\\203h\" },\n    { \" Select Ghost\", \" W\\344hle Geist!\", \" S\\351lection du fant\\364me\", \" Elegir fantasma\", \" Seleziona\", \" \\203S\\201[\\203X\\203g\\221I\\221\\360\" },\n    { \" Pen size\", \"\", \"\", \"\", \"\", \" \\203y\\203\\223\\203T\\203C\\203Y\" },\n    { \" Rotate\", \" Drehen\", \" Pivoter\", \" Girar\", \" Ruota\", \" \\211\\361\\223]\" },\n    { \" Invert\", \" Umdrehen\", \" Inverser\", \" Invertir\", \" Rovescia\", \" \\224\\275\\223]\" },\n    { \" Help\", \" Hilfe\", \" Aide\", \" Ayuda\", \" Aiuto\", \" \\203w\\203\\213\\203v\" },\n    { \" Save\", \" Speichern\", \" Sauvegarder\", \" Guardar\", \" Salva\", \" \\203Z\\201[\\203u\" },\n    { \" Load Garage\", \" Fuhrpark laden\", \" Charger le garage\", \" Cargar garaje\", \" Carica Garage\", \" \\203K\\203\\214\\201[\\203W\\203\\215\\201[\\203h\" },\n    { \" Select slot\", \"\", \"\", \"\", \"\", \" \\203X\\203\\215\\203b\\203g\\221I\\221\\360\" },\n    { \" Peel off \", \" Abziehen\", \" Enlever\", \" Quitar\", \" Rimuovi\", \" \\202\\315\\202\\252\\202\\267\" },\n    { \" Difficulty\\201F\", \" Schwierigkeitsgrad:\", \" Difficult\\351:\", \" Dificultad:\", \" Difficolt\\340:\", \" \\223\\357\\210\\325\\223x\\201F\" },\n    { \"The Next Course is %s.\", \"Die n\\344chste Strecke ist %s.\", \"Prochaine course: %s.\", \"El siguiente circuito es %s.\", \"La prossima pista \\350 %s.\", \"\\216\\237\\202\\314\\203R\\201[\\203X\\202\\315%s\\202\\305\\202\\267\\201B\" },\n    { \" Save changes\", \" \\304nderungen speichern\", \" Sauvegarder les changements\", \" Guardar cambios\", \" Salva i cambiamenti\", \"\" }\n};"
+  ],
+  "stubs": [
+   "uptr fn_1_13F7F8(s16 arg0, s16 arg1) {\n    return ((uptr (*)[6])&lbl_1_data_414D8)[arg0][arg1];\n}"
+  ]
+ },
+ "main": [
+  "setvbuf(stdout, NULL, _IONBF, 0); int row = atoi(argv[1]);",
+  "int equal = 0, l;",
+  "for (l = 0; l < 6; l++) {",
+  "    uptr p = fn_1_13F7F8((s16)row, (s16)l);",
+  "    if (p < 0x10000UL || p > 0x7fffffffffffUL) { printf(\"row %d lang %d: 0x%lx is not an address of this program\\n\", row, l, (unsigned long)p); continue; }",
+  "    if (strcmp((const char *)p, retail[row][l]) == 0) { equal++; } else { printf(\"row %d lang %d: [%s] DIFFERS from PAL retail [%s]\\n\", row, l, (const char *)p, retail[row][l]); }",
+  "}",
+  "printf(\"row %d: %d of 6 cells equal PAL retail\\n\", row, equal);",
+  "return 0;"
+ ],
+ "runs": [
+  {
+   "name": "row_0",
+   "args": [
+    "0"
+   ],
+   "expect": {
+    "stdout": [
+     "row 0: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_1",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "stdout": [
+     "row 1: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_2",
+   "args": [
+    "2"
+   ],
+   "expect": {
+    "stdout": [
+     "row 2: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_3",
+   "args": [
+    "3"
+   ],
+   "expect": {
+    "stdout": [
+     "row 3: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_4",
+   "args": [
+    "4"
+   ],
+   "expect": {
+    "stdout": [
+     "row 4: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_5",
+   "args": [
+    "5"
+   ],
+   "expect": {
+    "stdout": [
+     "row 5: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_6",
+   "args": [
+    "6"
+   ],
+   "expect": {
+    "stdout": [
+     "row 6: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_7",
+   "args": [
+    "7"
+   ],
+   "expect": {
+    "stdout": [
+     "row 7: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_8",
+   "args": [
+    "8"
+   ],
+   "expect": {
+    "stdout": [
+     "row 8: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_9",
+   "args": [
+    "9"
+   ],
+   "expect": {
+    "stdout": [
+     "row 9: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_10",
+   "args": [
+    "10"
+   ],
+   "expect": {
+    "stdout": [
+     "row 10: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_11",
+   "args": [
+    "11"
+   ],
+   "expect": {
+    "stdout": [
+     "row 11: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_12",
+   "args": [
+    "12"
+   ],
+   "expect": {
+    "stdout": [
+     "row 12: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_13",
+   "args": [
+    "13"
+   ],
+   "expect": {
+    "stdout": [
+     "row 13: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_14",
+   "args": [
+    "14"
+   ],
+   "expect": {
+    "stdout": [
+     "row 14: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_15",
+   "args": [
+    "15"
+   ],
+   "expect": {
+    "stdout": [
+     "row 15: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_16",
+   "args": [
+    "16"
+   ],
+   "expect": {
+    "stdout": [
+     "row 16: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_17",
+   "args": [
+    "17"
+   ],
+   "expect": {
+    "stdout": [
+     "row 17: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_18",
+   "args": [
+    "18"
+   ],
+   "expect": {
+    "stdout": [
+     "row 18: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_19",
+   "args": [
+    "19"
+   ],
+   "expect": {
+    "stdout": [
+     "row 19: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  },
+  {
+   "name": "row_20",
+   "args": [
+    "20"
+   ],
+   "expect": {
+    "stdout": [
+     "row 20: 6 of 6 cells equal PAL retail"
+    ],
+    "stdout_absent": [
+     "DIFFERS",
+     "is not an address"
+    ]
+   }
+  }
+ ]
+}

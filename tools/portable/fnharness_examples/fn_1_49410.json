@@ -1,0 +1,69 @@
+{
+ "name": "fn_1_49410",
+ "about": "M-174: the PAL host fn_1_49410 (font_regional.c) took the font state defaults through a view of lbl_1_rodata_FD0 (PAL's object is 0xF0 bytes) at +0xF0..+0x120; retail reads there the objects 10C0, 10D4 and 10E0, the host defines them apart, so the Select Cup text came out dark blue ({0,0,0x7A,0x44} = the next object's 1000.0f as a FontColor). The fix reads the PAL objects by name. The prelude lays FD0 out in front of a poison tail (what a host link may put behind it) and defines 10C0 / 10E0 as the PAL data file does (src/rel/main_rel/data/regional/lbl_1_rodata_F88_palonly.c: dtk's f32/f64 classes, native doubles). Expected values = the PAL retail bytes at rodata 0x10C0, 0x10D0, 0x10D4, 0x10E8, 0x10EC, 0x10F0 (read from orig/GFZP01 main.rel: 00000000, 3F400000, 3F800000, FFFFFFFF, 00000000, 3D4CCCCD). The run must FAIL on `--rev 85cdaeea` (HEAD before the fix) (the text with the FD0 view). Not executed on hardware.",
+ "targets": [
+  {
+   "label": "pal",
+   "file": "src/rel/main_rel/font_regional.c",
+   "marker": "fn_1_49410"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [
+   "#define VERSION_GFZP01 1",
+   "typedef uint8_t u8;",
+   "typedef uint16_t u16;",
+   "typedef uint32_t u32;",
+   "typedef uint64_t u64;",
+   "typedef int16_t s16;",
+   "typedef int8_t s8;",
+   "typedef float f32;",
+   "typedef double f64;",
+   "typedef struct FontColor { u8 r, g, b, a; } FontColor;",
+   "typedef struct FontState { f32 home_x; f32 x; f32 y; s16 font; s16 rotation; FontColor color; FontColor color_add; f32 z; f32 scale_x; f32 scale_y; f32 space_scale; f32 alpha; u32 flags; s16 width; s16 shadow_x; s16 shadow_y; u8 align; s8 page; f32 shadow_alpha; f32 spacing; f32 line_spacing; u8 unk_44; u8 unk_45; u8 unk_46; u8 unk_47; s16 unk_48; s16 unk_4A; s16 unk_4C; s16 unk_4E; f32 unk_50; void *unk_54; u32 unk_58; } FontState;",
+   "#pragma pack(push, 4)",
+   "typedef struct { f32 m0[2]; f64 m1; f32 m2; } PalRo_lbl_1_rodata_10C0;",
+   "#pragma pack(pop)",
+   "typedef struct { f64 m0; u8 m1[4]; u32 m2; f64 m3; } PalRo_lbl_1_rodata_10E0;"
+  ],
+  "globals": [
+   "u8 lbl_1_bss_4B9CC[0x70] __attribute__((aligned(8)));",
+   "#define FONT_STATE_VIEW (*(FontState *)lbl_1_bss_4B9CC)",
+   "static const struct { f32 fd0[60]; f32 behind[16]; } host_rodata = { {0}, { 0.34f, 0, 0, 0, 0.0f, 2.0f, 0, 0, 0, 0, 1000.0f, 0, 0.0f } };",
+   "#define lbl_1_rodata_FD0 host_rodata.fd0",
+   "const PalRo_lbl_1_rodata_10C0 pal_10C0 __asm__(\"lbl_1_rodata_10C0\") = { {0.0f, 0.0f}, 0.5, 0.75f };",
+   "extern f32 lbl_1_rodata_10C0[5];",
+   "const f32 lbl_1_rodata_10D4 = 1.0f;",
+   "const PalRo_lbl_1_rodata_10E0 pal_10E0 __asm__(\"lbl_1_rodata_10E0\") = { 4503599627370496.0, {0xFF, 0xFF, 0xFF, 0xFF}, 0x00000000U, 2.046363295829523e-13 };"
+  ],
+  "stubs": []
+ },
+ "main": [
+  "    FontState *s = &FONT_STATE_VIEW;",
+  "    memset(lbl_1_bss_4B9CC, 0xAB, sizeof lbl_1_bss_4B9CC);",
+  "    fn_1_49410();",
+  "    u32 b[8]; f32 f[8];",
+  "    f[0] = s->z; f[1] = s->scale_x; f[2] = s->scale_y; f[3] = s->space_scale; f[4] = s->alpha; f[5] = s->shadow_alpha; f[6] = s->spacing; f[7] = s->line_spacing;",
+  "    memcpy(b, f, sizeof b);",
+  "    u32 color, add, spacing50; memcpy(&color, &s->color, 4); memcpy(&add, &s->color_add, 4); memcpy(&spacing50, &s->unk_50, 4);",
+  "    printf(\"color=%02X%02X%02X%02X add=%02X%02X%02X%02X z=%08X sx=%08X sy=%08X sp=%08X al=%08X shadow=%08X spacing=%08X line=%08X u50=%08X font=%d\\n\", s->color.r, s->color.g, s->color.b, s->color.a, s->color_add.r, s->color_add.g, s->color_add.b, s->color_add.a, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], spacing50, s->font);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "retail-defaults",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "color=FFFFFFFF add=00000000 z=3D4CCCCD sx=3F800000 sy=3F800000 sp=3F800000 al=3F800000 shadow=3F400000 spacing=00000000 line=00000000 u50=00000000 font=42"
+    ]
+   }
+  }
+ ]
+}

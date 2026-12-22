@@ -2345,6 +2345,38 @@
    "head_exit": 0,
    "note": "919588c0~1 (M-164): no PAL file defines the submode table lbl_1_data_7C0 (the fragment lbl_1_data_820_palonly.c is the fix), so the PAL link takes the USA member: 200 entries of 0x2C bytes (0x2260) under PAL's 201 (0x228C), read by _prolog.c. The name sat in docs/pal_fallback_units.json as `data/unknown` and was not residue, so `--rows` never listed it; `--differs` does. Only the two docs are restored (the fragment file stays in the tree but the ownership table of that day does not list it). HEAD: the PAL fragment defines the name (pal_definer), no row for it; the other READ-DIFFERS rows of HEAD are not triaged by this tool",
    "slow": true
+  },
+  {
+   "id": "castpast-M174",
+   "tool": "castpast",
+   "kind": "script",
+   "script": "castpast_audit.py",
+   "class": 72,
+   "request": "M-174",
+   "fix": "PENDING",
+   "files": [
+    "src/rel/main_rel/font_regional.c"
+   ],
+   "args": [
+    "--module",
+    "main_rel",
+    "--only",
+    "rel/main_rel/font_regional.c",
+    "--no-triage"
+   ],
+   "keys": [
+    "^high +rel/main_rel/font_regional\\.c:\\d+ fn_1_49410 lbl_1_rodata_FD0 \\(cast\\): reads to \\+0x124 of host 0xF0 "
+   ],
+   "pre_exit": [
+    1
+   ],
+   "expect_head_silent": true,
+   "head_keys": [
+    "^high "
+   ],
+   "head_exit": 0,
+   "note": "HEAD (85cdaeea) before the M-174 fix: the PAL arm of fn_1_49410 views `extern u8 lbl_1_rodata_FD0[]` through the 0x124-byte struct fn_1_49410_lbl_1_rodata_FD0 (members to unk_120) while PAL's FD0 is the 0xF0-byte f32[60] of the PAL data file: a high cast row, exit 1. After the fix the PAL arm reads the objects 10C0 / 10D4 / 10E0 by name and the row is gone (exit 0). --module main_rel keeps the host compiles to one module; --no-triage so that a triage entry cannot hide it.",
+   "slow": true
   }
  ],
  "no_witness": {
