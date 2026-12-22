@@ -1081,6 +1081,9 @@ NOT_WIRED = {
     "usabytes_audit.py": "run by hand (r16, residue of the USA fallback members): a comparison tool per data name (address, size, bytes, relocation "
                          "targets of the USA member against the PAL object), not a finding audit; needs the main tree's build/GFZP01 (--pal-build); `--differs` (r19, M-164) lists the "
                          "names the PAL link takes from the USA member that differ from PAL's object and are read by PAL files (63 untriaged leads on HEAD, a listing, exit 0)",
+    "fontpacket_audit.py": "run by hand (r20, class 71, M-173: a retail-size object handed to a function that copies a larger host record, FontDrawPacket 0x58 -> 0x68): "
+                           "`python3 tools/portable/fontpacket_audit.py --regional` (139 s) or `--version GFZP01` (77 s); exits 1 while a high or med row is open (0 on HEAD, 13 judged in "
+                           "fontpacket_triage.json: 11 harmless, 2 held); witness by selftest only (the pre-fix text pinned to 21e979d5); no adapter for auditall yet",
     "dupdef_audit.py": "run by hand (r19, class 70, M-167: two compile files of one region define one global with other contents): "
                        "`python3 tools/portable/dupdef_audit.py --version GFZP01`, ~4.5 min cold / ~35 s warm (the linkcheck compile cache); exits 1 while a `differs` row is "
                        "open (0 on HEAD, dupdef_triage.json is empty); `--code` lists the functions two files define with different bytes (22 on HEAD, untriaged); "

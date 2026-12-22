@@ -46,10 +46,12 @@ typedef struct {
     u8 pad18[0x18];
     s32 unk_30;
     u8 pad34[0x24];
+    FONT_PACKET_HOST_TAIL
 } Sp8;
 
 typedef struct {
     u32 value[22];
+    FONT_PACKET_HOST_TAIL
 } Fn139F18Data;
 
 struct Struct_26F8 {
@@ -185,6 +187,7 @@ struct fn_1_13A460_Loc {
     u8 pad_18[0x18];
     u32 n_30;
     u8 pad_34[0x24];
+    FONT_PACKET_HOST_TAIL
 };
 
 typedef struct Sig_fn_8006F038_Vec3 {

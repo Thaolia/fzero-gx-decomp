@@ -44,10 +44,12 @@ typedef struct {
     u8 pad18[0x18];
     s32 unk_30;
     u8 pad34[0x24];
+    FONT_PACKET_HOST_TAIL
 } Sp8;
 
 typedef struct {
     u32 value[22];
+    FONT_PACKET_HOST_TAIL
 } Fn139F18Data;
 
 struct Struct_26F8 {
@@ -183,6 +185,7 @@ struct fn_1_13A460_Loc {
     u8 pad_18[0x18];
     u32 n_30;
     u8 pad_34[0x24];
+    FONT_PACKET_HOST_TAIL
 };
 
 typedef struct Sig_fn_8006F038_Vec3 {
@@ -3273,7 +3276,7 @@ void fn_1_139D60(StaticDispObj *self) {
     BssEntry20 *entries = (BssEntry20 *)&lbl_1_bss_8B3A0;
     s16 index;
     int offset;
-    u8 values[0x58];
+    u8 values[sizeof(FontDrawPacket)];
     u32 *src;
     u32 *dst;
     int count;
@@ -3296,6 +3299,10 @@ void fn_1_139D60(StaticDispObj *self) {
         dst += 2;
         src += 2;
     }
+#if !FZGX_RETAIL_LAYOUT
+    /* the loop fills retail's 0x58 bytes; the host packet is 0x68 and fn_1_8D3F8 copies all of it */
+    __builtin_memset(values + 0x58, 0, sizeof(values) - 0x58);
+#endif
 
     ((f32 *)((u8 *)values - 4))[2] = lbl_1_rodata_8BA4;
     if (offset < 0x29) {
@@ -3374,6 +3381,7 @@ typedef struct {
     f32 unk_2C;
     u32 unk_30;
     u8 unk_34[0x24];
+    FONT_PACKET_HOST_TAIL
 } Track;
 
 
@@ -3703,7 +3711,7 @@ struct Elem { u8 pad_0[0xe]; s16 unk_E; u8 pad_10[0x10]; };
 typedef GameLink Arg;
 
 
-struct fn_1_13A654_Copy88 { f32 a[22]; };
+struct fn_1_13A654_Copy88 { f32 a[22]; FONT_PACKET_HOST_TAIL };
 
 
 

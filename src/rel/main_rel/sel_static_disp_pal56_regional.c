@@ -43,9 +43,11 @@ typedef struct {
     u8 pad18[0x18];
     s32 unk_30;
     u8 pad34[0x24];
+    FONT_PACKET_HOST_TAIL
 } Sp8;
 typedef struct {
     u32 value[22];
+    FONT_PACKET_HOST_TAIL
 } Fn139F18Data;
 struct Struct_26F8 {
     u32 unk00;
@@ -169,6 +171,7 @@ struct fn_1_13A460_Loc {
     u8 pad_18[0x18];
     u32 n_30;
     u8 pad_34[0x24];
+    FONT_PACKET_HOST_TAIL
 };
 typedef struct Sig_fn_8006F038_Vec3 {
     f32 x;
@@ -1160,6 +1163,7 @@ typedef struct {
     f32 unk_2C;
     u32 unk_30;
     u8 unk_34[0x24];
+    FONT_PACKET_HOST_TAIL
 } Track;
 typedef struct {
     f32 unk_00;
@@ -1294,7 +1298,7 @@ u8 pad_1[0x17];
 } fn_1_13A654_Obj_1_bss_8CA28;
 struct Elem { u8 pad_0[0xe]; s16 unk_E; u8 pad_10[0x10]; };
 typedef GameLink Arg;
-struct fn_1_13A654_Copy88 { f32 a[22]; };
+struct fn_1_13A654_Copy88 { f32 a[22]; FONT_PACKET_HOST_TAIL };
 void fn_1_13A654(Arg *arg0);
 void fn_1_13A848(s16 arg0, s16 arg1, s32 arg2, s16 arg3, int arg4, f32 arg5, f32 arg6);
 void fn_1_13A994(s16 arg0, s16 arg1, s32 arg2, s16 arg3, s16 arg4, s32 arg5, f32 arg6, f32 arg7);

@@ -1,0 +1,93 @@
+[
+ {
+  "file": "src/dol/av/avsystem.c",
+  "fn": "fn_80070620",
+  "key": "GXAdjustForOverscan#0|lbl_801A6CF4",
+  "verdict": "harmless",
+  "why": "`lbl_801A6CF4` only ever holds the address of one of the 0x3C-byte render-mode objects (lbl_8012AFB8, lbl_8012B030, lbl_8012B06C, lbl_8012B0A8 = avPal528Mode, lbl_8012B0E4 = avEuRgb60Mode, lbl_8019E150; dtk size 0x3C for all of them in config/GFZE01/symbols.txt (2677-2682) and for lbl_8012B030, lbl_8012B06C, avPal528Mode, avEuRgb60Mode and lbl_8019E150 in config/GFZP01/symbols.txt, lbl_8012AFB8 is declared `u8[60]` by both sources; assignments at avsystem.c:484-513 and game_main.c:303-327); the 0x34-byte record type is a partial view of those objects and GXAdjustForOverscan copies a whole 0x3C GXRenderModeObj out of them, so the copy stays inside the object (retail copies the same 0x3C bytes). No pointer widens in the object."
+ },
+ {
+  "file": "src/dol/av/game_main.c",
+  "fn": "fn_80005BF0",
+  "key": "GXAdjustForOverscan#0|lbl_801A6CF4",
+  "verdict": "harmless",
+  "why": "`lbl_801A6CF4` only ever holds the address of one of the 0x3C-byte render-mode objects (lbl_8012AFB8, lbl_8012B030, lbl_8012B06C, lbl_8012B0A8 = avPal528Mode, lbl_8012B0E4 = avEuRgb60Mode, lbl_8019E150; dtk size 0x3C for all of them in config/GFZE01/symbols.txt (2677-2682) and for lbl_8012B030, lbl_8012B06C, avPal528Mode, avEuRgb60Mode and lbl_8019E150 in config/GFZP01/symbols.txt, lbl_8012AFB8 is declared `u8[60]` by both sources; assignments at avsystem.c:484-513 and game_main.c:303-327); the 0x34-byte record type is a partial view of those objects and GXAdjustForOverscan copies a whole 0x3C GXRenderModeObj out of them, so the copy stays inside the object (retail copies the same 0x3C bytes). No pointer widens in the object."
+ },
+ {
+  "file": "src/dol/av/game_main.c",
+  "fn": "fn_80005C24",
+  "key": "GXAdjustForOverscan#0|lbl_801A6CF4",
+  "verdict": "harmless",
+  "why": "`lbl_801A6CF4` only ever holds the address of one of the 0x3C-byte render-mode objects (lbl_8012AFB8, lbl_8012B030, lbl_8012B06C, lbl_8012B0A8 = avPal528Mode, lbl_8012B0E4 = avEuRgb60Mode, lbl_8019E150; dtk size 0x3C for all of them in config/GFZE01/symbols.txt (2677-2682) and for lbl_8012B030, lbl_8012B06C, avPal528Mode, avEuRgb60Mode and lbl_8019E150 in config/GFZP01/symbols.txt, lbl_8012AFB8 is declared `u8[60]` by both sources; assignments at avsystem.c:484-513 and game_main.c:303-327); the 0x34-byte record type is a partial view of those objects and GXAdjustForOverscan copies a whole 0x3C GXRenderModeObj out of them, so the copy stays inside the object (retail copies the same 0x3C bytes). No pointer widens in the object."
+ },
+ {
+  "file": "src/rel/main_rel/effect.c",
+  "fn": "fn_1_59EE4",
+  "key": "fn_1_581AC#2|verts",
+  "verdict": "held",
+  "why": "Retail copies the same 0x100 bytes out of `verts[12]` (0xC0), but on the host the 0x40 bytes behind the local are stack garbage that differs per run, and they land in the AvLine heap block `lbl_1_bss_6C840` (100 * sizeof(AvLine)). AvLine_draw(line->count, line->verts) (avline.c:347) reads only `count` = 12 vertices, so the picture is unaffected; the open questions are whether the port's per-tick sum covers that block (port statement needed) and the fix itself: a host-only 16-slot array with the four extra slots zeroed in effect.c, or a host-only copy bounded by `count` in avline.c fn_1_581AC (its only caller is this one). Both are outside the files of lot P1 (sel_static_disp*.c): left held, exact change in the report."
+ },
+ {
+  "file": "src/rel/main_rel/effect.c",
+  "fn": "fn_1_5D1B8",
+  "key": "fn_1_9F914#1|obj",
+  "verdict": "held",
+  "why": "`Obj` is a 0x18-byte view of the GCMF model object reached through FZGX_MMU_ADDR(s->f_34); fn_1_9F914 copies 0x40 bytes from it on retail as well (the object is the same size as on retail: this is no pointer-widening shortfall and not a font packet). The model object's real size is not known from this file: open only as a view-type question."
+ },
+ {
+  "file": "src/rel/main_rel/font_b_regional.c",
+  "fn": "fn_1_53FE4",
+  "key": "fn_1_4F734#0|(FontDrawPacket*)obj",
+  "verdict": "harmless",
+  "why": "`Fn53Obj` is a 0x28-byte partial view of the packet fn_1_53FE4's callers pass: the parameter is itself a sink of 0x68 bytes (the function hands it on to fn_1_4F734), so every call site of fn_1_53FE4 (sel_b.c `&packet`, `&last`, `&loc_54`, `&sp` and their PAL twins) is audited and none is a row: those objects are FontDrawPacket or carry FONT_PACKET_HOST_TAIL."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_C3378",
+  "key": "fn_80008BA8#1|(void*)&lbl_1_data_2B50",
+  "verdict": "harmless",
+  "why": "the data unit src/rel/main_rel/data/lbl_1_data_2B50.c defines `u8 lbl_1_data_2B50[8]` (dtk size 0x8); the generated memcard.h `extern u32 lbl_1_data_2B50;` is a 4-byte view of that 8-byte object and the copy reads exactly its 8 bytes (retail: the same 8)."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_C3378",
+  "key": "fn_80008BA8#1|(void*)&lbl_1_data_2B58",
+  "verdict": "harmless",
+  "why": "lbl_1_data_2B58 is an 8-byte object (dtk size 0x8, config/GFZE01/main_rel/symbols.txt:6221); memcard.h's `extern u32 lbl_1_data_2B58;` is a 4-byte view of it and the copy reads exactly its 8 bytes (retail: the same 8)."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal28_regional.c",
+  "fn": "fn_1_C3378",
+  "key": "fn_80008BA8#1|(void*)&lbl_1_data_2B50",
+  "verdict": "harmless",
+  "why": "the data unit src/rel/main_rel/data/lbl_1_data_2B50.c defines `u8 lbl_1_data_2B50[8]` (dtk size 0x8); the generated memcard.h `extern u32 lbl_1_data_2B50;` is a 4-byte view of that 8-byte object and the copy reads exactly its 8 bytes (retail: the same 8)."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal28_regional.c",
+  "fn": "fn_1_C3378",
+  "key": "fn_80008BA8#1|(void*)&lbl_1_data_2B58",
+  "verdict": "harmless",
+  "why": "lbl_1_data_2B58 is an 8-byte object (dtk size 0x8, config/GFZE01/main_rel/symbols.txt:6221); memcard.h's `extern u32 lbl_1_data_2B58;` is a 4-byte view of it and the copy reads exactly its 8 bytes (retail: the same 8)."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_C3378",
+  "key": "fn_80008BA8#1|(void*)&lbl_1_data_2B50",
+  "verdict": "harmless",
+  "why": "the data unit src/rel/main_rel/data/lbl_1_data_2B50.c defines `u8 lbl_1_data_2B50[8]` (dtk size 0x8); the generated memcard.h `extern u32 lbl_1_data_2B50;` is a 4-byte view of that 8-byte object and the copy reads exactly its 8 bytes (retail: the same 8)."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_C3378",
+  "key": "fn_80008BA8#1|(void*)&lbl_1_data_2B58",
+  "verdict": "harmless",
+  "why": "lbl_1_data_2B58 is an 8-byte object (dtk size 0x8, config/GFZE01/main_rel/symbols.txt:6221); memcard.h's `extern u32 lbl_1_data_2B58;` is a 4-byte view of it and the copy reads exactly its 8 bytes (retail: the same 8)."
+ },
+ {
+  "file": "src/rel/main_rel/sprite.c",
+  "fn": "fn_1_53FE4",
+  "key": "fn_1_4F734#0|(void*)((FontDrawPacket*)obj)",
+  "verdict": "harmless",
+  "why": "`Fn53Obj` is a 0x28-byte partial view of the packet fn_1_53FE4's callers pass: the parameter is itself a sink of 0x68 bytes (the function hands it on to fn_1_4F734), so every call site of fn_1_53FE4 (sel_b.c `&packet`, `&last`, `&loc_54`, `&sp` and their PAL twins) is audited and none is a row: those objects are FontDrawPacket or carry FONT_PACKET_HOST_TAIL."
+ }
+]

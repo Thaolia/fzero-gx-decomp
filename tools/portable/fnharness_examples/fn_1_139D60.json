@@ -1,0 +1,53 @@
+{
+ "name": "fn_1_139D60",
+ "about": "M-173 (round 20): fn_1_139D60 (sel_static_disp.c) builds its packet in a local `u8 values[0x58]` (a word loop copies retail's 0x58 bytes of the default packet) and hands it to fn_1_8D3F8, whose fn_1_4FC50 copies sizeof(FontDrawPacket) = 0x68 bytes on the host: 16 bytes of the stack past the local reached the sprite buffer (same defect as fn_1_13A460, a local array instead of a struct, so FONT_PACKET_HOST_TAIL cannot be a member). The array is now `u8 values[sizeof(FontDrawPacket)]` (0x58 under MWCC: the same constant) and a host-only `__builtin_memset` zeroes the 16 bytes the loop does not write. The stub fn_1_8D3F8 copies 0x68 bytes from the packet (fn_1_4FC50's copy); the run poisons the stack with 0xAB first. The stack poison is deterministic for this binary but not by the language: it relies on the poisoned region being the one the callee's frame reuses (checked with gcc -O1 here; under -fsanitize=address the frames move and it does not reach the local, so no sanitizer). Old text (--rev 21e979d5): the copy reads 16 bytes behind the 0x58-byte array and both runs fail. The `nomemset` variant (the guard stripped) leaves 16 bytes of poisoned stack in the tail. Not executed on hardware.",
+ "targets": [
+  {"label": "usa", "file": "src/rel/main_rel/sel_static_disp.c", "marker": "fn_1_139D60"}
+ ],
+ "cflags": ["-O1", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-fsigned-char"],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "string.h"],
+  "types": [
+   "typedef uint32_t u32;",
+   "typedef uint8_t u8;",
+   "typedef int16_t s16;",
+   "typedef float f32;",
+   "#define FZGX_RETAIL_LAYOUT 0",
+   "typedef struct FontDrawPacket FontDrawPacket;",
+   "struct FontDrawPacket { u32 image; f32 x, y, z; f32 scale_x, scale_y; f32 u0, v0, u1, v1; int16_t rotation_z, rotation_y; f32 alpha; u32 flags; f32 depth; u8 color[4], color_add[4]; u32 format; uint16_t width, height; void *pixels; FontDrawPacket *secondary; void (*vertex_callback)(const FontDrawPacket *, void *); u32 unk_54; };",
+   "typedef struct GameLink { u8 pad_0[0x20]; u8 *unk_20; u8 pad_24[0x14]; f32 unk_38, unk_3C, unk_40, unk_44, unk_48, unk_4C; u8 pad_50[0x14]; s16 unk_64; } GameLink;"
+  ],
+  "globals": [
+   "struct { u8 pad_0[0x94]; u32 unk_94; u8 rest[0x300]; } lbl_1_bss_8B3A0;",
+   "struct { u32 unk_0; } lbl_1_bss_8CA28 = { 1 };",
+   "static const f32 lbl_1_rodata_85F0 = 0.0f, lbl_1_rodata_8B9C = 1.0f, lbl_1_rodata_8BA0 = 2.0f, lbl_1_rodata_861C = 3.0f, lbl_1_rodata_8BA4 = 4.0f, lbl_1_rodata_86FC = 5.0f, lbl_1_rodata_8638 = 6.0f, lbl_1_rodata_87D0 = 7.0f;",
+   "static const s16 lbl_1_rodata_8558[42] = { 1 };",
+   "static const f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4] = { 0, 0, 0, 0.1f, 1.0f, 1.0f, 0, 0, 1.0f, 1.0f };",
+   "static unsigned char captured[sizeof(FontDrawPacket)];",
+   "static u8 car_buf[0x200];"
+  ],
+  "stubs": [
+   "static int fn_1_D66B0(void) { return 1; }",
+   "static void fn_1_8CED0(void *p, int w, int h) { (void)p; (void)w; (void)h; }",
+   "static void fn_1_131C08(void) {}",
+   "static unsigned fn_1_8D3F8(void *car, void *packet, void *cb, void *arg) { memcpy(captured, packet, sizeof(FontDrawPacket)); return 0; }   /* fn_1_4FC50: fn_80008BA8(entry, obj, sizeof(FontDrawPacket)) */",
+   "__attribute__((noinline)) static void poison(void) { volatile unsigned char buf[0x1000]; for (int i = 0; i < 0x1000; i++) buf[i] = 0xAB; }"
+  ]
+ },
+ "main": [
+  "    GameLink self; memset(&self, 0, sizeof self); self.unk_20 = car_buf;",
+  "    poison();",
+  "    fn_1_139D60(&self);",
+  "    int stale = 0;",
+  "    for (unsigned i = 0x58; i < sizeof(FontDrawPacket); i++) if (captured[i] == 0xAB) stale++;",
+  "    printf(\"packet_size=%zu stale=%d\\n\", sizeof(FontDrawPacket), stale);",
+  "    return 0;"
+ ],
+ "variants": {
+  "nomemset": {"strip": ["#if !FZGX_RETAIL_LAYOUT\\n.*?#endif\\n"]}
+ },
+ "runs": [
+  {"name": "tail-zeroed", "args": [], "expect": {"exit": 0, "stdout": ["packet_size=104 stale=0"]}},
+  {"name": "nomemset", "variant": "nomemset", "args": [], "expect": {"exit": 0, "stdout": ["packet_size=104 stale=16"]}}
+ ]
+}

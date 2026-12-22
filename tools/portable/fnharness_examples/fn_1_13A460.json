@@ -1,0 +1,48 @@
+{
+ "name": "fn_1_13A460",
+ "about": "M-173 (round 20): fn_1_13A460 (sel_static_disp.c) fills a local `struct fn_1_13A460_Loc` from the default packet lbl_1_rodata_26F8 and hands &loc to fn_1_8D3F8, which passes it to fn_1_4FC50, which copies sizeof(FontDrawPacket) into the sprite buffer. Retail's packet is 0x58 bytes, the host's is 0x68 (three pointers widen), so the local, 0x58 bytes, left the last 16 bytes of the copy to the stack that follows it (the console/Ryujinx per-tick sum differed, slice 646 at tick 1950). The struct now ends with FONT_PACKET_HOST_TAIL (empty under MWCC, `void *host_tail_[2]` elsewhere). The function and its struct are 3,400 lines apart (one text per target), so the target is the struct text of the file (the USA unit and the five PAL regionals that carry a copy) and `main` plays the fill site: the template copy, then the copy of fn_1_4FC50 out of a frame that has 0xAB bytes right behind the local. fn_1_13A654_Copy88, Sp8, Fn139F18Data and Track (the other four retail-size packets of the unit, found by tools/portable/fontpacket_audit.py) have the same text shape and the same fix. Old text (--rev 21e979d5, or the `notail` variant): loc_size=88, 16 stale bytes reach the sink. Not executed on hardware.",
+ "targets": [
+  {"label": "usa", "file": "src/rel/main_rel/sel_static_disp.c", "start": "^struct fn_1_13A460_Loc \\{$", "end": "^\\};$"},
+  {"label": "pal", "file": "src/rel/main_rel/sel_static_disp_pal_regional.c", "start": "^struct fn_1_13A460_Loc \\{$", "end": "^\\};$"},
+  {"label": "pal28", "file": "src/rel/main_rel/sel_static_disp_pal28_regional.c", "start": "^struct fn_1_13A460_Loc \\{$", "end": "^\\};$"},
+  {"label": "pal29", "file": "src/rel/main_rel/sel_static_disp_pal29_regional.c", "start": "^struct fn_1_13A460_Loc \\{$", "end": "^\\};$"},
+  {"label": "pal37", "file": "src/rel/main_rel/sel_static_disp_pal37_regional.c", "start": "^struct fn_1_13A460_Loc \\{$", "end": "^\\};$"},
+  {"label": "pal56", "file": "src/rel/main_rel/sel_static_disp_pal56_regional.c", "start": "^struct fn_1_13A460_Loc \\{$", "end": "^\\};$"}
+ ],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "string.h"],
+  "types": [
+   "typedef uint32_t u32;",
+   "typedef uint8_t u8;",
+   "typedef float f32;",
+   "#define FZGX_RETAIL_LAYOUT 0",
+   "#define FONT_PACKET_HOST_TAIL void *host_tail_[2];",
+   "typedef struct FontDrawPacket FontDrawPacket;",
+   "struct FontDrawPacket { u32 image; f32 x, y, z; f32 scale_x, scale_y; f32 u0, v0, u1, v1; int16_t rotation_z, rotation_y; f32 alpha; u32 flags; f32 depth; u8 color[4], color_add[4]; u32 format; uint16_t width, height; void *pixels; FontDrawPacket *secondary; void (*vertex_callback)(const FontDrawPacket *, void *); u32 unk_54; };"
+  ],
+  "globals": [
+   "static const FontDrawPacket lbl_1_rodata_26F8 = { 0, 0.0f, 0.0f, 0.1f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0, 0, 1.0f, 5, 0.0f, {0xFF, 0xFF, 0xFF, 0xFF}, {0, 0, 0, 0} };"
+  ]
+ },
+ "main": [
+  "    struct { struct fn_1_13A460_Loc loc; unsigned char after[0x20]; } f;",
+  "    FontDrawPacket sink;",
+  "    unsigned char *s = (unsigned char *)&sink;",
+  "    int stale = 0, tail_nonzero = 0;",
+  "    memset(f.after, 0xAB, sizeof f.after);",
+  "    f.loc = *(const struct fn_1_13A460_Loc *)&lbl_1_rodata_26F8;",
+  "    f.loc.f_04 = 1.0f; f.loc.n_30 = 10;",
+  "    memset(&sink, 0, sizeof sink);",
+  "    memcpy(&sink, &f.loc, sizeof(FontDrawPacket));   /* fn_1_4FC50: fn_80008BA8(entry, obj, sizeof(FontDrawPacket)) */",
+  "    for (unsigned i = 0x58; i < sizeof(FontDrawPacket); i++) { if (s[i] == 0xAB) stale++; if (s[i] != 0) tail_nonzero++; }",
+  "    printf(\"loc_size=%zu packet_size=%zu stale=%d tail_nonzero=%d\\n\", sizeof(struct fn_1_13A460_Loc), sizeof(FontDrawPacket), stale, tail_nonzero);",
+  "    return 0;"
+ ],
+ "variants": {
+  "notail": {"strip": ["    FONT_PACKET_HOST_TAIL\\n"]}
+ },
+ "runs": [
+  {"name": "tail", "args": [], "expect": {"exit": 0, "stdout": ["loc_size=104 packet_size=104 stale=0 tail_nonzero=0"]}},
+  {"name": "notail", "variant": "notail", "args": [], "expect": {"exit": 0, "stdout": ["loc_size=88 packet_size=104 stale=16"]}}
+ ]
+}
