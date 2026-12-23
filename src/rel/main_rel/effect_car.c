@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_ppcfp_expr.h"
 #include "fzgx_ppcfp_muleq.h"
 #include "mmu_addr.h"
@@ -535,7 +536,11 @@ void fn_1_68284(uptr arg0) {
         fn_1_A3C78(S16_AT(data,4),lbl_801A66A0 % divisor);
     }
     if (U16_AT(data,0x214)) {
+#if VERSION == VERSION_JPN
+        fn_1_A5594(0xa9092e00, (void *)(arg0 + 0x3c));
+#else
         if (!(lbl_801A66C8 & 0xf)) fn_1_A2D84(0xa9092e00);
+#endif
         fn_1_71CA0((void *)arg0,&loc_38,U16_AT(data,0x214));
         if (U16_AT(data,0x214) < 180) return;
     }

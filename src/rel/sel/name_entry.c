@@ -1396,7 +1396,11 @@ Node *n;
 u32 i;
 struct { u32 value; } j;
 u16 *clear;
+#ifdef VERSION_GFZJ01
+lbl_10_bss_55CD8 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", NAME_ENTRY_LINE(0x4ed, 1363));
+#else
 lbl_10_bss_55CD8 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", NAME_ENTRY_LINE(0x4ef, 1363));
+#endif
 fn_800793D4(lbl_10_bss_55CD8, 0, sizeof(Obj_4_bss_5680_Target));
 lbl_10_bss_55CD8->unk_4 = arg0;
 lbl_10_bss_55CD8->unk_8 = arg1;
@@ -1551,7 +1555,11 @@ void fn_10_25BC8(void) {
 
     fn_1_435C(lbl_10_bss_55CD8->unk_8);
     fn_1_426C(lbl_10_bss_55CD8->unk_1C);
+#ifdef VERSION_GFZJ01
+    fn_1_46B4(lbl_801A6410, (void *)lbl_10_bss_55CD8, "name_entry.c", NAME_ENTRY_LINE(0x560, 1482));
+#else
     fn_1_46B4(lbl_801A6410, (void *)lbl_10_bss_55CD8, "name_entry.c", NAME_ENTRY_LINE(0x562, 1482));
+#endif
     lbl_10_bss_55CD8 = 0;
 }
 /* fzgx:end fn_10_25BC8 */

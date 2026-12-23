@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_ppcfp_expr.h"
 #include "mmu_addr.h"
 #include "fzgx_layout.h"
@@ -332,7 +333,7 @@ typedef struct DB53CTexHolder {
 } DB53CTexHolder;
 
 typedef struct DB53CScene {
-    u8 pad_0[0x1C0];
+    u8 pad_0[VERSION_SELECT(0x1C0, 0x1C0, 0x130)];
     u32 holder;
 } DB53CScene;
 

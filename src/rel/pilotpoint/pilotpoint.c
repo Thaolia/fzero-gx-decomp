@@ -5119,7 +5119,11 @@ void fn_14_CC70(s32 frame) {
             t = 0.5 - __fabs(t - 0.5f);
             t *= 2.0f;
             pkt = lbl_1_rodata_26F8;
+#ifdef VERSION_GFZJ01
+            pkt.image = 0x944C;
+#else
             pkt.image = 0x944D;
+#endif
             pkt.x = 320.0f;
             pkt.y = 264.0f;
             pkt.flags = 10;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "layout_check.h"
 #include "mmu_addr.h"
 #include "rel/main_rel/globals.h"
@@ -2369,8 +2370,12 @@ int fn_1_248C0(Fn_1_248C0 *self, int arg) {
             result = 1;
         }
         if (!(self->unk_00 & 0x10000) && self->unk_4b3 == 0) {
+#if VERSION == VERSION_JPN
+            if (lbl_1_bss_960 == 9 && lbl_1_bss_9C == 6) {
+#else
             if (lbl_1_bss_960 == 9 && lbl_1_bss_9C == 5) {
             } else if (lbl_1_bss_9C == 6) {
+#endif
             } else if (self->unk_475 != -1 && !(self->unk_00 & 0x04000200)) {
                 fn_1_A2D84(0xA9072100);
             }
@@ -5971,15 +5976,21 @@ void fn_1_2B684(Fn2B684Obj *obj) {
 
 /* fzgx:begin fn_1_2BA48 */
 void fn_1_2BA48(St *p) {
+#if VERSION == VERSION_JPN
+	u32 v = 0xf0;
+#else
 	s32 v = 0x3c;
+#endif
 	Other *g;
 	f32 z;
 	u32 n;
 	U24 c;
 
+#if VERSION != VERSION_JPN
 	if (lbl_1_bss_960 != 9) {
 		v = 0xf0;
 	}
+#endif
 	if (!(p->unk_0 & 0x2)) {
 		fn_1_2B684((void *)((uptr)p));
 	}
@@ -5988,7 +5999,11 @@ void fn_1_2BA48(St *p) {
 	}
 	n = p->unk_50d + 1;
 	p->unk_50d = n;
+#if VERSION == VERSION_JPN
+	if ((u8)n >= v) {
+#else
 	if ((u8)n >= (u16)v) {
+#endif
 		if (!(p->unk_0 & 0x2)) {
 			z = 0.0f;
 			p->unk_94 = z;
@@ -6381,8 +6396,13 @@ s32 fn_1_2BF8C(uptr arg0) {
     v8 = (arg0 + BODY_TAIL(1428));
     lbl_8006DB74((void *)v8);
     lbl_8006DB30();
+#if VERSION == VERSION_JPN
+    }
+    return 0;
+#else
     return 1;
     }
+#endif
     } else {
     *(f32 *)((u8 *)arg0 + 344) = *(f32 *)((u8 *)arg0 + 124);
     *(f32 *)((u8 *)arg0 + 360) = *(f32 *)((u8 *)arg0 + 128);

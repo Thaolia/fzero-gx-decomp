@@ -2,6 +2,13 @@
 #include "rel/title/globals.h"
 #include "rel/title/name_entry.h"
 #include "rel/main_rel/game_mode.h"
+
+/* The assert line of the Japanese name_entry.c. */
+#ifdef VERSION_GFZJ01
+#define NAME_ENTRY_FREE_LINE 1376
+#else
+#define NAME_ENTRY_FREE_LINE 1378
+#endif
 #ifdef __MWERKS__
 extern s16 lbl_1_bss_960;
 #endif
@@ -44,7 +51,7 @@ void fn_8_FF9C(void) {
     }
     fn_1_435C((*(struct fn_8_FF9C_lbl_8_bss_550 *)&lbl_8_bss_550).unk_0->unk_8);
     fn_1_426C((*(struct fn_8_FF9C_lbl_8_bss_550 *)&lbl_8_bss_550).unk_0->unk_1C);
-    fn_1_46B4(lbl_801A6410.unk_0, (void *)(*(struct fn_8_FF9C_lbl_8_bss_550 *)&lbl_8_bss_550).unk_0, (const char *)&lbl_8_data_A288, 1378);
+    fn_1_46B4(lbl_801A6410.unk_0, (void *)(*(struct fn_8_FF9C_lbl_8_bss_550 *)&lbl_8_bss_550).unk_0, (const char *)&lbl_8_data_A288, NAME_ENTRY_FREE_LINE);
     (*(struct fn_8_FF9C_lbl_8_bss_550 *)&lbl_8_bss_550).unk_0 = 0;
 }
 /* fzgx:end fn_8_FF9C */

@@ -381,6 +381,9 @@ SPLIT_ERR = re.compile(r"Split (\S+) (\.\S+) \((0x[0-9A-Fa-f]+)\.\.(0x[0-9A-Fa-f
 ALIGN_ERR = re.compile(r"Invalid alignment for split: (\S+) (\.\S+) \d+:0x([0-9A-Fa-f]+)")
 UNSPLIT_ERR = re.compile(r"Unsplit data in (\S+) from (\S+) \d+:0x([0-9A-Fa-f]+) to next split \d+:0x([0-9A-Fa-f]+)")
 MODULE_ERR = re.compile(r"\(module (\S+?)(?: ID \d+)?\)")
+# a moved range that runs past the end of the version's section: dtk names the REL object and the range, not the unit
+RANGE_ERR = re.compile(r"object '[a-z]+\.(\w+)\.rel'.*?Section (\.\w+) \(0x[0-9A-Fa-f]+\.\.0x[0-9A-Fa-f]+\) does not contain range "
+                       r"0x([0-9A-Fa-f]+)\.\.0x([0-9A-Fa-f]+)", re.S)
 
 
 def culprit(rows, text):
@@ -399,6 +402,11 @@ def culprit(rows, text):
         ends = "ends within" in m.group(5)
         edge = [r for r in live if any(sec == m.group(2) and ((a == hi) if ends else (b == lo)) for sec, a, b in r["moved"])]
         return (edge[0] if len(edge) == 1 else None), why + " (auto split %s)" % m.group(1)
+    m = RANGE_ERR.search(text)
+    if m:
+        lo, hi = int(m.group(3), 16), int(m.group(4), 16)
+        own = [r for r in rows if r["placeable"] and r["module"] == m.group(1) and any(s == m.group(2) and a == lo and b == hi for s, a, b in r["moved"])]
+        return (own[0] if len(own) == 1 else None), "%s 0x%X..0x%X runs past the end of the section" % (m.group(2), lo, hi)
     m = ALIGN_ERR.search(text)
     if m:
         addr = int(m.group(3), 16)

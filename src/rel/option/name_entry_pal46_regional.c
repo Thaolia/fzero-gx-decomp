@@ -273,6 +273,32 @@ __declspec(section ".fzgxpool") static void fzgx_bss_layout_0(void) {
     s = *(u8 *)&lbl_4_bss_5685;
 }
 
+/* fzgx:begin fn_4_D760 */
+#ifdef VERSION_GFZJ01 /* the USA block (no device in it); Japanese line number */
+// Initialize the option name-entry state and dispatch the next menu resources.
+void fn_4_D760(void) {
+    lbl_4_bss_5684 = 1;
+    fn_1_435C(lbl_4_bss_5680->unk_4);
+    fn_1_426C(lbl_4_bss_5680->unk_18);
+    fn_1_A8F78();
+    fn_1_48140(143);
+
+    if (lbl_1_bss_960 != 1) {
+        if (lbl_1_bss_960 != 3) {
+            fn_1_412A0(1);
+            fn_1_48140(154);
+        }
+        fn_1_48140(158);
+    }
+
+    fn_1_435C(lbl_4_bss_5680->unk_8);
+    fn_1_426C(lbl_4_bss_5680->unk_1C);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_4_bss_5680, "name_entry.c", 1376);
+    lbl_4_bss_5680 = 0;
+}
+#endif
+/* fzgx:end fn_4_D760 */
+
 /* fzgx:begin fn_4_D848 */
 void fn_4_D848(uptr arg0) {
     strcpy((char *)arg0, (const char *)lbl_4_bss_5680->name);

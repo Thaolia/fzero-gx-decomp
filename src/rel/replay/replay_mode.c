@@ -298,7 +298,9 @@ void fn_13_0(void) {
                 TITLE_GARAGE_CONVERT(&fn_1_36AD0()[i]);
                 src = fn_1_36AD0()[i].unk_4;
                 fn_80008BA8(&lbl_13_bss_8[idx], src, 0xC);
+#ifndef VERSION_GFZJ01 /* the Japanese version does not make this call */
                 fn_1_12F10C(fn_1_36AD0());
+#endif
             } else {
                 e = &lbl_13_bss_8[idx];
                 fzgx_value = lbl_1_bss_26B80[i].unk_1;
@@ -391,7 +393,11 @@ void fn_13_3FC(void) {
         REPLAY->entries[i].v74.y = replay_read_f32();
         REPLAY->entries[i].v74.z = replay_read_f32();
     }
+#ifdef VERSION_GFZJ01
+    REPLAY->count = replay_read(13);
+#else
     REPLAY->count = replay_read(14);
+#endif
     for (i = 0; i <= REPLAY->count; i++) {
         REPLAY->rec[i][0] = replay_read(8);
         REPLAY->rec[i][3] = replay_read(8);
@@ -503,7 +509,11 @@ static void menu_panel(void) {
     PanelTemplate panel;
 
     panel = lbl_1_rodata_26F8;
+#ifdef VERSION_GFZJ01
+    panel.unk_0 = 0x9602;
+#else
     panel.unk_0 = 0x9604;
+#endif
     panel.unk_4 = 167.0f;
     panel.unk_8 = 38.0f;
     panel.unk_C = 90.0f;
@@ -512,7 +522,11 @@ static void menu_panel(void) {
 }
 
 void fn_13_BCC(void) {
+#ifdef VERSION_GFZJ01
+    lbl_13_bss_44 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "replay_mode.c", 0x23f);
+#else
     lbl_13_bss_44 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x80), "replay_mode.c", 0x244);
+#endif
     fn_1_3CF0((void *)lbl_13_bss_44, 0x80);
     fn_1_A8F78();
     if (lbl_13_bss_3C != 0) {
@@ -537,7 +551,11 @@ void fn_13_BCC(void) {
 /* fzgx:begin fn_13_CDC */
 /* the help line of each replay menu row */
 char *lbl_13_data_98[6] = {
+#ifdef VERSION_GFZJ01
+    "Please choice. ", /* the Japanese disc's help line */
+#else
     "Use \x83\xAD or \x83\xB5 to choose. ",
+#endif
     "",
     "",
     "",
@@ -607,7 +625,11 @@ void fn_13_F00(void) {
         if (lbl_13_bss_44 != 0) {
             fn_1_435C(lbl_13_bss_44);
             fn_1_41A8();
+#ifdef VERSION_GFZJ01
+            fn_1_46B4(lbl_801A6410, (void *)lbl_13_bss_44, "replay_mode.c", 708);
+#else
             fn_1_46B4(lbl_801A6410, (void *)lbl_13_bss_44, "replay_mode.c", 713);
+#endif
             lbl_13_bss_44 = 0;
         }
         lbl_1_bss_96A = lbl_13_bss_40;

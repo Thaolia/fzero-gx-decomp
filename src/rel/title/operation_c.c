@@ -1816,6 +1816,9 @@ static void name_entry_bss_layout(void) {
 #ifdef VERSION_GFZP01
 #define NAME_ENTRY_ALLOC_LINE_OBJ 0x553
 #define NAME_ENTRY_ALLOC_LINE_NODE 0x20a
+#elif defined(VERSION_GFZJ01)
+#define NAME_ENTRY_ALLOC_LINE_OBJ 0x4ed
+#define NAME_ENTRY_ALLOC_LINE_NODE 0x1a5
 #else
 #define NAME_ENTRY_ALLOC_LINE_OBJ 0x4ef
 #define NAME_ENTRY_ALLOC_LINE_NODE 0x1a5

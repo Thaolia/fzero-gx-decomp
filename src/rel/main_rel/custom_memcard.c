@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
 #include "rel/customize/customize_slot.h"
@@ -1472,7 +1473,7 @@ void fn_1_132774(void *arg0) {
         }
     } else {
         packet = lbl_1_rodata_26F8;
-        packet.image = 0x9D11;
+        packet.image = VERSION_SELECT(0x9D11, 0x9D11, 0x9D10);
         packet.x = lbl_1_rodata_8668;
         packet.y = lbl_1_rodata_866C;
         packet.z = lbl_1_rodata_8670;

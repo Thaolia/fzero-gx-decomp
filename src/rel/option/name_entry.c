@@ -1433,7 +1433,11 @@ Node *n;
 u32 i;
 struct { u32 value; } j; /* WARNING: compiler-diff device, not original code (one-member carrier, carried from main) */
 u16 *clear;
+#ifdef VERSION_GFZJ01
+lbl_4_bss_5680 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", NAME_ENTRY_LINE(0x4ed, 0x553));
+#else
 lbl_4_bss_5680 = (Obj_4_bss_5680_Target *)fn_1_45D0(lbl_801A6410, sizeof(Obj_4_bss_5680_Target), "name_entry.c", NAME_ENTRY_LINE(0x4ef, 0x553));
+#endif
 fn_800793D4(lbl_4_bss_5680, 0, sizeof(Obj_4_bss_5680_Target));
 lbl_4_bss_5680->unk_4 = arg0;
 lbl_4_bss_5680->unk_8 = arg1;
@@ -1570,7 +1574,11 @@ void fn_4_D760(void) {
 
     fn_1_435C(lbl_4_bss_5680->unk_8);
     fn_1_426C(lbl_4_bss_5680->unk_1C);
+#ifdef VERSION_GFZJ01
+    fn_1_46B4(lbl_801A6410, (void *)lbl_4_bss_5680, "name_entry.c", NAME_ENTRY_LINE(1376, 1482));
+#else
     fn_1_46B4(lbl_801A6410, (void *)lbl_4_bss_5680, "name_entry.c", NAME_ENTRY_LINE(1378, 1482));
+#endif
     lbl_4_bss_5680 = 0;
 }
 /* fzgx:end fn_4_D760 */

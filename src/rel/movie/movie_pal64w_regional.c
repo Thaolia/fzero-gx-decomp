@@ -440,7 +440,11 @@ void _prolog(void) {
     lbl_1_bss_7167C = (uptr)fn_5_200;
     lbl_1_bss_71680 = (uptr)fn_5_220;
     lbl_1_bss_71684 = (uptr)fn_5_320;
+#ifdef VERSION_GFZJ01
+    fn_1_A5AA0("fz.movie_module.rel", sRelInfo);
+#else
     fn_1_A5AA0("fzp.movie_module.rel", sRelInfo);
+#endif
     if (lbl_1_bss_964 != 0xF) {
         fn_8006CE1C(0.0f);
     } else {
@@ -1037,6 +1041,65 @@ void fn_5_13B0(void) {
 #else
 #define FZGX_SC
 #endif
+#ifdef VERSION_GFZJ01 /* fn_5_1404: the USA block (no device in it) */
+FZGX_SC
+void fn_5_1404(MovieMenuEntry *menu) {
+    MovieMenuEntry *entry;
+    s32 i;
+    f32 x;
+    f32 y;
+
+    fn_1_49410();
+    fn_1_4955C(0.5f, 0.5f);
+    {
+        GXColor color = {0x80, 0xFF, 0x80, 0xFF};
+        fn_1_49514(FONT_COLOR_BYTES_AT(&color));
+    }
+    for (entry = menu, i = 0; entry->id != -1; entry++, i++) {
+        x = entry->x * 12 + 50;
+        y = entry->y * 12 + 50;
+        fn_1_496FC(x, y);
+        fn_1_4AE0C("%s", entry->name);
+        if (i == lbl_1_bss_970.unk_4) {
+            fn_1_496FC(x - 12.0f - 4.0f, y);
+            {
+                GXColor color = {0xFF, 0x00, 0x00, 0xFF};
+                fn_1_49514(FONT_COLOR_BYTES_AT(&color));
+            }
+            fn_1_4A0D8("\x81\x84");
+            {
+                GXColor color = {0x80, 0xFF, 0x80, 0xFF};
+                fn_1_49514(FONT_COLOR_BYTES_AT(&color));
+            }
+        }
+    }
+    {
+        GXColor color = {0xFF, 0xFF, 0x80, 0xFF};
+        fn_1_49514(FONT_COLOR_BYTES_AT(&color));
+    }
+    fn_1_496FC(80.0f, 360.0f);
+    fn_1_4955C(0.6f, 0.6f);
+    fn_1_4965C(2);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL shows the refresh rate here instead of the deflicker switch (retail reads the byte at bss 0x66, strings at data 0x1570 / 0x1578) */
+    fn_1_4AE0C("\x83\x8C\x81[\x83g\x81@\x81@\x81@ : %-5s   ( CHANGE:X )\n", sRefresh50 ? "50.00" : "59.94");
+#else
+    fn_1_4AE0C("\x83" "f\x83t\x83\x8A\x83" "b\x83J\x81[ : %-3s     ( CHANGE:X )\n", sDeflicker ? "ON" : "OFF");
+#endif
+    fn_1_4AE0C("\x83X\x83P\x81[\x83\x8B   : %3.1f     ( CHANGE:L\x83g\x83\x8A\x83K\x81[+\x83p\x83" "b\x83hUD )\n", sScaleX);
+    fn_1_4AE0C("\x83|\x83W\x83V\x83\x87\x83\x93  : %3d,%3d ( CHANGE:R\x83g\x83\x8A\x83K\x81[+\x83p\x83" "b\x83h )\n", sPosX, sPosY);
+    fn_1_4AE0C("\x82\xB0\x82\xF1\x82\xB2    : %8s( CHANGE:Z )\n",
+               sLanguage == 5 ? "JAPANESE" :
+               sLanguage == 0 ? "ENGLISH " :
+               sLanguage == 1 ? "GERMAN  " :
+               sLanguage == 2 ? "FRENCH  " :
+               sLanguage == 3 ? "SPANISH " :
+               sLanguage == 4 ? "ITALIAN " : "");
+    fn_1_4AE0C("\x82\xD3\x82\xE8\x82\xAA\x82\xC8   : %-3s     ( CHANGE:Y )\n", sFurigana ? "ON" : "OFF");
+    fn_1_4AE0C("\x94w\x8Ci     : %-3s     ( CHANGE:L )\n", sBackground ? "ON" : "OFF");
+}
+#define MOVIE_LINE(usa, pal) usa   /* the PAL arm below defines it; the Japanese arm keeps the USA line numbers */
+#else
 __declspec(section ".fzgxpool") static void fzgx_fill_B_fn_5_1404_0(void) {
     volatile f32 s; volatile f64 d; const char *volatile p;  /* fzgx-allow: S2 filler sinks */
     p = "%s";
@@ -1076,6 +1139,7 @@ __declspec(section ".fzgxpool") static void fzgx_fill_B_fn_5_1404_3(void) {
 #define MOVIE_LINE(usa, pal) pal
 #else
 #define MOVIE_LINE(usa, pal) usa
+#endif
 #endif
 #undef FZGX_SC
 #if !FZGX_IN(12)
@@ -1663,13 +1727,21 @@ void fn_5_3C44(void) {
     player->vtbl->stop(player);
     lbl_1_bss_190();
     sPlayer = 0;
+#ifdef VERSION_GFZJ01
+    fn_1_46B4(lbl_801A6410, sWork, "movie.c", 1911);
+#else
     fn_1_46B4(lbl_801A6410, sWork, "movie.c", 1945);
+#endif
     sWork = 0;
     sSubtitleText = 0;
 
     while ((n = sLineCount) >= 0) {
         if (sSubtitleFiles[n] != 0) {
+#ifdef VERSION_GFZJ01
+            fn_1_46B4(lbl_801A6410, sSubtitleFiles[n], "movie.c", 1917);
+#else
             fn_1_46B4(lbl_801A6410, sSubtitleFiles[n], "movie.c", 1951);
+#endif
         }
         sSubtitleFiles[sLineCount] = 0;
         sLineCount--;
@@ -1677,16 +1749,28 @@ void fn_5_3C44(void) {
 
     for (i = 0; i < 2; i++) {
         if (sPlaneY[i] != 0) {
+#ifdef VERSION_GFZJ01
+            fn_1_46B4(lbl_801A6410, sPlaneY[i], "movie.c", 1923);
+#else
             fn_1_46B4(lbl_801A6410, sPlaneY[i], "movie.c", 1957);
+#endif
             sPlaneY[i] = 0;
         }
         if (sPlaneUV[i] != 0) {
+#ifdef VERSION_GFZJ01
+            fn_1_46B4(lbl_801A6410, sPlaneUV[i], "movie.c", 1924);
+#else
             fn_1_46B4(lbl_801A6410, sPlaneUV[i], "movie.c", 1958);
+#endif
             sPlaneUV[i] = 0;
         }
     }
     if (sCapture != 0) {
+#ifdef VERSION_GFZJ01
+        fn_1_46B4(lbl_801A6410, sCapture, "movie.c", 1926);
+#else
         fn_1_46B4(lbl_801A6410, sCapture, "movie.c", 1960);
+#endif
         sCapture = 0;
     }
     fn_1_157940();

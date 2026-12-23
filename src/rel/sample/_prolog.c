@@ -17,7 +17,11 @@ extern u32 fn_80006354(DVDFileInfo *,void *,u32,u32);
 extern u32 sample_lz_decode(void *,void *);
 extern u32 OSLinkFixed(struct PrologModule *,void *);
 static inline u32 next_key(u64 state) {
+#ifdef VERSION_GFZJ01
+    return (u64)state * 0x0CE0B5FB6483ULL + 0x4F107; /* the Japanese line__.bin keys, see tools/linecrypt.py */
+#else
     return (u64)state * 0x180A9B36BB94ULL + 0xCD8F3;
+#endif
 }
 uptr _prolog(void) {
     const char *magic;
@@ -37,18 +41,39 @@ uptr _prolog(void) {
     void *bss;
     u32 moduleSize;
     void * lab_t0;
+#ifdef VERSION_GFZJ01
+    magic = "BAKA";
+#else
     magic = "FUCK";
+#endif
     t0 = fn_18_3FC((0x20000 - 13115), 9561, 324, (0x310000 + 4425));
     v0 = t0 * (((OSGetTick()) & (t0 - 1)) + 1);
+#ifdef VERSION_GFZJ01
+    t2 = fn_18_3FC((0x920000 + 6476), (0x10000 + 23899), 6172, (0x270000 - 18963));
+#else
     t2 = fn_18_3FC((0x2CA0000 - 7570), (0x10000 - 12838), 24859, (0x680000 + 17194));
+#endif
     v1 = -t2;
     name = (u8 *)(((uptr)&loc_47.a[3] & ~0x3));
     lab_t0 = name;
     t3 = memset(lab_t0, 98, 40);
+#ifdef VERSION_GFZJ01
+    __stwbrx(FZGX_BE32_LOAD(magic) ^ 9508, name, 0);
+#else
     __stwbrx(FZGX_BE32_LOAD(magic) ^ 11566, name, 0);
+#endif
+#ifdef VERSION_GFZJ01
+    key = v1 - 0x75417F34;
+#else
     key = v1 - 0x461CB145;
+#endif
+#ifdef VERSION_GFZJ01
+    name[2] += 0x24;
+    name[3] += 0x2B;
+#else
     name[2] += 0x10;
     name[3] += 0x27;
+#endif
     __stwbrx(key,name,4);
     name[16] = name[15] = key >> 8;
     name[11] = name[6];

@@ -4367,7 +4367,11 @@ void fn_10_5230(void) {
     }
     heap = fn_1_4404();
     size = fn_800090A4(lbl_801A6410) - 0x10000;
+#ifdef VERSION_GFZJ01
+    lbl_10_data_578 = (void *)fn_1_45D0(lbl_801A6410, size, lbl_10_data_57C, 0xC59);
+#else
     lbl_10_data_578 = (void *)fn_1_45D0(lbl_801A6410, size, lbl_10_data_57C, 0xC60);
+#endif
     fn_1_46BA0(lbl_10_data_578, size);
     if (gs->unk_94 & 0x02000000) {
         s32 kinds[10] = {0, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D};
@@ -7578,7 +7582,11 @@ void fn_10_C298(fn_10_C298_SelObject *self, int index) {
 void fn_10_C2BC(void) {
     uptr value;
 
+#ifdef VERSION_GFZJ01
+    value = ((uptr)fn_1_4630(lbl_801A6410, 0x20700, lbl_10_data_57C, 0x1753));
+#else
     value = ((uptr)fn_1_4630(lbl_801A6410, 0x20700, lbl_10_data_57C, 0x1766));
+#endif
     lbl_10_bss_5565C = value;
     fn_1_130EE8(lbl_10_bss_49384, lbl_10_bss_49388);
     lbl_10_bss_14 = (-1);
@@ -7670,7 +7678,11 @@ void fn_10_C49C(void) {
         }
     }
     fn_1_131004();
+#ifdef VERSION_GFZJ01
+    fn_1_46B4(lbl_801A6410, (void *)(lbl_10_bss_5565C), lbl_10_data_57C, 0x178d);
+#else
     fn_1_46B4(lbl_801A6410, (void *)(lbl_10_bss_5565C), lbl_10_data_57C, 0x17a0);
+#endif
 }
 /* fzgx:end fn_10_C49C */
 
@@ -7700,7 +7712,11 @@ void fn_10_C5E0(void **handle) {
 
     level = fn_1_4404();
     if (*handle != (void *)-1) {
+#ifdef VERSION_GFZJ01
+        fn_1_46B4(lbl_801A6410, *handle, lbl_10_data_57C, 0x180B);
+#else
         fn_1_46B4(lbl_801A6410, *handle, lbl_10_data_57C, 0x181E);
+#endif
         *handle = (void *)-1;
     }
     fn_80008E84(level);

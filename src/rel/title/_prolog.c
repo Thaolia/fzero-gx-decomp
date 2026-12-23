@@ -4,6 +4,13 @@
 #include "rel/title/title_state.h"
 #include "rel/title/title_data_views.h"
 
+/* The task flags fn_8_784 sets: the Japanese title sets one bit less. */
+#ifdef VERSION_GFZJ01
+#define TITLE_TASK_FLAGS 0x200000
+#else
+#define TITLE_TASK_FLAGS 0x8200000
+#endif
+
 struct fn_8_784_lbl_1_bss_6EAD0 {
     uptr unk_0;
 };
@@ -586,7 +593,7 @@ void fn_8_784(GameTaskHooks *arg0) {
     lbl_8_bss_228 = 0;
     lbl_8_bss_22C = -1;
     fn_1_5370(1, 0);
-    arg0->flags = ((arg0->flags | 0x8200000) | 33033);
+    arg0->flags = ((arg0->flags | TITLE_TASK_FLAGS) | 33033);
     fn_1_A1588( (void *)(*(uptr *)(lbl_1_bss_6EAD0.unk_0)), 1);
 }
 #undef steps

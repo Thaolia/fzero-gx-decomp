@@ -756,7 +756,11 @@ FZGX_SC
 void fn_15_350(void) {
     WinningScene *scene = lbl_15_data_70;
 
+#ifdef VERSION_GFZJ01
+    scene += lbl_1_bss_962 - 0xB7;
+#else
     scene += lbl_1_bss_962 - 0xB8;
+#endif
 
     lbl_1_bss_71688 = scene->main;
     lbl_1_bss_7168C = scene->exit;
@@ -852,7 +856,7 @@ void fn_15_3AC(void) {
 #else
 #define FZGX_SC
 #endif
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(VERSION_GFZJ01)
 s32 cursor_move(s32 *cursor, s32 dir, s32 count);
 #else
 /* Host: retail inlines this helper (USA winning.c defines it static inline), and this unit has no out-of-line copy. */
@@ -923,7 +927,11 @@ void fn_15_B90(void) {
             }
         }
     } else if (flags & 0x80) {
+#ifdef VERSION_GFZJ01
+        lbl_1_bss_96A = 0xB7;
+#else
         lbl_1_bss_96A = 0xB8;
+#endif
     } else if (lbl_15_bss_40 < 1) {
         lbl_15_bss_40 = 1;
         lbl_15_bss_18 = lbl_15_data_90.results_start;
@@ -938,7 +946,11 @@ void fn_15_B90(void) {
         }
         fn_1_4A00(1, 30, (void *)lbl_15_bss_10);
     } else {
+#ifdef VERSION_GFZJ01
+        lbl_1_bss_96A = 0xB7;
+#else
         lbl_1_bss_96A = 0xB8;
+#endif
     }
 }
 #undef FZGX_SC
@@ -1232,6 +1244,70 @@ void fn_15_2228(void) {
 #else
 #define FZGX_SC
 #endif
+#ifdef VERSION_GFZJ01 /* fn_15_2274: the USA block (no device in it) */
+#ifndef __MWERKS__
+extern void fn_80007AB4(GXColor);   /* host only: MWCC compiles this arm without the prototype, as before */
+#endif
+FZGX_SC
+void fn_15_2274(void) {
+    if (lbl_15_bss_14 & 0x80000000) {
+        fn_15_435C();
+    }
+    switch (lbl_15_bss_70) {
+    case 0: {
+        GXColor color = {0x00, 0x00, 0x00, 0xFF};
+#ifdef __MWERKS__
+        fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
+        break;
+    }
+    case 1: {
+        GXColor color = {0x40, 0x40, 0x40, 0xFF};
+#ifdef __MWERKS__
+        fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
+        break;
+    }
+    case 2: {
+        GXColor color = {0x40, 0x40, 0x88, 0xFF};
+#ifdef __MWERKS__
+        fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
+        break;
+    }
+    case 3: {
+        GXColor color = {0xAA, 0xAA, 0xAA, 0xFF};
+#ifdef __MWERKS__
+        fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
+        break;
+    }
+    default: {
+        GXColor color = {0xFF, 0x00, 0x00, 0xFF};
+#ifdef __MWERKS__
+        fn_80007AB4(&color);
+#else
+        fn_80007AB4(color);
+#endif
+        break;
+    }
+    }
+    if (lbl_15_bss_21 != 0) {
+        fn_15_405C();
+    }
+    if (lbl_15_bss_14 & 0x80) {
+        fn_15_2D74();
+    }
+}
+#else
 static const u32 fzgx_fillt_B_fn_15_2274_0[1] = {0x000000FF};  /* fzgx-allow: A1 filler: stands for an item the device-marked block leaves out */
 __declspec(section ".fzgxpool") static void fzgx_keep_B_fn_15_2274_0(void) { const void *volatile cp; cp = fzgx_fillt_B_fn_15_2274_0; }  /* fzgx-allow: S2 filler keep */
 __declspec(section ".fzgxpool") static void fzgx_fill_B_fn_15_2274_1(void) {
@@ -1241,6 +1317,7 @@ __declspec(section ".fzgxpool") static void fzgx_fill_B_fn_15_2274_1(void) {
     s = -3.031672e-13f;
     s = -1.7014636e+38f;
 }
+#endif
 #undef FZGX_SC
 #if !FZGX_IN(18)
 #define FZGX_SC __declspec(section ".fzgxpool")
@@ -1900,6 +1977,7 @@ void fn_15_4060(void) {
 #else
 #define FZGX_SC
 #endif
+#ifdef VERSION_GFZJ01 /* fn_15_4124: the USA block (no device in it) */
 FZGX_SC
 void fn_15_4124(void) {
     CameraState *camera;
@@ -1975,6 +2053,83 @@ void fn_15_4124(void) {
         }
     }
 }
+#else
+FZGX_SC
+void fn_15_4124(void) {
+    CameraState *camera;
+    s32 dir;
+    s32 sel;
+    s32 m;
+    s32 n;
+    s32 last;
+
+    camera = camera_get_state_object();
+
+    if ((lbl_1_bss_D58.unk_10 >> 3) & 1) {
+        dir = -1;
+    } else if ((lbl_1_bss_D58.unk_10 >> 2) & 1) {
+        dir = 1;
+    } else {
+        dir = 0;
+    }
+
+    n = lbl_15_bss_38;
+    m = n + 3;
+    sel = cursor_move((s32 *)&lbl_15_bss_6C, dir, m);
+    if (sel < 0) {
+        sel = 0;
+    } else {
+        last = n - 1;
+        if (sel > last) {
+            sel = last;
+        }
+    }
+    lbl_15_bss_68 = sel;
+
+    if (((lbl_1_bss_D58.unk_0 >> 11) & 1) == 0) {
+        if (lbl_1_bss_D58.unk_10 & 1) {
+            dir = -1;
+        } else if ((lbl_1_bss_D58.unk_10 >> 1) & 1) {
+            dir = 1;
+        } else {
+            dir = 0;
+        }
+    } else {
+        dir = 0;
+    }
+
+    if (dir != 0) {
+        switch (lbl_15_bss_6C - lbl_15_bss_38) {
+        case 0:
+            lbl_15_bss_70 = (lbl_15_bss_70 + dir + 4) % 4;
+            break;
+        case 1:
+            camera->unk_1C += dir;
+            if (camera->unk_1C > 55.0f) {
+                camera->unk_1C = 55.0f;
+            }
+            if (camera->unk_1C < 30.0f) {
+                camera->unk_1C = 30.0f;
+            }
+            break;
+        case 2:
+            lbl_15_bss_98 += dir;
+            switch (lbl_15_bss_98 % 3) {
+            case 0:
+                fn_1_A1588(lbl_1_bss_6EAD0->adxt0, 0x11);
+                break;
+            case 1:
+                fn_1_A1588(lbl_1_bss_6EAD0->adxt0, 0x35);
+                break;
+            default:
+                fn_1_A1588(lbl_1_bss_6EAD0->adxt0, 0x42);
+                break;
+            }
+            break;
+        }
+    }
+}
+#endif
 #undef FZGX_SC
 #if !FZGX_IN(40)
 #define FZGX_SC __declspec(section ".fzgxpool")

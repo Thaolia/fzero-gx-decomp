@@ -91,6 +91,8 @@ def listed_tables(version, versions, units, frags):
             owners[(u["module"], s)] = (findex[f], "f" if frag else "u", uindex[u["source"]])
     others = collections.defaultdict(dict)
     for u in frags:
+        if u.get("borrows_block"):   # an entry that builds a block of another version's file: that block stays that version's own
+            continue
         per_tu = collections.Counter({u["tu"]: 1}) if u.get("tu") else per_tu_all
         f, _k = vm.compile_file(u, per_tu)
         for v in u.get("matching_for", []):

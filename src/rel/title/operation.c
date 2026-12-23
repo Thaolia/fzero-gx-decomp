@@ -54,6 +54,13 @@ extern void GXGetProjectionv(f32 *);
 extern void C_MTXOrtho(f32 (*)[4], f32, f32, f32, f32, f32, f32);
 extern void fn_800737E4(f32 (*)[4], s32);
 extern void fn_80072270(f32 *);
+/* The Japanese title loads the projection with the GX call itself. */
+#ifdef VERSION_GFZJ01
+extern void GXSetProjectionv(f32 *);
+#define TITLE_LOAD_PROJECTION GXSetProjectionv
+#else
+#define TITLE_LOAD_PROJECTION fn_80072270
+#endif
 extern void fn_1_56000(s32, s32, s32);
 extern void fn_1_14DE80(void *parts, void **out1, void **out2, s16 index, f32 alpha);
 extern void lbl_8006DAEC(void);
@@ -9423,7 +9430,7 @@ void fn_8_C038(void) {
     fn_80072558();
     color = *(fn_8_C038_TitleColor *)fn_8_C038_fzgx_pool_table21;
     fn_8_C7B0(&color, -1.0f, 481.0f, -1.0f, 641.0f);
-    fn_80072270(projection);
+    TITLE_LOAD_PROJECTION(projection);
     fn_1_A71CC();
     fn_1_A7024(45.0f, fn_1_A6FE8(), 0.001f, 100.0f);
     k = 0.01f / (240.0f / lbl_8006D21C(0x1000));

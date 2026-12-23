@@ -20,6 +20,12 @@
 #else
 #define PAL_VALUE(usa, pal) usa
 #endif
+/* The assert lines of the Japanese profile.c. */
+#ifdef VERSION_GFZJ01
+#define JP_VALUE(other, jp) jp
+#else
+#define JP_VALUE(other, jp) other
+#endif
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
 /* PAL-only main_rel functions (no USA twin; PAL .text 0x4FF78 / 0x50008). _prolog hands one a region of this module's .bss with the number 2000
    and _epilog calls the other once everything is torn down; they keep a (value, pointer) pair in main_rel's data and panic when it was not
@@ -2929,14 +2935,14 @@ void _prolog(void) {
     machineText[40] = machine40[0][0];
     fn_1_4BB0();
     fn_8006CE1C(0.0f);
-    drawOrdHeap = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x20), "profile.c", 162);
-    lightHeap = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x20), "profile.c", 163);
+    drawOrdHeap = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x20), "profile.c", JP_VALUE(162, 159));
+    lightHeap = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(0x20), "profile.c", JP_VALUE(163, 160));
     fn_1_3CF0((void *)drawOrdHeap, 0x20);
     fn_1_3CF0((void *)lightHeap, 0x20);
     fn_1_435C(drawOrdHeap);
     fn_1_435C(lightHeap);
     fn_1_3F8C("DrawOrdSys", (void *)fn_1_545B8, 0, 14);
-    _prolog__fzgx_obj_lbl_16_bss_0 = (uptr)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "profile.c", 171);
+    _prolog__fzgx_obj_lbl_16_bss_0 = (uptr)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40), "profile.c", JP_VALUE(171, 168));
     fn_1_7BA48((u8 *)_prolog__fzgx_obj_lbl_16_bss_0);
     fn_1_435C(lightHeap);
     fn_1_3F8C("LightMain", (void *)fn_1_7BAF8, (void *)_prolog__fzgx_obj_lbl_16_bss_0, 2);
@@ -3060,7 +3066,7 @@ void _epilog(void) {
     fn_1_41A8();
     fn_1_435C(p_lbl_16_bss_0->unk_150);
     fn_1_41A8();
-    fn_1_46B4(lbl_801A6410, (void *)(uptr)p_lbl_16_bss_0->unk_0, (const char *)&lbl_16_data_82BF8, PAL_VALUE(0xda, 221));
+    fn_1_46B4(lbl_801A6410, (void *)(uptr)p_lbl_16_bss_0->unk_0, (const char *)&lbl_16_data_82BF8, PAL_VALUE(JP_VALUE(0xda, 0xd7), 221));
     fn_1_469BC();
     while ((s32)fn_1_467F4() != 0) {
         fn_1_451E4();

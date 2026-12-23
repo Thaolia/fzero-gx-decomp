@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/coli_course.h"
@@ -685,7 +686,7 @@ void fn_1_FFA0C(void *em_raw) {
     f32 shade;
 
     p = em->particles;
-    obj = (u8 *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x168));
+    obj = (u8 *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x168, 0x168, 0xA0)));
     for (i = 0; i < 20; i++, p++) {
         if (p->life > 0) {
             size = p->size;
@@ -750,7 +751,7 @@ void fn_1_FFC60(BgCasDWork *arg0) {
     v2 = arg0->sparks;
     v3 = 32767.0f;
     v4 = 6.0f;
-    v5 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 160));
+    v5 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(160, 160, 64)));
     v6 = 1.0f;
     v7 = 0.02f;
     v8 = 15.0f;

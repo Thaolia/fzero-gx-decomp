@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/screen_effect.h"
 #include "rel/main_rel/screen_effect_slot.h"
@@ -1134,8 +1135,12 @@ void *fn_1_729F8(ScreenEffectSlot *arg0)
         fn_800745A4(0, 1, 4, 60, 0, 125);
         fn_800745A4(1, 1, 4, 36, 0, 125);
         fn_80074788(1);
+#if VERSION == VERSION_JPN
+        fn_800747D0(2, 0, 1, 1, 0, 0, 2);
+#else
         fn_800747D0(0, 0, 0, 0, 0, 0, 2);
         fn_800747D0(2, 0, 0, 1, 0, 0, 2);
+#endif
         fn_80073778((void *)p_bss->unk_8D0, 1);
         a90[0] = 0.0f;
         a90[1] = 0.0f;
@@ -1217,10 +1222,12 @@ void *fn_1_729F8(ScreenEffectSlot *arg0)
         fn_800745A4(0, 1, 4, 60, 0, 125);
         fn_800745A4(1, 1, 4, 60, 0, 125);
         fn_80073678(4);
+#if VERSION != VERSION_JPN
         fn_80073C6C(0);
         fn_80073C6C(1);
         fn_80073C6C(2);
         fn_80073C6C(3);
+#endif
         fn_800734A8(0, 0, 1, 255);
         fn_80072C24(0, 15, 8, 14, 2);
         fn_80072D64(0, 0, 0, 0, 0, 0);
@@ -1372,7 +1379,7 @@ void fn_1_75D84(const f32 *pos, const fn_1_75D84_Rect *rect, fn_1_75D84_Size *si
 
     for (i = 0; i < 4; i++) {
         if (!fn_1_75D84_in_unit(s[i]) || !fn_1_75D84_in_unit(t[i])) {
-            OSPanic((const char *)lbl_1_data_1DAC0, 1939, (const char *)lbl_1_data_1DB9C);
+            OSPanic((const char *)lbl_1_data_1DAC0, VERSION_SELECT(1939, 1939, 1932), (const char *)lbl_1_data_1DB9C);
         }
     }
 
@@ -1557,7 +1564,7 @@ u8 fn_1_76504(s32 kind, void *arg1, s32 flag)
             goto found;  /* fzgx-allow: S1 retail falls from the exhausted loop straight into OSPanic */
         }
     }
-    OSPanic(SCREEN_EFFECT_FILE(data), 0x879, SCREEN_EFFECT_FULL_MSG(data));
+    OSPanic(SCREEN_EFFECT_FILE(data), VERSION_SELECT(0x879, 0x879, 0x872), SCREEN_EFFECT_FULL_MSG(data));
 found:
     fn_1_76650(effect);
     effect->unk_DC = kind;
@@ -1633,7 +1640,7 @@ f32 fn_1_76704(ScreenEffectSlot *p, void *arg1) {
     u32 t1;
     if (arg1 != 0) {
         if (*(s16 *)((u8 *)arg1 + 4) <= 1 || *(s16 *)((u8 *)arg1 + 6) <= 1) {
-            OSPanic((const char *)lbl_1_data_1DAC0, 2262, (const char *)lbl_1_data_1DC80);
+            OSPanic((const char *)lbl_1_data_1DAC0, VERSION_SELECT(2262, 2262, 2255), (const char *)lbl_1_data_1DC80);
         }
         *(struct fn_1_76704_Copy16 *)&p->unk_E8 = *(struct fn_1_76704_Copy16 *)arg1;
     } else {
@@ -1706,7 +1713,7 @@ void fn_1_769FC(ScreenEffectSlot *arg0, u8 index)
     lbl_1_bss_6C8E8 = fn_80008E84(lbl_1_bss_6C8E4);
 
     arg0->unk_A0[index] =
-        fn_1_45D0(lbl_801A6410, arg0->unk_B4[index], (const char *)lbl_1_data_1DAC0, 0x919);
+        fn_1_45D0(lbl_801A6410, arg0->unk_B4[index], (const char *)lbl_1_data_1DAC0, VERSION_SELECT(0x919, 0x919, 0x912));
 
     arg0->unk_C8[index] = 0;
 
@@ -1788,7 +1795,7 @@ void fn_1_76C60(ScreenEffectSlot *arg) {
     i = 0;
     while (i < ((u8 *)&lbl_1_data_1D9B8)[arg->unk_DC * 6 + 5]) {
         if (arg->unk_C8[i] == 0) {
-            fn_1_46B4(lbl_801A6410, arg->unk_A0[i], (const char *)lbl_1_data_1DAC0, 0x9a1);
+            fn_1_46B4(lbl_801A6410, arg->unk_A0[i], (const char *)lbl_1_data_1DAC0, VERSION_SELECT(0x9a1, 0x9a1, 0x99a));
             arg->unk_A0[i] = 0;
         }
         i++;
@@ -2034,7 +2041,7 @@ void fn_1_77384(ScreenEffectSlot *work) {
         }
     }
     if (shift == 0) {
-        OSPanic((const char *)lbl_1_data_1DAC0, 2847, lbl_1_data_1DCB4);
+        OSPanic((const char *)lbl_1_data_1DAC0, VERSION_SELECT(2847, 2847, 2840), lbl_1_data_1DCB4);
     }
 
     for (y = 0; y < 64; y++) {

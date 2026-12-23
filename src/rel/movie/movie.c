@@ -385,12 +385,28 @@ u16 lbl_5_data_0[10] = { 0x2E4, 0x19A, 0x1F4, 0x1FE, 0x2DA, 0x140, 0x280, 0x3CA,
 void _prolog(void) {
     uptr heap;
 
+#ifdef VERSION_GFZJ01
+    sHeap0 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(2), "movie.c", 0xF3);
+#else
     sHeap0 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(2), "movie.c", 0xF4);
+#endif
+#ifdef VERSION_GFZJ01
+    sHeap1 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(2), "movie.c", 0xF4);
+#else
     sHeap1 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(2), "movie.c", 0xF5);
+#endif
     fn_1_3CF0((void *)sHeap0, 2);
     fn_1_3CF0((void *)sHeap1, 2);
+#ifdef VERSION_GFZJ01
+    sHeap2 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(2), "movie.c", 0xF7);
+#else
     sHeap2 = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(2), "movie.c", 0xF8);
+#endif
+#ifdef VERSION_GFZJ01
+    heap = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(2), "movie.c", 0xF8);
+#else
     heap = (uptr)fn_1_45D0(lbl_801A6410, TASK_POOL_SIZE(2), "movie.c", 0xF9);
+#endif
     sHeap3 = heap;
     fn_1_3CF0((void *)sHeap2, 2);
     fn_1_3CF0((void *)sHeap3, 2);
@@ -404,7 +420,11 @@ void _prolog(void) {
     lbl_1_bss_7167C = (uptr)fn_5_200;
     lbl_1_bss_71680 = (uptr)fn_5_220;
     lbl_1_bss_71684 = (uptr)fn_5_320;
+#ifdef VERSION_GFZJ01
+    fn_1_A5AA0("fz.movie_module.rel", sRelInfo);
+#else
     fn_1_A5AA0("fze.movie_module.rel", sRelInfo);
+#endif
     if (lbl_1_bss_964 != 0xF) {
         fn_8006CE1C(0.0f);
     } else {
@@ -1783,13 +1803,21 @@ void fn_5_3C44(void) {
     player->vtbl->stop(player);
     lbl_1_bss_190();
     sPlayer = 0;
+#ifdef VERSION_GFZJ01
+    fn_1_46B4(lbl_801A6410, sWork, "movie.c", 1911);
+#else
     fn_1_46B4(lbl_801A6410, sWork, "movie.c", 1945);
+#endif
     sWork = 0;
     sSubtitleText = 0;
 
     while ((n = sLineCount) >= 0) {
         if (sSubtitleFiles[n] != 0) {
+#ifdef VERSION_GFZJ01
+            fn_1_46B4(lbl_801A6410, sSubtitleFiles[n], "movie.c", 1917);
+#else
             fn_1_46B4(lbl_801A6410, sSubtitleFiles[n], "movie.c", 1951);
+#endif
         }
         sSubtitleFiles[sLineCount] = 0;
         sLineCount--;
@@ -1797,16 +1825,28 @@ void fn_5_3C44(void) {
 
     for (i = 0; i < 2; i++) {
         if (sPlaneY[i] != 0) {
+#ifdef VERSION_GFZJ01
+            fn_1_46B4(lbl_801A6410, sPlaneY[i], "movie.c", 1923);
+#else
             fn_1_46B4(lbl_801A6410, sPlaneY[i], "movie.c", 1957);
+#endif
             sPlaneY[i] = 0;
         }
         if (sPlaneUV[i] != 0) {
+#ifdef VERSION_GFZJ01
+            fn_1_46B4(lbl_801A6410, sPlaneUV[i], "movie.c", 1924);
+#else
             fn_1_46B4(lbl_801A6410, sPlaneUV[i], "movie.c", 1958);
+#endif
             sPlaneUV[i] = 0;
         }
     }
     if (sCapture != 0) {
+#ifdef VERSION_GFZJ01
+        fn_1_46B4(lbl_801A6410, sCapture, "movie.c", 1926);
+#else
         fn_1_46B4(lbl_801A6410, sCapture, "movie.c", 1960);
+#endif
         sCapture = 0;
     }
     fn_1_157940();

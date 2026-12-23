@@ -1401,6 +1401,37 @@ char *lbl_10_data_F00[45] = {
     "PAUSE",
     "ERROR",
 };
+#ifdef VERSION_GFZJ01 /* Japanese disc text (Shift-JIS, octal) */
+char *lbl_10_data_1E80[27][6] = {
+    {"This is your original machine. \nEarn your Pilot Points by playing\nand exchange them for the parts. \nCustomize it in your own way. ", "", "", "", "", "\202\240\202\310\202\275\202\276\202\257\202\314\203I\203\212\203W\203i\203\213\203}\203V\203\223\202\305\202\267\201B\n\221\226\215s\202\305\202\340\202\347\202\246\202\351\203p\203C\203\215\203b\203g\203|\203C\203\223\203g\202\360\217W\202\337\202\351\202\306\n\203p\201[\203c\202\314\214\360\212\267\202\252\202\305\202\253\202\334\202\267\201B\n\216\251\225\252\202\276\202\257\202\314\203}\203V\203\223\202\311\203J\203X\203^\203}\203C\203Y\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Your play data and your machine data. ", "", "", "", "", "\202\240\202\310\202\275\202\314\203v\203\214\203C\217\356\225\361\202\306\203I\203\212\203W\203i\203\213\203}\203V\203\223\217\356\225\361\202\305\202\267\201B"},
+    {"", "", "", "", "", "\221\316\220\355\216\322\202\360\225\345\217W\222\206\202\305\202\267\201B\202\265\202\316\202\347\202\255\202\250\221\322\202\277\202\255\202\276\202\263\202\242\201B"},
+    {"Press start.  Waiting for challengers. ", "", "", "", "", "\221\316\220\355\216\322\202\360\225\345\217W\222\206\202\305\202\267\201B\203X\203^\201[\203g\203{\203^\203\223\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Select Mode. ", "", "", "", "", "\203\202\201[\203h\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"", "", "", "", "", "\203J\203b\203v\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Select Course. ", "", "", "", "", "\203R\201[\203X\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Select Course and Ghost. ", "", "", "", "", "\203R\201[\203X\202\314\221I\221\360\202\306\203S\201[\203X\203g\202\314\220\335\222\350\202\360\215s\202\301\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"Select your machine. ", "", "", "", "", "\203}\203V\203\223\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"},
+    {"You can select your machine from F-ZERO GX as you use your NINTENDO GAMECUBE Memory Card. ", "", "", "", "", "\203j\203\223\203e\203\223\203h\201[\203Q\201[\203\200\203L\203\205\201[\203u\201@\203\201\203\202\203\212\201[\203J\201[\203h\202\360\216g\227p\202\267\202\351\202\306F-ZERO GX\202\305\223o\230^\202\265\202\275\203}\203V\203\223\202\252\221I\221\360\202\305\202\253\202\334\202\267\201B"},
+    {"You can select the original machine as you purchase the F-ZERO LICENSE CARD. ", "", "", "", "", "F-ZERO\203\211\203C\203Z\203\223\203X\203J\201[\203h\202\360\215w\223\374\202\267\202\351\202\306\201A\203I\203\212\203W\203i\203\213\203}\203V\203\223\202\252\221I\221\360\202\305\202\253\202\334\202\267\201B"},
+    {"No Ghost", "", "", "", "", "\203S\201[\203X\203g\202\306\221\316\220\355\202\265\202\334\202\271\202\361"},
+    {"Ghost Bit Faster Than Your Best Time", "", "", "", "", "\216\251\214\310\203x\203X\203g\203^\203C\203\200\202\346\202\350\217\255\202\265\221\254\202\242\203S\201[\203X\203g\202\305\202\267"},
+    {"Fastest Ghost by each Machine", "", "", "", "", "\203}\203V\203\223\225\312\202\314\215\305\221\254\203S\201[\203X\203g\202\305\202\267"},
+    {"Top Ranking Ghost", "", "", "", "", "\203\211\203\223\203L\203\223\203O1\210\312\202\314\203S\201[\203X\203g\202\305\202\267"},
+    {"Battle with Staff Ghost", "", "", "", "", "\203X\203^\203b\203t\203S\201[\203X\203g\202\305\202\267"},
+    {"Race Mode", "", "", "", "", "\203\214\201[\203X\203\202\201[\203h"},
+    {"Time Attack Mode", "", "", "", "", "\203^\203C\203\200\203A\203^\203b\203N\203\202\201[\203h"},
+    {"A total of 30 machines in each race. \nRace for the top position on each course. ", "", "", "", "", "\221S30\221\344\202\252\217o\221\226\202\265\201A\202P\202\302\202\314\203R\201[\203X\202\305\217\207\210\312\202\360\213\243\202\242\202\334\202\267\201B\n\212e\203R\201[\203X\202\305\202P\210\312\202\360\226\332\216w\202\265\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"A total of 30 machines in each race. \n\tPlayers can race against each other in versus play. \n \tYou can skip the versus play by selecting the mode \n\t while stepping on the breaks. \n", "", "", "", "", "\221S30\221\344\202\252\217o\221\226\202\265\201A\202P\202\302\202\314\203R\201[\203X\202\305\217\207\210\312\202\360\213\243\202\242\202\334\202\267\201B\n\t /bcfff200/\201u\203v\203\214\203C\203\204\201[\223\257\216m\202\314\221\316\220\355\203v\203\214\203C\201v/bcffffff/\202\340\211\302\224\\\202\305\202\267\201B\n\t \203u\203\214\201[\203L\202\360\223\245\202\361\202\276\217\363\221\324\202\305\203\202\201[\203h\202\360\214\210\222\350\202\267\202\351\202\306/bcfff200/\t\201u\221\316\220\355\202\360\203L\203\203\203\223\203Z\203\213\201v/bcffffff/\202\305\202\253\202\334\202\267\201B\n"},
+    {"Compete by yourself for the Best Total of certain laps. \n\tSelect either solo or against the ghost.\n", "", "", "", "", "\203R\201[\203X\202\360\213K\222\350\216\374\211\361\221\226\215s\202\265\201A\202\273\202\314\203g\201[\203^\203\213\203^\203C\203\200\202\360\213\243\202\242\202\334\202\267\201B\n\t/bcfff200/\201u\222P\223\306\221\226\215s\201E\203S\201[\203X\203g\203J\201[\221\316\220\355\201v/bcffffff/\202\314\202\242\202\270\202\352\202\251\202\360\221I\202\327\202\334\202\267\201B\n"},
+    {"You can join the Internet Ranking with your password. \n", "", "", "", "", "\203p\203X\203\217\201[\203h\202\311\202\346\202\351/bcfff200/\201u\203l\203b\203g\203\211\203\223\203L\203\223\203O\201v/bcffffff/\202\340\212J\215\303\222\206\202\305\202\267\201B\n"},
+    {"VS BATTLE\nNo computers. \n\tSingle play will be a normal race with computers. \n", "", "", "", "", "\202u\202r\201@\202a\202`\202s\202s\202k\202d\202\305\202\267\201B\n\203R\203\223\203s\203\205\201[\203^\202\315\216Q\211\301\202\265\202\334\202\271\202\361\201B\n\t\202P\220l\203v\203\214\203C\202\315\222\312\217\355\202\314\203\214\201[\203X\202\311\202\310\202\350\202\334\202\267\201B\n"},
+    {"EMPTY", "", "", "", "", "EMPTY"},
+    {"Need at least 2 Controllers", "", "", "", "", "2\202\302\210\310\217\343\202\314\203R\203\223\203g\203\215\201[\203\211\202\252\225K\227v\202\305\202\267\201B"},
+    {"%dPlayers", "", "", "", "", "%d\220l\221\316\220\355"},
+    {"RECORDS", "", "", "", "", "RECORDS"},
+};
+#else
 char *lbl_10_data_1E80[34][6] = {
     {"This is your original machine. \nEarn your Pilot Points by playing\nand exchange them for the parts. \nCustomize it in your own way. ", "", "", "", "", "\x82\xA0\x82\xC8\x82\xBD\x82\xBE\x82\xAF\x82\xCC\x83I\x83\x8A\x83W\x83i\x83\x8B\x83}\x83V\x83\x93\x82\xC5\x82\xB7\x81" "B\n\x91\x96\x8Ds\x82\xC5\x82\xE0\x82\xE7\x82\xA6\x82\xE9\x83p\x83" "C\x83\x8D\x83" "b\x83g\x83|\x83" "C\x83\x93\x83g\x82\xF0\x8FW\x82\xDF\x82\xE9\x82\xC6\n\x83p\x81[\x83" "c\x82\xCC\x8C\xF0\x8A\xB7\x82\xAA\x82\xC5\x82\xAB\x82\xDC\x82\xB7\x81" "B\n\x8E\xA9\x95\xAA\x82\xBE\x82\xAF\x82\xCC\x83}\x83V\x83\x93\x82\xC9\x83J\x83X\x83^\x83}\x83" "C\x83Y\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81" "B"},
     {"Your play data and your machine data. ", "", "", "", "", "\x82\xA0\x82\xC8\x82\xBD\x82\xCC\x83v\x83\x8C\x83" "C\x8F\xEE\x95\xF1\x82\xC6\x83I\x83\x8A\x83W\x83i\x83\x8B\x83}\x83V\x83\x93\x8F\xEE\x95\xF1\x82\xC5\x82\xB7\x81" "B"},
@@ -1437,6 +1468,8 @@ char *lbl_10_data_1E80[34][6] = {
     {"Pilot", "GER Pilot", "FRE Pilot", "SPA Pilot", "ITA Pilot", "\x83p\x83" "C\x83\x8D\x83" "b\x83g"},
     {"\x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "GER \x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "FRE \x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "SPA \x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "ITA \x83\xB2 Clear \x83\xB4 Sort \x83\xA4 %s", "\x83\xB2 \x83N\x83\x8A\x83" "A \x83\xB4 \x83\\\x81[\x83g \x83\xA4 %s"},
 };
+#endif
+#ifdef VERSION_GFZJ01 /* Japanese disc text (Shift-JIS, octal) */
 char *lbl_10_data_21F8[6][6] = {
     {"MUTE CITY", "", "", "", "", "MUTE CITY"},
     {"AEROPOLIS", "", "", "", "", "AEROPOLIS"},
@@ -1445,6 +1478,57 @@ char *lbl_10_data_21F8[6][6] = {
     {"LIGHTNING", "", "", "", "", "LIGHTNING"},
     {"GREEN PLANT", "", "", "", "", "GREEN PLANT"},
 };
+#else
+char *lbl_10_data_21F8[6][6] = {
+    {"MUTE CITY", "", "", "", "", "MUTE CITY"},
+    {"AEROPOLIS", "", "", "", "", "AEROPOLIS"},
+    {"OUTER SPACE", "", "", "", "", "OUTER SPACE"},
+    {"PORT TOWN", "", "", "", "", "PORT TOWN"},
+    {"LIGHTNING", "", "", "", "", "LIGHTNING"},
+    {"GREEN PLANT", "", "", "", "", "GREEN PLANT"},
+};
+#endif
+#ifdef VERSION_GFZJ01 /* Japanese disc text (Shift-JIS, octal) */
+char *lbl_10_data_2CDC[37][6] = {
+    {"Mode Select", "Mode Select GER", "Mode Select FRA", "Mode Select SPA", "Mode Select ITA", "\203\202\201[\203h\203Z\203\214\203N\203g"},
+    {"VS Battle", "VS Battle GER", "VS Battle FRA", "VS Battle SPA", "VS Battle ITA", "VS\203o\203g\203\213"},
+    {"Grand Prix", "Grand Prix GER", "Grand Prix FRA", "Grand Prix SPA", "Grand Prix ITA", "\203O\203\211\203\223\203v\203\212"},
+    {"Time Attack", "Time Attack GER", "Time Attack FRA", "Time Attack SPA", "Time Attack ITA", "\203^\203C\203\200\203A\203^\203b\203N"},
+    {"Practice", "Practice GER", "Practice FRA", "Practice SPA", "Practice ITA", "\203v\203\211\203N\203e\203B\203X"},
+    {"Story", "Story GER", "Story FRA", "Story SPA", "Story ITA", "\203X\203g\201[\203\212\201["},
+    {"Customize", "Customize GER", "Customize FRA", "Customize SPA", "Customize ITA", "\203J\203X\203^\203}\203C\203Y"},
+    {"Options", "Options GER", "Options FRA", "Options SPA", "Options ITA", "\203I\203v\203V\203\207\203\223"},
+    {"Replay", "Replay GER", "Replay FRA", "Replay SPA", "Replay ITA", "\203\212\203v\203\214\203C"},
+    {"Pilot Profiles", "Pilot Profiles GER", "Pilot Profiles FRA", "Pilot Profiles SPA", "Pilot Profiles ITA", "\203v\203\215\203t\203B\201[\203\213"},
+    {"Race\201iAC\201j", "Race\201iAC\201j", "Race\201iAC\201j", "Race\201iAC\201j", "Race\201iAC\201j", "\203\214\201[\203X\201iAC\201j"},
+    {"TimeAttack\201iAC\201j", "TimeAttack\201iAC\201j", "TimeAttack\201iAC\201j", "TimeAttack\201iAC\201j", "TimeAttack\201iAC\201j", "\203^\203C\203\200\203A\203^\203b\203N\201iAC\201j"},
+    {"One Course", "One Course", "One Course", "One Course", "One Course", "1\203R\201[\203X\203\214\201[\203X"},
+    {"", "", "", "", "", "1\203R\201[\203X\203\214\201[\203X"},
+    {"", "", "", "", "", "VS\203o\203g\203\213"},
+    {"%d Players", "%d Players GER", "%d Players FRA", "%d Players SPA", "%d Players ITA", "\203v\203\214\203C\203\204\201[ %d"},
+    {"%d Cars", "%d Cars GER", "%d Cars FRA", "%d Cars SPA", "%d Cars ITA", "\203J\201[\203G\203\223\203g\203\212 %d"},
+    {"Novice", "Novice GER", "Novice FRA", "Novice SPA", "Novice ITA", "\203m\201[\203r\203X"},
+    {"Standard", "Standard GER", "Standard FRA", "Standard SPA", "Standard ITA", "\203X\203^\203\223\203_\201[\203h"},
+    {"Expert", "Expert GER", "Expert FRA", "Expert SPA", "Expert ITA", "\203G\203L\203X\203p\201[\203g"},
+    {"Master", "Master GER", "Master FRA", "Master SPA", "Master ITA", "\203}\203X\203^\201["},
+    {"Gachinko", "Gachinko GER", "Gachinko FRA", "Gachinko SPA", "Gachinko ITA", "\203K\203`\203\223\203R"},
+    {"Course Select", "Course Select GER", "Course Select FRA", "Course Select SPA", "Course Select ITA", "\203R\201[\203X\203Z\203\214\203N\203g"},
+    {"ALL Cup", "ALL Cup GER", "ALL Cup FRA", "ALL Cup SPA", "ALL Cup ITA", "\202\272\202\361\202\271\202\361\202\275\202\255\203J\203b\203v"},
+    {"Ruby Cup", "Ruby Cup GER", "Ruby Cup FRA", "Ruby Cup SPA", "Ruby Cup ITA", "\203\213\203r\201[\203J\203b\203v"},
+    {"Sapphire Cup", "Sapphire Cup GER", "Sapphire Cup FRA", "Sapphire Cup SPA", "Sapphire Cup ITA", "\203T\203t\203@\203C\203A\203J\203b\203v"},
+    {"Emerald Cup", "Emerald Cup GER", "Emerald Cup FRA", "Emerald Cup SPA", "Emerald Cup ITA", "\203G\203\201\203\211\203\213\203h\203J\203b\203v"},
+    {"Diamond Cup", "Diamond Cup GER", "Diamond Cup FRA", "Diamond Cup SPA", "Diamond Cup ITA", "\203_\203C\203\204\203\202\203\223\203h\203J\203b\203v"},
+    {"AX Cup", "AX GER", "AX FRA", "AX SPA", "AX ITA", "AX\203J\203b\203v"},
+    {"Ac Cup", "Ac Cup GER", "Ac Cup FRA", "Ac Cup SPA", "Ac Cup ITA", "\203A\201[\203P\201[\203h\203J\203b\203v80"},
+    {"Ac Cup", "Ac Cup GER", "Ac Cup FRA", "Ac Cup SPA", "Ac Cup ITA", "\203A\201[\203P\201[\203h\203J\203b\203v50"},
+    {"Ac", "Ac GER", "Ac FRA", "Ac SPA", "Ac ITA", "\203A\201[\203P\201[\203h\203J\203b\203v30"},
+    {"Whf Cup", "Whf Cup GER", "Whf Cup FRA", "Whf Cup SPA", "Whf Cup ITA", "WHF\203J\203b\203v"},
+    {"E3-0", "", "", "", "", "E3 1\203R\201[\203X\203\214\201[\203X\227p"},
+    {"E3-1", "", "", "", "", "E3 VS\227p"},
+    {"Machine Select", "Machine Select GER", "Machine Select FRA", "Machine Select SPA", "Machine Select ITA", "\203}\203V\203\223\203Z\203\214\203N\203g"},
+    {"Machine Config", "Machine Config GER", "Machine Config FRA", "Machine Config SPA", "Machine Config ITA", "\203}\203V\203\223\203R\203\223\203t\203B\203O"},
+};
+#else
 char *lbl_10_data_2CDC[37][6] = {
     {"Mode Select", "Mode Select GER", "Mode Select FRA", "Mode Select SPA", "Mode Select ITA", "\x83\x82\x81[\x83h\x83Z\x83\x8C\x83N\x83g"},
     {"VS Battle", "VS Battle GER", "VS Battle FRA", "VS Battle SPA", "VS Battle ITA", "VS\x83o\x83g\x83\x8B"},
@@ -1484,7 +1568,41 @@ char *lbl_10_data_2CDC[37][6] = {
     {"Machine Select", "Machine Select GER", "Machine Select FRA", "Machine Select SPA", "Machine Select ITA", "\x83}\x83V\x83\x93\x83Z\x83\x8C\x83N\x83g"},
     {"Machine Config", "Machine Config GER", "Machine Config FRA", "Machine Config SPA", "Machine Config ITA", "\x83}\x83V\x83\x93\x83R\x83\x93\x83t\x83" "B\x83O"},
 };
+#endif
 u32 lbl_10_data_3054[4] = {0xFF00FF, 0xFF0000FF, 0xFFFF, 0xFFFF00FF};
+#ifdef VERSION_GFZJ01 /* Japanese disc text (Shift-JIS, octal) */
+char *lbl_10_data_4AF8[29][6] = {
+    {"Now Loading. \n\tDo not pull out the Memory Card. \n\tIt can damage the file. \n", "Now Loading GER", "Now Loading FRA", "Now Loading SPA", "Now Loading ITA", "\203\215\201[\203h\222\206\202\305\202\267\201B\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\251\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B\n\203t\203@\203C\203\213\202\252\211\363\202\352\202\351\202\261\202\306\202\252\202\240\202\350\202\334\202\267\201B\n"},
+    {"Failed to load. \n\tPlease remove the Memory Card. \n", "Load Failed GER", "Load Failed FRA", "Load Failed SPA", "Load Failed ITA", "\203\215\201[\203h\202\311\216\270\224s\202\265\202\334\202\265\202\275\201B\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\242\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"This Memory Card can not be used. \n\tThere is no F-ZERO GX game data. \n\tPlease remove the Memory Card. \n", "No File GER", "No File FRA", "No File SPA", "No File ITA", "\202\261\202\314\203\201\203\202\203\212\201[\203J\201[\203h\202\315\216g\227p\202\305\202\253\202\334\202\271\202\361\201B\n\t\202e\201|\202y\202d\202q\202n \202f\202w\202\314\203Q\201[\203\200\203f\201[\203^\202\252\223\374\202\301\202\304\202\242\202\334\202\271\202\361\201B\n\t\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\242\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"This Memory Card can not be used. \nF-ZERO GX game data is corrupted. \n\tPlease remove the Memory Card. \n", "File Broken GER", "File Broken FRA", "File Broken SPA", "File Broken ITA", "\202\261\202\314\203\201\203\202\203\212\201[\203J\201[\203h\202\315\216g\227p\202\305\202\253\202\334\202\271\202\361\201B\n\t\202e\201|\202y\202d\202q\202n \202f\202w\202\314\203Q\201[\203\200\203f\201[\203^\202\252\211\363\202\352\202\304\202\242\202\334\202\267\201B\n\t\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\242\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"This Memory Card can not be used. \n\tThis Memory Card needs to be\n\tformatted by NINTENDO GAMECUBE. \n\tPlease remove the Memory Card. \n", "Encoding GER", "Encoding FRA", "Encoding SPA", "Encoding ITA", "\202\261\202\314\203\201\203\202\203\212\201[\203J\201[\203h\202\315\216g\227p\202\305\202\253\202\334\202\271\202\361\201B\n\t\202m\202h\202m\202s\202d\202m\202c\202n\201@\202f\202`\202l\202d\202b\202t\202a\202d\202\305\217\211\212\372\211\273\202\265\202\304\202\255\202\276\202\263\202\242\201B\n\t\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\242\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"This Memory Card can not be used. \n\tThis Memory Card is broken or unformatted.  \n\tPlease remove the Memory Card. \n", "IO Error GER", "IO Error FRA", "IO Error SPA", "IO Error ITA", "\202\261\202\314\203\201\203\202\203\212\201[\203J\201[\203h\202\315\216g\227p\202\305\202\253\202\334\202\271\202\361\201B\n\t\203\201\203\202\203\212\201[\203J\201[\203h\202\252\211\363\202\352\202\304\202\242\202\351\202\251\201A\n\t\203t\203H\201[\203}\203b\203g\202\263\202\352\202\304\202\242\202\334\202\271\202\361\201B\n\t\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\242\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"This Memory Card can not be used. \n\tPlease remove the Memory Card. \n", "Other Error GER", "Other Error FRA", "Other Error SPA", "Other Error ITA", "\202\261\202\314\203\201\203\202\203\212\201[\203J\201[\203h\202\315\216g\227p\202\305\202\253\202\334\202\271\202\361\201B\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\242\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"Playing without the Memory Card. \n", "Memcard no use GER", "Memcard no use FRA", "Memcard no use SPA", "Memcard no use ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\202\360\216g\202\355\202\270\202\311\203v\203\214\203C\202\265\202\334\202\267\201B\n"},
+    {"Wrong Memory Card. Please remove\n\t the Memory Card and insert \n\tthe /bcff0000/Original Memory Card/bcffffff/ which you started\n\t the game. Save within the given time. \n ", "not same card GER", "not same card FRA", "not same card SPA", "not same card ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\202\252\215\267\202\265\221\326\202\246\202\347\202\352\202\304\202\242\202\334\202\267\201B\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\242\202\304\202\255\202\276\202\263\202\242\201B\n\t\203Q\201[\203\200\212J\216n\216\236\202\311\216g\227p\202\265\202\275\203\201\203\202\203\212\201[\203J\201[\203h\202\360\215\267\202\265\202\304\202\255\202\276\202\263\202\242\201B\n\t\203^\203C\203\200\203A\203E\203g\202\311\202\310\202\351\202\306\203Z\201[\203u\202\305\202\253\202\334\202\271\202\361\201B\n"},
+    {"Canceled \n", "canceled GER\n", "canceled FRA", "canceled SPA", "not same card ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\202\311\203Z\201[\203u\202\265\202\334\202\271\202\361\202\305\202\265\202\275\201B\n"},
+    {"Cound not read the data from the Memory Card. \n\t Please remove the Memory Card. \n", "Can not read GER", "Can not read FRA", "Can not read SPA", "Can not read ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\202\314\203f\201[\203^\202\252\223\307\202\337\202\334\202\271\202\361\202\305\202\265\202\275\201B\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\242\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"There is no Memory Card. Please insert\n\t the /bcff0000/original/bcffffff/ Memory Card which started\n\t the game. Save within the given time. \n\tSave within the given time. \n", "Pull out Memcard GER", "Pull out Memcard FRA", "Pull out Memcard SPA", "Pull out Memcard ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\202\252\224\262\202\251\202\352\202\304\202\242\202\334\202\267\201B\n\203Q\201[\203\200\212J\216n\216\236\202\311\216g\227p\202\265\202\275\203\201\203\202\203\212\201[\203J\201[\203h\202\360\n\t\215\267\202\265\202\304\202\255\202\276\202\263\202\242\201B\n\t\203^\203C\203\200\203A\203E\203g\202\311\202\310\202\351\202\306\203Z\201[\203u\202\305\202\253\202\334\202\271\202\361\201B\n"},
+    {"Now saving. \n\tDo not pull out the Memory Card. \n\tIt can damage the file. \n", "Now saving GER", "Now Saving FRA", "Now Saving SPA", "Now Saving ITA", "\203Z\201[\203u\222\206\202\305\202\267\201B\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\251\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B\n\203t\203@\203C\203\213\202\252\211\363\202\352\202\351\202\261\202\306\202\252\202\240\202\350\202\334\202\267\201B\n"},
+    {"Finished saving in the Memory card. \n", "Save ok GER", "Save ok FRA", "Save ok SPA", "Save ok ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\202\326\202\314\203Z\201[\203u\202\252\217I\227\271\202\265\202\334\202\265\202\275\201B\n"},
+    {"Failed to save in the Memory Card. \n\tPlease remove the Memory Card. \n", "Save failed GER", "Save failed FRA", "Save failed SPA", "Save failed ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\202\326\202\314\203Z\201[\203u\202\252\220\263\217\355\202\311\n\t\215s\202\310\202\355\202\352\202\334\202\271\202\361\202\305\202\265\202\275\201B\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\242\202\304\202\255\202\276\202\263\202\242\201B\n"},
+    {"The Memory Card is ready. \n\tDo not touch the Memory Card during the play. \n\tIt can damage the file. \n ", "Memcard ready GER", "Memcard ready FRA", "Memcard ready SPA", "Memcard ready ITA", "/bcffff00/\203\201\203\202\203\212\201[\203J\201[\203h\202\314\217\200\224\365\202\252\202\305\202\253\202\334\202\265\202\275\201B/bcffffff/\n\t\203v\203\214\203C\222\206\202\314\224\262\202\253\215\267\202\265\202\315\215s\202\310\202\355\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B\n\t\203t\203@\203C\203\213\202\252\211\363\202\352\202\351\202\261\202\306\202\252\202\240\202\350\202\334\202\267\201B\n"},
+    {"Now checking. \nDo not pull out the Memory Card. \nIt can damage the file\n ", "Memcard checking GER", "Memcard checking FRA", "Memcard checking SPA", "Memcard checking ITA", "\203`\203F\203b\203N\222\206\202\305\202\267\201B\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\224\262\202\251\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B\n"},
+    {"Please insert F-ZERO LICENSE CARD after\n\tthe data is loaded from the Memory Card. ", "Defalut GER", "Default FRA", "Default SPA", "Default ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\202\314\203f\201[\203^\203\215\201[\203h\202\252\212\256\227\271\202\267\202\351\202\334\202\305\n\t \203\211\203C\203Z\203\223\203X\203J\201[\203h\202\314\221}\223\374\202\360\202\250\221\322\202\277\202\255\202\276\202\263\202\242\201B\n"},
+    {"Please make sure there is no foreign objectin the slot,\tbefore you insert the Memory Card. \nIt is recommended to only save F-ZERO GX data in the Memory Card.  \nDo not touch the Memory Cardduring the play. It can damage to file. \n", "Caution GER", "Caution FRA", "Caution SPA", "Caution ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\202\360\215\267\202\265\215\236\202\336\221O\202\311\203X\203\215\203b\203g\202\311\210\331\217\355\202\252\202\310\202\242\202\251\212m\224F\202\265\202\304\202\255\202\276\202\263\202\242\201B\n\t\201u\202e\202y\202d\202q\202n\201@\202f\202w\201v\210\310\212O\202\314\203f\201[\203^\202\360\223\374\202\352\202\310\202\242\202\305\216g\227p\202\267\202\351\202\261\202\306\202\360\220\204\217\247\202\265\202\334\202\267\201B\n\t\203v\203\214\203C\222\206\202\314\203J\201[\203h\202\314\224\262\202\253\215\267\202\265\202\315\201A\220\342\221\316\202\311\202\250\202\342\202\337\202\255\202\276\202\263\202\242\201B"},
+    {"NINTENDO GAMECUBE Memory Card\n\tcan not\tbe used at this time. \n", "Memcard Off GER", "Memcard Off FRA", "Memcard Off SPA", "Memcard Off ITA", "\202\275\202\276\215\241\201A\202m\202h\202m\202s\202d\202m\202c\202n\201@\202f\202`\202l\202d\202b\202t\202a\202d\n\t\203\201\203\202\203\212\201[\203J\201[\203h\202\360\216g\227p\202\267\202\351\202\261\202\306\202\252\202\305\202\253\202\334\202\271\202\361\201B\n"},
+    {"Memory Card ca not be used at this time. \n", "All Card Off GER", "All Card Off FRA", "All Card Off SPA", "All Card Off ITA", "\202\275\202\276\215\241\201A\203J\201[\203h\202\314\216g\227p\202\315\202\305\202\253\202\334\202\271\202\361\201B\n"},
+    {"Error occurred in the Memory Card Slot\n\tPlease Follow the instructions on the screen", "Slot Error GER", "Slot Error FRA", "Slot Error SPA", "Slot Error ITA", "\203\201\203\202\203\212\201[\203J\201[\203h\203X\203\215\203b\203g\202\311\203G\203\211\201[\202\252\224\255\220\266\202\265\202\334\202\265\202\275\201B\n\211\346\226\312\202\314\216w\216\246\202\311\217]\202\301\202\304\211\272\202\255\202\276\202\263\202\242\201B\n"},
+    {"Memory Cad can not be used at this time. \n", "No Receive GER", "No Receive FRA", "No Receive SPA", "No Receive ITA", "\202\275\202\276\215\241\201A\203\201\203\202\203\212\201[\203J\201[\203h\202\314\216\363\225t\202\315\215s\202\310\202\301\202\304\202\242\202\334\202\271\202\361\201B\n\203\201\203\202\203\212\201[\203J\201[\203h\202\360\216g\227p\202\305\202\253\202\334\202\271\202\361\201B\n"},
+    {"Insert the Memory Card with F-ZERO GX data. \n", "Insert Memcard GER", "Insert Memcard FRA", "Insert Memcard SPA", "Insert Memcard ITA", "\202e\201|\202y\202d\202q\202n\201@\202f\202w\202\314\203f\201[\203^\202\252\223\374\202\301\202\275\203\201\203\202\203\212\201[\203J\201[\203h\202\360\215\267\202\265\202\304\211\272\202\255\202\276\202\263\202\242\201B\n"},
+    {"Do not insert the Memory Card with an important data. \nIt can get damaged\n", "No use Important card GER", "No use Important card FRA", "No use Important card SPA", "No use Important card ITA", "\203f\201[\203^\202\252\216\270\202\355\202\352\202\351\213\260\202\352\202\252\202\240\202\351\202\314\202\305\221\345\220\330\202\310\203J\201[\203h\202\315\216g\227p\202\265\202\310\202\242\202\305\211\272\202\255\202\276\202\263\202\242\201B"},
+    {"Now checking...\n", "Now checking GER", "Now checking FRA", "Now checking SPA", "Now checking ITA", "\203`\203F\203b\203N\202\265\202\304\202\242\202\334\202\267\201E\201E\201E\n"},
+    {"Succeeded to read/write\n", "Read Write OK GER", "Read Write OK FRA", "Read Write OK SPA", "Read Write OK ITA", "\203\212\201[\203h\201^\203\211\203C\203g\202\305\202\253\202\334\202\265\202\275\n"},
+    {"Failed to read/write\n", "Read Write falied GER", "Read Write failed FRA", "Read Write failed SPA", "Read Write failed ITA", "\203\212\201[\203h\201^\203\211\203C\203g\202\311\216\270\224s\202\265\202\334\202\265\202\275\n"},
+    {"Please insert the Memory Card\nbefore you insert the F-ZERO LICENSE CARD.\n", "Read Write falied GER", "Read Write failed FRA", "Read Write failed SPA", "Read Write failed ITA", "\203\201\203\202\203\212\201|\203J\201[\203h\202\360\202\262\216g\227p\202\267\202\351\225\373\202\315\203\201\203\202\203\212\201[\203J\201[\203h\202\360\220\346\202\311\215\267\202\265\202\304\202\255\202\276\202\263\202\242"},
+};
+#else
 char *lbl_10_data_4AF8[29][6] = {
     {"Now Loading. \n\tDo not pull out the Memory Card. \n\tIt can damage the file. \n", "Now Loading GER", "Now Loading FRA", "Now Loading SPA", "Now Loading ITA", "\x83\x8D\x81[\x83h\x92\x86\x82\xC5\x82\xB7\x81" "B\n\x83\x81\x83\x82\x83\x8A\x81[\x83J\x81[\x83h\x82\xF0\x94\xB2\x82\xA9\x82\xC8\x82\xA2\x82\xC5\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81" "B\n\x83t\x83@\x83" "C\x83\x8B\x82\xAA\x89\xF3\x82\xEA\x82\xE9\x82\xB1\x82\xC6\x82\xAA\x82\xA0\x82\xE8\x82\xDC\x82\xB7\x81" "B\n"},
     {"Failed to load. \n\tPlease remove the Memory Card. \n", "Load Failed GER", "Load Failed FRA", "Load Failed SPA", "Load Failed ITA", "\x83\x8D\x81[\x83h\x82\xC9\x8E\xB8\x94s\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81" "B\n\x83\x81\x83\x82\x83\x8A\x81[\x83J\x81[\x83h\x82\xF0\x94\xB2\x82\xA2\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81" "B\n"},
@@ -1516,6 +1634,30 @@ char *lbl_10_data_4AF8[29][6] = {
     {"Failed to read/write\n", "Read Write falied GER", "Read Write failed FRA", "Read Write failed SPA", "Read Write failed ITA", "\x83\x8A\x81[\x83h\x81^\x83\x89\x83" "C\x83g\x82\xC9\x8E\xB8\x94s\x82\xB5\x82\xDC\x82\xB5\x82\xBD\n"},
     {"Please insert the Memory Card\nbefore you insert the F-ZERO LICENSE CARD.\n", "Read Write falied GER", "Read Write failed FRA", "Read Write failed SPA", "Read Write failed ITA", "\x83\x81\x83\x82\x83\x8A\x81|\x83J\x81[\x83h\x82\xF0\x82\xB2\x8Eg\x97p\x82\xB7\x82\xE9\x95\xFB\x82\xCD\x83\x81\x83\x82\x83\x8A\x81[\x83J\x81[\x83h\x82\xF0\x90\xE6\x82\xC9\x8D\xB7\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2"},
 };
+#endif
+#ifdef VERSION_GFZJ01 /* Japanese disc text (Shift-JIS, octal) */
+char *lbl_10_data_5C1C[19][6] = {
+    {"Please set up your F-ZERO LICENSE CARD. ", "PLEASE_SET_UP GER", "PLEASE_SET_UP FRA", "PLEASE_SET_UP SPA", "PLEASE_SET_UP ITA", "\203J\201[\203h\202\314\220\335\222\350\202\360\215s\202\301\202\304\202\255\202\276\202\263\202\242"},
+    {"Do you have a F-ZERO LICENSE CARD?", "Q_HAVE_LICENSE GER", "Q_HAVE_LICENSE FRA", "Q_HAVE_LICENSE SPA", "Q_HAVE_LICENSE ITA", "\202e\201|\202y\202d\202q\202n \203\211\203C\203Z\203\223\203X\203J\201[\203h\202\315\202\250\216\235\202\277\202\305\202\267\202\251\201H"},
+    {"If you have the F-ZERO LICENSE CARD. ", "HAVE_LICENSE GER", "HAVE_LICENSE FRA", "HAVE_LICENSE SPA", "HAVE_LICENSE ITA", "\203\211\203C\203Z\203\223\203X\203J\201[\203h\202\360\202\250\216\235\202\277\202\314\225\373"},
+    {"If you don't have the F-ZERO LICENSE CARD. ", "DONT_HAVE_LICENSE GER", "DONT_HAVE_LICENSE FRA", "DONT_HAVE_LICENSE SPA", "DONT_HAVE_LICENSE ITA", "\203\211\203C\203Z\203\223\203X\203J\201[\203h\202\360\202\250\216\235\202\277\202\305\202\310\202\242\225\373"},
+    {"Failed to load. \nPlease remove the card. ", "FAILED_LOAD GER", "FAILED_LOAD FRA", "FAILED_LOAD SPA", "FAILED_LOAD ITA", "\203\215\201[\203h\202\311\216\270\224s\202\265\202\334\202\265\202\275\201B\n\203J\201[\203h\202\360\202\250\216\346\202\350\202\255\202\276\202\263\202\242\201B"},
+    {"Can not use this card. ", "CANT_USE_THIS_CARD GER", "CANT_USE_THIS_CARD FRA", "CANT_USE_THIS_CARD SPA", "CANT_USE_THIS_CARD ITA", "\202\261\202\314\203J\201[\203h\202\315\216g\227p\202\305\202\253\202\334\202\271\202\361\201B"},
+    {"This is not a F-ZERO LICENSE CARD. \nPlease retrieve the card. ", "NOT_LICENSE_CARD GER", "NOT_LICENSE_CARD FRA", "NOT_LICENSE_CARD SPA", "NOT_LICENSE_CARD ITA", "\202e\201|\202y\202d\202q\202n \203\211\203C\203Z\203\223\203X\203J\201[\203h\202\305\202\315\202\240\202\350\202\334\202\271\202\361\201B\n\203J\201[\203h\202\360\202\250\216\346\202\350\202\255\202\276\202\263\202\242\201B"},
+    {"The data is broken. \nPlease retrieve the card. ", "BREAK_CARD GER", "BREAK_CARD FRA", "BREAK_CARD SPA", "BREAK_CARD ITA", "\203f\201[\203^\202\252\211\363\202\352\202\304\202\242\202\334\202\267\201B\n\203J\201[\203h\202\360\202\250\216\346\202\350\202\255\202\276\202\263\202\242\201B"},
+    {"The F-ZERO LICENSE CARD has \nexpired and the data is \nalready transferred. \nPlease retrieve the card. ", "ALREADY_TRANSFER_CARD GER", "ALREADY_TRANSFER_CARD FRA", "ALREADY_TRANSFER_CARD SPA", "ALREADY_TRANSFER_CARD ITA", "\216g\227p\220\247\214\300\202\311\222B\202\265\201A\203f\201[\203^\202\314\210\370\202\253\214p\202\254\202\340\n\217I\227\271\202\265\202\304\202\242\202\334\202\267\201B\n\203J\201[\203h\202\360\202\250\216\346\202\350\202\255\202\276\202\263\202\242\201B"},
+    {"The F-ZERO LICENSE CARD can not\nbe used at this time. ", "CANT_BE_USED\t GER", "CANT_BE_USED\t FRA", "CANT_BE_USED\t SPA", "CANT_BE_USED\t ITA", "\202\275\202\276\215\241\201A\202e\201|\202y\202d\202q\202n \203\211\203C\203Z\203\223\203X\203J\201[\203h\202\360\n\216g\227p\202\267\202\351\202\261\202\306\202\252\202\305\202\253\202\334\202\271\202\361\201B"},
+    {"Proceed. ", "PROCEED\t GER", "PROCEED\t FRA", "PROCEED\t SPA", "PROCEED\t ITA", "\220\346\202\311\220i\202\336"},
+    {"You need %d coin(s) to create. ", "NEED_COINS\t GER", "NEED_COINS\t FRA", "NEED_COINS\t SPA", "NEED_COINS\t ITA", "%d COIN(S)\225K\227v\202\305\202\267\201B"},
+    {"You need %d coin(s) to renew. ", "NEED_COINS\t GER", "NEED_COINS\t FRA", "NEED_COINS\t SPA", "NEED_COINS\t ITA", "%d COIN(S)\225K\227v\202\305\202\267\201B"},
+    {"Renewing your F-ZERO LICENSE CARD. \nYour new F-ZERO LICENSE CARD will be issued after the game play. \nYour ex-F-ZERO LICENSE CARD will not be usable after transfer. \nPlease retrieve your F-ZERO LICENSE CARD. ", "RENEW_LICENSE_CARD\t GER", "RENEW_LICENSE_CARD\t FRA", "RENEW_LICENSE_CARD\t SPA", "RENEW_LICENSE_CARD\t ITA", "\203J\201[\203h\202\314\210\370\202\253\214p\202\254\202\360\215s\202\242\202\334\202\267\201B\n\220V\202\265\202\242\203J\201[\203h\202\315\203v\203\214\203C\217I\227\271\214\343\202\311\224r\217o\202\263\202\352\202\334\202\267\201B\n\210\370\202\253\214p\202\254\202\252\217I\227\271\202\265\202\275\203J\201[\203h\202\315\216g\227p\202\305\202\253\202\310\202\255\202\310\202\350\202\334\202\267\201B\n\203J\201[\203h\202\360\202\250\216\346\202\350\202\255\202\276\202\263\202\242\201B"},
+    {"Not renewing your F-ZERO LICENSE CARD. \nPlease retrieve your F-ZERO LICENSE CARD. ", "NOT_RENEW_LICENSE_CARD\t GER", "NOT_RENEW_LICENSE_CARD\t FRA", "NOT_RENEW_LICENSE_CARD\t SPA", "NOT_RENEW_LICENSE_CARD\t ITA", "\203f\201[\203^\202\314\210\370\202\253\214p\202\254\202\360\215s\202\242\202\334\202\271\202\361\201B\n\203J\201[\203h\202\360\202\250\216\346\202\350\202\255\202\276\202\263\202\242\201B"},
+    {"Your F-ZERO LICENSE CARD has expired. \nYou can transfer your play data by renewing your F-ZERO LICENSE CARD. ", "CAN_TRANSFER_CARD\t GER", "CAN_TRANSFER_CARD\t FRA", "CAN_TRANSFER_CARD\t SPA", "CAN_TRANSFER_CARD\t ITA", "\203J\201[\203h\202\314\203\211\203C\203Z\203\223\203X\202\252\220\330\202\352\202\304\202\242\202\334\202\267\201B\n\220V\202\265\202\242\203J\201[\203h\202\360\215\354\220\254\202\267\202\352\202\316\201A\203v\203\214\203C\203f\201[\203^\202\360\210\370\202\253\214p\202\256\202\261\202\306\202\252\202\305\202\253\202\334\202\267\201B"},
+    {"Create your F-ZERO LICENSE CARD. \nYour new F-ZERO LICENSE CARD will be issued after the game play. ", "CREATE_CARD\t GER", "CREATE_CARD\t FRA", "CREATE_CARD\t SPA", "CREATE_CARD\t ITA", "\203J\201[\203h\202\360\215\354\220\254\202\265\202\334\202\267\201B\n\220V\202\265\202\242\203J\201[\203h\202\315\203v\203\214\203C\217I\227\271\214\343\202\311\224r\217o\202\263\202\352\202\334\202\267\201B"},
+    {"Playing without the F-ZERO LICENSE CARD. ", "WITHOUT_LICENCE_CARD\t GER", "WITHOUT_LICENCE_CARD\t FRA", "WITHOUT_LICENCE_CARD\t SPA", "WITHOUT_LICENCE_CARD\t ITA", "F-ZERO LICENSE CARD\202\360\216g\202\355\202\270\202\311\n\203v\203\214\203C\202\265\202\334\202\267\201B"},
+    {"Playing without the cards. ", "WITHOUT_CARD\t GER", "WITHOUT_CARD\t FRA", "WITHOUT_CARD\t SPA", "WITHOUT_CARD\t ITA", "\203J\201[\203h\202\360\216g\202\355\202\270\202\311\203v\203\214\203C\202\265\202\334\202\267\201B"},
+};
+#else
 char *lbl_10_data_5C1C[19][6] = {
     {"Please set up your F-ZERO LICENSE CARD. ", "PLEASE_SET_UP GER", "PLEASE_SET_UP FRA", "PLEASE_SET_UP SPA", "PLEASE_SET_UP ITA", "\x83J\x81[\x83h\x82\xCC\x90\xDD\x92\xE8\x82\xF0\x8Ds\x82\xC1\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2"},
     {"Do you have a F-ZERO LICENSE CARD?", "Q_HAVE_LICENSE GER", "Q_HAVE_LICENSE FRA", "Q_HAVE_LICENSE SPA", "Q_HAVE_LICENSE ITA", "\x82" "e\x81|\x82y\x82" "d\x82q\x82n \x83\x89\x83" "C\x83Z\x83\x93\x83X\x83J\x81[\x83h\x82\xCD\x82\xA8\x8E\x9D\x82\xBF\x82\xC5\x82\xB7\x82\xA9\x81H"},
@@ -1537,6 +1679,7 @@ char *lbl_10_data_5C1C[19][6] = {
     {"Playing without the F-ZERO LICENSE CARD. ", "WITHOUT_LICENCE_CARD\t GER", "WITHOUT_LICENCE_CARD\t FRA", "WITHOUT_LICENCE_CARD\t SPA", "WITHOUT_LICENCE_CARD\t ITA", "F-ZERO LICENSE CARD\x82\xF0\x8Eg\x82\xED\x82\xB8\x82\xC9\n\x83v\x83\x8C\x83" "C\x82\xB5\x82\xDC\x82\xB7\x81" "B"},
     {"Playing without the cards. ", "WITHOUT_CARD\t GER", "WITHOUT_CARD\t FRA", "WITHOUT_CARD\t SPA", "WITHOUT_CARD\t ITA", "\x83J\x81[\x83h\x82\xF0\x8Eg\x82\xED\x82\xB8\x82\xC9\x83v\x83\x8C\x83" "C\x82\xB5\x82\xDC\x82\xB7\x81" "B"},
 };
+#endif
 char *lbl_10_data_5E24[2] = {
     "\x91\xCE\x90\xED\x8E\xD2\x82\xAA\x91I\x91\xF0\x92\x86\x82\xC5\x82\xB7\x81" "B",
     "Waiting for your opponent's decision.",
@@ -1659,13 +1802,21 @@ void fn_10_D044(void) {
     v14 = (f32)(v32 * v3);
     v15 = (320.0f);
     v16 = (f32)((0.5f) * v3);
+#ifdef VERSION_GFZJ01
+    v18 = (0x10000 - 24280);
+#else
     v18 = (0x10000 - 24279);
+#endif
     v19 = (3.0f);
     v20 = (323.0f);
     v22 = (4.0f);
     p_lbl_1_bss_8B3A0 = (struct fn_10_D044_lbl_1_bss_8B3A0 *)&(*(struct fn_10_D044_lbl_1_bss_8B3A0 *)&(*((s16 *)&lbl_1_bss_8B3A0)));
     v24 = (5.0f);
+#ifdef VERSION_GFZJ01
+    v26 = (0x10000 - 24279);
+#else
     v26 = (0x10000 - 24278);
+#endif
     v27 = 0;
     v30 = 0x43300000;
     while ((s16)v27 < 3) {
@@ -1712,7 +1863,11 @@ void fn_10_D044(void) {
     v35 = *(s16 *)((u8 *)p_lbl_1_bss_8B3A0 + 4);
     if ((s32)v34 == (s32)(*(s16 *)((u8 *)p_lbl_1_bss_8B3A0 + 4) - 1)) {
     loc_8 = *(FontDrawPacket *)(*(u8 (*)[])&lbl_1_rodata_26F8);
+#ifdef VERSION_GFZJ01
+    loc_8.image = 0xA126;
+#else
     loc_8.image = 0xA127;
+#endif
     loc_8.flags = 10;
     loc_8.x = 320.0f;
     loc_8.y = (f32)(s32)(198 + v27 * 40);
@@ -1806,40 +1961,68 @@ void fn_10_D5D4(void) {
         }
 
         packet = (*((const FontDrawPacket *)&(*((FontDrawPacket *)&lbl_1_rodata_26F8))));
+#ifdef VERSION_GFZJ01
+        packet.image = 0xA112;
+#else
         packet.image = 0xA113;
+#endif
         packet.flags = 0xA;
         packet.x = 320.0f;
         packet.y = (f32)(0xC6 + i * 0x28);
         packet.z = 3.0f;
         packet.alpha = alpha;
+#ifdef VERSION_GFZJ01
+        fn_1_51678(&packet, packet.image, 0, i * 0x18, fn_1_48690(0xA112), 0x18);
+#else
         fn_1_51678(&packet, packet.image, 0, i * 0x18, fn_1_48690(0xA113), 0x18);
+#endif
         fn_1_4F734(&packet);
 
         packet = (*((const FontDrawPacket *)&(*((FontDrawPacket *)&lbl_1_rodata_26F8))));
+#ifdef VERSION_GFZJ01
+        packet.image = 0xA112;
+#else
         packet.image = 0xA113;
+#endif
         packet.flags = 0xA;
         packet.x = 323.0f;
         packet.y = (f32)(0xC9 + i * 0x28);
         packet.z = 4.0f;
         packet.alpha = alpha_small;
         *(SelRGBA *)packet.color = clear;
+#ifdef VERSION_GFZJ01
+        fn_1_51678(&packet, packet.image, 0, i * 0x18, fn_1_48690(0xA112), 0x18);
+#else
         fn_1_51678(&packet, packet.image, 0, i * 0x18, fn_1_48690(0xA113), 0x18);
+#endif
         fn_1_4F734(&packet);
 
         packet = (*((const FontDrawPacket *)&(*((FontDrawPacket *)&lbl_1_rodata_26F8))));
+#ifdef VERSION_GFZJ01
+        packet.image = 0xA113;
+#else
         packet.image = 0xA114;
+#endif
         packet.flags = 0xA;
         packet.x = 320.0f;
         packet.y = (f32)(0xC6 + i * 0x28);
         packet.z = 5.0f;
         packet.alpha = alpha_half;
         *(SelRGBA *)packet.color = cyan;
+#ifdef VERSION_GFZJ01
+        fn_1_51678(&packet, packet.image, 0, i * 0x28, fn_1_48690(0xA113), 0x28);
+#else
         fn_1_51678(&packet, packet.image, 0, i * 0x28, fn_1_48690(0xA114), 0x28);
+#endif
         fn_1_4F734(&packet);
 
         if (i == SEL_STATE.unk_8) {
             packet = (*((const FontDrawPacket *)&(*((FontDrawPacket *)&lbl_1_rodata_26F8))));
+#ifdef VERSION_GFZJ01
+            packet.image = 0xA126;
+#else
             packet.image = 0xA127;
+#endif
             packet.flags = 0xA;
             packet.x = 320.0f;
             packet.y = (f32)(0xC6 + i * 0x28);
@@ -1885,7 +2068,11 @@ void fn_10_DAF8(void) {
 
     for (i = 0; i < 2; i++) {
         pkt = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
+#ifdef VERSION_GFZJ01
+        pkt.image = 0xA12C;
+#else
         pkt.image = 0xA12D;
+#endif
         pkt.flags = 10;
         pkt.x = 320.0f;
         pkt.y = 218 + i * 40;
@@ -1895,7 +2082,11 @@ void fn_10_DAF8(void) {
         fn_1_4F734(&pkt);
 
         pkt = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
+#ifdef VERSION_GFZJ01
+        pkt.image = 0xA12C;
+#else
         pkt.image = 0xA12D;
+#endif
         pkt.flags = 10;
         pkt.x = 323.0f;
         pkt.y = 221 + i * 40;
@@ -1909,7 +2100,11 @@ void fn_10_DAF8(void) {
         fn_1_4F734(&pkt);
 
         pkt = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
+#ifdef VERSION_GFZJ01
+        pkt.image = 0xA12D;
+#else
         pkt.image = 0xA12E;
+#endif
         pkt.flags = 10;
         pkt.x = 320.0f;
         pkt.y = 218 + i * 40;
@@ -1925,7 +2120,11 @@ void fn_10_DAF8(void) {
         if (i == (*(SelDrawState *)&(*((s16 *)&lbl_1_bss_8B3A0))).unk_92) {
             f32 s;
             pkt = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
+#ifdef VERSION_GFZJ01
+            pkt.image = 0xA126;
+#else
             pkt.image = 0xA127;
+#endif
             pkt.flags = 10;
             pkt.x = 320.0f;
             pkt.y = 218 + i * 40;
@@ -2879,25 +3078,41 @@ void fn_10_107D4(void) {
  if (fn_1_A5DC4()) {
  loc_8 = *(struct fn_10_107D4_Copy88 *)&(*(FontDrawPacket *)&lbl_1_rodata_26F8);
  fzgx_live = loc_8.a;
+#ifdef VERSION_GFZJ01
+ fzgx_live[0] = 0x9D10;
+#else
  fzgx_live[0] = 0x9D11;
+#endif
  *(f32 *)((u8 *)&loc_8 + 4) = -106.0f;
  *(f32 *)((u8 *)&loc_8 + 8) = 318.0f;
  fn_1_508C4( (fn_10_107D4_SelFontPacket *)((FontDrawPacket *)&loc_8), 106.0f, 5.0f);
  loc_8 = *(struct fn_10_107D4_Copy88 *)&(*(FontDrawPacket *)&lbl_1_rodata_26F8);
  fzgx_live = loc_8.a;
+#ifdef VERSION_GFZJ01
+ fzgx_live[0] = 0x9D10;
+#else
  fzgx_live[0] = 0x9D11;
+#endif
  *(f32 *)((u8 *)&loc_8 + 4) = -106.0f;
  *(f32 *)((u8 *)&loc_8 + 8) = 333.0f;
  fn_1_508C4( (fn_10_107D4_SelFontPacket *)((FontDrawPacket *)&loc_8), 106.0f, 5.0f);
  loc_8 = *(struct fn_10_107D4_Copy88 *)&(*(FontDrawPacket *)&lbl_1_rodata_26F8);
  fzgx_live = loc_8.a;
+#ifdef VERSION_GFZJ01
+ fzgx_live[0] = 0x9D10;
+#else
  fzgx_live[0] = 0x9D11;
+#endif
  *(f32 *)((u8 *)&loc_8 + 4) = 640.0f;
  *(f32 *)((u8 *)&loc_8 + 8) = 318.0f;
  fn_1_508C4( (fn_10_107D4_SelFontPacket *)((FontDrawPacket *)&loc_8), 106.0f, 5.0f);
  loc_8 = *(struct fn_10_107D4_Copy88 *)&(*(FontDrawPacket *)&lbl_1_rodata_26F8);
  fzgx_live = loc_8.a;
+#ifdef VERSION_GFZJ01
+ fzgx_live[0] = 0x9D10;
+#else
  fzgx_live[0] = 0x9D11;
+#endif
  *(f32 *)((u8 *)&loc_8 + 4) = 640.0f;
  *(f32 *)((u8 *)&loc_8 + 8) = 333.0f;
  fn_1_508C4( (fn_10_107D4_SelFontPacket *)((FontDrawPacket *)&loc_8), 106.0f, 5.0f);
@@ -2928,7 +3143,11 @@ void fn_10_107D4(void) {
  fn_1_4F734((FontDrawPacket *)&loc_8);
  loc_8 = *(struct fn_10_107D4_Copy88 *)font;
  fzgx_live = loc_8.a;
+#ifdef VERSION_GFZJ01
+ fzgx_live[0] = 0x9D0E;
+#else
  fzgx_live[0] = 0x9D0F;
+#endif
  *(f32 *)((u8 *)&loc_8 + 8) = v10;
  *(f32 *)((u8 *)&loc_8 + 4) = (f32)v13;
  *(f32 *)((u8 *)&loc_8 + 12) = v15;
@@ -3929,7 +4148,11 @@ s32 fn_10_13128(fn_10_13128_SelVec *arg0, f32 arg1) {
 void fn_10_139E4(void) {
 FontDrawPacket packet;
 fn_10_139E4_s32 i;
+#ifdef VERSION_GFZJ01
+fn_10_139E4_u16 id = 0x9D0A;
+#else
 fn_10_139E4_u16 id = 0x9D0B;
+#endif
 for (i = 0; i < 4; i++) {
 fn_1_51564( (u16)(0), (u16)(0), (u16)(24), (u16)(20), (u16)(2), (u16)(2));
 packet = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
@@ -3956,7 +4179,11 @@ void fn_10_13B24(s16 arg0, u8 arg1, s32 arg2) {
     x = (u32)arg1 * 150;
     id = lbl_1_bss_8B3A0.unk_C[(s16)arg0].unk_2;
     packet = *(const FontDrawPacket *)&lbl_1_rodata_26F8;
+#ifdef VERSION_GFZJ01
+    packet.image = 0x9D0F;
+#else
     packet.image = 0x9D10;
+#endif
     packet.x = (f32)((s32)x + 0x12);
     packet.y = 337.0f;
     packet.z = 80.0f;
@@ -4359,7 +4586,11 @@ void fn_10_14C84(s32 x, s32 y, s32 w, s32 h, f32 alpha) {
     packet = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
     left = x - w;
     top = y - h;
+#ifdef VERSION_GFZJ01
+    packet.image = 0xA12A;
+#else
     packet.image = 0xA12B;
+#endif
     packet.alpha = alpha;
     packet.z = 0.1f;
     packet.x = left;
@@ -4382,7 +4613,11 @@ void fn_10_14C84(s32 x, s32 y, s32 w, s32 h, f32 alpha) {
     fn_1_4F734(&packet);
 
     packet = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
+#ifdef VERSION_GFZJ01
+    fn_10_14C84_init(&packet, 10, 0xA12B);
+#else
     fn_10_14C84_init(&packet, 10, 0xA12C);
+#endif
     packet.alpha = alpha;
     packet.z = 0.6f;
     packet.x = left;
@@ -4628,11 +4863,19 @@ void fn_10_14FDC(SelCupState *state) {
     fn_1_4F734(&packet);
 
     packet = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
+#ifdef VERSION_GFZJ01
+    packet.image = 0xA130;
+#else
     packet.image = 0xA111;
+#endif
     packet.x = 320.0f;
     packet.y = 240.0f;
     packet.z = 95.0f;
+#ifdef VERSION_GFZJ01
+    w = fn_1_48690(0xA130);
+#else
     w = fn_1_48690(0xA111);
+#endif
     w = 640.0f / w;
     packet.scale_x *= w;
     h = fn_1_486C4(packet.image);
@@ -4734,7 +4977,11 @@ void fn_10_15B20(struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *input, u32 arg1) {
     fn_1_51564(0, 0, 72, 72, 7, 2);
     fn_1_5158C(&loc_14, loc_14.image, (s16)(((s32)v19 - 1) % 7), (s16)(((s32)v19 - 1) / 7));
     } else {
+#ifdef VERSION_GFZJ01
+    loc_14.image = (0x10000 - 24273);
+#else
     loc_14.image = (0x10000 - 24272);
+#endif
     }
     loc_14.x = (f32)(s32)v11;
     loc_14.y = (366.0f);
@@ -4755,7 +5002,11 @@ void fn_10_15B20(struct Sig_fn_10_18A50_fn_10_18A50_Arg0 *input, u32 arg1) {
     }
     fn_1_4F734((FontDrawPacket *)&loc_14);
     loc_14 = (*((FontDrawPacket *)&lbl_1_rodata_26F8));
+#ifdef VERSION_GFZJ01
+    loc_14.image = 0xA12E;
+#else
     loc_14.image = 0xA12F;
+#endif
     loc_14.y = (366.0f);
     loc_14.x = (f32)(s32)v11;
     loc_14.z = (4e+01f);
@@ -6056,7 +6307,11 @@ static void sel_draw_wide_bar(u8 player, f32 t, s16 x, f32 y) {
     lbl_10_bss_55AE4[player].w = fn_1_521B8(144);
     lbl_10_bss_55AE4[player].h = 116.0f * scale;
     packet = *(FontDrawPacket *)&lbl_1_rodata_26F8;
+#ifdef VERSION_GFZJ01
+    packet.image = 0x9D0C;
+#else
     packet.image = 0x9D0D;
+#endif
     packet.x = (f32)x - slide;
     packet.y = y;
     packet.z = 5.0f;
@@ -6065,7 +6320,11 @@ static void sel_draw_wide_bar(u8 player, f32 t, s16 x, f32 y) {
     *(f32 *)&packet.unk_54 = (f32)player;
     fn_1_4F734(&packet);
     packet = *(FontDrawPacket *)&lbl_1_rodata_26F8;
+#ifdef VERSION_GFZJ01
+    packet.image = 0x9D0D;
+#else
     packet.image = 0x9D0E;
+#endif
     packet.x = (f32)(x + 144) + slide;
     packet.y = y;
     packet.z = 5.0f;

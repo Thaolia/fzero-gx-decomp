@@ -151,6 +151,14 @@ void fn_8000691C(void);
 void fn_80006AEC(s32 (*arg0)(void));
 void fn_80006B30(void (*func)(void));
 
+#if defined(VERSION_GFZJ01)
+/* JP: the message texts and tables are Japanese; the retail objects stay linked */
+extern u8 *lbl_80122030[5];
+extern char lbl_80122044[23];
+extern StringGroup lbl_8012205C[6];
+extern StringGroup lbl_80121888[6];
+#define SPACE_WIDTH 12.0
+#else
 u8 *lbl_80122030[5] = {
     lbl_80121FDC, lbl_801A63E8, lbl_80121FF4, lbl_80121F84, lbl_80122014,
 };
@@ -165,6 +173,8 @@ StringGroup lbl_8012205C[6] = {
     {lbl_80122030, 5},
     {lbl_801A63EC, 1},
 };
+#define SPACE_WIDTH 8.0
+#endif
 
 #define FIFO_F32(v) GX_FIFO_LITERAL_F32(v)
 
@@ -257,7 +267,7 @@ void fn_800060D8(f32 x, f32 y, f32 z, u8 *str) {
             str += 1;
         }
         if (code == 0x20) {
-            x += 8.0;
+            x += SPACE_WIDTH;
             continue;
         }
         glyph = find_glyph(code);
@@ -619,7 +629,11 @@ void fn_800063AC(void) {
     count = 0;
     text = 0;
     if ((OSGetFontEncode() & 0xFFFF) == 1) {
+#if defined(VERSION_GFZJ01)
+        lbl_801A66F4 = lbl_80121888; /* JP: the Japanese message table */
+#else
         lbl_801A66F4 = lbl_8012205C;
+#endif
         lbl_801A66F0 = 6;
     } else {
         lbl_801A66F4 = lbl_8012205C;
@@ -713,7 +727,7 @@ static inline s32 get_text_width(u8 *str) {
             str += 1;
         }
         if (code == 0x20) {
-            width += 8.0;
+            width += SPACE_WIDTH;
             continue;
         }
         glyph = find_glyph(code);
@@ -795,9 +809,13 @@ void fn_8000659C(void) {
     do {
         status = DVDGetDriveStatus();
         if (status != -1) {
+#if !defined(VERSION_GFZJ01)
             lbl_801A66D8 = 1;
+#endif
             lbl_801A66E0();
+#if !defined(VERSION_GFZJ01)
             lbl_801A66D8 = 0;
+#endif
         }
         switch (status) {
         case 4:
@@ -916,9 +934,11 @@ void fn_80006AEC(s32 (*arg0)(void)) {
     lbl_801A66DC = arg0;
 }
 
+#if !defined(VERSION_GFZJ01)
 u8 fn_80006AF4(void) {
     return lbl_801A66D8;
 }
+#endif
 
 void fn_80006AFC(void) {
     strcpy((char *)lbl_8015BD40, lbl_801A63F8);

@@ -20,9 +20,9 @@ drift from what the decomp links; it exits 1 if a selected file is missing under
 |---|---|---|---|---|---|
 | GFZE01 (USA) | 3,881 | 4,389 | 17,401 | 100 % | yes |
 | GFZP01 (PAL) | 3,587 | 4,385 | 16,503 | 94.8 % | yes |
-| GFZJ01 (JP, 2026-12-22 sweep) | 1,029 (33 regional fragments) | 1,382 | 5,068 | 29.1 % | yes |
+| GFZJ01 (JP, 2026-12-23 second pass) | 3,733 (233 regional fragment files) | 4,465 | 15,389 | 88.4 % | yes |
 
-The counts of this table are SYMBOLS (code functions and data objects together; USA has 7,351 code functions and 10,050 data objects). By module after round 2 (PAL; JP after its first sweep: `main` 69.8 %, `main_rel` 12.7 %, `title` 12.7 %, `customize` 12.0 %, `profile` 6.6 %, `interview` 2.8 %, `option` 1.3 %, `sel` 1.2 %, `movie_module` and `car_colchg` 100 %, the rest 0 %):
+The counts of this table are SYMBOLS (code functions and data objects together; USA has 7,351 code functions and 10,050 data objects). By module after round 2 (PAL; JP after its second pass: `main` 96.6 %, `customize` 83.9 %, `main_rel` 85.2 %, `title` 92.3 %, `profile` 89.9 %, `sel` 87.0 %, `winning` 83.3 %, `story` 77.9 %, `movie` 72.7 %, `option` 62.8 %, `interview` 49.6 %, `car_colchg`, `movie_module`, `pilotpoint`, `sample` and `replay` 100 %):
 `movie_module` 100 %, `car_colchg` 100 %, `sample` 100 %, `main` (the DOL) 77.4 %, `main_rel` 62.0 %, `story` 66.2 %, `sel` 47.4 %, `interview` 51.1 %, `option` 55.1 %, `title` 30.7 %,
 `customize` 26.1 %, `profile` 14.1 %, and 0 % for `pilotpoint`, `winning`, `replay`, `movie`. After the sweep (before round 2) PAL was `main` 59.0 %, `main_rel` 13.3 %.
 `main` 28.6 %, `main_rel` 7.4 %); the first pass (600 units) made it 24.0 % (4,174), the second pass (210 more units, lot 18) 27.4 % (4,773); the regional fragments of lot 19 (below) 28.0 % (4,871); PAL round 2 (lots 20 to 29, below) 56.9 % (9,896), with lot 24 60.8 % (10,579), with the owner's go for the 13 device-marked units (lots 30 and 31) 61.0 % (10,612; round 3 below: 63.2 %, 11,004; the commit message of 0088513a says 10,603 / 60.9 %, which is wrong: 10,579 + 21 + 12 = 10,612).
@@ -615,6 +615,19 @@ The owner supplied the JP disc image; the 16 retail files match `config/GFZJ01/b
 
 Next, as for PAL: a second pass over the 223, JP names for the data, regional fragments for the code (671 of the 829 functions of the 163 non-matching code units are already exact), Japanese text and JP-only code, then the host audits.
 
+## The JP second pass (2026-12-23, five lots)
+
+| JP | first sweep | second pass | USA |
+|---|---|---|---|
+| code functions | 3,787 (51.5 %) | 5,853 (79.6 %) | 7,351 |
+| data objects (USA names) | 1,281 (12.7 %) | 9,503 (94.6 %) | 10,050 |
+
+(plus 33 JP-only names; 15,389 symbols of 17,401 in `version_manifest.py`). Sources of the gain: the PAL `regional_split` fragments, never tried for JP; new JP fragments and `VERSION_JPN` / `VERSION_GFZJ01` arms (MWCC text for GFZE01 / GFZP01 unchanged); about 10,000 `main_rel` data names derived from relocations and delta interpolation with byte verification (the script of lot J2 is not in the tree); `pal_split` entries for JP-only runs (`pal2c.py --regen/--check` now skips entries that do not name GFZP01). A JP fragment that builds a block of another version's file carries `"borrows_block": true` in `regional_fragments.json`: without it `pal_ownership.py` took the lending PAL file's block for foreign and 24 PAL functions lost their definition (the PAL table is now identical to the previous one; 6 older rows of the same kind stay `foreign_only` as before). The JP MSL runtime is built at `-O4,p -opt level=0 -use_lmw_stmw on -inline off`, unlike USA and PAL (compiler version not determined, 1.3.2 taken): 28 regional copies under `src/dol/runtime/regional/*_jp_r*.c`.
+
+Not proven by the hash: `lbl_801A74B0/B8/C0` (placed by value), `lbl_801A7580/7590`, `@wstringBase0` and some `.bss` (placed by neighbours); many names filled by order and content are weaker than relocation-proven ones; many objects of the JP data files are `u32`/`u8` arrays, weaker typing than USA.
+
+Left: asm units (they need a go), about 60 runtime and libm functions that differ at the JP flags, 9 functions whose JP copy would add device markers (owner decision: `fn_15_644`, `fn_15_11DC`, `fn_15_3174`, `fn_15_3B24`, `fn_15_435C`, `fn_7_23A8`, `fn_4_C768`, `fn_4_D1A8`, `fn_4_D420`), about 700 `main_rel` functions exact but inside an object that is not (`car` 243, `effect` 157, `memcard` 48, `mdlload` 33), option / story tables, JP-only text and code, then the host audits (six `src/rel/main_rel/data/jp/` files keep a `#else` host branch that may define objects left out of the fragment: run `linkcheck` before any JP NRO).
+
 ## Plan for one executable
 
 1. Compile the game code once per region (`-DVERSION_<ID>`, the regional fragments, the version's `sdk_addresses.h` from its ldscript).
@@ -634,7 +647,7 @@ AArch64, on an NRO of about 18 MB today.
 
 - **PAL coverage** (above): 56.9 % of the PAL functions are verified C after the sweep, its two passes, the fragments of lot 19 and PAL round 2 (most of the gain of round 2 is data units: lots 21 and 22 alone are 3,790 data symbols of the 5,025; the code share rose less); what limits it now is
   the alignment class, PAL-only text and the owner decisions listed under round 2. This, not the NRO packaging, is what limits a PAL build.
-- **JP** (2026-12-22): `orig/GFZJ01` is present (owner's disc image) and the version rebuilds byte for byte (`16 files OK`). 51.5 % of the code functions and 12.7 % of the data objects are built from C (first sweep); no JP NRO exists and nothing was run.
+- **JP** (2026-12-23): `orig/GFZJ01` is present (owner's disc image) and the version rebuilds byte for byte (`16 files OK`). 79.6 % of the code functions and 94.6 % of the data objects are built from C; no JP NRO exists and nothing was run.
 - **PAL on the port today**: the console stays on a black screen (the port's README: the USA code asks for files a PAL disc names
   differently). A PAL-compiled game would carry its own names; PAL 50 Hz video modes and the language set are not measured.
 - Port-side work: `compile_game.py` / `link_game.py` per version, the link script, `game_run.c`. None of it is decomp work.

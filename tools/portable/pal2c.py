@@ -823,7 +823,7 @@ def main(argv):
         # every pal_split fragment again from its retail object (build/GFZP01/<module>/obj/<source>.o after a GFZP01 split)
         bad = 0
         for u in frags:
-            if not u.get("pal_split"): continue
+            if not u.get("pal_split") or "GFZP01" not in u.get("matching_for", ["GFZP01"]): continue   # pal_split also places JP-only runs
             if any(l.lstrip().startswith(".rodata") for l in u["pal_split"]): continue
             if u["source"] in HAND_TYPED: continue
             start, end = split_run(u)
@@ -853,7 +853,7 @@ def main(argv):
         bad = 0
         for u in frags:
             ps = u.get("pal_split") or []
-            if not ps or not ps[0].lstrip().startswith(".rodata"): continue
+            if not ps or not ps[0].lstrip().startswith(".rodata") or "GFZP01" not in u.get("matching_for", ["GFZP01"]): continue
             mod = u["module"]
             cur = (ROOT / "src" / u["source"]).read_text()
             if RUN_RE.search(cur):

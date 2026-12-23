@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_ppcfp_expr.h"
 #include "mmu_addr.h"
 #include "fzgx_endian.h"
@@ -551,7 +552,7 @@ void fn_1_D7C44(LigEvt *arg0) {
 	uptr handle;
 
 	src = arg0->unk_8;
-	unk = (u32 *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x170));
+	unk = (u32 *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x170, 0x170, 0xC8)));
 	lbl_8006DCA4();
 	lbl_8006E1B0(src, stackbuf);
 	lbl_8006D7DC(stackbuf);
@@ -1034,7 +1035,7 @@ void fn_1_D8878(LigSource *src) {
     s16 fade;
 
     env = lbl_1_data_2A7E0.unk_3C;
-    scene = (void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x170));
+    scene = (void *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x170, 0x170, 0xC8)));
     src = ((LigObject *)src)->source;
 
     lbl_8006DCA4();

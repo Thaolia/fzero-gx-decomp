@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "mmu_addr.h"
 #include "fzgx_endian.h"
 #include "rel/main_rel/globals.h"
@@ -182,7 +183,7 @@ typedef struct {
 typedef struct {
     u8 pad_0[0x8];
     struct {
-        u8 pad_0[0xA0];
+        u8 pad_0[VERSION_SELECT(0xA0, 0xA0, 0x40)];
         u32 unk_A0;
     } *unk_8;
 } fn_1_9FA18_Obj38458;
