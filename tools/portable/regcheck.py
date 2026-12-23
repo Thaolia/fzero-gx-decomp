@@ -20,7 +20,8 @@ For each fragment and each version it applies to (GFZP01, GFZJ01) the unit is bu
 MWCC and the flags configure.py gives the unit (tools/portable/mwcc_objs.flags_for, version defines), and
 the objects are compared. A fragment with no HEAD text (a new file) is compiled only: `NEW`. So is a fragment
 HEAD does not build for that version (no HEAD fragment of the same source and no HEAD unit or fragment with one of
-its symbols has the version in `matching_for`): there is no HEAD object to keep, `dtk shasum` proves it. Prints
+its symbols is built for the version, by configure.py's rule): there is no HEAD object to keep, `dtk shasum`
+proves it. Prints
 `DIFF/FAIL/NEW ver source` per exception and `N regional objects compared, M differ or fail`; exit 0
 only if every pair is identical. `--keep DIR` writes `DIR/<ver>/{head,work}/<source>.o`, `--json OUT`
 the per-fragment result (used by editcheck.py).
@@ -53,14 +54,18 @@ def load_fragments():
 
 def head_builds():
     """What HEAD builds, from its units.json and regional_fragments.json: ({(module, source, ver)} of the fragments,
-    {(module, symbol, ver)} of the units and fragments)"""
+    {(module, symbol, ver)} of the units and fragments). As configure.py's unit_matches: status "matching", and a unit
+    without `matching_for` is built for every version"""
+    every = ("GFZE01",) + tuple(v for v, _ in VERSIONS)
     sources, symbols = set(), set()
     for path, is_fragment in ((UNITS, False), (FRAGMENTS, True)):
         p = sh(["git", "show", f"HEAD:{path.as_posix()}"])
         if p.returncode:
             raise RuntimeError(f"git show HEAD:{path}: {p.stderr.strip()}")
         for u in json.loads(p.stdout):
-            for ver in u.get("matching_for", ["GFZE01"]):
+            if u.get("status") != "matching":
+                continue
+            for ver in u.get("matching_for", every):
                 if is_fragment:
                     sources.add((u["module"], u["source"], ver))
                 symbols.update((u["module"], s, ver) for s in u.get("symbols", ()))
