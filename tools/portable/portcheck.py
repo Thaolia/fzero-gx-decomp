@@ -15,8 +15,9 @@ directory, include/ and src/; a text-level scan, not a preprocessor run). On the
   frag   the fragments of regional_fragments.json that carry a `compile_source` (a standalone C file such
          as src/rel/main_rel/regional/objput.c, which regcheck and unitcheck do not see): the object of
          HEAD's text (HEAD's include/ tree) and of the working text are compiled with MWCC for GFZP01 and
-         GFZJ01 and compared byte for byte (the logic of regcheck.py, for files that are not TUs)
-  gcc    tools/portable/gccone.sh; with --warn the pointer/int warnings are compared with the same file's
+         GFZJ01 and compared byte for byte (the logic of regcheck.py, for files that are not TUs; a version HEAD does
+         not build the code for is compiled only)
+  gcc   tools/portable/gccone.sh; with --warn the pointer/int warnings are compared with the same file's
          HEAD text compiled the same way (a mirror tree under a scratch directory, siblings symlinked, HEAD
          include/ when include/ changed): only NEW warnings (by message, counted) fail
          A *_regional.c file is compiled as its fragment units (gccone.sh without --version: GFZP01 and
@@ -295,6 +296,8 @@ def frag_compare(f, units, head_inc):
     """MWCC objects of the `compile_source` file f: HEAD's text (HEAD include/) against the working text,
     for each PAL/JP version the fragment applies to; -> (compared, differing, detail)"""
     import mwcc_objs
+    import regcheck
+    built = regcheck.head_builds()
     rel = f.removeprefix("src/")
     head = sh(["git", "show", "HEAD:" + f])
     texts = {"work": Path(f).read_text()}
@@ -317,7 +320,8 @@ def frag_compare(f, units, head_inc):
                 if ver not in u["matching_for"]:
                     continue
                 objs = {}
-                for tag in texts:
+                # HEAD's object is compiled only when HEAD builds this code for `ver`: there is none to keep otherwise
+                for tag in texts if regcheck.built_by_head(u, ver, built) else ["work"]:
                     d = sp / f"{ver}_{tag}_{k}"
                     d.mkdir()
                     src = sp / ("src_" + tag) / rel

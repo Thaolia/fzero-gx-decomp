@@ -18,7 +18,9 @@ A FILE with no fragment prints `NOFRAG FILE` (no PAL/JP object is compiled for i
 For each fragment and each version it applies to (GFZP01, GFZJ01) the unit is built from HEAD's text
 (compiled against HEAD's include/ tree, extracted fresh on every run) and from the working tree's, with
 MWCC and the flags configure.py gives the unit (tools/portable/mwcc_objs.flags_for, version defines), and
-the objects are compared. A fragment with no HEAD text (a new file) is compiled only: `NEW`. Prints
+the objects are compared. A fragment with no HEAD text (a new file) is compiled only: `NEW`. So is a fragment
+HEAD does not build for that version (no HEAD fragment of the same source and no HEAD unit or fragment with one of
+its symbols has the version in `matching_for`): there is no HEAD object to keep, `dtk shasum` proves it. Prints
 `DIFF/FAIL/NEW ver source` per exception and `N regional objects compared, M differ or fail`; exit 0
 only if every pair is identical. `--keep DIR` writes `DIR/<ver>/{head,work}/<source>.o`, `--json OUT`
 the per-fragment result (used by editcheck.py).
@@ -47,6 +49,30 @@ def sh(cmd, **kw):
 
 def load_fragments():
     return json.loads(FRAGMENTS.read_text())
+
+
+def head_builds():
+    """What HEAD builds, from its units.json and regional_fragments.json: ({(module, source, ver)} of the fragments,
+    {(module, symbol, ver)} of the units and fragments)"""
+    sources, symbols = set(), set()
+    for path, is_fragment in ((UNITS, False), (FRAGMENTS, True)):
+        p = sh(["git", "show", f"HEAD:{path.as_posix()}"])
+        if p.returncode:
+            raise RuntimeError(f"git show HEAD:{path}: {p.stderr.strip()}")
+        for u in json.loads(p.stdout):
+            for ver in u.get("matching_for", ["GFZE01"]):
+                if is_fragment:
+                    sources.add((u["module"], u["source"], ver))
+                symbols.update((u["module"], s, ver) for s in u.get("symbols", ()))
+    return sources, symbols
+
+
+def built_by_head(u, ver, head):
+    """True when HEAD builds code of fragment `u` for `ver` (`head`: head_builds()); a fragment without symbols counts
+    as built, so it is still compared"""
+    sources, symbols = head
+    return (not u["symbols"] or (u["module"], u["source"], ver) in sources
+            or any((u["module"], s, ver) in symbols for s in u["symbols"]))
 
 
 def fragment_file(u):
@@ -167,6 +193,7 @@ def check(args, jobs=4, keep=None, twins=True):
         jobs_l = []                      # (unit, args, ver, num, tag, src path, outdir)
         status = {}                      # (id(unit), ver) -> dict
         mirrors = {}
+        head, unbuilt = head_builds(), set()
         for uid, (u, uargs) in sel.items():
             fpath = fragment_file(u)
             wsrc = Path("src") / fpath
@@ -176,13 +203,16 @@ def check(args, jobs=4, keep=None, twins=True):
                 key = (uid, ver)
                 status[key] = {"arg": uargs, "file": fpath, "source": u["source"], "ver": ver, "status": None, "detail": "",
                                "objs": {}}
+                if not built_by_head(u, ver, head):
+                    unbuilt.add(key)
                 tags = {}
                 d0 = sp / f"{ver}_{uid}"
                 if u.get("tu"):
                     # the unit source is generated from the blocks of the TU (configure.py: tufile.regenerate)
                     wtext.setdefault(fpath, wsrc.read_text())
-                    cands = [h for h in (head_of(c) for c in dict.fromkeys([fpath, fpath.removesuffix("_regional.c") + ".c"]))
-                             if h is not None]
+                    cands = [] if key in unbuilt else [
+                        h for h in (head_of(c) for c in dict.fromkeys([fpath, fpath.removesuffix("_regional.c") + ".c"]))
+                        if h is not None]
                     tags["work"] = tufile.units_gen_text(parse(fpath, wtext[fpath]), u["symbols"])
                     for c in cands:
                         tf = parse("head", c)
@@ -197,7 +227,7 @@ def check(args, jobs=4, keep=None, twins=True):
                         jobs_l.append((key, u, ver, num, tag, s, d))
                 else:
                     # a file compiled as it is: the working file in place, HEAD's text in a mirror of its directory
-                    h = head_of(fpath)
+                    h = None if key in unbuilt else head_of(fpath)
                     srcs = {"work": wsrc}
                     if h is not None:
                         if (fpath, "head") not in mirrors:
@@ -231,7 +261,9 @@ def check(args, jobs=4, keep=None, twins=True):
             if st["status"] != "FAIL":
                 o = st["objs"]
                 if "head" not in o:
-                    st["status"], st["detail"] = "NEW", "no HEAD text (new file or block): compiled only"
+                    st["status"], st["detail"] = "NEW", ("HEAD does not build this code for this version: compiled only"
+                                                         if key in unbuilt else
+                                                         "no HEAD text (new file or block): compiled only")
                 else:
                     st["status"] = "SAME" if o["head"] == o["work"] else "DIFF"
             if keep:
