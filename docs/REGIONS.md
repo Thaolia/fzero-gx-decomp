@@ -107,6 +107,19 @@ object leaves undefined is defined there.
   differences are `VERSION_GFZJ01` arms in `movie.c`.
 - DOL MSL runtime units are built at `-opt level=0 -use_lmw_stmw on -inline off` (GC/1.3.2)
   in GFZJ01 (`src/dol/runtime/regional/*_jp_*.c`).
+- NTSC-J customize module: most differences are `VERSION_GFZJ01` arms in the block sources.
+  Several image and text-line ids differ (mostly one lower), assert line numbers are shifted,
+  three scroll bars are drawn only when the list overflows (more than five or six entries),
+  the store of `lbl_3_bss_241E0.unk_48` (aspect factor) is absent, a few language tests are
+  compiled out, `lbl_3_bss_2437C` is 0x28 bytes instead of 0x2C, and the shorter JP strings move
+  the `.data` offsets. The literal pools differ, so the pool primers have JP arms too.
+  Three main_rel functions the module calls are named in the GFZJ01 symbols: `fn_1_B8338`
+  (0x000B6C60), `fn_1_B8EDC` (0x000B7804) and `fn_1_B9CCC` (0x000B84D0).
+  JP has no `fn_3_E64`: its `fn_3_14C4` is the two-choice prompt itself (0x1FC bytes, not the USA
+  wrapper). `fn_3_131C` has no language block, editor state 0 of `fn_3_156D0` goes on to the button
+  handling instead of returning, and `fn_3_2BFB4` prints one fixed string.
+- NTSC-J libm: `acos` (`fn_8008596C`) and `pow` (`fn_80086008`) call an out-of-line `sqrt`
+  (`fn_800878BC`, wrapper `fn_80087BF0`) that the other versions inline.
 
 ## Verifying a region
 

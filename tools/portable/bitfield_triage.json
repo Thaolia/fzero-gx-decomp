@@ -87,13 +87,6 @@
  {
   "file": "src/dol/runtime/ansi_files.c",
   "rec": "FileMode",
-  "cls": "B-mask",
-  "fn": "__files",
-  "why": "r390: `__files` is initialised field by field (`{0, 1, 1, 2, 0, 0}` fills the bit-fields in declaration order, by name, on both targets); fn_8007B2A8 receives a fresh block from the allocator and zero-fills it (memset 0 is bit-symmetric); `__close_all` hands the block to the free function. The raw `mode.half[0]` read of setvbuf (buffer_io.c) and the byte reads of fn_8008D92C (UDP_Stubs.c) are fixed by name on the host (r390)"
- },
- {
-  "file": "src/dol/runtime/ansi_files.c",
-  "rec": "FileMode",
   "cls": "B-raw",
   "fn": "__close_all",
   "why": "r390: `__files` is initialised field by field (`{0, 1, 1, 2, 0, 0}` fills the bit-fields in declaration order, by name, on both targets); fn_8007B2A8 receives a fresh block from the allocator and zero-fills it (memset 0 is bit-symmetric); `__close_all` hands the block to the free function. The raw `mode.half[0]` read of setvbuf (buffer_io.c) and the byte reads of fn_8008D92C (UDP_Stubs.c) are fixed by name on the host (r390)"
@@ -174,5 +167,47 @@
   "cls": "B-raw",
   "fn": "rob_track_to_host",
   "why": "r820: the B-raw row of the host-only rob_track_to_host added to this PAL fragment (same text as rob.c's helper, whose B-raw row is triaged above): it reads each .ltt entry as the big-endian word (FZGX_BE32_LOAD) and stores the decoded kind/volume bit-fields, converting the loaded file once in place"
+ },
+ {
+  "file": "src/dol/runtime/regional/ansi_files_jp_r2.c",
+  "rec": "FileMode",
+  "cls": "B-cast",
+  "fn": "fn_8007B2A8",
+  "why": "r910: the JP (GFZJ01, optimisation level 0) copy of the block of dol/runtime/ansi_files.c, same accesses as the USA rows above: fn_8007B2A8 takes a fresh block from the allocator, zero-fills it (memset 0 is bit-symmetric) and reads `mode.bits.file_kind` by name; `__files` is only declared here (`AnsiFile` is a typedef of FILE: the same type under another spelling) and no byte of the mode word is read raw"
+ },
+ {
+  "file": "src/dol/runtime/regional/printf_jp_r3.c",
+  "rec": "FileMode",
+  "cls": "B-cast",
+  "fn": "__FileWrite",
+  "why": "r910: the JP (GFZJ01) copy of a block of dol/printf.c, same accesses as the USA rows above: `__FileWrite` gets back the very FILE * `printf`/`vprintf` handed to `__pformatter` as its opaque context (void * round trip of one FILE object); no byte of the mode word is read raw"
+ },
+ {
+  "file": "src/dol/runtime/regional/printf_jp_r1.c",
+  "rec": "FileMode",
+  "cls": "B-raw",
+  "fn": "vprintf",
+  "why": "r910: the JP (GFZJ01) copy of a block of dol/printf.c, same accesses as the USA rows above: `__FileWrite` gets back the very FILE * `printf`/`vprintf` handed to `__pformatter` as its opaque context (void * round trip of one FILE object); no byte of the mode word is read raw"
+ },
+ {
+  "file": "src/dol/runtime/regional/printf_jp_r2.c",
+  "rec": "FileMode",
+  "cls": "B-raw",
+  "fn": "printf",
+  "why": "r910: the JP (GFZJ01) copy of a block of dol/printf.c, same accesses as the USA rows above: `__FileWrite` gets back the very FILE * `printf`/`vprintf` handed to `__pformatter` as its opaque context (void * round trip of one FILE object); no byte of the mode word is read raw"
+ },
+ {
+  "file": "src/dol/runtime/regional/ansi_files_jp_r1.c",
+  "rec": "FileMode",
+  "cls": "B-raw",
+  "fn": "__close_all",
+  "why": "r910: the JP (GFZJ01) copy of `__close_all` of dol/runtime/ansi_files.c, same accesses as the USA row above: the block handed to the free function was allocated by fn_8007B2A8; `mode.bits.file_kind` is read and written by name, no byte of the mode word is read raw"
+ },
+ {
+  "file": "src/dol/runtime/regional/printf_jp_r6.c",
+  "rec": "FileMode",
+  "cls": "B-raw",
+  "fn": "fn_8007F110",
+  "why": "r910: fprintf of the Japanese build (fn_8007F110, printf_jp_r6.c; no USA C twin). The flagged line hands the FILE * to __pformatter as its opaque context; __FileWrite gets the same pointer back and uses it as a FILE * again, as for printf / vprintf in the printf_jp rows above: no access reads the record's bits as raw words"
  }
 ]

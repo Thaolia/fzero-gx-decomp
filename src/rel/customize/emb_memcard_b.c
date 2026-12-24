@@ -677,9 +677,20 @@ __declspec(section ".fzgxpool") static void fzgx_pool_prime5(void) {
     s = 60.0f;
     s = 80.0f;
     s = 274.0f;
+#ifdef VERSION_GFZJ01
+    s = 219.0f;
+    s = 220.0f;
+#else
     s = 0.5833333134651184f;
     s = 0.5416666865348816f;
+#endif
     s = 0.4583333432674408f;
+#ifdef VERSION_GFZJ01
+    s = 244.0f;
+    s = 245.0f;
+    s = 269.0f;
+    s = 270.0f;
+#endif
     d = 4503599627370496.0;
 }
 #pragma section code_type ".text"
@@ -728,19 +739,27 @@ static union { u8 v[0x24]; u32 w[9]; } fzgx_pool_init_fzgx_data_258 = {{  /* fzg
 static union { const char *v[6]; u32 w[6]; } fzgx_pool_init_fzgx_text_27C = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     (const char *)lbl_3_data_1C98__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1CA8__fzgx_offset_0
 }};
+#if defined(VERSION_GFZJ01) && defined(__MWERKS__) /* JP: this string block has another length (the pool step drops the bytes) */
+static union { u8 v[0x20]; u32 w[8]; } fzgx_pool_init_fzgx_data_294 = {{1}};
+#else
 static union { u8 v[0x24]; u32 w[9]; } fzgx_pool_init_fzgx_data_294 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x42, 0x6F, 0x6F, 0x73, 0x74, 0x65, 0x72, 0x20, 0x50, 0x61, 0x72, 0x74, 0x73, 0x00, 0x00, 0x00,
     0x83, 0x75, 0x81, 0x5B, 0x83, 0x58, 0x83, 0x5E, 0x81, 0x5B, 0x83, 0x70, 0x81, 0x5B, 0x83, 0x63
 }};
+#endif
 static union { const char *v[6]; u32 w[6]; } fzgx_pool_init_fzgx_text_2B8 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     (const char *)lbl_3_data_1CD4__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1CE4__fzgx_offset_0
 }};
+#if defined(VERSION_GFZJ01) && defined(__MWERKS__) /* JP: this string block has another length (the pool step drops the bytes) */
+static union { u8 v[0x38]; u32 w[14]; } fzgx_pool_init_fzgx_data_2D0 = {{1}};
+#else
 static union { u8 v[0x34]; u32 w[13]; } fzgx_pool_init_fzgx_data_2D0 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     0x46, 0x69, 0x72, 0x65, 0x20, 0x53, 0x74, 0x69, 0x6E, 0x67, 0x72, 0x61, 0x79, 0x20, 0x42, 0x6F,
     0x64, 0x79, 0x00, 0x00, 0x83, 0x74, 0x83, 0x40, 0x83, 0x43, 0x83, 0x41, 0x83, 0x58, 0x83, 0x65,
     0x83, 0x42, 0x83, 0x93, 0x83, 0x4F, 0x83, 0x8C, 0x83, 0x43, 0x82, 0xCC, 0x83, 0x7B, 0x83, 0x66,
     0x83, 0x42
 }};
+#endif
 static union { const char *v[6]; u32 w[6]; } fzgx_pool_init_fzgx_text_304 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     (const char *)lbl_3_data_1D10__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1A6C__fzgx_offset_0, (const char *)lbl_3_data_1D24__fzgx_offset_0
 }};
@@ -794,9 +813,18 @@ static TextTable fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_texts = {
 #include "rel/customize/data/lbl_3_data_1EB4.h"
 #define fn_3_C400__fzgx_pool_native_lbl_3_data_1A40_texts (*(TextTable *)&lbl_3_data_1EB4.at_8)
 #endif
+#if defined(VERSION_GFZJ01) && defined(__MWERKS__) /* JP: 16 bytes fewer */
+static union { struct { u32 w_0[1055]; void *p_108C[60]; u32 w_117C[73]; void *p_12A0[42]; u32 w_1348[1]; void *p_134C[2]; u32 w_1354[1]; void *p_1358[2]; u32 w_1360[1]; void *p_1364[2]; u32 w_136C[1]; void *p_1370[2]; u32 w_1378[1]; void *p_137C[2]; u32 w_1384[1]; void *p_1388[2]; u32 w_1390[1]; void *p_1394[2]; u32 w_139C[1]; void *p_13A0[2]; u32 w_13A8[1]; void *p_13AC[2]; u32 w_13B4[1]; void *p_13B8[2]; } s; u8 v[0x13B0]; } fzgx_pool_init_fzgx_data_464 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
+    {0x3F000000, 0x3ECCCCCD, /* fzgx-allow: A1 retail data bytes */
+#else
 static union { struct { u32 w_0[1059]; void *p_108C[60]; u32 w_117C[73]; void *p_12A0[42]; u32 w_1348[1]; void *p_134C[2]; u32 w_1354[1]; void *p_1358[2]; u32 w_1360[1]; void *p_1364[2]; u32 w_136C[1]; void *p_1370[2]; u32 w_1378[1]; void *p_137C[2]; u32 w_1384[1]; void *p_1388[2]; u32 w_1390[1]; void *p_1394[2]; u32 w_139C[1]; void *p_13A0[2]; u32 w_13A8[1]; void *p_13AC[2]; u32 w_13B4[1]; void *p_13B8[2]; } s; u8 v[0x13C0]; } fzgx_pool_init_fzgx_data_464 = {{  /* fzgx-allow: A1 retail data bytes and bindings */
     {0x3F000000, 0x3ECCCCCD, 0xC0200000, 0xBF800000, 0xC0400000, 0x40200000,  /* fzgx-allow: A1 retail data bytes */
+#endif
+#if defined(VERSION_GFZJ01) && defined(__MWERKS__)
+     0xBFCCCCCD, 0xBF4CCCCD,
+#else
      0x40000000, 0x40600000, 0x3F19999A, 0x3ECCCCCD, 0xBFCCCCCD, 0xBF4CCCCD,
+#endif
      0xC02CCCCD, 0x3FCCCCCD, 0x3FCCCCCD, 0x4019999A, 0x3F19999A, 0x3ECCCCCD,  /* fzgx-allow: A1 retail data bytes */
      0xBFE66666, 0xBF4CCCCD, 0xC02CCCCD, 0x3FE66666, 0x3FCCCCCD, 0x402CCCCD,  /* fzgx-allow: A1 retail data bytes */
      0x3F000000, 0x3ED70A3D, 0xBFE66666, 0xBF4CCCCD, 0xC0400000, 0x3FE66666,  /* fzgx-allow: A1 retail data bytes */
@@ -1159,12 +1187,23 @@ void fn_3_CE94(s16 arg3) {
     char buffer[256];
     u32 color0, color1, color2;
 
+#ifdef VERSION_GFZJ01 /* declaration order gives the callee-saved registers */
+    s32 xa;
+    s32 lx;
+    s32 x1;
+    u8 * slot;
+    s32 y0, y1, y2;
+    s32 t0;
+    s32 x2;
+    struct { s32 value; } x0;
+#else
     struct { s32 value; } x0;
     s32 y0, y1, y2;
     s32 x1;
     u8 *slot;
     s32 t0;
     s32 x2;
+#endif
     s16 dy0, dy1;
     t0 = fn_1_A5DC4();
     v0 = arg3;
@@ -1232,11 +1271,62 @@ void fn_3_CE94(s16 arg3) {
             fn_1_50164(&loc_14, 274.0f, 20.0f, 0.0f, 0.0f);
         }
     }
+#ifndef VERSION_GFZJ01
     fn_1_49410();
+#endif
     color0 = fn_3_C400__fzgx_pool_table2[0];
     fn_1_49514(FONT_COLOR_ARG(color0));
     fn_1_495C8(0);
     fn_1_4954C(10.0f);
+#ifdef VERSION_GFZJ01 /* one language, another layout: each label is followed by its value */
+    if (*(&lbl_3_bss_7EDC0.unk_0->unk_5 + p_lbl_3_bss_7EDD8->unk_46 * 0x81C0) >= 41) {
+        lx = v0 + 40;
+        fn_1_496FC(lx, 219.0f);
+        fn_1_4955C(0.5f, 0.5f);
+        fn_1_4AE0C(fzgx_format, fzgx_text_240[lbl_801A66B4]);
+        fn_1_14EA74(*((u8 *)&lbl_3_bss_7EE40 + 0x81A4), buffer, lbl_801A66B4);
+        x1 = v0 + 158;
+        fn_1_496FC(x1, 220.0f);
+        fn_1_4955C(0.4583333432674408f, 0.4583333432674408f);
+        fn_1_4AE0C(fzgx_format, buffer);
+        fn_1_496FC(lx, 244.0f);
+        fn_1_4955C(0.5f, 0.5f);
+        fn_1_4AE0C(fzgx_format, fzgx_text_27C[lbl_801A66B4]);
+        fn_1_14EA74(*((u8 *)&lbl_3_bss_7EE40 + 0x81AC), buffer, lbl_801A66B4);
+        fn_1_496FC(x1, 245.0f);
+        fn_1_4955C(0.4583333432674408f, 0.4583333432674408f);
+        fn_1_4AE0C(fzgx_format, buffer);
+        fn_1_496FC(lx, 269.0f);
+        fn_1_4955C(0.5f, 0.5f);
+        fn_1_4AE0C(fzgx_format, fzgx_text_2B8[lbl_801A66B4]);
+        fn_1_496FC(x1, 270.0f);
+        fn_1_14EA74(*((u8 *)&lbl_3_bss_7EE40 + 0x81B4), buffer, lbl_801A66B4);
+        fn_1_4955C(0.4583333432674408f, 0.4583333432674408f);
+        fn_1_4AE0C(fzgx_format, buffer);
+    } else {
+        if (((Obj_3_bss_7EE40 *)&lbl_3_bss_7EE40)->unk_8 >= 2) {
+            color1 = fn_3_C400__fzgx_pool_table3[0];
+            fn_1_49514(FONT_COLOR_ARG(color1));
+            fn_1_4955C(0.5f, 0.5f);
+            if ((((u8 *)&lbl_3_bss_7EE40 + 0x10000)[-0x7E60]) == 4) {
+                xa = v0 + 40;
+                fn_1_496FC(xa, 219.0f);
+                fn_1_4AE0C(fzgx_format, fzgx_text_304[lbl_801A66B4]);
+                fn_1_496FC(xa, 244.0f);
+                fn_1_4AE0C(fzgx_format, fzgx_text_354[lbl_801A66B4]);
+            }
+            if ((((u8 *)&lbl_3_bss_7EE40 + 0x10000)[-0x7E60]) == 40) {
+                lx = v0 + 40;
+                fn_1_496FC(lx, 219.0f);
+                fn_1_4AE0C(fzgx_format, fzgx_text_3A4[lbl_801A66B4]);
+                fn_1_496FC(lx, 244.0f);
+                fn_1_4AE0C(fzgx_format, fzgx_text_3F8[lbl_801A66B4]);
+                fn_1_496FC(lx, 269.0f);
+                fn_1_4AE0C(fzgx_format, fzgx_text_44C[lbl_801A66B4]);
+            }
+        }
+    }
+#else
     if (*(&lbl_3_bss_7EDC0.unk_0->unk_5 + p_lbl_3_bss_7EDD8->unk_46 * 0x81C0) >= 41) {
         if (lbl_801A66B4 != 5) {
             dy0 = -2;
@@ -1301,6 +1391,7 @@ void fn_3_CE94(s16 arg3) {
             }
         }
     }
+#endif
     color2 = fn_3_C400__fzgx_pool_table4[0];
     fn_1_49514(FONT_COLOR_ARG(color2));
 }
@@ -2186,7 +2277,11 @@ struct CustomizeData {
     u8 pad34[0x34];
     f32 value34;
 #ifdef __MWERKS__
+#ifdef VERSION_GFZJ01
+    u8 pad1ac[0x184]; /* JP: four more words of the pool come before these */
+#else
     u8 pad1ac[0x174];
+#endif
     f32 value1ac;
     u8 pad1bc[0xc];
     u32 value1bc;

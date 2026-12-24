@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/ranking.h"
 #include "rel/main_rel/ranking_entries.h"
@@ -1481,6 +1482,9 @@ void fn_1_157200(RankingState_7200 *state) {
         request.value0c = 330;
         request.value10 = 0;
         request.value14 = 240;
+#if VERSION == VERSION_JPN
+        request.value16 = 90; /* GFZJ01 does not look at the speed */
+#else
         if (state->value > lbl_1_rodata_D910) {
             request.value16 = 90;
         } else if (state->value < ((lbl_1_rodata_D914)[0])) {
@@ -1488,6 +1492,7 @@ void fn_1_157200(RankingState_7200 *state) {
         } else {
             request.value16 = success;
         }
+#endif
 
         success = 0;
         request.value18 = 40;
@@ -1572,11 +1577,11 @@ void fn_1_157358(fn_1_157358_RankingState *state) {
     void *node;
 
     if (state->enabled4c & 0x20) {
-        value = state->value40 / FZGX_RUN(table[20], lbl_1_rodata_D914[1]);
+        value = state->value40 / FZGX_RUN(table[VERSION_SELECT(20, 20, 18)], lbl_1_rodata_D914[1]);
         if (value > table[11]) {
             value = table[11];
         }
-        value *= FZGX_RUN(table[21], lbl_1_rodata_D914[2]);
+        value *= FZGX_RUN(table[VERSION_SELECT(21, 21, 19)], lbl_1_rodata_D914[2]);
 
         if (state->flags & 0x40) {
             u8 converted = value;

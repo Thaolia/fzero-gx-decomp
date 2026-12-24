@@ -1,0 +1,9 @@
+[
+ {
+  "file": "src/rel/main_rel/sel_static_disp.c",
+  "fn": "fn_1_1418EC",
+  "callee": "",
+  "local": "ln",
+  "why": "r910: the loop runs 7 times over six u16 widths; the seventh read (two bytes past `ln`) only adds to `xoff`, which nothing reads after the last pass, so no value leaves the frame. Retail does the same read."
+ }
+]

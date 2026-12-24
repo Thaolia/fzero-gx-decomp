@@ -3,6 +3,37 @@
 
 #include "types.h"
 #include "layout_check.h"
+#include "version.h"
+
+/* lbl_1_bss_7C94C's run after its first word; GFZJ01 places it after arr_1828 */
+#define GHOST_RUN_17D0 \
+    u16 unk_17D0; \
+    u16 unk_17D2; \
+    u16 unk_17D4; \
+    u16 unk_17D6; \
+    u16 unk_17D8; \
+    u8 pad_17DA[0x2]; \
+    u32 unk_17DC; \
+    u32 unk_17E0; \
+    u32 unk_17E4; \
+    u32 unk_17E8; \
+    u32 unk_17EC; \
+    u8 unk_17F0; \
+    u8 unk_17F1; \
+    u8 unk_17F2; \
+    u8 unk_17F3; \
+    u8 unk_17F4; \
+    u8 unk_17F5; \
+    u8 unk_17F6; \
+    u8 unk_17F7; \
+    u8 unk_17F8; \
+    u8 unk_17F9; \
+    u8 unk_17FA; \
+    u8 unk_17FB; \
+    u8 unk_17FC; \
+    u8 unk_17FD; \
+    u8 unk_17FE; \
+    u8 pad_17FF[0x1];
 
 /* Hand-owned: the .bss of ghost.c's retail TU, 0x7B180-0x7EFCF (lbl_1_bss_7B180 .. lbl_1_bss_7ED58).
  * Retail defines every object separately (src/rel/main_rel/data/lbl_1_bss_7*.c) and ghost.c's
@@ -130,39 +161,18 @@ typedef struct GHOST_STATE_TAG {
     u32 unk_17C8;
     /* lbl_1_bss_7C94C */
     u32 unk_17CC;
-    u16 unk_17D0;
-    u16 unk_17D2;
-    u16 unk_17D4;
-    u16 unk_17D6;
-    u16 unk_17D8;
-    u8 pad_17DA[0x2];
-    u32 unk_17DC;
-    u32 unk_17E0;
-    u32 unk_17E4;
-    u32 unk_17E8;
-    u32 unk_17EC;
-    u8 unk_17F0;
-    u8 unk_17F1;
-    u8 unk_17F2;
-    u8 unk_17F3;
-    u8 unk_17F4;
-    u8 unk_17F5;
-    u8 unk_17F6;
-    u8 unk_17F7;
-    u8 unk_17F8;
-    u8 unk_17F9;
-    u8 unk_17FA;
-    u8 unk_17FB;
-    u8 unk_17FC;
-    u8 unk_17FD;
-    u8 unk_17FE;
-    u8 pad_17FF[0x1];
+#if !(defined(__MWERKS__) && VERSION == VERSION_JPN)
+    GHOST_RUN_17D0
+#endif
     u16 unk_1800;
     u8 arr_1802[0xA];
     u8 arr_180C[0x14];
     u32 unk_1820;
     u32 unk_1824;
     u8 arr_1828[0x10];
+#if defined(__MWERKS__) && VERSION == VERSION_JPN
+    GHOST_RUN_17D0  /* GFZJ01 keeps this 0x30-byte run here */
+#endif
     u16 unk_1838;
     s16 unk_183A;
     u32 unk_183C;

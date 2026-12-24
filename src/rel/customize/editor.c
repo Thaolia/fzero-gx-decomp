@@ -2,6 +2,7 @@
 #include "rel/customize/globals.h"
 #include "rel/customize/editor.h"
 #include "font.h"
+#include "version.h"
 
 typedef struct EditObj {
     u32 unk_0;
@@ -178,8 +179,8 @@ void fn_3_15620(void) {
 
 /* fzgx:begin fn_3_1563C */
 void fn_3_1563C(void) {
-    fn_1_46B4(lbl_801A6410, (void *)lbl_3_bss_A23EC.unk_4, "editor.c", 0x71);
-    fn_1_46B4(lbl_801A6410, (void *)lbl_3_bss_A23EC.unk_8, "editor.c", 0x72);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_3_bss_A23EC.unk_4, "editor.c", VERSION_SELECT(0x71, 0x71, 0x6d));
+    fn_1_46B4(lbl_801A6410, (void *)lbl_3_bss_A23EC.unk_8, "editor.c", VERSION_SELECT(0x72, 0x72, 0x6e));
 }
 /* fzgx:end fn_3_1563C */
 
@@ -245,7 +246,11 @@ void fn_3_156D0(void) {
                 } else if (!fn_3_14600()) {
                     lbl_3_bss_A23EC.unk_16++;
                 }
+#ifdef VERSION_GFZJ01
+                break; /* JP: state 0 goes on to the button handling like the others */
+#else
                 return;
+#endif
             }
         }
         if (BIT(unk_8, 8) && (lbl_3_bss_A23EC.unk_C & 0x80000000)) {
@@ -416,7 +421,7 @@ void fn_3_15F44(void) {
     v8 = 192.0f;
     v9 = 105.0f;
     v10 = 90.0f;
-    v11 = 0x863A;
+    v11 = VERSION_SELECT(0x863A, 0x863A, 0x8639);
     v12 = 0x400000A;
     loc_C.a[0] = v11;
     PF(4) = v8; PF(8) = v9; PF(12) = v10;
@@ -429,7 +434,7 @@ void fn_3_15F44(void) {
     loc_C = *(EditPacket *)lbl_1_rodata_26F8;
     v13 = 184.0f;
     v14 = 86.0f;
-    loc_C.a[0] = 0x8607;
+    loc_C.a[0] = VERSION_SELECT(0x8607, 0x8607, 0x8606);
     PF(4) = v13; PF(8) = v14; PF(12) = 100.0f;
     loc_C.a[12] = 5;
     fn_1_4F734((FontDrawPacket *)&loc_C);
@@ -444,7 +449,7 @@ void fn_3_15F44(void) {
     v22 = lbl_3_bss_A23EC.unk_14;
     v16 = 175.0f;
     v17 = 88.0f;
-    v18 = 0x8605;
+    v18 = VERSION_SELECT(0x8605, 0x8605, 0x8604);
     v19 = 90.0f;
     v20 = 4503601774854144.0;
     v21 = 0.5f;
@@ -471,7 +476,7 @@ void fn_3_15F44(void) {
 
     loc_C = *(EditPacket *)lbl_1_rodata_26F8;
     v29 = p_lbl_3_bss_A23EC->unk_11;
-    loc_C.a[0] = 0x8603;
+    loc_C.a[0] = VERSION_SELECT(0x8603, 0x8603, 0x8602);
     v30 = v4;
     v31 = v29 << 1;
     v32 = 4503601774854144.0;
@@ -538,8 +543,13 @@ void fn_3_15F44(void) {
     }
     if (p_lbl_3_bss_A23EC->unk_11 > 1)
         fn_1_517EC((FontDrawPacket *)&loc_C, v52 + (v30-v3), v54 + (v33-v5), v3<<1, v5<<1, 64, 64);
+#ifdef VERSION_GFZJ01
+    /* JP draws the other buffer first, then the current one, and indexes the pair from the object. */
+    fn_1_4FC50(&loc_C, 5, 64, 64, (void *)(&lbl_3_bss_A23EC.unk_4)[(lbl_3_bss_A23EC.unk_0 + 1) % 2]);
+#else
     textures = &lbl_3_bss_A23EC.unk_4;
     fn_1_4FC50(&loc_C, 5, 64, 64, (void *)textures[(lbl_3_bss_A23EC.unk_0 + 1) % 2]);
+#endif
 
     loc_C = *(EditPacket *)lbl_1_rodata_26F8;
     PF(4) = 480.0f;
@@ -555,7 +565,11 @@ void fn_3_15F44(void) {
         PB(0x38) = PB(0x39) = PB(0x3A) = 255;
         PB(0x3C) = PB(0x3D) = PB(0x3A) = 0;
     }
+#ifdef VERSION_GFZJ01
+    fn_1_4FC50(&loc_C, 5, 64, 64, (void *)(&lbl_3_bss_A23EC.unk_4)[lbl_3_bss_A23EC.unk_0]);
+#else
     fn_1_4FC50(&loc_C, 5, 64, 64, (void *)textures[(lbl_3_bss_A23EC.unk_0 + 1) % 2]);
+#endif
     lbl_3_bss_A23EC.unk_0 = (lbl_3_bss_A23EC.unk_0 + 1) % 2;
 }
 #undef PF

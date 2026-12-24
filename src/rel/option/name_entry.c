@@ -830,7 +830,9 @@ lbl_4_bss_5680->unk_0 |= 0x20000000;
 fn_1_A2D84(0xA9010F00);
 } else {
 NameEntryPage *z;
+#ifndef VERSION_GFZJ01 /* retail JP does not clear unk_F here */
 lbl_4_bss_5680->unk_F = 0;
+#endif
 z = (NameEntryPage *)lbl_4_bss_5680->unk_3C;
 for (i = 0; i < lbl_4_bss_5680->unk_3B; i++) {
 z->cursor = z->count - 1;

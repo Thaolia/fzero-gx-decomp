@@ -25,7 +25,9 @@ its symbols is built for the version, by configure.py's rule): there is no HEAD 
 proves it. For a fragment compiled as a file (`tu` is null) only a HEAD compile of that same file counts: the object
 of a whole file is no reference when HEAD built its symbols from other files. Two objects that differ are `SAME`, with a
 `NOTE` line, when what the fragment links is equal: the sections its split claims (size, bytes, relocations by target,
-symbols defined there); the rest of the object is dropped at link time. Prints
+symbols defined there); the rest of the object is dropped at link time. A regional TU fragment that takes more functions
+than HEAD built is compared function by function on those HEAD built (bytes, relocations at their offset in the function,
+private literals by content): the new ones have no HEAD object, `dtk shasum` proves them. Prints
 `DIFF/FAIL/NEW ver source` per exception and `N regional objects compared, M differ or fail`; exit 0
 only if every pair is identical. `--keep DIR` writes `DIR/<ver>/{head,work}/<source>.o`, `--json OUT`
 the per-fragment result (used by editcheck.py).
@@ -138,6 +140,44 @@ def linked_view(data, name):
                          if s["shndx"] == sec["index"] and not anonymous(s["name"]))
         view.append((sec["size"], body(sec), sorted(relocs), defined))
     return view
+
+
+def function_view(data, name):
+    """(bytes, relocations) of function `name` of object `data`, both relative to its start; None if it defines no such
+    function. A private target is identified by its section and bytes, not its offset: more functions move the pools"""
+    elf = poolfix.Elf(data)
+    syms = elf.symbols()
+    body = lambda s: bytes(elf.data[s["offset"]:s["offset"] + s["size"]]) if s["type"] == 1 else b""  # SHT_PROGBITS
+    fn = next((s for s in syms if s["name"].split("$")[0] == name and 0 < s["shndx"] < len(elf.sections) and s["size"]), None)
+    if fn is None:
+        return None
+    sec = elf.sections[fn["shndx"]]
+    lo, hi = fn["value"], fn["value"] + fn["size"]
+    relocs = []
+    for r in (x for x in elf.sections if x["type"] == 4 and x["info"] == sec["index"]):           # SHT_RELA
+        for off in range(r["offset"], r["offset"] + r["size"], 12):
+            where, info, addend = struct.unpack(">IIi", elf.data[off:off + 12])
+            if not lo <= where < hi:
+                continue
+            s = syms[info >> 8]
+            base = s["name"].split("$")[0]
+            if s["shndx"] >= len(elf.sections):
+                what = "absolute", base, s["value"], addend
+            elif base and not base.startswith(("@", "...")):
+                what = "named", base, addend                     # defined here or elsewhere: the link resolves the name
+            else:
+                at = elf.sections[s["shndx"]]
+                start = s["value"] if s["size"] else s["value"] + addend
+                what = "private", at["name"], addend if s["size"] else 0, \
+                    b"" if at["name"].startswith(".text") else body(at)[start:start + (s["size"] or 8)]
+            relocs.append((where - lo, info & 0xFF, what))
+    return body(sec)[lo:hi], sorted(relocs)
+
+
+def function_diff(head, work, names):
+    """None when the functions `names` are the same in objects `head` and `work`, else which differ"""
+    bad = [n for n in names for h in [function_view(head, n)] if h is None or h != function_view(work, n)]
+    return "function(s) HEAD built differ: " + ", ".join(bad[:8]) if bad else None
 
 
 def linked_diff(head, work, u):
@@ -268,7 +308,7 @@ def check(args, jobs=4, keep=None, twins=True):
         jobs_l = []                      # (unit, args, ver, num, tag, src path, outdir)
         status = {}                      # (id(unit), ver) -> dict
         mirrors = {}
-        head, unbuilt = head_builds(), set()
+        head, unbuilt, grown = head_builds(), set(), {}
         for uid, (u, uargs) in sel.items():
             fpath = fragment_file(u)
             wsrc = Path("src") / fpath
@@ -280,6 +320,11 @@ def check(args, jobs=4, keep=None, twins=True):
                                "objs": {}}
                 if not built_by_head(u, ver, head):
                     unbuilt.add(key)
+                names = u["symbols"]
+                if u.get("tu") and key not in unbuilt:
+                    old = [s for s in names if (u["module"], s, ver) in head[1]]
+                    if old and len(old) < len(names):
+                        names, grown[key] = old, old
                 tags = {}
                 d0 = sp / f"{ver}_{uid}"
                 if u.get("tu"):
@@ -291,8 +336,8 @@ def check(args, jobs=4, keep=None, twins=True):
                     tags["work"] = tufile.units_gen_text(parse(fpath, wtext[fpath]), u["symbols"])
                     for c in cands:
                         tf = parse("head", c)
-                        if all(tf.get(n) is not None for n in u["symbols"]):
-                            tags["head"] = tufile.units_gen_text(tf, u["symbols"])
+                        if all(tf.get(n) is not None for n in names):
+                            tags["head"] = tufile.units_gen_text(tf, names)
                             break
                     for tag, text in tags.items():
                         d = d0 / tag / Path(u["source"]).parent
@@ -339,6 +384,11 @@ def check(args, jobs=4, keep=None, twins=True):
                     st["status"], st["detail"] = "NEW", ("HEAD does not build this code for this version: compiled only"
                                                          if key in unbuilt else
                                                          "no HEAD text (new file or block): compiled only")
+                elif key in grown:
+                    why = function_diff(o["head"], o["work"], grown[key])
+                    st["status"] = "DIFF" if why else "SAME"
+                    st["detail"] = why or ("the %d function(s) HEAD built are identical, %d more in this fragment"
+                                           % (len(grown[key]), len(sel[key[0]][0]["symbols"]) - len(grown[key])))
                 elif o["head"] == o["work"]:
                     st["status"] = "SAME"
                 else:
@@ -376,7 +426,7 @@ def _st_write(root, files):
         (root / name).write_text(text)
 
 
-def _st_tree(mul_a=3, k=5, jp_b=7, ret_c=1, move_a=False, pad=16, callee="g1", word=1, whole=False, add=1):
+def _st_tree(mul_a=3, k=5, jp_b=7, ret_c=1, move_a=False, pad=16, callee="g1", word=1, whole=False, add=1, grow=False, g1=1, g2=2):
     """The files of the scratch repository; the arguments are the edits of the working tree against HEAD.
       a: a USA block unit without `matching_for` (built everywhere); `move_a` adds the regional TU and fragment that take it over
       b: a regional TU fragment HEAD builds for PAL only; `move_a` also marks it for JP (its JP arm: `jp_b`)
@@ -386,7 +436,8 @@ def _st_tree(mul_a=3, k=5, jp_b=7, ret_c=1, move_a=False, pad=16, callee="g1", w
          target (same code bytes, another relocation)
       w: a fragment file whose split claims .data too: `word` its data
       big: a whole file HEAD never compiles; its symbol fn_f is built for JP from another file. `whole` adds the fragment
-         that compiles big.c (`add`: its code)"""
+         that compiles big.c (`add`: its code)
+      g: a regional TU whose JP fragment HEAD builds with fn_g1 alone; `grow` adds fn_g2 to it (`g1`, `g2`: their code)"""
     every = ["GFZP01", "GFZJ01"]
     a = _ST_BLOCK.format(name="fn_a", body="int fn_a(int x) { return x * %d; }" % mul_a)
     b = _ST_BLOCK.format(name="fn_b", body="#ifdef VERSION_GFZJ01\nint fn_b(void) { return %d; }\n#else\n"
@@ -405,6 +456,10 @@ def _st_tree(mul_a=3, k=5, jp_b=7, ret_c=1, move_a=False, pad=16, callee="g1", w
              "src/m/regional/w_r1.c": "int w_tab[4] = {%d, 2, 3, 4};\nint fn_w(int i) { return w_tab[i]; }\n" % word,
              "src/m/f_regional.c": _ST_BLOCK.format(name="fn_f", body="int fn_f(int x) { return x + 1; }"),
              "src/m/big.c": "int fn_f(int x) { return x + %d; }\nint big_other(void) { return 3; }\n" % add}
+    frags.append(_st_unit("m/g_jp/g.c", "fn_g1", tu="m/g_regional.c", versions=["GFZJ01"],
+                          **({"symbols": ["fn_g1", "fn_g2"]} if grow else {})))
+    files["src/m/g_regional.c"] = (_ST_BLOCK.format(name="fn_g1", body="int fn_g2(int);\nint fn_g1(int x) { return fn_g2(x) + %d; }" % g1)
+                                   + _ST_BLOCK.format(name="fn_g2", body="int fn_g2(int x) { return x + %d; }" % g2))
     if whole:
         frags.append(_st_unit("m/big_jp/big.c", "fn_f", versions=["GFZJ01"], compile_source="m/big.c"))
     if move_a:
@@ -480,6 +535,14 @@ def selftest():
             _st_write(root, _st_tree(whole=True, add=2))
             expect("a whole file HEAD never compiled is NEW, though another file built its symbol",
                    statuses("m/big.c"), {"GFZJ01": "NEW"})
+            _st_write(root, _st_tree(grow=True, g2=7))
+            expect("a fragment that takes one more function is compared on the functions HEAD built",
+                   statuses("m/g_regional.c"), {"GFZJ01": "SAME"})
+            _st_write(root, _st_tree(grow=True, g1=5))
+            expect("a changed function HEAD built is DIFF in a fragment that takes one more",
+                   statuses("m/g_regional.c"), {"GFZJ01": "DIFF"})
+            expect("exit status 1 on a changed function of a fragment that takes one more",
+                   cli("m/g_regional.c").returncode, 1)
         finally:
             os.chdir(back)
     print("regcheck selftest: %s" % ("FAIL" if fails else "PASS"))

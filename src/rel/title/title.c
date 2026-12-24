@@ -73,7 +73,11 @@ extern void fn_1_A1360(void);
 extern void fn_1_48140(int);
 extern void fn_1_A1364(void);
 extern const f32 lbl_8_rodata_8;
+#if defined(VERSION_GFZJ01) && defined(__MWERKS__)
+extern s32 fn_1_A66FC(void); /* retail JP calls it with no argument (its JP body reads none) */
+#else
 extern s32 fn_1_A66FC(uptr);
+#endif
 extern s32 lbl_1_bss_7180C;
 extern u32 fn_1_426C(u32);
 extern void fn_8_69D8(void);
@@ -94,6 +98,12 @@ extern u32 fn_1_D0790(void);
 extern void fn_8_8C80(void);
 
 #include "font.h"
+/* A retail constant the Japanese build changes: an assert line of title.c or an offset into the TU's .data. */
+#ifdef VERSION_GFZJ01
+#define TITLE_JP(usa, jp) (jp)
+#else
+#define TITLE_JP(usa, jp) (usa)
+#endif
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
 /* PAL's scene table has a thirteenth record (the 50 / 60 Hz screen, defined below); the generated header declares the USA layout, so its extern
  * is set aside under another name and PAL declares its own */
@@ -239,9 +249,9 @@ void _prolog(void) {
     uptr t0;
     uptr t1;
     p_lbl_8_bss_0 = &TITLE_STATE;
-    t0 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, TASK_POOL_SIZE(0x80), (const char *)&lbl_8_data_434, 0x2f1);
+    t0 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, TASK_POOL_SIZE(0x80), (const char *)&lbl_8_data_434, TITLE_JP(0x2f1, 0x2ef));
     p_lbl_8_bss_0->unk_234 = t0;
-    t1 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, TASK_POOL_SIZE(0x80), (const char *)&lbl_8_data_434, 0x2f2);
+    t1 = (uptr)fn_1_45D0((*(struct _prolog_lbl_801A6410 *)&lbl_801A6410).unk_0, TASK_POOL_SIZE(0x80), (const char *)&lbl_8_data_434, TITLE_JP(0x2f2, 0x2f0));
     p_lbl_8_bss_0->unk_238 = t1;
     fn_1_3CF0((void *)p_lbl_8_bss_0->unk_234, 0x80);
     fn_1_3CF0((void *)p_lbl_8_bss_0->unk_238, 0x80);
@@ -304,7 +314,11 @@ void fn_8_954(void) {
         return;
     }
     {
+#ifdef VERSION_GFZJ01
+        if (p->unk_1 == 0) {
+#else
         if (p->unk_2 == 0 || p->unk_1 == 0) {
+#endif
             if (p->unk_23D == 0) {
                 if (p->unk_2 == 0) {
                     return;
@@ -8201,7 +8215,9 @@ void fn_8_1394(void) {
     f32 v52;
     f32 unk_4;
     f32 unk_1;
+#ifndef VERSION_GFZJ01
     Obj3C30 loc_270;
+#endif
     FontDrawPacket loc_218;
     FontDrawPacket loc_1C0;
     FontDrawPacket loc_168;
@@ -8369,6 +8385,9 @@ void fn_8_1394(void) {
     _prolog__lbl_8_bss_20__fzgx_offset_200 = 0.0f;
     fn_1_52088();
     }
+#ifdef VERSION_GFZJ01 /* retail JP does not read the input state nor toggle unk_2 here */
+    v41 = _prolog__fzgx_obj_lbl_8_bss_228;
+#else
     fn_1_3EF14(&loc_270);
     v41 = _prolog__fzgx_obj_lbl_8_bss_228;
     if (10860.0f <= (s32)v41) {
@@ -8383,6 +8402,7 @@ void fn_8_1394(void) {
     loc_270.unk_0 = (loc_270.unk_0 | 4);
     }
     }
+#endif
     if ((s32)v41 == 15 && fn_1_4C10() == 0) {
     _prolog__fzgx_obj_lbl_8_bss_242 = 1;
     }
@@ -8416,7 +8436,11 @@ void fn_8_1394(void) {
     _prolog__lbl_8_bss_20__fzgx_offset_200 = 1.0f;
     fn_1_52088();
     fn_1_52070(320);
+#ifdef VERSION_GFZJ01
+    if ((lbl_801A66A0 & 0x18) != 0) {
+#else
     if (_prolog__fzgx_obj_lbl_8_bss_2 != 0 && (lbl_801A66A0 & 0x18) != 0) {
+#endif
     loc_8 = *(struct fn_8_1394_Copy88 *)&lbl_1_rodata_26F8;
     loc_8.a[0] = 258;
     v49 = ((fn_1_486C4(loc_8.a[0]) >> 2) & 0x3FFF);
@@ -8539,7 +8563,11 @@ extern void fn_8_0(void);
 extern void fn_1_51678(FontDrawPacket *, u32, s16, s16, s16, s16);
 
 void fn_8_1C90(void) {
+#ifdef VERSION_GFZJ01
+/* retail JP keeps no pointer to the state here: unk_220 (inside the object at 0x20) and the task pool are addressed on their own */
+#else
     TitleState *p_lbl_8_bss_0;
+#endif
     struct fn_8_1C90_lbl_8_rodata_0 *p_lbl_8_rodata_0;
     struct fn_8_1C90_lbl_1_bss_970 *p_bss_970;
     f32 v1;
@@ -8555,7 +8583,9 @@ void fn_8_1C90(void) {
     FontDrawPacket loc_B8;
     FontDrawPacket loc_60;
     FontDrawPacket loc_8;
+#ifndef VERSION_GFZJ01
     p_lbl_8_bss_0 = &TITLE_STATE;
+#endif
     p_lbl_8_rodata_0 = (struct fn_8_1C90_lbl_8_rodata_0 *)&lbl_8_rodata_0;
     fn_1_52070(96);
     loc_B8 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
@@ -8570,10 +8600,18 @@ void fn_8_1C90(void) {
     fn_1_4F734((FontDrawPacket *)&loc_B8);
     fn_1_52088();
     fn_1_52070(544);
+#ifdef VERSION_GFZJ01
+    _prolog__lbl_8_bss_20__fzgx_offset_200 = TITLE_POOL(p_lbl_8_rodata_0, unk_8);
+#else
     p_lbl_8_bss_0->unk_220 = TITLE_POOL(p_lbl_8_rodata_0, unk_8);
+#endif
     fn_1_52088();
     fn_1_52070(320);
+#ifdef VERSION_GFZJ01
+    if ((lbl_801A66A0 & 0x18) != 0) {
+#else
     if (p_lbl_8_bss_0->unk_2 != 0 && (lbl_801A66A0 & 0x18) != 0) {
+#endif
         loc_8 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
         loc_8.image = 258;
         v2 = ((fn_1_486C4(loc_8.image) >> 2) & 0x3FFF);
@@ -8612,13 +8650,21 @@ void fn_8_1C90(void) {
     loc_60.alpha = v10;
     loc_60.z = TITLE_POOL(p_lbl_8_rodata_0, unk_28);
     fn_1_4F734((FontDrawPacket *)&loc_60);
+#ifdef VERSION_GFZJ01
+    _prolog__lbl_8_bss_20__fzgx_offset_200 = TITLE_POOL(p_lbl_8_rodata_0, unk_C);
+#else
     p_lbl_8_bss_0->unk_220 = TITLE_POOL(p_lbl_8_rodata_0, unk_C);
+#endif
     fn_1_52088();
     p_bss_970 = (struct fn_8_1C90_lbl_1_bss_970 *)&lbl_1_bss_970;
     if (p_bss_970->unk_0 != 0) {
         v13 = --p_bss_970->unk_0;
         if (v13 == 15 && fn_1_4C10() == 0) {
+#ifdef VERSION_GFZJ01
+            fn_1_4A00(0, 15, (void *)lbl_8_bss_238);
+#else
             fn_1_4A00(0, 15, (void *)p_lbl_8_bss_0->unk_238);
+#endif
         }
     } else {
         if (fn_1_4C10() == 0) {
@@ -8665,7 +8711,11 @@ extern s16 lbl_8_bss_224;
 f32 fn_8_1FB0(f32 arg0) {
     s32 v2;
 
+#if defined(VERSION_GFZJ01) && defined(__MWERKS__)
+    if (lbl_801A66B8 != 0 || fn_1_A66FC() != 0) {
+#else
     if (lbl_801A66B8 != 0 || fn_1_A66FC(lbl_8_bss_238) != 0) {
+#endif
         if (lbl_1_bss_7180C == 0) {
             if (lbl_801A66B9 == 0) {
                 fn_1_4FEC();
@@ -10603,11 +10653,11 @@ void fn_8_4E90(void) {
     p_lbl_8_bss_0->unk_242 = 0;
     fn_8_68D8();
     if (p_lbl_8_bss_0->unk_8 != 0) {
-    fn_1_46B4((*(struct fn_8_4E90_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (const char *)(&lbl_8_data_434), 3359);
+    fn_1_46B4((*(struct fn_8_4E90_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (const char *)(&lbl_8_data_434), TITLE_JP(3359, 3187));
     p_lbl_8_bss_0->unk_8 = 0;
     }
     t2 = fn_1_7BA08(32, 32, 64);
-    t3 = (uptr)fn_1_45D0((*(struct fn_8_4E90_lbl_801A6410 *)&lbl_801A6410).unk_0, t2, (const char *)&lbl_8_data_434, 3362);
+    t3 = (uptr)fn_1_45D0((*(struct fn_8_4E90_lbl_801A6410 *)&lbl_801A6410).unk_0, t2, (const char *)&lbl_8_data_434, TITLE_JP(3362, 3190));
     p_lbl_8_bss_0->unk_8 = (void *)t3;
     fn_1_7BA48((u8 *)t3);
     fn_1_435C(p_lbl_8_bss_0->unk_238);
@@ -10654,7 +10704,11 @@ fn_1_52070(0x220);
 state->unk_220 = TITLE_POOL(rodata, unk8);
 fn_1_52088();
 fn_1_52070(0x140);
+#ifdef VERSION_GFZJ01
+if (lbl_801A66A0 & 0x18) {
+#else
 if (state->unk_2!= 0 && (lbl_801A66A0 & 0x18)) {
+#endif
 loc_8 = *(struct FzgxCopy88 *)&lbl_1_rodata_26F8;
 loc_8.words[0] = 0x102;
 fn_1_51678((FontDrawPacket *) &loc_8, loc_8.words[0], 0,
@@ -10689,7 +10743,7 @@ void fn_8_516C(void) {
     p_lbl_8_bss_0->unk_288 = 0;
     }
     if (p_lbl_8_bss_0->unk_8 != 0) {
-    fn_1_46B4((*(struct fn_8_516C_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (const char *)&lbl_8_data_434, 3405);
+    fn_1_46B4((*(struct fn_8_516C_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (const char *)&lbl_8_data_434, TITLE_JP(3405, 3233));
     p_lbl_8_bss_0->unk_8 = 0;
     }
     v0 = (*(struct fn_8_516C_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0;
@@ -10736,16 +10790,16 @@ void fn_8_5218(void) {
         state->unk_242 = 0;
         fn_8_6A50();
         if (state->unk_8 != 0) {
-            fn_1_46B4(lbl_801A6410, state->unk_8, (const char *)TITLE_DATA_PTR((char *)&data->unk0[0x434], lbl_8_data_434, 0), 0xdb2);
+            fn_1_46B4(lbl_801A6410, state->unk_8, (const char *)TITLE_DATA_PTR((char *)&data->unk0[0x434], lbl_8_data_434, 0), TITLE_JP(0xdb2, 0xd06));
             state->unk_8 = 0;
         }
         state->unk_8 = (void *)fn_1_45D0(lbl_801A6410, fn_1_7BA08(0x20, 0x20, 0x40),
-                                    (const char *)TITLE_DATA_PTR((char *)&data->unk0[0x434], lbl_8_data_434, 0), 0xdb5);
+                                    (const char *)TITLE_DATA_PTR((char *)&data->unk0[0x434], lbl_8_data_434, 0), TITLE_JP(0xdb5, 0xd09));
         fn_1_7BA48(state->unk_8);
         fn_1_435C(state->unk_238);
-        state->unk_288 = fn_1_3F8C(TITLE_DATA_PTR((char *)&data->unk0[0x7cdc], lbl_8_data_7CDC, 0), fn_1_7BAF8,
+        state->unk_288 = fn_1_3F8C(TITLE_DATA_PTR((char *)&data->unk0[TITLE_JP(0x7cdc, 0x6468)], lbl_8_data_7CDC, 0), fn_1_7BAF8,
                                   state->unk_8, 2);
-        state->unk_28C = fn_1_3F8C(TITLE_DATA_PTR((char *)&data->unk0[0x7ce8], lbl_8_data_7CE8, 0), fn_8_C038, 0, 0x1c);
+        state->unk_28C = fn_1_3F8C(TITLE_DATA_PTR((char *)&data->unk0[TITLE_JP(0x7ce8, 0x6474)], lbl_8_data_7CE8, 0), fn_8_C038, 0, 0x1c);
     }
 }
 /* fzgx:end fn_8_5218 */
@@ -10786,7 +10840,11 @@ void fn_8_530C(void) {
     state->unk_220 = TITLE_POOL(rodata, unk8);
     fn_1_52088();
     fn_1_52070(0x140);
+#ifdef VERSION_GFZJ01
+    if (lbl_801A66A0 & 0x18) {
+#else
     if (state->unk_2!= 0 && (lbl_801A66A0 & 0x18)) {
+#endif
         loc_8 = *(struct FzgxCopy88 *)&lbl_1_rodata_26F8;
         loc_8.words[0] = 0x102;
         fn_1_51678((FontDrawPacket *) &loc_8, loc_8.words[0], 0,
@@ -10825,7 +10883,7 @@ void fn_8_5514(void) {
     p_lbl_8_bss_0->unk_288 = 0;
     }
     if (p_lbl_8_bss_0->unk_8 != 0) {
-    fn_1_46B4((*(struct fn_8_5514_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (const char *)&lbl_8_data_434, 3560);
+    fn_1_46B4((*(struct fn_8_5514_lbl_801A6410 *)&lbl_801A6410).unk_0, p_lbl_8_bss_0->unk_8, (const char *)&lbl_8_data_434, TITLE_JP(3560, 3388));
     p_lbl_8_bss_0->unk_8 = 0;
     }
     v0 = (*(struct fn_8_5514_lbl_1_bss_7C850 *)&lbl_1_bss_7C850).unk_0;
@@ -10889,7 +10947,11 @@ void fn_8_5608(void) {
     state->unk_220 = TITLE_POOL(rodata, unk8);
     fn_1_52088();
     fn_1_52070(0x140);
+#ifdef VERSION_GFZJ01
+    if (lbl_801A66A0 & 0x18) {
+#else
     if (state->unk_2!= 0 && (lbl_801A66A0 & 0x18)) {
+#endif
         loc_8 = *(struct FzgxCopy88 *)&lbl_1_rodata_26F8;
         loc_8.words[0] = 0x102;
         fn_1_51678((FontDrawPacket *)&loc_8, loc_8.words[0], 0,
@@ -11193,11 +11255,11 @@ void fn_8_5B44(void) {
     (*(TitleDisplayState *)&lbl_1_bss_58).unk_1C = 0;
 
     if ((*(TitleDisplayState *)&lbl_1_bss_58).unk_15 == 2) {
-        strcpy(lbl_1_bss_198, TITLE_DATA_AT(data, 0x7e2c, lbl_8_data_7E2C, 0));
+        strcpy(lbl_1_bss_198, TITLE_DATA_AT(data, TITLE_JP(0x7e2c, 0x65b8), lbl_8_data_7E2C, 0));
     } else {
-        strcpy(lbl_1_bss_198, TITLE_DATA_AT(data, 0x7e3c, lbl_8_data_7E3C, 0));
+        strcpy(lbl_1_bss_198, TITLE_DATA_AT(data, TITLE_JP(0x7e3c, 0x65c8), lbl_8_data_7E3C, 0));
     }
-    strcpy(lbl_1_bss_198 + 0x40, TITLE_DATA_AT(data, 0x7e4c, lbl_8_data_7E4C, 0));
+    strcpy(lbl_1_bss_198 + 0x40, TITLE_DATA_AT(data, TITLE_JP(0x7e4c, 0x65d8), lbl_8_data_7E4C, 0));
 
     (*(TitleDisplayState *)&lbl_1_bss_58).unk_14 = 4;
     (*(TitleDisplayState *)&lbl_1_bss_58).unk_16 = 1;

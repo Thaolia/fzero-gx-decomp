@@ -1830,10 +1830,15 @@ void fn_1_10576C(void) {
             ((f32 *)v1->unk_34->unk_4)[1] = v3;
         }
     }
-    if (fn_1_86244() != 0) {
+    /* GFZJ01 has no fn_1_86244 and always looks for the car */
+    if (VERSION == VERSION_JPN || fn_1_86244() != 0) {
+#if VERSION == VERSION_JPN
+        if (v0 == -1 || v0 < 0) return;
+#else
         if (v0 == -1 || v0 < 0) v0 = 0;
+#endif
         v7 = (CarProgress *)fn_1_8627C(v0);
-        if (v7 != 0) {
+        if (VERSION == VERSION_JPN || v7 != 0) {
             v1 = (ColiSub54 *)p_lbl_1_bss_854B8->unk_4;
             if (v1 != 0
 #ifndef __MWERKS__

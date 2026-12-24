@@ -642,6 +642,10 @@ extern void fn_1_494DC(s16 index);
 #include "font_color.h"
 #include "rel/main_rel/game_mode.h"
 #include "version.h"
+
+/* GFZJ01 numbers these HUD images one lower than GFZE01 and GFZP01 */
+#define HUD_IMAGE(id) VERSION_SELECT((id), (id), (id) - 1)
+
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *value);
@@ -752,7 +756,11 @@ extern u32 fn_1_CFA0C(s32 x, s32 y);
 extern void fn_1_CFA4C(u32, u32);
 extern void fn_1_CFB28(s16 unused, f32 value);
 extern void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3);
+#if VERSION == VERSION_JPN
+static inline void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2);
+#else
 extern void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2);
+#endif
 extern void fn_1_D01B0(u32 unused1, s16 unused2, f32 farg0);
 extern void fn_1_D0428(void);
 void fn_1_D0728(void);
@@ -1344,11 +1352,11 @@ s16 fn_1_C8294(const EnemyCtrlEntry *entries, u8 count, s32 flag) {
     f32 fade;
 
     result = -1;
-    img0 = flag ? 0x9437 : 0x9728;
-    img1 = flag ? 0x944C : 0x972F;
-    img2 = flag ? 0x9454 : 0x9734;
-    img3 = flag ? 0x9453 : 0x9714;
-    img4 = flag ? 0x9418 : 0x9714;
+    img0 = flag ? HUD_IMAGE(0x9437) : HUD_IMAGE(0x9728);
+    img1 = flag ? HUD_IMAGE(0x944C) : HUD_IMAGE(0x972F);
+    img2 = flag ? HUD_IMAGE(0x9454) : HUD_IMAGE(0x9734);
+    img3 = flag ? HUD_IMAGE(0x9453) : HUD_IMAGE(0x9714);
+    img4 = flag ? 0x9418 : HUD_IMAGE(0x9714);
     digits = flag ? 11 : 20;
 
     if (fn_1_58C4() > 1) {
@@ -1726,7 +1734,7 @@ void fn_1_C96A4(s32 arg0, s32 x, s32 y) {
     }
 
     packet = *(const FontDrawPacket *)lbl_1_rodata_26F8;
-    packet.image = 0x9436;
+    packet.image = HUD_IMAGE(0x9436);
     packet.x = x + 4;
     packet.y = y + 4;
     packet.scale_x *= full / fn_1_48690(packet.image);
@@ -1745,7 +1753,7 @@ void fn_1_C96A4(s32 arg0, s32 x, s32 y) {
     fn_1_4F734(&packet);
 
     packet = *(const FontDrawPacket *)lbl_1_rodata_26F8;
-    packet.image = 0x9451;
+    packet.image = HUD_IMAGE(0x9451);
     packet.x = x + 4;
     packet.y = y + 4;
     packet.scale_x *= fn_1_48690(0x9416) / fn_1_48690(packet.image);
@@ -1755,7 +1763,7 @@ void fn_1_C96A4(s32 arg0, s32 x, s32 y) {
 
     if (flag) {
         packet = *(const FontDrawPacket *)lbl_1_rodata_26F8;
-        packet.image = 0x9450;
+        packet.image = HUD_IMAGE(0x9450);
         packet.x = x + 4 + width;
         packet.y = y + 4;
         packet.z = 30.0f;
@@ -1935,7 +1943,7 @@ void fn_1_CA690(int self, int arg1, int arg2) {
 /* fzgx:end fn_1_CA690 */
 
 /* fzgx:begin fn_1_CA8FC */
-static const u32 lbl_1_rodata_5D94[10] = {0x9440, 0x9441, 0x9442, 0x9443, 0x9444, 0x9445, 0x9446, 0x9447, 0x9448, 0x9449};
+static const u32 lbl_1_rodata_5D94[10] = {HUD_IMAGE(0x9440), HUD_IMAGE(0x9441), HUD_IMAGE(0x9442), HUD_IMAGE(0x9443), HUD_IMAGE(0x9444), HUD_IMAGE(0x9445), HUD_IMAGE(0x9446), HUD_IMAGE(0x9447), HUD_IMAGE(0x9448), HUD_IMAGE(0x9449)};
 
 void fn_1_CA8FC(s32 mode) {
     fn_1_CA8FC_Copy88 pat;
@@ -2254,7 +2262,7 @@ void fn_1_CB424(u32 arg0, u32 arg1, u32 arg2)
 /* fzgx:end fn_1_CB424 */
 
 /* fzgx:begin fn_1_CB6D8 */
-static const struct fn_1_CB6D8_lbl_1_rodata_5E28 lbl_1_rodata_5E28 = {0x9440, 0x9441, 0x9442, 0x9443, 0x9444, 0x9445, 0x9446, 0x9447, 0x9448, 0x9449};
+static const struct fn_1_CB6D8_lbl_1_rodata_5E28 lbl_1_rodata_5E28 = {HUD_IMAGE(0x9440), HUD_IMAGE(0x9441), HUD_IMAGE(0x9442), HUD_IMAGE(0x9443), HUD_IMAGE(0x9444), HUD_IMAGE(0x9445), HUD_IMAGE(0x9446), HUD_IMAGE(0x9447), HUD_IMAGE(0x9448), HUD_IMAGE(0x9449)};
 static const struct fn_1_CB6D8_lbl_1_rodata_5E50 lbl_1_rodata_5E50 = {0x41B00000, 0x41800000, 0x41C80000, 0x41B00000, 0x41B00000, 0x41200000, 0x41B00000, 0x41B00000, 0x41200000, 0x41B00000, 0x41B00000, 0x41B00000};
 static const struct CB6D8Color lbl_1_rodata_5E80 = {0xFF, 0xFF, 0xFF, 0};
 static const struct CB6D8Color lbl_1_rodata_5E84 = {0xFF, 0xFF, 0xFF, 0};
@@ -2301,20 +2309,20 @@ void fn_1_CB6D8(void *arg0) {
             case 9: packet.glyph = ((u32 *)&loc_38)[(time & 4095) / 100]; break;
             case 10: packet.glyph = ((u32 *)&loc_38)[((time & 4095) / 10) % 10]; break;
             case 11: packet.glyph = ((u32 *)&loc_38)[(time & 4095) % 10]; break;
-            case 5: packet.glyph = 0x943E; break;
-            case 8: packet.glyph = 0x943F; break;
-            default: packet.glyph = 0x9440; break;
+            case 5: packet.glyph = HUD_IMAGE(0x943E); break;
+            case 8: packet.glyph = HUD_IMAGE(0x943F); break;
+            default: packet.glyph = HUD_IMAGE(0x9440); break;
             }
             packet.scale = ((struct CB6D8Input *)arg0)->scale;
             fn_1_4F734((FontDrawPacket *)&packet);
-            if (packet.glyph == 0x943E || packet.glyph == 0x943F) {
-                packet.glyph = 0x942F;
+            if (packet.glyph == HUD_IMAGE(0x943E) || packet.glyph == HUD_IMAGE(0x943F)) {
+                packet.glyph = HUD_IMAGE(0x942F);
                 packet.z += 0.01f;
                 packet.color = lbl_1_rodata_5E88;
                 packet.scale = CB6D8Alpha(*((u8 *)arg0 + 0x23));
                 fn_1_51E60((FontDrawPacket *)&packet);
             } else {
-                packet.glyph = 0x9430;
+                packet.glyph = HUD_IMAGE(0x9430);
                 packet.z += 0.01f;
                 packet.color = lbl_1_rodata_5E8C;
                 packet.scale = CB6D8Alpha(*((u8 *)arg0 + 0x23));
@@ -2326,7 +2334,7 @@ void fn_1_CB6D8(void *arg0) {
 /* fzgx:end fn_1_CB6D8 */
 
 /* fzgx:begin fn_1_CBC24 */
-static const struct fn_1_CBC24_Copy40 lbl_1_rodata_5E98 = {0x9440, 0x9441, 0x9442, 0x9443, 0x9444, 0x9445, 0x9446, 0x9447, 0x9448, 0x9449};
+static const struct fn_1_CBC24_Copy40 lbl_1_rodata_5E98 = {HUD_IMAGE(0x9440), HUD_IMAGE(0x9441), HUD_IMAGE(0x9442), HUD_IMAGE(0x9443), HUD_IMAGE(0x9444), HUD_IMAGE(0x9445), HUD_IMAGE(0x9446), HUD_IMAGE(0x9447), HUD_IMAGE(0x9448), HUD_IMAGE(0x9449)};
 
 void fn_1_CBC24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     struct fn_1_CBC24_Copy88 loc_30;
@@ -2340,55 +2348,55 @@ void fn_1_CBC24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         loc_30.a[0] = loc_8.a[(arg2 / 10) % 10];
         *(f32 *)((u8 *)&loc_30 + 4) = (f32)arg0;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x9430;
+        loc_30.a[0] = HUD_IMAGE(0x9430);
         *(f32 *)((u8 *)&loc_30 + 12) += 0.01f;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
         loc_30.a[0] = loc_8.a[arg2 % 10];
         *(f32 *)((u8 *)&loc_30 + 4) = (f32)(arg0 + 22);
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x9430;
+        loc_30.a[0] = HUD_IMAGE(0x9430);
         *(f32 *)((u8 *)&loc_30 + 12) += 0.01f;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x943e;
+        loc_30.a[0] = HUD_IMAGE(0x943e);
         *(f32 *)((u8 *)&loc_30 + 4) = (f32)(arg0 + 44);
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x942f;
+        loc_30.a[0] = HUD_IMAGE(0x942f);
         *(f32 *)((u8 *)&loc_30 + 12) += 0.01f;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
         loc_30.a[0] = loc_8.a[(arg3 / 10) % 10];
         *(f32 *)((u8 *)&loc_30 + 4) = (f32)(arg0 + 54);
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x9430;
+        loc_30.a[0] = HUD_IMAGE(0x9430);
         *(f32 *)((u8 *)&loc_30 + 12) += 0.01f;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
         loc_30.a[0] = loc_8.a[arg3 % 10];
         *(f32 *)((u8 *)&loc_30 + 4) = (f32)(arg0 + 78);
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x9430;
+        loc_30.a[0] = HUD_IMAGE(0x9430);
         *(f32 *)((u8 *)&loc_30 + 12) += 0.01f;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x943f;
+        loc_30.a[0] = HUD_IMAGE(0x943f);
         *(f32 *)((u8 *)&loc_30 + 4) = (f32)(arg0 + 98);
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x942f;
+        loc_30.a[0] = HUD_IMAGE(0x942f);
         *(f32 *)((u8 *)&loc_30 + 12) += 0.01f;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
         loc_30.a[0] = loc_8.a[(arg4 / 100) % 10];
         *(f32 *)((u8 *)&loc_30 + 4) = (f32)(arg0 + 108);
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x9430;
+        loc_30.a[0] = HUD_IMAGE(0x9430);
         *(f32 *)((u8 *)&loc_30 + 12) += 0.01f;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
         loc_30.a[0] = loc_8.a[(arg4 / 10) % 10];
         *(f32 *)((u8 *)&loc_30 + 4) = (f32)(arg0 + 130);
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x9430;
+        loc_30.a[0] = HUD_IMAGE(0x9430);
         *(f32 *)((u8 *)&loc_30 + 12) += 0.01f;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
         loc_30.a[0] = loc_8.a[arg4 % 10];
         *(f32 *)((u8 *)&loc_30 + 4) = (f32)(arg0 + 152);
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
-        loc_30.a[0] = 0x9430;
+        loc_30.a[0] = HUD_IMAGE(0x9430);
         *(f32 *)((u8 *)&loc_30 + 12) += 0.01f;
         fn_1_51E60( (FontDrawPacket *)(void *)(&loc_30));
         loc_30 = (*((struct fn_1_CBC24_Copy88 *)&lbl_1_rodata_26F8));
@@ -2421,7 +2429,7 @@ void fn_1_CC280(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 #endif
 {
     s32 i;
-    struct fn_1_CC280_lbl_1_rodata_5EC0 loc_8 = {0x9440, 0x9441, 0x9442, 0x9443, 0x9444, 0x9445, 0x9446, 0x9447, 0x9448, 0x9449};
+    struct fn_1_CC280_lbl_1_rodata_5EC0 loc_8 = {HUD_IMAGE(0x9440), HUD_IMAGE(0x9441), HUD_IMAGE(0x9442), HUD_IMAGE(0x9443), HUD_IMAGE(0x9444), HUD_IMAGE(0x9445), HUD_IMAGE(0x9446), HUD_IMAGE(0x9447), HUD_IMAGE(0x9448), HUD_IMAGE(0x9449)};
     FontDrawPacket loc_30;
     s32 v;
 
@@ -2505,7 +2513,7 @@ void fn_1_CC280(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 /* fzgx:begin fn_1_CC8E4 */
 void fn_1_CC8E4(s32 arg0, s32 arg1, s32 arg2) {
     FontDrawPacket sp30;
-    u32 sp8[10] = {0x9440, 0x9441, 0x9442, 0x9443, 0x9444, 0x9445, 0x9446, 0x9447, 0x9448, 0x9449};
+    u32 sp8[10] = {HUD_IMAGE(0x9440), HUD_IMAGE(0x9441), HUD_IMAGE(0x9442), HUD_IMAGE(0x9443), HUD_IMAGE(0x9444), HUD_IMAGE(0x9445), HUD_IMAGE(0x9446), HUD_IMAGE(0x9447), HUD_IMAGE(0x9448), HUD_IMAGE(0x9449)};
     s32 val1;
     s32 val2;
 
@@ -3096,10 +3104,12 @@ void fn_1_CEB38(void) {
     FontDrawPacket packet;
     FontDrawPacket packet2;
     FontDrawPacket packet3;
+#if VERSION != VERSION_JPN
     u32 out1;
     GXColor color;
     u32 out2;
     ClearRecord *rec;
+#endif
     s32 n;
     s32 m;
     s32 k;
@@ -3257,6 +3267,7 @@ void fn_1_CEB38(void) {
         }
     }
 
+#if VERSION != VERSION_JPN
     if ((((u32 *)&lbl_1_data_3D544)[fn_1_5910()] >> 1) & 1) {
         rec = ((ClearRecord *)fn_1_3F0D8( (u8)(fn_1_8623C()), (f32 *)(u32 *)(&out1), (u8 *)(u32 *)(&out2)));
         fn_1_49410();
@@ -3279,6 +3290,7 @@ void fn_1_CEB38(void) {
         fn_1_496FC(320.0f, 320.0f);
         fn_1_4AE0C("%2d'%02d\"%03d\n", rec->min, rec->sec, rec->ms);
     }
+#endif
 
     if ((((u32 *)&lbl_1_data_3D544)[fn_1_5910()] >> 4) & 1) {
         packet = (*((const FontDrawPacket *)&lbl_1_rodata_26F8));
@@ -3501,21 +3513,25 @@ void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3) {
     u32 loc_10;
     u32 loc_C;
     u32 loc_8;
-    v0 = 0.2f * arg3;
+    v0 = VERSION_SELECT(0.2f, 0.2f, 0.3f) * arg3;
     color0 = lbl_1_rodata_602C;
-    v1 = 0.25f * arg3;
+    v1 = VERSION_SELECT(0.25f, 0.25f, 0.4f) * arg3;
     color1 = lbl_1_rodata_6030;
-    v9 = 0.3f * arg3;
+    v9 = VERSION_SELECT(0.3f, 0.3f, 0.7f) * arg3;
     color2 = *(struct fn_1_CFCA4_lbl_1_rodata_602C *)&lbl_1_rodata_6034;
     fn_1_49410();
     fn_1_495C8(1);
     fn_1_495B0(0x10000);
     fn_1_4955C(0.8333333f, 0.8333333f);
+#if VERSION == VERSION_JPN
+    fn_1_4966C(-2.0f, 0.0f);
+#else
     if ((s32)lbl_801A66B4 == 5) {
         fn_1_4966C(-2.0f, 0.0f);
     } else {
         fn_1_495B0(0x80000000);
     }
+#endif
     loc_14 = color0.unk_0;
     fn_1_49514(FONT_COLOR_WORD_AT(&loc_14));
     fn_1_49748(0.21f);
@@ -3543,7 +3559,9 @@ void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3) {
     fn_1_49514(FONT_COLOR_WORD_AT(&loc_8));
     fn_1_49748(0.0f);
     fn_1_495A0(arg3);
+#if VERSION != VERSION_JPN
     fn_1_495B0(0x80000000);
+#endif
     fn_1_496FC(arg1, arg2);
     fn_1_49738(fn_1_527B4);
     fn_1_4954C(1.0f);
@@ -3552,6 +3570,13 @@ void fn_1_CFCA4(f32 arg1, f32 arg2, const char *arg0, f32 arg3) {
 /* fzgx:end fn_1_CFCA4 */
 
 /* fzgx:begin fn_1_CFF94 */
+/* GFZJ01 takes the Japanese layout without testing the language, here and in fn_1_CFCA4. Its copy is then small
+ * enough for MWCC to inline it in fn_1_D0428: GFZJ01 has no out-of-line copy. Retail compiled and stripped it (its
+ * "%d" comes first in .data): inline under GFZJ01, the string named here so that it keeps that place */
+#if VERSION == VERSION_JPN
+static char fn_1_CFF94_format[] = "%d";
+static inline
+#endif
 void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2) {
     s16 v6;
     s32 v7;
@@ -3565,6 +3590,9 @@ void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2) {
     if (lbl_1_bss_3C30.unk_5 != 2) {
         v6 = 60;
     }
+#if VERSION == VERSION_JPN
+    v7 = (arg1 >= 10) ? 50 : 0;
+#else
     if ((s32)lbl_801A66B4 == 5) {
         if (arg1 >= 10) {
             v7 = 50;
@@ -3578,6 +3606,7 @@ void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2) {
             v7 = -29;
         }
     }
+#endif
     loc_8 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
     loc_8.image = 0xBB01;
     ((f32 *)&loc_8)[0xB] = arg2;
@@ -3586,6 +3615,9 @@ void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2) {
     loc_8.y = (((360) + v6));
     loc_8.z = (3.0f);
     fn_1_4F734((FontDrawPacket *)&loc_8);
+#if VERSION == VERSION_JPN
+    v8 = (arg1 >= 10) ? 27 : 0;
+#else
     if ((s32)lbl_801A66B4 == 5) {
         if (arg1 >= 10) {
             v8 = 27;
@@ -3599,13 +3631,18 @@ void fn_1_CFF94(u32 arg0, s16 arg1, f32 arg2) {
             v8 = 106;
         }
     }
+#endif
     fn_1_49410();
     fn_1_494DC(0x28);
     fn_1_496FC((590 - (s16)v8), (((355) + v6)));
     fn_1_495C8(9);
     fn_1_4954C((4.0f));
     fn_1_495A0(arg2);
+#if VERSION == VERSION_JPN
+    fn_1_4AE0C(fn_1_CFF94_format, arg1);
+#else
     fn_1_4AE0C("%d", arg1);
+#endif
 }
 /* fzgx:end fn_1_CFF94 */
 

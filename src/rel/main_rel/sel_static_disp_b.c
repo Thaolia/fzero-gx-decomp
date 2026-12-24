@@ -653,7 +653,16 @@ void fn_1_14267C(u32 arg0, u32 arg1, u32 arg2) {
   fn_1_151BDC(fn_1_8472C(*(Sig_fn_1_8472C_Fn18472CObject **)(v2+(uptr)&((Car *)0)->body)));
   fn_1_870BC((void *)v2,t24,(void *)v2,0,*(s16 *)(v2+(uptr)&((Car *)0)->cv),1.0f);
   fn_80074188(loc_18,loc_14,loc_10,loc_C);
+#if VERSION == VERSION_JPN
+  {
+      /* GFZJ01 sets the saved projection vector without fn_80072270 */
+      extern void GXSetProjectionv(const f32 *vector);
+
+      GXSetProjectionv((const f32 *)&loc_2C);
+  }
+#else
   fn_80072270(&loc_2C);
+#endif
  }
  { s16 rawLevel = *(s16 *)(v2+(uptr)&((Car *)0)->cv);
  if(rawLevel<0) level=0; else { level=3; if(rawLevel<=3) level=rawLevel; }
@@ -1511,7 +1520,7 @@ void fn_1_144F40(s32 mode, u8 *arg1) {
         row->unk_34 = arg1[0];
     }
     packet = lbl_1_rodata_26F8;
-    packet.image = 0x9437;
+    packet.image = VERSION_SELECT(0x9437, 0x9437, 0x9436);
     fn_1_51914(&packet);
     fn_1_145C6C(mode, (void *)row);
 
@@ -1823,7 +1832,7 @@ void fn_1_1461C8(s32 mode, u32 index) {
 
     total = 0;
     packet = *(FontDrawPacket *)lbl_1_rodata_26F8;
-    packet.image = 0x9909;
+    packet.image = VERSION_SELECT(0x9909, 0x9909, 0x9908);
     packet.x = 320.0f;
     packet.y = 24.0f;
     packet.z = 50.0f;
@@ -2422,12 +2431,18 @@ static inline BOOL fn_1_147A04_range0(s32 mode) {
 void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
     char *v12;
     u32 v10;
+#if VERSION != VERSION_JPN
     char *v16;
     s32 v6;
+#endif
+#if VERSION != VERSION_JPN
     f32 v23;
     f32 v24;
     f32 v7;
+#endif
+#if VERSION != VERSION_JPN
     char loc_A8[0x100];
+#endif
     char loc_34[17];
     Color_144F40 loc_18;
 
@@ -2485,6 +2500,21 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
         }
         fn_1_4A0D8(loc_34);
         if (lbl_1_bss_8E51D == 6 && arg1->unk_20 == (s32)((u32)fn_1_155F8C())) {
+#if VERSION == VERSION_JPN
+            /* GFZJ01 has one column of the help line and always draws it as the Japanese branch below does */
+            const char *loc_48[4] = { "\x89p\x90\x94", "\x8BL\x8D\x86", "\x82\xA9\x82\xC8", "\x83J\x83i" };
+            char loc_A8[0x100] = "                       ";
+
+            if (arg1->unk_78 > 45.0f) {
+                sprintf(loc_A8, "\x83\xA0 \x8F\xC1\x82\xB7 \x83\x9F \x8C\x88\x92\xE8 \x83\xB4[%s]",
+                        loc_48[lbl_1_bss_8E570 < 0 ? 0 : lbl_1_bss_8E570 > 3U ? 3 : lbl_1_bss_8E570]);
+            }
+            fn_1_49410();
+            fn_1_495B0(0x80000000);
+            fn_1_49590(0.5f);
+            fn_1_53C9C(0, loc_A8, (arg1->unk_68 + 290), (arg1->unk_64 + 46), 0.01f, 20.0f,
+                       (9.0f + 7.0f * MIN(1.0f, (arg1->unk_78 - 40.0f) / 5.0f)) / 24.0f);
+#else
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
 /* PAL retail: the help line is localised (English, German, French, Spanish, Italian, Japanese) */
             const char *loc_48[4][6] = {
@@ -2540,6 +2570,7 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
                 fn_1_53C9C(0, loc_A8, (arg1->unk_68 + 290), (arg1->unk_64 + 46), 0.01f, 20.0f,
                            (9.0f + 7.0f * MIN(1.0f, (arg1->unk_78 - 40.0f) / 5.0f)) / 24.0f);
             }
+#endif
         }
     } else {
         fn_1_49410();
@@ -2839,7 +2870,7 @@ void fn_1_148950(s32 mode, const fn_1_148950_Row *row) {
         fn_1_4954C(47.0f);
         fn_1_4AE0C("%04d", row->unk_54);
         packet = lbl_1_rodata_9318;
-        packet.image = 0x9721;
+        packet.image = VERSION_SELECT(0x9721, 0x9721, 0x9720);
         packet.x = (0x42 + x + row->unk_74);
         packet.y = (row->unk_64 + 15);
         packet.z = 47.0f;
@@ -2954,15 +2985,15 @@ void fn_1_1492E0(s32 arg0, void *arg1) {
 
     if (fn_1_1492E0_visible(arg0)) {
         packet = *(struct fn_1_1492E0_Copy88 *)lbl_1_rodata_26F8;
-        packet.a[0] = 0x9726;
-        fn_1_51678((FontDrawPacket *)&packet, 0x9726, 0, 0, 87, 40);
+        packet.a[0] = VERSION_SELECT(0x9726, 0x9726, 0x9725);
+        fn_1_51678((FontDrawPacket *)&packet, VERSION_SELECT(0x9726, 0x9726, 0x9725), 0, 0, 87, 40);
         ((f32 *)packet.a)[1] = 74.0f;
         ((f32 *)packet.a)[2] = 92.0f;
         ((f32 *)packet.a)[3] = 60.0f;
         fn_1_4F734((void *)((FontDrawPacket *)&packet));
         for (i = 0, pos = 161; i < 9; i++, pos += 40) {
             packet = *(struct fn_1_1492E0_Copy88 *)lbl_1_rodata_26F8;
-            packet.a[0] = 0x9726;
+            packet.a[0] = VERSION_SELECT(0x9726, 0x9726, 0x9725);
             fn_1_51678((FontDrawPacket *)&packet, packet.a[0], 47, 0, 40, 40);
             ((f32 *)packet.a)[1] = pos;
             ((f32 *)packet.a)[2] = 92.0f;
@@ -2970,8 +3001,8 @@ void fn_1_1492E0(s32 arg0, void *arg1) {
             fn_1_4F734((void *)((FontDrawPacket *)&packet));
         }
         packet = *(struct fn_1_1492E0_Copy88 *)lbl_1_rodata_26F8;
-        packet.a[0] = 0x9726;
-        fn_1_51678((FontDrawPacket *)&packet, 0x9726, 87, 0, 45, 40);
+        packet.a[0] = VERSION_SELECT(0x9726, 0x9726, 0x9725);
+        fn_1_51678((FontDrawPacket *)&packet, VERSION_SELECT(0x9726, 0x9726, 0x9725), 87, 0, 45, 40);
         ((f32 *)packet.a)[1] = pos;
         ((f32 *)packet.a)[2] = 92.0f;
         ((f32 *)packet.a)[3] = 60.0f;
@@ -3017,7 +3048,7 @@ void fn_1_1498B8(s32 arg0, f32 arg6, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     if (((struct fn_1_1498B8_lbl_801A66A4 *)&lbl_801A66A4)->unk_0 - lbl_1_bss_8E528 >= lbl_1_bss_8E554 && arg0 != 5) {
         if (arg6 < (lbl_1_bss_8E550 - arg1)) {
             loc_8 = *(struct fn_1_1498B8_Copy88 *)&lbl_1_rodata_26F8;
-            loc_8.a[0] = 0x971C;
+            loc_8.a[0] = VERSION_SELECT(0x971C, 0x971C, 0x971B);
             fn_1_51678((FontDrawPacket *)&loc_8, (*((0) + loc_8.a)), 20, 0, 20, 12);
             *(f32 *)((u8 *)&loc_8 + 4) = 302.0f;
             {
@@ -3031,7 +3062,7 @@ void fn_1_1498B8(s32 arg0, f32 arg6, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
         }
         if (arg6 > 0.0f) {
             loc_8 = *(struct fn_1_1498B8_Copy88 *)&lbl_1_rodata_26F8;
-            loc_8.a[0] = 0x971C;
+            loc_8.a[0] = VERSION_SELECT(0x971C, 0x971C, 0x971B);
             fn_1_51678((FontDrawPacket *)&loc_8, (*((0) + loc_8.a)), 0, 0, 20, 12);
             *(f32 *)((u8 *)&loc_8 + 4) = 302.0f;
             *(f32 *)((u8 *)&loc_8 + 8) = (f32)(arg3 - 16 + arg4);

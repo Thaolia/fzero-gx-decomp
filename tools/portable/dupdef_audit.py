@@ -17,7 +17,8 @@ The compile set is the manifest of `version_manifest.py` for the version (`files
 the version's defines), the files the port compiles; asm units and `PORT_REPLACED` files are left out. Each file is compiled once with the port's GCC flags
 (linkcheck.py's compile + nm cache), every STRONG data definition (nm type D B R G S I; `--code` adds T) is grouped by NAME, and the definers of a
 name are compared the way `pal_ownership.py` does (section kind, size, bytes, relocation targets: `symbol_sig`; `.bss` against `.data` of zero bytes
-is equal). The REL entry points (renamed per module by the port), weak and common definitions are not duplicates.
+is equal). Both compile with -fno-ipa-icf (`linkcheck.compare_flags`): with GCC's identical code folding, a function with an identical neighbour in its
+file is `b neighbour` in every file that has the pair, and two different bodies compared equal. The REL entry points (renamed per module by the port), weak and common definitions are not duplicates.
 
 Rows (one per name):
   differs     the definers disagree and no definer is the LISTED owner of the name (the one selected unit of the version whose `symbols` list holds it; foreign
@@ -149,6 +150,7 @@ def fold(defs_by_file, roles, owners_of, only_data=True):
 
 # --- the compile set --------------------------------------------------------------------------------------------------
 
+
 def compile_set(version):
     import version_manifest as vm
     import pal_ownership as po
@@ -187,7 +189,7 @@ def audit(version, jobs, only, rev, text_file, text_as, with_code, rev_files=(),
     if not Path(lc.GCC).exists():
         raise RuntimeError("%s not found (DEVKITPRO)" % lc.GCC)
     replaced = set(getattr(lc.load_probe_build(port), "PORT_REPLACED", {}))
-    flags = lc.game_flags(port, version, lc.ROOT)
+    flags = lc.compare_flags(port, version, lc.ROOT)
     gcc_id = lc.gcc_identity()
     override = {}
     if rev:
@@ -280,6 +282,26 @@ def counts_of(rows):
 
 # --- self-test --------------------------------------------------------------------------------------------------------
 
+# two files whose two identical functions differ from one file to the other: GCC's identical code folding would leave `b Y` as X's body in both
+ICF_BODY = "g(p[0], {k}); g(p[1] + h(p[2]), {k}); g(p[3], h({k})); g(p[4], 7); g(h(p[5]), {k});"
+ICF_TU = "extern void g(int, int);\nextern int h(int);\nvoid fzgx_icf_y(int *p) {{ {body} }}\nvoid fzgx_icf_x(int *p) {{ {body} }}\n"
+
+
+def icf_rows(lc, po):
+    """The `--code` rows of the two ICF_TU files compiled with the flags of the audit."""
+    flags = lc.compare_flags(lc.port_dir(None), "GFZP01", lc.ROOT)
+    by_file = {}
+    with tempfile.TemporaryDirectory(prefix="dupdef_icf_") as tmp:
+        for f, k in (("x.c", 3), ("y.c", 5)):
+            o = os.path.join(tmp, f + ".o")
+            c = sh([lc.GCC, *flags, "-x", "c", "-c", "-", "-o", o], input=ICF_TU.format(body=ICF_BODY.format(k=k)), cwd=str(lc.ROOT))
+            if c.returncode:
+                raise RuntimeError(c.stderr)
+            elf = po.read_elf(o)
+            by_file[f] = {n: (t, po.symbol_sig(elf, n)) for n, t, _s in lc.parse_nm(sh([lc.NM, "-P", "-g", o]).stdout)[0] if t in CODE}
+    return {r["name"]: r for r in fold(by_file, {}, {})}
+
+
 def selftest():
     ok_all, results = True, []
 
@@ -318,6 +340,11 @@ def selftest():
     except Exception:           # noqa: BLE001
         have_gcc = False
     if have_gcc:
+        import pal_ownership as po
+        icf = icf_rows(lc, po)
+        case("identical functions of one file (GCC folds one into `b other`) that differ between the files: both are `differs`",
+             all(icf.get(n, {}).get("verdict") == "differs" for n in ("fzgx_icf_x", "fzgx_icf_y")), {n: r["verdict"] for n, r in icf.items()})
+
         def names(rev, rev_files=()):
             rows, bad, _n = audit("GFZP01", 2, SELF_PAIR, rev, None, None, False, rev_files=rev_files, log=lambda *_: None)
             return {r["name"]: r for r in rows}, bad

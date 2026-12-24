@@ -3,6 +3,7 @@
  * not have (289 and 80 words off), and no function of the TU needs it on. font.c shows the same in five
  * functions (fn_1_492F0, fn_1_4A0D8, fn_1_4B6D4, fn_1_4B788, fn_1_4C16C). */
 #include "types.h"
+#include "version.h"
 #include "dolphin/gx_wgpipe.h"
 #include "dolphin/types.h"
 #define lbl_1_bss_4C688 globals_h_lbl_1_bss_4C688
@@ -2116,9 +2117,29 @@ void fn_1_52BF8(void *arg0, void *arg1, s16 arg2) {
     s16 s = arg2;
     s32 t1;
     s32 t2;
+#if VERSION == VERSION_JPN
+    s32 t3;
+#endif
 
     (void)arg1;
     lbl_8006D758();
+#if VERSION == VERSION_JPN /* GFZJ01: the four corners turn with the frame counter */
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(s + lbl_801A66A0 * 0x32 + 0x4000));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(s + lbl_801A66A0 * 0x32));
+    GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, (0x1EU), (1U));
+    t1 = s + 0x4000;
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t1 + lbl_801A66A0 * 0x32 + 0x4000));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t1 + lbl_801A66A0 * 0x32));
+    GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, (0x21U), (1U));
+    t2 = s + 0x8000;
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t2 + lbl_801A66A0 * 0x32 + 0x4000));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t2 + lbl_801A66A0 * 0x32));
+    GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, (0x24U), (1U));
+    t3 = s + 0xC000;
+    (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t3 + lbl_801A66A0 * 0x32 + 0x4000));
+    (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t3 + lbl_801A66A0 * 0x32));
+    GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, (0x27U), (1U));
+#else
     t1 = s + 0x4000;
     (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t1));
     (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(arg2));
@@ -2134,6 +2155,7 @@ void fn_1_52BF8(void *arg0, void *arg1, s16 arg2) {
     (*(f32 *)(((uptr)lbl_801A6D00) + 12)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188((s + 0x10000)));
     (*(f32 *)(((uptr)lbl_801A6D00) + 28)) = ((*(f32 *)&((FontDrawPacket *)(arg0))->unk_54) * lbl_8006D188(t1));
     GXLoadTexMtxImm((const f32 (*)[4])lbl_801A6D00, (0x27U), (1U));
+#endif
     fn_8007245C((0x2200U));
     fn_80073678((5U));
     fn_80074660((4U));

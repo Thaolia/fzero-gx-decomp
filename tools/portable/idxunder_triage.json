@@ -278,5 +278,11 @@
   "file": "src/rel/customize/toolkit_b_pal_regional.c",
   "fn": "fn_3_255DC",
   "why": "r340, reason corrected in r16 (K9): `lbl_3_bss_7EC02` is an s16 (not a u32 count): `count - 1` is -1 for no machine, never 2^32, so nothing wraps; `last = -1` makes `next > last` true and the next index 0. The count is the number of machines fn_1_F7BE4 reports unlocked when fn_3_7E5C builds lbl_3_bss_7EBB0 (_prolog.c): 0 needs an unlock mask (lbl_1_bss_7F0C0.unk_0, from the save) with none of the 41 machine bits set. Then `do {...} while (!fn_1_F7BE4(lbl_3_bss_7EBB0[index]))` spins on retail too and the neighbour display reads lbl_3_bss_7EBB0[-1] (one halfword before the table: a neighbour object on the host). Reachability: unknown for a save with a cleared mask (the reset save unlocks the base machines, not proved here); not a 16 GiB class. Not executed on hardware | PAL twin toolkit_b_pal_regional.c: the same two do-while loops (5588-5612)"
+ },
+ {
+  "file": "src/dol/runtime/regional/direct_io_jp_r2.c",
+  "fn": "fn_8007F13C",
+  "check": "I-wrap",
+  "why": "r910: the JP (GFZJ01) copy of fread, same branch as the USA row of dol/runtime/direct_io.c: `total -= 2` runs in the wide-stream branch, where the callers pass whole 2-byte characters (a data contract); `chunk` is then min(buffer_length, total) and `cursor += chunk` is a byte count, not an index into a table: a wrap would be the same on retail"
  }
 ]

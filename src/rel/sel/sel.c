@@ -2764,9 +2764,11 @@ void fn_10_1F9C(void) {
     lbl_10_bss_51740 = fn_1_3F8C( ("SelCourseDisp"), fn_10_F57C, (0), 8);
     fn_1_4A00(1, lbl_10_bss_4938C, (void *)lbl_10_bss_49388);
     lbl_10_bss_51744 = 0;
+#ifndef VERSION_GFZJ01 /* retail JP has no fn_1_EB29C call here */
     if (lbl_1_bss_8B3A0.unk_0 == 2 || lbl_1_bss_8B3A0.unk_0 == 10) {
         fn_1_EB29C();
     }
+#endif
     st = &lbl_1_bss_8B3A0;
     if (st->unk_94 & 0x40000000) {
         st->unk_8C = 6;
@@ -3245,8 +3247,11 @@ void fn_10_21EC(void) {
                         }
                     }
                     if (count < 0 &&
-                        (((fzgx_condition_19430 = sel->unk_94) & 0x40000000) == 0 || (fzgx_condition_19430 & 0x4000) != 0) &&
-                        (fzgx_condition_19430 & 0x20) == 0) {
+                        (((fzgx_condition_19430 = sel->unk_94) & 0x40000000) == 0 || (fzgx_condition_19430 & 0x4000) != 0)
+#ifndef VERSION_GFZJ01 /* retail JP does not test bit 0x20 here */
+                        && (fzgx_condition_19430 & 0x20) == 0
+#endif
+                        ) {
                         v = sel->unk_94;
                         lbl_10_bss_14 = 14;
                         sel->unk_94 &= 0xffffffefU;
@@ -4095,8 +4100,11 @@ u32 fn_10_4AE0(u32 arg0, u32 initial_count) {
     if ((*(u32 (*)[])&lbl_1_bss_980)[v0] == 0x09000000 ||
         (*(u32 (*)[])&lbl_1_bss_980)[v0] == 0x88000000 ||
         (*(u32 (*)[])&lbl_1_bss_980)[v0] == 0x8B100000 ||
-        (*(u32 (*)[])&lbl_1_bss_980)[v0] == 0x08000000 ||
-        (s16)arg0 == *((u8 *)&(lbl_1_bss_8B3A0.unk_0) + 0x9E)) {
+        (*(u32 (*)[])&lbl_1_bss_980)[v0] == 0x08000000
+#ifndef VERSION_GFZJ01 /* retail JP does not take the player at +0x9E here */
+        || (s16)arg0 == *((u8 *)&(lbl_1_bss_8B3A0.unk_0) + 0x9E)
+#endif
+        ) {
         if (*(s16 *)((u8 *)&(lbl_1_bss_8B3A0.unk_0) + 4) > (s16)arg1) {
             if (*(u32 *)((u8 *)&(lbl_1_bss_8B3A0.unk_0) + 0x94) & 0x10000000) {
                 while (!(s16)fn_1_152840(selected,
@@ -4110,13 +4118,17 @@ u32 fn_10_4AE0(u32 arg0, u32 initial_count) {
             arg1++;
         } else {
             *slot = -1;
+#ifndef VERSION_GFZJ01 /* retail JP has no fn_1_12C0EC call in this function */
             fn_1_12C0EC( (Sig_fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)((u8 *)lbl_1_bss_8B3A0.unk_A4 +
                 (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + v0 * GAME_LINK_SLOT_SIZE + GAME_LINK_SLOT_OFF)));
+#endif
         }
     } else {
         *slot = -1;
+#ifndef VERSION_GFZJ01
         fn_1_12C0EC( (Sig_fn_1_12C0EC_FnData *)((Sig_fn_1_12C0EC_FnData *)((u8 *)lbl_1_bss_8B3A0.unk_A4 +
             (lbl_1_bss_962 - 14) * GAME_LINK_REC_SIZE + v0 * GAME_LINK_SLOT_SIZE + GAME_LINK_SLOT_OFF)));
+#endif
     }
     return arg1;
 }
@@ -7286,9 +7298,11 @@ s16 fn_10_B2C8(fn_10_B2C8_Obj_1_bss_8B3A0 *arg0) {
                 fn_1_12ECA8(i, machine, (*(u8 (*)[4][ROB_SZ])&lbl_10_bss_51B7C)[i], (*(u8 (*)[4][(2 * ROB_SZ)])&lbl_10_bss_52EFC)[i], &rec->state);
                 rec->state = 1;
             } else {
+#ifndef VERSION_GFZJ01 /* retail JP does not count the slot here */
                 if (rec->state != 2) {
                     ready++;
                 }
+#endif
                 rec->state = 2;
             }
             fn_1_12F150(i, 0, 1);
@@ -7308,7 +7322,11 @@ s16 fn_10_B2C8(fn_10_B2C8_Obj_1_bss_8B3A0 *arg0) {
             if (lbl_10_data_578 == (void *)-1) {
                 heap = fn_1_4404();
                 size = fn_800090A4(lbl_801A6410) - 0x10000;
+#ifdef VERSION_GFZJ01
+                lbl_10_data_578 = (void *)fn_1_45D0(lbl_801A6410, size, lbl_10_data_57C, 0x169A);
+#else
                 lbl_10_data_578 = (void *)fn_1_45D0(lbl_801A6410, size, lbl_10_data_57C, 0x16AD);
+#endif
                 if (size > 0x1E000) {
                     fn_1_46BA0(lbl_10_data_578, size);
                     lbl_10_bss_C = 0;

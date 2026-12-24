@@ -1,6 +1,6 @@
 """The portability audits of `portcheck.py --audits all` / `--audits-new-only` (tools/portable/).
 
-Not a command: portcheck imports `run(...)`. Run from the repository root (the audits and auditall.py read
+Not a command (`--write-known` and `--warm` aside, see below): portcheck imports `run(...)`. Run from the repository root (the audits and auditall.py read
 the current directory as the tree).
 
 Every audit that bit the port is run on the change and its rows are compared with what is already known:
@@ -369,7 +369,30 @@ def write_known(jobs=4, timeout=1800):
     return 0
 
 
+# the audits whose cold parse of the tree is over the budget by far (r910); stride's second pass has a key of its own without
+# --regional (the values it looks for come from the records, and the fragment units declare more), so both forms are warmed
+WARM = ("byteorder", "libembed", "ctxview", "stride", "evalorder")
+
+
+def warm(tools=WARM, jobs=4, timeout=3600):
+    """`python3 tools/portable/portaudits.py --warm [--jobs N] [--audit-tools a,b]`: run the slow audits over this tree as
+    portcheck runs them, for the parse cache only (.fzgx/portable/scan_cache; nothing else is written). Run it in the original
+    checkout before work copies are made: a copy reads that cache (_clang._scan_cache_load), and without it every copy parses
+    the whole tree again."""
+    bad = 0
+    with tempfile.TemporaryDirectory(prefix="portcheck_audits_") as outdir:
+        for name in tools:
+            for mode in ("tree", "files") if name == "stride" else ("tree",):
+                res = run_spec(BY_NAME[name], mode, [], jobs, timeout, outdir)
+                print(f"{name} [{mode}]: {res['status']} in {res['secs']:.0f}s" + (f"\n{res['error']}" if res["error"] else ""), flush=True)
+                bad += res["status"] != "ok"
+    return 1 if bad else 0
+
+
 if __name__ == "__main__":
+    if "--warm" in sys.argv:
+        opt = lambda n, d: sys.argv[sys.argv.index(n) + 1] if n in sys.argv[:-1] else d   # noqa: E731
+        sys.exit(warm(tuple(opt("--audit-tools", ",".join(WARM)).split(",")), int(opt("--jobs", 4))))
     if "--write-known" in sys.argv:
         sys.exit(write_known())
     print(__doc__)

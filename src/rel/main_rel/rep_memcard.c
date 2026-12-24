@@ -1,6 +1,7 @@
 #include "types.h"
 #include "layout_check.h"
 #include "rel/main_rel/game_mode.h"
+#include "version.h"
 
 /* replay data loaded from or saved to the memory card, 0x4C bytes */
 typedef struct {
@@ -32,7 +33,9 @@ typedef struct {
     u32 unk_20;
     u32 unk_24;
     f32 unk_28;
-    f32 unk_2C;
+#if VERSION != VERSION_JPN
+    f32 unk_2C; /* GFZJ01 has no such member: fn_1_154FD8 uses 0.5f there */
+#endif
     u32 unk_30;
     u8 unk_34;
     u8 unk_35;
@@ -359,8 +362,10 @@ void fn_1_154E4C(void) {
     lbl_1_bss_8EDF0.unk_10 = 0;
     lbl_1_bss_8EDF0.unk_20 = 80;
     lbl_1_bss_8EDF0.unk_24 = 385;
+#if VERSION != VERSION_JPN
     lbl_1_bss_8EDF0.unk_2C = 0.5f;
     fn_1_154FA8();
+#endif
 }
 /* fzgx:end fn_1_154E4C */
 
@@ -396,27 +401,43 @@ void fn_1_154F74(u32 x, u32 y) {
 
 /* fzgx:begin fn_1_154F88 */
 // Stores the current float value in the memory-card state.
+#if VERSION != VERSION_JPN
 void fn_1_154F88(f32 value) {
     lbl_1_bss_8EDF0.unk_2C = value;
 }
+#elif !defined(__MWERKS__)
+/* GFZJ01 has no unk_2C (fn_1_154FD8 uses 0.5f); the host runs the USA callers in every region */
+void fn_1_154F88(f32 value) {
+    (void)value;
+}
+#endif
 /* fzgx:end fn_1_154F88 */
 
 /* fzgx:begin fn_1_154F98 */
+/* GFZJ01 has no copy of it; the host runs the USA callers in every region */
+#if VERSION != VERSION_JPN || !defined(__MWERKS__)
 void fn_1_154F98(u32 value) {
     lbl_1_bss_8EDF0.unk_30 = value;
 }
+#endif
 /* fzgx:end fn_1_154F98 */
 
 /* fzgx:begin fn_1_154FA8 */
+/* GFZJ01 has no copy of it; the host runs the USA callers in every region */
+#if VERSION != VERSION_JPN || !defined(__MWERKS__)
 void fn_1_154FA8(void) {
     lbl_1_bss_8EDF0.unk_8 |= 4;
 }
+#endif
 /* fzgx:end fn_1_154FA8 */
 
 /* fzgx:begin fn_1_154FC0 */
+/* GFZJ01 has no copy of it; the host runs the USA callers in every region */
+#if VERSION != VERSION_JPN || !defined(__MWERKS__)
 void fn_1_154FC0(void) {
     lbl_1_bss_8EDF0.unk_8 &= ~4;
 }
+#endif
 /* fzgx:end fn_1_154FC0 */
 
 /* fzgx:begin fn_1_154FD8 */
@@ -442,10 +463,15 @@ void fn_1_154FD8(void) {
     fn_1_495FC();
     value = fn_1_4B090(&obj->unk_34);
     ratio = value / (fn_1_4B16C(&obj->unk_34));
+#if VERSION == VERSION_JPN
+    fn_1_4966C(0.0f, ratio * 0.5f);
+    fn_1_4AF64(&obj->unk_34);
+#else
     fn_1_4966C(0.0f, ratio * obj->unk_2C);
     if (fn_1_FA638() != 0) {
         fn_1_4AF64(&obj->unk_34);
     }
+#endif
     fn_1_49614();
 }
 /* fzgx:end fn_1_154FD8 */

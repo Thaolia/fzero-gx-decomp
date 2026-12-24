@@ -112,6 +112,7 @@ void fn_1_D332C(u16 *data) {
         state->unk_A = 0;
     }
 
+#if VERSION != VERSION_JPN
     if (state->unk_0 != 0 &&
         fn_1_A6F2C() != 0 &&
         fn_80006AF4() == 0) {
@@ -122,6 +123,7 @@ void fn_1_D332C(u16 *data) {
             fn_1_A6FA0();
         }
     }
+#endif
 }
 /* fzgx:end fn_1_D332C */
 

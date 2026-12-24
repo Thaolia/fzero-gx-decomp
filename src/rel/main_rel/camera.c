@@ -1434,7 +1434,11 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                     if (((fn_1_86514(id) >> 29) & 1) && !(flags & 0x80)) {
                         fn_1_A2DF4(4, 0xa5100000, level);
                         fn_1_A2DF4(4, 0xa6000000, vol);
+#if VERSION == VERSION_JPN
+                    } else if ((lbl_801A66C8[0] & 1) == 0) {
+#else
                     } else if (((lbl_801A66C8[0] + 1) & 7) == 0) {
+#endif
                         fn_1_A2DF4(4, 0xa6000000, 0);
                     }
                 }
@@ -1442,7 +1446,11 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                     if (((fn_1_86514(id) >> 25) & 1) && !(flags & 0x80)) {
                         fn_1_A2DF4(5, 0xa5100000, level);
                         fn_1_A2DF4(5, 0xa6000000, vol);
+#if VERSION == VERSION_JPN
+                    } else if ((lbl_801A66C8[0] & 1) != 0) {
+#else
                     } else if (((lbl_801A66C8[0] + 2) & 7) == 0) {
+#endif
                         fn_1_A2DF4(5, 0xa6000000, 0);
                     }
                 }
@@ -1459,12 +1467,19 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                     fn_1_A2DF4(me, 0xa7100000, echoB);
                     break;
                 default:
+#if VERSION == VERSION_JPN
+                    if ((lbl_801A66C8[0] & 7) == 0) {
+                        fn_1_A2DF4(me, 0xa7000000, 0);
+                        fn_1_A2DF4(me, 0xa7100000, 0);
+                    }
+#else
                     if (((lbl_801A66C8[0] + 3) & 7) == 0) {
                         fn_1_A2DF4(me, 0xa7000000, 0);
                     }
                     if (((lbl_801A66C8[0] + 4) & 7) == 0) {
                         fn_1_A2DF4(me, 0xa7100000, 0);
                     }
+#endif
                     break;
                 }
             }
@@ -1494,12 +1509,19 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                         fn_80067344(1, 0x10, 0xb02d0000, 0x3d);
                         fn_1_A2DF4(0, 0xa5400000, pitch);
                     } else {
+#if VERSION == VERSION_JPN
+                        if ((lbl_801A66C8[0] & 1) == 0) {
+                            fn_80067344(1, 0x10, 0xb02d0000, 0);
+                            fn_1_A2DF4(0, 0xa5400000, 0);
+                        }
+#else
                         if (((lbl_801A66C8[0] + 5) & 7) == 0) {
                             fn_80067344(1, 0x10, 0xb02d0000, 0);
                         }
                         if (((lbl_801A66C8[0] + 6) & 7) == 0) {
                             fn_1_A2DF4(0, 0xa5400000, 0);
                         }
+#endif
                     }
                 }
                 lbl_1_bss_6F520[me] = target->unk_118;
@@ -1508,7 +1530,11 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
         }
     }
 
+#if VERSION == VERSION_JPN
+    for (done = 0, n = 0; done < others; n++) {
+#else
     for (done = 0, m = 0, n = 0; done < others; n++, m++) {
+#endif
         if (id == lbl_1_bss_6F59C[n]) {
             continue;
         }
@@ -1572,6 +1598,13 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
         fn_1_A358C(lbl_1_bss_6F59C[n]);
         flags = fn_1_864E8(lbl_1_bss_6F59C[n]);
         if (gain != 0 && !(flags & 0x880)) {
+#if VERSION == VERSION_JPN /* GFZJ01 sends these every frame */
+            fn_1_A2DF4(first, 0xa5100000, gain);
+            fn_1_A2DF4(first, 0xa5200000, pan);
+            fn_1_A2DF4(first, 0xa7000000, echoA);
+            fn_1_A2DF4(first, 0xa7100000, echoB);
+            fn_1_A2DF4(first, 0xa6000000, vol);
+#else
             if (((lbl_801A66C8[0] + m) & 3) == 0) {
                 fn_1_A2DF4(first, 0xa5100000, gain);
                 fn_1_A2DF4(first, 0xa5200000, pan);
@@ -1579,6 +1612,7 @@ void fn_1_739C(Vec *pos, u8 count, u8 max) {
                 fn_1_A2DF4(first, 0xa7100000, echoB);
                 fn_1_A2DF4(first, 0xa6000000, vol);
             }
+#endif
             if (((fn_1_86514(lbl_1_bss_6F59C[n]) >> 26) & 1) && fn_1_8652C(lbl_1_bss_6F59C[n]) > lbl_1_rodata_1F8 &&
                 !(fn_1_739C_SLOTS[first].unk_0 & 4)) {
                 fn_1_A2D84(0xa90a0700);
@@ -1617,11 +1651,38 @@ s32 camera_compare_values(const u8 *lhs_index, const u8 *rhs_index) {
 /* fzgx:end camera_compare_values */
 
 /* fzgx:begin fn_1_8298 */
+#if VERSION == VERSION_JPN
+/* GFZJ01: a non-zero lbl_1_bss_F74 (camera_set_selected_value), 0xC into the lbl_1_bss_F68 run, is a forced number of
+ * views: the first that many entries take views 0..n-1 and the byte is cleared. The function reaches the run from one
+ * base. */
+#ifdef __MWERKS__
+typedef struct {
+    Obj_1_bss_F68_Target *unk_0;
+    GameCameraEntry *unk_4;
+    u32 unk_8;
+    u8 unk_C;
+} CamF68ForceView;
+#define CAM_FORCE_STATE (cam->unk_0)
+#define CAM_FORCE_ENTRIES (cam->unk_4)
+#define CAM_FORCE_COUNT (cam->unk_C)
+#else
+extern u8 lbl_1_bss_F74;
+#define CAM_FORCE_STATE lbl_1_bss_F68
+#define CAM_FORCE_ENTRIES game_camera_entries
+#define CAM_FORCE_COUNT lbl_1_bss_F74
+#endif
+#else
+#define CAM_FORCE_STATE lbl_1_bss_F68
+#define CAM_FORCE_ENTRIES game_camera_entries
+#endif
 // Initializes camera entry selections and updates the camera mode from the available entries.
 void fn_1_8298(s8 mode) {
     s8 found;
     s8 count;
     s32 i;
+#if VERSION == VERSION_JPN && defined(__MWERKS__)
+    CamF68ForceView *cam = (CamF68ForceView *)&lbl_1_bss_F68;
+#endif
 
     found = 0;
     count = fn_1_86624();
@@ -1632,9 +1693,27 @@ void fn_1_8298(s8 mode) {
     }
 #endif
     for (i = 0; i < 4; i++) {
-        game_camera_entries[i].unk_2 = -1;
+        CAM_FORCE_ENTRIES[i].unk_2 = -1;
     }
 
+#if VERSION == VERSION_JPN
+    if (CAM_FORCE_COUNT != 0) {
+        for (i = 0; i < CAM_FORCE_COUNT; i++) {
+            CAM_FORCE_ENTRIES[i].unk_2 = i;
+        }
+        found = CAM_FORCE_COUNT;
+        CAM_FORCE_COUNT = 0;
+    } else {
+        for (i = 0; i < count; i++) {
+            s8 index = ((s8)fn_1_86634(i));
+
+            if (index != -1) {
+                found++;
+                CAM_FORCE_ENTRIES[index].unk_2 = i;
+            }
+        }
+    }
+#else
     for (i = 0; i < count; i++) {
         s8 index = ((s8)fn_1_86634(i));
 
@@ -1643,45 +1722,46 @@ void fn_1_8298(s8 mode) {
             game_camera_entries[index].unk_2 = i;
         }
     }
+#endif
 
     switch (found) {
     case 0:
-        OSPanic(lbl_1_data_3318, 0x7d2, lbl_1_data_35E8);
+        OSPanic(lbl_1_data_3318, VERSION_SELECT(0x7d2, 0x7d2, 0x7cc), lbl_1_data_35E8);
         break;
     case 1:
-        lbl_1_bss_F68->unk_48 = 0;
+        CAM_FORCE_STATE->unk_48 = 0;
         break;
     case 2:
-        switch (lbl_1_bss_F68->unk_4B) {
+        switch (CAM_FORCE_STATE->unk_4B) {
         case 0:
-            lbl_1_bss_F68->unk_48 = 1;
+            CAM_FORCE_STATE->unk_48 = 1;
             break;
         case 1:
-            lbl_1_bss_F68->unk_48 = 2;
+            CAM_FORCE_STATE->unk_48 = 2;
             break;
         }
         break;
     case 3:
-        switch (lbl_1_bss_F68->unk_4C) {
+        switch (CAM_FORCE_STATE->unk_4C) {
         case 0:
-            lbl_1_bss_F68->unk_48 = 3;
+            CAM_FORCE_STATE->unk_48 = 3;
             break;
         case 1:
-            lbl_1_bss_F68->unk_48 = 4;
+            CAM_FORCE_STATE->unk_48 = 4;
             break;
         case 2:
-            lbl_1_bss_F68->unk_48 = 5;
+            CAM_FORCE_STATE->unk_48 = 5;
             break;
         case 3:
-            lbl_1_bss_F68->unk_48 = 6;
+            CAM_FORCE_STATE->unk_48 = 6;
             break;
         case 4:
-            lbl_1_bss_F68->unk_48 = 6;
+            CAM_FORCE_STATE->unk_48 = 6;
             break;
         }
         break;
     case 4:
-        lbl_1_bss_F68->unk_48 = 8;
+        CAM_FORCE_STATE->unk_48 = 8;
         break;
     }
 }

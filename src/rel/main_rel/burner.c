@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_ppcfp_expr.h"
 #include "fzgx_rgba8.h"
 #include "game/main_rel/car_types.h"
@@ -854,8 +855,10 @@ void fn_1_98F28(BurnerEvent *event) {
     fn_80072E20(0, 0, 0, 0, 1, 0);
     fn_80073678(1);
     fn_80074660(1);
+#if VERSION != VERSION_JPN
     fn_80073898(0);
     fn_80073C6C(0);
+#endif
     fn_80074918(1, 3, 0);
     fn_800720B0(0);
     fn_800728A8(1, 4, 1, 0);
@@ -865,7 +868,7 @@ void fn_1_98F28(BurnerEvent *event) {
         }
     }
 
-    emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x88));
+    emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x88, 0x88, 0x28)));
     if (b->unk_74 > 1.0f) {
         lbl_8006DCA4();
         lbl_8006DFC4(b->unk_474);
@@ -896,7 +899,7 @@ void fn_1_98F28(BurnerEvent *event) {
     }
 
     if ((1.0f + fwd.z) * b->unk_74 > 0.0f) {
-        emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x70));
+        emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x70, 0x70, 0x10)));
         lbl_8006D9D8(&b->unk_58);
         lbl_8006D7B0();
         sz = (1.7f * fade) * size;
@@ -932,7 +935,7 @@ void fn_1_98F28(BurnerEvent *event) {
         speed = b->unk_74;
         if (speed > 1.2f) {
             f32 ex = speed - 1.2f;
-            emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0xb8));
+            emit = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0xb8, 0xb8, 0x50)));
             lbl_8006D9D8(&b->unk_58);
             lbl_8006D7B0();
             sz = 0.24f + FZGX_FMULS_CAST(0.64f, fwd.z);
@@ -1003,7 +1006,7 @@ void fn_1_98F28(BurnerEvent *event) {
             cz = color.z;
             sz = 0.11313709f * (1.0f + FZGX_FMULS_CAST(0.9f, rem));
             sz *= size;
-            em = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x168));
+            em = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x168, 0x168, 0xa0)));
             c.x = bright * (color.x * g);
             c.y = bright * (cy * g);
             c.z = bright * (cz * g);
@@ -1081,7 +1084,7 @@ void fn_1_98F28(BurnerEvent *event) {
                         lbl_8006E1B0(&b->unk_58, &pos);
                         rem = b->unk_74;
                         g = 1.0f;
-                        em = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x168));
+                        em = (fn_1_98F28_Emitter *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x168, 0x168, 0xa0)));
                         sz = 0.11313709f * (1.0f + FZGX_FMULS_CAST(0.9f, rem));
             sz *= size;
                         if (i < (s32)lbl_1_bss_6EA08) {

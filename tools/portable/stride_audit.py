@@ -502,9 +502,13 @@ def main():
         for k, ml in r["members"].items():
             members.setdefault(k, ml)
 
+    dnames = {}     # the name of a record: asked tens of millions of times below, a sort each time was a third of a warm run
+
     def dname(k):
-        n = sorted(names.get(k, ()))
-        return n[0] if n else (sizes.get(k, {}).get("tag") or k.split("|")[-1])
+        if k not in dnames:
+            n = sorted(names.get(k, ()))
+            dnames[k] = n[0] if n else (sizes.get(k, {}).get("tag") or k.split("|")[-1])
+        return dnames[k]
 
     by_size = defaultdict(list)
     differing = {}
@@ -560,58 +564,79 @@ def main():
         return wordsets[rf]
 
     findings, seen = [], set()
+    by_value = {}           # value -> the records it can be k times of: a function of the value alone
+
+    def candidates(v):
+        cands = []
+        for kk in range(1, KMAX + 1):
+            if v % kk or v // kk not in by_size:
+                continue
+            p = v // kk
+            if (kk > 1 and p < 0x20) or v < 0x10:
+                continue
+            for tk, desc, need in by_size[p]:
+                if need and need[1] not in cast_by_name.get(need[0], ()):
+                    continue  # a byte tail nothing casts to the type: a coincidence of sizes
+                hs = sizes[tk]["lp"]
+                if hs and hs != p and v % hs == 0 and v // hs <= KMAX:
+                    continue  # the value is also a whole number of host records: already the host size
+                cands.append((kk, tk, desc, dname(tk), "unnamed" in dname(tk)))
+        return cands
+
     for r in res:
         for s in r["sites"]:
             v = s["value"]
             rfile = s["file"]
-            cands = []
-            for kk in range(1, KMAX + 1):
-                if v % kk or v // kk not in by_size:
-                    continue
-                p = v // kk
-                if (kk > 1 and p < 0x20) or v < 0x10:
-                    continue
-                for tk, desc, need in by_size[p]:
-                    if need and need[1] not in cast_by_name.get(need[0], ()):
-                        continue  # a byte tail nothing casts to the type: a coincidence of sizes
-                    hs = sizes[tk]["lp"]
-                    if hs and hs != p and v % hs == 0 and v // hs <= KMAX:
-                        continue  # the value is also a whole number of host records: already the host size
-                    cands.append((kk, tk, desc))
+            # what no evidence can show: decided before the candidates are weighed
+            op = s.get("op", "")
+            if not show_all and s["cls"] == "R-alloc" and not (ALLOC_RE.search(op) or op in ALLOC_NAMES):
+                continue    # any other call: its constant is a count, a flag, a coordinate...
+            if v not in by_value:
+                by_value[v] = candidates(v)
+            cands = by_value[v]
             if not cands:
                 continue
             ev, shown = "weak", []
-            for kk, tk, desc in cands:
-                lvl = "weak"
-                if s["cls"] == "R-buffer":
-                    nm = s["name"]
-                    if len(nm) > 4 and nm not in GENERIC and not nm.startswith(("fzgx_pool", "unk_", "pad_", "arr_")) \
-                            and tk in cast_by_name.get(nm, ()):
-                        lvl = "direct"
+            # what a value alone and a file alone decide, once for the site: a common size has thousands of candidates
+            coincides = v & (v - 1) == 0 or v % 0x400 == 0       # power-of-two buffers coincide with sizes all the time
+            few = v >= 0x400 and len(cands) <= 3 and not coincides   # a large value only a few record sizes explain
+            words = words_of(rfile)
+            buffer, akeys, mset = s["cls"] == "R-buffer", s.get("akeys", ()), s.get("mset", ())
+            nm = s["name"] if buffer else ""
+            by_name = cast_by_name.get(nm, ()) if buffer and len(nm) > 4 and nm not in GENERIC \
+                and not nm.startswith(("fzgx_pool", "unk_", "pad_", "arr_")) else ()
+            base = {"R-buffer": "direct"}.get(s["cls"], "direct" if v < 0x40 else "strong" if v < 0x100 else "medium" if v < 0x400 else "rare")
+            least = 0 if show_all else RANK[base]                # a candidate below it never reaches a row
+            top = 0
+            for kk, tk, desc, dn, anon in cands:
+                if buffer:
+                    lvl = "direct" if tk in by_name else "weak"
+                elif tk in akeys:
+                    lvl = "direct"
+                elif tk in mset:
+                    lvl = "strong"
                 else:
-                    if tk in s["akeys"]:
-                        lvl = "direct"
-                    elif tk in s["mset"]:
-                        lvl = "strong"
-                if lvl in ("weak", "strong") and (v & (v - 1) == 0 or v % 0x400 == 0 or "unnamed" in dname(tk)):
-                    lvl = "weak"  # power-of-two buffers and anonymous types coincide with sizes all the time
-                if lvl == "weak" and "unnamed" not in dname(tk) and dname(tk) in words_of(rfile) \
-                        and not (v & (v - 1) == 0 or v % 0x400 == 0):
-                    lvl = "medium"
-                elif lvl == "weak" and v >= 0x400 and len(cands) <= 3 and v % 0x400 and v & (v - 1) \
-                        and "unnamed" not in dname(tk):
-                    lvl = "rare"  # a large value only a few record sizes explain
-                shown.append((lvl, kk, desc))
-                if RANK[lvl] > RANK[ev]:
-                    ev = lvl
+                    lvl = "weak"
+                if lvl == "strong" and (coincides or anon):
+                    lvl = "weak"  # anonymous types coincide with sizes all the time
+                if lvl == "weak" and not anon:
+                    if not coincides and dn in words:
+                        lvl = "medium"
+                    elif few:
+                        lvl = "rare"
+                rank = RANK[lvl]
+                if rank >= least:
+                    shown.append((lvl, kk, desc))
+                if rank > top:
+                    top, ev = rank, lvl
             # what is worth a look by default: direct always, a type named in the function from 0x40, a type named
             # in the file from 0x100 (stride/alloc only); --all adds the rest
-            floor = {"R-buffer": "direct"}.get(s["cls"], "direct" if v < 0x40 else "strong" if v < 0x100 else "medium" if v < 0x400 else "rare")
+            floor = base
             if s["cls"] == "R-stride" and s["op"] in ("Add", "Sub") and RANK[ev] < RANK["strong"] and not (
                     ev in ("medium", "rare") and v >= 0x100 and s["ptr"]):
                 floor = "never"
             if s["cls"] == "R-alloc" and not (ALLOC_RE.search(s["op"]) or s["op"] in ALLOC_NAMES):
-                floor = "never"  # any other call: its constant is a count, a flag, a coordinate...
+                floor = "never"  # --all (the others left above)
             if not show_all and (floor == "never" or RANK[ev] < RANK[floor]):
                 continue
             shown = [x for x in shown if show_all or RANK[x[0]] >= RANK[floor]] or shown

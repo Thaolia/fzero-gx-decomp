@@ -10,6 +10,7 @@
 #include "rel/customize/customize_entry.h"
 #include "game/main_rel/car_types.h"
 #include "rel/customize/emb_memcard.h"
+#include "version.h"
 #include "rel/customize/emb_preview.h"
 #include "rel/customize/customize_slot.h"
 #undef lbl_3_bss_7EE40
@@ -427,7 +428,7 @@ void fn_3_BE10(void) {
     fn_1_B9BE0();
     fn_1_B9DE8(&lbl_3_bss_7ED58);
     lbl_3_bss_7ED58.flags |= 0x10;
-    lbl_3_bss_7ED58.mode = 10;
+    lbl_3_bss_7ED58.mode = VERSION_SELECT(10, 10, 2);
     lbl_3_data_1A18 = 0;
     lbl_3_data_1A10 = fn_3_1307C() & 0xff;
     lbl_3_bss_7EDA0 = lbl_3_bss_A1784;
@@ -555,7 +556,7 @@ void fn_3_C28C(void) {
 
     fn_80008BA8((void *)lbl_3_bss_7EDA0[lbl_3_data_1A10], (void *)work->buffer, work->size);
     if (work->buffer != 0) {
-        fn_1_46B4(lbl_801A6410, (void *)work->buffer, "emb_memcard.c", 316);
+        fn_1_46B4(lbl_801A6410, (void *)work->buffer, "emb_memcard.c", VERSION_SELECT(316, 316, 317));
         work->buffer = 0;
         work->size = 0;
     }
@@ -571,7 +572,7 @@ void fn_3_C328(void) {
         work = &lbl_3_bss_7ED58;
         fn_1_C1394(work);
         if (work->buffer != 0) {
-            fn_1_46B4(lbl_801A6410, (void *)work->buffer, "emb_memcard.c", 340);
+            fn_1_46B4(lbl_801A6410, (void *)work->buffer, "emb_memcard.c", VERSION_SELECT(340, 340, 341));
             work->buffer = 0;
             work->size = 0;
         }

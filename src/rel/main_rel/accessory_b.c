@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_ppcfp_expr.h"
 #include "fzgx_ppcfp_muleq.h"
 #include "game/main_rel/car_types.h"
@@ -67,10 +68,18 @@ struct E30 { u8 pad[0x30]; };
 
 /* fn_1_12907C */
 struct fn_1_129D9C_chain {
+#if VERSION == VERSION_JPN
+    /* GFZJ01 orders the model table differently (see effect.c) */
+    u8 pad_0[0x1C0];
+    u32 unk_48;
+    u8 pad_1C4[0x14];
+    u32 unk_38;
+#else
     u8 pad_0[0x38];
     u32 unk_38;
     u8 pad_3C[0xC];
     u32 unk_48;
+#endif
 };
 
 /* fn_1_12907C */
@@ -572,9 +581,9 @@ void fn_1_12907C(void) {
     }
     packet = lbl_1_rodata_26F8;
     if (fn_1_485A8(0x94)) {
-        packet.image = 0x944F;
+        packet.image = VERSION_SELECT(0x944F, 0x944F, 0x944E);
     } else if (fn_1_485A8(0x97)) {
-        packet.image = 0x9732;
+        packet.image = VERSION_SELECT(0x9732, 0x9732, 0x9731);
     }
     if ((s32)packet.image != 0) {
         static const Color_12907C color = {0xFF, 0x88, 0x33, 0x88};
@@ -600,8 +609,8 @@ void fn_1_12907C(void) {
 
 void fn_1_12999C(void) {
  s32 i;
- u32 t3C[3] = {1, 2, 5};
- u32 t2C[4] = {0, 3, 4, 6};
+ u32 t3C[3] = {VERSION_SELECT(1, 1, 0x2F), VERSION_SELECT(2, 2, 0x30), VERSION_SELECT(5, 5, 0x31)};
+ u32 t2C[4] = {VERSION_SELECT(0, 0, 0x33), VERSION_SELECT(3, 3, 0x34), VERSION_SELECT(4, 4, 0x35), VERSION_SELECT(6, 6, 0x36)};
 #ifdef __MWERKS__ /* WARNING: compiler-diff device, not original code */
  static const char staff_ghost[] = "Staff\nGhost";
 #else

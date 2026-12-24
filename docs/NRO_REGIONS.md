@@ -626,7 +626,7 @@ Next, as for PAL: a second pass over the 223, JP names for the data, regional fr
 
 Not proven by the hash: `lbl_801A74B0/B8/C0` (placed by value), `lbl_801A7580/7590`, `@wstringBase0` and some `.bss` (placed by neighbours); many names filled by order and content are weaker than relocation-proven ones; many objects of the JP data files are `u32`/`u8` arrays, weaker typing than USA.
 
-Left: asm units (they need a go), about 60 runtime and libm functions that differ at the JP flags, 9 functions whose JP copy would add device markers (owner decision: `fn_15_644`, `fn_15_11DC`, `fn_15_3174`, `fn_15_3B24`, `fn_15_435C`, `fn_7_23A8`, `fn_4_C768`, `fn_4_D1A8`, `fn_4_D420`), about 700 `main_rel` functions exact but inside an object that is not (`car` 243, `effect` 157, `memcard` 48, `mdlload` 33), option / story tables, JP-only text and code, then the host audits (six `src/rel/main_rel/data/jp/` files keep a `#else` host branch that may define objects left out of the fragment: run `linkcheck` before any JP NRO).
+Left: asm units (they need a go), about 60 runtime and libm functions that differ at the JP flags, 9 functions whose JP copy would add device markers (owner decision: `fn_15_644`, `fn_15_11DC`, `fn_15_3174`, `fn_15_3B24`, `fn_15_435C`, `fn_7_23A8`, `fn_4_C768`, `fn_4_D1A8`, `fn_4_D420`) (since r910 all nine are built from the USA files themselves, with no copied marker: see Round 910), about 700 `main_rel` functions exact but inside an object that is not (`car` 243, `effect` 157, `memcard` 48, `mdlload` 33), option / story tables, JP-only text and code, then the host audits (six `src/rel/main_rel/data/jp/` files keep a `#else` host branch that may define objects left out of the fragment: run `linkcheck` before any JP NRO).
 
 ## Round 900 (2026-12-23, ten lots)
 
@@ -686,7 +686,7 @@ with the same basename (`face_pal40` / `face_pal40_jp`), which made every `--reg
 
 ### JP guide-bar words
 
-**JP guide-bar words (round 900).** `flagbits_audit.py --version GFZJ01`: retail JP numbers `fn_1_13ABA8`'s bits as USA does (same switch bound), but two JP callers differ in code and the JP host ran the USA body: option `fn_4_AC58` (USA passes 0 when `fn_1_B7C00()` or `unk_22 == 2`, JP always `0x28000000`) and sel `fn_10_F57C` (no `flags & 0x20 -> 0x08000000` branch in JP). Host-only arms in `_prolog_c.c`, `sel_b.c` and `sel_b_pal43k_regional.c`; MWCC objects unchanged (`unitcheck` 0 differ, `regcheck` 54 objects 0 differ). Not executed on hardware.
+**JP guide-bar words (round 900).** `flagbits_audit.py --version GFZJ01`: retail JP numbers `fn_1_13ABA8`'s bits as USA does (same switch bound), but two JP callers differ in code and the JP host ran the USA body: option `fn_4_AC58` (USA passes 0 when `fn_1_B7C00()` or `unk_22 == 2`, JP always `0x28000000`) and sel `fn_10_F57C` (no `flags & 0x20 -> 0x08000000` branch in JP). Host-only arms in `_prolog_c.c`, `sel_b.c` and `sel_b_pal43k_regional.c`; MWCC objects unchanged (`unitcheck` 0 differ, `regcheck` 54 objects 0 differ). Not executed on hardware. Since r910 (lot J5) the `fn_10_F57C` arm is a real `VERSION_GFZJ01` arm (MWCC too: the function is built from C for JP), not host-only.
 
 ### The JP host audits (r900 lot L4, 2026-12-23; host-only, MWCC text unchanged, nothing run)
 
@@ -724,11 +724,7 @@ The host checks of the port had never run for GFZJ01. Commands (decomp root, `FZ
   strings, `lbl_17_data_6445C` 40 bytes under 140, `lbl_17_rodata_68` / `E0`, `lbl_3_rodata_8F0`, `lbl_16_data_83430`).
 - 4 DOL data fragments are not compared with retail by `hostbytes`; 9 `open` rows in `hostbytes_known.json` (doubles typed as
   `u32` pairs in JP-only objects).
-- PAL text would run in the JP link (`dupdef_audit.py --version GFZJ01 --code`, 11 `differs` rows): the port keeps a fragment
-  file's definition over a USA file's when no JP unit lists the name, and a PAL file that lends JP some blocks is compiled
-  whole for JP: `movie_pal64w_regional.c` (`fn_5_37C`, `4C8`, `6E8`, `169C`, `20FC`), `_prolog_b_pal63w_regional.c`
-  (`fn_4_2D4`, `40C4`, `7938`, `7DEC`, `82A0`) and the story table `lbl_7_rodata_0`. Held: guard the blocks JP does not list
-  for the JP host, or change the port's rule in `game_archive.py`.
+- PAL code in the JP link: the movie module was already a whole JP file at r900 (the JP manifest lists only `rel/movie/movie.c`). The `_prolog_b_pal63w_regional.c` rows (`fn_4_2D4`, `40C4`, `7938`, `7DEC`, `82A0`) never ran (the port's one-owner rule keeps `_prolog_b.c`, which sorts first), but the PAL files were compiled whole for JP; since r910 lot J5 the JP build compiles no PAL-named `option` or `title` file (`dupdef_audit.py --version GFZJ01 --code`: 8 `differs` rows before, 3 after: two `memcard` functions and the story table `lbl_7_rodata_0`). The same goes for the `sel_b_pal28` / `sel_b_pal43k` files; `sel` still compiles `sel_pal28`, `sel_pal35` and `sel_pal43k`.
 - `lbl_17_data_6445C`: USA `interview.c` reads offsets 0x08 to 0x68 (`IV_DATA`) over the 40 JP bytes (out-of-bounds host read).
 - Port side: a JP region in the Makefile and `link_game`, the disc ID, JP stubs; nothing was built or run.
 
@@ -757,6 +753,147 @@ The host checks of the port had never run for GFZJ01. Commands (decomp root, `FZ
     `regional_fragments.json` or a host arm, hence an owner go as for the PAL DSP image and K7), a PAL arm of the profile `_prolog` (0x480 machine stride) and a
     re-read of the functions that pick a machine-text set. Cosmetic, same cause (USA code on PAL): the interview headline labels stay English in every language
     (`fn_17_8F84`).
+
+## Round 910 (2026-12-24, nine lots)
+
+GFZJ01 code functions built from C: 6,719 -> 7,180 of 7,351, data objects 9,552 -> 9,658 (`count.py`). Seven Japanese lots, one
+audit for copies that overrun their source (class 80) and one tooling lot. The nine functions that were held because a
+Japanese copy would have duplicated their device markers (`fn_15_644`, `11DC`, `3174`, `3B24`, `435C`, `fn_7_23A8`,
+`fn_4_C768`, `D1A8`, `D420`) are all built now from the USA files themselves: no marker is copied and the device count stays
+850. The owner had not been asked again before they were built. Not run on hardware; there is no JP NRO.
+
+A JP host link check (`linkcheck.py --version GFZJ01 --fallback`) of the merged lots showed five new unresolved symbols,
+fixed before publication: `interview.c` (USA statements on the host) calls `fn_1_154F88`, `154F98`, `154FA8`, `154FC0`,
+which GFZJ01 has no copy of (host definitions in `rep_memcard.c`; `154F88` is empty there, GFZJ01 has no `unk_2C`), and
+`fn_80087BF0` shared a file with `__fpclassifyd`, which the port leaves out of its link (now `sqrtwrap_jp_r1.c`).
+
+### JP, round 910 lot J1 (2026-12-24): first half of the main_rel leftovers
+
+Code functions built from C for GFZJ01: 6,719 -> 6,850 of 7,351 by this lot alone (main_rel 2,932 -> 3,063). Data unchanged.
+GFZE01 MWCC text unchanged (`unitcheck` 0 differ); PAL checked by `regcheck` and by comparing preprocessed text, not by a
+full PAL build. Not run on hardware.
+
+- `game.c` is exact for GFZJ01 except `fn_1_2EBB8` (4 words, one `addi` scheduled earlier): two code-only windows
+  (`game_jp_head`, `game_jp_tail`) replace 31 JP-only fragments. The JP differences are source differences (`VERSION_JPN` arms):
+  the chapter titles and the menu / mission strings are Japanese, `.bss` objects are declared in another order, and the
+  debug camera selector of controller 2 exists in `fn_1_36B10`.
+- `sound.c`: GFZJ01 has no time-out flag byte at 0x6EAA5 (`lbl_1_bss_6EAA6` sits there) and no `fn_1_D357C` test before the
+  ADX players are released. Units are marked with `split_resize_for`.
+- `camera.c`: `fn_1_739C` uses other frame-counter periods; `fn_1_8298` honours a forced view count first
+  (`lbl_1_bss_F74`, written by the debug control of `fn_1_36B10`).
+- Smaller arms: `live_camera.c` (longer camera-mode strings, image ids), `sprite.c` `fn_1_52BF8` (corners turn with the frame
+  counter), `screen_effect_b.c` `fn_1_7B558` (no wide-screen squeeze), `burner.c` `fn_1_98F28` (model entry offsets, two GX calls
+  absent), `background.c` `fn_1_9DB04`, `font.c` (three kerning entries absent, line numbers), `memcard.c` (`.bss` buffer
+  0x718C0 is 0x18 bytes).
+- Six functions whose JP symbol had no size: `fn_1_10138` / `fn_1_101D0` (no `fn_80008E30` call) and `fn_1_B7C6C` /
+  `fn_1_B7CD4` are built; `fn_1_AA6D8` and `fn_1_B7CE4` need the JP `.data` of `memcard.c`.
+
+Trap met: `#if VERSION == VERSION_JPN` in a file that does not include `version.h` before that line is silently TRUE for every
+version (both macros evaluate to 0). `unitcheck` catches it on GFZE01; include `version.h` first.
+
+Left in this half: `fn_1_4A0D8` (font renderer, other FPR allocation), `fn_1_2EBB8`, `fn_1_83070` (held since r900),
+`fn_1_A6E68` (needs the JP `prog.c` constant block), memory card functions that need the JP `.data` of `memcard.c`
+(`fn_1_BA144`, `B6B28`, `B4AC0`, `B22AC`, `B9DE8`, `AAEB0`) or the JP `McFile` layout, one byte shorter at offset 0
+(`fn_1_B9C38`, `B22AC`).
+
+### JP `main_rel`, round 910 lot J2: the second half of `main_rel`
+
+79 more `main_rel` functions (0x1580C bytes) are built from C for GFZJ01, among them every function of `ghost.c` that
+was in the lot. What GFZJ01 does differently, as far as these functions show it:
+
+- **`ghost.c` `.bss`:** the 0x30 bytes that follow the first word of `lbl_1_bss_7C94C` (GhostBssState `unk_17D0..17FF`)
+  sit at offset 0x1808 instead, in front of `unk_1838`. `include/rel/main_rel/ghost_state.h` states it under
+  `__MWERKS__ && VERSION_JPN`; per-function layout primers carry the same change. Host layout unchanged.
+- **`ghost.c` `.data`:** no "SELECT GHOST" table entries, the name tables are separate and shorter (0x2C fewer bytes
+  before `lbl_1_data_3E52C`), "GHOST SELECT" is a plain string among the format strings; assert line numbers are
+  -43 (most), -7/-8 (`fn_1_EA314`) or +1 (`fn_1_E9770`).
+- **No language tests:** where USA asks `lbl_801A66B4 == 5`, GFZJ01 keeps the Japanese arm only.
+- **Image ids** from about 0x9420 are one lower (HUD, `sel_static_disp`).
+- A function retail compiled, inlined and stripped (`fn_1_CFF94`) goes to `.fzgxpool` under GFZJ01, so that its string
+  literal keeps its place in `.data` and the link ignores the code.
+- A pool map that names compiler constants (`@N`) does not survive a source change under `VERSION_JPN`: three `ghost.c`
+  units are separate JP fragments with their own numbers (`rel/main_rel/ghost_jp_tu/`), and so is
+  `bg_win/fn_1_15DFD4` (its alias `__fzgx_offset_6` is `lbl_1_bss_26B1E` in JP, 8 bytes further).
+
+Held: the `memcard.c` functions that depend on its `.data` layout or on `McFile` without its `used` byte,
+`fn_1_13C1A0` (size exact, 7 words of register allocation), and the functions of `sel_static_disp.c` and `bg_win.c`
+whose JP code differs in more than constants.
+
+### JP, round 910 lot J4: interview and winning (GFZJ01)
+
++61 code functions (36,988 bytes): winning 7 of 8 (`fn_15_644`, `11DC`, `3174`, `3B24`, `435C`, `5460`, `5730`) and
+interview 54 of 59. Code functions built from C for GFZJ01: 6,719 -> 6,780 of 7,351 (this lot alone).
+
+- **winning**: five functions are the USA blocks, compiled from `rel/winning/winning.c` as `borrows_block` fragments with a
+  `.text: FIRST:LAST` pool window (no source change, no new marker). `fn_15_5460` and `5730` show fixed captions in
+  Japanese and have their own source, `rel/winning/regional/result_captions_jp.c` (retail `.rodata` words and a `.data`
+  gap ahead of the literals; the functions are compiled by the host too). `fn_15_4578` is not built: with JP arms
+  in `winning.c` it has the right size and instructions but 185 words differ in register numbers (lowest seen: 38).
+- **interview**: the Japanese build has one language. `interview.c` has `VERSION_JPN` arms under `IV_JP` (MWCC only):
+  no `lbl_17_bss_54` (the later `.bss` is 4 lower), one row of each name, headline and text table and one answer table
+  instead of five, fixed English captions on the result screen (`fn_17_8870`, `8B44`), shorter `.rodata`, other assert
+  lines, and a few removed or changed statements. Two tricks made functions match that are worth reusing: title strings
+  written as literals (`fn_17_2414`: a named array is rematerialized, a literal is kept in a saved register) and a local
+  declared last (`fn_17_72C0`, same text for USA).
+- **Section base order**: retail JP numbers the `.bss` base before the `.data` base in several functions. The JP arm then
+  emits the existing `.data` layout primer after the `.bss` primer (`fn_17_DB4`, `1798`, `2414`, `49DC`, `50F0`, `5C24`).
+  Primers go to `.fzgxpool`, which the link drops. This is a choice made to reproduce the register numbering, not evidence
+  of the original source.
+- **The host does not see these arms**: `IV_JP` needs `__MWERKS__`, so the Japanese host build runs the USA statements
+  of `interview.c` (language branches included), with only the `VERSION_SELECT` values taken for JP.
+- Left (6,840 bytes): `fn_15_4578` (3,344); `fn_17_2D5C`, `424C`, `58E0` differ only in the register numbers of the
+  section-base temporaries in the prologue (4, 5, 4 words); `fn_17_8F84` differs only in its prologue (10 words,
+  registers and order); `fn_17_2938` is 88 words against 87.
+- Symbols: `lbl_4_data_62A38` is at JP `.data+0x5F0C4` (it named `0x5F320`, inside `lbl_4_data_63150`, size 0x40);
+  `fn_1_154FD8` added to `main_rel`. `lbl_17_data_6282C` / `6288C` look misnamed for GFZJ01 (their JP addresses hold the
+  cup and difficulty tables); unchanged.
+- `config/GFZJ01`: `fn_17_6C8`, `fn_15_4578`, `5460`, `5730` got their sizes; `lbl_15_bss_35` named (`.bss+0x35`).
+
+### r910 lot J5: option, title and sel for GFZJ01 (+36 code functions)
+
+- Built from the whole USA file, cut to a run of functions by the pool key `.text` (`compile_source`, `pal_split` at JP addresses), no guard and no new source file: `option/_prolog_b.c` (14 windows, 37 functions), `title.c` (4 windows), `operation_c.c`, `sel.c`. `option/name_entry.c`, `sel/name_entry.c`, `option/_prolog_c.c`, `sel/record.c` and `sel/sel_b.c` match Japanese completely (all the sections they define) and are whole-file fragments; this needs no copy of their marked device lines (`fn_4_C768`, `D1A8`, `D420`, held at r900 for that reason).
+- Japanese differences, as `VERSION_GFZJ01` arms: name entry does not clear `unk_F` before rewinding the pages; `title.c` assert lines are 2 / 172 lower, the blinking prompt and the movie do not test `unk_2`, `TitleState` has the two task ids at 0x284 / 0x288 (MWCC only: the host keeps the USA layout while it runs the USA `fn_8_2660`); `fn_8_1FB0` calls `fn_1_A66FC` without an argument; `sel` drops one call and two flag tests; the option menu items are `{id, name}` (stride 0x24) instead of six language pointers; `_prolog_c.c` has its own six words in `lbl_4_data_2F60`; `fn_10_4AE0` drops one cursor test and two calls; the machine screens `fn_10_22330` / `22998` print Japanese literals (19 spaces as the initial line, the Internet Ranking URL, three error messages) instead of the `lbl_10_data_1E80` rows; `record.c` holds the erase dialog (the USA `fn_10_261E4`, which has no JP symbol: it is inline in `fn_10_266AC`) and its three six-row tables.
+- `record.c`, host: the JP literal pool has one float less than the USA one and is longer than the USA data unit the host links, so the JP host reads its own constant copy of the pool (`record_pool_jp`), not a view of `lbl_10_rodata_1D8C`.
+- `sel/sel_b.c` (91 functions, all of them already built for JP from PAL-shared or JP fragments and this lot's three windows, which the whole-file entry replaces): the only bytes that differed were 16 `{image, lit image}` id pairs (32 words), each one lower in retail JP; `SEL_ICON_ID(usa, jp)` in `fn_10_13ECC` holds both values. Its entry carries a `pool` that runs `poolfix` on the whole object: it drops the file's `.fzgxpool` layout primers (`rel_strip_check` refuses them otherwise) and binds the one interior reference `lbl_10_bss_51750__fzgx_offset_2`; the two `=name` rows only say that the object owns its text and rodata, so nothing else is removed.
+- Held: 19 `option/_prolog_b.c` functions, `title fn_8_5840`, `sel fn_10_B2C8`.
+  - `option`: one blocker for all, the Japanese `.data` / `.rodata` / `.bss` layout of the TU (MWCC addresses each off one base register). Measured on a scratch copy for `fn_4_3128`, `467C`, `63D4`, `82A0`, `8B3C`: with `fn_4_2D4` made `static inline` and every `lbl_801A66B4 != 5` font test removed (23; retail JP keeps the one of `fn_4_A78C`), they have the retail size and differ only in displacements (plus the unnamed `fn_4_40C4`, which JP does not inline: it is the code at `.text` 0x4388, inside no symbol). Same size-exact result without the tests for `A0C`, `1444`, `7938`, `7DEC`, `8E38`, `9C14`. `A82C`, `2394`, `4DF8` also differ in code.
+  - `fn_8_5840`: needs the same for `title.c` (its four code tables sit 0x1870 lower and the third has two more codes).
+  - `fn_10_B2C8`: the retail bytes need `rec = &course->slots[i];` before the pad pointer and a reload of `rec->state` after the first test; the only spelling found that gives it is a `static inline` accessor, which is an identity helper in the sense of `docs/ASM_POLICY.md` (a device: +1). Its two behaviour differences (the slot is not counted in the confirm branch; assert line 0x169A) are kept as `VERSION_GFZJ01` arms in `sel.c`; with them, 8 words differ, registers and increment order only.
+
+### JP, round 910 lot J6 (2026-12-24): story and profile RELs
+
+This lot alone: GFZJ01 code 6,719 -> 6,748 of 7,351, data objects 9,552 -> 9,645 (`count.py`, base 3846619f).
+story is now 68/68 functions from C (two whole-file fragments, `story_mode.c` and `story_mode_b.c`, each with its own `pal_split`
+for `.text`, `.rodata`, `.data`, `.bss`); profile is 41/41 (per-function `borrows_block` fragments: the TU does not compile as one
+data-exact unit).
+The Japanese differences are `VERSION_GFZJ01` arms: shorter trigger and layout tables, other texts (octal Shift-JIS), image ids,
+fixed panel positions, and literal-pool primers (MWCC lays the pool out in first-use order across the TU, so a removed or added
+literal moves every later one). `fn_16_1038` calls the Japanese word wrap `fn_1_4D380`, possibly the counterpart of `fn_1_4D784` (no hyphenation
+argument, no C yet; the host arm takes `fn_1_4D784`). No new compiler-diff device (850), no asm.
+
+### JP main.dol runtime (lot J7)
+
+18 new GFZJ01 fragments: MSL runtime (ansi_fp, ctype, direct_io, printf, scanf, strtoul) at
+`-opt level=0`, libm (`sqrt`, `__fpclassifyd`, `acos`, `pow`) at the default optimisation level.
+26 functions, all natural C. JP names added:
+`fn_8007C910`, `__strtoull`, `isupper`, `fn_80082A7C`, plus address names for JP-only functions.
+
+Source-shape facts that settled matches (level 0):
+
+- `if ((p = f()) != 0)` and `p = f(); if (p != 0)` allocate differently (`__fwrite`).
+- A `char` variable instead of `int` with a `(char)` cast (`__sformatter`).
+- A struct copy `*z = *x;` where the USA file spells the copy out word by word (`__minus_dec`).
+- Calls the USA file inlines are real calls in JP: `__dorounddecup`, `__str2dec`, `sqrt`.
+- A literal that already is a data unit (`dol/data/lbl_801A74B8.c`) cannot be owned by the code
+  fragment as well ("overlaps with previous split"): give the fragment a `pool` map instead.
+- A function nothing references needs `force_active` in symbols.txt (`fn_8007F110`): mwld strips it otherwise.
+
+Held in main.dol (natural C not found; words differing): `fflush`, `parse_format`
+(`fn_80081EEC`) and `_fseek` each save one or two registers no instruction uses (`_fseek` also
+swaps one `mr`/`lwz` pair); `double2hex` 2 (`addi`+`lbzx` against `add`+`lbz`);
+`mbstowcs_one` 6 (`lbz` into r3 against r0); `qsort` 31; `FixBlock_construct` matches only with
+a copy chain that exists to steer the register allocator (a device, not used).
+The asm units and the `targimpl.c` asm functions still need the owner's go.
 
 ## Plan for one executable
 

@@ -326,9 +326,7 @@ extern void fn_1_AFC8(Camera *cam);
 extern u32 fn_80008E30(u32 value);
 #endif
 
-/* fzgx:begin fn_1_8B10 */
-typedef DriverModel CameraData;  /* retail 0x118/0x11C are unk_114.y/.z: the pad view broke on LP64 (as M-120) */
-
+/* Also read by the host arm of fn_1_90E0, which a regional fragment compiles without fn_1_8B10. */
 typedef struct fn_1_8B10_CameraEntry {
     f32 x;
     f32 y;
@@ -343,6 +341,10 @@ typedef struct fn_1_8B10_CameraEntry {
     s16 flags2;
     u8 pad_22[2];
 } fn_1_8B10_CameraEntry;
+
+/* fzgx:begin fn_1_8B10 */
+typedef DriverModel CameraData;  /* retail 0x118/0x11C are unk_114.y/.z: the pad view broke on LP64 (as M-120) */
+
 
 
 

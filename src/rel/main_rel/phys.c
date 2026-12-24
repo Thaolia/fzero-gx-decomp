@@ -1040,7 +1040,17 @@ void fn_1_DCFA4(uptr arg0) {
         lbl_8006DCA4();
         fn_80072558();
         color = FZGX_BE32_WORD(*(u32 *)(p_lbl_1_rodata_6780+0x2c));  /* the pool's f32 bits are the RGBA bytes; the callee reads them as bytes */
+#ifndef __MWERKS__
+        /* host only: the two ends of the line are screen1 and screen2, adjacent in retail's frame (r1+0x80, r1+0x8C) and in no order here */
+        {
+            DCFA4Vec line[2];
+            line[0] = screen1;
+            line[1] = screen2;
+            fn_1_57810(2, line, &color);
+        }
+#else
         fn_1_57810(2, &screen1, &color);
+#endif
         psvec_sub(&loc_74, (void *)(arg0+0x54), &delta1);
         lbl_8006D784(&m1);
         lbl_8006DBAC((void *)(arg0+0xc4));

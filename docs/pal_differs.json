@@ -43,7 +43,7 @@
 "rel/winning/winning.c":["fn_15_11DC","fn_15_4578","fn_15_644"]
 },
 "build":{
-"asm_newest":"2026-12-16",
+"asm_newest":"2026-12-24",
 "note":"PAL asm exists only for the ranges that were not C when build/GFZP01 last ran"
 },
 "canonical":"GFZE01",
@@ -1110,6 +1110,7 @@
 {"class":"pal_only","evidence":["no USA symbol of this name, no USA function with its masked shape, best mnemonic similarity 0.29 (threshold 0.60; 123 insns)"],"fragment":null,"host":{"file":null,"how":"none"},"kind":"code","module":"main","pal":"rgn_fn_8008EB8C","set":"pal_retail_only","usa":null},
 {"asm_diff":{"first":{"offset":4,"pal":"li r3, 0x0","usa":"li r3, 0x1"},"pal_insns":9,"rows":1,"same_mnemonics":true,"usa_insns":9,"val_rows":1},"class":"differs","evidence":["retail asm differs (twin by content (unique masked match)): 1 of 9 rows (1 in a mnemonic, register or number)"],"fragment":null,"host":{"file":null,"how":"none"},"kind":"code","module":"main","pal":"fn_80021240","set":"pal_retail_only","twin":{"first_real":["immediate differs: li r3,1  =>  li r3,0","call target differs: fn_80038DE8 (usa)  =>  fn_80021264 (pal), not twins"],"kinds":{},"real":2,"verdict":"REAL"},"usa":"fn_80038EEC"},
 {"class":"unknown","evidence":["masked shape not unique (USA 9, PAL 9): twin not decided"],"fragment":null,"host":{"file":null,"how":"none"},"kind":"code","module":"main_rel","pal":"fn_1_103590","set":"pal_retail_only","usa":null},
+{"class":"unknown","evidence":["masked shape not unique (USA 3, PAL 3): twin not decided"],"fragment":null,"host":{"file":null,"how":"none"},"kind":"code","module":"main_rel","pal":"fn_1_116C4C","set":"pal_retail_only","usa":null},
 {"class":"unknown","evidence":["no exact masked twin; a USA function is 0.96 similar (not claimed as a twin)","host: defined in rel/customize/toolkit_b.c (copy; host-only C, not built by MWCC for the version)"],"fragment":null,"host":{"file":"rel/customize/toolkit_b.c","how":"strong:only_definer","role":"copy"},"kind":"code","module":"main_rel","pal":"fn_1_136E04","set":"pal_retail_only","similar":{"mnemonic_ratio":0.961,"usa":"fn_1_136714"},"usa":null},
 {"class":"unknown","evidence":["no exact masked twin; a USA function is 0.83 similar (not claimed as a twin)","host: defined in rel/main_rel/sel_static_disp.c (copy; host-only C, not built by MWCC for the version)"],"fragment":null,"host":{"file":"rel/main_rel/sel_static_disp.c","how":"strong:only_definer","role":"copy"},"kind":"code","module":"main_rel","pal":"fn_1_13BA28","set":"pal_retail_only","similar":{"mnemonic_ratio":0.835,"usa":"fn_1_13B24C"},"usa":null},
 {"class":"unknown","evidence":["fewer than 4 instructions: no masked search"],"fragment":null,"host":{"file":null,"how":"none"},"kind":"code","module":"main_rel","pal":"fn_1_14A878","set":"pal_retail_only","usa":null},
@@ -3098,7 +3099,7 @@
 "listed_without_row":{"asm/unit":13,"collapsed/fragment":368,"collapsed/unit":2820,"data/fragment":4,"tu_split/fragment":609,"tu_split/unit":1269,"tu_whole/unit":304,"unit/fragment":82,"unit/unit":165},
 "pairing":{"by_verdict":{"candidate":2,"kept":73,"repaired":2,"split":2},"pair_candidates":24,"pair_candidates_used_by_a_row":7,"suspect_name_pairs":79},
 "pal_listed_only":{"data/pal_only":816,"total":816},
-"pal_retail_only":{"code/differs":3,"code/identical":1,"code/pal_only":49,"code/unknown":153,"total":206},
+"pal_retail_only":{"code/differs":3,"code/identical":1,"code/pal_only":49,"code/unknown":154,"total":207},
 "tu_whole_listed":{"code/differs":31,"code/equivalent":7,"code/equivalent_initial":7,"code/identical":640,"code/unknown":295,"total":980},
 "twin_unlisted":{"code/differs":235,"code/reviewed":5,"total":240},
 "usa_unlisted":{"code/differs":277,"code/equivalent":47,"code/equivalent_initial":34,"code/identical":132,"code/reviewed":39,"code/unknown":43,"data/unknown":312,"total":884}
@@ -3378,7 +3379,7 @@
 "customize":{"pairs_judged":203,"real":17},
 "interview":{"pairs_judged":57,"real":8},
 "main":{"pairs_judged":1744,"real":142},
-"main_rel":{"pairs_judged":2415,"real":40},
+"main_rel":{"pairs_judged":2414,"real":40},
 "movie":{"pairs_judged":13,"real":0},
 "movie_module":{"pairs_judged":646,"real":0},
 "option":{"pairs_judged":45,"real":5},

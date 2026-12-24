@@ -192,17 +192,25 @@ extern SoundHandles *lbl_1_bss_6EAD0;
 typedef struct { u32 unk_0; u8 pad_4[0xE]; } SoundFlags;
 extern SoundFlags lbl_1_bss_6EAB4;
 
+#ifndef VERSION_GFZJ01
 const GXColor black = {0, 0, 0, 0};
 
 u8 lbl_7_bss_1960 = 0;
+#endif
 StoryCourse *lbl_7_bss_1964 = NULL;
 u8 lbl_7_bss_1968 = 0;
 u32 lbl_7_bss_196C = 0;
+#ifdef VERSION_GFZJ01 /* the Japanese version has one screen fade of a fixed colour instead of two */
+u8 lbl_7_bss_1978;
+f32 lbl_7_bss_197C;
+f32 lbl_7_bss_1984;
+#else
 GXColor lbl_7_bss_1970[2];
 u8 lbl_7_bss_1978[2];
 f32 lbl_7_bss_197C[2];
 f32 lbl_7_bss_1984[2];
 u8 lbl_7_bss_198C;
+#endif
 StoryTrigger *lbl_7_bss_1990;
 u8 lbl_7_bss_1994;
 u8 lbl_7_bss_1995;
@@ -224,7 +232,9 @@ u8 lbl_7_bss_1A70;
 
 /* fzgx:begin fn_7_4108 */
 void fn_7_4108(StoryContext *context, StoryTrigger *triggers, StoryCourse *course) {
+#ifndef VERSION_GFZJ01
     GXColor colors[2];
+#endif
     u32 *p;
     u8 i;
 
@@ -247,6 +257,10 @@ void fn_7_4108(StoryContext *context, StoryTrigger *triggers, StoryCourse *cours
     lbl_7_bss_1964 = course;
     lbl_7_bss_1968 = 0;
     lbl_7_bss_196C = 0;
+#ifdef VERSION_GFZJ01
+    lbl_7_bss_1978 = 0;
+    lbl_7_bss_197C = lbl_7_bss_1984 = 0.0f;
+#else
     lbl_7_bss_1960 = 0;
     colors[1] = colors[0] = black;
     for (i = 0; i < 2; i++) {
@@ -255,6 +269,7 @@ void fn_7_4108(StoryContext *context, StoryTrigger *triggers, StoryCourse *cours
         lbl_7_bss_197C[i] = lbl_7_bss_1984[i] = 0.0f;
     }
     lbl_7_bss_198C = 0;
+#endif
     lbl_7_bss_1990 = triggers;
 }
 /* fzgx:end fn_7_4108 */
@@ -276,7 +291,9 @@ void fn_7_41FC(StoryContext *context) {
     u32 i;
     u32 n;
     s32 ok;
+#ifndef VERSION_GFZJ01
     u8 k;
+#endif
 
     t = lbl_7_bss_1990;
     timer = context->timers;
@@ -334,16 +351,44 @@ void fn_7_41FC(StoryContext *context) {
             }
         }
     }
+#ifdef VERSION_GFZJ01
+    if (lbl_7_bss_1978) {
+        lbl_7_bss_197C += lbl_7_bss_1984;
+        lbl_7_bss_197C = clamp01(lbl_7_bss_197C);
+    }
+#else
     for (k = 0; k < 2; k++) {
         if (lbl_7_bss_1978[k]) {
             lbl_7_bss_197C[k] += lbl_7_bss_1984[k];
             lbl_7_bss_197C[k] = clamp01(lbl_7_bss_197C[k]);
         }
     }
+#endif
 }
 /* fzgx:end fn_7_41FC */
 
 /* fzgx:begin fn_7_44DC */
+#ifdef VERSION_GFZJ01
+void fn_7_44DC(void) {
+    FontDrawPacket packet;
+
+    if (lbl_7_bss_1978 != 0) {
+        static const GXColor black = {0, 0, 0, 0};
+
+        packet = lbl_1_rodata_26F8;
+        packet.image = 18;
+        packet.x = 0.0f;
+        packet.y = 0.0f;
+        packet.z = 300.0f;
+        packet.flags = 5;
+        packet.scale_x *= 640.0f / fn_1_48690(18);
+        packet.scale_y *= 480.0f / fn_1_48690(18);
+        *(GXColor *)packet.color = black;
+        packet.alpha = lbl_7_bss_197C;
+        fn_1_4F734(&packet);
+    }
+}
+#else
 void fn_7_44DC(void) {
     FontDrawPacket packet;
     u8 i;
@@ -364,6 +409,7 @@ void fn_7_44DC(void) {
         }
     }
 }
+#endif
 /* fzgx:end fn_7_44DC */
 
 /* fzgx:begin fn_7_4648 */
@@ -761,8 +807,10 @@ void fn_7_4FD0(StoryContext *arg0,StoryTrigger *arg1) {
     sptr index;
     s32 value;
     s32 extra;
+#ifndef VERSION_GFZJ01
     if ((fn_1_4C10()!=0 && fn_1_4CAC()==0) || fn_1_40F44()!=0)
         lbl_7_bss_198C=1;
+#endif
     switch (arg1->opcode) {
     case 0:
         op=arg1->unk_4.i; index=arg1->unk_8.i; value=arg1->unk_C;
@@ -987,10 +1035,17 @@ for(j=first;j<=end;j++) {
         break;
     }
     case 9: {
+#ifdef VERSION_GFZJ01 /* retail hands out the registers in this order in the Japanese version */
+        s32 selector, first, op, value, end;
+        u32 notmask,notvalue;
+        u32 mask;
+        s32 i;
+#else
         s32 selector, first, value, op, end;
         u32 notmask,notvalue;
         s32 i;
         u32 mask;
+#endif
         selector=arg1->unk_4.i; op=arg1->unk_8.i; value=arg1->unk_C;
         if(selector==99) {end=lbl_7_bss_1998-1;first=0;}
         else if(selector==98) {end=lbl_7_bss_1998-1;first=1;}
@@ -1010,10 +1065,17 @@ for(j=first;j<=end;j++) {
         break;
     }
     case 10: {
+#ifdef VERSION_GFZJ01 /* retail hands out the registers in this order in the Japanese version */
+        s32 selector, first, op, value, end;
+        u32 notmask,notvalue;
+        u32 mask;
+        s32 i;
+#else
         s32 selector, first, value, op, end;
         u32 notmask,notvalue;
         s32 i;
         u32 mask;
+#endif
         selector=arg1->unk_4.i; op=arg1->unk_8.i; value=arg1->unk_C;
         if(selector==99) {end=lbl_7_bss_1998-1;first=0;}
         else if(selector==98) {end=lbl_7_bss_1998-1;first=1;}
@@ -1173,16 +1235,50 @@ for(i=first;i<=end;i++) {
         if(extra==0) handle=(uptr)lbl_1_bss_6EAD0->unk_0;
         else handle=(uptr)lbl_1_bss_6EAD0->unk_4;
         switch(op) {
+#ifdef VERSION_GFZJ01
+        case 0:
+            fn_1_A2D84(value);
+            break;
+        case 1:
+            fn_1_A1588((void *)handle,(u8)value);
+            break;
+#else
         case 0:
             if(!lbl_7_bss_198C && !fn_1_3F1AC()) fn_1_A2D84(value);
             break;
         case 1:
             if(!lbl_7_bss_198C && !fn_1_3F1AC()) fn_1_A1588((void *)handle,(u8)value);
             break;
+#endif
         case 2: lbl_1_bss_6EAB4.unk_0|=value;break;
         }
         break;
     }
+#ifdef VERSION_GFZJ01
+    case 23: {
+        s32 op;
+        f32 amount;
+        op=arg1->unk_4.i;amount=arg1->unk_14;
+        switch(op) {
+        case 0:
+            lbl_7_bss_1978=0;
+            lbl_7_bss_1984=0.0f;
+            lbl_7_bss_197C=0.0f;
+            break;
+        case 1:
+            lbl_7_bss_1978=2;
+            lbl_7_bss_197C=0.0f;
+            lbl_7_bss_1984=amount;
+            break;
+        case 2:
+            lbl_7_bss_1978=1;
+            lbl_7_bss_197C=1.0f;
+            lbl_7_bss_1984=-amount;
+            break;
+        }
+        break;
+    }
+#else
     case 23: {
         s32 op;
         f32 amount;
@@ -1238,9 +1334,12 @@ for(i=first;i<=end;i++) {
         if(lbl_7_bss_1960>=2) lbl_7_bss_1960--;
         break;
     }
+#endif
     case 24: *(s16 *)(lbl_1_bss_8B3A0 + 8)=arg1->unk_4.i;break;
     }
+#ifndef VERSION_GFZJ01
     if(lbl_7_bss_198C) lbl_1_bss_6F23C&=~1;
+#endif
 }
 #pragma opt_dead_assignments reset
 /* fzgx:end fn_7_4FD0 */

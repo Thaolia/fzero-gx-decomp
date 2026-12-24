@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "mmu_addr.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
@@ -318,11 +319,15 @@ void fn_1_FA1D8(u32 arg0, u32 arg1, SplineTimeTable *table) {
         table->entries[i].unk1D = 0xFF;
         table->entries[i].unk1E = 0xFF;
         table->entries[i].unk1F = 0xFF;
+#if VERSION == VERSION_JPN
+        strncpy(table->entries[i].name, lbl_1_data_3EDC0[i], 16);
+#else
         if (lbl_801A66B4 == 5) {
             strncpy(table->entries[i].name, lbl_1_data_3EDC0[i], 16);
         } else {
             strncpy(table->entries[i].name, lbl_1_data_3EEA4[i], 16);
         }
+#endif
         sec0++;
         if (sec0 >= 60) {
             min0++;

@@ -2434,6 +2434,48 @@
    "note": "archive.c before 818ad51f (M-177): the archive branch of fn_1_12A7C4 copies `size` bytes out of the member fn_8006A998 returns without looking at fn_8006A9AC; HEAD compares `length < size` and keeps the row as info (bounded). The scan is the whole tree (a pointer reaches a copy through callers), --only narrows the rows"
   },
   {
+   "id": "countread-M178",
+   "tool": "countread",
+   "class": 80,
+   "request": "M-178",
+   "fix": "3846619f",
+   "files": [
+    "src/rel/main_rel/avline.c"
+   ],
+   "args": [
+    "--only",
+    "src/rel/main_rel/effect.c",
+    "--no-triage"
+   ],
+   "keys": [
+    "^countread\\|S-count-read\\|src/rel/main_rel/effect\\.c\\|fn_1_59EE4\\|\\(med\\) `fn_1_581AC#2` `verts`"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "avline.c before 3846619f (M-178): fn_1_581AC copies sizeof(verts) (16 vertices) through fn_80008BA8 out of the 12-entry stack array of effect.c's fn_1_59EE4; HEAD copies `count < 16 ? count * sizeof(AvVertex) : sizeof(verts)`, which the count of 12 at the call bounds. The scan is the whole tree (the extent is read from the callee's definition), --only narrows the rows"
+  },
+  {
+   "id": "countread-DCFA4",
+   "tool": "countread",
+   "class": 80,
+   "request": "r910",
+   "fix": "PENDING",
+   "files": [
+    "src/rel/main_rel/phys.c"
+   ],
+   "args": [
+    "--only",
+    "src/rel/main_rel/phys.c",
+    "--no-triage"
+   ],
+   "keys": [
+    "^countread\\|S-count-read\\|src/rel/main_rel/phys\\.c\\|fn_1_DCFA4\\|\\(med\\) `fn_1_57810#1` `screen1`"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "phys.c before the r910 fix: fn_1_DCFA4 hands &screen1 to fn_1_57810 with a count of 2, so the callee's walked pointer reads 24 bytes of a 12-byte local (retail's frame has screen2 there, the host's need not)"
+  },
+  {
    "id": "flagbits-P5",
    "tool": "flagbits",
    "class": 75,

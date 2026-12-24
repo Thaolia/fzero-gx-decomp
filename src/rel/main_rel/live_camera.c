@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_f64_words.h"
 #include "dolphin/os/OSThread.h"
 #include "rel/main_rel/globals.h"
@@ -31,7 +32,14 @@
 #endif
 /* The file-name strings that fn_1_F6A8 and fn_1_12620 address as lbl_1_data_43B8 + offset are in
  * lbl_1_data_4568 (+0x28 is lbl_1_data_43B8 + 0x1D8). */
+#if VERSION == VERSION_JPN /* GFZJ01: "GAMECAMERA MODE\n" is one word longer, what follows 0x250 moves down. Retail layout only: the host
+ * reads lbl_1_data_4568, whose one definition has the GFZE01 strings and offsets. */
+#define LIVECAM_SHIFT(offset) ((offset) >= 0x250 ? 4 : 0)
+#define LIVECAM_STR(access, offset) \
+    FZGX_RUN_ADDR((access) + LIVECAM_SHIFT(offset), lbl_1_data_4568.at_28 + ((offset) - 0x1D8))
+#else
 #define LIVECAM_STR(access, offset) FZGX_RUN_ADDR(access, lbl_1_data_4568.at_28 + ((offset) - 0x1D8))
+#endif
 
 
 
@@ -1881,9 +1889,15 @@ char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_80[4] = "]";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_84[4] = "[";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_88[8] = "\t\n\v\f\r";
 #endif
+#if VERSION == VERSION_JPN
+char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_90[20] = "GAMECAMERA MODE\n";
+char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_A0[24] = "LIVE WITH GAME MODE\n";
+char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_B8[16] = "SELECT MODE\n";
+#else
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_90[16] = "GAME CAMERA\n";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_A0[24] = "LIVE WITH GAME CAMERA\n";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_B8[16] = "SELECT CAMERA\n";
+#endif
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_C8[4] = "%s\n";
 char fn_1_F3D0__lbl_1_data_4568__fzgx_offset_CC[4] = "%4d";
 #ifdef __MWERKS__
@@ -2037,7 +2051,7 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
         fn_1_4AE0C(fn_1_F3D0__lbl_1_data_4568__fzgx_offset_CC, value);
 
         packet1 = lbl_1_rodata_26F8;
-        packet1.image = (lbl_1_bss_960 == 12) ? 0x9601 : 0x9401;
+        packet1.image = (lbl_1_bss_960 == 12) ? VERSION_SELECT(0x9601, 0x9601, 0x9606) : 0x9401;
         packet1.x = ro->unk_8C;
         packet1.y = ro->unk_90;
         packet1.alpha = alpha;
@@ -2046,7 +2060,7 @@ void fn_1_F3D0(fn_1_F3D0_Arg *arg) {
 
         alpha = fn_1_F3D0__fn_1_F3D0_fzgx_obj_lbl_1_bss_1160[2];
         packet2 = lbl_1_rodata_26F8;
-        packet2.image = (lbl_1_bss_960 == 12) ? 0x9602 : 0x941F;
+        packet2.image = (lbl_1_bss_960 == 12) ? VERSION_SELECT(0x9602, 0x9602, 0x9601) : VERSION_SELECT(0x941F, 0x941F, 0x945A);
         fn_1_520A0();
         fn_1_52070(0x220);
         packet2.x = ro->unk_94;
@@ -2439,7 +2453,11 @@ void fn_1_10138(void *cam) {
     obj = lbl_1_bss_17C4.unk_0;
     i = 0;
     while (i < count) {
+#if VERSION == VERSION_JPN /* GFZJ01 takes the frame count as it is */
+        lbl_1_bss_17B0 += obj->unk_0;
+#else
         lbl_1_bss_17B0 += fn_80008E30(obj->unk_0);
+#endif
         i++;
         obj++;
     }
@@ -2465,7 +2483,11 @@ void fn_1_101D0(Fn_1_101D0_State *self) {
         self->unk_10++;
         off = self->unk_10 * 0x54;
         if (self->unk_10 < count) {
+#if VERSION == VERSION_JPN /* GFZJ01 takes the frame count as it is */
+            self->unk_64 = *(u32 *)((u8 *)base + off);
+#else
             self->unk_64 = fn_80008E30(*(u32 *)((u8 *)base + off));
+#endif
             self->unk_12 = 5;
             self->unk_14 = self->unk_10;
             self->unk_6 = 0;

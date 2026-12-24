@@ -246,7 +246,6 @@ def evaluate(results, sizes_all):
     for res in results:
         for rid, (v, rv) in res["embeds"].items():
             emb[rid] = (v, rv)
-    check_text = None
     for rid, (v, rv) in sorted(emb.items()):
         if rv is None:
             continue
@@ -269,11 +268,8 @@ def evaluate(results, sizes_all):
                 continue
             tagged = [m for m in moved if FILLER.match(m[0] or "_") or (
                 HEXNAME.match(m[0] or "") and int(HEXNAME.match(m[0]).group(1), 16) == mr[mh.index(m)][1])]
-            if check_text is None:
-                check_text = tree_text()
             sname = v["name"]
-            checked = re.search(r"(?:CHECK_OFFSET|CHECK_SIZE|LAYOUT_OFFSETOF|LAYOUT_SIZEOF|CHECK_OFFSET_FIXED)\(\s*"
-                                + re.escape(sname) + r"\b", check_text) is not None
+            checked = layout_checked(sname)
             rank = "MEDIUM" if tagged and not checked else "INFO"
             findings.append(dict(cls="E-embed", rank=rank, file=v["file"], line=v["line"], fn="", sym=sname + "." + name,
                                  type=kd["erid"].split(":", 1)[1], lib=True,
@@ -300,6 +296,17 @@ def evaluate(results, sizes_all):
 
 
 _TREE = {}
+LAYOUT_MACRO = r"(?:CHECK_OFFSET|CHECK_SIZE|LAYOUT_OFFSETOF|LAYOUT_SIZEOF|CHECK_OFFSET_FIXED)\(\s*"
+
+
+def layout_checked(name):
+    """Is the record `name` the argument of a layout check somewhere in the tree? The checked names are collected once: a search of the
+    whole tree per record was half of a run."""
+    if not re.fullmatch(r"\w+", name):
+        return re.search(LAYOUT_MACRO + re.escape(name) + r"\b", tree_text()) is not None
+    if "checked" not in _TREE:
+        _TREE["checked"] = set(re.findall(LAYOUT_MACRO + r"(\w+)", tree_text()))
+    return name in _TREE["checked"]
 
 
 def tree_text():

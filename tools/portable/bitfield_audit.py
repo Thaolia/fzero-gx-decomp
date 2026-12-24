@@ -505,16 +505,44 @@ def mask_uses(name, skip):
             if rx.search(ln) and MASKRX.search(ln) and not ln.lstrip().startswith(("extern", "//", "/*")) and (rel, i) not in skip]
 
 
+ALIAS = re.compile(r"^\s*typedef\s+(?:struct\s+|union\s+)?(\w+)\s+(\w+)\s*;")
+QUALIFIER = re.compile(r"\b(?:extern|static|const|volatile|struct|union)\b")
+
+
+def spelled(type_text, lines):
+    """the type name of a declaration without qualifiers and array bounds, a `typedef A B;` of the declaring file followed to A"""
+    t = " ".join(QUALIFIER.sub(" ", type_text.split("[")[0]).split())
+    aliases = {m.group(2): m.group(1) for m in map(ALIAS.match, lines) if m}
+    seen = set()
+    while t in aliases and t not in seen:
+        seen.add(t)
+        t = aliases[t]
+    return t
+
+
+def defines(lines, name):
+    """does the file define the type `name` itself (`} name;` of a typedef, `struct name {`)? Two files may then mean two layouts."""
+    rx = re.compile(r"\}\s*%s\s*;|\b(?:struct|union)\s+%s\s*(?:\{|$)" % (re.escape(name), re.escape(name)))
+    return any(map(rx.search, lines))
+
+
 def decl_clashes(g, names):
-    """declarations of a BF-typed global in other files whose type does not mention the record"""
+    """declarations of a BF-typed global in other files whose type does not mention the record. A declaration of the same type
+    of a shared header (`FILE __files[4]`, or `AnsiFile __files[4]` with `typedef FILE AnsiFile;`: the record is a member of FILE, the
+    type name does not mention it) is not one (r910: every file that declared __files raised a HIGH row against every other); a
+    type name that one of the two files defines for itself stays a clash."""
     rx = re.compile(r"^\s*(?:extern\s+)?([A-Za-z_][\w \t\*]*?)\s*\b%s\b\s*(?:\[[^\]]*\])*\s*(?:;|=)" % re.escape(g["name"]))
     out = []
+    mine = next((lines for rel, lines in tree() if rel == g["file"]), [])
+    own = spelled(g["type"], mine)
+    private = defines(mine, own)
     for rel, lines in tree():
         if rel == g["file"]:
             continue
         for i, ln in enumerate(lines, 1):
             m = rx.match(ln)
-            if m and m.group(1).split()[0] not in KEYWORDS and not any(nm and nm in m.group(1) for nm in names):
+            if m and m.group(1).split()[0] not in KEYWORDS and not any(nm and nm in m.group(1) for nm in names) \
+                    and (private or spelled(m.group(1), lines) != own or defines(lines, own)):
                 out.append("%s:%d `%s`" % (rel, i, ln.strip()[:70]))
     return out
 

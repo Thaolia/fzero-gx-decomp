@@ -278,7 +278,8 @@ def slotted(fn):
 
 def _record_stat(kind, detail=""):
     """One line `kind<TAB>detail` appended to FZGX_SCAN_STATS (auditall.py's per-audit cache report): hit, none (no entry),
-    env (scripts, flags or command line changed), dep (a file the parse read changed: the path), off (cache disabled); and `done` for each
+    env (scripts, flags or command line changed), dep (a file the parse read changed: the path), off (cache disabled); a hit read from the
+    original checkout of a work copy has the detail `origin:FILE`; and `done` for each
     file that was parsed and extracted (auditall.py reads the file's age as the audit's progress: a cold run is long, not stuck)."""
     f = os.environ.get("FZGX_SCAN_STATS")
     if not f:
@@ -443,22 +444,102 @@ def _scan_cache_name(fn, path, options, salt):
                          .hexdigest()[:24] + ".pkl")
 
 
-def _scan_cache_load(fn, path, options, salt, env, memo=None):
+def _scan_cache_load(fn, path, options, salt, env, memo=None, job=None, shared=None):
     """(result or None, why, deps to store): why is "hit", "none" (no usable entry), "env" or "dep:<path>"; deps to store is not
-    None when the entry is valid by content only (its mtimes are stale: store it again)."""
+    None when the entry is valid by content only (its mtimes are stale: store it again). `job` (job_cached, `shared` its module
+    path) names the entry instead of `path`.
+
+    An entry written by the same code with `--regional` present or absent is usable (the flag only chooses the files). In a work
+    copy (mkworkcopy.sh writes the original's root in .fzgx/workcopy; FZGX_SCAN_ORIGIN=ROOT overrides it, 0 turns this off)
+    a miss is looked up in the original's scan cache too, READ ONLY ("hit:origin"): the name, the env, the dependencies and the
+    result carry absolute paths, which are rewritten between the two roots, and every dependency is checked against the files of
+    THIS copy, so an entry is used only where the copy's text is the text it was made from. Without it each new copy parsed the
+    whole tree again, over the audit budget of portcheck.py."""
+    import hashlib
+    import io
     import pickle
-    try:
-        e = pickle.loads(_scan_cache_name(fn, path, options, salt).read_bytes())
-        if e["env"] != env:
-            return None, "env", None
-        status, fresh, bad = _deps_check(e["deps"], {} if memo is None else memo)
-        if status != "ok":
-            return None, "dep:" + str(bad), None
-        return e["result"], "hit", fresh
-    except FileNotFoundError:
-        return None, "none", None
-    except (OSError, ValueError, KeyError, EOFError, pickle.UnpicklingError, AttributeError, ImportError):
-        return None, "none", None
+
+    def moved(obj, old, new):
+        """`obj` with the root `old` of every string replaced by `new`; containers and classes go through pickle."""
+        class Out(pickle.Pickler):
+            def persistent_id(self, o):
+                if type(o) is str and old in o:
+                    return new if o == old else o.replace(old + "/", new + "/")
+                return None
+
+        class In(pickle.Unpickler):
+            def persistent_load(self, pid):
+                return pid
+        buf = io.BytesIO()
+        Out(buf, pickle.HIGHEST_PROTOCOL).dump(obj)
+        buf.seek(0)
+        return In(buf).load()
+
+    def envs(there, out):
+        """the env fingerprints an entry may carry: this run's, with `--regional` present and absent, computed with the paths of
+        the checkout that wrote it (_scan_env, or the function an audit's scan module put in its place, reads ARGS and argv).
+        Once per run: a fingerprint reads the scripts again."""
+        argv, args = sys.argv[:], ARGS[:]
+        key = (there, shared, str(salt), tuple(argv), tuple(args))
+        known = _worker.setdefault("envs", {})
+        if key not in known:
+            bare = [a for a in argv if a != "--regional"]
+            try:
+                if there is not None:
+                    ARGS[:] = out(args)
+                known[key] = set()
+                for v in ((argv,) if shared else (argv, bare, bare + ["--regional"])):
+                    sys.argv[:] = v
+                    known[key].add(_scan_env(out(salt), shared))
+            finally:
+                sys.argv[:] = argv
+                ARGS[:] = args
+        return known[key]
+
+    def lookup(cache, here, there):
+        """the entry of `cache`, written by a checkout at `there` (None: here)"""
+        def out(obj):
+            return obj if there is None or here not in repr(obj) else moved(obj, here, there)
+        if job is None:
+            name = _scan_cache_name(fn, out(path), options, out(salt)).name
+        else:
+            key = (_fn_tag(fn)[:2] if shared else _fn_tag(fn), out(job), str(out(salt)))
+            name = hashlib.sha1(repr(key).encode()).hexdigest()[:24] + ".pkl"
+        try:
+            e = pickle.loads((cache / name).read_bytes())
+            if not (there is None and e["env"] == env) and e["env"] not in envs(there, out):
+                return None, "env", None
+            deps, result = e["deps"], e["result"]
+            if there is not None:
+                deps = moved(deps, there, here)
+            status, fresh, bad = _deps_check(deps, {} if memo is None else memo)
+            if status != "ok":
+                return None, "dep:" + str(bad), None
+            if there is not None:
+                return moved(result, there, here), "hit:origin", None     # never written back into the original
+            return result, "hit", fresh
+        except FileNotFoundError:
+            return None, "none", None
+        except (OSError, ValueError, KeyError, EOFError, pickle.UnpicklingError, AttributeError, ImportError):
+            return None, "none", None
+
+    here = str(ROOT)
+    res = lookup(SCAN_CACHE, here, None)
+    if res[1] == "hit":
+        return res
+    origin = os.environ.get("FZGX_SCAN_ORIGIN")
+    if origin is None:
+        try:
+            origin = (ROOT / ".fzgx/workcopy").read_text().strip()
+        except OSError:
+            origin = ""
+    if origin in ("", "0") or str(Path(origin).resolve()) == here:
+        return res
+    origin = str(Path(origin).resolve())
+    other = lookup(Path(origin) / ".fzgx/portable/scan_cache", here, origin)
+    if other[1] == "hit:origin":
+        return other
+    return res if res[1] != "none" else other
 
 
 def _cacheable(res):
@@ -506,11 +587,11 @@ def scan(files, per_file, options=0, label="files", cache=False, salt=""):
     if cache:
         for f in files:
             r, why, fresh = _scan_cache_load(per_file, f, options, salt, env, memo)
-            if why == "hit":
+            if why.startswith("hit"):
                 hits[f] = r
                 if fresh is not None:
                     refresh[f] = fresh
-            _record_stat(why.split(":")[0], why[4:] if why.startswith("dep:") else f)
+            _record_stat(why.split(":")[0], why[4:] if why.startswith("dep:") else ("origin:" + f if why == "hit:origin" else f))
     todo = [f for f in files if f not in hits]
     work = [(per_file, f, options, cache) for f in todo]
     if jobs <= 1 or not work:
@@ -576,19 +657,6 @@ def job_cached(fn, salt="", shared=False):
     mod = sys.modules.get(fn.__module__)
     src = (str(Path(getattr(mod, "__file__", None) or fn.__module__).resolve()) if shared else None)
 
-    def lookup(name, env):
-        why, e, fresh = "none", None, None
-        try:
-            e = pickle.loads(name.read_bytes())
-            if e["env"] != env:
-                why = "env"
-            else:
-                status, fresh, bad = _deps_check(e["deps"], state["memo"])
-                why = "hit" if status == "ok" else "dep:" + str(bad)
-        except (OSError, ValueError, KeyError, EOFError, pickle.UnpicklingError, AttributeError, ImportError):
-            pass
-        return why, e, fresh
-
     @functools.wraps(fn)
     def wrapper(job):
         if "--no-scan-cache" in sys.argv or "--rev" in sys.argv or os.environ.get("FZGX_SCAN_CACHE") == "0":
@@ -600,29 +668,32 @@ def job_cached(fn, salt="", shared=False):
         env = state["env"]
         tag = _fn_tag(fn)[:2] if shared else _fn_tag(fn)
         name = SCAN_CACHE / (hashlib.sha1(repr((tag, job, str(salt))).encode()).hexdigest()[:24] + ".pkl")
-        why, e, fresh = lookup(name, env)
+        def lookup():
+            return _scan_cache_load(fn, None, 0, salt, env, state["memo"], job=job, shared=src)
+        res, why, fresh = lookup()
         lock = None
-        if why != "hit" and shared:
+        if not why.startswith("hit") and shared:
             try:
                 import fcntl
                 (SCAN_CACHE / "locks").mkdir(parents=True, exist_ok=True)
                 lock = os.open(SCAN_CACHE / "locks" / (name.stem + ".lock"), os.O_RDWR | os.O_CREAT, 0o600)
                 fcntl.flock(lock, fcntl.LOCK_EX)         # released when the descriptor is closed (or the process dies)
-                why, e, fresh = lookup(name, env)        # another audit may have extracted it meanwhile: a hit, not a parse
+                res, why, fresh = lookup()               # another audit may have extracted it meanwhile: a hit, not a parse
             except OSError:
                 lock = None
-        _record_stat(why.split(":")[0], why[4:] if why.startswith("dep:") else str(job[1] if len(job) > 1 else job)[:200])
+        detail = str(job[1] if len(job) > 1 else job)[:200]
+        _record_stat(why.split(":")[0], why[4:] if why.startswith("dep:") else ("origin:" + detail if why == "hit:origin" else detail))
         try:
-            if why == "hit":
+            if why.startswith("hit"):
                 if fresh is not None:
                     try:
                         tmp = name.with_suffix(f".{os.getpid()}.tmp")
-                        tmp.write_bytes(pickle.dumps({"env": env, "deps": fresh, "result": e["result"]},
+                        tmp.write_bytes(pickle.dumps({"env": env, "deps": fresh, "result": res},
                                                      protocol=pickle.HIGHEST_PROTOCOL))
                         os.replace(tmp, name)
                     except (OSError, pickle.PicklingError):
                         pass
-                return e["result"]
+                return res
             import time
             with cpu_slot():
                 t0 = time.time_ns()

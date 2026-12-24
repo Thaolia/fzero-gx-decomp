@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_ppcfp_expr.h"
 #include "gcmf_be.h"
 #include "rel/main_rel/coli_course.h"
@@ -6547,7 +6548,11 @@ void fn_1_9DB04(void) {
             lbl_1_data_2A7E0.unk_74 = 0;
         }
         angle = (s16)(fn_1_9E14C(5, lbl_1_data_2CCBC, x) * fn_1_9D77C__fzgx_pool_lbl_1_rodata_4210__fzgx_offset_28);
+#if VERSION == VERSION_JPN /* GFZJ01 does not ask fn_1_3FC48 */
+        if (fn_1_9D77C__fzgx_pool_lbl_1_rodata_4260__fzgx_offset_28 == x && (s16)fn_1_3F0C8() == 0x28) {
+#else
         if (fn_1_9D77C__fzgx_pool_lbl_1_rodata_4260__fzgx_offset_28 == x && (s16)fn_1_3F0C8() == 0x28 && fn_1_3FC48() == 0) {
+#endif
             fn_1_A2D84(0xa9091700);
         }
     } else {

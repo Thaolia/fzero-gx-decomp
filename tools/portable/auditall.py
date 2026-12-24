@@ -1593,6 +1593,26 @@ DEPS["filecopy"] = ["filecopy_triage.json"]
 REGIONAL.add("filecopy")
 ORDER.insert(ORDER.index("usalabel") + 1, "filecopy")
 
+
+def ad_countread(d):
+    """countread_audit.py (class 80, M-178, r910): a callee reaches more bytes behind a pointer than the local handed in holds, the count coming from a `sizeof`, a loop
+    bound or an argument of the call. key = S-count-read|S-count-write, file, function, `callee#argi local` (`loop local` for a loop of the function itself); no line numbers,
+    no byte counts. write = high, read = med; a row of countread_triage.json is info, `(triaged)` in the key."""
+    out = []
+    for r in d:
+        head = "`%s#%d` `%s`" % (r["callee"], r["argi"], r["local"]) if r["callee"] else "loop `%s`" % r["local"]
+        rank = "triaged" if r.get("why") else "high" if r["cls"] == "S-count-write" else "med"
+        out.append(F(r["cls"], r["file"], r["fn"], _tri_msg(rank, head, "%s of %s bytes [%s]" % (r["ext"], r["avail"], r["via"])), _TRI_SEV[rank], r.get("line")))
+    return out
+
+
+TOOLS["countread"] = ("countread_audit.py", [], ad_countread, None)
+DEPS["countread"] = ["countread_triage.json", "stack_audit.py"]
+REGIONAL.add("countread")
+ORDER.insert(ORDER.index("usalabel") + 1, "countread")      # ~10 min cold with --regional, two workers on a loaded machine
+_KEY_RULES.append(({"countread"}, re.compile(r"^S-count-"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("countread", r"^S-count-", r"\s*<-.*$", ""))
+
 # --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
 # (tool, class regex, file regex, severity or None, verdict, reason)
 _R130 = "666ade49 (r130): byteorder/evalorder/stack leftovers cleared with evidence"

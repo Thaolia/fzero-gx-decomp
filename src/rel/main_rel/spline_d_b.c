@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "mmu_addr.h"
 #include "fzgx_layout.h"
 #include "layout_check.h"
@@ -238,7 +239,9 @@ void fn_1_F7A20(void) {
 	((u8 *)lbl_1_bss_84420)[0] = 0x7C;
 	((u8 *)lbl_1_bss_84420)[8] = 1;
 	fn_1_FA4D4();
+#if VERSION != VERSION_JPN
 	fn_1_FA61C();
+#endif
 }
 /* fzgx:end fn_1_F7A20 */
 
@@ -1311,8 +1314,13 @@ u32 fn_1_F9EB0(u8 arg0, u8 arg1) {
 /* fzgx:begin fn_1_F9EE4 */
 // Reset one spline slot and clear its working buffer.
 void fn_1_F9EE4(s32 arg0) {
+#if VERSION == VERSION_JPN
+    /* GFZJ01 only clears the slot's 16-bit counter; the slots are 0x30 bytes, the first one at +0x66 */
+    ((struct SplineSlotCount { u16 count; u8 pad_2[0x2E]; } *)((u8 *)&lbl_1_bss_7F0C0 + 0x66))[arg0 & 0xFF].count = 0;
+#else
     *(u16 *)((u8 *)&lbl_1_bss_7F0C0 + ((arg0 & 0xFF) * 0x30) + 0x66) = 0;
     fn_80008BEC((u8 *)&lbl_1_bss_7F0C0 + ((arg0 & 0xFF) * 0x30) + 0x6C, 0, 0x28);
+#endif
 }
 /* fzgx:end fn_1_F9EE4 */
 
@@ -1320,6 +1328,7 @@ void fn_1_F9EE4(s32 arg0) {
 void fn_1_F9F2C(u8 a, u8 b, u8 c, u8 d) {
     s32 index;
 
+#if VERSION != VERSION_JPN
     if (a >= 0x29) {
         return;
     }
@@ -1332,6 +1341,7 @@ void fn_1_F9F2C(u8 a, u8 b, u8 c, u8 d) {
     if (d >= 5) {
         return;
     }
+#endif
 
     index = b * 20 + a * 100 + c * 4 + d;
     lbl_1_bss_7F0C0.pad_25A[0x4956 - 0x25A + index / 8] |= 1 << (index % 8);
@@ -1482,6 +1492,10 @@ u32 fn_1_FA180(u8 arg0, u8 arg1) {
 u32 fn_1_FA1A8(u32 arg0) {
     u32 t0;
     t0 = fn_1_FA69C((s16)arg0);
+#if VERSION == VERSION_JPN
+    return t0;
+#else
     return (((-t0) | t0) >> 31);
+#endif
 }
 /* fzgx:end fn_1_FA1A8 */

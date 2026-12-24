@@ -125,10 +125,20 @@ typedef struct OptionScene {
 } OptionScene;
 
 /* fn_4_4B74 */
+#ifdef VERSION_GFZJ01
+/* JP: one name per item, stored in the item (retail stride 0x24) */
+typedef struct OptionMenuItem {
+    s16 id;
+    char name[34];
+} OptionMenuItem;
+#define OPTION_ITEM_NAME(item) ((item)->name)
+#else
 typedef struct OptionMenuItem {
     s16 id;
     char *name[6];
 } OptionMenuItem;
+#define OPTION_ITEM_NAME(item) ((item)->name[lbl_801A66B4])
+#endif
 
 /* fn_4_4B74 */
 typedef struct OptionLabel {
@@ -1142,8 +1152,8 @@ static void option_draw_menu(OptionMenuItem *rows, u32 count, u8 *index) {
             fn_1_495B0(0x80000000);
             fn_1_49590(0.5f);
         }
-        fn_1_4AE0C(lbl_4_data_1210, entry->name[lbl_801A66B4]);
-        w = fn_1_4B040(entry->name[lbl_801A66B4]);
+        fn_1_4AE0C(lbl_4_data_1210, OPTION_ITEM_NAME(entry));
+        w = fn_1_4B040(OPTION_ITEM_NAME(entry));
         if (w > width) {
             width = w;
         }
@@ -1377,6 +1387,14 @@ OptionMenuItem lbl_4_data_144C[OPTION_MAIN_MENU_COUNT] = {
     {0x4E, {"Memory Card", "Memory Card (Speicherkarte)", "Memory Card (carte m\351moire)", "Memory Card (tarjeta de memoria)", "Memory Card (Scheda Memoria)", "\203\201\203\202\203\212\201[\203J\201[\203h"}},
     {0x4F, {"Screen Mode", "Bildschirmeinstellung", "Affichage", "Pantalla", "Modalit\340 schermo", "\211\346\226\312\203\202\201[\203h"}},
     {0x50, {"Language", "Sprache", "Langue", "Idioma", "Lingua", "\214\276\214\352"}},
+};
+#elif defined(VERSION_GFZJ01)
+#define OPTION_MAIN_MENU_COUNT 3
+#define OPTION_MAIN_MENU_LAST 2
+OptionMenuItem lbl_4_data_144C[3] = {
+    {0x4D, "\203R\203\223\203g\203\215\201[\203\211"},
+    {0x4E, "\203\201\203\202\203\212\201[\203J\201[\203h"},
+    {0x4F, "\211\346\226\312\203\202\201[\203h"},
 };
 #else
 #define OPTION_MAIN_MENU_COUNT 3
@@ -4473,6 +4491,12 @@ OptionMenuItem lbl_4_data_2C58[3] = {
     {0x53, {"Customize", "Extras", "Personnalisation", "Personalizar", "Personalizza", "\203J\203X\203^\203\175\203C\203Y"}},
     {0x52, {"Controller Rumble", "Controller Rumble", "Fonction Vibration", "Funci\363n de vibraci\363n", "Rumble", "\203R\203\223\203g\203\215\201[\203\211\220U\223\256"}},
 };
+#elif defined(VERSION_GFZJ01)
+OptionMenuItem lbl_4_data_2C58[3] = {
+    {0x50, "\203L\203\203\203\212\203u\203\214\201[\203V\203\207\203\223"},
+    {0x52, "\203J\203X\203^\203}\203C\203Y"},
+    {0x51, "\203R\203\223\203g\203\215\201[\203\211\220U\223\256"},
+};
 #else
 OptionMenuItem lbl_4_data_2C58[3] = {
     {0x50, {"Calibration", "", "", "", "", "\203L\203\203\203\212\203u\203\214\201[\203V\203\207\203\223"}},
@@ -4549,6 +4573,11 @@ void fn_4_7D94(void) {
 OptionMenuItem lbl_4_data_2D24[2] = {
     {0x54, {"Manage All Forms of Game Data", "Alle Spiel-Daten verwalten", "G\351rer toutes les donn\351es de jeu", "Reorganizar todo tipo de datos", "Organizza tutti i tipi di dati di gioco", "\212e\216\355\203Z\201[\203u\203f\201[\203^\212\307\227\235"}},
     {0x55, {"Manage Game Data", "Spielstand-Daten verwalten", "Charger/Sauver les donn\351es de jeu", "Cargar/guardar datos del juego", "Salva/Carica dati di gioco", "\203Q\201[\203\200\203f\201[\203^\212\307\227\235"}},
+};
+#elif defined(VERSION_GFZJ01)
+OptionMenuItem lbl_4_data_2D24[2] = {
+    {0x53, "\212e\216\355\203Z\201[\203u\203f\201[\203^\212\307\227\235"},
+    {0x54, "\203Q\201[\203\200\203f\201[\203^\212\307\227\235"},
 };
 #else
 OptionMenuItem lbl_4_data_2D24[2] = {

@@ -925,7 +925,7 @@ void fn_1_48D80(fn_1_48D80_Sprite *sprite) {
         if (sprite->draw != NULL) {
             sprite->draw(sprite, &v0);
         } else {
-            OSPanic("font.c", FONT_LINE(740, 815), "TEXSprPut_Sub : No registration of CALL_BACK.\n");
+            OSPanic("font.c", FONT_LINE(VERSION_SELECT(740, 740, 739), 815), "TEXSprPut_Sub : No registration of CALL_BACK.\n");
         }
     }
 
@@ -1536,7 +1536,10 @@ u32 fn_1_49F08(u32 c, FontState *state, const FontInfo *font) {
     static const FontKern lbl_1_rodata_1100[] = {
         {" ", 0, 13}, {"'", 7, 13}, {"\201A", 1, 11}, {"\201B", 1, 12}, {"\201C", 2, 7}, {"\201D", 2, 7},
         {"\201E", 8, 9}, {"\201L", 8, 9}, {"\201e", 16, 8}, {"\201f", 1, 8}, {"\201g", 13, 11}, {"\201h", 1, 11},
-        {"\201j", 1, 10}, {"\201i", 12, 10}, {"\201|", 6, 14}, {"\202\201", 5, 15}, {"\202\202", 5, 15}, {"\202\203", 5, 15},
+#if VERSION != VERSION_JPN /* GFZJ01: no entry for the full-width brackets and minus */
+        {"\201j", 1, 10}, {"\201i", 12, 10}, {"\201|", 6, 14},
+#endif
+        {"\202\201", 5, 15}, {"\202\202", 5, 15}, {"\202\203", 5, 15},
         {"\202\204", 4, 16}, {"\202\205", 5, 15}, {"\202\206", 7, 11}, {"\202\207", 4, 16}, {"\202\210", 5, 15}, {"\202\211", 9, 7},
         {"\202\212", 6, 10}, {"\202\213", 6, 15}, {"\202\214", 9, 7}, {"\202\215", 3, 20}, {"\202\216", 5, 15}, {"\202\217", 4, 16},
         {"\202\220", 5, 15}, {"\202\221", 4, 16}, {"\202\222", 7, 11}, {"\202\223", 5, 14}, {"\202\224", 7, 11}, {"\202\225", 5, 15},
@@ -2810,7 +2813,7 @@ void fn_1_4B8DC(void)
     tmp_call2 = fn_80006B70(src, &msg);
     if (tmp_call2 == 0) {
         OSReport("dvdopen err %s\n", src);
-        OSPanic("font.c", FONT_LINE(0xA77, 2896), "Stopped...\n");
+        OSPanic("font.c", FONT_LINE(VERSION_SELECT(0xA77, 0xA77, 0xA87), 2896), "Stopped...\n");
     }
 
     size = (fn_80006DE8(&msg) + 0x1F) & ~0x1F;
@@ -2845,7 +2848,7 @@ void fn_1_4BA24(u8 arg0, s32 arg1, void *arg2)
 
     if (arg0 >= 0x2C) {
         OSReport("Type = %d (Max %d)\n", arg0, 0x2C);
-        OSPanic("font.c", FONT_LINE(0xAB4, 2957), "Font Type Error");
+        OSPanic("font.c", FONT_LINE(VERSION_SELECT(0xAB4, 0xAB4, 0xAC4), 2957), "Font Type Error");
     }
 
     len = lbl_1_data_1AEA8[arg0 & 0xFF].tex_size;

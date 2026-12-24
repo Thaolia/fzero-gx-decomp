@@ -207,6 +207,13 @@ def game_flags(port, version, tree, consumer=None):
     return portflags.gcc_flags("aarch64", version, port=port, consumer=consumer) + ["-I", "include", "-I", str(inc)]
 
 
+def compare_flags(port, version, tree):
+    """game_flags for objects whose symbols are compared one by one (dupdef_audit, pal_ownership --defs, pal_differs). -fno-ipa-icf:
+    GCC folds two identical functions of a file into one plus a jump to it, so both files of a pair can hold `b twin` for a function
+    whose bodies differ, and a comparison of that function calls it equal (r900: sound.c fn_1_A1364 / fn_1_A0AA4)."""
+    return game_flags(port, version, tree) + ["-fno-ipa-icf"]
+
+
 def port_flags(port, tree, version):
     """The port's NX_CFLAGS without the warnings: every directory with a header, libnx, the decomp headers."""
     dirs = sorted({str(Path(p).parent) for p in glob.glob(str(port / "src/**/*.h"), recursive=True)})

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 #include "rel/main_rel/memcard_card.h"
 #include "dolphin/gx_wgpipe.h"
 #include "types.h"
@@ -14,10 +15,23 @@
 extern char lbl_10_data_6BD0[9];
 extern char lbl_10_data_6BDC[19];
 
+#ifdef VERSION_GFZJ01
+/* Retail JP keeps the erase dialog in this TU, its strings ahead of the assert ones: six
+ * languages per table, of which only the Japanese one has text. */
+static char *record_erase_question[6] = {"", "", "", "", "",
+    "\202\261\202\314\203R\201[\203X\202\314\203\214\203R\201[\203h\202\360\n\203N\203\212\203A\202\265\202\304\202\340\202\346\202\353\202\265\202\242\202\305\202\267\202\251?"};
+static char *record_erase_yes[6] = {"", "", "", "", "", "\202\315\202\242"};
+static char *record_erase_no[6] = {"", "", "", "", "", "\202\242\202\242\202\246"};
+static char record_erase_format[] = "%s";
+#endif
 
 
 #pragma explicit_zero_data on
+#ifdef VERSION_GFZJ01
+__declspec(section ".data") char lbl_10_data_6BD0[9] __attribute__((aligned(4))) = "record.c";
+#else
 __declspec(section ".data") char lbl_10_data_6BD0[9] __attribute__((aligned(8))) = "record.c";
+#endif
 #pragma explicit_zero_data reset
 
 
@@ -61,7 +75,11 @@ void fn_10_26554(void) {
         fn_80008BA8(p + 4, lbl_1_bss_8B3A0 + 0x8c, 6);
         fn_80008BA8(p + 0xa, lbl_1_bss_8B3A0 + 0xc, 0x80);
         if ((uptr)((p + 0x8a) - (lbl_1_bss_718C0 + 4)) != 0x8a) {
+#ifdef VERSION_GFZJ01
+            OSPanic(lbl_10_data_6BD0, 0x180, lbl_10_data_6BDC);
+#else
             OSPanic(lbl_10_data_6BD0, 0x184, lbl_10_data_6BDC);
+#endif
         }
         fn_1_B7CE4(1, work);
 {
@@ -104,13 +122,33 @@ extern u8 lbl_1_bss_8E51D;
 struct fn_10_266AC_pool {
     u8 pad_0[0x38 - FN_10_266AC_POOL_SKIP];
     f32 unk_38, unk_3C, unk_40, unk_44, unk_48, unk_4C, unk_50;
+#ifdef VERSION_GFZJ01
+    /* no text alpha in JP (unk_60); the dialog's colours and floats sit before unk_A8 */
+    f32 unk_54, unk_58, unk_5C, unk_64, unk_68, unk_6C;
+    u8 pad_6C[0xC];
+    u32 colorFrom, colorTo, colorOn, colorOff, colorOffShadow, colorNo, colorNoShadow, colorOnNo;
+    f32 colorT, yesX, shadow, noX;
+#else
     f32 unk_54, unk_58, unk_5C, unk_60, unk_64, unk_68, unk_6C;
     u8 pad_70[0x38];
+#endif
     u32 unk_A8;
     f32 unk_AC, unk_B0, unk_B4;
+#ifdef VERSION_GFZJ01
+    f32 dialogY;
+#endif
 };
 #ifdef __MWERKS__
 extern struct fn_10_266AC_pool lbl_10_rodata_1D70;
+#elif defined(VERSION_GFZJ01)
+/* The host links the USA data unit, whose pool has one float more and is shorter than this
+   layout: the values retail JP reads, spelled out. */
+static struct fn_10_266AC_pool record_pool_jp = {
+    {0}, 320.0f, 240.0f, 0.1f, 400.0f, 200.0f, 13.0f, 26.0f, 1.5f, 0.75f, 0.09f, -1.0f, 8.0f, 0.0f,
+    {0}, 0, 0, 0, 0, 0, 0, 0, 0, 1.0f, 288.0f, 10.0f, 352.0f, FZGX_BE32_WORD(0xA0U), 640.0f, 480.0f, 220.0f,
+    280.0f
+};
+#define lbl_10_rodata_1D70 record_pool_jp
 #else
 extern const u32 lbl_10_rodata_1D8C[39];
 #define lbl_10_rodata_1D70 (*(struct fn_10_266AC_pool *)lbl_10_rodata_1D8C)
@@ -155,6 +193,57 @@ extern void fn_80074660(u32);
 extern void fn_80074788(u32);
 extern void fn_800747D0(u32, u32, s32, s32, u32, s32, s32);
 extern void fn_80074918(u8, s32, u8);
+
+#ifdef VERSION_GFZJ01
+typedef struct { u8 r, g, b, a; } RecordDialogColor;
+extern RecordDialogColor fn_800081C8(RecordDialogColor, RecordDialogColor, f32);
+extern void fn_1_49514(RecordDialogColor);
+extern void fn_1_49528(RecordDialogColor);
+extern void fn_1_4D4C8(RecordDialogColor, f32, f32);
+extern void fn_1_4D494(void);
+extern void fn_1_4AE0C(const char *, ...);
+#ifdef __MWERKS__
+#define RECORD_COLOR(field, r, g, b) (*(const RecordDialogColor *)&p->field)
+#else
+/* the host reads the pool word by word, so the colours are written out */
+#define RECORD_COLOR(field, r, g, b) ((RecordDialogColor){r, g, b, 0x00})
+#endif
+
+/* the USA build's fn_10_261E4, which retail JP has inline here */
+static inline void record_erase_dialog(const struct fn_10_266AC_pool *p, u8 no) {
+    RecordDialogColor col = fn_800081C8(RECORD_COLOR(colorFrom, 0xA0, 0x50, 0x50),
+                                             RECORD_COLOR(colorTo, 0xA0, 0xA0, 0xA0), p->colorT);
+
+    fn_1_49410();
+    fn_1_4955C(p->unk_58, p->unk_58);
+    fn_1_4954C(p->unk_5C);
+    fn_1_495C8(9);
+    fn_1_496FC(p->yesX, p->dialogY);
+    fn_1_495C8(10);
+    if (!no) {
+        fn_1_4D494();
+        fn_1_49514(RECORD_COLOR(colorOn, 0xFF, 0xFF, 0xFF));
+        fn_1_4AE0C(record_erase_format, record_erase_yes[lbl_801A66B4]);
+        fn_1_4D4C8(col, p->unk_5C, p->shadow);
+    } else {
+        fn_1_49514(RECORD_COLOR(colorOff, 0x70, 0x70, 0x70));
+        fn_1_49528(RECORD_COLOR(colorOffShadow, 0x00, 0x00, 0x00));
+        fn_1_4AE0C(record_erase_format, record_erase_yes[lbl_801A66B4]);
+    }
+    fn_1_496FC(p->noX, p->dialogY);
+    fn_1_495C8(8);
+    if (!no) {
+        fn_1_49514(RECORD_COLOR(colorNo, 0x70, 0x70, 0x70));
+        fn_1_49528(RECORD_COLOR(colorNoShadow, 0x00, 0x00, 0x00));
+        fn_1_4AE0C(record_erase_format, record_erase_no[lbl_801A66B4]);
+    } else {
+        fn_1_4D494();
+        fn_1_49514(RECORD_COLOR(colorOnNo, 0xFF, 0xFF, 0xFF));
+        fn_1_4AE0C(record_erase_format, record_erase_no[lbl_801A66B4]);
+        fn_1_4D4C8(col, p->unk_5C, p->shadow);
+    }
+}
+#endif
 
 void fn_10_266AC(void) {
     FontDrawPacket packet;
@@ -219,6 +308,8 @@ void fn_10_266AC(void) {
         };
         str = (uptr)erase_question_pal[lbl_801A66B4];
     }
+#elif defined(VERSION_GFZJ01)
+    str = (uptr)record_erase_question[lbl_801A66B4];
 #else
     str = (uptr)((u8 **)lbl_10_data_6B2C)[lbl_801A66B4];
 #endif
@@ -227,15 +318,21 @@ void fn_10_266AC(void) {
     fn_1_49410();
     fn_1_4955C(p->unk_58, p->unk_58);
     fn_1_4954C(p->unk_5C);
+#ifndef VERSION_GFZJ01
     fn_1_495B0(0x80000000);
     fn_1_49590(p->unk_60);
+#endif
     fn_1_495C8(9);
     fn_1_496FC(p->unk_38, p->unk_B4);
     fn_1_4966C(p->unk_64, p->unk_68);
     fn_1_4A0D8((const char *)str);
     fn_1_4AEC0(0);
     fn_1_4AEB4(p->unk_6C);
+#ifdef VERSION_GFZJ01
+    record_erase_dialog(p, lbl_10_bss_55CE2);
+#else
     fn_10_261E4(0x118, lbl_10_bss_55CE2);
+#endif
     }
 }
 /* fzgx:end fn_10_266AC */

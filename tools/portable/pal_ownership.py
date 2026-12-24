@@ -202,7 +202,7 @@ def compile_defs(version, files, jobs):
     if not Path(lc.GCC).exists():
         raise SystemExit("pal_ownership: %s not found (DEVKITPRO)" % lc.GCC)
     gcc_id = lc.gcc_identity()
-    flags = lc.game_flags(port, version, lc.ROOT)
+    flags = lc.compare_flags(port, version, lc.ROOT)
     todo = [f["file"] for f in files if f["kind"] != "asm" and (ROOT / "src" / f["file"]).exists()]
     jb = [dict(cwd=str(lc.ROOT), src="src/" + f, flags=flags, key_path=f, tag=version, gcc_id=gcc_id) for f in todo]
     res, _hits = lc.run_jobs(jb, jobs, "%s compile files" % version)

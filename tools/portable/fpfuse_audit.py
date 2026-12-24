@@ -931,7 +931,7 @@ def main():
         tree = lc.export_tree(a.rev, scratch, "rev") if a.rev else ROOT
         globals()["ROOT"] = tree
         retail = retail_table(LIVE)
-        flags = lc.game_flags(port, VERSION, tree)
+        flags = lc.compare_flags(port, VERSION, tree)    # no folding: an identical twin read 0 fused operations for `b twin`
         if a.rev:
             (tree / "build" / VERSION).mkdir(parents=True, exist_ok=True)
             link = tree / "build" / VERSION / "include"

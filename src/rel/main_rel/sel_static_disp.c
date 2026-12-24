@@ -2803,6 +2803,7 @@ void fn_1_138A04(s32 x, s32 y, s32 idx) {
 
 /* fzgx:begin fn_1_138E44 */
 #pragma opt_common_subs off
+#if VERSION != VERSION_JPN
 static uptr fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58[746] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x4E4F4E00, 0x4D415354, 0x45522052, 0x45435600, 0x4D415354, 0x45522053, 0x454E4400, 0x534C4156,
     0x45205345, 0x4E440000, 0x534C4156, 0x45205245, 0x43560000, 0x494E4954, 0x0, 0x54455354,
@@ -2899,6 +2900,9 @@ static uptr fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58[746] = {  /* fzgx-allow
     (uptr)fn_1_1373B0__fzgx_offset_BC, (uptr)fn_1_1373B0__fzgx_offset_C4, (uptr)fn_1_1373B0__fzgx_offset_CC, (uptr)fn_1_1373B0__fzgx_offset_D4, (uptr)fn_1_1373B0__fzgx_offset_DC, (uptr)fn_1_1373B0__fzgx_offset_E4, (uptr)fn_1_1373B0__fzgx_offset_EC, (uptr)fn_1_1373B0__fzgx_offset_F4,
     0x42414C41, 0x4E434500
 };
+#else
+static uptr fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58[746 - 36] = { 1 };  /* GFZJ01 has 0x90 fewer bytes here */
+#endif
 #ifdef __MWERKS__
 static u32 fn_1_138E44__fzgx_pool_data_lbl_1_data_40F58_BA8[4] = {  /* fzgx-allow: A1 retail data bytes and bindings */
     0x20202020, 0x434F4C4F, 0x52202020, 0x204F4B00
@@ -2949,7 +2953,7 @@ void fn_1_138E44(s32 x, s32 y, s32 idx) {
 
     p = *(FontDrawPacket *)&lbl_1_rodata_26F8;
     tc = t;
-    p.image = 0x9D0C;
+    p.image = VERSION_SELECT(0x9D0C, 0x9D0C, 0x9D0B);
     p.x = x;
     p.y = y;
     p.z = 100 - tc;
@@ -2957,14 +2961,14 @@ void fn_1_138E44(s32 x, s32 y, s32 idx) {
     fn_1_51564(0, 0, 24, 20, 2, 2);
 
     p = *(FontDrawPacket *)&lbl_1_rodata_26F8;
-    p.image = 0x9D0B;
+    p.image = VERSION_SELECT(0x9D0B, 0x9D0B, 0x9D0A);
     p.x = x + 18;
     p.y = y + 18;
     p.z = lbl_1_rodata_86D0;
     p.flags = 10;
     col = tc % 2;
     row = t / 2;
-    fn_1_5158C(&p, 0x9D0B, col, row);
+    fn_1_5158C(&p, VERSION_SELECT(0x9D0B, 0x9D0B, 0x9D0A), col, row);
     fn_1_4F734(&p);
 
     p = *(FontDrawPacket *)&lbl_1_rodata_26F8;

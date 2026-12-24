@@ -599,7 +599,7 @@ def loops_of(asm):
 def compile_s(src, extra, port, incdir):
     # the port's flags (portflags.json) but for -fno-aggressive-loop-optimizations: the base compile must not have it, `extra` adds it
     cmd = ["nice", "-n", "15", "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc"] + portflags.gcc_flags(
-        "aarch64", "GFZE01", port=port, consumer="shortarr-asm") + extra + [
+        "aarch64", "GFZE01", port=port, consumer="shortarr-asm") + ["-fno-ipa-icf"] + extra + [     # no folding: `b twin` holds no loop
         "-I", str(ROOT / "include"), "-I", str(incdir), "-S", str(ROOT / src), "-o", "-"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     return r.stdout if r.returncode == 0 else None

@@ -314,26 +314,34 @@ def evaluate(allrecs, incs_by_module, ev):
                 module_of(ra["file"]) == module_of(rb["file"]) or is_header(ra["file"]) or is_header(rb["file"])):
             links.add("name")
         sa, sb = sl[view], sl[canon]
-        shared = sum(1 for s in sa if s in sb)
+        shared = len(sa.keys() & sb.keys())
         why = ""
         if not links:
-            # no link between the two records: keep only the shapes the old heuristics tied to one context
-            far = [s for s in sa if s in sb and s[0] >= FAR]
-            padded = any(lp[:2] == "[]" and v[1] >= 0x20 for lp, v in rv["leaves"].items())
-            local = not is_header(rv["file"])
-            same_file = rv["file"] == rc["file"]
-            agree = any(w1 and w2 for s_ in sa if s_ in sb for (_, _, w1) in sa[s_] for (_, _, w2) in sb[s_])
-            same_leaf = any(p1.rsplit(".", 1)[-1] == p2.rsplit(".", 1)[-1] and not OFFSET_NAME.match(p1.rsplit(".", 1)[-1])
-                            for s_ in sa if s_ in sb for (p1, _, _) in sa[s_] for (p2, _, _) in sb[s_])
-            if same_file and shared >= 3 and local and any(
+            # no link between the two records: keep only the shapes the old heuristics tied to one context. Every shape wants the view
+            # in a .c file; the others are weighed only when a cheaper test leaves them possible (millions of pairs end here)
+            if is_header(rv["file"]):
+                return
+            if rv["file"] == rc["file"] and shared >= 3 and any(
                     v[4] == 2 for lp, v in rv["leaves"].items() if (v[0], v[1]) in sb and lp[:2] != "[]"):
                 why = "same file, %d slots, a callback in a shared slot" % shared
-            elif len(far) >= 2 and (padded or len(far) >= 3) and local and (agree or same_leaf):
-                why = "%d slots from 0x%X on" % (len(far), min(s[0] for s in far))
-            elif far and padded and local and is_header(rc["file"]) and rc["file"] in incs_by_module[module_of(rv["file"])]:
-                why = "a slot at 0x%X behind a pad, canonical record in a header" % far[0][0]
             else:
-                return
+                far = [s for s in sa if s in sb and s[0] >= FAR]
+                if not far:
+                    return
+                padded = any(lp[:2] == "[]" and v[1] >= 0x20 for lp, v in rv["leaves"].items())
+
+                def agree():            # a shared slot widened on both sides
+                    return any(w1 and w2 for s_ in sa if s_ in sb for (_, _, w1) in sa[s_] for (_, _, w2) in sb[s_])
+
+                def same_leaf():        # a shared slot under the same member name on both sides
+                    return any(p1.rsplit(".", 1)[-1] == p2.rsplit(".", 1)[-1] and not OFFSET_NAME.match(p1.rsplit(".", 1)[-1])
+                               for s_ in sa if s_ in sb for (p1, _, _) in sa[s_] for (p2, _, _) in sb[s_])
+                if len(far) >= 2 and (padded or len(far) >= 3) and (agree() or same_leaf()):
+                    why = "%d slots from 0x%X on" % (len(far), min(s[0] for s in far))
+                elif padded and is_header(rc["file"]) and rc["file"] in incs_by_module[module_of(rv["file"])]:
+                    why = "a slot at 0x%X behind a pad, canonical record in a header" % far[0][0]
+                else:
+                    return
         cf = conflicts(view, rv, canon, rc, ev)
         live = [c for c in cf if (c["kind"] == "shift" and (c["acc_a"] or c["acc_b"])) or
                 (c["kind"] == "alias" and c["acc_a"] and c["acc_b"])]
@@ -386,11 +394,18 @@ def evaluate(allrecs, incs_by_module, ev):
             for s_ in sl[k]:
                 if s_[0] >= FAR:
                     far_index[s_].append(k)
+    # judge() drops a pair with no link and no retail slot in common at once, and millions of pairs are such: test it here, on sets
+    slotsets = {k: frozenset(v) for k, v in sl.items()}
+    linked = defaultdict(set)
+    for a, b in ev.links:
+        linked[a].add(b)
+        linked[b].add(a)
     for k in sorted(shifted):
-        for kb in bymod[module_of(allrecs[k]["file"])]:
-            judge(k, kb)
-        for kb in inc:
-            judge(k, kb)
+        mine, partners = slotsets[k], linked.get(k, ())
+        for group in (bymod[module_of(allrecs[k]["file"])], inc):
+            for kb in group:
+                if kb in partners or not mine.isdisjoint(slotsets[kb]):
+                    judge(k, kb)
         if is_header(allrecs[k]["file"]):
             for s_ in sl[k]:
                 if s_[0] >= FAR:

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "rel/customize/globals.h"
 #include "font.h"
+#include "version.h"
 
 typedef struct {
     u8 unk_0;
@@ -309,7 +310,7 @@ void fn_3_17854(void) {
     EDITOR.unk_1C = CLAMP(EDITOR.unk_1C + 0.1f, 0.0f, 1.0f);
 
     pkt = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
-    pkt.image = 0x8609;
+    pkt.image = VERSION_SELECT(0x8609, 0x8609, 0x8608);
     pkt.x = 456.0f;
     pkt.y = 86.0f;
     pkt.z = 75.0f;
@@ -317,7 +318,7 @@ void fn_3_17854(void) {
     fn_1_4F734(&pkt);
 
     pkt = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
-    pkt.image = 0x860B;
+    pkt.image = VERSION_SELECT(0x860B, 0x860B, 0x860A);
     pkt.x = 474.0f;
     pkt.y = 141.0f;
     pkt.z = 60.0f;
@@ -330,7 +331,7 @@ void fn_3_17854(void) {
     fn_1_4F734(&pkt);
 
     pkt = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
-    pkt.image = 0x860A;
+    pkt.image = VERSION_SELECT(0x860A, 0x860A, 0x8609);
     pkt.x = 474.0f;
     pkt.y = 294.0f;
     pkt.z = 60.0f;
@@ -343,7 +344,7 @@ void fn_3_17854(void) {
     fn_1_4F734(&pkt);
 
     pkt = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
-    pkt.image = 0x8634;
+    pkt.image = VERSION_SELECT(0x8634, 0x8634, 0x8633);
     pkt.x = 564.0f;
     pkt.y = 91.0f;
     pkt.z = 40.0f;
@@ -364,7 +365,7 @@ void fn_3_17854(void) {
     fn_1_4F734(&pkt);
 
     pkt = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
-    pkt.image = 0x860D;
+    pkt.image = VERSION_SELECT(0x860D, 0x860D, 0x860C);
     pkt.x = 565.0f;
     pkt.y = 152.0f;
     pkt.z = 50.0f;
@@ -390,7 +391,7 @@ void fn_3_17854(void) {
 
     if (EDITOR.unk_8 & 0x40000000) {
         pkt = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
-        pkt.image = 0x8635;
+        pkt.image = VERSION_SELECT(0x8635, 0x8635, 0x8634);
         pkt.x = 474 + (EDITOR.unk_C % 4) * 33 + (EDITOR.unk_C % 4) / 2;
         pkt.y = (EDITOR.unk_C / 4) * 24 + 297;
         pkt.z = 40.0f;
@@ -401,7 +402,7 @@ void fn_3_17854(void) {
 
     if ((EDITOR.unk_8 & 0x80000000) && EDITOR.unk_C < 3) {
         pkt = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
-        pkt.image = 0x8636;
+        pkt.image = VERSION_SELECT(0x8636, 0x8636, 0x8635);
         pkt.x = 472.0f;
         pkt.y = EDITOR.unk_C * 40 + 186;
         pkt.z = 40.0f;
@@ -415,7 +416,7 @@ void fn_3_17854(void) {
     }
 
     pkt = (*(const FontDrawPacket *)&lbl_1_rodata_26F8);
-    pkt.image = 0x863A;
+    pkt.image = VERSION_SELECT(0x863A, 0x863A, 0x8639);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             pkt.x = 482 + j * 33 + j / 2;
@@ -460,7 +461,7 @@ void fn_3_17854(void) {
     fn_1_4AE0C("B%3u", EDITOR.unk_14);
 #endif
 
-    pkt.image = 0x863A;
+    pkt.image = VERSION_SELECT(0x863A, 0x863A, 0x8639);
     pkt.z = 30.0f;
     pkt.scale_x = 0.5f;
     pkt.scale_y = 1.5f;

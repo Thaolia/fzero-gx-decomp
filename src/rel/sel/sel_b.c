@@ -2728,7 +2728,7 @@ void fn_10_F57C(void) {
     } else {
         switch (mode) {
         case 0:
-#if defined(VERSION_GFZJ01) && !defined(__MWERKS__)
+#ifdef VERSION_GFZJ01
             fn_1_13ABA8(0x28000000); /* retail JP has no `flags & 0x20` branch here */
 #else
             if (state->flags & 0x20) fn_1_13ABA8(0x08000000);
@@ -4256,6 +4256,13 @@ void fn_10_13E18(void) {
 /* fzgx:end fn_10_13E18 */
 
 /* fzgx:begin fn_10_13ECC */
+/* The image ids of the two icon tables below: retail JP has each one lower than USA. */
+#ifdef VERSION_GFZJ01
+#define SEL_ICON_ID(usa, jp) (jp)
+#else
+#define SEL_ICON_ID(usa, jp) (usa)
+#endif
+
 /* Unknown retail object (.data 0x5F30): seven icon entries that no retail function reads. The entries hold
  * a screen position, two image ids and an index. Defined here so the .data layout matches retail. */
 typedef struct SelIconLayout {
@@ -4265,13 +4272,13 @@ typedef struct SelIconLayout {
     u8 index;
 } SelIconLayout;
 static SelIconLayout sel_icon_layout[7] = {
-    {0x1A0, 0x84, 0xA125, 0xA126, 1},
-    {0xE0, 0x84, 0xA117, 0xA118, 0},
-    {0x80, 0xEE, 0xA123, 0xA124, 2},
-    {0x200, 0xEE, 0xA11B, 0xA11C, 4},
-    {0x140, 0xEE, 0xA121, 0xA122, 3},
-    {0xE0, 0x158, 0xA115, 0xA116, 5},
-    {0x1A0, 0x158, 0xA119, 0xA11A, 6},
+    {0x1A0, 0x84, SEL_ICON_ID(0xA125, 0xA124), SEL_ICON_ID(0xA126, 0xA125), 1},
+    {0xE0, 0x84, SEL_ICON_ID(0xA117, 0xA116), SEL_ICON_ID(0xA118, 0xA117), 0},
+    {0x80, 0xEE, SEL_ICON_ID(0xA123, 0xA122), SEL_ICON_ID(0xA124, 0xA123), 2},
+    {0x200, 0xEE, SEL_ICON_ID(0xA11B, 0xA11A), SEL_ICON_ID(0xA11C, 0xA11B), 4},
+    {0x140, 0xEE, SEL_ICON_ID(0xA121, 0xA120), SEL_ICON_ID(0xA122, 0xA121), 3},
+    {0xE0, 0x158, SEL_ICON_ID(0xA115, 0xA114), SEL_ICON_ID(0xA116, 0xA115), 5},
+    {0x1A0, 0x158, SEL_ICON_ID(0xA119, 0xA118), SEL_ICON_ID(0xA11A, 0xA119), 6},
 };
 /* WARNING: compiler-diff device, not original code (carried from main: .fzgxpool primer filler).
  * Pool 0x4A0..0x4A4: constants of a function the linker stripped. No retail code reads them. fn_10_13ECC later reads 44.0 from here. */
@@ -4334,15 +4341,15 @@ void fn_10_13ECC(void) {
     s32 v76;
     /* Entries of fn_10_13ECC_Entry: the first and last words hold two s16 fields each. */
     struct fn_10_13ECC_Copy144 loc_C4 = {{
-        FZGX_S16_PAIR(1, 0), 0x0000A117, 0x0000A118, FZGX_S16_PAIR(0, 0),
-        FZGX_S16_PAIR(0, 0), 0x0000A125, 0x0000A126, FZGX_S16_PAIR(1, 0),
-        FZGX_S16_PAIR(2, 0), 0x0000A123, 0x0000A124, FZGX_S16_PAIR(2, 0),
-        FZGX_S16_PAIR(3, 0), 0x0000A11B, 0x0000A11C, FZGX_S16_PAIR(4, 0),
-        FZGX_S16_PAIR(4, 0), 0x0000A121, 0x0000A122, FZGX_S16_PAIR(3, 0),
-        FZGX_S16_PAIR(7, 0), 0x0000A11F, 0x0000A120, FZGX_S16_PAIR(7, 0),
-        FZGX_S16_PAIR(5, 0), 0x0000A115, 0x0000A116, FZGX_S16_PAIR(5, 0),
-        FZGX_S16_PAIR(6, 0), 0x0000A119, 0x0000A11A, FZGX_S16_PAIR(6, 0),
-        FZGX_S16_PAIR(8, 0), 0x0000A11D, 0x0000A11E, FZGX_S16_PAIR(4, 0)
+        FZGX_S16_PAIR(1, 0), SEL_ICON_ID(0x0000A117, 0x0000A116), SEL_ICON_ID(0x0000A118, 0x0000A117), FZGX_S16_PAIR(0, 0),
+        FZGX_S16_PAIR(0, 0), SEL_ICON_ID(0x0000A125, 0x0000A124), SEL_ICON_ID(0x0000A126, 0x0000A125), FZGX_S16_PAIR(1, 0),
+        FZGX_S16_PAIR(2, 0), SEL_ICON_ID(0x0000A123, 0x0000A122), SEL_ICON_ID(0x0000A124, 0x0000A123), FZGX_S16_PAIR(2, 0),
+        FZGX_S16_PAIR(3, 0), SEL_ICON_ID(0x0000A11B, 0x0000A11A), SEL_ICON_ID(0x0000A11C, 0x0000A11B), FZGX_S16_PAIR(4, 0),
+        FZGX_S16_PAIR(4, 0), SEL_ICON_ID(0x0000A121, 0x0000A120), SEL_ICON_ID(0x0000A122, 0x0000A121), FZGX_S16_PAIR(3, 0),
+        FZGX_S16_PAIR(7, 0), SEL_ICON_ID(0x0000A11F, 0x0000A11E), SEL_ICON_ID(0x0000A120, 0x0000A11F), FZGX_S16_PAIR(7, 0),
+        FZGX_S16_PAIR(5, 0), SEL_ICON_ID(0x0000A115, 0x0000A114), SEL_ICON_ID(0x0000A116, 0x0000A115), FZGX_S16_PAIR(5, 0),
+        FZGX_S16_PAIR(6, 0), SEL_ICON_ID(0x0000A119, 0x0000A118), SEL_ICON_ID(0x0000A11A, 0x0000A119), FZGX_S16_PAIR(6, 0),
+        FZGX_S16_PAIR(8, 0), SEL_ICON_ID(0x0000A11D, 0x0000A11C), SEL_ICON_ID(0x0000A11E, 0x0000A11D), FZGX_S16_PAIR(4, 0)
     }};
     static const struct fn_10_13ECC_Color shadow_color = {0, 0, 0, 0};
     static const struct fn_10_13ECC_Color text_color = {0, 0xF0, 0xF0, 0xFF};
@@ -8880,7 +8887,9 @@ void fn_10_2228C(void) {
 
 /* fzgx:begin fn_10_22330 */
 void fn_10_22330(s32 show) {
+#ifndef VERSION_GFZJ01
     char buf[256];
+#endif
     s16 slot;
     s16 page;
     f32 time;
@@ -8891,10 +8900,21 @@ void fn_10_22330(s32 show) {
     fn_1_14108C(slot, 0x44, 0x39);
 
     if (show != 0) {
+#ifdef VERSION_GFZJ01
+        /* retail JP: the two words are local, and the line starts as 19 spaces */
+        char *kind[2] = {"\203}\203V\203\223\201@\201@", "\203p\203C\203\215\203b\203g"};
+        char buf[256] = "                   ";
+#endif
+
         time = (f32)lbl_801A66C0;
         if (time > 45.0f) {
+#ifdef VERSION_GFZJ01
+            sprintf(buf, "\203\262 \203N\203\212\203A \203\264 \203\134\201[\203g \203\244 %s",
+                    lbl_1_bss_8E52C ? kind[0] : kind[1]);
+#else
             sprintf(buf, lbl_10_data_1E80[33][(s16)lbl_801A66B4],
                     lbl_1_bss_8E52C ? lbl_10_data_1E80[31][(s16)lbl_801A66B4] : lbl_10_data_1E80[32][(s16)lbl_801A66B4]);
+#endif
         }
         if (time > 40.0f) {
             fn_1_49410();
@@ -9123,8 +9143,16 @@ void fn_10_22998(u32 * arg0) {
     fn_1_495B0(0x80000000);
     v8 = (0.5f);
     fn_1_4955C(v8, v8);
+#ifdef VERSION_GFZJ01
+    if (lbl_801A66B4 == 5) {
+        fn_1_4AE0C("\202\261\202\352\202\315\203C\203\223\203^\201[\203l\203b\203g\203\211\203\223\203L\203\223\203O\227p\203p\203X\203\217\201[\203h\202\305\202\267");
+    } else {
+        fn_1_4AE0C("Enter your password at the F-ZERO official website\n(/bcffff00/http://f-zero.jp/bcff8000/) to join the Internet Ranking! ");
+    }
+#else
     v9 = lbl_10_data_1E80[27][(s16)lbl_801A66B4];
     fn_1_4AE0C((const char *)v9);
+#endif
     fn_1_53B14(0, (3.2e+02f), (426.0f), (504.0f), (32.0f), (0.101f));
     fn_1_49410();
     fn_1_495FC();
@@ -9170,24 +9198,38 @@ void fn_10_22998(u32 * arg0) {
         }
         break;
     }
+#ifndef VERSION_GFZJ01
     fn_1_49590((0.5f));
+#endif
     if (arg0 == 0) {
+#ifdef VERSION_GFZJ01
+        fn_1_4AE0C("\203f\201[\203^\202\252\202\240\202\350\202\334\202\271\202\361\201B");
+#else
         v13 = lbl_10_data_1E80[28][(s16)lbl_801A66B4];
         fn_1_4CE48((5.2e+02f), (const char *)v13);
+#endif
         return;
     }
     if ((v10 == 0 && v1 < 20000U) ||
         (v10 == 1 && v1 < 80000U) ||
         (v10 == 2 && v1 < 140000U)) {
+#ifdef VERSION_GFZJ01
+        fn_1_4AE0C("\225s\220\263\202\310\203f\201[\203^\202\305\202\267\201B");
+#else
         v14 = lbl_10_data_1E80[29][(s16)lbl_801A66B4];
         fn_1_4CE48((5.2e+02f), (const char *)v14);
+#endif
         return;
     }
     if ((v10 == 0 && v1 > 282143U) ||
         (v10 == 1 && v1 > 342143U) ||
         (v10 == 2 && v1 > 402143U)) {
+#ifdef VERSION_GFZJ01
+        fn_1_4AE0C("\213K\222\350\203^\203C\203\200\202\311\222B\202\265\202\304\202\242\202\334\202\271\202\361\201B");
+#else
         v15 = lbl_10_data_1E80[30][(s16)lbl_801A66B4];
         fn_1_4CE48((5.2e+02f), (const char *)v15);
+#endif
         return;
     }
     {

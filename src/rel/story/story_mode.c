@@ -27,8 +27,10 @@ typedef struct StoryTrigger {
 
 #ifdef VERSION_GFZJ01
 #define STORY_LANGS 1 /* the Japanese version has one language: 0x34 bytes a chapter */
+#define STORY_LANG 0
 #else
 #define STORY_LANGS 5
+#define STORY_LANG lbl_801A66B4
 #endif
 
 /* one chapter of the story mode (0x84 bytes, .rodata 0) */
@@ -477,7 +479,7 @@ StoryTrigger lbl_7_data_2E8[4] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
-StoryTrigger lbl_7_data_348[78] = {
+StoryTrigger lbl_7_data_348[] = {
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x20000000, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x400000, 0, 0.0f},
@@ -515,7 +517,9 @@ StoryTrigger lbl_7_data_348[78] = {
     {4, 18, 1, 0, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x20000, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x200, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 2, 0, 0.0f},
+#endif
     {4, 22, 0, -1459546624, 0, 0, 0.0f},
     {0, 0, 1, 1, 2, 0, 0.0f},
     {0, 7, 7, 0, 0, 0, 0.0f},
@@ -547,8 +551,10 @@ StoryTrigger lbl_7_data_348[78] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {0, 0, 1, 1, 1, 0, 0.0f},
     {0, 7, 6, 0, 0x76, 0, 0.0f},
+#endif
     {4, 22, 2, 0xA0, 0, 0, 0.0f},
     {4, 22, 1, 0x27, 0, 0, 0.0f},
     {4, 22, 0, -1459546880, 0, 0, 0.0f},
@@ -601,7 +607,7 @@ StoryTrigger lbl_7_data_CF0[9] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
-StoryTrigger lbl_7_data_DC8[194] = {
+StoryTrigger lbl_7_data_DC8[] = {
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x4000000, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x1000000, 0, 0.0f},
@@ -758,7 +764,9 @@ StoryTrigger lbl_7_data_DC8[194] = {
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x20000, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x200, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 2, 0, 0.0f},
+#endif
     {4, 22, 0, -1459546624, 0, 0, 0.0f},
     {4, 19, 0, 4, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
@@ -787,8 +795,10 @@ StoryTrigger lbl_7_data_DC8[194] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {0, 0, 1, 1, 1, 0, 0.0f},
     {0, 7, 6, 0, 0x76, 0, 0.0f},
+#endif
     {4, 22, 2, 0xA0, 0, 0, 0.0f},
     {4, 22, 1, 0x27, 0, 0, 0.0f},
     {4, 22, 0, -1459546880, 0, 0, 0.0f},
@@ -868,7 +878,7 @@ StoryTrigger lbl_7_data_2418[17] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
-StoryTrigger lbl_7_data_25B0[687] = {
+StoryTrigger lbl_7_data_25B0[] = {
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x10000000, 0, 0.0f},
     {4, 14, 0x62, 9, 0, 0, 0.0f},
@@ -1521,7 +1531,9 @@ StoryTrigger lbl_7_data_25B0[687] = {
     {4, 18, 1, 0, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x20000, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x200, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 2, 0, 0.0f},
+#endif
     {4, 22, 0, -1459546624, 0, 0, 0.0f},
     {0, 0, 1, 1, 2, 0, 0.0f},
     {0, 7, 7, 0, 0, 0, 0.0f},
@@ -1547,8 +1559,10 @@ StoryTrigger lbl_7_data_25B0[687] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {0, 0, 1, 1, 1, 0, 0.0f},
     {0, 7, 6, 0, 0x76, 0, 0.0f},
+#endif
     {4, 22, 2, 0xA0, 0, 0, 0.0f},
     {4, 22, 1, 0x27, 0, 0, 0.0f},
     {4, 22, 0, -1459546880, 0, 0, 0.0f},
@@ -1654,7 +1668,7 @@ StoryTrigger lbl_7_data_6DB0[6] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
-StoryTrigger lbl_7_data_6E40[830] = {
+StoryTrigger lbl_7_data_6E40[] = {
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 3, 2, 0x10, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x11000000, 0, 0.0f},
@@ -2448,7 +2462,9 @@ StoryTrigger lbl_7_data_6E40[830] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x200, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 2, 0, 0.0f},
+#endif
     {4, 22, 0, -1459546624, 0, 0, 0.0f},
     {4, 19, 0, 4, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
@@ -2476,8 +2492,10 @@ StoryTrigger lbl_7_data_6E40[830] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {0, 0, 1, 1, 1, 0, 0.0f},
     {0, 7, 6, 0, 0x76, 0, 0.0f},
+#endif
     {4, 22, 2, 0xA0, 0, 0, 0.0f},
     {4, 22, 1, 0x27, 0, 0, 0.0f},
     {4, 22, 0, -1459546880, 0, 0, 0.0f},
@@ -2487,11 +2505,26 @@ StoryTrigger lbl_7_data_6E40[830] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
+#ifdef VERSION_GFZJ01
+f32 lbl_7_data_BC10 = 5.0f;
+#else
 f32 lbl_7_data_BC10 = 4.25f;
+#endif
 
+#ifdef VERSION_GFZJ01
+/* the Japanese value is zero and stays in .data with the three values around it */
+#pragma explicit_zero_data on
+f32 lbl_7_data_BC14 = 0.0f;
+#pragma explicit_zero_data reset
+#else
 f32 lbl_7_data_BC14 = -0.75f;
+#endif
 
+#ifdef VERSION_GFZJ01
+f32 lbl_7_data_BC18 = -5.0f;
+#else
 f32 lbl_7_data_BC18 = -5.75f;
+#endif
 
 f32 lbl_7_data_BC1C = 0.2f;
 
@@ -2546,7 +2579,7 @@ StoryTrigger lbl_7_data_BF80[6] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
-StoryTrigger lbl_7_data_C010[99] = {
+StoryTrigger lbl_7_data_C010[] = {
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x20000000, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x4000000, 0, 0.0f},
@@ -2595,11 +2628,17 @@ StoryTrigger lbl_7_data_C010[99] = {
     {0, 7, 3, 0, 0x3C, 0, 0.0f},
     {4, 8, 0, 1, 1, 0, 0.0f},
     {4, 8, 0, 2, 1, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 8, 0, 9, 2, 0, -999.0f},
     {4, 23, 3, 0, 0, 0, 0.0055555557f},
+#endif
     {1, 0, 1, 1, 0x40000000, 0, 0.0f},
     {4, 17, 5, (sptr)&lbl_7_data_BC1C, 0, 0, 0.0f},
+#ifdef VERSION_GFZJ01
+    {0, 7, 3, 0, 60, 0, 0.0f},
+#else
     {0, 7, 3, 0, 0, 0, 0.0f},
+#endif
     {0, 0, 1, 0, 3, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x80, 0, 0.0f},
     {4, 16, 0, 0, 0, 0, 0.0f},
@@ -2612,14 +2651,18 @@ StoryTrigger lbl_7_data_C010[99] = {
     {4, 14, 0, 2, 0, 0, 0.0f},
     {4, 19, 0, 4, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.05f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 0, 2, 3, 1, 0, 0.0f},
+#endif
     {0, 0, 1, 1, 2, 0, 0.0f},
     {4, 0, 0, 7, 0, 0, 0.0f},
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x20000, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x200, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 2, 0, 0.0f},
+#endif
     {4, 22, 0, -1459546624, 0, 0, 0.0f},
     {0, 0, 1, 1, 2, 0, 0.0f},
     {0, 7, 7, 0, 0, 0, 0.0f},
@@ -2637,8 +2680,10 @@ StoryTrigger lbl_7_data_C010[99] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {0, 0, 1, 1, 1, 0, 0.0f},
     {0, 7, 6, 0, 0x76, 0, 0.0f},
+#endif
     {4, 22, 2, 0xA0, 0, 0, 0.0f},
     {4, 22, 1, 0x27, 0, 0, 0.0f},
     {4, 22, 0, -1459546880, 0, 0, 0.0f},
@@ -2779,7 +2824,7 @@ StoryTrigger lbl_7_data_D450[5] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
-StoryTrigger lbl_7_data_D4C8[468] = {
+StoryTrigger lbl_7_data_D4C8[] = {
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x3D620000, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x3010, 0, 0.0f},
@@ -3166,7 +3211,9 @@ StoryTrigger lbl_7_data_D4C8[468] = {
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x2000, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x200, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 2, 0, 0.0f},
+#endif
     {4, 22, 0, -1459546624, 0, 0, 0.0f},
     {0, 0, 1, 1, 2, 0, 0.0f},
     {0, 7, 7, 0, 0, 0, 0.0f},
@@ -3239,8 +3286,10 @@ StoryTrigger lbl_7_data_D4C8[468] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {0, 0, 1, 1, 1, 0, 0.0f},
     {0, 7, 6, 0, 0x76, 0, 0.0f},
+#endif
     {4, 22, 2, 0xA0, 0, 0, 0.0f},
     {4, 22, 1, 0x27, 0, 0, 0.0f},
     {4, 22, 0, -1459546880, 0, 0, 0.0f},
@@ -3356,7 +3405,7 @@ StoryTrigger lbl_7_data_108A0[12] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
-StoryTrigger lbl_7_data_109C0[114] = {
+StoryTrigger lbl_7_data_109C0[] = {
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x10000000, 0, 0.0f},
     {4, 14, 0x62, 0x19, 0, 0, 0.0f},
@@ -3437,7 +3486,9 @@ StoryTrigger lbl_7_data_109C0[114] = {
     {4, 21, 3, 2, 0x80, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x20000, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x200, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 2, 0, 0.0f},
+#endif
     {4, 22, 0, -1459546624, 0, 0, 0.0f},
     {0, 0, 1, 1, 2, 0, 0.0f},
     {0, 7, 7, 0, 0, 0, 0.0f},
@@ -3462,8 +3513,10 @@ StoryTrigger lbl_7_data_109C0[114] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {0, 0, 1, 1, 1, 0, 0.0f},
     {0, 7, 6, 0, 0x76, 0, 0.0f},
+#endif
     {4, 22, 2, 0xA0, 0, 0, 0.0f},
     {4, 22, 1, 0x27, 0, 0, 0.0f},
     {4, 22, 0, -1459546880, 0, 0, 0.0f},
@@ -3514,7 +3567,7 @@ StoryTrigger lbl_7_data_116E0[9] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
-StoryTrigger lbl_7_data_117B8[169] = {
+StoryTrigger lbl_7_data_117B8[] = {
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x10000000, 0, 0.0f},
     {1, 11, 1, 2, 2, 0, 0.0f},
@@ -3651,7 +3704,9 @@ StoryTrigger lbl_7_data_117B8[169] = {
     {4, 18, 1, 0, 0, 0, 0.0f},
     {4, 19, 0, 2, 0, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x200, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 2, 0, 0.0f},
+#endif
     {4, 22, 0, -1459546624, 0, 0, 0.0f},
     {0, 0, 1, 1, 2, 0, 0.0f},
     {0, 7, 7, 0, 0, 0, 0.0f},
@@ -3675,8 +3730,10 @@ StoryTrigger lbl_7_data_117B8[169] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {0, 0, 1, 1, 1, 0, 0.0f},
     {0, 7, 6, 0, 0x76, 0, 0.0f},
+#endif
     {4, 22, 2, 0xA0, 0, 0, 0.0f},
     {4, 22, 1, 0x27, 0, 0, 0.0f},
     {4, 22, 0, -1459546880, 0, 0, 0.0f},
@@ -3721,7 +3778,7 @@ StoryTrigger lbl_7_data_129A0[4] = {
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
 
-StoryTrigger lbl_7_data_12A00[47] = {
+StoryTrigger lbl_7_data_12A00[] = {
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x10000000, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x200000, 0, 0.0f},
@@ -3736,7 +3793,9 @@ StoryTrigger lbl_7_data_12A00[47] = {
     {4, 18, 1, 0, 0, 0, 0.0f},
     {4, 21, 3, 2, 0x80, 0, 0.0f},
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 0x200, 0, 0.0f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {4, 21, 3, (sptr)(lbl_1_data_3D544), 2, 0, 0.0f},
+#endif
     {4, 22, 0, -1459546624, 0, 0, 0.0f},
     {0, 0, 1, 1, 2, 0, 0.0f},
     {0, 7, 7, 0, 0, 0, 0.0f},
@@ -3760,8 +3819,10 @@ StoryTrigger lbl_7_data_12A00[47] = {
     {4, 0, 0, 6, 0x78, 0, 0.0f},
     {4, 17, 0, 6, 0, 0, 0.0f},
     {4, 23, 1, 0, 0, 0, 0.016666668f},
+#ifndef VERSION_GFZJ01 /* trigger rows the Japanese version does not have */
     {0, 0, 1, 1, 1, 0, 0.0f},
     {0, 7, 6, 0, 0x76, 0, 0.0f},
+#endif
     {4, 22, 2, 0xA0, 0, 0, 0.0f},
     {4, 22, 1, 0x27, 0, 0, 0.0f},
     {4, 22, 0, -1459546880, 0, 0, 0.0f},
@@ -4431,7 +4492,11 @@ void fn_7_520(void) {
         if (lbl_1_bss_9C.cleared != 1) {
             u32 size = fn_800090A4(lbl_801A6410) - 0x10000;
 
+#ifdef VERSION_GFZJ01
+            lbl_7_data_12E74 = (uptr)fn_1_45D0(lbl_801A6410, size, "story_mode.c", 587);
+#else
             lbl_7_data_12E74 = (uptr)fn_1_45D0(lbl_801A6410, size, "story_mode.c", 607);
+#endif
             fn_1_46BA0((void *)(uptr)lbl_7_data_12E74, size);
         }
         fn_1_47E54(0xBA);
@@ -4561,7 +4626,12 @@ void fn_7_72C(void) {
                     fn_1_A2D84(0xA9010100);
                     lbl_1_bss_6EAB4 |= 0x24;
                 }
+#ifdef VERSION_GFZJ01 /* the Japanese version tests the cancel button after the confirm one, not instead of it */
+            }
+            if ((lbl_1_bss_9F8[lbl_7_bss_10->port].buttons >> 9) & 1) {
+#else
             } else if ((lbl_1_bss_9F8[lbl_7_bss_10->port].buttons >> 9) & 1) {
+#endif
                 *(u32 *)(lbl_1_bss_8B3A0 + 0x94) = 0;
                 lbl_7_bss_4 = 0x20;
                 fn_1_4A00(0, 0x1E, (void *)lbl_7_bss_1C);
@@ -4590,7 +4660,12 @@ void fn_7_72C(void) {
                 fn_1_A2D84(0xA9010100);
                 lbl_7_bss_C = 0;
                 lbl_1_bss_6EAB4 |= 0x24;
+#ifdef VERSION_GFZJ01 /* the Japanese version tests the cancel button after the confirm one, not instead of it */
+            }
+            if ((lbl_1_bss_9F8[(*(StoryProgress **)&lbl_7_bss_10)->port].buttons >> 9) & 1) {
+#else
             } else if ((lbl_1_bss_9F8[(*(StoryProgress **)&lbl_7_bss_10)->port].buttons >> 9) & 1) {
+#endif
                 lbl_7_bss_2C = -10;
                 lbl_7_data_12E78 = 1;
                 fn_1_A2D84(0xA9010200);
@@ -4757,7 +4832,9 @@ void fn_7_1134(void) {
             lbl_7_bss_30 = 3;
             fn_1_4A00(0, 0x1E, (void *)lbl_7_bss_1C);
             fn_1_A2D84(0xA9010100);
+#ifndef VERSION_GFZJ01 /* the Japanese version goes on to test the other button */
             return;
+#endif
         }
         if ((lbl_1_bss_9F8[lbl_7_bss_10->port].buttons >> 9) & 1) {
             lbl_7_bss_4 = 0x20;
@@ -4920,7 +4997,11 @@ void fn_7_170C(void) {
 /* fzgx:begin fn_7_1710 */
 void fn_7_1710(void) {
     s16 tblA[9][3] = {
+#ifdef VERSION_GFZJ01 /* the Japanese limits of the first three chapters */
+        {20, 25, 35}, {20, 25, 35}, {20, 25, 35},
+#else
         {15, 25, 35}, {15, 25, 35}, {15, 25, 35},
+#endif
         {20, 25, 35}, {20, 25, 35}, {25, 30, 40},
         {25, 30, 40}, {30, 35, 45}, {30, 35, 45},
     };
@@ -5338,6 +5419,11 @@ static const char *const story_pal_difficulty[5][3] = {
 #define STORY_TEXT_LEVEL story_pal_level[lbl_801A66B4]
 #define STORY_TEXT_NEW story_pal_new[lbl_801A66B4]
 #define STORY_TEXT_DIFFICULTY(i, usa) story_pal_difficulty[lbl_801A66B4][i]
+#elif defined(VERSION_GFZJ01)
+#define STORY_TEXT_CHAPTER "\203X\203g\201[\203\212\201[\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"
+#define STORY_TEXT_LEVEL "\203\214\203x\203\213\202\360\221I\221\360\202\265\202\304\202\255\202\276\202\263\202\242\201B"
+#define STORY_TEXT_NEW "NEW!"
+#define STORY_TEXT_DIFFICULTY(i, usa) usa
 #else
 #define STORY_TEXT_CHAPTER "Select a chapter."
 #define STORY_TEXT_LEVEL "Select a level."
@@ -5446,6 +5532,13 @@ void fn_7_2538(void) {
     fn_1_49410();
     fn_1_4965C(2);
     fn_1_495C8(9);
+#ifdef VERSION_GFZJ01 /* the Japanese title: square glyphs, no width limit */
+    fn_1_49738(fn_1_5233C);
+    fn_1_49748(8.0f);
+    fn_1_4955C(1.1666666f, 1.1666666f);
+    fn_1_496FC(320.0f, 200.0f);
+    fn_1_4AF64("%s", lbl_7_rodata_0[chapter].title[STORY_LANG]);
+#else
     fn_1_495B0(0x80000000);
     fn_1_49738(fn_1_5233C);
     fn_1_49748(8.0f);
@@ -5453,6 +5546,7 @@ void fn_7_2538(void) {
     fn_1_49590(PAL_VALUE(0.25f, 0.5f));
     fn_1_496FC(320.0f, 200.0f);
     fn_1_4CF3C("%s", 480.0f, lbl_7_rodata_0[chapter].title[lbl_801A66B4]);
+#endif
     if (!(lbl_1_data_414 & (0x8000 >> chapter)) && fn_1_F9CA0(0, chapter)) {
         fn_1_49410();
         fn_1_4965C(2);
@@ -5512,14 +5606,20 @@ void fn_7_2538(void) {
             fn_1_4965C(2);
             fn_1_495B0(0x80000000);
             fn_1_495C8(1);
+#ifdef VERSION_GFZJ01
+            fn_1_4955C(0.8333333f, 0.8333333f);
+            fn_1_4966C(0.0f, 16.0f);
+            fn_1_496FC(320.0f, 332.0f);
+#else
             fn_1_4955C(0.75f, 0.8333333f);
             fn_1_4966C(0.0f, 16.0f);
             fn_1_496FC(320.0f, 328.0f);
+#endif
             fn_1_49590(0.5f);
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
             fn_1_4CF3C("%s", 600.0f, lbl_7_rodata_0[chapter].story[lbl_801A66B4]);
 #else
-            fn_1_4AF64("%s", lbl_7_rodata_0[chapter].story[lbl_801A66B4]);
+            fn_1_4AF64("%s", lbl_7_rodata_0[chapter].story[STORY_LANG]);
 #endif
             break;
         case 2:
@@ -5707,17 +5807,19 @@ void fn_7_33F0(void) {
     fn_1_4965C(2);
     fn_1_4954C(0.0001f);
     fn_1_495C8(1);
+#ifndef VERSION_GFZJ01
     fn_1_495B0(0x80000000);
+#endif
     fn_1_4955C(0.8333333f, 0.8333333f);
     fn_1_4966C(0.0f, 12.0f);
-    if (strstr(lbl_7_rodata_0[lbl_7_bss_10->chapter].mission[lbl_801A66B4][lbl_7_bss_10->difficulty], "\n") != NULL) {
+    if (strstr(lbl_7_rodata_0[lbl_7_bss_10->chapter].mission[STORY_LANG][lbl_7_bss_10->difficulty], "\n") != NULL) {
         line = 22.0f;
     } else {
         line = 9.0f;
     }
     fn_1_496FC(320.0f, (14.0f + y) - line);
     fn_1_49590(0.5f);
-    fn_1_4AF64("%s", lbl_7_rodata_0[lbl_7_bss_10->chapter].mission[lbl_801A66B4][lbl_7_bss_10->difficulty]);
+    fn_1_4AF64("%s", lbl_7_rodata_0[lbl_7_bss_10->chapter].mission[STORY_LANG][lbl_7_bss_10->difficulty]);
 }
 /* fzgx:end fn_7_33F0 */
 
@@ -5783,7 +5885,7 @@ void fn_7_3AB0(s32 *timer) {
     fn_1_4955C(0.8f, 0.8f * t);
     fn_1_495A0(t);
     fn_1_496FC(320.0f, 200.0f + 10.0f * t);
-    fn_1_4AF64("%s", lbl_7_rodata_0[lbl_7_bss_10->chapter].mission[lbl_801A66B4][lbl_7_bss_10->difficulty]);
+    fn_1_4AF64("%s", lbl_7_rodata_0[lbl_7_bss_10->chapter].mission[STORY_LANG][lbl_7_bss_10->difficulty]);
     if (lbl_7_bss_10->difficulty > 0) {
         u32 images[3] = {0x10000 - 17897, 0x10000 - 17896, 0x10000 - 17895};
         char *names[3] = {"NORMAL", "HARD", "VERY HARD"};

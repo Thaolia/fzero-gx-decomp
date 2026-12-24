@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/data_str_at.h"
 #include "layout_check.h"
@@ -1385,7 +1386,11 @@ void fn_1_14A9CC(void) {
 typedef double f64;
 
 #pragma section code_type ".fzgxpool"
-static const u32 fn_1_14A9D0_fzgx_pool_table1[95] = {0x82A082A2, 0x82A482A6, 0x82A882A9, 0x82AB82AD, 0x82AF82B1, 0x82B382B5, 0x82B782B9, 0x82BB82BD, 0x82BF82C2, 0x82C482C6, 0x82C882C9, 0x82CA82CB, 0x82CC82CD, 0x82D082D3, 0x82D682D9, 0x82DC82DD, 0x82DE82DF, 0x82E082E2, 0x82E482E6, 0x82E782E8, 0x82E982EA, 0x82EB82ED, 0x82EE82EF, 0x82F082F1, 0x82A482AA, 0x82AC82AE, 0x82B082B2, 0x82B482B6, 0x82B882BA, 0x82BC82BE, 0x82C082C3, 0x82C582C7, 0x82CE82D1, 0x82D482D7, 0x82DA82CF, 0x82D282D5, 0x82D882DB, 0x829F82A1, 0x82A382A5, 0x82A782C1, 0x82E182E3, 0x82E582EC, 0x00000000, 0x83418343, 0x83458347, 0x8349834A, 0x834C834E, 0x83508352, 0x83548356, 0x8358835A, 0x835C835E, 0x83608363, 0x83658367, 0x8369836A, 0x836B836C, 0x836D836E, 0x83718374, 0x8377837A, 0x837D837E, 0x83808381, 0x83828384, 0x83868388, 0x8389838A, 0x838B838C, 0x838D838F, 0x83908391, 0x83928393, 0x8394834B, 0x834D834F, 0x83518353, 0x83558357, 0x8359835B, 0x835D835F, 0x83618364, 0x83668368, 0x836F8372, 0x83758378, 0x837B8370, 0x83738376, 0x8379837C, 0x83408342, 0x83448346, 0x83488362, 0x83838385, 0x8387838E, 0x00000000, 0x81968196, 0x81960000, 0x83478374, 0x835B838D, 0x00000000, 0x8265817C, 0x82798264, 0x8271826E, 0x00000000}; /* fzgx-allow: A1 retail pool bytes */
+static const u32 fn_1_14A9D0_fzgx_pool_table1[VERSION_SELECT(95, 95, 91)] = {0x82A082A2, 0x82A482A6, 0x82A882A9, 0x82AB82AD, 0x82AF82B1, 0x82B382B5, 0x82B782B9, 0x82BB82BD, 0x82BF82C2, 0x82C482C6, 0x82C882C9, 0x82CA82CB, 0x82CC82CD, 0x82D082D3, 0x82D682D9, 0x82DC82DD, 0x82DE82DF, 0x82E082E2, 0x82E482E6, 0x82E782E8, 0x82E982EA, 0x82EB82ED, 0x82EE82EF, 0x82F082F1, 0x82A482AA, 0x82AC82AE, 0x82B082B2, 0x82B482B6, 0x82B882BA, 0x82BC82BE, 0x82C082C3, 0x82C582C7, 0x82CE82D1, 0x82D482D7, 0x82DA82CF, 0x82D282D5, 0x82D882DB, 0x829F82A1, 0x82A382A5, 0x82A782C1, 0x82E182E3, 0x82E582EC, 0x00000000, 0x83418343, 0x83458347, 0x8349834A, 0x834C834E, 0x83508352, 0x83548356, 0x8358835A, 0x835C835E, 0x83608363, 0x83658367, 0x8369836A, 0x836B836C, 0x836D836E, 0x83718374, 0x8377837A, 0x837D837E, 0x83808381, 0x83828384, 0x83868388, 0x8389838A, 0x838B838C, 0x838D838F, 0x83908391, 0x83928393, 0x8394834B, 0x834D834F, 0x83518353, 0x83558357, 0x8359835B, 0x835D835F, 0x83618364, 0x83668368, 0x836F8372, 0x83758378, 0x837B8370, 0x83738376, 0x8379837C, 0x83408342, 0x83448346, 0x83488362, 0x83838385, 0x8387838E, 0x00000000, 0x81968196, 0x81960000, 0x83478374, 0x835B838D, 0x00000000
+#if VERSION != VERSION_JPN /* the title string: GFZJ01 does not have it in this pool */
+    , 0x8265817C, 0x82798264, 0x8271826E, 0x00000000,
+#endif
+}; /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fn_1_14A9D0_fzgx_pool_keep1(void) { const u32 *volatile cp; cp = fn_1_14A9D0_fzgx_pool_table1; } /* fzgx-allow: S2 pool primer sink */
 __declspec(section ".fzgxpool") static void fn_1_14A9D0_fzgx_pool_prime2(void) {
 volatile f32 s; volatile f64 d; /* fzgx-allow: S2 pool primer sinks */
@@ -3333,12 +3338,14 @@ typedef struct {
  * section base; the fzgx_pool_gap_ objects span the retail objects in between */
 #ifdef __MWERKS__
 char fn_1_14C7F4__fzgx_obj_lbl_1_data_42878[4] = "NON";
-u8 fn_1_14C7F4__fzgx_pool_gap_4287C[0x6B8] = {1};
+u8 fn_1_14C7F4__fzgx_pool_gap_4287C[VERSION_SELECT(0x6B8, 0x6B8, 0x56C)] = {1};
 u8 fn_1_14C7F4__fzgx_obj_lbl_1_data_42F34[0x90] = {1};
 fn_1_14CAC8_Page fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_90[4] = {{0, 1}};
 s32 fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B0 = 4;
+#if VERSION != VERSION_JPN
 fn_1_14CAC8_Page fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B4[4] = {{0, 1}};
-u32 fn_1_14C7F4__fzgx_pool_gap_43008[2] = {4};
+#endif
+u32 fn_1_14C7F4__fzgx_pool_gap_43008[VERSION_SELECT(2, 2, 1)] = {4};
 #else
 /* the page tables are the retail objects inside lbl_1_data_42F34 */
 #include "rel/main_rel/data/lbl_1_data_42F34.h"
@@ -3394,6 +3401,8 @@ static const char fn_1_14C7F4__fzgx_pool_rodata_16C[16] = {0x82, 0x65, 0x81, 0x7
 static const u32 fn_1_14C7F4__fzgx_pool_rodata_17C[12] = {0x00000000, 0x43300000, 0x00000000, 0x43300000, 0x80000000, 0x3E4CCCCD, 0x3DCCCCCD, 0x3D75C28F, 0x3C75C28F, 0xBDCCCCCD, 0x3D4CCCCD, 0xBD4CCCCD};  /* fzgx-allow: A1 retail pool bytes */
 __declspec(section ".fzgxpool") static void fzgx_pool_keep_17C(void) { const u32 *volatile cp; cp = fn_1_14C7F4__fzgx_pool_rodata_17C; }  /* fzgx-allow: S2 pool primer sink */
 
+/* GFZJ01 gives the .bss base r31: there the .data primer must not come first */
+#if VERSION != VERSION_JPN
 __declspec(section ".fzgxpool") static void fzgx_pool_data_prime(void) {
     void *volatile p;  /* fzgx-allow: S2 pool primer sink */
 #ifdef __MWERKS__
@@ -3410,6 +3419,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_data_prime(void) {
     p = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B4;
 #endif
 }
+#endif
 __declspec(section ".fzgxpool") static void fn_1_14CAC8_fzgx_bss_layout(void) {
     volatile u8 s;  /* fzgx-allow: S2 layout primer sink: MWCC emits .bss objects in first-access order */
     s = *(u8 *)&fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E518;
@@ -3446,11 +3456,15 @@ void fn_1_14CAC8(void) {
             strncpy(&fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_8[fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_4 * 2], blank, 2);
             fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_8[fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_4 * 2] = 0;
             if ((u8)fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_8[0] == 0) {
+#if VERSION == VERSION_JPN
+                sprintf(fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_8, "%s", fn_1_14C7F4__fzgx_pool_rodata_160);
+#else
                 if ((s32)lbl_801A66B4 == 5) {
                     sprintf(fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_8, "%s", fn_1_14C7F4__fzgx_pool_rodata_160);
                 } else {
                     sprintf(fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_8, "%s", fn_1_14C7F4__fzgx_pool_rodata_16C);
                 }
+#endif
             }
             fn_1_14CEB8((u8 *)fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_8);
             OSReport("name_entry_name DEC: %s\n", fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_8);
@@ -3489,6 +3503,10 @@ void fn_1_14CAC8(void) {
         fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_4 = 0;
         fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570++;
         fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570 = (fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570 + fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B0) % fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B0;
+#if VERSION == VERSION_JPN
+        fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_8 = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_90[fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570].unk_0;
+        fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_C = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_90[fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570].unk_4;
+#else
         if ((s32)lbl_801A66B4 == 5) {
             fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_8 = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_90[fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570].unk_0;
             fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_C = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_90[fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570].unk_4;
@@ -3496,6 +3514,7 @@ void fn_1_14CAC8(void) {
             fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_8 = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B4[fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570].unk_0;
             fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_C = fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B4[fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570].unk_4;
         }
+#endif
     }
     if (fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_4 == 8) {
         fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E594 = 1;
@@ -3527,7 +3546,7 @@ u8 fn_1_14CEB8__fzgx_obj_lbl_1_data_42CC8[0x50] = {1};
 FZGX_OWNER(lbl_1_data_42CC8);
 #define fn_1_14CEB8__fzgx_obj_lbl_1_data_42CC8 (*(u8 (*)[80])(lbl_1_data_42CC8__fzgx_owner + 0x0))
 #endif
-u8 fn_1_14CEB8__fzgx_pool_gap_42D18[0x6F8] = {1};
+u8 fn_1_14CEB8__fzgx_pool_gap_42D18[VERSION_SELECT(0x6F8, 0x6F8, 0x588)] = {1};
 #ifdef __MWERKS__
 u8 *fn_1_14CEB8__lbl_1_data_4340C__fzgx_offset_4[130] = {0};
 #else

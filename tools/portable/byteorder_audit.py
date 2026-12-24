@@ -1999,10 +1999,10 @@ def safe_macros(files, extra_dirs=()):
         if len(bodies) >= 2 and any(re.fullmatch(r"\(?\s*\w+\s*\)?\s*", b.strip()) for b in bodies) and \
                 any("<< 24" in b or "<<24" in b or "<< 16" in b or "bswap" in b for b in bodies):
             safe.add(n)
+    words = {n: [set(re.findall(r"\w+", b)) for b in bodies] for n, bodies in defs.items()}   # once: a search per (body, name) was 7 s
     for _ in range(3):
         for n, bodies in defs.items():
-            if n not in safe and bodies and any(SAFE_BODY.search(b) or any(re.search(r"\b%s\b" % re.escape(x), b)
-                                                                           for x in safe) for b in bodies):
+            if n not in safe and any(SAFE_BODY.search(b) or not safe.isdisjoint(w) for b, w in zip(bodies, words[n])):
                 safe.add(n)
     return safe
 

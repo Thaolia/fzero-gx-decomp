@@ -883,7 +883,9 @@ if (e->cur == e->max - 1) {
 fn_1_A2D84(0xA9010F00);
 } else {
 MenuEntry *z;
+#ifndef VERSION_GFZJ01 /* retail JP does not clear unk_F here */
 (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_F = 0;
+#endif
 z = (MenuEntry *)(*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_3C;
 for (i = 0; i < (*(Obj_10_bss_55CD8_Target * *)&lbl_8_bss_550)->unk_3B; i++) {
 z->cur = z->max - 1;

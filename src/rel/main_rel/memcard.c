@@ -1190,7 +1190,11 @@ MEMCARD_SHARED s32 lbl_1_bss_718B4;
 MEMCARD_SHARED u8 lbl_1_bss_718B8;
 MEMCARD_SHARED u8 lbl_1_bss_718B9;
 MEMCARD_SHARED s32 lbl_1_bss_718BC;
+#if VERSION == VERSION_JPN && defined(__MWERKS__)
+u8 lbl_1_bss_718C0[0x18]; /* GFZJ01: 8 bytes shorter, what follows in .bss moves down */
+#else
 u8 lbl_1_bss_718C0[sizeof(Obj_1_bss_718C0)]; /* 0x20 on retail; the view holds a host pointer */
+#endif
 #ifdef __MWERKS__
 u8 lbl_1_bss_718E0[23008];
 static s32 lbl_1_bss_772C0[2];
@@ -14826,12 +14830,12 @@ void *fn_1_C1CFC(void *src, u32 w, u32 h, f32 scale) {
 #endif
     n = w * h;
     size = scale * (scale * n);
-    out = fn_1_45D0((int)lbl_801A6410, size * 2, (void *)"memcard.c", 0x3328);
-    tmp = fn_1_45D0((int)lbl_801A6410, size * 2, (void *)"memcard.c", 0x3329);
-    red = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332B);
-    green = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332C);
-    blue = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332D);
-    alpha = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", 0x332E);
+    out = fn_1_45D0((int)lbl_801A6410, size * 2, (void *)"memcard.c", VERSION_SELECT(0x3328, 0x3328, 0x30EC));
+    tmp = fn_1_45D0((int)lbl_801A6410, size * 2, (void *)"memcard.c", VERSION_SELECT(0x3329, 0x3329, 0x30ED));
+    red = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", VERSION_SELECT(0x332B, 0x332B, 0x30EF));
+    green = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", VERSION_SELECT(0x332C, 0x332C, 0x30F0));
+    blue = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", VERSION_SELECT(0x332D, 0x332D, 0x30F1));
+    alpha = fn_1_45D0((int)lbl_801A6410, n * 4, (void *)"memcard.c", VERSION_SELECT(0x332E, 0x332E, 0x30F2));
 
     dst = tmp;
     p = src;
@@ -14906,11 +14910,11 @@ void *fn_1_C1CFC(void *src, u32 w, u32 h, f32 scale) {
         }
     }
 
-    fn_1_46B4((int)lbl_801A6410, (void *)alpha, (void *)"memcard.c", 0x3380);
-    fn_1_46B4((int)lbl_801A6410, (void *)blue, (void *)"memcard.c", 0x3381);
-    fn_1_46B4((int)lbl_801A6410, (void *)green, (void *)"memcard.c", 0x3382);
-    fn_1_46B4((int)lbl_801A6410, (void *)red, (void *)"memcard.c", 0x3383);
-    fn_1_46B4((int)lbl_801A6410, (void *)tmp, (void *)"memcard.c", 0x3385);
+    fn_1_46B4((int)lbl_801A6410, (void *)alpha, (void *)"memcard.c", VERSION_SELECT(0x3380, 0x3380, 0x3144));
+    fn_1_46B4((int)lbl_801A6410, (void *)blue, (void *)"memcard.c", VERSION_SELECT(0x3381, 0x3381, 0x3145));
+    fn_1_46B4((int)lbl_801A6410, (void *)green, (void *)"memcard.c", VERSION_SELECT(0x3382, 0x3382, 0x3146));
+    fn_1_46B4((int)lbl_801A6410, (void *)red, (void *)"memcard.c", VERSION_SELECT(0x3383, 0x3383, 0x3147));
+    fn_1_46B4((int)lbl_801A6410, (void *)tmp, (void *)"memcard.c", VERSION_SELECT(0x3385, 0x3385, 0x3149));
     return out;
 }
 /* fzgx:end fn_1_C1CFC */
@@ -15393,7 +15397,11 @@ void fn_1_C3378(void) {
     fn_80008BA8((void *)((u8 *)&lbl_1_bss_718E0 + 0x48), (void *)lbl_1_data_2B40, 0x8);
     fn_80008BA8((void *)((u8 *)&lbl_1_bss_718E0 + 0x5542), (void *)&lbl_1_data_2B50, 0x8);
     fn_80008BA8((void *)((u8 *)&lbl_1_bss_718E0 + 0x554A), (void *)&lbl_1_data_2B58, 0x8);
+#if VERSION == VERSION_JPN
+    lbl_1_bss_718E0.unk_3 = 0; /* GFZJ01 does not ask fn_1_A6F1C */
+#else
     lbl_1_bss_718E0.unk_3 = fn_1_A6F1C();
+#endif
     fn_1_3B34();
     fn_80008BA8((void *)((u8 *)&lbl_1_bss_718E0 + 0x50), (void *)lbl_1_bss_AA0, 0x150);
     fn_80008BA8((void *)((u8 *)&lbl_1_bss_718E0 + 0x5556), (void *)&lbl_1_data_2B60, 0x4);
@@ -15436,7 +15444,7 @@ void fn_1_C34F0(void) {
 
     if ((u32)(serialized_data + 0x8A -
               ((u8 *)lbl_1_bss_718C0.unk_0 + 0x4)) != 0x8A) {
-        OSPanic((void *)"memcard.c", 0x3532, (void *)"OKASII by tokieda\n");
+        OSPanic((void *)"memcard.c", VERSION_SELECT(0x3532, 0x3532, 0x32E7), (void *)"OKASII by tokieda\n");
     }
     fn_1_F79C8();
 }
@@ -15470,7 +15478,7 @@ void fn_1_C36EC(void) {
 
     if ((u32)(serialized_data + 0x8A -
               ((u8 *)lbl_1_bss_718C0.unk_0 + 4)) != 0x8A) {
-        OSPanic((void *)"memcard.c", 0x3578, (void *)"OKASII by tokieda\n");
+        OSPanic((void *)"memcard.c", VERSION_SELECT(0x3578, 0x3578, 0x332D), (void *)"OKASII by tokieda\n");
     }
 }
 /* fzgx:end fn_1_C36EC */

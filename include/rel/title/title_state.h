@@ -52,10 +52,21 @@ typedef struct TitleState {
     u8 unk_260;
     u8 pad_261[0x3];
     s32 unk_264;
+#if defined(VERSION_GFZJ01) && defined(__MWERKS__)
+    /* JP has unk_288 / unk_28C at 0x284 / 0x288 (retail code); taking the 4 bytes from the name buffer is an inference.
+     * MWCC only: the host JP build still runs the USA fn_8_2660, which writes 0x20 bytes here, and takes title_state
+     * from the USA object. */
+    char unk_268[0x1C];  /* the entered name */
+#else
     char unk_268[0x20];  /* the entered name */
+#endif
     u32 unk_288;       /* task ids (fn_1_3F8C), released with fn_1_426C */
     u32 unk_28C;
+#if defined(VERSION_GFZJ01) && defined(__MWERKS__)
+    u8 pad_290[0x1C];
+#else
     u8 pad_290[0x18];
+#endif
 } TitleState;
 
 #ifdef __MWERKS__

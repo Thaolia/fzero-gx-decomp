@@ -689,7 +689,9 @@ lbl_10_bss_55CD8->unk_0 |= 0x20000000;
 fn_1_A2D84(0xA9010F00);
 } else {
 NameEntryAlphabet *z;
+#ifndef VERSION_GFZJ01 /* retail JP does not clear unk_F here */
 lbl_10_bss_55CD8->unk_F = 0;
+#endif
 z = (NameEntryAlphabet *)lbl_10_bss_55CD8->unk_3C;
 for (i = 0; i < lbl_10_bss_55CD8->unk_3B; i++) {
 z->selected_character = z->count - 1;

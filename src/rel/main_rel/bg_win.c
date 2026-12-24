@@ -1032,7 +1032,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
     fn_1_156218(lbl_1_bss_3C30.unk_6, &rank1, &rank2, &rank3);
     if (rank1.words[0] > (record = entry->times[lbl_1_bss_3C30.unk_A7]) || record < lbl_1_bss_3C30.unk_1464) {
         if (lbl_1_bss_3C30.unk_5 == 2 && (s32)fn_1_F1B94() != 0) {
-            other = fn_1_486C4(0x9420);
+            other = fn_1_486C4(VERSION_SELECT(0x9420, 0x9420, 0x941F));
             y = (240.0f - (height / 2) - (width / 2));
             otherY = (240.0f + (height / 2) + (other / 2));
         } else {
@@ -1053,7 +1053,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
             f32 growth;
             p = lbl_1_rodata_26F8;
             growth = 20.0f * (1.0f - amount);
-            p.image = 0x9434;
+            p.image = VERSION_SELECT(0x9434, 0x9434, 0x9433);
             p.x = 320.0f;
             p.y = y;
             p.flags = 10;
@@ -1066,7 +1066,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
             fn_1_4F734(&p);
         } else {
             p = lbl_1_rodata_26F8;
-            p.image = 0x9420;
+            p.image = VERSION_SELECT(0x9420, 0x9420, 0x941F);
             p.x = 320.0f;
             p.y = y;
             p.flags = 10;
@@ -1191,7 +1191,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
         if (arg0 == start - 5) fn_1_A5244(place);
         if (place < 3) {
             p = lbl_1_rodata_26F8;
-            p.image = 0x9459;
+            p.image = VERSION_SELECT(0x9459, 0x9459, 0x9458);
             fn_1_51564(0, 0, 112, fn_1_486C4(p.image), 3, 1);
             fn_1_5158C(&p, p.image, place, 0);
             p.x = 320.0f;
@@ -1206,7 +1206,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
             fn_1_4F734(&p);
 
             p = lbl_1_rodata_26F8;
-            p.image = 0x9424;
+            p.image = VERSION_SELECT(0x9424, 0x9424, 0x9423);
             fn_1_51564(0, 0, 120, fn_1_486C4(p.image), 3, 1);
             fn_1_5158C(&p, p.image, suffix, 0);
             p.x = 320.0f;
@@ -1221,7 +1221,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
             fn_1_4F734(&p);
         } else if (place < 9) {
             p = lbl_1_rodata_26F8;
-            p.image = 0x945A;
+            p.image = VERSION_SELECT(0x945A, 0x945A, 0x9459);
             fn_1_51564(0, 0, 112, (fn_1_486C4(p.image) >> 1) & 0x7FFF, 5, 2);
             fn_1_5158C(&p, p.image, number % 5, number / 5);
             p.x = 320.0f;
@@ -1236,7 +1236,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
             fn_1_4F734(&p);
 
             p = lbl_1_rodata_26F8;
-            p.image = 0x9426;
+            p.image = VERSION_SELECT(0x9426, 0x9426, 0x9425);
             fn_1_51564(0, 0, 120, fn_1_486C4(p.image), 4, 1);
             fn_1_5158C(&p, p.image, suffix, 0);
             p.x = 320.0f;
@@ -1251,7 +1251,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
             fn_1_4F734(&p);
         } else {
             p = lbl_1_rodata_26F8;
-            p.image = 0x945A;
+            p.image = VERSION_SELECT(0x945A, 0x945A, 0x9459);
             fn_1_51564(0, 0, 112, (fn_1_486C4(p.image) >> 1) & 0x7FFF, 5, 2);
             digit = number % 10;
             fn_1_5158C(&p, p.image, digit % 5, digit / 5);
@@ -1267,7 +1267,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
             fn_1_4F734(&p);
 
             p = lbl_1_rodata_26F8;
-            p.image = 0x945A;
+            p.image = VERSION_SELECT(0x945A, 0x945A, 0x9459);
             fn_1_51564(0, 0, 112, (fn_1_486C4(p.image) >> 1) & 0x7FFF, 5, 2);
             digit = number / 10;
             fn_1_5158C(&p, p.image, digit % 5, digit / 5);
@@ -1282,7 +1282,7 @@ void fn_1_15C6C0(s32 arg0, s32 arg1) {
             fn_1_4F734(&p);
 
             p = lbl_1_rodata_26F8;
-            p.image = 0x9426;
+            p.image = VERSION_SELECT(0x9426, 0x9426, 0x9425);
             fn_1_51564(0, 0, 120, fn_1_486C4(p.image), 4, 1);
             fn_1_5158C(&p, p.image, suffix, 0);
             p.x = 370.0f;

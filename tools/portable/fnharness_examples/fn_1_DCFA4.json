@@ -1,0 +1,94 @@
+{
+ "name": "fn_1_DCFA4",
+ "about": "r910 (class 80, found by countread_audit.py, not reported by the port): fn_1_DCFA4 (phys.c) draws a line with fn_1_57810(2, &screen1, &color), whose second vertex is the object behind screen1. Retail's frame holds screen1 at r1+0x80 and screen2 at r1+0x8C (the two lbl_8006E1B0 calls of the asm), so the line runs from screen1 to screen2; on the host the two locals have no order and the second end of the line was whatever followed screen1. The host now passes a two-element copy, under `#ifndef __MWERKS__` (MWCC text unchanged). lbl_8006E1B0 is a stub that doubles its input, fn_1_57810 prints the two vertices it reads and stops the run. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "phys",
+   "file": "src/rel/main_rel/phys.c",
+   "start": "^void fn_1_DCFA4\\(uptr arg0\\) \\{$",
+   "end": "^\\}$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-Wno-incompatible-pointer-types",
+  "-Wno-int-conversion",
+  "-Wno-implicit-function-declaration"
+ ],
+ "prelude": {
+  "includes": [
+   "stdio.h",
+   "stdlib.h",
+   "string.h",
+   "stdint.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef int16_t s16; typedef uint16_t u16; typedef uint32_t u32; typedef uint64_t u64; typedef uintptr_t uptr; typedef float f32;",
+   "typedef struct { f32 x, y, z; } Vec3; typedef Vec3 Vec; typedef Vec3 DCFA4Vec; typedef struct { f32 m[3][4]; } DCFA4Mtx;",
+   "typedef struct { u8 pad[0x140]; u8 *hit_car; u8 rest[0x60]; } PhysElem;",
+   "#define FZGX_BE32_WORD(x) __builtin_bswap32(x)"
+  ],
+  "globals": [
+   "static f32 lbl_1_rodata_6780[32];"
+  ],
+  "stubs": [
+   "static void fn_80008BA8(void *d, void *s, u32 n) { memcpy(d, s, n); }",
+   "static void lbl_8006E1B0(void *in, void *out) { Vec3 v; memcpy(&v, in, sizeof v); v.x *= 2; v.y *= 2; v.z *= 2; memcpy(out, &v, sizeof v); }",
+   "static __attribute__((noinline)) void fn_1_57810(u16 n, void *verts, void *color) { Vec3 v[2]; memcpy(v, verts, sizeof v); printf(\"n=%d v0=%g,%g,%g v1=%g,%g,%g\\n\", n, v[0].x, v[0].y, v[0].z, v[1].x, v[1].y, v[1].z); exit(0); }",
+   "static void fn_1_57714() {} static void lbl_8006D758() {} static void lbl_8006DCA4() {} static void fn_80072558() {} static void psvec_sub() {} static void lbl_8006D784() {}",
+   "static void lbl_8006DBAC() {} static void matrix_translation() {} static void lbl_8006DFE8() {} static void fn_1_DDF80() {} static void lbl_8006DAEC() {} static void draw_color() {}",
+   "static void draw_vec() {} static void lbl_8006DB30() {} static void fn_1_56298() {}"
+  ]
+ },
+ "main": [
+  "    static u8 car[0x200]; static PhysElem e; u8 *raw = (u8 *)&e;",
+  "    f32 pos[3] = {1, 2, 3}, hit[3] = {4, 5, 6};",
+  "    u64 flags = 0x20000000ULL;",
+  "    e.hit_car = car; memcpy(raw + 312, &flags, sizeof flags); memcpy(raw + 0x54, pos, sizeof pos); memcpy(car + 84, hit, sizeof hit);",
+  "    fn_1_DCFA4((uptr)&e);",
+  "    return 4;"
+ ],
+ "variants": {
+  "noguard": {
+   "strip": [
+    "#ifndef __MWERKS__\\n(?:(?!#else|#endif).)*?#else\\n",
+    "#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "line-ends",
+   "args": [
+    "x"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "n=2 v0=2,4,6 v1=8,10,12"
+    ]
+   }
+  },
+  {
+   "name": "line-ends-noguard",
+   "variant": "noguard",
+   "args": [
+    "x"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "n=2 v0=2,4,6"
+    ],
+    "stdout_absent": [
+     "v1=8,10,12"
+    ]
+   }
+  }
+ ]
+}

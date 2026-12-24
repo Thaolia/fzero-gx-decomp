@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_layout.h"
 #include "rel/main_rel/rob_object.h"
 #include "mmu_addr.h"
@@ -2479,10 +2480,12 @@ void fn_1_7B558(s32 arg0, sptr arg1, u32 x, u32 y, u32 w, u32 h, f32 scale) {
     f32 dist;
     void *model;
 
+#if VERSION != VERSION_JPN /* GFZJ01 has no wide-screen squeeze here */
     if (fn_1_A5DC4() != 0) {
         x = __cvt_fp2unsigned(320.0f - (320.0f * (320.0f - x)) / 427.0f);
         w = __cvt_fp2unsigned((640.0f * w) / 854.0f);
     }
+#endif
     if (lbl_1_bss_6D770 == 0 || lbl_1_bss_6D774 == 0) {
         return;
     }

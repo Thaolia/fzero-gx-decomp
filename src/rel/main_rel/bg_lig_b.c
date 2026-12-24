@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "fzgx_ppcfp_expr.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_lig.h"
@@ -332,7 +333,7 @@ void fn_1_D6C10(Vec3 *arg0, f32 arg1) {
     coefficient = product.value;
     }
     v5 = 0x43300000;
-    loc_14.unk_34 = *(u32 *)(lbl_1_bss_38458->unk_8 + 360);
+    loc_14.unk_34 = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(360, 360, 160));
     while ((u8)v2 != 0) {
     loc_14.unk_3C = *arg0;
     t8 = fn_1_584AC();
