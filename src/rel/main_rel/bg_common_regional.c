@@ -16,6 +16,7 @@ extern void fn_1_57720(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_1_57CD0(s32 arg0, void *arg1);
 
 /* fzgx:begin fn_1_106084 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "fzgx_ppcfp_expr.h"
 #include "psvec.h"
 
@@ -281,9 +282,11 @@ void fn_1_106084(u8 *base, s32 index, f32 t, f32 num, f32 den) {
         }
     }
 }
+#endif
 /* fzgx:end fn_1_106084 */
 
 /* fzgx:begin fn_1_1067A8 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2) {
     s32 result;
     s32 value;
@@ -309,9 +312,11 @@ void fn_1_1067A8(void *arg0, f32 arg1, f32 arg2) {
         fn_1_57714(6);
     }
 }
+#endif
 /* fzgx:end fn_1_1067A8 */
 
 /* fzgx:begin fn_1_105BD8 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "fzgx_ppcfp_expr.h"
 #include "psvec.h"
 
@@ -371,9 +376,11 @@ void fn_1_105BD8(u32 id, u32 *a, u32 *b, u32 *c, u32 *d) {
 
 
 #pragma opt_propagation reset
+#endif
 /* fzgx:end fn_1_105BD8 */
 
 /* fzgx:begin fn_1_105CC8 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "fzgx_ppcfp_expr.h"
 #include "psvec_madd.h"
 
@@ -517,4 +524,5 @@ void fn_1_105CC8(Fn106084Entry *entry, Fn106084Slot *p, Color col, Color col2, V
         p->unk_C[3] = col.a;
     }
 }
+#endif
 /* fzgx:end fn_1_105CC8 */

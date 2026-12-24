@@ -54,6 +54,10 @@ other `.data` / `.rodata` fragments of the version (regional_split ones: objects
 accepted, or open, by (file, object, member, kind);
 `--write-known FILE` writes the current rows in that form (verdicts kept). Cache: .fzgx/portable/hostbytes_cache/, one JSON per
 fragment, valid while the tool, the fragment, the headers GCC read (-MD), the symbol tables and the REL files are byte-identical.
+`--version GFZJ01` reads the regional_split data fragments too (--all-data is implied). A host branch that is another view of the
+retail bytes (another list of members, or an object only the host defines) and holds no pointer is compared member by member
+with the retail bytes over its own extent. A known row without `version` is a GFZP01 row. For GFZJ01 every object whose retail bytes are those of the USA object of the same
+name is also compared with that USA object's host image (`[twin]` rows: the USA code of the port reads it as USA's). DOL data fragments are not covered.
 Needs `configure.py --version V` and `ninja` (build/<version>/config.yml and the rebuilt RELs / dtk objects), the port's GCC
 (DEVKITA64), libclang (python3-clang) and the link `.fzgx/portable/port`. Measured on the 105 fragments of GFZP01, 8 jobs, on a machine at
 load 27: about 30 s cold, 3 s with a warm cache."""
@@ -498,6 +502,14 @@ class Ctx:
         return self.world.names_at(key[0], key[1], key[2])
 
 
+def same_leaves(mw, hs):
+    """the host branch and the MWCC branch have the same list of members"""
+    mwl = {l.path: l for l in mw}
+    hsl = {l.path: l for l in hs}
+    return list(mwl) == list(hsl) and all(mwl[p].kind == hsl[p].kind and (mwl[p].kind == "p" or mwl[p].esize == hsl[p].esize)
+                                           and (mwl[p].kind == "b" or mwl[p].count == hsl[p].count) for p in mwl)
+
+
 def compare_object(rows, ctx, name, host_obj, mw, hs, rbytes, rrel, loads, idiom=False, same_members=True):
     """one object: mw / hs = its leaves in the MWCC (retail) and the host layout, rbytes the retail bytes, rrel {offset in the object:
     (module id, section, addend)} the retail relocations, host_obj = (bytes, {offset: (target name, addend)}), loads {"lfd", "lfs", "int"}: the
@@ -506,9 +518,7 @@ def compare_object(rows, ctx, name, host_obj, mw, hs, rbytes, rrel, loads, idiom
     covered_r, covered_h = set(), set()
     mwl = {l.path: l for l in mw}
     hsl = {l.path: l for l in hs}
-    same = list(mwl) == list(hsl) and all(mwl[p].kind == hsl[p].kind and (mwl[p].kind == "p" or mwl[p].esize == hsl[p].esize)
-                                          and (mwl[p].kind == "b" or mwl[p].count == hsl[p].count) for p in mwl)
-    if not same:
+    if not same_leaves(mw, hs):
         desc = lambda ls: "%d leaves: %s" % (len(ls), " ".join(f"{l.path or '.'}:{l.kind}{l.esize}x{l.count}" for l in ls[:6]))
         if same_members:
             rows.add("ERROR", name, "-", 0, desc(mw), desc(hs), "layout", "the host branch and the MWCC branch do not have the same members")
@@ -752,15 +762,29 @@ def check_fragment(task):
         # --- bytes and relocations of every host object
         ctx = Ctx(world, module, sim)
         by_mw = {x.name: x for x in mws}
+        views = []
         for name, (hdata, hrel) in host.objs.items():
-            if name not in by_mw:
+            hso = hs.get(name)
+            # a host branch that is another view of the retail bytes (a regional fragment's table put back together, a longer
+            # array, an object only the host defines) with no pointer in it has the retail layout: its own members are compared
+            # with the retail bytes over its whole extent (r900: such a host copy of USA values would pass unseen)
+            plain = hso is not None and not any(l.kind == "p" for l in hso.leaves)
+            view = plain and not explicit and (name not in by_mw or not same_leaves(by_mw[name].leaves, hso.leaves))
+            if view and name not in sim:
+                sym = next((x for x in table.by_name.get(name, []) if x.sec in DATA_SECS), None)
+                if sym is not None:
+                    sim[name] = (sym.sec, sym.addr, hso.size)
+            view = view and name in sim and sim[name][0] in DATA_SECS
+            if name not in by_mw and not view:
                 rows.add("INFO", name, "-", 0, "-", "%d bytes" % len(hdata), "info", "host object with no object in the MWCC branch")
                 continue
             if name not in sim:
                 rows.add("INFO", name, "-", 0, "-", "%d bytes" % len(hdata), "info", "no PAL symbol and no layout position: not located in the retail data")
                 continue
             sec, addr, size = sim[name]
-            hso = hs.get(name)
+            if view:
+                size = hso.size
+                views.append(name)
             rbytes = rel.read(REL_SEC[sec], addr, size)
             if hso is None or rbytes is None:
                 rows.add("ERROR", name, "-", 0, "retail bytes %s:0x%X+%d" % (sec, addr, size), "unreadable", "layout",
@@ -776,7 +800,8 @@ def check_fragment(task):
             n0 = len(rows.rows)
             if len(hdata) != hso.size:
                 rows.add("ERROR", name, "-", 0, "size %d" % hso.size, "%d bytes in the object" % len(hdata), "layout", "the host object is not the size of its type")
-            compare_object(rows, ctx, name, (hdata, hrel), by_mw[name].leaves, hso.leaves, rbytes, rrel, ol, "FZGX_" in hso.text, explicit)
+            compare_object(rows, ctx, name, (hdata, hrel), hso.leaves if view else by_mw[name].leaves, hso.leaves, rbytes, rrel, ol,
+                           "FZGX_" in hso.text, explicit)
             if len(hdata) != size and len(rows.rows) == n0:
                 ptrs = sum(l.count for l in by_mw[name].leaves if l.kind == "p")
                 if ptrs:
@@ -786,6 +811,9 @@ def check_fragment(task):
                 else:
                     rows.add("ERROR", name, "-", 0, "size %d" % size, "size %d" % len(hdata), "layout",
                              "the host object has another size than the MWCC branch and no pointer member explains it")
+        if views:
+            rows.add("INFO", ",".join(views), "-", 0, "-", "%d object(s)" % len(views), "view",
+                     "compared as a view: the host members against the retail bytes")
         for name in by_mw:
             if name not in host.objs and name in sim:
                 rows.add("INFO", name, "-", 0, "-", "not defined for the host", "info", "MWCC only (another source defines it for the host)")
@@ -802,6 +830,80 @@ def check_fragment(task):
     except Exception as e:  # a failure of the tool is a row, never a pass
         rows.add("ERROR", "-", "-", 0, "-", "-", "tool", f"{type(e).__name__}: {e}")
         return dict(rows=rows.rows, objects=0, cached=False)
+
+
+# ---- a region against the USA build: the same retail bytes must give the same host image ------------------------------------
+
+def usa_twins(world, frags, version, root, port, outdir):
+    """rows: an object of a fragment of `version` whose retail bytes are those of the USA object of the same name, but whose host
+    image is not: the USA code compiled for the region reads it through the USA declaration (a table the region's copy types `u32[]`
+    where USA has `u8[]` reaches the host byte-reversed; a retail comparison alone cannot see it, both images being a consistent
+    host form of the same bytes). Objects whose retail bytes differ are the region's own data: the retail comparison judges them."""
+    usa = World("GFZE01", root, root / "build" / "GFZE01")
+    owner = {}
+    for u in json.loads((root / "config/GFZE01/units.json").read_text()):
+        if u.get("data") and not u.get("asm"):
+            for sym in u.get("symbols", []):
+                owner.setdefault((u["module"], sym), "src/" + (u.get("tu") or u["source"]))
+    hosts, rows, n = {}, [], 0
+
+    def host(src, ver):
+        if (src, ver) not in hosts:
+            d = Path(outdir) / f"{len(hosts)}"
+            d.mkdir()
+            hosts[src, ver] = Host(gcc_compile(src, ver, root, port, d)[0]).objs
+        return hosts[src, ver]
+
+    def target(w, rec):
+        """a relocation target by name, comparable between two versions (the addresses differ)"""
+        mid, tsec, add = rec
+        mod = w.module_of_id(mid)
+        tb = w.tables["dol" if mod is None else mod]
+        sec = next((k for k, v in REL_SEC.items() if v == tsec), None)
+        syms = tb.by_sec.get(sec, []) if mid else [x for v in tb.by_sec.values() for x in v]
+        below = max((x for x in syms if x.addr <= add), key=lambda x: x.addr, default=None)
+        return (mod, below.name, add - below.addr) if below else (mod, sec, add)
+
+    def retail(w, module, name, size):
+        """(bytes, {offset: relocation target}) of the object in the retail REL of `w`, or None"""
+        for sym in w.tables[module].by_name.get(name, []):
+            if sym.sec in DATA_SECS:
+                r, n_ = w.rel(module), REL_SEC[sym.sec]
+                relocs = {a - sym.addr: target(w, v) for (s_, a), v in r.relocs.items() if s_ == n_ and sym.addr <= a < sym.addr + size}
+                return r.read(n_, sym.addr, size), relocs
+        return None
+
+    for f in frags:
+        out = Rows(f.source)
+        try:
+            mine = host(f.source, version)
+            for name, (data, rel) in mine.items():
+                src = owner.get((f.module, name))
+                if src is None or src == f.source:
+                    continue
+                theirs = host(src, "GFZE01").get(name)
+                if theirs is None:
+                    continue
+                udata, urel = theirs
+                size = min(len(data), len(udata))
+                if rel or urel:
+                    size = min(size, world.dtk_sizes(f.module).get(name, size))
+                a, b = retail(world, f.module, name, size), retail(usa, f.module, name, size)
+                if a is None or a != b:
+                    continue
+                n += 1
+                skip = {o + i for r in (rel, urel) for o in r for i in range(8)}
+                bad = [o for o in range(min(len(data), len(udata))) if o < size and o not in skip and data[o] != udata[o]]
+                targets = {o: t for o, t in rel.items() if o < size} != {o: t for o, t in urel.items() if o < size}
+                if bad or targets:
+                    at = bad[0] & ~3 if bad else 0
+                    out.add("ERROR", name, "-", at, "USA " + hx(udata[at:at + 8]), hx(data[at:at + 8]), "twin",
+                            f"{len(bad)} byte(s) differ" + (", other relocations" if targets else "")
+                            + f" from the host object of {src}, whose retail bytes are the same: the USA code reads another value here")
+        except Exception as e:
+            out.add("ERROR", "-", "-", 0, "-", "-", "tool", f"{type(e).__name__}: {e}")
+        rows += out.rows
+    return rows, n
 
 
 def main():
@@ -824,13 +926,23 @@ def main():
     root = ROOT
     build = Path(a.build).resolve() if a.build else root / "build" / a.version
     a.source = [x for g in a.source for x in g]
-    frags = load_fragments(a.version, a.all_data, a.source, root)
+    # GFZJ01 has hardly any pal_split data: its data fragments are the regional_split ones
+    frags = load_fragments(a.version, a.all_data or a.version == "GFZJ01", a.source, root)
     if not frags:
         print("hostbytes: no fragment selected (version %s%s)" % (a.version, ", " + " ".join(a.source) if a.source else ""))
         return 0
     if not (build / "config.yml").exists():
         print(f"hostbytes: {build}/config.yml is missing: run configure.py --version {a.version} && ninja first", file=sys.stderr)
         return 2
+    # without the split's asm and objects the typing and size checks would silently find nothing
+    for m in sorted({f.module for f in frags}):
+        if not (build / m / "asm").is_dir() or not (build / m / "obj").is_dir():
+            print(f"hostbytes: {build}/{m}/asm or obj is missing: run configure.py --version {a.version} && ninja first", file=sys.stderr)
+            return 2
+    dol = [e["source"] for e in json.loads((root / "config/GFZE01/regional_fragments.json").read_text())
+           if a.version in e.get("matching_for", []) and e.get("data") and e["module"] == "main"]
+    if dol and not a.source:
+        print(f"hostbytes: not covered: {len(dol)} DOL data fragment(s) (no REL: main.dol has no relocations to compare pointers with)")
     tool_sha = hashlib.sha1(b"".join(Path(p).read_bytes() for p in (__file__, HERE / "_elfmini.py", HERE / "portflags.py", HERE / "portflags.json",
                                                                        HERE / "palsym.py"))).hexdigest()
     cache = root / ".fzgx/portable/hostbytes_cache"
@@ -850,6 +962,11 @@ def main():
     else:
         results = [check_fragment(t) for t in tasks]
     allrows = [r for res in results for r in res["rows"]]
+    ntwin = None
+    if a.version != "GFZP01":       # GFZP01 data are its own typed C (pal_split); GFZJ01 copies of USA tables must read as USA's
+        with tempfile.TemporaryDirectory() as td:
+            trows, ntwin = usa_twins(world_for(a.version, root, build), frags, a.version, root, a.port, td)
+        allrows += trows
     nobj = sum(res["objects"] for res in results)
     ncached = sum(res["cached"] for res in results)
     known = {}
@@ -858,7 +975,8 @@ def main():
             print(f"hostbytes: --known {a.known}: no such file", file=sys.stderr)
             return 2
         for k in json.loads(Path(a.known).read_text())["rows"]:
-            known[(k["file"], k["object"], k["member"], k["kind"])] = k
+            if k.get("version", "GFZP01") == a.version:     # a verdict on one version's bytes says nothing about another's
+                known[(k["file"], k["object"], k["member"], k["kind"])] = k
     seen = set()
     for r in allrows:
         k = (r["file"], r["object"], r["member"], r["kind"])
@@ -870,11 +988,16 @@ def main():
     stale = sorted(k for k in set(known) - seen if k[0] in ran)
     if a.write_known:
         out = []
+        if Path(a.write_known).exists():
+            out += [k for k in json.loads(Path(a.write_known).read_text())["rows"] if k.get("version", "GFZP01") != a.version]
         for r in allrows:
             if r["sev"] in ("ERROR", "KNOWN"):
                 k = (r["file"], r["object"], r["member"], r["kind"])
                 old = known.get(k, {})
-                out.append(dict(file=k[0], object=k[1], member=k[2], kind=k[3], verdict=old.get("verdict", "untriaged"), why=old.get("why", "")))
+                row = dict(file=k[0], object=k[1], member=k[2], kind=k[3], verdict=old.get("verdict", "untriaged"), why=old.get("why", ""))
+                if a.version != "GFZP01":
+                    row["version"] = a.version
+                out.append(row)
         out.sort(key=lambda d: (d["file"], d["object"], d["member"], d["kind"]))
         Path(a.write_known).write_text(json.dumps({"_doc": "hostbytes.py known rows: (file, object, member, kind) accepted with a verdict; "
                                                            "`untriaged` = reported by the tool, not yet judged", "rows": out}, indent=1) + "\n")
@@ -894,6 +1017,7 @@ def main():
     print(f"hostbytes: {a.version}: {len(frags)} fragment(s), {nobj} host object(s) ({ncached} fragment(s) from the cache): "
           f"{len(errs)} problem row(s)" + (" (" + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())) + ")" if kinds else "")
           + f", {nknown} known, {len(infos) - nknown} INFO row(s)" + ("" if a.info or not infos else " (--info lists them)")
+          + (f"; {ntwin} object(s) compared with the USA object of the same retail bytes" if ntwin is not None else "")
           + (f"; {len(stale)} known row(s) no longer occur (stale: remove them from {Path(a.known).name})" if stale else ""))
     if stale and a.info:
         for k in stale:

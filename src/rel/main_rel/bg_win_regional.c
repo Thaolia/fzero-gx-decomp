@@ -7,6 +7,7 @@ extern u32 lbl_1_bss_8FD60[2];
 extern int fn_1_15BCDC(void *);
 
 /* fzgx:begin fn_1_15BE38 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef struct {
     u32 count;
     void **items;
@@ -27,9 +28,11 @@ u32 fn_1_15BE38(void) {
     }
     return 0xffff;
 }
+#endif
 /* fzgx:end fn_1_15BE38 */
 
 /* fzgx:begin fn_1_15BEBC */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -114,9 +117,11 @@ void fn_1_15BEBC(u16 mask, Obj_1_bss_8F8E0 *state) {
         state->unk_2 = t + 1;
     }
 }
+#endif
 /* fzgx:end fn_1_15BEBC */
 
 /* fzgx:begin fn_1_15C0AC */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef struct {
     u8 unk_0;
     u8 unk_1;
@@ -238,15 +243,19 @@ void fn_1_15C0AC(void) {
         in += 0x14;
     } while (--i);
 }
+#endif
 /* fzgx:end fn_1_15C0AC */
 
 /* fzgx:begin fn_1_15C35C */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 sptr fn_1_15C35C(s32 a, s32 b, s32 c, s32 d) {
     return a * b - c + d;
 }
+#endif
 /* fzgx:end fn_1_15C35C */
 
 /* fzgx:begin fn_1_15BCDC noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 
 extern u16 lbl_1_bss_8F980[16];
@@ -304,4 +313,5 @@ s32 fn_1_15BCDC(u32 *commands) {
     }
     return 1;
 }
+#endif
 /* fzgx:end fn_1_15BCDC */

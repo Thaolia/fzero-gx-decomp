@@ -449,7 +449,9 @@ def version_arms(files_symbols, version, twins=None):
     gcc_id = lc.gcc_identity()
     jobs = []
     for tag in (version, "GFZE01"):
-        flags = lc.game_flags(port, tag, lc.ROOT)
+        # -fno-ipa-icf: GCC folds two identical functions into one plus a jump to it, so a function whose twin in the same file has the
+        # same PAL arm (sound.c fn_1_A1364 / fn_1_A0AA4) compiled to `b fn_1_A0AA4` for both versions and its arm was not seen
+        flags = lc.game_flags(port, tag, lc.ROOT) + ["-fno-ipa-icf"]
         jobs += [dict(cwd=str(lc.ROOT), src="src/" + f, flags=flags, key_path=f, tag=tag, gcc_id=gcc_id) for f in files_symbols]
     res, _ = lc.run_jobs(jobs, max(2, (os.cpu_count() or 4) // 2), "version-arm files")
     objs = {}

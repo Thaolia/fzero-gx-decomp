@@ -1820,7 +1820,7 @@ outer_loop:
         *(u16 *)((u8 *)&loc_5C + 12) = 2;
         *(u16 *)((u8 *)&loc_5C + 26) = 3;
         v34 = lbl_1_bss_38458->unk_8;
-        *(u32 *)((u8 *)&loc_5C + 52) = *(u32 *)((u8 *)v34 + 232);
+        *(u32 *)((u8 *)&loc_5C + 52) = *(u32 *)((u8 *)v34 + VERSION_SELECT(232, 232, 328));
     }
     fn_1_6AF70_scale((Vec3 *)&loc_5C[18], (const Vec3 *)&delta, (0.930000007f));
     v41 = fn_1_6AF70_dot((const Vec3 *)&loc_5C[18], (const Vec3 *)(v1 + 56));
@@ -2167,7 +2167,7 @@ void * arg1;
     loc_50.kind = 24;
     loc_50.owner = 1;
     v1 = lbl_1_bss_38458->unk_8;
-    loc_50.model = *(u32 *)((u8 *)v1 + 160);
+    loc_50.model = *(u32 *)((u8 *)v1 + VERSION_SELECT(160, 160, 64));
     }
     v4 = 0.8f;
     loc_50.vel.x = (f32)(*(f32 *)((u8 *)arg0 + 72) * v4);
@@ -2449,7 +2449,7 @@ void fn_1_6BFB8(uptr arg0) {
     loc_20.id = FIELD(s16,arg0,0x18);
     loc_20.kind = 12;
     loc_20.owner = 0xffff;
-    loc_20.model = FIELD(u32,lbl_1_bss_38458->unk_8,0xd0);
+    loc_20.model = FIELD(u32,lbl_1_bss_38458->unk_8,VERSION_SELECT(0xd0, 0xd0, 0x110));
     v4 = 0.1f * fn_1_6BFB8_mag(&loc_20.vel);
     loc_68 = &loc_20.vel;
     loc_20.vel.x = FIELD(f32,arg0,0x48) + (f32)FZGX_FMULS(v4, (RAND() - 0.5f));
@@ -2504,7 +2504,7 @@ void fn_1_6BFB8(uptr arg0) {
     loc_20.unk_B2 = 1;
     while ((u8)v2) {
         loc_20.timer = 10.0f + (f32)FZGX_FMULS(10.0f, RAND());
-        loc_20.model = FIELD(u32,lbl_1_bss_38458->unk_8,0x70);
+        loc_20.model = FIELD(u32,lbl_1_bss_38458->unk_8,VERSION_SELECT(0x70, 0x70, 0x10));
         loc_20.unk_94.x = FZGX_FMULS(1.9f, (RAND() - 0.5f));
         loc_20.unk_94.y = 0.8f + (f32)FZGX_FMULS(0.4f, RAND());
         loc_20.unk_94.z = FZGX_FMULS(0.3f, (RAND() - 0.5f));
@@ -2707,7 +2707,7 @@ void fn_1_6C87C(EffectParticle *car, Vec3 *dir, f32 arg2) {
     work.id = car->id;
     work.kind = 13;
     work.owner = 0xffff;
-    work.model = *(u32 *)(lbl_1_bss_38458->unk_8 + 0x168);
+    work.model = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x168, 0x168, 0xA0));
     pos = fn_1_6C87C__fzgx_pool_dir_init;
     lbl_8006DC6C(car->mtx);
     x = car->pos.x;
@@ -3165,7 +3165,7 @@ void fn_1_6D6A8(EffectParticle *car, f32 unused_speed) {
     work.field_18 = car->id;
     work.field_0c = 0xe;
     work.field_1a = 0xffff;
-    work.field_34 = *(u32 *)(lbl_1_bss_38458->unk_8 + 0x88);
+    work.field_34 = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x88, 0x88, 0x28));
     work.field_08 |= 0x40000;
     fn_1_867CC(car->id, work.field_3c);
     work.field_28 = 4.0f;
@@ -3619,7 +3619,7 @@ typedef struct {
 } Loc_T;
 
 typedef struct {
-    u8 pad_0[0xE8];
+    u8 pad_0[VERSION_SELECT(0xE8, 0xE8, 0x148)];
     u32 unk_E8;
 } Tgt_T;
 
@@ -4302,7 +4302,7 @@ void * arg1;
     loc_50.kind = 24;
     loc_50.owner = 1;
     v1 = lbl_1_bss_38458->unk_8;
-    loc_50.model = *(u32 *)((u8 *)v1 + 160);
+    loc_50.model = *(u32 *)((u8 *)v1 + VERSION_SELECT(160, 160, 64));
     }
     v4 = 0.9f;
     loc_50.vel.x = (f32)(*(f32 *)((u8 *)arg0 + 72) * v4);
@@ -4507,7 +4507,7 @@ void fn_1_6ED40(EffectParticle *arg0, void *arg1) {
  loc_14.id=arg0->id;
  loc_14.kind=27;
  loc_14.owner=1;
- loc_14.model=*(u32 *)(lbl_1_bss_38458->unk_8+0xb0);
+ loc_14.model=*(u32 *)(lbl_1_bss_38458->unk_8+VERSION_SELECT(0xb0, 0xb0, 0x160));
  loc_8=fn_1_6E62C__fzgx_pool_offset_init;
  lbl_8006DC6C(arg0->mtx);
  {
@@ -4712,6 +4712,10 @@ void fn_1_6F404(void *arg0, void *arg1) {
 /* fzgx:end fn_1_6F404 */
 
 /* fzgx:begin fn_1_6F8D0 */
+#if VERSION == VERSION_JPN
+extern u8 lbl_1_bss_9C[];
+#endif
+
 void fn_1_6F8D0(void *arg0, void *arg1) {
     struct fn_1_6F8D0_Car {
         u8 pad_00[0x38];
@@ -4721,7 +4725,14 @@ void fn_1_6F8D0(void *arg0, void *arg1) {
     };
     struct fn_1_6F8D0_Car *self = (struct fn_1_6F8D0_Car *)arg0;
 
+#if VERSION == VERSION_JPN
+    CarBody *body = (CarBody *)FZGX_MMU_ADDR(self->field_38);
+    s32 mode = lbl_1_bss_9C[0];
+
+    if (mode == 6 && (body->unk_58C & 0x10) != 0 && self->field_b2 == 0) {
+#else
     if ((((CarBody *)FZGX_MMU_ADDR(self->field_38))->unk_58C & 0x10) != 0 && self->field_b2 == 0) {
+#endif
         fn_1_6F90C( (struct fn_1_6F90C_EffectCar *)(arg0), arg1);
     }
 }
@@ -5576,11 +5587,11 @@ void fn_1_702A0(void *arg0, void *arg1, u8 count_arg, u8 arg3) {
         loc_8.unkc = 31;
         loc_8.unk1a = 0xffff;
         switch (rand702A0(&lbl_801A63C0) % 5) {
-        case 0: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + 456); break;
-        case 1: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + 464); break;
-        case 2: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + 472); break;
-        case 3: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + 480); break;
-        case 4: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + 488); break;
+        case 0: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(456, 456, 288)); break;
+        case 1: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(464, 464, 296)); break;
+        case 2: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(472, 472, 480)); break;
+        case 3: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(480, 480, 488)); break;
+        case 4: loc_8.unk34 = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(488, 488, 496)); break;
         }
         arg2 = (u8)arg2;
         v4 = 32767.0f;
@@ -5813,7 +5824,7 @@ void fn_1_7099C(EffectParticle *arg0, Vec3 *arg1, u32 arg2, f32 arg3, f32 arg4) 
  loc_14.kind=29;
  loc_14.owner=0xffff;
  /* Read the resource manager pointer once for this effect. */
- loc_14.model=*(u32 *)((*slot)->unk_8+0x148);
+ loc_14.model=*(u32 *)((*slot)->unk_8+VERSION_SELECT(0x148, 0x148, 0x140));
  *(u32 *)&loc_8=fn_1_7099C_pool_table_38C[0];
  *((u32 *)&loc_8+1)=fn_1_7099C_pool_table_390[0];
  *((u32 *)&loc_8+2)=fn_1_7099C_pool_table_394[0];
@@ -6059,9 +6070,9 @@ void fn_1_71024(Fn1_71024Car *car, Vec3 *vel, u32 count, f32 scale) {
     work.id = car->unk_18;
     work.kind = 0x22;
     if (fn_1_584AC() % 2) {
-        work.model = *(u32 *)(lbl_1_bss_38458->unk_8 + 0x50);
+        work.model = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x50, 0x50, 0x1C8));
     } else {
-        work.model = *(u32 *)(lbl_1_bss_38458->unk_8 + 0x58);
+        work.model = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x58, 0x58, 0x1F8));
     }
     work.pos.x = car->pos.x + fn_1_71024_jitter();
     work.pos.y = car->pos.y + fn_1_71024_jitter();
@@ -6159,7 +6170,7 @@ void fn_1_714A8(struct Fn1_714A8Car *car, f32 *axis, u32 arg2, f32 size) {
     memset(&work, 0, sizeof(work));
     work.field_1a = 0xffff;
     work.field_0c = 0x16;
-    work.field_34 = *(u32 *)(lbl_1_bss_38458->unk_8 + 0x168);
+    work.field_34 = *(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x168, 0x168, 0xA0));
 
     work.field_3c = car->field_3c + (f64)(2.0 * ((fn_1_584AC() / 32767.0f) - 0.5));
     work.field_40 = car->field_40 + (f64)(2.0 * ((fn_1_584AC() / 32767.0f) - 0.5));

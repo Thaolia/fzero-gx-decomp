@@ -46,35 +46,44 @@ extern void fn_1_A942C(u8 value);
 extern void fn_1_A96BC(void);
 
 /* fzgx:begin fn_1_A8D4C */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 u32 lbl_1_bss_6F640;
 
 void fn_1_A8D4C(u32 retraceCount) {
     lbl_1_bss_6F640 += 1;
 }
+#endif
 /* fzgx:end fn_1_A8D4C */
 
 /* fzgx:begin fn_1_A8D64 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A8D64(u32 retraceCount) {
     fn_1_3920();
 }
+#endif
 /* fzgx:end fn_1_A8D64 */
 
 /* fzgx:begin fn_1_A8D84 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A8D84(void) {
     lbl_1_bss_6F640 = 0;
     fn_8001A78C(fn_1_A8D4C);
     fn_8001A7D0(fn_1_A8D64);
 }
+#endif
 /* fzgx:end fn_1_A8D84 */
 
 /* fzgx:begin fn_1_A8DC4 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 // Returns the current driver state handle.
 u32 fn_1_A8DC4(void) {
     return lbl_1_bss_6F640;
 }
+#endif
 /* fzgx:end fn_1_A8DC4 */
 
 /* fzgx:begin fn_1_A8DD4 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A8DD4(const char *format, ...) {
     char buffer[0x200];
     __va_list args;
@@ -84,48 +93,60 @@ void fn_1_A8DD4(const char *format, ...) {
     fn_8008077C(buffer, format, args);
     fn_1_A948C(buffer);
 }
+#endif
 /* fzgx:end fn_1_A8DD4 */
 
 /* fzgx:begin fn_1_A8E78 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 // fn_1_A8E78: Take an argument, call fn_1_A9420(0), then fn_1_A948C with original arg.
 
 void fn_1_A8E78(const char *arg) {
     fn_1_A9420(0);
     fn_1_A948C(arg);
 }
+#endif
 /* fzgx:end fn_1_A8E78 */
 
 /* fzgx:begin fn_1_A8EB0 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A8EB0(int arg0, int arg1) {
     fn_1_A9420(0);
     fn_1_A943C(arg0, arg1);
 }
+#endif
 /* fzgx:end fn_1_A8EB0 */
 
 /* fzgx:begin fn_1_A8EF8 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 // Reset the current selection before applying the two provided values.
 void fn_1_A8EF8(u16 arg0, u16 arg1) {
     fn_1_A9420(0);
     fn_1_A9464(arg0, arg1);
 }
+#endif
 /* fzgx:end fn_1_A8EF8 */
 
 /* fzgx:begin fn_1_A8F40 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 // Reset the mode before forwarding the supplied value.
 void fn_1_A8F40(u8 arg0) {
     fn_1_A9420(0);
     fn_1_A942C(arg0);
 }
+#endif
 /* fzgx:end fn_1_A8F40 */
 
 /* fzgx:begin fn_1_A8F78 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A8F78(void) {
     fn_1_A9420(0);
     fn_1_A96BC();
 }
+#endif
 /* fzgx:end fn_1_A8F78 */
 
 /* fzgx:begin fn_1_A7294 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "fzgx_layout.h"
 #include "rel/main_rel/font_info.h"
@@ -449,9 +470,11 @@ void fn_1_A7294(Car *arg0, u32 count) {
         }
     }
 }
+#endif
 /* fzgx:end fn_1_A7294 */
 
 /* fzgx:begin fn_1_A744C noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 static char driver_texture_format[] = "%s_100.tpl";
 static char driver_texture_variant_format[] = "%s_100_cv%d.tpl";
 
@@ -516,9 +539,11 @@ void fn_1_A744C(Car *entries, u32 count) {
     fn_80006E10( (const char *)((uptr)".."));
 }
 #pragma opt_common_subs reset
+#endif
 /* fzgx:end fn_1_A744C */
 
 /* fzgx:begin fn_1_A75DC noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef Car Fn1A75dcObject;
 
 typedef DriverModel Fn1A75dcEntry;  /* unk_108 lands past the widened unk_fc on LP64 (M-120) */
@@ -577,9 +602,11 @@ void fn_1_A75DC(Fn1A75dcObject *obj, s32 arg) {
 }
 
 #pragma opt_propagation reset
+#endif
 /* fzgx:end fn_1_A75DC */
 
 /* fzgx:begin fn_1_A7728 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef DriverModel FnA7728Resource;
 
 typedef Car FnA7728Object;
@@ -611,9 +638,11 @@ void fn_1_A7728(FnA7728Object *objects) {
         }
     }
 }
+#endif
 /* fzgx:end fn_1_A7728 */
 
 /* fzgx:begin fn_1_A77DC noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef Car FnA77DCObject;
 
 void fn_1_A77DC(FnA77DCObject *object) {
@@ -627,9 +656,11 @@ void fn_1_A77DC(FnA77DCObject *object) {
         }
     }
 }
+#endif
 /* fzgx:end fn_1_A77DC */
 
 /* fzgx:begin fn_1_A7854 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef Car FnA7854Object;
 
 void fn_1_A7854(FnA7854Object *object, s32 arg1) {
@@ -648,9 +679,11 @@ void fn_1_A7854(FnA7854Object *object, s32 arg1) {
         } while (index < 3);
     }
 }
+#endif
 /* fzgx:end fn_1_A7854 */
 
 /* fzgx:begin fn_1_A78CC noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A78CC(void) {
     uptr **table;
     s32 offset;
@@ -667,9 +700,11 @@ void fn_1_A78CC(void) {
         offset += sizeof(uptr);
     } while (index < 0x2c);
 }
+#endif
 /* fzgx:end fn_1_A78CC */
 
 /* fzgx:begin fn_1_A7968 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A7968(void) {
     sptr **table;
     s32 offset;
@@ -684,9 +719,11 @@ void fn_1_A7968(void) {
         offset += sizeof(sptr);
     } while (index < 44);
 }
+#endif
 /* fzgx:end fn_1_A7968 */
 
 /* fzgx:begin fn_1_A79D8 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A79D8(u32 arg0, DriverModelVec3 *arg1) {
     uptr *table = *(uptr **)&lbl_1_bss_6F638;
     DriverModel *obj = (DriverModel *)table[arg0];
@@ -697,9 +734,11 @@ void fn_1_A79D8(u32 arg0, DriverModelVec3 *arg1) {
     fn_1_A8270( (DriverModel *)(obj), (0));
     obj->unk_114 = old;
 }
+#endif
 /* fzgx:end fn_1_A79D8 */
 
 /* fzgx:begin fn_1_A7A70 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A7A70(void) {
     s32 index;
     uptr *entries;
@@ -718,9 +757,11 @@ void fn_1_A7A70(void) {
         lbl_1_bss_6F638 = 0;
     }
 }
+#endif
 /* fzgx:end fn_1_A7A70 */
 
 /* fzgx:begin fn_1_A7B30 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef struct FnA7B30Vector {
     s32 x;
     s32 y;
@@ -730,9 +771,11 @@ typedef struct FnA7B30Vector {
 void fn_1_A7B30(s32 index, FnA7B30Vector *out) {
     FnA7B30Vector *table = (FnA7B30Vector *)lbl_1_data_35864; *out = table[index - 25];
 }
+#endif
 /* fzgx:end fn_1_A7B30 */
 
 /* fzgx:begin fn_1_A7B5C noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef signed char s8;
 
 
@@ -887,9 +930,11 @@ lbl_8006DFC4(&obj->parts[2]);
 lbl_8006DB74(&obj->mtx[3]);
 lbl_8006DB30();
 }
+#endif
 /* fzgx:end fn_1_A7B5C */
 
 /* fzgx:begin fn_1_A7E60 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 // Initialize the selected car data and build its localized display values.
 void fn_1_A7E60(s8 arg0, s8 arg1, DriverModel *object, s32 arg3, void *arg4) {
     char buffer[0x80];
@@ -919,9 +964,11 @@ void fn_1_A7E60(s8 arg0, s8 arg1, DriverModel *object, s32 arg3, void *arg4) {
     fn_1_12A2C4( (0));
     fn_1_A7B5C((A7B5C_Obj *)object, 0, arg0, arg1, arg4);
 }
+#endif
 /* fzgx:end fn_1_A7E60 */
 
 /* fzgx:begin fn_1_A7F84 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A7F84(void *arg0, u32 arg1) {
     switch (arg1) {
     case 0:
@@ -1086,4 +1133,5 @@ f32 lbl_1_data_35864[0x4B] = {
     0.0f, 0.159999996f, -0.00999999978f
 };
 #pragma opt_propagation reset
+#endif
 /* fzgx:end fn_1_A7F84 */

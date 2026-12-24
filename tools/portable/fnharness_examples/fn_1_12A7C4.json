@@ -1,6 +1,6 @@
 {
  "name": "fn_1_12A7C4",
- "about": "M-177 (round 20): the archive branch of fn_1_12A7C4 (archive.c) copied `size` (0x320, a machine's .fmi image) whatever the file's length. Reported by the online-determinism session, not checked here (no vehicle_sel.arc in orig/): the .fmi files are 0x2a0..0x2dd bytes and Car 40's is the last file of the archive, so 0x40 bytes of the copy came from past the archive's heap block and differed between console and emulator. The host now copies min(size, length) bytes and zeroes the rest, under `#ifndef __MWERKS__` (MWCC text unchanged). The ARC side is REAL: the prelude includes src/dol/arc.c, the archive is built big-endian in memory and opened by fn_8006A3DC, and fn_1_12A7C4 finds each file through fn_8006A480 / fn_8006A554 / fn_8006A998 / fn_8006A9AC (a length left in the wrong byte order would never clamp and the runs would fail). arc.c comes from the working tree even with --rev. fn_80008BA8 / fn_80008BEC are memcpy / memset stubs; the DVD branch is not run (its callees abort). The layout: header, FST, then the files; `last` ends the archive (3 bytes of 0x77 alignment, then the block ends and 0xEE poison follows); `middle` is followed by the next file (0x5A); destination 0xA5 with a canary after `size`. Counts after the call: `tail` = bytes of dest[min(len,size)..size) that are not 0, of which `pad` 0x77, `past` 0xEE, `next` 0x5A. Old text (--rev HEAD before this fix, and the `noguard` variant): last tail=67 pad=3 past=64, middle tail=128 next=128. Not executed on hardware.",
+ "about": "M-177 (round 20): the archive branch of fn_1_12A7C4 (archive.c) copied `size` (0x320, a machine's .fmi image) whatever the file's length. Reported by the online-determinism session, not checked here (no vehicle_sel.arc in orig/): the .fmi files are 0x2a0..0x2dd bytes and Car 40's is the last file of the archive, so 0x40 bytes of the copy came from past the archive's heap block and differed between console and emulator. The host now copies min(size, length) bytes and zeroes the rest, under `#ifndef __MWERKS__` (MWCC text unchanged). The ARC side is REAL: the prelude includes src/dol/arc.c, the archive is built big-endian in memory and opened by fn_8006A3DC, and fn_1_12A7C4 finds each file through fn_8006A480 / fn_8006A554 / fn_8006A998 / fn_8006A9AC (a length left in the wrong byte order would never clamp and the runs would fail). arc.c comes from the working tree even with --rev. fn_80008BA8 / fn_80008BEC are memcpy / memset stubs; The layout: header, FST, then the files; `last` ends the archive (3 bytes of 0x77 alignment, then the block ends and 0xEE poison follows); `middle` is followed by the next file (0x5A); destination 0xA5 with a canary after `size`. Counts after the call: `tail` = bytes of dest[min(len,size)..size) that are not 0, of which `pad` 0x77, `past` 0xEE, `next` 0x5A. Old text (--rev HEAD before this fix, and the `noguard` variant): last tail=67 pad=3 past=64, middle tail=128 next=128. Not executed on hardware. DVD branch (round 900, the custom-part records of fn_1_14D728 and any car loaded outside archive mode): fn_1_45730 / 45B2C / 458A0 / 45850 are stubs over the same buffer, the read giving whole 0x20 blocks with what follows the file on the disc, as the console and the port's DVD do (dvd.c, file_range_ok). Before the fix dest keeps those disc bytes up to the block's end and its previous content (0xA5) beyond; on a failed open it keeps all of the previous record, which the caller then byte-swaps again. The host now zeroes [length, size), and the whole record when the open fails.",
  "targets": [
   {
    "label": "archive",
@@ -47,8 +47,11 @@
    "s32 fn_8007ED90(s32 c) { return tolower(c); }",
    "static void fn_80008BA8(void *dst, void *src, u32 size) { memcpy(dst, src, size); }",
    "static void fn_80008BEC(void *dst, int value, u32 size) { memset(dst, value, size); }",
-   "static s32 fn_1_45730(const char *p, LoadFile *f) { abort(); } static s32 fn_1_45B2C(LoadFile *f) { abort(); }",
-   "static s32 fn_1_458A0(LoadFile *f, void *d, s32 n, s32 o) { abort(); } static void fn_1_45850(LoadFile *f) { abort(); }",
+   "static const char *dvd_name; static const u8 *dvd_data; static u32 dvd_len, dvd_closed; static int dvd_on;",
+   "static s32 fn_1_45730(const char *p, LoadFile *f) { if (!dvd_on) abort(); return strcmp(p, dvd_name) == 0; }",
+   "static s32 fn_1_45B2C(LoadFile *f) { return dvd_len; }",
+   "static s32 fn_1_458A0(LoadFile *f, void *d, s32 n, s32 o) { if (o != 0 || (n & 0x1F) != 0) abort(); memcpy(d, dvd_data, n); return n; }",
+   "static void fn_1_45850(LoadFile *f) { dvd_closed++; }",
    "static void be32(u8 *p, u32 v) { p[0] = v >> 24; p[1] = v >> 16; p[2] = v >> 8; p[3] = v; }"
   ]
  },
@@ -75,8 +78,12 @@
   "    int i = 0; while (i < N && strcmp(file[i].name, argv[1]) != 0) i++;",
   "    static u8 dest[0x320 + 64] __attribute__((aligned(32)));",
   "    memset(dest, 0xA5, sizeof dest);",
+  "    if (argc > 2) {                                 /* the DVD branch: no archive loaded */",
+  "        fn_1_12A7C4__lbl_1_bss_897A4 = 0; dvd_on = 1;",
+  "        dvd_name = i < N ? file[i].name : \"\"; dvd_data = arc + (i < N ? off[i] : 0); dvd_len = i < N ? file[i].len : 0;",
+  "    }",
   "    s32 ret = fn_1_12A7C4(argv[1], dest, 0x320);",
-  "    if (i == N) { int kept = 1; for (u32 k = 0; k < sizeof dest; k++) kept &= dest[k] == 0xA5; printf(\"missing ret=%d dest_kept=%d\\n\", ret, kept); return 0; }",
+  "    if (i == N) { int kept = 1, zeroed = 1; for (u32 k = 0; k < sizeof dest; k++) kept &= dest[k] == 0xA5; for (u32 k = 0; k < 0x320; k++) zeroed &= dest[k] == 0; printf(\"missing ret=%d dest_kept=%d zeroed=%d\\n\", ret, kept, zeroed); return 0; }",
   "    u32 len = file[i].len, n = len < 0x320 ? len : 0x320;",
   "    int copied = memcmp(dest, arc + off[i], n) == 0, canary = 1, tail = 0, pad = 0, past = 0, next = 0;",
   "    for (u32 k = 0x320; k < sizeof dest; k++) canary &= dest[k] == 0xA5;",
@@ -174,6 +181,100 @@
     "exit": 0,
     "stdout": [
      "middle.fmi ret=1 len=0x2a0 copied=1 canary=1 tail=128 pad=0 past=0 next=128"
+    ]
+   },
+   "variant": "noguard"
+  },
+  {
+   "name": "dvd-short-file",
+   "args": [
+    "middle.fmi",
+    "dvd"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "middle.fmi ret=1 len=0x2a0 copied=1 canary=1 tail=0 pad=0 past=0 next=0"
+    ]
+   }
+  },
+  {
+   "name": "dvd-mid-block",
+   "args": [
+    "last.fmi",
+    "dvd"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "last.fmi ret=1 len=0x2dd copied=1 canary=1 tail=0 pad=0 past=0 next=0"
+    ]
+   }
+  },
+  {
+   "name": "dvd-length-is-size",
+   "args": [
+    "exact.fmi",
+    "dvd"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "exact.fmi ret=1 len=0x320 copied=1 canary=1 tail=0"
+    ]
+   }
+  },
+  {
+   "name": "dvd-missing-file",
+   "args": [
+    "no.fmi",
+    "dvd"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "missing ret=1 dest_kept=0 zeroed=1"
+    ]
+   }
+  },
+  {
+   "name": "dvd-short-file-noguard",
+   "args": [
+    "middle.fmi",
+    "dvd"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "middle.fmi ret=1 len=0x2a0 copied=1 canary=1 tail=128 pad=0 past=0 next=0"
+    ]
+   },
+   "variant": "noguard"
+  },
+  {
+   "name": "dvd-mid-block-noguard",
+   "args": [
+    "last.fmi",
+    "dvd"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "last.fmi ret=1 len=0x2dd copied=1 canary=1 tail=67 pad=3 past=0 next=0"
+    ]
+   },
+   "variant": "noguard"
+  },
+  {
+   "name": "dvd-missing-file-noguard",
+   "args": [
+    "no.fmi",
+    "dvd"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "missing ret=1 dest_kept=1 zeroed=0"
     ]
    },
    "variant": "noguard"

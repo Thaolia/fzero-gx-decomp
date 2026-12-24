@@ -19,6 +19,7 @@ struct fn_1_6400_lbl_801A6410 {
 };
 
 #include "game/main_rel/car_types.h"
+#include "version.h"
 /* the race progress record: unk_118 sits past two pointers on LP64 */
 typedef CarProgress SoundTarget;
 
@@ -1911,7 +1912,7 @@ void live_camera_set_shake(s32 value, const f32 *delta) {
     LiveCamera *state;
 
     if (live_camera == 0) {
-        OSPanic(lbl_1_data_3318, 0x89a, lbl_1_data_360C);
+        OSPanic(lbl_1_data_3318, VERSION_SELECT(0x89a, 0x89a, 0x894), lbl_1_data_360C);
     }
 
     state = live_camera;
@@ -1934,7 +1935,7 @@ void fn_1_8840(void) {
     f32 value;
 
     if (live_camera == 0) {
-        OSPanic(lbl_1_data_3318, 0x8b6, lbl_1_data_3630);
+        OSPanic(lbl_1_data_3318, VERSION_SELECT(0x8b6, 0x8b6, 0x8b0), lbl_1_data_3630);
     }
 
     state = live_camera;
@@ -1966,7 +1967,7 @@ void game_camera_set_shake(s16 index, s16 mode, s32 value, const f32 *delta) {
     }
 
     if (game_camera_entries + index == 0) {
-        OSPanic(lbl_1_data_3318, 0x8d1, lbl_1_data_3654);
+        OSPanic(lbl_1_data_3318, VERSION_SELECT(0x8d1, 0x8d1, 0x8cb), lbl_1_data_3654);
     }
 
     camera = game_camera_entries + index;
@@ -1998,7 +1999,7 @@ void fn_1_8A0C(s16 index) {
 
     if (index >= 0) {
         if (game_camera_entries + index == 0) {
-            OSPanic(lbl_1_data_3318, 0x8f8, lbl_1_data_3654);
+            OSPanic(lbl_1_data_3318, VERSION_SELECT(0x8f8, 0x8f8, 0x8f2), lbl_1_data_3654);
         }
         entry = game_camera_entries + index;
         value = lbl_1_rodata_188;

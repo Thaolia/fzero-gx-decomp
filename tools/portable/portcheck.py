@@ -342,8 +342,10 @@ def frag_compare(f, units, head_inc):
                     if len(objs) == 2:
                         n += 1
                         if objs["head"] != objs["work"]:
-                            bad += 1
-                            msgs.append(f"DIFF {ver} {u['compile_source']}")
+                            why = regcheck.linked_diff(objs["head"], objs["work"], u)
+                            if why:
+                                bad += 1
+                                msgs.append(f"DIFF {ver} {u['compile_source']} {why}")
     return n, bad, "\n".join(msgs)
 
 

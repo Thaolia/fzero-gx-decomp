@@ -58,12 +58,15 @@ extern u32 lbl_1_bss_7C914[13];
 #endif
 
 /* fzgx:begin fn_1_F1B78 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_F1B78(u32 value) {
     lbl_1_bss_7C848[0] = value;
 }
+#endif
 /* fzgx:end fn_1_F1B78 */
 
 /* fzgx:begin fn_1_F1B94 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 
 
 typedef unsigned char u8;
@@ -102,4 +105,5 @@ return 0;
 }
 return *(base + GHOST_OFS(unk_174C));
 }
+#endif
 /* fzgx:end fn_1_F1B94 */

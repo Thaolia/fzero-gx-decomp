@@ -1,3 +1,4 @@
+#include "version.h"
 #include "types.h"
 #include "mmu_addr.h"
 #include "mmu.h"
@@ -8207,7 +8208,7 @@ void fn_1_3F2A0(void)
 
 s32 fn_1_3F440(u8 index) {
     if (index > 0x1d) {
-        OSPanic("game.c", 0x2654, "Error: Rank is wrong.\n");
+        OSPanic("game.c", VERSION_SELECT(0x2654, 0x2654, 0x2613), "Error: Rank is wrong.\n");
     }
 
     if (lbl_1_bss_3C30.unk_8 > lbl_1_bss_3C30.unk_E[index]) {

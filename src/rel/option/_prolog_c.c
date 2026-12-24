@@ -89,11 +89,15 @@ u32 fn_4_ABB0(void) {
 /* fzgx:begin fn_4_AC58 */
 void fn_4_AC58(void) {
     fn_1_1380F0(lbl_4_data_2F60[lbl_801A66B4]);
+#if defined(VERSION_GFZJ01) && !defined(__MWERKS__)
+    fn_1_13ABA8(0x28000000); /* retail JP has no branch here */
+#else
     if ((u8)fn_1_B7C00() || (s32)lbl_4_bss_5630.unk_22 == 2) {
         fn_1_13ABA8(0);
     } else {
         fn_1_13ABA8(0x28000000);
     }
+#endif
     if (lbl_4_data_2F18 >= 0) {
         lbl_4_data_2F0C[lbl_4_data_2F18]();
     }

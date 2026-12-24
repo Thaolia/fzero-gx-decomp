@@ -2728,8 +2728,12 @@ void fn_10_F57C(void) {
     } else {
         switch (mode) {
         case 0:
+#if defined(VERSION_GFZJ01) && !defined(__MWERKS__)
+            fn_1_13ABA8(0x28000000); /* retail JP has no `flags & 0x20` branch here */
+#else
             if (state->flags & 0x20) fn_1_13ABA8(0x08000000);
             else fn_1_13ABA8(0x28000000);
+#endif
             fn_10_14FDC( (SelCupState *)(void *)(&(*(fn_10_F57C_SelState *)&(*((s16 *)&lbl_1_bss_8B3A0)))));
             fn_10_10CA8();
             fn_1_1380F0((void *)fn_10_21C20(5, (s16)lbl_801A66B4));

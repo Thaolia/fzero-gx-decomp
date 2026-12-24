@@ -1,4 +1,5 @@
 #include "types.h"
+#include "version.h"
 #include "gcmf_be.h"
 #include "fzgx_rgba8.h"
 #include "rel/main_rel/coli_course.h"
@@ -3932,7 +3933,11 @@ CarBody *fn_1_83070(void *arg0, void *unused, F83070Setup *items, u32 count)
         }
         fn_1_2277C(car, &desc);
         if (items[i].type >= 41) {
+#if VERSION == VERSION_JPN
+            u8 *machine = savedata + i * 0x81C0;
+#else
             u8 *machine = savedata + playerIndex * 0x81C0;
+#endif
             strncpy(car->name, fn_1_14FEAC(machine[0x81A4], machine[0x81AC], machine[0x81B4], name, 0), 31);
             car->name[31] = 0;
         }
@@ -5437,9 +5442,11 @@ int fn_1_8623C(void) {
 /* fzgx:end fn_1_8623C */
 
 /* fzgx:begin fn_1_86244 */
+#if VERSION != VERSION_JPN
 uptr fn_1_86244(void) {
     return (uptr)lbl_1_bss_6D838;
 }
+#endif
 /* fzgx:end fn_1_86244 */
 
 /* fzgx:begin fn_1_86254 */
@@ -7383,13 +7390,37 @@ static inline void fn_1_892FC_set_translate(Vec3 *v) {
 #pragma opt_dead_assignments off
 
 void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
+#if VERSION == VERSION_JPN
+    /* JPN gives these locals other registers: the order of the declarations differs (here and below) */
+    s32 branch;
+    u32 k;
+    u32 j;
+    u32 mask;
+#else
     u32 k;
     u32 mask;
+#endif
     CarProgress *p;
     Frame892FC *frame;
     Seg892FC *sa;
     Seg892FC *sb;
     Seg892FC *s0;
+#if VERSION == VERSION_JPN
+    u32 bits;
+    Vec3 *pv;
+    s32 corner;
+    u8 *q;
+    CarCorner *c;
+    s32 count;
+    s32 cp;
+    s32 n;
+    s32 next;
+    s32 i;
+    s32 hit;
+    s32 a;
+    s32 cp0;
+    s32 cp1;
+#else
     Vec3 *pv;
     s32 corner;
     CarCorner *c;
@@ -7404,6 +7435,7 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
     s32 cp1;
     u8 *q;
     u32 bits;
+#endif
     s32 bad;
     f32 *m;
     Vec3 *pos;
@@ -7417,7 +7449,9 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
     f32 n2y;
     f32 n2z;
     uptr tb;
+#if VERSION != VERSION_JPN
     s32 i;
+#endif
     f32 dist;
     f32 x;
     f32 len;
@@ -7433,7 +7467,9 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
     f32 frac;
     f32 tmp;
     f32 out1c;
+#if VERSION != VERSION_JPN
     s32 branch;
+#endif
 
 #ifndef __MWERKS__
     if (car == NULL) {  /* host only: see fn_1_85F90 */
@@ -7507,7 +7543,11 @@ void fn_1_892FC(CarBody *car, f32 *out_c, f32 *out_2c) {
             if (next == 0) {
                 break;
             }
+#if VERSION == VERSION_JPN
+            if (sa->unk_4D == 0) {
+#else
             if (sa->unk_4D == 0 || (next == 0x8C && fn_1_7B054() == 3)) {
+#endif
                 frac = 0.0f;
                 cp = next;
                 sa = *(Seg892FC **)(lbl_1_bss_3BE0->unk_C + LAYOUT_OFFSETOF(ColiModelRef, base) + cp * sizeof(ColiModelRef));
@@ -8396,6 +8436,12 @@ static u8 lbl_1_bss_6DA7D = 0;
 /* Unknown retail objects: .rodata 3CDC..3CEF, no retail function reads them (after fn_1_8A1B4's literals) */
 static const GXColor lbl_1_rodata_3CDC[3] = {{0xC0, 0x00, 0x00, 0xFF}, {0x00, 0x00, 0xC0, 0xFF}, {0x00, 0x00, 0x00, 0x00}};
 const f64 lbl_1_rodata_3CE8 = 640.0;
+#if VERSION == VERSION_JPN
+/* JPN only: retail 0x8AD6C, between fn_1_8A1B4 and this function. JPN has no fn_1_86244. */
+u8 fn_1_8AD6C(void) {
+    return lbl_1_bss_6D96C;
+}
+#endif
 void fn_1_8B880(void) {
     fn_1_8B8A4( (0));
 }
@@ -9579,7 +9625,7 @@ void fn_1_8D0A4(Fn1_8D0A4State *state) {
             lbl_801A6410,
             (u32)(GXGetTexBufferSize(state->width, state->height, state->arg34, 0, 0)),
             (void *)&lbl_1_data_1FFF0,
-            (u32)0x1bfc));
+            (u32)VERSION_SELECT(0x1bfc, 0x1bfc, 0x1bf8)));
     }
 }
 /* fzgx:end fn_1_8D0A4 */
@@ -9589,7 +9635,7 @@ void fn_1_8D168(Fn1_8D168State *state) {
     fn_8006FDEC();
     fn_8006FEFC();
     if (state->field_60 != 0) {
-        fn_1_46B4(lbl_801A6410, (void *)(uptr)state->field_60, (const char *)(lbl_1_data_1FFF0), 0x1c04);
+        fn_1_46B4(lbl_801A6410, (void *)(uptr)state->field_60, (const char *)(lbl_1_data_1FFF0), VERSION_SELECT(0x1c04, 0x1c04, 0x1c00));
         state->field_60 = 0;
     }
 }
@@ -9794,7 +9840,7 @@ void fn_1_8D894(CarBody *car) {
     // Initialize the car resource and register it when allocation succeeds.
     value = car->unk_0;
     car->unk_0 = value | 0x04000000;
-    obj = ((sptr)fn_1_45D0(lbl_801A6410, (s32)0x88, (void *)lbl_1_data_1FFF0, (s32)0x1CB0));
+    obj = ((sptr)fn_1_45D0(lbl_801A6410, (s32)0x88, (void *)lbl_1_data_1FFF0, (s32)VERSION_SELECT(0x1CB0, 0x1CB0, 0x1CAC)));
     car->unk_484 = obj;
     obj = car->unk_484;
     if (obj == 0) {
@@ -9825,7 +9871,7 @@ void fn_1_8D988(void) {
             continue;
         }
         car->unk_0 |= 0x04000000;
-        car->unk_484 = (uptr)fn_1_45D0(lbl_801A6410, 0x88, (char *)lbl_1_data_1FFF0, 0x1cb0);
+        car->unk_484 = (uptr)fn_1_45D0(lbl_801A6410, 0x88, (char *)lbl_1_data_1FFF0, VERSION_SELECT(0x1cb0, 0x1cb0, 0x1cac));
         if (car->unk_484 == 0) {
             car->unk_0 &= ~0x04000000;
             continue;
@@ -9862,7 +9908,7 @@ void fn_1_8DAB4(void) {
             object->unk_474 = i;
             if (object->unk_484 != 0) {
                 value = fn_80008E84(*(u32 *)(object->unk_484 + 0x40));
-                fn_1_46B4(lbl_801A6410, (void *)(uptr)object->unk_484, (const char *)lbl_1_data_1FFF0, 0x1ced);
+                fn_1_46B4(lbl_801A6410, (void *)(uptr)object->unk_484, (const char *)lbl_1_data_1FFF0, VERSION_SELECT(0x1ced, 0x1ced, 0x1ce9));
                 object->unk_484 = 0;
                 fn_80008E84(value);
             }

@@ -1,0 +1,29 @@
+{
+ "name": "sel_fn_10_23284",
+ "about": "PAL sel fn_10_23284 (the name-entry letter): fn_1_495B0(0x80000000) before the letter and the PAL heap-tag lines",
+ "gaps": [],
+ "function": "fn_10_23284",
+ "module": "sel",
+ "host": "src/rel/sel/name_entry_pal63w_regional.c",
+ "spec": "sel_fn_10_23284.json",
+ "mutations": [
+  {
+   "name": "flag_value",
+   "replace": [
+    [
+     "fn_1_495B0(0x80000000U); /* PAL fn_10_23284",
+     "fn_1_495B0(0x40000000U); /* PAL fn_10_23284"
+    ]
+   ]
+  },
+  {
+   "name": "usa_line",
+   "replace": [
+    [
+     "\"name_entry.c\", 0x1CD);",
+     "\"name_entry.c\", 0x169);"
+    ]
+   ]
+  }
+ ]
+}

@@ -7,6 +7,7 @@ extern void VIWaitForRetrace(void);
 extern void VISetBlack(int arg0);
 extern void fn_8006B224(void);
 #include "dol/av_callbacks.h"
+#include "version.h"
 extern void fn_8006FDEC(void);
 extern void fn_8006FEFC(void);
 extern void OSSetSaveRegion(void *arg0, void *arg1);
@@ -71,7 +72,7 @@ void fn_1_D3214(void) {
             memcpy(RESET_AREA, lbl_801A66B0, 4);
             state->unk_0 = 0;
             OSResetSystem(0, state->unk_8, 0);
-            OSPanic((const char *)&lbl_1_data_3DBC0, 0x76, (const char *)lbl_1_data_3DBC8);
+            OSPanic((const char *)&lbl_1_data_3DBC0, VERSION_SELECT(0x76, 0x76, 0xac), (const char *)lbl_1_data_3DBC8);
         }
     }
 }
@@ -156,7 +157,7 @@ void fn_1_D3474(void) {
         memcpy(RESET_AREA, lbl_801A66B0, 4);
         state->unk_0 = 0;
         OSResetSystem(0, state->unk_8, 0);
-        OSPanic((const char *)&lbl_1_data_3DBC0, 0x76, (const char *)lbl_1_data_3DBC8);
+        OSPanic((const char *)&lbl_1_data_3DBC0, VERSION_SELECT(0x76, 0x76, 0xac), (const char *)lbl_1_data_3DBC8);
     }
 }
 /* fzgx:end fn_1_D3474 */

@@ -2332,7 +2332,7 @@ void fn_1_77C5C(const f32 *pos, const fn_1_77C5C_Rect *rect, const fn_1_77C5C_Si
 
     for (i = 0; i < 4; i++) {
         if (!fn_1_77C5C_in_unit(s[i]) || !fn_1_77C5C_in_unit(t[i])) {
-            OSPanic((const char *)lbl_1_data_1DAC0, 3108, (const char *)lbl_1_data_1DB9C);
+            OSPanic((const char *)lbl_1_data_1DAC0, VERSION_SELECT(3108, 3108, 3101), (const char *)lbl_1_data_1DB9C);
         }
     }
 

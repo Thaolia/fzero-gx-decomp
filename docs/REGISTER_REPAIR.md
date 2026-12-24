@@ -1429,3 +1429,11 @@ With correct usage objdiff scores **higher** than raw word matching, because it 
 accepted relocation equivalences as equal — `fn_1_4068C` reads 99.64% against a word score
 of 93.94%, and `fn_1_150654` 99.51%. None of the 11 is a match (`unit_fully_matches` is
 False for all), so they are near-misses rather than submissions waiting to happen.
+
+### Coloring capture on Linux (GC/1.3.2)
+
+`python3 tools/capture/native132.py --want LOCAL --out DIR -- <mwcceppc command>` runs the compiler under `gdb-multiarch`
+(wibo is a native x86-64 process: hardware breakpoints at the addresses of `mwcc132_snapshot.py`, no VM) and prints, for each GPR
+coloring of a function that has a local `LOCAL`, the webs in colouring order with their register, degree and name. Lower virtual
+numbers belong to parameters and named locals; the callee-saved registers go in descending virtual number (r31 first), so a
+register swap between two named locals is read off the list and fixed by their declaration order (`fn_1_892FC` JP: 48 words to 0).

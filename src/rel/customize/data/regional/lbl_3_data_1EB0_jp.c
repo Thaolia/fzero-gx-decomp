@@ -58,7 +58,9 @@ __declspec(section ".data") char lbl_3_data_1EB0[4] __attribute__((aligned(8))) 
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_3_data_1EB0.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".data") void *lbl_3_data_1EB4[14] __attribute__((aligned(4))) = {(void *)0x82CD82A2, 0, (void *)lbl_3_data_1EA4, (void *)lbl_3_data_1A6C, (void *)lbl_3_data_1A6C, (void *)lbl_3_data_1A6C, (void *)lbl_3_data_1A6C, (void *)lbl_3_data_1EA8, (void *)lbl_3_data_1EB0, (void *)lbl_3_data_1A6C, (void *)lbl_3_data_1A6C, (void *)lbl_3_data_1A6C, (void *)lbl_3_data_1A6C, (void *)lbl_3_data_1EB4}; // fzgx-allow: A2 data words of the retail JP object, not addresses
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -203,7 +205,9 @@ __declspec(section ".data") void *lbl_3_data_318C[42] __attribute__((aligned(4))
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_3_data_2EC0.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".data") void *lbl_3_data_3234[42] __attribute__((aligned(4))) = {0, (void *)lbl_3_data_1A6C, (void *)fn_3_F984, (void *)0x00000001, (void *)lbl_3_data_1A6C, (void *)fn_3_FD30, (void *)0x00000002, (void *)lbl_3_data_1A6C, (void *)fn_3_104C4, (void *)0x00000003, (void *)lbl_3_data_1A6C, (void *)fn_3_10260, (void *)0x00000004, (void *)lbl_3_data_1A6C, (void *)fn_3_106FC, (void *)0x00000005, (void *)lbl_3_data_1A6C, (void *)fn_3_10B68, (void *)0x00000006, (void *)lbl_3_data_1A6C, (void *)fn_3_10CB8, (void *)0x00000007, (void *)lbl_3_data_1A6C, (void *)fn_3_118BC, (void *)0x00000008, (void *)lbl_3_data_1A6C, (void *)fn_3_1180C, (void *)0x00000009, (void *)lbl_3_data_1A6C, (void *)fn_3_113AC, (void *)0x25730A00, (void *)0x2F626366, (void *)0x66666666, (void *)0x662F0000, (void *)0x2F626366, (void *)0x66663230, (void *)0x302F0000, (void *)0x25732573, (void *)0x25732020, (void *)0x20202573, (void *)0x25732573, (void *)0x0A000000}; // fzgx-allow: A2 data words of the retail JP object, not addresses
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on

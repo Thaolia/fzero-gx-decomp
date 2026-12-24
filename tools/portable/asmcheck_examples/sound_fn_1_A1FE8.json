@@ -1,0 +1,281 @@
+{
+ "notes": "PAL main_rel fn_1_A1FE8 (host: fn_1_A1364 of sound.c, whose `#if VERSION == VERSION_PAL` arm does not stop the two streams once the 100 ms wait set lbl_1_bss_6EAA5). OSGetTick returns a fixed cycle that ends the wait by timeout at exactly OS_BUS_CLOCK/4/1000*100 ticks; the path where the fn_1_9FF58 callback clears the flag first is not driven (the f2e=0 cases cover the 'stops made' side).",
+ "function": {
+  "host": "fn_1_A1364",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "f0d": [
+   0,
+   1
+  ],
+  "f2e": [
+   0,
+   1
+  ],
+  "busy": [
+   0,
+   1
+  ],
+  "m": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   8,
+   9,
+   12,
+   13,
+   14,
+   16,
+   17,
+   -1
+  ],
+  "sub": [
+   0,
+   16,
+   61
+  ]
+ },
+ "objects": {
+  "bus": {
+   "at": "main:0x800000F8",
+   "size": 4,
+   "host": "__OSBusClock",
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  },
+  "snd": {
+   "retail": "lbl_1_bss_6EA98",
+   "module": "main_rel",
+   "size": 60,
+   "host": "lbl_1_bss_6EA98",
+   "define": false,
+   "fields": {
+    "start": {
+     "off": 8,
+     "kind": "u32",
+     "host": "SND_WAIT.wait_start"
+    },
+    "flag": {
+     "off": 12,
+     "kind": "u8",
+     "host": "lbl_1_bss_6EAA4"
+    },
+    "gaveup": {
+     "off": 13,
+     "kind": "u8",
+     "host": "lbl_1_bss_6EAA5"
+    },
+    "started": {
+     "off": 46,
+     "kind": "u8",
+     "host": "SND_CONTROL.started"
+    },
+    "streams": {
+     "off": 56,
+     "kind": "ptr",
+     "host": "*(void ***)&SND_SYSTEM.unk_0"
+    }
+   }
+  },
+  "st": {
+   "scratch": true,
+   "size": 8,
+   "c_decl": "void *st[2];",
+   "host": "st",
+   "fields": {
+    "s0": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "st[0]"
+    },
+    "s1": {
+     "off": 4,
+     "kind": "ptr",
+     "host": "st[1]"
+    }
+   }
+  },
+  "a0": {
+   "scratch": true,
+   "size": 4,
+   "c_decl": "int a0;",
+   "host": "a0"
+  },
+  "a1": {
+   "scratch": true,
+   "size": 4,
+   "c_decl": "int a1;",
+   "host": "a1"
+  },
+  "lbl_1_bss_960": {
+   "module": "main_rel",
+   "size": 4,
+   "host": "game_mode_state",
+   "define": true,
+   "fields": {
+    "mode": {
+     "off": 0,
+     "kind": "s16",
+     "host": "$.mode"
+    },
+    "sub": {
+     "off": 2,
+     "kind": "s16",
+     "host": "$.submode"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "bus",
+   "field": "v",
+   "value": 162000000
+  },
+  {
+   "object": "snd",
+   "field": "gaveup",
+   "value": "$f0d"
+  },
+  {
+   "object": "snd",
+   "field": "started",
+   "value": "$f2e"
+  },
+  {
+   "object": "lbl_1_bss_960",
+   "field": "mode",
+   "value": "$m"
+  },
+  {
+   "object": "lbl_1_bss_960",
+   "field": "sub",
+   "value": "$sub"
+  },
+  {
+   "object": "snd",
+   "field": "streams",
+   "value": {
+    "obj": "st"
+   }
+  },
+  {
+   "object": "st",
+   "field": "s0",
+   "value": {
+    "obj": "a0"
+   }
+  },
+  {
+   "object": "st",
+   "field": "s1",
+   "value": {
+    "obj": "a1"
+   }
+  },
+  {
+   "object": "snd",
+   "field": "start",
+   "value": 0
+  },
+  {
+   "object": "snd",
+   "field": "flag",
+   "value": 0
+  }
+ ],
+ "compare": [
+  "snd",
+  "st"
+ ],
+ "callees": {
+  "fn_1_A2DF4": {
+   "module": "main_rel",
+   "args": [
+    "s32",
+    "u32",
+    "s32"
+   ],
+   "ret": "void",
+   "host_defined": true
+  },
+  "fn_1_A2E24": {
+   "module": "main_rel",
+   "args": [
+    "u32",
+    "u32",
+    "s32"
+   ],
+   "ret": "void",
+   "host_defined": true
+  },
+  "OSGetTick": {
+   "module": "main",
+   "args": [],
+   "ret": "u32",
+   "returns": {
+    "values": [
+     1000,
+     4050999,
+     4051000
+    ]
+   }
+  },
+  "fn_1_A04C4": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void",
+   "host_defined": true
+  },
+  "fn_800677D8": {
+   "module": "main",
+   "args": [
+    "u32"
+   ],
+   "ret": "s32",
+   "returns": 0
+  },
+  "fn_1_D357C": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "s32",
+   "returns": "$busy"
+  },
+  "fn_8004BF0C": {
+   "module": "main",
+   "args": [
+    "ptr",
+    "s32"
+   ],
+   "ret": "void",
+   "proto": "void fn_8004BF0C(ADXTHandle *a, s32 b)"
+  },
+  "ADXT_Stop": {
+   "module": "main",
+   "args": [
+    "ptr"
+   ],
+   "ret": "void",
+   "proto": "void ADXT_Stop(ADXTHandle *a)"
+  },
+  "fn_8004CAC8": {
+   "module": "main",
+   "args": [
+    "ptr"
+   ],
+   "ret": "void",
+   "proto": "void fn_8004CAC8(ADXTHandle *a)"
+  }
+ }
+}

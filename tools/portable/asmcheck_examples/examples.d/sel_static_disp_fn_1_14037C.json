@@ -1,0 +1,39 @@
+{
+ "name": "sel_static_disp_fn_1_14037C",
+ "about": "PAL main_rel fn_1_14037C (settings panel; host fn_1_13FB8C): fitted prints through fn_1_4CF3C and fn_1_49590, printf callees compared by formatted text (callee arg kind fmt)",
+ "gaps": [],
+ "function": "fn_1_14037C",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sel_static_disp.c",
+ "spec_script": "make_sel_fn_1_14037C_spec.py",
+ "script_roots": true,
+ "mutations": [
+  {
+   "name": "fit_width",
+   "replace": [
+    [
+     "#define PRINT_FIT(n) fn_1_4CF3C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0xe8c, lbl_1_data_41DE4, 0), 124.0f,",
+     "#define PRINT_FIT(n) fn_1_4CF3C((char *)SEL_DATA_STR(p_lbl_1_data_40F58, 0xe8c, lbl_1_data_41DE4, 0), 125.0f,"
+    ]
+   ]
+  },
+  {
+   "name": "lang_test",
+   "replace": [
+    [
+     "if ((*((s32 *)&lbl_801A66B4)) != 5) fn_1_49590(0.5f);",
+     "fn_1_49590(0.5f);"
+    ]
+   ]
+  },
+  {
+   "name": "row6_unfitted",
+   "replace": [
+    [
+     "PRINT_FIT(6);",
+     "PRINT_VALUE(6);"
+    ]
+   ]
+  }
+ ]
+}

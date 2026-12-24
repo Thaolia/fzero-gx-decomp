@@ -22,6 +22,7 @@ extern CameraState* camera_get_state_object(void);
 #endif
 
 /* fzgx:begin fn_1_6DD0 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 extern s32 lbl_1_bss_F78;
 extern void fn_1_A2DF4(u32, u32, u32);
 extern void OSPanic(u8 *file, int line, u8 *message, ...);
@@ -88,9 +89,11 @@ void fn_1_6DD0(u8 index) {
     }
     }
 }
+#endif
 /* fzgx:end fn_1_6DD0 */
 
 /* fzgx:begin fn_1_6EC0 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 u32 fn_1_6EC0(u8 index) {
     Obj_1_bss_F68_Target *state = lbl_1_bss_F68;
 
@@ -109,9 +112,11 @@ u32 fn_1_6EC0(u8 index) {
 
     return game_camera_entries[index].unk_A8 == 0;
 }
+#endif
 /* fzgx:end fn_1_6EC0 */
 
 /* fzgx:begin camera_is_mode_0x0b */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 // Return whether the camera state is active and has the expected mode.
 u32 camera_is_mode_0x0b(void) {
     Obj_1_bss_F68_Target *state = lbl_1_bss_F68;
@@ -124,9 +129,11 @@ u32 camera_is_mode_0x0b(void) {
     }
     return (s8)state->unk_48 == 0x0B;
 }
+#endif
 /* fzgx:end camera_is_mode_0x0b */
 
 /* fzgx:begin fn_1_6F84 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 s32 fn_1_6F84(void) {
     Obj_1_bss_F68_Target *state = lbl_1_bss_F68;
     if (state == 0) {
@@ -147,9 +154,11 @@ s32 fn_1_6F84(void) {
 
     return 0;
 }
+#endif
 /* fzgx:end fn_1_6F84 */
 
 /* fzgx:begin fn_1_7000 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 s32 fn_1_7000(void) {
     Obj_1_bss_F68_Target *state = lbl_1_bss_F68;
 
@@ -171,9 +180,11 @@ s32 fn_1_7000(void) {
 
     return 0;
 }
+#endif
 /* fzgx:end fn_1_7000 */
 
 /* fzgx:begin fn_1_707C */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef struct {
     u8 pad_0[2];
     s16 unk_2;
@@ -249,16 +260,20 @@ for (fzgx_loop_i_1063 = 0; fzgx_loop_i_1063 < count; fzgx_loop_i_1063++) {
 }
     return 0;
 }
+#endif
 /* fzgx:end fn_1_707C */
 
 /* fzgx:begin camera_set_entry_field_0xa8 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void camera_set_entry_field_0xa8(u8 index, s16 value) {
     // Store the selected camera entry's parameter.
     game_camera_entries[index].unk_A8 = value;
 }
+#endif
 /* fzgx:end camera_set_entry_field_0xa8 */
 
 /* fzgx:begin fn_1_715C */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_715C(u8 index, s16 value) {
     // Toggle the camera effect associated with this entry before storing its state.
     if (game_camera_entries[index].unk_A8 == 0 && index < 4) {
@@ -277,23 +292,29 @@ void fn_1_715C(u8 index, s16 value) {
 
     game_camera_entries[index].unk_A4 = value;
 }
+#endif
 /* fzgx:end fn_1_715C */
 
 /* fzgx:begin camera_get_entry_field_0xa8 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 s16 camera_get_entry_field_0xa8(u32 index) {
     // Return the selected camera entry's stored value.
     return game_camera_entries[(u8)index].unk_A8;
 }
+#endif
 /* fzgx:end camera_get_entry_field_0xa8 */
 
 /* fzgx:begin camera_get_entry_field_0xa4 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 s16 camera_get_entry_field_0xa4(u32 index) {
     // Return the selected camera entry's stored value.
     return game_camera_entries[(u8)index].unk_A4;
 }
+#endif
 /* fzgx:end camera_get_entry_field_0xa4 */
 
 /* fzgx:begin fn_1_8708 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
@@ -343,9 +364,11 @@ s32 fn_1_8708(s32 mode, f32 *value0, f32 *value1) {
     *value1 = ((f32 (*)[2])((fn_1_8708_View *)*pp)->values)[mode][1];
     return 1;
 }
+#endif
 /* fzgx:end fn_1_8708 */
 
 /* fzgx:begin live_camera_set_shake noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
@@ -384,9 +407,11 @@ void live_camera_set_shake(s32 value, const f32 *delta) {
         state->unk_B0 = value;
     }
 }
+#endif
 /* fzgx:end live_camera_set_shake */
 
 /* fzgx:begin fn_1_8840 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
@@ -419,9 +444,11 @@ void fn_1_8840(void) {
     state->unk_E8 = value;
     state->unk_EC = value;
 }
+#endif
 /* fzgx:end fn_1_8840 */
 
 /* fzgx:begin game_camera_set_shake noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
@@ -474,9 +501,11 @@ void game_camera_set_shake(s16 index, s16 mode, s32 value, const f32 *delta) {
         camera->unk_110 = value;
     }
 }
+#endif
 /* fzgx:end game_camera_set_shake */
 
 /* fzgx:begin fn_1_8A0C noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
@@ -510,9 +539,11 @@ void fn_1_8A0C(s16 index) {
         entry->unk_14C = value;
     }
 }
+#endif
 /* fzgx:end fn_1_8A0C */
 
 /* fzgx:begin camera_init noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/camera.h"
@@ -542,18 +573,23 @@ extern const f32 lbl_1_rodata_194;
 void camera_init(void) {
     fn_1_8D08(game_camera_entries, fn_1_A6FE8());
 }
+#endif
 /* fzgx:end camera_init */
 
 /* fzgx:begin live_camera_get noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 // Return the shared camera object used by the camera system.
 LiveCamera *live_camera_get(void) {
     return live_camera;
 }
+#endif
 /* fzgx:end live_camera_get */
 
 /* fzgx:begin game_camera_get noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 // Return the current camera target object.
 GameCameraEntry *game_camera_get(void) {
     return game_camera_entries;
 }
+#endif
 /* fzgx:end game_camera_get */

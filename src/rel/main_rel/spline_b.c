@@ -8,6 +8,7 @@ struct fn_1_F65A0_Arg0;
 #include "rel/main_rel/spline.h"
 #include "rel/main_rel/game_task.h"
 #include "fzgx_ppcfp.h"
+#include "version.h"
 
 /* begin game/main_rel/car_test_types.h (fork-deltawave784/windows-and-types@f88123fa) */
 #ifndef GAME_MAIN_REL_CAR_TEST_TYPES_H
@@ -143,7 +144,7 @@ typedef struct {
 } NodeTarget;
 
 typedef struct {
-    u8 pad[0xA0];
+    u8 pad[VERSION_SELECT(0xA0, 0xA0, 0x40)];
     u32 unk_A0;
 } NodeContainer;
 

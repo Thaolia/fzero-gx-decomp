@@ -461,6 +461,7 @@ extern void fn_1_496FC(f32 value1, f32 value2);
 extern f32 fn_1_4B068(const char *text);
 #include "font_color.h"
 #include "fzgx_interior.h"
+#include "version.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
@@ -1384,7 +1385,7 @@ void fn_1_E688(f32 alpha) {
         fn_1_4F734(&packet);
     }
     packet = lbl_1_rodata_26F8;
-    packet.image = 0x9607;
+    packet.image = VERSION_SELECT(0x9607, 0x9607, 0x9605);
     packet.x = 320.0f;
     packet.y = 62.0f;
     packet.z = 3.0f;

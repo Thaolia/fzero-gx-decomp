@@ -1032,7 +1032,7 @@ def unit_linemap(unit_path, rel):
     and the blocks of the fragment's symbols, copied line by line, so every line of a segment keeps its place inside it). None when the unit
     is not one of those, or a segment of it cannot be found in the unit: the rows then keep the unit's own lines, as before."""
     ru = C._regunits()
-    hit = ru._names().get(Path(unit_path).name)
+    hit = ru.unit_entry(unit_path)
     if hit is None:
         return None
     tu, symbols = hit

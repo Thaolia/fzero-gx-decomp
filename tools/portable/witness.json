@@ -2047,7 +2047,7 @@
     "src/dol/sasnd/sasnd_core.c"
    ],
    "keys": [
-    "^narrow\\|N-value\\|src/dol/sasnd/sasnd_core\\.c\\|fn_800678E4\\|end = lbl_801A6C80->unk_104\\[i - 1\\] \\+ \\*arg0$"
+    "^narrow\\|N-value\\|src/dol/sasnd/sasnd_core\\.c\\|fn_800678E4\\|\\((?:high|med)\\) end = lbl_801A6C80->unk_104\\[i - 1\\] \\+ \\*arg0$"
    ],
    "min_sev": "high",
    "expect_head_silent": true,
@@ -2067,7 +2067,7 @@
     "gxData.c"
    ],
    "keys": [
-    "^fallbackdiff\\|FB-weak\\|src/dol/data/gxData\\.c\\|gxData\\|weak USA fallback symbol differs between the USA and the PAL host object$"
+    "^fallbackdiff\\|FB-weak\\|src/dol/data/gxData\\.c\\|gxData\\|\\((?:high|med)\\) weak USA fallback symbol differs between the USA and the PAL host object$"
    ],
    "min_sev": "high",
    "expect_head_silent": true,
@@ -2086,9 +2086,9 @@
     "--no-triage"
    ],
    "keys": [
-    "^padcopy\\|P-copy\\|src/dol/adx/ax_rna\\.c\\|axrna_transfer\\|`SJCK`: `input_chunk` -> `handle->input_chunks\\[channel\\]`",
-    "^padcopy\\|P-copy\\|src/dol/adx/ax_rna\\.c\\|axrna_transfer\\|`SJCK`: `buffer_chunk` -> `handle->buffer_chunks\\[channel\\]`",
-    "^padcopy\\|P-copy\\|src/dol/adx/ax_rna\\.c\\|axrna_flash\\|`SJCK`: `flash_chunk` -> `handle->buffer_chunks\\[channel\\]`"
+    "^padcopy\\|P-copy\\|src/dol/adx/ax_rna\\.c\\|axrna_transfer\\|\\((?:high|med)\\) `SJCK`: `input_chunk` -> `handle->input_chunks\\[channel\\]`",
+    "^padcopy\\|P-copy\\|src/dol/adx/ax_rna\\.c\\|axrna_transfer\\|\\((?:high|med)\\) `SJCK`: `buffer_chunk` -> `handle->buffer_chunks\\[channel\\]`",
+    "^padcopy\\|P-copy\\|src/dol/adx/ax_rna\\.c\\|axrna_flash\\|\\((?:high|med)\\) `SJCK`: `flash_chunk` -> `handle->buffer_chunks\\[channel\\]`"
    ],
    "min_sev": "high",
    "expect_head_silent": true,
@@ -2136,7 +2136,7 @@
     "src/rel/main_rel/font_b_regional.c"
    ],
    "keys": [
-    "^usalabel\\|U-label\\|src/rel/main_rel/font_b_regional\\.c\\|lbl_1_rodata_27B0\\|USA label named in PAL host code$"
+    "^usalabel\\|U-label\\|src/rel/main_rel/font_b_regional\\.c\\|lbl_1_rodata_27B0\\|\\((?:high|med)\\) USA label named in PAL host code$"
    ],
    "min_sev": "high",
    "expect_head_silent": true,
@@ -2410,6 +2410,63 @@
    ],
    "head_exit": 0,
    "note": "0f9133b6: fn_1_32A40 sets status.unk_0 only in its else branch and fn_1_1566F8 copies 0x1C bytes through fn_80008BA8; the pre-HEAD partinit (flat writes, no fn_80008BA8) had 0 rows; HEAD has the whole-struct memset (the head run needs P4_sweep.patch applied or a triage for fn_1_B277C / fn_10_23990 if --only is dropped)"
+  },
+  {
+   "id": "filecopy-M177",
+   "tool": "filecopy",
+   "class": 76,
+   "request": "M-177",
+   "fix": "818ad51f",
+   "mode": "overlay",
+   "files": [
+    "src/rel/main_rel/archive.c"
+   ],
+   "args": [
+    "--only",
+    "archive.c",
+    "--no-triage"
+   ],
+   "keys": [
+    "^filecopy\\|F-copy\\|src/rel/main_rel/archive\\.c\\|fn_1_12A7C4\\|\\(high\\) `dest` <- fn_80008BA8\\(`result`, `size`\\)"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "archive.c before 818ad51f (M-177): the archive branch of fn_1_12A7C4 copies `size` bytes out of the member fn_8006A998 returns without looking at fn_8006A9AC; HEAD compares `length < size` and keeps the row as info (bounded). The scan is the whole tree (a pointer reaches a copy through callers), --only narrows the rows"
+  },
+  {
+   "id": "flagbits-P5",
+   "tool": "flagbits",
+   "class": 75,
+   "request": "P5",
+   "fix": "42d454bf",
+   "files": [
+    "src/rel/option/_prolog_b.c",
+    "src/rel/option/_prolog_b_pal63w_regional.c",
+    "src/rel/sel/name_entry.c",
+    "src/rel/sel/name_entry_pal63w_regional.c",
+    "src/rel/sel/sel_b_pal43k_regional.c",
+    "src/rel/story/story_mode.c"
+   ],
+   "args": [
+    "--version",
+    "GFZP01",
+    "--no-triage"
+   ],
+   "keys": [
+    "^flagbits\\|FB-arg\\|src/rel/option/_prolog_b_pal63w_regional\\.c\\|fn_4_467C\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1",
+    "^flagbits\\|FB-arg\\|src/rel/option/_prolog_b_pal63w_regional\\.c\\|fn_4_63D4\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1",
+    "^flagbits\\|FB-arg\\|src/rel/option/_prolog_b_pal63w_regional\\.c\\|fn_4_7938\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1",
+    "^flagbits\\|FB-arg\\|src/rel/option/_prolog_b_pal63w_regional\\.c\\|fn_4_7DEC\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1",
+    "^flagbits\\|FB-arg\\|src/rel/option/_prolog_b_pal63w_regional\\.c\\|fn_4_82A0\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1",
+    "^flagbits\\|FB-arg\\|src/rel/sel/name_entry_pal63w_regional\\.c\\|fn_10_24BD0\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1",
+    "^flagbits\\|FB-arg\\|src/rel/sel/sel_b_pal43k_regional\\.c\\|fn_10_E45C\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1",
+    "^flagbits\\|FB-arg\\|src/rel/sel/sel_b_pal43k_regional\\.c\\|fn_10_F57C\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1",
+    "^flagbits\\|FB-arg\\|src/rel/sel/sel_b_pal43k_regional\\.c\\|fn_10_10168\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1",
+    "^flagbits\\|FB-arg\\|src/rel/story/story_mode\\.c\\|fn_7_2538\\|\\(high\\) GFZP01 `fn_1_13ABA8` argument 1"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "the six files before 42d454bf (P5): ten host callers pass USA's flag word to PAL's fn_1_13ABA8; needs build/GFZP01 of the repository the tree's orig link points into"
   }
  ],
  "no_witness": {

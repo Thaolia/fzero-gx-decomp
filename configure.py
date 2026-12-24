@@ -13,6 +13,7 @@
 ###
 
 import argparse
+from bisect import bisect_left
 import json
 import re
 import shlex
@@ -421,6 +422,11 @@ def render_version_config(units: List[Dict[str, Any]]) -> Path:
         mod = "main" if rel.parent == Path("config") / config.version else rel.parent.name
         us_syms = _split_symbols(module_dir(CANONICAL_VERSION, mod) / "symbols.txt")
         rg_syms = _split_symbols(module_dir(version, mod) / "symbols.txt")
+        by_sec: Dict[str, List[Tuple[int, str]]] = {}
+        for s, (ssec, a, _) in us_syms.items():
+            by_sec.setdefault(ssec, []).append((a, s))
+        for entries in by_sec.values():
+            entries.sort()
         blocks = {}
         for block in (module_dir(CANONICAL_VERSION, mod) / "splits.txt").read_text().split("\n\n")[1:]:
             lines = block.strip().splitlines()
@@ -472,9 +478,11 @@ def render_version_config(units: List[Dict[str, Any]]) -> Path:
                 resizes.sort()
                 if any(a[1] > b[0] for a, b in zip(resizes, resizes[1:])):
                     sys.exit(f"{config.version}: {u['source']} {sec} has overlapping resizes")
+                entries = by_sec.get(sec, [])
+                inside = entries[bisect_left(entries, (lo,)):bisect_left(entries, (hi,))]
                 deltas = {rg_syms[s][1] - a - sum(growth for _, end, growth in resizes if end <= a)
-                          for s, (ssec, a, _) in us_syms.items()
-                          if ssec == sec and lo <= a < hi and s in rg_syms and rg_syms[s][0] == sec}
+                          for a, s in inside
+                          if s in rg_syms and rg_syms[s][0] == sec}
                 if len(deltas) != 1:
                     sys.exit(f"{config.version}: {u['source']} {sec} cannot be placed "
                              f"(its symbols in config/{config.version} do not move together)")
@@ -579,7 +587,7 @@ if config.version != CANONICAL_VERSION:
 # the shared C has any (a few comments do), and sjiswrap v1.2.2 fails to start under wibo 1.2.0.
 def _needs_shift_jis(path: Path) -> bool:
     code = re.sub(rb"/\*.*?\*/|//[^\n]*", b"", path.read_bytes(), flags=re.S)
-    return any(b > 0x7F for b in code)
+    return not code.isascii()
 
 
 if config.shift_jis:
@@ -619,12 +627,13 @@ def add_pool_rules() -> None:
     n = 0
     for source, mapping in pool.items():
         stem = source.rsplit(".", 1)[0]
-        # Ninja writes the rule inline (`...o: mwcc $`) when it fits the line, and on a
-        # continuation line (`...o: $\n    mwcc ... $`) when the output path is long
-        # enough. Both forms occur in the same file, so accept either or the pool
-        # retargeting is silently skipped for exactly the longest-named units.
+        # Ninja writes the rule inline (`...o: mwcc $`) when it fits the line, on a
+        # continuation line (`...o: $\n    mwcc ... $`) when the output path is long,
+        # and wraps even before the path (`build $\n    ...o: $`) when it is longer
+        # still. All forms occur, so accept each or the pool retargeting is silently
+        # skipped for exactly the longest-named units.
         pat = re.compile(
-            rf"^(build build/{re.escape(config.version)}/src/{re.escape(stem)}\.o:[ \t]*(?:\$[ \t]*\n[ \t]+)?)"
+            rf"^(build(?:[ \t]+\$[ \t]*\n)?[ \t]+build/{re.escape(config.version)}/src/{re.escape(stem)}\.o:[ \t]*(?:\$[ \t]*\n[ \t]+)?)"
             rf"mwcc(?=[ \t]|\$)", re.M)
         m = pat.search(text)
         if m:
@@ -784,7 +793,8 @@ if args.mode == "configure":
             header.write_text(content)
     # Write build.ninja and objdiff.json
     # pool units keep their own edge: apply_pool_rules rewrites it to mwcc_pool by name
-    config.ungrouped_sources = {"src/" + u["source"] if not u.get("tu") else f"build/{config.version}/gen/{u['source']}"
+    config.ungrouped_sources = {"src/" + (u.get("compile_source") or u["source"]) if not u.get("tu")
+                                else f"build/{config.version}/gen/{u['source']}"
                                 for u in version_units() if isinstance(u.get("pool"), dict) and u["pool"]}
     generate_build(config)
     add_pool_rules()

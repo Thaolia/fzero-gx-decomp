@@ -938,6 +938,12 @@ void fn_80006AEC(s32 (*arg0)(void)) {
 u8 fn_80006AF4(void) {
     return lbl_801A66D8;
 }
+#elif !defined(__MWERKS__)
+/* JP host: the retail JP executable has no fn_80006AF4, but reset.c (no JP C: the port links the USA object) calls it. The flag it
+ * returns is never written in the JP code (the two stores of fn_8000659C are compiled out), so there is nothing to read. */
+u8 fn_80006AF4(void) {
+    return 0;
+}
 #endif
 
 void fn_80006AFC(void) {

@@ -17,6 +17,7 @@
 extern f32 lbl_1_rodata_78E8[19];
 #include "fzgx_endian.h"
 #include "fzgx_numconv.h"
+#include "version.h"
 /* The sprite models the light draws are GCMF models, big-endian in memory: the sphere centre (+8) and
  * radius (+0x14) are read through these (the plain accesses under MWCC). The host centre is a scratch
  * copy, consumed by the callee before the next call. */
@@ -461,7 +462,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
     p_lbl_1_rodata_78D0 = &lbl_1_rodata_78D0;
     /* the light is the ColiSub54 bg_lig.c fn_1_D5C70 stored */
     v2 = (uptr)arg0->light.ptr;
-    v3 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 160));
+    v3 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(160, 160, 64)));
     loc_14 = *(Vec3f *)arg0->color;
     if (((arg0->flags >> 30) & 1) != 0) {
         v4 = ((ColiSub54 *)v2)->scale.x;
@@ -589,7 +590,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
                 v63 = loc_20.z - p_lbl_1_rodata_78D0->unk_48;
                 v5 = v62 * v63;
                 v65 = p_lbl_1_rodata_78D0->unk_40;
-                v2 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 184));
+                v2 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(184, 184, 80)));
                 v28 = v65 * (v6 * (p_lbl_1_rodata_78D0->unk_10 + FZGX_FMULS_CAST(p_lbl_1_rodata_78D0->unk_50, v5)));
                 if (fn_1_54E34(BGC_MODEL_POS(v2),v28) != 0) {
                     lbl_8006DAEC();
@@ -609,7 +610,7 @@ void fn_1_103264(fn_1_D8EEC_LigEntry *arg0, void *arg1) {
                     lbl_8006DB30();
                 }
             }
-            v2 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 160));
+            v2 = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(160, 160, 64)));
             if (loc_20.z > p_lbl_1_rodata_78D0->unk_54) {
                 v71 = loc_20.z - p_lbl_1_rodata_78D0->unk_54;
                 v72 = p_lbl_1_rodata_78D0->unk_10;
@@ -745,7 +746,7 @@ void fn_1_103B00(BgTexObj *obj) {
     f32 v;
 
     s = obj->state;
-    fn_80073778((void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0xd8)) + 0x24)), s.unk_C);
+    fn_80073778((void *)FZGX_MMU_ADDR(*(u32 *)((u8 *)FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0xd8, 0xd8, 0xe0))) + 0x24)), s.unk_C);
 
     scale = 2.0f * lbl_1_bss_85290;
     v = (((u16)fn_1_584AC() / 32767.0f - 0.5) * CLAMP(scale, 0.0, 3.0));
@@ -2506,7 +2507,7 @@ void fn_1_10688C(void) {
         sprintf(name, "jpeg/compo/compo%03d.jpg", i + 1);
         if (fn_1_45730(name, &info) == 0) {
             OSReport("file '%s' ", name);
-            OSPanic(fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x83A, "is not in ARAM");
+            OSPanic(fn_1_106084__fzgx_obj_lbl_1_data_3F34C, VERSION_SELECT(0x83A, 0x83A, 0x831), "is not in ARAM");
         }
         fn_1_106084__lbl_1_bss_854B8__fzgx_offset_14[i] = fn_1_45B2C(&info);
         fn_1_106084__lbl_1_bss_854B8__fzgx_offset_37C[i] = fn_1_45B68(&info);
@@ -2519,17 +2520,17 @@ void fn_1_10688C(void) {
         OSReport("already allocated jpeg_decode_ram!\n");
     } else {
         fn_1_106084__lbl_1_bss_85280__fzgx_offset_4 =
-            (uptr)fn_1_45D0(lbl_801A6410, fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x847);
+            (uptr)fn_1_45D0(lbl_801A6410, fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6C8, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, VERSION_SELECT(0x847, 0x847, 0x83e));
     }
     size = GXGetTexBufferSize(0x80, 0x80, 6, 0, 0);
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6CC = size;
     if (fn_1_106084__fzgx_obj_lbl_1_data_3F284[0] != 0 || fn_1_106084__fzgx_obj_lbl_1_data_3F284[1] != 0 || fn_1_106084__fzgx_obj_lbl_1_bss_85280 != 0) {
         OSReport("already allocated jpeg_buff!\n");
     } else {
-        fn_1_106084__fzgx_obj_lbl_1_data_3F284[0] = (uptr)fn_1_4630(lbl_801A6410, size, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x84F);
+        fn_1_106084__fzgx_obj_lbl_1_data_3F284[0] = (uptr)fn_1_4630(lbl_801A6410, size, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, VERSION_SELECT(0x84F, 0x84F, 0x846));
         fn_1_106084__fzgx_obj_lbl_1_data_3F284[1] =
-            (uptr)fn_1_4630(lbl_801A6410, fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6CC, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x850);
-        fn_1_106084__fzgx_obj_lbl_1_bss_85280 = (uptr)fn_1_4630(lbl_801A6410, 0x4000, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, 0x851);
+            (uptr)fn_1_4630(lbl_801A6410, fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6CC, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, VERSION_SELECT(0x850, 0x850, 0x847));
+        fn_1_106084__fzgx_obj_lbl_1_bss_85280 = (uptr)fn_1_4630(lbl_801A6410, 0x4000, fn_1_106084__fzgx_obj_lbl_1_data_3F34C, VERSION_SELECT(0x851, 0x851, 0x848));
     }
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D0 = 0;
     fn_1_106084__lbl_1_bss_854B8__fzgx_offset_6D1 = 0;
@@ -2568,15 +2569,15 @@ void fn_1_106B68(void) {
     }
 
     data = lbl_1_data_3F284;
-    fn_1_46B4(lbl_801A6410, (void *)(uptr)data[1], (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), 0x8a5);
-    fn_1_46B4(lbl_801A6410, (void *)(uptr)data[0], (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), 0x8a6);
+    fn_1_46B4(lbl_801A6410, (void *)(uptr)data[1], (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), VERSION_SELECT(0x8a5, 0x8a5, 0x89c));
+    fn_1_46B4(lbl_801A6410, (void *)(uptr)data[0], (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), VERSION_SELECT(0x8a6, 0x8a6, 0x89d));
 
     data[1] = 0;
     data[0] = 0;
-    fn_1_46B4(lbl_801A6410, (void *)base->unk_0, (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), 0x8a9);
+    fn_1_46B4(lbl_801A6410, (void *)base->unk_0, (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), VERSION_SELECT(0x8a9, 0x8a9, 0x8a0));
 
     base->unk_0 = 0;
-    fn_1_46B4(lbl_801A6410, (void *)base->unk_4, (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), 0x8ab);
+    fn_1_46B4(lbl_801A6410, (void *)base->unk_4, (const char *)(*(u8 (*)[12])&lbl_1_data_3F34C), VERSION_SELECT(0x8ab, 0x8ab, 0x8a2));
     base->unk_4 = 0;
     fn_1_469BC();
 
@@ -2595,15 +2596,15 @@ void fn_1_106B68(void) {
         OSCancelThread(&lbl_1_bss_854B8.unk_6E0);
     }
 
-    fn_1_46B4(lbl_801A6410, (void *)lbl_1_data_3F284[1], (const char *)lbl_1_data_3F34C, 0x8a5);
-    fn_1_46B4(lbl_801A6410, (void *)lbl_1_data_3F284[0], (const char *)lbl_1_data_3F34C, 0x8a6);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_data_3F284[1], (const char *)lbl_1_data_3F34C, VERSION_SELECT(0x8a5, 0x8a5, 0x89c));
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_data_3F284[0], (const char *)lbl_1_data_3F34C, VERSION_SELECT(0x8a6, 0x8a6, 0x89d));
 
     lbl_1_data_3F284[1] = 0;
     lbl_1_data_3F284[0] = 0;
-    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_85280.unk_0, (const char *)lbl_1_data_3F34C, 0x8a9);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_85280.unk_0, (const char *)lbl_1_data_3F34C, VERSION_SELECT(0x8a9, 0x8a9, 0x8a0));
 
     lbl_1_bss_85280.unk_0 = 0;
-    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_85280.unk_4, (const char *)lbl_1_data_3F34C, 0x8ab);
+    fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_85280.unk_4, (const char *)lbl_1_data_3F34C, VERSION_SELECT(0x8ab, 0x8ab, 0x8a2));
     lbl_1_bss_85280.unk_4 = 0;
     fn_1_469BC();
 

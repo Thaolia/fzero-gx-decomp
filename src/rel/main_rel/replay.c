@@ -6,6 +6,7 @@
 #include "layout_check.h"
 #include "rel/title/title_garage.h"
 #include "fzgx_ppcfp_expr.h"
+#include "version.h"
 
 extern u32 OSGetTick(void);
 
@@ -84,7 +85,7 @@ void fn_1_F2780(u8 humans, u8 *ports) {
 
     
     state = &fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8;
-    object = fn_1_4630(lbl_801A6410, (1 << 16) + 0x14c, (char *)lbl_1_data_3E8C8, 0x75);
+    object = fn_1_4630(lbl_801A6410, (1 << 16) + 0x14c, (char *)lbl_1_data_3E8C8, VERSION_SELECT(0x75, 0x75, 0x76));
     state->object = object;
     fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C = 0;
     object->halfa0 = 0;
@@ -362,7 +363,7 @@ void fn_1_F2DDC(void) {
 
     if ((fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 & 1) != 0) {
         fn_1_46B4(lbl_801A6410, (void *)(*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).unk_40,
-                   (const char *)lbl_1_data_3E8C8, 0x19d);
+                   (const char *)lbl_1_data_3E8C8, VERSION_SELECT(0x19d, 0x19d, 0x19e));
         (*(lbl_1_bss_7EFD8_t *)&fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD8).unk_40 = 0;
         fn_1_F2780__fzgx_obj_lbl_1_bss_7F01C = 0;
         fn_1_F2780__fzgx_obj_lbl_1_bss_7EFD4 = 0;
@@ -485,6 +486,7 @@ u32 fn_1_F2F58(void) {
 /* fzgx:end fn_1_F2F58 */
 
 /* fzgx:begin fn_1_F2F84 */
+extern u8 fn_1_86624(void);
 extern u32 fn_1_C39FC(void);
 extern u32 lbl_801A63C0;
 extern u8 fn_1_3F23C(u8);
@@ -899,6 +901,7 @@ void fn_1_F37F4(void) {
 /* fzgx:end fn_1_F37F4 */
 
 /* fzgx:begin fn_1_F38C0 */
+extern u8 fn_1_86624(void);
 extern u32 OSGetTick(void);
 
 extern void *fn_1_86254(int);
@@ -1190,7 +1193,7 @@ void fn_1_F3BC0(void) {
     v2++;
     }
     ((Obj_1_bss_7EFD8_At40 *)v28)->unk_A0 = ((Obj_1_bss_7EFD8_At40 *)v28)->unk_A2;
-    fn_1_F43F0(v0, loc_8, lbl_1_bss_7EFD8.unk_40->unk_A0, 14, (0x90000 - 16384));
+    fn_1_F43F0(v0, loc_8, lbl_1_bss_7EFD8.unk_40->unk_A0, VERSION_SELECT(14, 14, 13), (0x90000 - 16384));
     v2 = 0;
     while (v2 <= ((Obj_1_bss_7EFD8_At40 *)(v28 = (uptr)lbl_1_bss_7EFD8.unk_40))->unk_A0) {
     fn_1_F43F0(v0, loc_8, ((ReplaySamples_F3BC0 *)v28)->samples[v2].a, 8, (0x90000 - 16384));

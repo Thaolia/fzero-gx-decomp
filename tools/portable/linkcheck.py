@@ -30,6 +30,15 @@ with its Switch flags and their `nm` is the set of symbols the port provides; th
 libc.a/libm.a/libgcc.a; the linker script names are those of the decomp's config/GFZE01/ldscript.tpl. Which TUs the port
 replaces is read from probe_build.PORT_REPLACED and from the same clash rule as game_archive.py.
 
+Regions: `--version GFZP01|GFZJ01` alone links what the decomp has C for that version (units.json and the fragments): its L-undef
+rows are what a self-contained build of the version would miss. `--fallback` links as the port's Makefile does for a non-USA version
+(probe_build.unit_sources: the version's files compiled whole, the USA files with an arm for it, dol/gx; `--whole-archive`; the USA
+objects of every other source as a second archive of weak members; one owner per symbol, game_archive.owners_of; compat/pal_stubs.c):
+its L-undef rows are the port's own link errors, and
+  L-usa       MEDIUM  (--fallback) a symbol the version's code takes from a USA object: USA code or data would run in that build.
+  L-usasize   MEDIUM  (--fallback) a definition of the version smaller than the USA object's of the same name.
+A compile failure is HIGH for a region (the port's link lacks the file).
+
 Real link: the port links the decomp objects as an archive (game_archive.py: members taken on demand, `--gc-sections`, so
 an undefined reference in a discarded section is no error). The tool does that link with the cached objects (same
 renames, the port's own objects, libnx specs) and reads ld's `undefined reference` / `multiple definition`: those are HIGH
@@ -41,7 +50,7 @@ valid while the sha1 of every file the compile read (gcc -MMD) is unchanged. Key
 index, HEAD and the working tree share their results. A first run compiles ~3,900 files (several minutes, niced); then
 `--files` takes seconds.
 
-Usage (decomp root): python3 tools/portable/linkcheck.py [--version GFZE01|GFZP01|GFZJ01] [--files F.c|F.h ...] [--staged]
+Usage (decomp root): python3 tools/portable/linkcheck.py [--version GFZE01|GFZP01|GFZJ01] [--fallback] [--files F.c|F.h ...] [--staged]
                       [--rev REV | --tree DIR] [--extsize] [--all] [--jobs N] [--json OUT] [--port DIR]
   --files F...  report only the references of these sources (a header: every TU that includes it); definitions are looked
                 up in the whole tree. A PAL/JP `*_regional.c` (with --version GFZP01|GFZJ01) selects its fragment units: a row of
@@ -91,10 +100,14 @@ LINKER_SYMBOLS = {"_GLOBAL_OFFSET_TABLE_"}
 # Bounds of each REL module's writable data and bss: the port's own link script (src/tools/game_archive.py) defines them around
 # the module's input sections (fzgx_reldata_<module>_start/_end, fzgx_relbss_<module>_start/_end); only the launcher references
 # them, and the replay of the link here does not use that script.
-PORT_SCRIPT_SYM = re.compile(r"fzgx_rel(?:data|bss)_\w+_(?:start|end)$")
+# and, since the port's determinism checksum, the bounds of all of the game's variables
+PORT_SCRIPT_SYM = re.compile(r"fzgx_(?:rel(?:data|bss)_\w+|gamedata|gamebss)_(?:start|end)$")
+# what the port links from a library it builds itself (third_party/uam: $(UAM_LIB)), which this link does not build
+PORT_LIB_SYM = re.compile(r"fzgx_uam_\w+$")
 
 GAP_CAUSES = ("asm_unit", "no_c", "unit_not_compiled", "linker_script")
 CAUSES = """cause of an L-undef row:
+  usa_only:F        (a region) F builds it for GFZE01 only: no unit nor fragment of the version lists it
   dropped_tu:F      defined only by F, a TU the port leaves out of the link (it replaces F's symbols and lacks this one)
   failed_source:F   its owner F does not compile with GCC (see L-compile)
   owner_lacks:F     its owner F compiles and does not define it (guarded for MWCC, or lost)
@@ -144,7 +157,10 @@ def selection(tree, version, port_replaced):
 
 
 def fragment_files(tree, version, scratch):
-    """The PAL/JP fragment units of the regional TUs as generated files (tools/portable/regunits.py), working tree only."""
+    """[(file to compile, module, key)] of the PAL/JP fragments of the version (working tree only). A unit cut from a TU
+    (tools/portable/regunits.py) is keyed `frag/<unit>.c`; a `compile_source` or whole-file fragment is plain compilable C that
+    units.json may not list: keyed by its path under src/, so that it dedupes against `selection`, gets the renames of its
+    directory (game_main.c's `main`, a module's _prolog) and answers to --files (r900: keyed `frag/` it did none of the three)."""
     if version == "GFZE01":
         return []
     if tree != ROOT:
@@ -152,21 +168,20 @@ def fragment_files(tree, version, scratch):
         return []
     frags = json.loads((tree / "config/GFZE01/regional_fragments.json").read_text())
     mine = [u for u in frags if version in u.get("matching_for", [])]
-    tus = sorted({u["tu"] for u in mine if u.get("tu")})
+    modules = {u["tu"]: u["module"] for u in mine if u.get("tu")}
     out = []
-    for tu in tus:
+    for tu in sorted(modules):
         r = sh([sys.executable, str(ROOT / "tools/portable/regunits.py"), str(scratch / version), version, f"src/{tu}"],
                cwd=ROOT)
-        for p in r.stdout.split():
-            out.append((p, "regional"))
-    # a whole-file fragment (no tu: src/<dir>/regional/*.c and the data units under data/regional/) is plain compilable C that
-    # units.json does not list; regunits.all_units adds it the same way (r850: without it `game_mode_state` was undefined)
+        if r.returncode:
+            raise SystemExit(f"linkcheck: regunits.py failed on {tu}: {r.stderr[-300:]}")
+        out += [(p, modules[tu], "frag/" + os.path.basename(p)) for p in r.stdout.split()]
     for u in mine:
         if u.get("tu"):
             continue
-        rel = "src/" + (u.get("compile_source") or u["source"])
-        if (tree / rel).exists() and not any(p == rel for p, _m in out):
-            out.append((rel, "regional"))
+        rel = u.get("compile_source") or u["source"]
+        if (tree / "src" / rel).exists():
+            out.append(("src/" + rel, u["module"], rel))
     return out
 
 
@@ -287,26 +302,101 @@ def run_jobs(jobs, nproc, label):
     return out, hits
 
 
+USA = "usa:"      # key prefix of a USA fallback member (--fallback)
+
+
+def bare(f):
+    return f[len(USA):] if f.startswith(USA) else f
+
+
+def port_selection(probe, version):
+    """(the sources the port compiles with the version's defines, the USA sources it links behind them, each [(source, module)];
+    the arm files among the first): compile_game.py and game_archive.py of the port."""
+    primary = probe.unit_sources(ROOT, version)
+    have = {e["source"] for e in primary}
+    usa = probe.unit_sources(ROOT, "GFZE01")
+    primary = primary + [e for e in usa if e["source"].startswith("dol/gx/") and e["source"] not in have]
+    have = {e["source"] for e in primary}
+    return ([(e["source"], e["module"]) for e in primary],
+            [(e["source"], e["module"]) for e in usa if e["source"] not in have],
+            {e["source"] for e in primary if e.get("arm")})
+
+
 class Scan:
     """The compile + nm result of every source of one tree (and, for the includers, the dependency lists)."""
 
-    def __init__(self, tree, version, port, probe, nproc, gcc_id):
+    def __init__(self, tree, version, port, probe, nproc, gcc_id, fallback=False):
         self.tree, self.version = tree, version
+        self.fallback = fallback and version != "GFZE01"
         replaced = set(getattr(probe, "PORT_REPLACED", {})) if probe else set()
-        self.files = selection(tree, version, replaced)
+        usa, frag, self.arms = [], [], set()
+        if self.fallback:
+            self.files, usa, self.arms = port_selection(probe, version)
+        else:
+            self.files = selection(tree, version, replaced)
+            # a stable path: the fragment dependencies hit the cache
+            frag = fragment_files(tree, version, ROOT / ".fzgx/portable/linkcheck_frag")
         self.module = dict(self.files)
+        self.compile_file = {}          # key of a fragment unit -> the TU the port compiles it in
         flags = game_flags(port, version, tree)
-        scratch = ROOT / ".fzgx/portable/linkcheck_frag"        # a stable path: the fragment dependencies hit the cache
-        frag = fragment_files(tree, version, scratch)
         jobs = [dict(cwd=str(tree), src=f"src/{f}", flags=flags, key_path=f, tag=version, gcc_id=gcc_id)
                 for f, _m in self.files]
-        jobs += [dict(cwd=str(tree), src=p, flags=flags, key_path="frag/" + os.path.basename(p), tag=version, gcc_id=gcc_id)
-                 for p, _m in frag]
-        for p, m in frag:
-            self.module["frag/" + os.path.basename(p)] = m
+        for p, m, key in frag:
+            if key.startswith("frag/"):
+                tu = regional_name(key)
+                if tu != key:
+                    self.compile_file[key] = tu
+            if key not in self.module:
+                self.module[key] = m
+                jobs.append(dict(cwd=str(tree), src=p, flags=flags, key_path=key, tag=version, gcc_id=gcc_id))
+        if usa:
+            usa_flags = game_flags(port, "GFZE01", tree)
+            for f, m in usa:
+                self.module[USA + f] = m
+                jobs.append(dict(cwd=str(tree), src=f"src/{f}", flags=usa_flags, key_path=USA + f, tag="GFZE01", gcc_id=gcc_id))
         self.keys = {j["key_path"]: job_key(j) for j in jobs}
         self.res, self.hits = run_jobs(jobs, nproc, f"{tree.name} sources")
         self.names = sorted(self.res)
+        self.weaken = {}
+
+    def renamed(self, f, name):
+        """The renames game_archive.py applies when it packs an object."""
+        if bare(f) == GAME_MAIN and name == "main":
+            return "fzgx_game_main"
+        if name in ENTRY_POINTS:
+            path = bare(f)
+            if path.startswith("rel/"):
+                return f"fzgx_rel_{path.split('/')[1]}_{name}"
+            if path.startswith("frag/") and self.module.get(f) not in (None, "main", "dol"):     # a unit cut from a module's TU
+                return f"fzgx_rel_{self.module[f]}_{name}"
+        return name
+
+
+def one_owner(scan, port, version):
+    """game_archive.py for a non-USA version: the USA members are weak; of several strong definitions of a symbol among the
+    version's own objects, one stays strong (the unit that lists it, else a fragment's file, else a file that is no arm file)."""
+    spec = importlib.util.spec_from_file_location("fzgx_port_game_archive", port / "src/tools/game_archive.py")
+    ga = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ga)
+    owners, fragment_sources = ga.owners_of(ROOT, version)
+    definers = collections.defaultdict(list)
+    for f, r in sorted(scan.res.items()):
+        if not r["ok"]:
+            continue
+        for n, t, _s in r["defs"]:
+            if t in STRONG:
+                if f.startswith(USA):
+                    scan.weaken.setdefault(f, set()).add(scan.renamed(f, n))
+                else:
+                    definers[scan.renamed(f, n)].append(f)
+    for sym, fs in definers.items():
+        if len(fs) > 1:
+            keep = [f for f in fs if f in owners.get(sym, ())]
+            keep = keep or [f for f in fs if f in fragment_sources] or [f for f in fs if f not in scan.arms] or fs
+            first = min(keep, key=lambda f: f[:-2].replace("/", "__") + ".o")      # game_archive sorts its member names
+            for f in fs:
+                if f != first:
+                    scan.weaken.setdefault(f, set()).add(sym)
 
 
 def includers_of(scan, headers):
@@ -325,8 +415,9 @@ def includers_of(scan, headers):
 
 # --- the port's side: whitelist from its sources ---------------------------------------------------------------------
 
-def port_sources(port):
-    """The port's NX_SRC + NX_GAME_SRC (its Makefile), or every src/{launcher,platform,compat} C file."""
+def port_sources(port, version="GFZE01"):
+    """The port's NX_SRC + NX_GAME_SRC (its Makefile; for another version also the `NX_GAME_SRC +=` of its non-USA block), or
+    every src/{launcher,platform,compat} C file."""
     mk = (port / "Makefile").read_text() if (port / "Makefile").exists() else ""
     found = set()
     for var in ("NX_SRC", "NX_GAME_SRC"):
@@ -336,6 +427,9 @@ def port_sources(port):
             found.update(re.findall(r"src/[\w/]+\.c", body))
             for w in re.findall(r"\$\(wildcard\s+([^)\s]+)\)", body):
                 found.update(str(Path(p).relative_to(port)) for p in glob.glob(str(port / w)))
+    if version != "GFZE01":
+        for body in re.findall(r"^NX_GAME_SRC\s*\+=(.*)$", mk, re.M):
+            found.update(re.findall(r"src/[\w/]+\.c", body))
     found = {f for f in found if (port / f).exists()}
     if not found:
         for d in ("launcher", "platform", "compat"):
@@ -343,12 +437,30 @@ def port_sources(port):
     return sorted(found)
 
 
-def port_defs(port, tree, version, nproc, gcc_id):
+def port_headers(port):
+    """The headers the port's Makefile writes before it compiles (`X := $(BUILD_DIR)/include/x.h` and the rule that runs a
+    src/tools script on the decomp): written here the same way, so that a port source that includes one compiles and the real
+    link runs (r900: without cpu_rates.h the link was silently replaced by the replay). -> the include directory"""
+    out = ROOT / ".fzgx/portable/linkcheck_portgen"
+    mk = (port / "Makefile").read_text() if (port / "Makefile").exists() else ""
+    for var, name in re.findall(r"^(\w+)\s*:=\s*\$\(BUILD_DIR\)/include/(\w+\.h)\s*$", mk, re.M):
+        m = re.search(r"^\$\(%s\):.*\n\tpython3 (?:-I )?(src/tools/\w+\.py) \$\(FZGX_DECOMP\) \$@\s*$" % var, mk, re.M)
+        if m:
+            out.mkdir(parents=True, exist_ok=True)
+            r = sh([sys.executable, "-I", "-B", m[1], str(ROOT), str(out / name)], cwd=port)
+            if r.returncode:
+                print(f"linkcheck: the port's {m[1]} failed: {r.stderr[-300:]}", file=sys.stderr)
+    return out
+
+
+def port_defs(port, tree, version, nproc, gcc_id, fallback=False):
     """(name -> port source, [sources that failed to compile], roots, objects) from nm of the port's own Switch objects: roots are
     the symbols the port's objects reference and no port object defines (what the archive link starts from)."""
-    files = port_sources(port)
-    flags = port_flags(port, tree, version)
-    jobs = [dict(cwd=str(port), src=f, flags=flags, key_path="port:" + f, tag="port", gcc_id=gcc_id)
+    files = port_sources(port, version if fallback else "GFZE01")
+    flags = port_flags(port, tree, version) + ["-I", str(port_headers(port))]
+    # the Makefile compiles pal_stubs.c as PAL whatever the region
+    extra = {"src/compat/pal_stubs.c": ["-DBUILD_VERSION=VERSION_PAL"]}
+    jobs = [dict(cwd=str(port), src=f, flags=flags + extra.get(f, []), key_path="port:" + f, tag="port", gcc_id=gcc_id)
             for f in files]
     res, _ = run_jobs(jobs, nproc, "port sources")
     defs, failed, refs, objs = {}, [], set(), []
@@ -396,39 +508,48 @@ def real_link(scan, dropped, port_objs, port, scratch, res):
     The objects are the cached ones: nothing is compiled twice."""
     mem = scratch / "members"
     mem.mkdir()
-    names, rows = [], []
+    names, usa_names = [], []
     by_member = {}
     for f in sorted(res):
         r = res[f]
         if not r["ok"] or f in dropped:
             continue
         obj = cache_obj(scan.keys[f])
-        member = f[:-2].replace("/", "__") + ".o"
+        member = ("usa__" if f.startswith(USA) else "") + bare(f)[:-2].replace("/", "__") + ".o"
         by_member[member] = f
         dst = mem / member
         ren = []
         used = {n for n, _t, _s in r["defs"]} | set(r["undefs"])
-        if f == GAME_MAIN and "main" in used:
-            ren.append("main=fzgx_game_main")
-        if f.startswith("rel/"):
-            ren += [f"{e}=fzgx_rel_{f.split('/')[1]}_{e}" for e in ENTRY_POINTS if e in used]
-        if ren:
-            cmd = [NM[:-2] + "objcopy"]
-            for x in ren:
-                cmd += ["--redefine-sym", x]
-            sh(cmd + [str(obj), str(dst)])
+        for n in sorted(used & (ENTRY_POINTS | {"main"})):
+            if scan.renamed(f, n) != n:
+                ren += ["--redefine-sym", f"{n}={scan.renamed(f, n)}"]
+        weak = [x for sym in sorted(scan.weaken.get(f, ())) for x in ("--weaken-symbol", sym)]
+        if ren or weak:
+            src = obj
+            for opts in (ren, weak):        # weaken after the renames, as game_archive.py does
+                if opts:
+                    c = sh([NM[:-2] + "objcopy", *opts, str(src), str(dst)])
+                    if c.returncode:
+                        return [], ["objcopy failed: " + c.stderr[-300:]], c.returncode
+                    src = dst
         else:
             os.symlink(obj, dst)
-        names.append(str(dst))
-    rsp = scratch / "members.rsp"
-    rsp.write_text("\n".join(names) + "\n")
-    lib = scratch / "libgame.a"
-    ra = sh([NM[:-2] + "ar", "rcs", str(lib), f"@{rsp}"])
-    if ra.returncode:
-        return [], ["ar failed: " + ra.stderr[-300:]], ra.returncode
+        (usa_names if f.startswith(USA) else names).append(str(dst))
+    libs = []
+    for name, members in (("libgame", names), ("libgame_usa", usa_names)):
+        if not members:
+            continue
+        rsp = scratch / (name + ".rsp")
+        rsp.write_text("\n".join(members) + "\n")
+        lib = scratch / (name + ".a")
+        ra = sh([NM[:-2] + "ar", "rcs", str(lib), f"@{rsp}"])
+        if ra.returncode:
+            return [], ["ar failed: " + ra.stderr[-300:]], ra.returncode
+        # the port's Makefile links the version's own objects whole when a USA archive follows them
+        libs += ["-Wl,--whole-archive", str(lib), "-Wl,--no-whole-archive"] if scan.fallback and name == "libgame" else [str(lib)]
     arch = portflags.nx_arch()
     elf = scratch / "game.elf"
-    r = sh([GCC, f"-specs={DEVKITPRO}/libnx/switch.specs", "-g", *arch, *port_objs, str(lib),
+    r = sh([GCC, f"-specs={DEVKITPRO}/libnx/switch.specs", "-g", *arch, *port_objs, *libs,
             f"-L{DEVKITPRO}/libnx/lib", f"-L{DEVKITPRO}/portlibs/switch/lib", "-ldeko3d", "-lnx", "-lm", "-o", str(elf)])
     out, cur = [], None
     for line in r.stderr.splitlines():
@@ -445,9 +566,12 @@ def real_link(scan, dropped, port_objs, port, scratch, res):
 
 # --- the analysis ----------------------------------------------------------------------------------------------------
 
-def config_names(tree):
+def config_names(tree, version="GFZE01"):
     names = set()
-    for p in [tree / "config/GFZE01/symbols.txt", *sorted((tree / "config/GFZE01").glob("*/symbols.txt"))]:
+    tables = []
+    for v in sorted({"GFZE01", version}):
+        tables += [tree / f"config/{v}/symbols.txt", *sorted((tree / f"config/{v}").glob("*/symbols.txt"))]
+    for p in tables:
         for line in p.read_text(errors="replace").splitlines():
             m = re.match(r"(\S+) = ", line)
             if m:
@@ -455,13 +579,23 @@ def config_names(tree):
     return names
 
 
-def unit_owners(tree):
-    owner = {}
-    for u in json.loads((tree / "config/GFZE01/units.json").read_text()):
+def unit_owners(tree, version="GFZE01"):
+    """({symbol: (source, asm)}, the symbols that only GFZE01 builds from C)"""
+    owner, built = {}, set()
+    units = json.loads((tree / "config/GFZE01/units.json").read_text())
+    if version != "GFZE01":
+        for u in json.loads((tree / "config/GFZE01/regional_fragments.json").read_text()):
+            if version in u.get("matching_for", []):
+                for s in u.get("symbols", []):
+                    owner.setdefault(s, (u.get("tu") or u.get("compile_source") or u["source"], False))
+                    built.add(s)
+    for u in units:
         src = u.get("tu") or u["source"]
         for s in u.get("symbols", []):
             owner.setdefault(s, (src, bool(u.get("asm"))))
-    return owner
+            if version == "GFZE01" or (u.get("status") == "matching" and version in u.get("matching_for", VERSIONS)):
+                built.add(s)
+    return owner, set(owner) - built
 
 
 def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
@@ -469,24 +603,18 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
     res = scan.res
     rows = []
 
-    def renamed(f, name):
-        """The renames game_archive.py applies when it packs an object."""
-        if f == GAME_MAIN and name == "main":
-            return "fzgx_game_main"
-        if f.startswith("rel/") and name in ENTRY_POINTS:
-            return f"fzgx_rel_{f.split('/')[1]}_{name}"
-        return name
+    renamed = scan.renamed
 
     # port-dropped TUs: strong definitions that the port or newlib also provides
     dropped = {}
     for f, r in res.items():
-        if f == GAME_MAIN or not r["ok"]:
+        if bare(f) == GAME_MAIN or not r["ok"]:
             continue
         clash = sorted({n for n, t, _s in r["defs"] if t in STRONG and (n in pdefs or n in libc)})
         if clash:
             dropped[f] = clash
     for f, clash in sorted(dropped.items()):
-        rows.append(dict(cls="L-dropped", rank="INFO" if f.startswith("dol/") else "MEDIUM", sym=clash[0], file=f,
+        rows.append(dict(cls="L-dropped", rank="INFO" if bare(f).startswith("dol/") or f.startswith(USA) else "MEDIUM", sym=clash[0], file=f,
                          cause="port_replaced", note=f"the port drops {f}: it defines " + ", ".join(clash[:6])
                          + (f" (+{len(clash) - 6})" if len(clash) > 6 else "")))
     linked = {f for f, r in res.items() if r["ok"] and f not in dropped}
@@ -495,7 +623,8 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
     for f in sorted(linked):
         undefs_of[f] = [renamed(f, n) for n in res[f]["undefs"]]
         for n, t, s in res[f]["defs"]:
-            (strong if t in STRONG else common if t == "C" else weak)[renamed(f, n)].append((f, s))
+            n = renamed(f, n)
+            (weak if n in scan.weaken.get(f, ()) else strong if t in STRONG else common if t == "C" else weak)[n].append((f, s))
     defined = set(strong) | set(common) | set(weak)
     dropped_defs = collections.defaultdict(list)
     for f in dropped:
@@ -512,6 +641,10 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
             pulled.add(f)
             need.extend(undefs_of[f])
             work.append(f)
+    if scan.fallback:       # --whole-archive: every object of the version is in the link
+        for f in sorted(linked):
+            if not f.startswith(USA):
+                pull(f)
     while need or work:
         while need:
             n = need.pop()
@@ -520,7 +653,9 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
             seen.add(n)
             if n in pdefs or n in libc:
                 continue
-            for f in {f for tbl in (strong, common, weak) for f, _s in tbl.get(n, [])}:
+            fs = {f for tbl in (strong, common, weak) for f, _s in tbl.get(n, [])}
+            own = {f for f in fs if not f.startswith(USA)}
+            for f in own or fs:            # the USA archive is searched for what the version's objects do not define
                 pull(f)
         while work:
             f = work.pop()
@@ -531,7 +666,7 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
     scan.pulled, scan.nlinked = pulled, len(linked)
     ld_undef, ld_dup = collections.defaultdict(set), collections.defaultdict(set)
     for kind, sym, f in ld or []:
-        if kind == "undef" and PORT_SCRIPT_SYM.match(sym):
+        if kind == "undef" and (PORT_SCRIPT_SYM.match(sym) or PORT_LIB_SYM.match(sym)):
             continue
         (ld_undef if kind == "undef" else ld_dup)[sym].add(f)
 
@@ -542,19 +677,22 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
     # compile failures
     for f, r in sorted(res.items()):
         if not r["ok"]:
-            # with the real link a failed source is only a risk (it hides its own references): MEDIUM unless ld misses a symbol
-            rows.append(dict(cls="L-compile", rank="HIGH" if ld is None else "MEDIUM", sym="", file=f, cause="gcc_fail",
+            # with the real link a failed source is only a risk (it hides its own references): MEDIUM unless ld misses a symbol.
+            # For a region it is HIGH: nothing else ever compiles some of these files
+            rows.append(dict(cls="L-compile", rank="HIGH" if ld is None or scan.version != "GFZE01" else "MEDIUM", sym="", file=f, cause="gcc_fail",
                              note=(r["err"] or ["?"])[0][:200]))
     failed = {f for f, r in res.items() if not r["ok"]}
 
     # undefined references
-    owner, cfg = unit_owners(tree), config_names(tree)
+    (owner, usa_only), cfg = unit_owners(tree, scan.version), config_names(tree, scan.version)
     users = collections.defaultdict(set)
     for f in linked:
         for n in undefs_of[f]:
             if n not in defined and n not in LINKER_SYMBOLS:
                 users[n].add(f)
     for n, fs in sorted(users.items()):
+        if PORT_SCRIPT_SYM.match(n) or PORT_LIB_SYM.match(n):
+            continue
         if n in pdefs:
             rows.append(dict(cls="L-port", rank="INFO", sym=n, file="", cause="port", users=sorted(fs), note=pdefs[n]))
             continue
@@ -568,9 +706,11 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
             cause = "interior_offset"
         elif own and own[1]:
             cause = "asm_unit"
-        elif own and own[0] in failed:
+        elif n in usa_only:
+            cause = "usa_only:" + own[0]
+        elif own and own[0] in {scan.compile_file.get(f, f) for f in failed}:
             cause = "failed_source:" + own[0]
-        elif own and own[0] in res:
+        elif own and own[0] in {scan.compile_file.get(f, f) for f in res}:
             cause = "owner_lacks:" + own[0]
         elif own:
             cause = "unit_not_compiled"
@@ -585,8 +725,9 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
         for f in sorted(fs):
             hit = reached(n, f)
             # latent inside dol/ is the SDK the port replaces on purpose: INFO; a latent game-code reference stays MEDIUM
-            rows.append(dict(cls="L-undef", rank="HIGH" if hit else "INFO" if f.startswith("dol/") else "MEDIUM", sym=n, file=f, cause=cause,
-                             gap=cause.split(":")[0] in GAP_CAUSES, note="" if hit else "latent: the link does not reach it"))
+            rows.append(dict(cls="L-undef", rank="HIGH" if hit else "INFO" if bare(f).startswith("dol/") else "MEDIUM", sym=n, file=f, cause=cause,
+                             # for a region a symbol with no C is no retail-only gap: the version's link needs it
+                             gap=scan.version == "GFZE01" and cause.split(":")[0] in GAP_CAUSES, note="" if hit else "latent: the link does not reach it"))
     if ld is not None:
         # whatever the object graph says, every symbol ld reports must show as a HIGH row (a member that does not map back to
         # a TU, a symbol the graph does not see): the raw member name is kept
@@ -597,17 +738,50 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
                     rows.append(dict(cls="L-undef", rank="HIGH", sym=sym, file=f, cause="ld_only", gap=False,
                                      note="ld reports it; the object graph does not map it to a referencing TU"))
 
+    # what the version's code takes from the USA objects
+    if scan.fallback:
+        own = {n for tbl in (strong, common, weak) for n, fs in tbl.items() if any(not f.startswith(USA) for f, _s in fs)}
+        takes = collections.defaultdict(set)
+        for f in sorted(pulled):
+            if not f.startswith(USA):
+                for n in undefs_of[f]:
+                    if n not in own and n in defined and n not in pdefs and n not in libc:
+                        takes[n].add(f)
+        for n, fs in sorted(takes.items()):
+            src = sorted(f for tbl in (strong, common, weak) for f, _s in tbl.get(n, []))[0]
+            rows.append(dict(cls="L-usa", rank="MEDIUM", sym=n, file=bare(src), cause="usa_fallback", users=sorted(fs),
+                             note=f"taken from the USA object of {bare(src)}"))
+
+    # a definition of the version that is smaller than the USA object's: the USA code linked for the version may run past it
+    # (only for the names the archive takes from no other place: the version's definition is the one that stays)
+    if scan.fallback:
+        for n in sorted(set(strong) | set(common) | set(weak)):
+            where = [x for tbl in (strong, common, weak) for x in tbl.get(n, [])]
+            own = [(f, s) for f, s in where if not f.startswith(USA)]
+            usa = [(f, s) for f, s in where if f.startswith(USA)]
+            if not own or not usa or n in ENTRY_POINTS:
+                continue
+            mine, theirs = max(s for _f, s in own), max(s for _f, s in usa)
+            data = any(t not in "TW" for f, _s in own + usa for m, t, _z in res[f]["defs"] if renamed(f, m) == n)
+            if data and mine < theirs:
+                rows.append(dict(cls="L-usasize", rank="MEDIUM", sym=n, file=sorted(f for f, s in own if s == mine)[0],
+                                 cause="smaller_than_usa", note=f"{mine} bytes here, {theirs} in {sorted(f for f, s in usa if s == theirs)[0]}"))
+
     # duplicate strong definitions, size conflicts
+    one_tu = set()
     for n, where in sorted(strong.items()):
         if len(where) > 1:
             files = sorted(f for f, _s in where)
+            if len({scan.compile_file.get(f, f) for f in files}) == 1:
+                one_tu.add(n)       # the prologue's definition in several units cut from one TU: the port compiles the TU once
+                continue
             rank = ("HIGH" if n in ld_dup else "MEDIUM") if ld is not None else ("HIGH" if sum(f in pulled for f in files) > 1 else "MEDIUM")
             rows.append(dict(cls="L-dup", rank=rank, sym=n, file=files[0], cause="dup_pulled" if rank == "HIGH" else "dup",
                              files=files, note="defined in " + ", ".join(files[:5]) + (f" (+{len(files) - 5})" if len(files) > 5 else "")))
     if ld is not None:
         seen_dup = {r["sym"] for r in rows if r["cls"] == "L-dup" and r["rank"] == "HIGH"}
         for sym, fs in sorted(ld_dup.items()):
-            if sym not in seen_dup:
+            if sym not in seen_dup and sym not in one_tu:
                 rows.append(dict(cls="L-dup", rank="HIGH", sym=sym, file=sorted(x or "?" for x in fs)[0], cause="ld_only",
                                  note="ld reports a multiple definition: " + ", ".join(sorted(x or "?" for x in fs)[:4])))
     for n, cw in sorted(common.items()):
@@ -661,7 +835,16 @@ def print_rows(rows, show_all):
     for r in rows:
         by[(r["rank"], r["cls"])].append(r)
     order = [("HIGH", "L-undef"), ("HIGH", "L-compile"), ("HIGH", "L-staged"), ("HIGH", "L-dup"), ("MEDIUM", "L-undef"),
-             ("MEDIUM", "L-dup"), ("MEDIUM", "L-size"), ("MEDIUM", "L-dropped"), ("MEDIUM", "L-extsize")]
+             ("MEDIUM", "L-dup"), ("MEDIUM", "L-size"), ("MEDIUM", "L-usasize"), ("MEDIUM", "L-dropped"), ("MEDIUM", "L-extsize")]
+    usa = by.get(("MEDIUM", "L-usa"), [])
+    if usa:
+        per = collections.Counter(r["file"] for r in usa)
+        print(f"-- {len(usa)} symbol(s) the version's code takes from {len(per)} USA object(s) (--all or --json lists them); by module:")
+        mods = collections.Counter(r["file"].split("/")[1] if r["file"].startswith("rel/") else r["file"].split("/")[0] for r in usa)
+        print("   " + ", ".join(f"{m} {n}" for m, n in mods.most_common()))
+        if show_all:
+            for r in usa:
+                print(f"MEDIUM L-usa     {r['sym']}  {r['file']}  <- {r['users'][0]}")
     for rank, cls in order:
         rs = by.get((rank, cls), [])
         if not rs:
@@ -734,6 +917,7 @@ def main():
     ap.add_argument("--version", default="GFZE01", choices=VERSIONS)
     ap.add_argument("--files", nargs="*", default=None)
     ap.add_argument("positional", nargs="*", help="same as --files (auditall.py passes the files this way)")
+    ap.add_argument("--fallback", action="store_true", help="a region: link as the port's Makefile does, USA objects behind")
     ap.add_argument("--staged", action="store_true")
     ap.add_argument("--rev")
     ap.add_argument("--tree")
@@ -748,6 +932,8 @@ def main():
     a = ap.parse_args()
     if a.positional:
         a.files = (a.files or []) + a.positional
+    if a.fallback and (a.version == "GFZE01" or a.rev or a.tree or a.staged):
+        raise SystemExit("linkcheck: --fallback is for --version GFZP01 | GFZJ01 on the working tree")
     if a.causes:
         print(CAUSES)
         return 0
@@ -798,13 +984,15 @@ def canonical_rows(rows):
 def tree_rows(tree, a, port, probe, gcc_id, scratch):
     """Scan one tree and analyse it. The whitelist and the linker script come from `tree` (the port's own sources are
     compiled against its headers)."""
-    scan = Scan(tree, a.version, port, probe, a.jobs, gcc_id)
-    pdefs, pfail, roots, pobjs = port_defs(port, tree, a.version, a.jobs, gcc_id)
+    scan = Scan(tree, a.version, port, probe, a.jobs, gcc_id, a.fallback)
+    pdefs, pfail, roots, pobjs = port_defs(port, tree, a.version, a.jobs, gcc_id, a.fallback)
+    if scan.fallback:
+        one_owner(scan, port, a.version)
     ldn = set(re.findall(r"^\s*(\w+)\s*=", (tree / "config/GFZE01/ldscript.tpl").read_text(), re.M))
     libc = library_defs()
     ld = None
     if not a.no_ld and not pfail:
-        dropped = {f for f, r in scan.res.items() if f != GAME_MAIN and r["ok"] and any(
+        dropped = {f for f, r in scan.res.items() if bare(f) != GAME_MAIN and r["ok"] and any(
             t in STRONG and (n in pdefs or n in libc) for n, t, _s in r["defs"])}
         work = Path(tempfile.mkdtemp(prefix="link_", dir=scratch))
         ld, tail, rc = real_link(scan, dropped, pobjs, port, work, scan.res)
@@ -899,7 +1087,8 @@ def run(a, port, probe, gcc_id, scratch):
         return 0
     print_rows(rows, a.all)
     print(f"linkcheck: {len(scan.res)} sources ({scan.hits} from cache), {scan.nlinked} linked, "
-          + ("real ld link" if scan.real_link else f"{len(scan.pulled)} pulled (archive replay, no ld)") + f", version {a.version}")
+          + ("real ld link" if scan.real_link else f"{len(scan.pulled)} pulled (archive replay, no ld)") + f", version {a.version}"
+          + (" with the port's USA fallback" if scan.fallback else ""))
     if a.json:
         Path(a.json).write_text(json.dumps(json_rows(rows, a.all), indent=1) + "\n")
     # with --json (auditall.py) the rows are the result: a non-zero status would read as a failed audit

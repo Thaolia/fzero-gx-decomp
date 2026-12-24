@@ -55,6 +55,9 @@ extern int lbl_801A6410;
 extern f32 (*lbl_801A6D00)[4];
 
 extern void fn_80008BA8(void *dst, const void *src, u32 size);
+#ifndef __MWERKS__
+extern void fn_80008BEC(void *dest, int value, u32 size);
+#endif
 extern void fn_8003462C(u32 prim, u32 fmt, u16 count);
 extern void lbl_8006DB74(void *);
 extern void lbl_8006DCA4(void);
@@ -309,7 +312,16 @@ s32 fn_1_581AC(u16 zMode, u16 count, AvVertex *verts) {
     }
     lbl_1_bss_6C840[lbl_1_bss_6C844].zMode = zMode;
     lbl_1_bss_6C840[lbl_1_bss_6C844].count = count;
+#ifndef __MWERKS__
+    /* host only: the caller's array holds `count` vertices (fn_1_59EE4: 12 of the 16 slots); the other slots are zeroed, not read from behind it */
+    {
+        u32 size = count < 16 ? count * sizeof(AvVertex) : sizeof(lbl_1_bss_6C840->verts);
+        fn_80008BA8(lbl_1_bss_6C840[lbl_1_bss_6C844].verts, verts, size);
+        fn_80008BEC((u8 *)lbl_1_bss_6C840[lbl_1_bss_6C844].verts + size, 0, sizeof(lbl_1_bss_6C840->verts) - size);
+    }
+#else
     fn_80008BA8(lbl_1_bss_6C840[lbl_1_bss_6C844].verts, verts, sizeof(lbl_1_bss_6C840->verts));
+#endif
     lbl_1_bss_6C844++;
     return 1;
 }

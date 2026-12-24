@@ -1956,7 +1956,11 @@ static inline void xy(f32 x, f32 y) { GX_FIFO_LITERAL_F32(x); GX_FIFO_LITERAL_F3
 #define VERT(X,Y,U,V) pos((X),(Y),z); GX_FIFO_LITERAL_F32((U)); GX_FIFO_LITERAL_F32((V))
 FZGX_SC
 void fn_1_5233C(void *arg0, void *arg1) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    struct ShadowEntry table[10] = {
+#else
     struct ShadowEntry table[9] = {
+#endif
         {{0x00, 0x00, 0x00, 0x00}, 2.0f, 2.0f},
         {{0x00, 0x00, 0x00, 0x00}, 1.0f, 1.0f},
         {{0x9B, 0x00, 0x00, 0x00}, 2.0f, 2.0f},
@@ -1966,6 +1970,9 @@ void fn_1_5233C(void *arg0, void *arg1) {
         {{0xFF, 0xF2, 0x00, 0x00}, 1.0f, 1.0f},
         {{0xFF, 0x80, 0x00, 0x00}, 1.0f, 1.0f},
         {{0x00, 0x00, 0x80, 0x00}, 2.0f, 2.0f},
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        {{0x00, 0x80, 0x00, 0x00}, 1.0f, 1.0f}, /* PAL lbl_1_rodata_2A98 has a tenth entry */
+#endif
     };
     struct fn_1_5233C_Copy88 copy;
     FontColor color;
@@ -1977,6 +1984,14 @@ void fn_1_5233C(void *arg0, void *arg1) {
     entry = &table[(u32)*(f32 *)((u8 *)arg0+(uptr)&((struct FontDrawPacket *)0)->unk_54)];
     if (!(*(u32 *)((u8 *)arg0+0x30) & 0x10000000)) {
         copy = *(struct fn_1_5233C_Copy88 *)arg0;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        {
+            /* PAL: flag 0x80000 mirrors the image horizontally (u0 <-> u1), 0x100000 vertically (v0 <-> v1) */
+            u32 flags = *(u32 *)((u8 *)arg0+0x30), swap;
+            if (flags & 0x80000) { swap = copy.a[6]; copy.a[6] = copy.a[8]; copy.a[8] = swap; }
+            if (flags & 0x100000) { swap = copy.a[7]; copy.a[7] = copy.a[9]; copy.a[9] = swap; }
+        }
+#endif
         c0 = entry->color;
         dx = entry->x;
         dy = entry->y;

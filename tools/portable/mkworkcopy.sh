@@ -1,11 +1,19 @@
 #!/bin/bash
-# mkworkcopy.sh DIR [--src REPO] [--link-base] [--no-regional] [--with-diff] [--with-untracked]
+# mkworkcopy.sh DIR [--src REPO] [--link-base] [--no-regional] [--with-diff] [--with-untracked] [--min-free GB]
+# mkworkcopy.sh --list DIR
 # mkworkcopy.sh --selftest
 #
 # One command for the private work copy an agent measures in (unitcheck, tumatch, regcheck, gccone, rel_hoist --patch, tu_patch check),
 # so that the original checkout and its build are never touched. Run it from anywhere; REPO defaults to the checkout this script lives in.
 #
-#   DIR           new directory (must not exist or be empty); ~450 MB (233 MB of build/GFZE01, 82 MB state/, the clone), 15-20 s
+#   DIR           new directory (must not exist or be empty); ~750 MB with --link-base (735 MB measured 2026-12-23), 15-20 s; a build adds to it
+#   --min-free GB refuse (exit 2, nothing created) when the filesystem of DIR has less than GB GiB free; default 8, or
+#                 $MKWORKCOPY_MIN_FREE_GB; 0 turns the floor off (the flag wins over the variable)
+#   --list DIR    print the work copies under DIR (up to 5 levels), largest first: size, what deleting frees (less than the size when
+#                 the clone's git objects are hard links to the original), date, origin, and the command that deletes it, for the OWNER
+#                 to run. Nothing is deleted. A copy that a process runs in at that moment (its working directory) is marked IN USE and
+#                 gets no command; a copy that stopped half way (no marker) is marked incomplete. About 2 min for 40 copies.
+#                 Agents cannot run `rm -r` here, so old copies pile up until the disk is full (r900)
 #   --link-base   link .fzgx/portable/mwcc_base instead of copying it (34 MB); the baseline then moves when the original's does
 #   --no-regional skip build/GFZP01 and build/GFZJ01 (regcheck / gccone --version GFZP01 then fail)
 #   --with-diff   after the clone, apply `git diff HEAD` of REPO's TRACKED files (not .claude/**, not untracked files) to the copy's working tree
@@ -19,7 +27,8 @@
 #   With --with-diff or --with-untracked the last lines compare the two trees: the md5 of `git diff HEAD` (tracked, .claude excluded) and the
 #                 list of untracked files with their md5 in REPO and in the copy, and print `trees: EQUAL` or `trees: DIFFERENT` (the copy
 #                 is not what the lead has, do not measure in it).
-#   --selftest    builds a throw-away repository (a tracked change, an untracked file, an ignored one, a `*~` one) and checks the flags above
+#   --selftest    builds a throw-away repository (a tracked change, an untracked file, an ignored one, a `*~` one) and checks the flags above,
+#                 the free-space floor and --list
 #                 on it; MKWORKCOPY_UNDER_TEST=SCRIPT runs the same checks on another copy of the script (the proof against the old one).
 #
 # What the copy holds (everything a measuring tool reads from the tree; none of it is written back):
@@ -54,8 +63,55 @@ same_file() {
 }
 tracked_md5() { git -C "$1" diff HEAD --binary --no-renames -- . ':(exclude).claude' | md5sum | cut -d' ' -f1; }
 
+# KiB free on the filesystem that would hold $1 (its nearest existing parent: $1 need not exist)
+free_kb() {
+  local d=$1
+  while [ ! -e "$d" ]; do d=$(dirname "$d"); done
+  df -Pk "$d" | awk 'NR == 2 { print $4 }'
+}
+
+# "pid<TAB>working directory" of every process we can read, taken once: one readlink per process and per copy would take minutes
+all_cwds() {
+  find /proc -maxdepth 2 -name cwd -path '/proc/[0-9]*' -printf '%h\t%l\n' 2>/dev/null | sed 's|^/proc/||' || true
+}
+
+# Work copies under $1: the marker written at the end of a copy (.fzgx_workcopy or .fzgx/workcopy), or, for a copy that stopped half way,
+# the exclude lines written right after the clone. A checkout without either (the original) is never listed. Largest first. Never deletes.
+list_copies() {
+  local top d root state from pid n=0 total=0 cwds rows= size frees when
+  [ -d "$1" ] || { echo "--list: $1 is not a directory" >&2; return 2; }
+  top=$(cd "$1" && pwd -P)
+  cwds=$(all_cwds)
+  while IFS= read -r -d '' d; do
+    root=${d%/.git}
+    if [ -e "$root/.fzgx_workcopy" ] || [ -e "$root/.fzgx/workcopy" ]; then state=-
+    elif grep -qx '/build/compilers' "$root/.git/info/exclude" 2>/dev/null && grep -qx '/orig' "$root/.git/info/exclude"; then state=incomplete
+    else continue; fi
+    # one walk: KiB used (each inode once, as du) and KiB freed by deleting (directories, and files with no other link)
+    read -r size frees < <(find "$root" -printf '%y %n %i %k\n' 2>/dev/null |
+      awk '!seen[$3]++ { t += $4; if ($1 == "d" || $2 == 1) f += $4 } END { print t + 0, f + 0 }')
+    rows+="$frees"$'\t'"$size"$'\t'"$state"$'\t'"$root"$'\n'
+  done < <(find "$top" -maxdepth 6 \( -name .git -type d -print0 -prune \) -o \( -type d \( -name build -o -name src -o -name orig \) -prune \))
+  while IFS=$'\t' read -r frees size state root; do
+    [ -n "$root" ] || continue
+    [ "$state" = - ] && state= || state="$state "
+    from=$(cat "$root/.fzgx/workcopy" 2>/dev/null || echo '?')
+    when=$(date -r "$root" '+%F %H:%M')
+    n=$((n + 1)); total=$((total + frees))
+    echo "$root"
+    echo "  ${state}size $((size / 1024)) MB, frees ~$((frees / 1024)) MB, modified $when, copy of $from"
+    pid=$(printf '%s\n' "$cwds" | awk -F '\t' -v r="$root" '$2 == r || index($2, r "/") == 1 { print $1; exit }')
+    if [ -n "$pid" ]; then echo "  IN USE (pid $pid runs in it): no command"
+    else printf '  rm -rf -- %q\n' "$root"; fi
+  done < <(printf '%s' "$rows" | sort -t $'\t' -k1,1nr -k4,4)
+  echo "$n work cop$([ $n = 1 ] && echo y || echo ies) under $top, ~$(awk -v k="$total" 'BEGIN { printf "%.1f", k / 1048576 }') GB to free; nothing was deleted"
+  echo "free now: $(awk -v k="$(free_kb "$top")" 'BEGIN { printf "%.1f", k / 1048576 }') GB"
+  echo "IN USE only sees a process that runs in the copy right now: check that no session still needs a copy before deleting it"
+}
+
 selftest() {
   local T UT R fail=0 chk
+  export MKWORKCOPY_MIN_FREE_GB=0   # the copies of the checks below are tiny: a full disk must not fail them; the floor has its own checks
   UT=${MKWORKCOPY_UNDER_TEST:-$0}; UT=$(cd "$(dirname "$UT")" && pwd)/$(basename "$UT")
   T=$(mktemp -d "${TMPDIR:-/tmp}/mkworkcopy_selftest.XXXXXX"); R=$T/repo
   mkdir -p "$R/tools/portable" "$R/build/GFZE01" "$R/build/compilers" "$R/build/binutils" "$R/build/tools" "$R/.claude" "$R/pkg/__pycache__"
@@ -87,10 +143,40 @@ selftest() {
   # 3. the comparison itself: a copy whose file was changed afterwards must be called DIFFERENT
   [ -d "$T/b" ] && printf 'edited\n' > "$T/b/new/dir/example.json"
   [ -d "$T/b" ] && [ "$(untracked_sums "$R" | md5sum)" != "$(untracked_sums "$T/b" | md5sum)" ] && chk "a changed untracked file changes the compared list" ok || chk "a changed untracked file changes the compared list" no
+  # 4. the free-space floor: refused with its own message and nothing created (the flag, then the variable), and the flag wins
+  local rc=0
+  "$UT" "$T/f/deeper" --src "$R" --min-free 999999999 > "$T/f.log" 2>&1 || rc=$?
+  [ $rc = 2 ] && grep -q 'GB free.*no copy was made' "$T/f.log" && [ ! -e "$T/f" ] \
+    && chk "--min-free: under the floor, exit 2, message, nothing created" ok || chk "--min-free: under the floor, exit 2, message, nothing created" no
+  rc=0; MKWORKCOPY_MIN_FREE_GB=999999999 "$UT" "$T/g" --src "$R" > "$T/g.log" 2>&1 || rc=$?
+  [ $rc = 2 ] && grep -q 'GB free.*no copy was made' "$T/g.log" && [ ! -e "$T/g" ] \
+    && chk "MKWORKCOPY_MIN_FREE_GB: the variable sets the floor" ok || chk "MKWORKCOPY_MIN_FREE_GB: the variable sets the floor" no
+  rc=0; MKWORKCOPY_MIN_FREE_GB=999999999 "$UT" "$T/c d" --src "$R" --min-free 0 > "$T/c.log" 2>&1 || rc=$?
+  [ $rc = 0 ] && [ -f "$T/c d/tracked.txt" ] && chk "--min-free 0 overrides the variable: the copy is made" ok || chk "--min-free 0 overrides the variable: the copy is made" no
+  # 5. --list: the copies (one with a space in its name, one that stopped half way), never the original; a quoted command; nothing deleted
+  mkdir -p "$T/half"; git -C "$T/half" init -q; printf '/orig\n/build/compilers\n' >> "$T/half/.git/info/exclude"
+  rc=0; "$UT" --list "$T" > "$T/l.log" 2>&1 || rc=$?
+  [ $rc = 0 ] && grep -qx "$T/a" "$T/l.log" && grep -qx "$T/b" "$T/l.log" && grep -qx "$T/c d" "$T/l.log" && chk "--list: the copies are listed" ok || chk "--list: the copies are listed" no
+  grep -qx "$T/half" "$T/l.log" && grep -A1 -x "$T/half" "$T/l.log" | grep -q '^  incomplete size' && chk "--list: a copy without marker is listed as incomplete" ok || chk "--list: a copy without marker is listed as incomplete" no
+  grep -q 'nothing was deleted' "$T/l.log" && ! grep -qx "$R" "$T/l.log" && chk "--list: the original is not listed" ok || chk "--list: the original is not listed" no
+  local cmd got
+  cmd=$(grep -A2 -x "$T/c d" "$T/l.log" | tail -1); got=
+  case "$cmd" in "  rm -rf -- "*) eval "set -- ${cmd#  rm -rf -- }"; [ $# = 1 ] && got=$1 ;; esac
+  [ "$got" = "$T/c d" ] && chk "--list: the printed command names exactly the copy (quoted)" ok || chk "--list: the printed command names exactly the copy (quoted)" no
+  [ -d "$T/a" ] && [ -d "$T/b" ] && [ -d "$T/c d" ] && [ -d "$T/half" ] && chk "--list: every copy is still there" ok || chk "--list: every copy is still there" no
+  if [ -d "$T/a" ]; then
+    local sp
+    (cd "$T/a" && exec sleep 60) & sp=$!
+    sleep 0.3; "$UT" --list "$T" > "$T/u.log" 2>&1 || true
+    kill "$sp" 2>/dev/null; wait "$sp" 2>/dev/null || true
+    grep -A2 -x "$T/a" "$T/u.log" | grep -q "IN USE (pid $sp " && ! grep -q "rm -rf -- $T/a\$" "$T/u.log" \
+      && chk "--list: a copy in use gets no command" ok || chk "--list: a copy in use gets no command" no
+  else chk "--list: a copy in use gets no command" no; fi
   echo "selftest: $([ $fail = 0 ] && echo PASS || echo FAIL) (scratch $T, delete it with your own tools)"
   return $fail
 }
-SRC=$(cd "$(dirname "$0")/../.." && pwd); LINKBASE=0; REG=1; WITHDIFF=0; WITHUNTR=0; SELFTEST=0; DST=
+SRC=$(cd "$(dirname "$0")/../.." && pwd); LINKBASE=0; REG=1; WITHDIFF=0; WITHUNTR=0; SELFTEST=0; DST=; LIST=
+MINFREE=${MKWORKCOPY_MIN_FREE_GB:-8}
 while [ $# -gt 0 ]; do
   case "$1" in
     --src) SRC=$(cd "$2" && pwd); shift 2 ;;
@@ -99,15 +185,26 @@ while [ $# -gt 0 ]; do
     --with-diff) WITHDIFF=1; shift ;;
     --with-untracked) WITHUNTR=1; shift ;;
     --selftest) SELFTEST=1; shift ;;
+    --min-free) MINFREE=${2:-}; shift 2 || { echo "--min-free needs a number of GB" >&2; exit 2; } ;;
+    --list) LIST=${2:-}; shift 2 || { echo "--list needs a directory" >&2; exit 2; } ;;
     -h|--help) awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
     -*) echo "unknown option $1" >&2; exit 2 ;;
     *) DST=$1; shift ;;
   esac
 done
 if [ $SELFTEST = 1 ]; then selftest; exit $?; fi
-[ -n "$DST" ] || { echo "usage: mkworkcopy.sh DIR [--src REPO] [--link-base] [--no-regional] [--with-diff] [--with-untracked]  |  --selftest" >&2; exit 2; }
+if [ -n "$LIST" ]; then list_copies "$LIST"; exit $?; fi
+[ -n "$DST" ] || { echo "usage: mkworkcopy.sh DIR [--src REPO] [--link-base] [--no-regional] [--with-diff] [--with-untracked] [--min-free GB]  |  --list DIR  |  --selftest" >&2; exit 2; }
 [ -d "$SRC/.git" ] && [ -d "$SRC/build/GFZE01" ] || { echo "$SRC is not a built checkout (.git or build/GFZE01 missing)" >&2; exit 2; }
 if [ -e "$DST" ] && [ -n "$(ls -A "$DST" 2>/dev/null)" ]; then echo "$DST exists and is not empty" >&2; exit 2; fi
+case "$MINFREE" in ''|*[!0-9]*) echo "--min-free / MKWORKCOPY_MIN_FREE_GB: a whole number of GB, not '$MINFREE'" >&2; exit 2 ;; esac
+# before anything is created (the temp files of --with-diff too)
+FREE=$(free_kb "$DST")
+if [ "$FREE" -lt $((10#$MINFREE * 1048576)) ]; then
+  echo "only $(awk -v k="$FREE" 'BEGIN { printf "%.1f", k / 1048576 }') GB free on the filesystem of $DST (floor $MINFREE GB): no copy was made." >&2
+  echo "old work copies: mkworkcopy.sh --list DIR (prints what the owner can delete); to copy anyway: --min-free 0" >&2
+  exit 2
+fi
 PATCH=; IDX=
 trap 'rm -f "$PATCH" "$IDX" "$IDX.err"' EXIT   # only its own temp files of --with-diff ("" when unused)
 if [ $WITHDIFF = 1 ]; then

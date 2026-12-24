@@ -267,22 +267,6 @@ def file_hash(path):
     return h
 
 
-def fragment_units(lc, tree, version, scratch):
-    """The PAL/JP fragment units of the regional TUs (tools/portable/regunits.py), working tree only. linkcheck's own
-    `fragment_files` stops at a fragment record that has no `tu` (a `compile_source` one: `selection` already holds it)."""
-    if version == "GFZE01":
-        return []
-    if tree != ROOT:
-        print(f"gccsweep: regional fragments need the working tree; {version} is analysed without them", file=sys.stderr)
-        return []
-    frags = json.loads((tree / "config/GFZE01/regional_fragments.json").read_text())
-    out = []
-    for tu in sorted({u["tu"] for u in frags if "tu" in u and version in u.get("matching_for", [])}):
-        r = sh([sys.executable, str(ROOT / "tools/portable/regunits.py"), str(scratch / version), version, f"src/{tu}"], cwd=ROOT)
-        out += [(p, "regional") for p in r.stdout.split()]
-    return out
-
-
 def sweep_flags(lc, port, version, tree, groups, const=False):
     """linkcheck's port flags, `-w` and `-ffreestanding -fno-builtin` replaced by the warning classes (see the docstring)."""
     # the port's flags but for the two that switch off warnings of the `flow` class (portflags consumer gccsweep)
@@ -492,8 +476,14 @@ def main():
         files = lc.selection(tree, a.version, replaced)
         jobs = [dict(cwd=str(tree), src=f"src/{f}", flags=flags, key_path=f"src/{f}", tag=a.version + ("+const" if a.const_strings else ""),
                      gcc_id=gcc_id, no_cache=a.no_cache, const=a.const_strings) for f, _m in files]
-        for p, _m in fragment_units(lc, tree, a.version, ROOT / ".fzgx/portable/gccsweep_frag"):
-            jobs.append(dict(cwd=str(tree), src=p, flags=flags, key_path="frag/" + os.path.basename(p),
+        # the fragments of a region: the units cut from a TU, and the whole-file / `compile_source` ones, which units.json
+        # mostly does not list (r900: about 120 files of GFZJ01 were never compiled)
+        have = {f for f, _m in files}
+        for p, _m, key in lc.fragment_files(tree, a.version, ROOT / ".fzgx/portable/gccsweep_frag"):
+            if key in have:
+                continue
+            have.add(key)
+            jobs.append(dict(cwd=str(tree), src=p, flags=flags, key_path=key if key.startswith("frag/") else "src/" + key,
                              tag=a.version + ("+const" if a.const_strings else ""), gcc_id=gcc_id, no_cache=a.no_cache,
                              const=a.const_strings))
         wanted = [f[2:] if f.startswith("./") else f for f in a.positional + a.files]

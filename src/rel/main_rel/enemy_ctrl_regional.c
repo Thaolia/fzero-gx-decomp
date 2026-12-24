@@ -1,8 +1,12 @@
 /* Previously matched Japan/PAL units of enemy_ctrl.c, retained until that TU matches those releases as one unit. */
 
 /* fzgx:begin fn_1_C40A0 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
+#ifndef __MWERKS__
+#include "rel/main_rel/game_mode.h"     /* host: lbl_1_bss_960 is a member of game_mode_state */
+#endif
 
 extern u32 lbl_1_data_3D230;
 
@@ -309,4 +313,5 @@ void fn_1_C40A0(Machine *racer)
     }
 }
 #undef FLAGS
+#endif
 /* fzgx:end fn_1_C40A0 */

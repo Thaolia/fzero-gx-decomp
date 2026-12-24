@@ -141,6 +141,9 @@ __declspec(section ".fzgxpool") static void fzgx_bss_layout_0(void) {
 #define FZGX_SC
 #endif
 extern void fn_1_495A0(f32);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern void fn_1_495B0(u32);
+#endif
 #pragma pack(1)
 struct NameEntryLetter {
 u8 unk_0;
@@ -170,7 +173,11 @@ u32 n2;
 s32 e;
 p = arg0;
 if (lbl_10_bss_55CDC != 0) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", 0x15F);
+#else
 fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", 0xFB);
+#endif
 fn_1_4060();
 return;
 }
@@ -277,7 +284,11 @@ fn_1_4955C(1.6666666f, 1.6666666f);
 break;
 case 4:
 if (p->unk_1 == 0) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", 0x1CD);
+#else
 fn_1_46B4(lbl_801A6410, (void *)p, "name_entry.c", 0x169);
+#endif
 fn_1_4060();
 return;
 }
@@ -294,6 +305,9 @@ fn_1_495A0(alpha);
 }
 break;
 }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+fn_1_495B0(0x80000000U); /* PAL fn_10_23284: before the letter, in every state */
+#endif
 fn_1_4A0D8((const char *)name);
 p->unk_1--;
 }

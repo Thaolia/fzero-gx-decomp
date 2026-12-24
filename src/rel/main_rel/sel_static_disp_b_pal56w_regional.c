@@ -1,3 +1,4 @@
+#include "version.h"
 #include "types.h"
 #include "fzgx_endian.h"
 #include "fzgx_numconv.h"
@@ -976,12 +977,12 @@ void fn_1_144254(s32 arg0, s32 arg1, u32 arg2) {
     if ((u32)v9 < v31) {
     for (; v9 < v31; v9++) {
             loc_84 = *(struct fn_1_144254_Copy88 *)lbl_1_rodata_26F8;
-            loc_84.a[0] = 0x9735;
+            loc_84.a[0] = VERSION_SELECT(0x9735, 0x9735, 0x9734);
             *(f32 *)((u8 *)&loc_84 + 4) = (f32)(arg0 + 22 + v9 * 88);
             *(f32 *)((u8 *)&loc_84 + 8) = (f32)(arg1 + 30);
             *(f32 *)((u8 *)&loc_84 + 12) = 10.0f;
             fn_1_4F734((void *)((FontDrawPacket *)&loc_84));
-            loc_84.a[0] = 0x9714;
+            loc_84.a[0] = VERSION_SELECT(0x9714, 0x9714, 0x9713);
             *(f32 *)((u8 *)&loc_84 + 4) = (f32)(arg0 + 18 + v9 * 88);
             *(f32 *)((u8 *)&loc_84 + 8) = (f32)(arg1 + 26);
             *(f32 *)((u8 *)&loc_84 + 12) = 2.0f;
@@ -989,7 +990,7 @@ void fn_1_144254(s32 arg0, s32 arg1, u32 arg2) {
     }
     }
     loc_84 = *(struct fn_1_144254_Copy88 *)lbl_1_rodata_26F8;
-    loc_84.a[0] = 0x9726;
+    loc_84.a[0] = VERSION_SELECT(0x9726, 0x9726, 0x9725);
     fn_1_51678((FontDrawPacket *)&loc_84, loc_84.a[0], 0, 0, 22, fn_1_486C4(loc_84.a[0]));
     *(f32 *)((u8 *)&loc_84 + 4) = 44.0f;
     *(f32 *)((u8 *)&loc_84 + 8) = (f32)(arg1 + 64);
@@ -1009,7 +1010,7 @@ void fn_1_144254(s32 arg0, s32 arg1, u32 arg2) {
         fn_1_4F734((void *)((FontDrawPacket *)&loc_84));
     }
     loc_84 = *(struct fn_1_144254_Copy88 *)lbl_1_rodata_26F8;
-    loc_84.a[0] = 0x9726;
+    loc_84.a[0] = VERSION_SELECT(0x9726, 0x9726, 0x9725);
     fn_1_51678((FontDrawPacket *)&loc_84, loc_84.a[0], 110, 0, 22, fn_1_486C4(loc_84.a[0]));
     if (fn_1_D2D38() != 0)
         *(f32 *)((u8 *)&loc_84 + 4) = 399.0f;
@@ -1219,7 +1220,7 @@ void fn_1_144F40(s32 mode, u8 *arg1) {
         row->unk_34 = arg1[0];
     }
     packet = lbl_1_rodata_26F8;
-    packet.image = 0x9437;
+    packet.image = VERSION_SELECT(0x9437, 0x9437, 0x9436);
     fn_1_51914(&packet);
     fn_1_145C6C(mode, (void *)row);
 
@@ -1662,7 +1663,7 @@ void fn_1_146C88(s32 mode, fn_1_146C88_Obj *__restrict obj) {
 
     if (fn_1_146C88_isA(mode) || fn_1_146C88_isB(mode)) {
         packet = obj->packet[2];
-        packet.image = 0x9718;
+        packet.image = VERSION_SELECT(0x9718, 0x9718, 0x9717);
         packet.x = x;
         packet.y = y;
         packet.z = 46.0f;
@@ -1671,7 +1672,7 @@ void fn_1_146C88(s32 mode, fn_1_146C88_Obj *__restrict obj) {
     }
 
     packet = obj->packet[2];
-    packet.image = 0x9719;
+    packet.image = VERSION_SELECT(0x9719, 0x9719, 0x9718);
     packet.x = x;
     packet.y = y;
     packet.z = 45.0f;
@@ -1679,7 +1680,7 @@ void fn_1_146C88(s32 mode, fn_1_146C88_Obj *__restrict obj) {
     fn_1_4F734((void *)&packet);
 
     packet = obj->packet[2];
-    packet.image = 0x9717;
+    packet.image = VERSION_SELECT(0x9717, 0x9717, 0x9716);
     packet.x = x;
     packet.y = y;
     packet.z = 40.0f;

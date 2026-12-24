@@ -78,11 +78,14 @@ SPEC (JSON; every key but "function" is optional; unknown keys are an error)
                  logged on both sides; ints from r3.., floats from f1.., then the caller's stack (8(r1) up: 4-byte slots, doubles 8-aligned);
                  "ign": the register is skipped (not logged); "pkt": the argument is
                  a pointer to a struct and the listed fields (retail "off", host "host_off" defaults to "off"; kinds s8..u32 f32 f64 ptr
-                 func) are logged in order, NULL as one "NULL"
+                 func) are logged in order, NULL as one "NULL". With "byval": true (needs "proto") the host callee takes the struct by
+                 value (GXColor, FontColor: the EABI passes a struct by pointer, so the retail side is read the same way)
                  {"kind": "out", "fields": [{"off": 0, "kind": "u32", "value": "$v", "host_off": 0}, ...], "log": "none"|"ptr"|"old"}: the
                  argument is a pointer the callee STORES through: each field is stored at the pointer on both sides (a NULL pointer: nothing),
                  value = number | "$var" | {"values": [..]} / {"counter": [start, step]} (by call number) | {"obj"|"func": label} | null (pointer
                  kinds); "log": nothing (default), the pointer's label, or the fields before the stores ("old": an in / out record)
+                 "fmt": the printf format of a variadic callee (needs a "proto" ending in ...): the FORMATTED TEXT is logged, so calls
+                 with different conversions compare ("%s" labels and "%02d" numbers of one callee); no ll
                  {"kind": "va", "args": ["s32", "f64", "str", ...]}: the argument is an EABI va_list pointer; the listed kinds (s32 u32 f32 f64
                  ptr str) are read from it (register save area, then the overflow area) and logged; the host stub's parameter is a
                  __builtin_va_list (give a "proto" that names it) read with va_arg
@@ -105,6 +108,9 @@ SPEC (JSON; every key but "function" is optional; unknown keys are an error)
   "ignore_writes": ["lbl_x", ...]                symbols.txt names whose writes (the symbol the written address falls in) are known and not
                                                  compared; the report names the symbol to write here
   "includes": ["path.h"], "host_prelude": "C code", "float_tol": 0, "max_steps": 2000000
+  "fifo": true                                   the function writes the GX pipe (0xCC008000): every retail store to it, and every host
+                                                 fzgx_platform_gx_write_{u8,u16,u32,f32} call, is logged in order with the calls, as
+                                                 gx_w8 / gx_w16 / gx_w32(bits) (an f32 logs its bit pattern: the pipe takes bytes)
 
 What is NOT proven (state it when you report a pass): only the listed cases; callees are stubs, so their effects are only what the
 spec's returns and logs say; floats compare exactly unless float_tol; host x86-64 SSE, not the Switch's AArch64 (an fma contraction
@@ -144,13 +150,14 @@ class SpecError(Exception):
 INT_KINDS = {"s8": (1, True, "signed char"), "u8": (1, False, "unsigned char"), "s16": (2, True, "short"), "u16": (2, False, "unsigned short"),
              "s32": (4, True, "int"), "u32": (4, False, "unsigned int")}
 FLT_KINDS = {"f32": (4, "float"), "f64": (8, "double")}
-ARG_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "str", "func", "ign", "pkt", "out", "va"}
+ARG_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "str", "func", "ign", "pkt", "out", "va", "fmt"}
+FMT_CONV = re.compile(r"%([-+ #0]*)(\*|\d+)?(\.\d*)?(hh|h|ll|l)?([diuxXcsfFeEgG%])")
 VA_KINDS = {"s32", "u32", "f32", "f64", "ptr", "str"}      # what a "va" argument can read: one 32-bit register word, a double, a pointer, a string
 PKT_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "func"}
 GPR_ARGS, FPR_ARGS = 8, 8      # EABI: r3..r10 and f1..f8; every further argument goes to the stack, from 8(r1) of the caller
 FIELD_KINDS = set(INT_KINDS) | set(FLT_KINDS) | {"ptr", "func", "bytes", "cstr"}
 TOP_KEYS = {"function", "inputs", "cases", "objects", "seeds", "compare", "callees", "funcs", "normalize", "ignore_writes", "includes",
-            "host_prelude", "float_tol", "max_steps", "notes", "unregistered"}
+            "host_prelude", "float_tol", "max_steps", "notes", "unregistered", "fifo"}
 
 
 def cint(kind):
@@ -268,9 +275,14 @@ class Callee:
         if self.effect not in (None, "memset", "memcpy"):
             raise SpecError("callee %s: effect %r (memset or memcpy)" % (name, self.effect))
         self.args, self.pkts, self.outs, self.outlog, self.vas = [], {}, {}, {}, {}
+        self.byval = set()      # "pkt" arguments the HOST prototype takes by value (the EABI passes a struct by pointer)
         for i, k in enumerate(d.get("args", [])):
             if isinstance(k, dict):
-                chk_keys(k, {"kind", "fields", "log", "args"}, "callee %s arg %d" % (name, i))
+                chk_keys(k, {"kind", "fields", "log", "args", "byval"}, "callee %s arg %d" % (name, i))
+                if k.get("byval"):
+                    if k.get("kind") != "pkt" or not d.get("proto"):
+                        raise SpecError("callee %s arg %d: \"byval\" is for a \"pkt\" argument of a callee with a \"proto\" naming the struct type" % (name, i))
+                    self.byval.add(i)
                 if k.get("kind") == "va" and "args" in k and not set(k) - {"kind", "args"}:
                     if not set(k["args"]) <= VA_KINDS:
                         raise SpecError("callee %s arg %d: a \"va\" argument reads kinds from %s" % (name, i, ", ".join(sorted(VA_KINDS))))
@@ -290,6 +302,8 @@ class Callee:
             if k not in ARG_KINDS or (k == "pkt" and i not in self.pkts) or (k == "out" and i not in self.outs) or (k == "va" and i not in self.vas):
                 raise SpecError("callee %s: arg kind %r (one of %s; \"pkt\" / \"out\" only as a dict with \"fields\")" % (name, k, ", ".join(sorted(ARG_KINDS))))
             self.args.append(k)
+        if "fmt" in self.args and (self.args.count("fmt") != 1 or not str(d.get("proto", "")).rstrip(" ;)").endswith("...")):
+            raise SpecError("callee %s: \"fmt\" is the one printf format argument of a variadic callee: give a \"proto\" ending in ...)" % name)
         self.ret = d.get("ret", "void")
         if self.ret != "void" and self.ret not in INT_KINDS and self.ret not in FLT_KINDS and self.ret != "ptr":
             raise SpecError("callee %s: ret kind %r" % (name, self.ret))
@@ -328,7 +342,7 @@ class Callee:
                 elif self.outlog[i] == "old":
                     out.extend(f.kind for f in self.outs[i])
             elif k != "ign":
-                out.append(k)
+                out.append("str" if k == "fmt" else k)
         return out
 
 
@@ -381,7 +395,7 @@ class Spec:
         self.args = fd.get("args", [])
         for a in self.args:
             chk_keys(a, {"kind", "value"}, "function arg")
-            if a.get("kind") not in ARG_KINDS - {"str", "func", "ign", "pkt"}:
+            if a.get("kind") not in ARG_KINDS - {"str", "func", "ign", "pkt", "fmt"}:
                 raise SpecError("function arg kind %r: s8..u32, f32, f64 or ptr" % a.get("kind"))
         self.ret = fd.get("ret", "void")
         if self.ret != "void" and self.ret not in INT_KINDS and self.ret not in FLT_KINDS and self.ret != "ptr":
@@ -418,6 +432,7 @@ class Spec:
         self.unreg_cases = 0
         self.includes = d.get("includes", [])
         self.prelude = d.get("host_prelude", "")
+        self.fifo = bool(d.get("fifo", False))
         self.tol = float(d.get("float_tol", 0))
         self.max_steps = int(d.get("max_steps", 2000000))
         for a in self.args:
@@ -674,6 +689,23 @@ def fmt_event(ev):
     return "%s(%s)" % (ev[0], ", ".join(fmt_val(a) for a in ev[1:]))
 
 
+GX_PIPE = 0xCC008000     # the write-gather pipe (GX_FIFO_BASE): a port, not memory
+
+
+class PipeMem(P.Mem):
+    """Mem of one run of a "fifo" spec: a store to the GX pipe is an event of the call log, not a memory write."""
+
+    def __init__(self, retail, events):
+        P.Mem.__init__(self, retail)
+        self.events = events
+
+    def wr(self, a, n, v):
+        if a == GX_PIPE:
+            self.events.append(["gx_w%d" % (8 * n), v & ((1 << (8 * n)) - 1)])
+        else:
+            P.Mem.wr(self, a, n, v)
+
+
 class RetailSide:
     def __init__(self, retail, spec, info, mod, fn_start):
         self.retail, self.spec, self.info, self.mod = retail, spec, info, mod
@@ -684,6 +716,55 @@ class RetailSide:
         self.spec_ranges = [(o.addr, o.addr + o.size) for o in spec.objects.values() if o.alloc is None]
         self.sda = retail.sda_bases() if info["module"] == "main" else None   # a REL addresses its data through relocations, not r2 / r13
         self.trace = False
+
+    def printf(self, st, fmt, gi, fi, so):
+        """The text a "fmt" callee formats: the conversions of `fmt` read from the registers / stack that follow the fixed arguments."""
+        def word():
+            nonlocal gi, so
+            if gi < 3 + GPR_ARGS:
+                v = st.r[gi]
+                gi += 1
+            else:
+                v = st.mem.rd((st.r[1] + so) & P.M32, 4)
+                so += 4
+            return v
+
+        def double():
+            nonlocal fi, so
+            if fi <= FPR_ARGS:
+                v = P.b2f(st.f[fi])
+                fi += 1
+            else:
+                so = (so + 7) & ~7
+                v = P.b2f(st.mem.rd((st.r[1] + so) & P.M32, 8))
+                so += 8
+            return v
+
+        def one(m):
+            flags, width, prec, length, conv = m.groups()
+            if conv == "%":
+                return "%"
+            if length == "ll":
+                raise SpecError("fmt: %ll conversions are not modelled")
+            args = []
+            if width == "*":
+                args.append(wrap("s32", word()))
+            if conv in "fFeEgG":
+                args.append(double())
+            elif conv == "s":
+                p = word()
+                args.append("(null)" if p == 0 else st.mem.cstr(p).decode("latin1"))
+            elif conv == "c":
+                args.append(chr(word() & 0xFF))
+            elif conv in "di":
+                args.append(wrap({"h": "s16", "hh": "s8"}.get(length, "s32"), word()))
+                conv = "d"
+            else:
+                args.append(wrap({"h": "u16", "hh": "u8"}.get(length, "u32"), word()))
+                conv = "d" if conv == "u" else conv
+            return ("%" + flags + (width or "") + (prec or "") + conv) % tuple(args)
+
+        return FMT_CONV.sub(one, fmt)
 
     # -- stubs
     def _stubs(self):
@@ -698,6 +779,7 @@ class RetailSide:
             vals, gi, fi, so = [], 3, 1, 8
             byarg = []      # the value of each ARGUMENT (a "pkt" logs several values, "ign" none): "alloc" names an argument
             n = run["calls"].get(c.name, 0)
+            fmt_at = None
             for ai, k in enumerate(c.args):
                 if k in FLT_KINDS:
                     vararg = c.nfixed is not None and ai >= c.nfixed      # a variadic double is promoted: f32 is read as a double
@@ -740,9 +822,15 @@ class RetailSide:
                     elif k == "str":
                         vals.append(None if raw == 0 else st.mem.cstr(raw).decode("latin1"))
                         byarg.append(raw)
+                    elif k == "fmt":
+                        fmt_at = len(vals)
+                        vals.append(None if raw == 0 else st.mem.cstr(raw).decode("latin1"))
+                        byarg.append(raw)
                     else:
                         vals.append(self.plabel(raw))
                         byarg.append(raw)
+            if fmt_at is not None and vals[fmt_at] is not None:
+                vals[fmt_at] = self.printf(st, vals[fmt_at], gi, fi, so)
             run["events"].append([c.name] + vals)
             run["calls"][c.name] = n + 1
             for ai, fl in c.outs.items():       # the callee's stores through its pointer arguments (a NULL pointer: none)
@@ -917,8 +1005,8 @@ class RetailSide:
 
     # -- one case
     def run_case(self, case, trace=None):
-        mem = P.Mem(self.retail)
         self.run = run = {"blocks": [], "events": [], "calls": {}, "heap": R.HEAP_BASE, "case": case}
+        mem = PipeMem(self.retail, run["events"]) if self.spec.fifo else P.Mem(self.retail)
         st = P.State(mem)
         st.r[1] = R.STACK_TOP - 0x200
         if self.sda:
@@ -1200,7 +1288,7 @@ class HostSide:
                     body += "    ac_pkt_%s_%d((const void *)%s);\n" % (re.sub(r"\W", "_", c.name), i, n)
                 outs.append((n, c.outs[i]))
             elif k == "pkt":
-                body += "    ac_pkt_%s_%d((const void *)%s);\n" % (re.sub(r"\W", "_", c.name), i, n)
+                body += "    ac_pkt_%s_%d((const void *)%s%s);\n" % (re.sub(r"\W", "_", c.name), i, "&" if i in c.byval else "", n)
             elif k in INT_KINDS:
                 body += "    ac_ev_i((long long)(%s)%s);\n" % (cint(k), n)
             elif k == "f32":
@@ -1209,6 +1297,10 @@ class HostSide:
                 body += "    ac_ev_f((double)%s, 17);\n" % n
             elif k == "str":
                 body += "    ac_ev_s((const char *)%s);\n" % n
+            elif k == "fmt":
+                body += ("    { char ac_b[2048]; __builtin_va_list ac_f; __builtin_va_start(ac_f, %s);\n"
+                         "      __builtin_vsnprintf(ac_b, sizeof ac_b, (const char *)%s, ac_f); __builtin_va_end(ac_f); ac_ev_s(%s ? ac_b : 0); }\n"
+                         % (names[-1], n, n))
             else:
                 body += "    ac_ev_p((const void *)%s);\n" % n
         if variadic and len(c.args) > len(names):
@@ -1290,6 +1382,11 @@ class HostSide:
                 o.append(ob.c_decl + "\n")
             elif ob.define:
                 o.append("__typeof__(%s) %s;\n" % (ob.host, ob.host))
+        if spec.fifo:
+            for w, T in (("u8", "unsigned char"), ("u16", "unsigned short"), ("u32", "unsigned int"), ("f32", "float")):
+                bits = "unsigned int b; __builtin_memcpy(&b, &v, sizeof b);" if w == "f32" else "unsigned int b = v;"
+                o.append('void fzgx_platform_gx_write_%s(%s v) { %s ac_ev_open("gx_w%s"); ac_ev_i((long long)b); ac_ev_close(); }\n'
+                         % (w, T, bits, "32" if w == "f32" else w[1:]))
         cnames = []
         for c in spec.callees.values():
             s, cn = self.stub_c(c)
@@ -1476,8 +1573,7 @@ def norm_host(spec, res):
         return P.to_single(x) if k == "f32" else x
     ev = []
     for e in res["ev"]:
-        c = spec.callees[e[0]]
-        kinds = c.flat_kinds()
+        kinds = ["u32"] if spec.fifo and e[0].startswith("gx_w") else spec.callees[e[0]].flat_kinds()
         # every logged value is kept: an event longer than the spec's kinds shows as a difference, it is not cut to the argument count
         ev.append([e[0]] + [fl(v, kinds[i]) if i < len(kinds) and kinds[i] in FLT_KINDS else v for i, v in enumerate(e[1:])])
     ret = res["ret"]

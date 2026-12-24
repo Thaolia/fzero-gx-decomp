@@ -169,6 +169,9 @@ void main(int argc, char **argv) {
     base[0x1300 / 4] = value;
 #endif
 #if defined(VERSION_GFZJ01)
+#ifndef __MWERKS__
+    extern u32 OSGetFontEncode(void);   /* host only: MWCC compiles the call without the prototype, as before */
+#endif
     /* JP: the language index depends on the font encoding of the console */
     lbl_801A66B4 = (OSGetFontEncode() & 0xFFFF) == 0 ? 0 : 5;
 #else

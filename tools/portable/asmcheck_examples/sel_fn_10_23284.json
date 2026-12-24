@@ -1,0 +1,503 @@
+{
+ "notes": "PAL sel fn_10_23284 (twin of USA fn_10_2325C, the flying letter of the name entry; host: fn_10_2325C of name_entry_pal63w_regional.c). Colour structs passed by value are not logged (ign).",
+ "function": {
+  "host": "fn_10_2325C",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "letter"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "cdc": [
+   0,
+   1
+  ],
+  "u0": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   255
+  ],
+  "u1": [
+   0,
+   1,
+   4,
+   16,
+   24
+  ],
+  "bits": [
+   0,
+   4294967295
+  ],
+  "cmp": [
+   0,
+   1
+  ],
+  "x": [
+   0,
+   100,
+   600
+  ],
+  "tx": [
+   0,
+   101,
+   500
+  ]
+ },
+ "objects": {
+  "letter": {
+   "scratch": true,
+   "size": 17,
+   "c_decl": "struct NameEntryLetter letter;",
+   "host": "letter",
+   "fields": {
+    "u0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$.unk_0"
+    },
+    "u1": {
+     "off": 1,
+     "kind": "u8",
+     "host": "$.unk_1"
+    },
+    "n0": {
+     "off": 2,
+     "kind": "u8",
+     "host": "$.name[0]"
+    },
+    "n1": {
+     "off": 3,
+     "kind": "u8",
+     "host": "$.name[1]"
+    },
+    "x": {
+     "off": 4,
+     "kind": "u16",
+     "host": "$.unk_4"
+    },
+    "y": {
+     "off": 6,
+     "kind": "u16",
+     "host": "$.unk_6"
+    },
+    "tx": {
+     "off": 8,
+     "kind": "u16",
+     "host": "$.unk_8"
+    },
+    "ty": {
+     "off": 10,
+     "kind": "u16",
+     "host": "$.unk_A"
+    },
+    "c": {
+     "off": 12,
+     "kind": "u8",
+     "host": "$.unk_C"
+    },
+    "r": {
+     "off": 13,
+     "kind": "u8",
+     "host": "$.color.r"
+    },
+    "g": {
+     "off": 14,
+     "kind": "u8",
+     "host": "$.color.g"
+    },
+    "b": {
+     "off": 15,
+     "kind": "u8",
+     "host": "$.color.b"
+    },
+    "a": {
+     "off": 16,
+     "kind": "u8",
+     "host": "$.color.a"
+    }
+   }
+  },
+  "ctrl": {
+   "scratch": true,
+   "size": 36,
+   "c_decl": "Obj_4_bss_5680_Target ctrl;",
+   "host": "ctrl",
+   "fields": {
+    "bits": {
+     "off": 32,
+     "kind": "u32",
+     "host": "$.unk_20"
+    }
+   }
+  },
+  "lbl_10_bss_55CD8": {
+   "module": "sel",
+   "size": 4,
+   "fields": {
+    "p": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_10_bss_55CDC": {
+   "module": "sel",
+   "size": 1,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_801A6410": {
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  },
+  "lbl_1_rodata_26F8": {
+   "module": "main_rel",
+   "size": 88,
+   "define": false,
+   "const": true,
+   "c_decl": "const FontDrawPacket lbl_1_rodata_26F8 = {0, 0, 0, 0.1f, 1, 1, 0, 0, 1, 1, 0, 0, 1, 5};",
+   "fields": {
+    "image": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$.image"
+    },
+    "x": {
+     "off": 4,
+     "kind": "f32",
+     "host": "$.x"
+    },
+    "y": {
+     "off": 8,
+     "kind": "f32",
+     "host": "$.y"
+    },
+    "z": {
+     "off": 12,
+     "kind": "f32",
+     "host": "$.z"
+    },
+    "sx": {
+     "off": 16,
+     "kind": "f32",
+     "host": "$.scale_x"
+    },
+    "sy": {
+     "off": 20,
+     "kind": "f32",
+     "host": "$.scale_y"
+    },
+    "u0": {
+     "off": 24,
+     "kind": "f32",
+     "host": "$.u0"
+    },
+    "v1": {
+     "off": 36,
+     "kind": "f32",
+     "host": "$.v1"
+    },
+    "alpha": {
+     "off": 44,
+     "kind": "f32",
+     "host": "$.alpha"
+    },
+    "flags": {
+     "off": 48,
+     "kind": "u32",
+     "host": "$.flags"
+    },
+    "depth": {
+     "off": 52,
+     "kind": "f32",
+     "host": "$.depth"
+    },
+    "format": {
+     "off": 64,
+     "kind": "u32",
+     "host": "$.format"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "letter",
+   "field": "u0",
+   "value": "$u0"
+  },
+  {
+   "object": "letter",
+   "field": "u1",
+   "value": "$u1"
+  },
+  {
+   "object": "letter",
+   "field": "n0",
+   "value": 130
+  },
+  {
+   "object": "letter",
+   "field": "n1",
+   "value": 160
+  },
+  {
+   "object": "letter",
+   "field": "x",
+   "value": "$x"
+  },
+  {
+   "object": "letter",
+   "field": "y",
+   "value": 200
+  },
+  {
+   "object": "letter",
+   "field": "tx",
+   "value": "$tx"
+  },
+  {
+   "object": "letter",
+   "field": "ty",
+   "value": 80
+  },
+  {
+   "object": "letter",
+   "field": "c",
+   "value": 3
+  },
+  {
+   "object": "letter",
+   "field": "r",
+   "value": 10
+  },
+  {
+   "object": "letter",
+   "field": "g",
+   "value": 128
+  },
+  {
+   "object": "letter",
+   "field": "b",
+   "value": 255
+  },
+  {
+   "object": "letter",
+   "field": "a",
+   "value": 200
+  },
+  {
+   "object": "ctrl",
+   "field": "bits",
+   "value": "$bits"
+  },
+  {
+   "object": "lbl_10_bss_55CD8",
+   "field": "p",
+   "value": {
+    "obj": "ctrl"
+   }
+  },
+  {
+   "object": "lbl_10_bss_55CDC",
+   "field": "v",
+   "value": "$cdc"
+  },
+  {
+   "object": "lbl_801A6410",
+   "field": "v",
+   "value": 7
+  }
+ ],
+ "compare": [
+  "letter",
+  "ctrl"
+ ],
+ "callees": {
+  "fn_1_46B4": {
+   "module": "main_rel",
+   "args": [
+    "s32",
+    "ptr",
+    "str",
+    "s32"
+   ],
+   "proto": "void fn_1_46B4(int heap, void *ptr, const char *file, int line)"
+  },
+  "fn_1_4060": {
+   "module": "main_rel",
+   "args": [],
+   "proto": "uptr fn_1_4060(void)"
+  },
+  "strncmp": {
+   "module": "main",
+   "args": [
+    "ptr",
+    "str",
+    "u32"
+   ],
+   "ret": "s32",
+   "returns": "$cmp",
+   "proto": "int strncmp(const char *a, const char *b, size_t n)"
+  },
+  "strncpy": {
+   "module": "main",
+   "args": [
+    "ptr",
+    "str",
+    "u32"
+   ],
+   "proto": "char *strncpy(char *a, const char *b, size_t n)",
+   "ret": "ptr",
+   "returns": {
+    "obj": "letter"
+   }
+  },
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": []
+  },
+  "fn_1_494DC": {
+   "module": "main_rel",
+   "args": [
+    "s16"
+   ]
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ]
+  },
+  "fn_1_49514": {
+   "module": "main_rel",
+   "args": [
+    "ign"
+   ],
+   "proto": "void fn_1_49514(NameEntryRGBA c)"
+  },
+  "fn_1_496FC": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ]
+  },
+  "fn_1_4955C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ]
+  },
+  "fn_1_A2D84": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ]
+  },
+  "fn_1_4F734": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 12,
+       "kind": "f32"
+      },
+      {
+       "off": 16,
+       "kind": "f32"
+      },
+      {
+       "off": 20,
+       "kind": "f32"
+      },
+      {
+       "off": 24,
+       "kind": "f32"
+      },
+      {
+       "off": 36,
+       "kind": "f32"
+      },
+      {
+       "off": 44,
+       "kind": "f32"
+      },
+      {
+       "off": 48,
+       "kind": "u32"
+      },
+      {
+       "off": 52,
+       "kind": "f32"
+      },
+      {
+       "off": 64,
+       "kind": "u32"
+      }
+     ]
+    }
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_4F734(FontDrawPacket* packet)"
+  },
+  "fn_1_495A0": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ]
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ]
+  },
+  "fn_1_4A0D8": {
+   "module": "main_rel",
+   "args": [
+    "str"
+   ],
+   "proto": "void fn_1_4A0D8(const char* text)"
+  }
+ }
+}

@@ -190,6 +190,7 @@ typedef struct {
 } Color_144F40;
 
 #include "rel/main_rel/sel_result_row.h"
+#include "version.h"
 typedef SelResultRow Row;
 
 /* fn_1_144F40 */
@@ -847,7 +848,7 @@ void fn_1_14328C(u32 arg0, u32 arg1, u32 arg2) {
     if (v6 >= 6) {
         for (i = 6; i <= v6; i++) {
             packet = *(struct fn_1_14328C_Copy88 *)lbl_1_rodata_26F8;
-            packet.a[0] = 0x9713;
+            packet.a[0] = VERSION_SELECT(0x9713, 0x9713, 0x9712);
             *(f32 *)&packet.a[1] = (f32)(s32)arg0 - (f32)((i - 1) % 5) * size;
             *(f32 *)&packet.a[2] = (f32)(s32)arg1;
             packet.a[12] = 15;
@@ -860,7 +861,7 @@ void fn_1_14328C(u32 arg0, u32 arg1, u32 arg2) {
     if (v6 >= 1) {
         for (j = 1; j <= v6; j++) {
             packet = *(struct fn_1_14328C_Copy88 *)lbl_1_rodata_26F8;
-            packet.a[0] = 0x9713;
+            packet.a[0] = VERSION_SELECT(0x9713, 0x9713, 0x9712);
             *(f32 *)&packet.a[1] = (f32)(s32)arg0 - (f32)((j - 1) % 5) * size;
             *(f32 *)&packet.a[2] = (f32)(s32)arg1;
             packet.a[12] = 15;
@@ -873,7 +874,7 @@ void fn_1_14328C(u32 arg0, u32 arg1, u32 arg2) {
     if (v5 >= 1) {
         for (i = 0; i < v5; i++) {
             packet = *(struct fn_1_14328C_Copy88 *)lbl_1_rodata_26F8;
-            packet.a[0] = 0x9712;
+            packet.a[0] = VERSION_SELECT(0x9712, 0x9712, 0x9711);
             *(f32 *)&packet.a[1] = (f32)((s32)arg0 - i * 12);
             *(f32 *)&packet.a[2] = (f32)(s32)arg1;
             packet.a[12] = 15;
@@ -1925,19 +1926,19 @@ void fn_1_146550(s32 mode, fn_1_146550_Row *__restrict row) {
     s32 i;
 
     packet = row->packet[0];
-    packet.image = 0x9723;
+    packet.image = VERSION_SELECT(0x9723, 0x9723, 0x9722);
     packet.x = (32 + row->unk_68 + row->unk_70);
     packet.y = row->unk_64;
     packet.z = 50.0f;
-    fn_1_51678(&packet, 0x9723, 0, 0, 18, 48);
+    fn_1_51678(&packet, VERSION_SELECT(0x9723, 0x9723, 0x9722), 0, 0, 18, 48);
     fn_1_4F734(&packet);
 
     packet = row->packet[1];
-    packet.image = 0x9723;
+    packet.image = VERSION_SELECT(0x9723, 0x9723, 0x9722);
     packet.x = (row->unk_74 + 590);
     packet.y = row->unk_64;
     packet.z = 50.0f;
-    fn_1_51678(&packet, 0x9723, 18, 0, 18, 48);
+    fn_1_51678(&packet, VERSION_SELECT(0x9723, 0x9723, 0x9722), 18, 0, 18, 48);
     fn_1_4F734(&packet);
 
     packet = row->packet[0];
@@ -2024,12 +2025,12 @@ void fn_1_146B5C(s32 unused, u8 *arg1) {
     b = ((Row *)arg1)->unk_70;
     c = ((Row *)arg1)->unk_64;
 
-    pkt.image = 0x973E;
+    pkt.image = VERSION_SELECT(0x973E, 0x973E, 0x973D);
     pkt.x = a + 0x37 + b;
     pkt.y = c + 4;
     pkt.z = 47.0f;
 
-    fn_1_5158C(&pkt, 0x973E, (v % 10), (v / 10));
+    fn_1_5158C(&pkt, VERSION_SELECT(0x973E, 0x973E, 0x973D), (v % 10), (v / 10));
     fn_1_4F734(&pkt);
 }
 /* fzgx:end fn_1_146B5C */

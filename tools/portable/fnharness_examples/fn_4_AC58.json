@@ -1,0 +1,71 @@
+{
+ "name": "fn_4_AC58",
+ "about": "Class 75, JP (found by flagbits_audit.py, round 900): retail JP fn_4_AC58 always ends with fn_1_13ABA8(0x28000000) (lis r3, 0x2800; bl, read from build/GFZJ01/option/asm/auto_00_0000B5E4_text.s); USA first passes 0 when fn_1_B7C00() or the controller state is 2. JP has no matched C for it, so the JP host compiled the USA body and drew no guide labels in those two cases. The stubs drive both conditions and record the word. Old text (--rev e918c15a): 0x00000000. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "_prolog_c",
+   "file": "src/rel/option/_prolog_c.c",
+   "start": "^void fn_4_AC58\\(void\\) \\{$",
+   "end": "^\\}$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZJ01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef uint32_t u32; typedef int32_t s32;",
+   "typedef struct { u8 unk_22; } PadState;"
+  ],
+  "globals": [
+   "u32 lbl_801A66B4 = 0; s32 lbl_4_data_2F18 = -1; static int busy; static u32 mask = 0xFFFFFFFFu; static int calls;",
+   "static const char *lbl_4_data_2F60[6] = {\"g\",\"g\",\"g\",\"g\",\"g\",\"g\"}; static void (*lbl_4_data_2F0C[1])(void); static PadState lbl_4_bss_5630;"
+  ],
+  "stubs": [
+   "u8 fn_1_B7C00(void) { return (u8)busy; } void fn_1_1380F0(const char *s) {}",
+   "void fn_1_13ABA8(u32 m) { mask = m; calls++; }"
+  ]
+ },
+ "main": [
+  "if (argv[1][0] == 'b') busy = 1; else lbl_4_bss_5630.unk_22 = 2;",
+  "fn_4_AC58();",
+  "printf(\"mask=0x%08x calls=%d\\n\", mask, calls);",
+  "return 0;"
+ ],
+ "runs": [
+  {
+   "name": "jp_busy",
+   "args": [
+    "busy"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x28000000 calls=1"
+    ]
+   }
+  },
+  {
+   "name": "jp_state2",
+   "args": [
+    "state"
+   ],
+   "expect": {
+    "stdout": [
+     "mask=0x28000000 calls=1"
+    ]
+   }
+  }
+ ]
+}

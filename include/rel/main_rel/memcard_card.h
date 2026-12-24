@@ -1,6 +1,7 @@
 #ifndef REL_MAIN_REL_MEMCARD_CARD_H
 #define REL_MAIN_REL_MEMCARD_CARD_H
 
+#include "version.h"
 #include "types.h"
 #include "dolphin/card.h"
 #include "layout_check.h"
@@ -115,7 +116,7 @@ typedef struct fn_1_AAB98_Entry {
     s64 unk_48;
     s32 unk_50;
     char unk_54[32];
-    u8 pad_74[0x24];
+    u8 pad_74[VERSION_SELECT(0x24, 0x24, 0x1C)]; /* GFZJ01 entries are 8 bytes shorter (0x98) */
     u64 unk_98;
 } fn_1_AAB98_Entry;
 #endif
@@ -138,7 +139,7 @@ CHECK_SIZE(MemcardRequest, 0x24);
 CHECK_OFFSET(MemcardRequest, unk_C, 0xC);
 CHECK_OFFSET(MemcardRequest, unk_14, 0x14);
 CHECK_OFFSET(MemcardRequest, unk_20, 0x20);
-CHECK_SIZE(fn_1_AAB98_Entry, 0xA0);
+CHECK_SIZE(fn_1_AAB98_Entry, VERSION_SELECT(0xA0, 0xA0, 0x98));
 CHECK_OFFSET(fn_1_AAB98_Entry, unk_C, 0xC);
 CHECK_OFFSET(fn_1_AAB98_Entry, unk_10, 0x10);
 CHECK_OFFSET(fn_1_AAB98_Entry, unk_24, 0x24);
@@ -147,7 +148,7 @@ CHECK_OFFSET(fn_1_AAB98_Entry, unk_30, 0x30);
 CHECK_OFFSET(fn_1_AAB98_Entry, unk_48, 0x48);
 CHECK_OFFSET(fn_1_AAB98_Entry, unk_50, 0x50);
 CHECK_OFFSET(fn_1_AAB98_Entry, unk_54, 0x54);
-CHECK_OFFSET(fn_1_AAB98_Entry, unk_98, 0x98);
+CHECK_OFFSET(fn_1_AAB98_Entry, unk_98, VERSION_SELECT(0x98, 0x98, 0x90));
 
 extern McFile lbl_1_bss_77380[2][128];
 extern fn_1_AAB98_Entry lbl_1_bss_716C8[2];

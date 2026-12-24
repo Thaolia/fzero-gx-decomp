@@ -306,9 +306,9 @@ u32 fn_5_3E74(MovieSubtitle *subtitle);
 void fn_5_3F94(void);
 void fn_5_3FF0(void);
 
-/* PAL host: movie_pal64w_regional.c (the strong definer of most functions) and movie_pal47_regional.c reach this
- * state by name, so it is one set of external objects; under MWCC and for the other versions it stays file-local. */
-#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL and JP host: movie_pal64w_regional.c (the strong definer of most functions) and movie_pal47_regional.c reach this
+ * state by name, so it is one set of external objects; under MWCC and for USA it stays file-local. */
+#if (defined(VERSION_GFZP01) || defined(VERSION_GFZJ01)) && !defined(__MWERKS__)
 #define MOVIE_SHARED
 #else
 #define MOVIE_SHARED static
@@ -351,7 +351,9 @@ MOVIE_SHARED s8 sSkipMask;        /* 0x60 */
 MOVIE_SHARED s8 sLogo;            /* 0x61 */
 MOVIE_SHARED s8 sPadPort;         /* 0x62 */
 MOVIE_SHARED s16 sVolume;         /* 0x64 */
+#ifndef VERSION_GFZJ01 /* JP has no subtitle toggle: sFadeMode moves to 0x66 */
 MOVIE_SHARED s8 sSubtitles;       /* 0x66 */
+#endif
 MOVIE_SHARED s8 sFadeMode;        /* 0x67 */
 MOVIE_SHARED f32 sFade;           /* 0x68 */
 MOVIE_SHARED f32 sFadeStep;       /* 0x6C */
@@ -376,6 +378,12 @@ MOVIE_SHARED u8 lbl_5_bss_B94[0x24];  /* 0xB94 */
  * mode, i.e. the display runs at 50 Hz. Read by the menu line of fn_5_1404; the PAL host runs fn_5_37C / fn_5_6E8 / fn_5_7A0
  * from movie_pal64w_regional.c, whose arms set and toggle it. */
 MOVIE_SHARED s8 sRefresh50;
+#endif
+
+#ifdef VERSION_GFZJ01
+#define MOVIE_LINE(line) ((line)-22) /* JP: the source lines of fn_5_169C's allocations are 22 lines earlier */
+#else
+#define MOVIE_LINE(line) (line)
 #endif
 
 /* .data */
@@ -598,7 +606,9 @@ void fn_5_37C(void) {
     if (sLogo) {
         fn_1_47F74(1);
     }
+#ifndef VERSION_GFZJ01
     sSubtitles = sLanguage == 0 ? (s8)fn_1_FA638() : 1;
+#endif
     lbl_1_bss_58.unk_1C = 0;
     if (sKind == 2) {
         lbl_1_bss_970.unk_0 = 1;
@@ -619,12 +629,16 @@ void fn_5_4C8(void) {
     s32 a;
     s32 b;
     s32 y;
+#ifndef VERSION_GFZJ01
     s32 x;
+#endif
 
     if (sMode == 1 || sMode == 0) {
         flags = 0;
         if (sFadeMode == 1) {
+#ifndef VERSION_GFZJ01
             x = 0;
+#endif
             y = 0;
             b = 0;
             a = 0;
@@ -632,13 +646,17 @@ void fn_5_4C8(void) {
             u16 buttons = padWord(&lbl_1_bss_9F8->unk_8, sPadPort);
             a = (buttons >> 8) & 1;
             b = (buttons >> 9) & 1;
+#ifndef VERSION_GFZJ01
             x = (buttons >> 4) & 1;
+#endif
             y = (buttons >> 12) & 1;
         } else {
             u16 buttons = lbl_1_bss_9F8[0].unk_8;
             a = (buttons >> 8) & 1;
             b = (buttons >> 9) & 1;
+#ifndef VERSION_GFZJ01
             x = (buttons >> 4) & 1;
+#endif
             y = (buttons >> 12) & 1;
         }
         if ((sSkipMask & 1) && a != 0) {
@@ -648,10 +666,12 @@ void fn_5_4C8(void) {
         } else if ((sSkipMask & 4) && y != 0) {
             flags |= 4;
         }
+#ifndef VERSION_GFZJ01
         if (x != 0) {
             sSubtitles = !sSubtitles;
             fn_1_FA650();
         }
+#endif
         if (flags != 0) {
             fn_5_3C44();
             lbl_1_bss_58.unk_1C = flags;
@@ -695,7 +715,11 @@ void fn_5_6E8(void) {
     sMode = -2;
     sPauseReq = 0;
     sWork = 0;
+#ifdef VERSION_GFZJ01
+    sLanguage = 5;
+#else
     sLanguage = lbl_801A66B4;
+#endif
     sFurigana = 1;
     sPosX = 0;
     sPosY = 0;
@@ -704,7 +728,9 @@ void fn_5_6E8(void) {
     sDeflicker = 1;
     sBackground = 0;
     sVolume = -1;
+#ifndef VERSION_GFZJ01
     sSubtitles = 1;
+#endif
     lbl_1_bss_970.unk_4 = 0;
     fn_1_47F74(154);
     fn_1_47F74(155);
@@ -1043,8 +1069,8 @@ void fn_5_169C(void) {
     sTexSizeY = (GXGetTexBufferSize(sWidth, sHeight, 1, 0, 0) + 31) & ~31;
     sTexSizeUV = (GXGetTexBufferSize(sWidth / 2, sHeight / 2, 3, 0, 0) + 31) & ~31;
     for (i = 0; i < 2; i++) {
-        sPlaneY[i] = fn_1_45D0(lbl_801A6410, sTexSizeY, "movie.c", 0x432);
-        sPlaneUV[i] = fn_1_45D0(lbl_801A6410, sTexSizeUV, "movie.c", 0x433);
+        sPlaneY[i] = fn_1_45D0(lbl_801A6410, sTexSizeY, "movie.c", MOVIE_LINE(0x432));
+        sPlaneUV[i] = fn_1_45D0(lbl_801A6410, sTexSizeUV, "movie.c", MOVIE_LINE(0x433));
         DCInvalidateRange(sPlaneY[i], sTexSizeY);
         DCInvalidateRange(sPlaneUV[i], sTexSizeUV);
         fn_80008BEC(sPlaneY[i], 0, sTexSizeY);
@@ -1056,7 +1082,7 @@ void fn_5_169C(void) {
     GXInitTexObjLOD(&sTexUV, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     if (lbl_1_bss_964 != 15) {
         sCaptureSize = (GXGetTexBufferSize(320, 224, 1, 0, 0) + 31) & ~31;
-        sCapture = fn_1_45D0(lbl_801A6410, sCaptureSize, "movie.c", 0x441);
+        sCapture = fn_1_45D0(lbl_801A6410, sCaptureSize, "movie.c", MOVIE_LINE(0x441));
         DCInvalidateRange(sCapture, sCaptureSize);
     } else {
         sCapture = 0;
@@ -1076,7 +1102,7 @@ void fn_5_169C(void) {
     config.unk_10 = 3;
     config.unk_14 = 4;
     config.unk_1C = lbl_1_bss_18C(&config);
-    config.unk_18 = fn_1_45D0(lbl_801A6410, config.unk_1C, "movie.c", 0x459);
+    config.unk_18 = fn_1_45D0(lbl_801A6410, config.unk_1C, "movie.c", MOVIE_LINE(0x459));
     sPlayer = lbl_1_bss_188(&config);
     sWork = config.unk_18;
     fn_80008BEC(&sFrame, 0, sizeof(sFrame));
@@ -1156,9 +1182,9 @@ void fn_5_169C(void) {
                 } else {
                     size = (fn_1_45B2C(&result) + 31) & ~31;
                     if (sSubtitleFiles[sLineCount] != NULL) {
-                        OSPanic("movie.c", 0x4C7, "QA");
+                        OSPanic("movie.c", MOVIE_LINE(0x4C7), "QA");
                     }
-                    sSubtitleFiles[sLineCount] = fn_1_4630(lbl_801A6410, size, "movie.c", 0x4C8);
+                    sSubtitleFiles[sLineCount] = fn_1_4630(lbl_801A6410, size, "movie.c", MOVIE_LINE(0x4C8));
                     fn_1_458A0(&result, sSubtitleFiles[sLineCount], size, 0);
                 }
             }
@@ -1368,9 +1394,11 @@ void fn_5_20FC(void) {
             }
             textY = ((s8)fn_1_A5DC4() ? 360 : 334);
             maxDuration = duration > maxDuration ? duration : maxDuration;
+#ifndef VERSION_GFZJ01
             if (!sSubtitles) {
                 continue;
             }
+#endif
             fn_1_49410();
             fn_1_495FC();
             fn_1_495B0(0x80000000);
@@ -1535,11 +1563,17 @@ void fn_5_2E00(void) {
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
         /* retail indexes the table with the language word unchecked; the host falls back to English past the last entry */
         fn_1_1380F0(fn_5_2E00_title[lbl_801A66B4 < 5 ? lbl_801A66B4 : 0]);
+#elif defined(VERSION_GFZJ01)
+        fn_1_1380F0("\203\200\201[\203r\201[\215\304\220\266\222\206\202\305\202\267\201B"); /* "Now playing the movie." in Japanese */
 #else
         fn_1_1380F0("Now Playing a Movie. ");
 #endif
         loc_128 = TEMPLATE;
+#ifdef VERSION_GFZJ01
+        loc_128.image = 0x9300;
+#else
         loc_128.image = 0x9301;
+#endif
         loc_128.x = 167.0f;
         loc_128.y = 38.0f;
         loc_128.z = 90.0f;
@@ -1638,10 +1672,12 @@ void fn_5_2E00(void) {
             fn_800745A4(0, 1, 4, 60, 0, 125);
             fn_800745A4(1, 1, 4, 60, 0, 125);
             fn_80073678(4);
+#ifndef VERSION_GFZJ01
             fn_80073C6C(0);
             fn_80073C6C(1);
             fn_80073C6C(2);
             fn_80073C6C(3);
+#endif
             fn_800734A8(0, 0, 1, 255);
             fn_80072C24(0, 15, 8, 14, 2);
             fn_80072D64(0, 0, 0, 0, 0, 0);

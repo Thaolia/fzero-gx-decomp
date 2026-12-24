@@ -18,6 +18,7 @@
 #include "rel/main_rel/camera.h"
 #include "rel/main_rel/car_test.h"
 #include "mathutil_lc.h"
+#include "version.h"
 
 typedef struct {
     u8 unk_0;  // 14 loads, 5 stores
@@ -321,7 +322,7 @@ typedef struct {
 
 /* fn_1_59B90 */
 typedef struct {
-    u8 pad_0[0x90];
+    u8 pad_0[VERSION_SELECT(0x90, 0x90, 0x30)];
     u32 unk_90; /* model handle */
 } MgrObj;
 
@@ -499,7 +500,7 @@ typedef struct {
 
 /* fn_1_5AC48 */
 typedef struct {
-    u8 pad_0[0x70];
+    u8 pad_0[VERSION_SELECT(0x70, 0x70, 0x10)];
     u32 unk_70;
 } fn_1_5AC48_Inner;
 
@@ -611,7 +612,7 @@ typedef struct {
 
 /* fn_1_5B578 */
 typedef struct {
-    u8 pad_0[0x70];
+    u8 pad_0[VERSION_SELECT(0x70, 0x70, 0x10)];
     u32 unk_70;
 } Obj_1_5B578_World_T;
 
@@ -1121,9 +1122,9 @@ typedef struct {
 
 /* fn_1_5F9B8 */
 typedef struct {
-    u8 pad_0[0xA0];
+    u8 pad_0[VERSION_SELECT(0xA0, 0xA0, 0x40)];
     u32 glow;
-    u8 pad_A4[0x7C];
+    u8 pad_A4[VERSION_SELECT(0x7C, 0x7C, 0xD4)];
     u32 model;
 } fn_1_5F9B8_Assets;
 
@@ -1484,7 +1485,7 @@ typedef struct {
 
 /* fn_1_61D08 */
 typedef struct {
-    u8 pad_0[0x130];
+    u8 pad_0[VERSION_SELECT(0x130, 0x130, 0x168)];
     u32 unk_130;
 } EffectInner;
 
@@ -1858,7 +1859,7 @@ typedef struct {
 
 /* fn_1_652F4 */
 typedef struct {
-    u8 pad_00[0x120];
+    u8 pad_00[VERSION_SELECT(0x120, 0x120, 0x118)];
     u32 unk_120;
 } EffectRoot;
 
@@ -1959,7 +1960,7 @@ typedef struct {
 
 /* fn_1_65748 */
 typedef struct {
-    u8 pad_0[0xA8];
+    u8 pad_0[VERSION_SELECT(0xA8, 0xA8, 0x48)];
     u32 unk_A8;
 } fn_1_65748_Assets;
 
@@ -2124,10 +2125,17 @@ typedef struct {
 
 /* fn_1_662D8 */
 typedef struct {
+#if VERSION == VERSION_JPN
+    u8 pad_0[0xA0];
+    u32 unk_168;
+    u8 pad_A4[0x9C];
+    u32 unk_148;
+#else
     u8 pad_0[0x148];
     u32 unk_148;
     u8 pad_14C[0x1C];
     u32 unk_168;
+#endif
 } Fn662D8Assets;
 
 /* fn_1_662D8 */
@@ -2141,7 +2149,7 @@ typedef Fn662D8Effect Fn662D8Source;
 
 /* fn_1_67294 */
 typedef struct {
-	u8 pad_0[0x168];
+	u8 pad_0[VERSION_SELECT(0x168, 0x168, 0xA0)];
 	u32 unk_168;
 } Ctx;
 
@@ -2234,7 +2242,7 @@ typedef struct {
 
 /* fn_1_6755C */
 typedef struct {
-    u8 pad_0[0x120];
+    u8 pad_0[VERSION_SELECT(0x120, 0x120, 0x118)];
     u32 unk_120;
 } Root_6755C;
 
@@ -2252,7 +2260,7 @@ typedef struct EffectVec {
 
 /* fn_1_67D0C */
 typedef struct {
-	u8 pad_0[0x50];
+	u8 pad_0[VERSION_SELECT(0x50, 0x50, 0x1C8)];
 	u32 unk_50;
 } Ctx_67D0C;
 
@@ -4026,7 +4034,7 @@ void fn_1_5A8DC(Arg_5A8DC *arg0) {
  loc_2C.unk_18 = arg0->unk_18;
  loc_2C.unk_C = 9;
  loc_2C.unk_1A = 65535;
- loc_2C.unk_34 = *(u32 *)(lbl_1_bss_38458->unk_8+0x120);
+ loc_2C.unk_34 = *(u32 *)(lbl_1_bss_38458->unk_8+VERSION_SELECT(0x120, 0x120, 0x118));
  loc_2C.unk_3C = loc_20;
  loc_2C.unk_94 = arg0->unk_94;
  loc_2C.unk_48.x = dx;
@@ -5759,7 +5767,7 @@ v52=lbl_1_data_1D628;
 v52*=0x41C64E6D;
 v52+=12345;
 v60=((v52>>16)&0x7FFF)/32767.0f;
-v54=FZGX_MMU_ADDR(*(u32 *)((lbl_1_bss_38458->unk_8)+160));
+v54=FZGX_MMU_ADDR(*(u32 *)((lbl_1_bss_38458->unk_8)+VERSION_SELECT(160, 160, 64)));
 v55=FZGX_FMULS(0.25f,(*(f32 *)((v0)+(180))) );
 lbl_1_data_1D628 =v52;
 v61=1.0f+v55;
@@ -5799,7 +5807,7 @@ lbl_8006DB74(&loc_AC); lbl_8006D848((t41-v61)/t41); lbl_8006DFC4(&loc_AC);
 fn_1_9EA94((struct Sig_fn_1_9EA94_fn_1_9EA94_Arg0 *)&loc_54);
 }
 if((*(u16 *)((v0)+(178))) ==1) {
-v76=FZGX_MMU_ADDR(*(u32 *)((lbl_1_bss_38458->unk_8)+(288))) ;
+v76=FZGX_MMU_ADDR(*(u32 *)((lbl_1_bss_38458->unk_8)+(VERSION_SELECT(288, 288, 280)))) ;
 lbl_8006D9D8((CamEntry *)&loc_48);
 lbl_8006D95C((*(s16 *)((v0)+(86))) ); mathutil_mtxA_rotate_x((*(s16 *)((v0)+(84))) );
 memset(&loc_6C,0,64); lbl_8006DB74(&loc_6C.a[8]);
@@ -7205,7 +7213,10 @@ GX_FIFO_LITERAL_F32(y2);
 GX_FIFO_LITERAL_F32(0.0f);
 color((endalpha & 0xFF));
 }
-fn_80074788(0);fn_80073898(0);fn_80073C6C(0);
+fn_80074788(0);
+#if VERSION != VERSION_JPN
+fn_80073898(0);fn_80073C6C(0);
+#endif
 }
 /* fzgx:end fn_1_62360 */
 
@@ -7230,6 +7241,9 @@ void fn_1_62794(void *arg0) {
     fn_80074438( (u16)(w), (u16)(h), 4, 1);
     fn_8003526C(buf, 0);
     GXInitTexObj(&loc_5C, buf, w, h, 4, 0, 0, 0);
+#if VERSION == VERSION_JPN
+    fn_80074788(0);
+#endif
     fn_80072864(0);
     GXGetProjectionv(loc_28);
     lbl_8006DAEC();
@@ -7259,8 +7273,12 @@ void fn_1_62794(void *arg0) {
     loc_10[5] = zero;
     fn_80073A58(1, loc_10, 0);
     fn_80074788(1);
+#if VERSION == VERSION_JPN
+    fn_800747D0(2, 0, 1, 1, 0, 0, 2);
+#else
     fn_800747D0(0, 0, 0, 0, 0, 0, 2);
     fn_800747D0(2, 0, 0, 1, 0, 0, 2);
+#endif
     fn_80073778(&loc_5C, 0);
     fn_80073778(arg0, 1);
     fn_800745A4(0, 0, 0, 30, 0, 125);
@@ -7283,8 +7301,11 @@ void fn_1_62794(void *arg0) {
 /* fzgx:end fn_1_62794 */
 
 /* fzgx:begin fn_1_62AF8 */
-/* Unknown retail object: .rodata 2C28, no retail code reads it. */
+/* Unknown retail object: .rodata 2C28, no retail code reads it. The Japanese
+   version does not have it. */
+#if VERSION != VERSION_JPN
 const u32 lbl_1_rodata_2C28[2] = {0xFFFFFFFF, 0xFFFFFFFF};
+#endif
 
 void fn_1_62AF8(struct fn_1_62AF8_obj *obj) {
     u32 random;
@@ -7835,7 +7856,7 @@ void fn_1_638E8(struct fn_1_638E8_Arg0 *arg0) {
         v41 = v35 / *(u32 *)(v0 + 20);
         v50 = v48 * (v31 - v41);
         v37 = lbl_1_bss_38458->unk_8;
-        v42 = FZGX_MMU_ADDR(*(u32 *)(v37 + 112));
+        v42 = FZGX_MMU_ADDR(*(u32 *)(v37 + VERSION_SELECT(112, 112, 16)));
         v49 = lbl_1_data_1D628 * v33 + 12345;
         lbl_1_data_1D628 = v49;
         v49 = (v49 >> 16) & 0x7FFF;
@@ -8824,7 +8845,7 @@ void fn_1_660EC(ObjFx_T *this)
     scale = (this->unk_10 < 0x14) ? 0.05f * this->unk_10 : 1.0f;
     lbl_8006D7F4(((lbl_801A66A0 % 30)) / 29.0f, 0.0f, 0.0f);
     lbl_8006DB74(buf);
-    g = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + 0x1F0));
+    g = FZGX_MMU_ADDR(*(u32 *)(lbl_1_bss_38458->unk_8 + VERSION_SELECT(0x1F0, 0x1F0, 0x1D0)));
     lbl_8006D9D8(&this->pad_3C[0]);
     lbl_8006DFC4(sub + 0xEC);
     mathutil_mtxA_rotate_y(this->unk_56);
@@ -9378,7 +9399,7 @@ void fn_1_67680(void *arg0) {
     S(loc_8,24)=S(arg0,24);
     S(loc_8,12)=36;
     U(loc_8,26)=0xFFFF;
-    I(loc_8,52)=I(lbl_1_bss_38458->unk_8,328);
+    I(loc_8,52)=I(lbl_1_bss_38458->unk_8,VERSION_SELECT(328, 328, 320));
     for(v16=1;v16>0;v16--) {
         V(loc_8,60)=V(arg0,60);
         V(loc_8,72)=V(arg0,72);

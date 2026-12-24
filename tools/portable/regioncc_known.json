@@ -1,0 +1,117 @@
+{
+ "_doc": "regioncc.py failures accepted: (version, compiler, source, message); `why` says why each stays",
+ "rows": [
+  {
+   "version": "GFZJ01",
+   "compiler": "gcc",
+   "source": "src/rel/main_rel/background.c",
+   "msg": "'Fn9A770PoolWords' undeclared (first use in this function)",
+   "why": "fragment unit only: the type / prototype sits in another block of the USA TU; MWCC takes its own branch, and the port compiles the TU as one file (which passes)"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "gcc",
+   "source": "src/rel/main_rel/background.c",
+   "msg": "unknown type name 'TblEntry'",
+   "why": "fragment unit only: the type / prototype sits in another block of the USA TU; MWCC takes its own branch, and the port compiles the TU as one file (which passes)"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "gcc",
+   "source": "src/rel/main_rel/replay.c",
+   "msg": "'ReplayEvent_F3574' undeclared (first use in this function)",
+   "why": "fragment unit only: the type / prototype sits in another block of the USA TU; MWCC takes its own branch, and the port compiles the TU as one file (which passes)"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "gcc",
+   "source": "src/rel/title/title.c",
+   "msg": "implicit declaration of function 'fn_8006CE1C'; did you mean 'fn_80006E10'? [-Wimplicit-function-declaration]",
+   "why": "fragment unit only: the type / prototype sits in another block of the USA TU; MWCC takes its own branch, and the port compiles the TU as one file (which passes)"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "ppc",
+   "source": "src/rel/main_rel/background.c",
+   "msg": "unknown type name 'TblEntry'",
+   "why": "fragment unit only: the type / prototype sits in another block of the USA TU; MWCC takes its own branch, and the port compiles the TU as one file (which passes)"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "ppc",
+   "source": "src/rel/main_rel/background.c",
+   "msg": "use of undeclared identifier 'Fn9A770PoolWords'",
+   "why": "fragment unit only: the type / prototype sits in another block of the USA TU; MWCC takes its own branch, and the port compiles the TU as one file (which passes)"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "ppc",
+   "source": "src/rel/main_rel/replay.c",
+   "msg": "use of undeclared identifier 'ReplayEvent_F3574'",
+   "why": "fragment unit only: the type / prototype sits in another block of the USA TU; MWCC takes its own branch, and the port compiles the TU as one file (which passes)"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "ppc",
+   "source": "src/rel/option/_prolog_b_pal28_regional.c",
+   "msg": "static declaration of 'option_pad_slot' follows non-static declaration",
+   "why": "PowerPC clang probe only: a block declares static what another block of the same prologue declares extern; the port compiles the file with GCC, which accepts it"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "ppc",
+   "source": "src/rel/sel/sel_pal28_regional.c",
+   "msg": "static declaration of 'countControllers' follows non-static declaration",
+   "why": "PowerPC clang probe only: a block declares static what another block of the same prologue declares extern; the port compiles the file with GCC, which accepts it"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "ppc",
+   "source": "src/rel/sel/sel_pal28_regional.c",
+   "msg": "static declaration of 'sel_sign' follows non-static declaration",
+   "why": "PowerPC clang probe only: a block declares static what another block of the same prologue declares extern; the port compiles the file with GCC, which accepts it"
+  },
+  {
+   "version": "GFZJ01",
+   "compiler": "ppc",
+   "source": "src/rel/story/story_mode_pal28_regional.c",
+   "msg": "static declaration of 'movie_params_init' follows non-static declaration",
+   "why": "PowerPC clang probe only: a block declares static what another block of the same prologue declares extern; the port compiles the file with GCC, which accepts it"
+  },
+  {
+   "version": "GFZP01",
+   "compiler": "ppc",
+   "source": "src/rel/main_rel/sel_static_disp_c_pal59s_regional.c",
+   "msg": "static declaration of 'fn_1_14BC40_clamp_value' follows non-static declaration",
+   "why": "PowerPC clang probe only: a block declares static what another block of the same prologue declares extern; the port compiles the file with GCC, which accepts it"
+  },
+  {
+   "version": "GFZP01",
+   "compiler": "ppc",
+   "source": "src/rel/option/_prolog_b_pal28_regional.c",
+   "msg": "static declaration of 'option_pad_slot' follows non-static declaration",
+   "why": "PowerPC clang probe only: a block declares static what another block of the same prologue declares extern; the port compiles the file with GCC, which accepts it"
+  },
+  {
+   "version": "GFZP01",
+   "compiler": "ppc",
+   "source": "src/rel/sel/sel_pal28_regional.c",
+   "msg": "static declaration of 'countControllers' follows non-static declaration",
+   "why": "PowerPC clang probe only: a block declares static what another block of the same prologue declares extern; the port compiles the file with GCC, which accepts it"
+  },
+  {
+   "version": "GFZP01",
+   "compiler": "ppc",
+   "source": "src/rel/sel/sel_pal28_regional.c",
+   "msg": "static declaration of 'sel_sign' follows non-static declaration",
+   "why": "PowerPC clang probe only: a block declares static what another block of the same prologue declares extern; the port compiles the file with GCC, which accepts it"
+  },
+  {
+   "version": "GFZP01",
+   "compiler": "ppc",
+   "source": "src/rel/story/story_mode_pal28_regional.c",
+   "msg": "static declaration of 'movie_params_init' follows non-static declaration",
+   "why": "PowerPC clang probe only: a block declares static what another block of the same prologue declares extern; the port compiles the file with GCC, which accepts it"
+  }
+ ]
+}

@@ -51,6 +51,7 @@ extern s16 lbl_1_bss_962;
 extern ProgPad lbl_1_bss_D58;
 
 #include "game/pad.h"
+#include "version.h"
 
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern s32 OSGetResetCode(void);
@@ -517,7 +518,7 @@ void fn_1_A6870(u32 *mode) {
         *lbl_801A6CF4 = lbl_8012B06C;
         break;
     default:
-        OSPanic("prog.c", 557, "init_system: invalid TV format\n");
+        OSPanic("prog.c", VERSION_SELECT(557, 557, 573), "init_system: invalid TV format\n");
         break;
     }
 

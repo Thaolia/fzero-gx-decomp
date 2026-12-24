@@ -9,6 +9,7 @@ extern void lbl_8006DB74(void *value);
 extern const f32 lbl_1_rodata_F50;
 
 /* fzgx:begin fn_1_442D8 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "fzgx_ppcfp_expr.h"
 typedef struct fn_1_442D8_Key {
     u16 flags;
@@ -80,9 +81,11 @@ s32 fn_1_442D8(struct fn_1_442D8_Arg0 *arg0, MotaBone *arg1, u32 arg2, f32 arg3)
     EVAL_TRACK((u16)((u16)arg2 + 2), arg0->unk_8)
     return result;
 }
+#endif
 /* fzgx:end fn_1_442D8 */
 
 /* fzgx:begin fn_1_44884 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "fzgx_ppcfp_expr.h"
 extern void lbl_8006D668(void *vector);
 extern f32 *lbl_801A6D00;
@@ -145,9 +148,11 @@ void fn_1_44884(Vec3 *dir) {
     lbl_801A6D00[10] = pu->z;
 }
 #pragma opt_propagation reset
+#endif
 /* fzgx:end fn_1_44884 */
 
 /* fzgx:begin fn_1_449A8 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "mathutil_lc.h"
 #include "psvec.h"
 
@@ -205,4 +210,5 @@ void fn_1_449A8(void *vector) {
     mathutilData->mtxA[1][3] = v.y;
     mathutilData->mtxA[2][3] = v.z;
 }
+#endif
 /* fzgx:end fn_1_449A8 */

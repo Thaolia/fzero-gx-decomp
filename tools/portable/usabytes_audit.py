@@ -41,7 +41,11 @@ under a PAL name. This tool says, for each such data name, whether that is harml
 size or section differ from PAL's object and that a PAL-compiled file names (`pal_readers` > 0), the names of the fallback report included. `--rows` lists residue
 names only, and a name that sits in a unit of docs/pal_fallback_units.json is not residue: M-164's `lbl_1_data_7C0` (the submode table, 200 entries of 0x2C bytes
 in USA against PAL's 201) was in the report as `data/unknown, bytes are not compared` and no listing of this tool showed it. The count on HEAD is printed on the last line;
-each row is a USA object under a PAL name that PAL code reads at another size or content: read them, none of them is triaged by the tool.
+each row is a USA object under a PAL name that PAL code reads at another size or content. Read rows are recorded in
+tools/portable/usabytes_triage.json ({module, name, usa_size, pal_size, verdict `harmless`|`held`, why}; round 900 judged all 60 rows of the 15 modules): `--differs`
+prints the unjudged rows and the `held` ones, `--all` the judged harmless ones too, `--no-triage` none as judged. An entry matches only the same two sizes, so a
+resized object comes back unjudged; a new PAL-side declaration or access behind an unchanged pair of sizes is NOT seen (re-read the row when a PAL file starts to use
+it). An entry of an audited module with no row is printed as stale. The default module is main_rel only: pass every module of build/GFZP01 for the whole list.
 `--pal-build` defaults to this tree's build/GFZP01 when it holds <module>/obj, else to the checkout a work copy was made from (its `orig` link points into it; read only).
 
 --out writes {tool_version, summary, members[], names[]} as JSON (every name, with the residue flag); stdout prints the per-member table
@@ -486,7 +490,7 @@ def run(modules, usa_build, pal_build, member_filter=None, ownership=None, fallb
                     hit = [d for d in pal_objs.index.get(name, ()) if gen and d[4] == int(gen[1], 16)]
                     if hit:
                         ps = {"sec": us["sec"], "addr": hit[0][4], "size": hit[0][3], "generated": True}
-                row = {"name": name, "member": f, "sec": u["sec"], "usa_addr": us["addr"], "size": u["size"],
+                row = {"name": name, "member": f, "module": m, "sec": u["sec"], "usa_addr": us["addr"], "size": u["size"],
                        "in_fallback_units": (m, name) in fb_names,
                        "pal_definer": is_pal_definer(m, name, own["defs"], owners, not_defined, asm_defs)}
                 if name in asm_defs and not (name in own["defs"] or name in owners):
@@ -555,7 +559,27 @@ def read_differs(names):
     return [r for r in names if not r.get("pal_definer") and r["verdict"] in ("size_differs", "bytes_differ", "section_differs", "no_pal_object") and r.get("pal_readers")]
 
 
-def table(rep, rows=False, unread=False, differs=False):
+def load_triage(path):
+    entries = json.loads(Path(path).read_text()) if Path(path).exists() else []
+    for e in entries:
+        missing = [k for k in ("module", "name", "usa_size", "pal_size", "verdict", "why") if e.get(k) in (None, "")]
+        if missing or e["verdict"] not in ("harmless", "held"):
+            raise SystemExit("usabytes_audit: %s: every entry needs module, name, usa_size, pal_size, why and verdict harmless|held: %s" % (path, e))
+    return entries
+
+
+def apply_triage(hits, entries, modules):
+    """([(row, entry or None)], stale entries): a row is judged only by an entry of the same module, name and both sizes"""
+    by_key = {(e["module"], e["name"], e["usa_size"], e["pal_size"]): e for e in entries}
+    out, used = [], set()
+    for r in hits:
+        key = (r["module"], r["name"], r.get("usa_size", r["size"]), r.get("pal_size", 0))
+        out.append((r, by_key.get(key)))
+        used.add(key)
+    return out, [e for k, e in by_key.items() if k not in used and e["module"] in modules]
+
+
+def table(rep, rows=False, unread=False, differs=False, triage=(), show_all=False):
     out = []
     s = rep["summary"]
     if s["pal_tree_missing_fragments"]:
@@ -583,10 +607,19 @@ def table(rep, rows=False, unread=False, differs=False):
     if differs:
         out.append("")
         hit = read_differs(rep["names"])
-        for r in hit:
+        judged, stale = apply_triage(hit, triage, s["modules"])
+        for r, e in judged:
+            if e and e["verdict"] == "harmless" and not show_all:
+                continue
             out.append("READ-DIFFERS %s %-28s %s usa 0x%X pal 0x%X readers %d %s%s" % (r["member"].split("/")[-1][:24], r["name"], r["verdict"], r.get("usa_size", r["size"]),
                        r.get("pal_size", 0), r["pal_readers"], ",".join(r["pal_reader_files"][:2]), "  (in a fallback unit)" if r.get("in_fallback_units") else ""))
-        out.append("read-differs: %d name(s) the PAL link takes from the USA member, that differ from PAL's object and that PAL-compiled files name" % len(hit))
+            if e:
+                out.append("    %s: %s" % (e["verdict"], e["why"]))
+        for e in stale:
+            out.append("stale triage entry (no row): %s %s" % (e["module"], e["name"]))
+        n = collections.Counter(e["verdict"] if e else "unjudged" for _r, e in judged)
+        out.append("read-differs: %d name(s) the PAL link takes from the USA member, that differ from PAL's object and that PAL-compiled files name; "
+                   "%d judged harmless, %d held, %d unjudged" % (len(hit), n["harmless"], n["held"], n["unjudged"]))
     return "\n".join(out)
 
 
@@ -730,6 +763,12 @@ def selftest():
         fails.append("read_differs: want a (in a fallback unit) and e (residue), got %s" % [r["name"] for r in read_differs(rows)])
     if [r["name"] for r in rows if r.get("residue") and r["verdict"] != "equal" and r["pal_readers"]] == [r["name"] for r in read_differs(rows)]:
         fails.append("read_differs: the residue-only listing (`--rows`) agrees with it, the in-fallback-unit case does not tell them apart")
+    # the triage: a row is judged only at the same module, name and both sizes; an entry with no row is stale, one of a module not audited is not
+    hit = [{"module": "m", "name": "a", "size": 4, "pal_size": 8}, {"module": "m", "name": "b", "size": 4, "pal_size": 12}, {"module": "n", "name": "a", "size": 4, "pal_size": 8}]
+    entry = lambda mod, name, pal: {"module": mod, "name": name, "usa_size": 4, "pal_size": pal, "verdict": "harmless", "why": "x"}
+    judged, stale = apply_triage(hit, [entry("m", "a", 8), entry("m", "b", 8), entry("m", "gone", 8), entry("o", "gone", 8)], ["m", "n"])
+    if [e is not None for _r, e in judged] != [True, False, False] or sorted(e["name"] for e in stale) != ["b", "gone"]:
+        fails.append("apply_triage: want row a of m judged only and b, gone stale; got %s / %s" % ([e is not None for _r, e in judged], [e["name"] for e in stale]))
     # the PAL object tree of a work copy is its origin's (the `orig` link), the tree's own comes first
     with tempfile.TemporaryDirectory() as tmp:
         main_t, copy_t = Path(tmp) / "main", Path(tmp) / "copy"
@@ -761,7 +800,7 @@ def selftest():
     if not is_pal_definer("main_rel", "lbl_1_bss_384C0", own_defs, own_owners, set(), got) or is_pal_definer("main_rel", "lbl_ext", own_defs, own_owners, set(), got):
         fails.append("is_pal_definer: a label defined by a PAL file is a definer, an extern-only label is not")
     print("usabytes_audit selftest: %d comparison cases (each also against the raw-bytes mutant), 3 target cases, shift runs, region delta, "
-          "stale and overlapping object lookup, PAL readers (word search and its substring mutant), `__asm__` label definers (class 42): %s" % (len(cases), "FAIL" if fails else "PASS"))
+          "stale and overlapping object lookup, PAL readers (word search and its substring mutant), `__asm__` label definers (class 42), the triage keys: %s" % (len(cases), "FAIL" if fails else "PASS"))
     for f in fails:
         print("  FAIL", f)
     return 1 if fails else 0
@@ -783,12 +822,15 @@ def main(argv):
     ap.add_argument("--pal-build", help="a build/GFZP01 that holds <module>/obj (default: this tree's, else the checkout a work copy was made from, read only)")
     ap.add_argument("--ownership", help="docs/pal_ownership_GFZP01.json (default)")
     ap.add_argument("--fallback-units", help="docs/pal_fallback_units.json (default)")
+    ap.add_argument("--all", action="store_true", help="with --differs: print the rows usabytes_triage.json judges harmless too")
+    ap.add_argument("--triage", default=str(HERE / "usabytes_triage.json"), help="judged --differs rows (default tools/portable/usabytes_triage.json)")
+    ap.add_argument("--no-triage", action="store_true", help="with --differs: treat every row as unjudged")
     a = ap.parse_args(argv[1:])
     a.pal_build = a.pal_build or str(find_pal_build(ROOT, a.module or ["main_rel"]) or ROOT / "build/GFZP01")
     rep = run(a.module or ["main_rel"], a.usa_build, a.pal_build, a.member, a.ownership, a.fallback_units)
     if a.out:
         Path(a.out).write_text(json.dumps(rep, indent=1, ensure_ascii=False) + "\n")
-    print(table(rep, a.rows, a.unread, a.differs))
+    print(table(rep, a.rows, a.unread, a.differs, [] if a.no_triage else load_triage(a.triage), a.all))
     return 0
 
 

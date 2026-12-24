@@ -1,4 +1,5 @@
 /* Retained Japan/PAL compiler inputs pending a verified whole-TU regional build. */
+#include "version.h"
 #include "types.h"
 #include "rel/main_rel/game_task.h"
 #include "game/main_rel/car_types.h"
@@ -224,6 +225,7 @@ void fn_1_1424E8(u32 unused, s32 arg1) {
 /* fzgx:end fn_1_1424E8 */
 
 /* fzgx:begin fn_1_142BDC noprologue */
+#include "version.h"
 #include "types.h"
 #include "rel/main_rel/game_task.h"
 #include "font.h"
@@ -381,7 +383,7 @@ void fn_1_142BDC(u32 arg0, u32 arg1, u32 arg2) {
         if (lbl_1_bss_3C30.unk_5 == 2) {
             if (t0 == 0) {
                 loc_18 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
-                v0 = 0x9730;
+                v0 = VERSION_SELECT(0x9730, 0x9730, 0x972f);
                 loc_18.flags = 6;
                 loc_18.image = v0;
                 fn_1_51678(&loc_18, v0, 0, 0, 116, 32);
@@ -390,7 +392,7 @@ void fn_1_142BDC(u32 arg0, u32 arg1, u32 arg2) {
                 loc_18.y = (224.0f);
                 fn_1_4F734(&loc_18);
                 loc_18 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
-                v2 = 0x9730;
+                v2 = VERSION_SELECT(0x9730, 0x9730, 0x972f);
                 loc_18.flags = 6;
                 loc_18.image = v2;
                 fn_1_51678(&loc_18, v2, 0, 32, 160, 32);
@@ -400,7 +402,7 @@ void fn_1_142BDC(u32 arg0, u32 arg1, u32 arg2) {
                 fn_1_4F734(&loc_18);
             } else {
                 loc_18 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
-                v4 = 0x9730;
+                v4 = VERSION_SELECT(0x9730, 0x9730, 0x972f);
                 loc_18.flags = 6;
                 loc_18.image = v4;
                 fn_1_51678(&loc_18, v4, 0, 64, 160, 32);
@@ -453,7 +455,7 @@ void fn_1_142BDC(u32 arg0, u32 arg1, u32 arg2) {
                        ((v18 >> 1) & 0x7F));
             fn_1_4F734((FontDrawPacket *)&loc_18);
             loc_18 = *(FontDrawPacket *)&lbl_1_rodata_26F8;
-            v23 = 0x9730;
+            v23 = VERSION_SELECT(0x9730, 0x9730, 0x972f);
             loc_18.image = v23;
             fn_1_51678((FontDrawPacket *)&loc_18, v23, 116, 0, 44, 32);
             v25 = (s32)(v6 + 26);
@@ -1225,14 +1227,14 @@ void fn_1_144A5C(const fn_1_144A5C_Args *args) {
     FontDrawPacket packet;
 
     packet = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
-    packet.image = 0x970C;
+    packet.image = VERSION_SELECT(0x970C, 0x970C, 0x970B);
     packet.x = args->x;
     packet.y = args->y;
     packet.z = 48.0f;
     fn_1_50A90(&packet, 0x28, 0x10, args->w0, args->h0);
     if (args->h0 > 0x38) {
         packet = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
-        packet.image = 0x970F;
+        packet.image = VERSION_SELECT(0x970F, 0x970F, 0x970E);
         packet.z = 46.0f;
         packet.flags = 10;
         packet.x = (args->x + 5);
@@ -1255,7 +1257,7 @@ void fn_1_144A5C(const fn_1_144A5C_Args *args) {
         fn_1_4F734(&packet);
     }
     packet = (*(FontDrawPacket *)&lbl_1_rodata_26F8);
-    packet.image = 0x970D;
+    packet.image = VERSION_SELECT(0x970D, 0x970D, 0x970C);
     packet.x = (args->x + (args->w0 - args->w1) / 2);
     packet.y = (args->y + (args->h0 - args->h1) / 2);
     packet.z = 55.0f;
@@ -1475,6 +1477,7 @@ void fn_1_146B5C(u32 unused, u8 *arg1) {
 /* fzgx:end fn_1_146B5C */
 
 /* fzgx:begin fn_1_147188 noprologue */
+#include "version.h"
 #include "types.h"
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/globals.h"
@@ -1580,7 +1583,7 @@ void fn_1_147188(s32 mode, const fn_1_147188_Row *row) {
         return;
     }
     packet = row->packet[2];
-    packet.image = 0x9907;
+    packet.image = VERSION_SELECT(0x9907, 0x9907, 0x9906);
     packet.x = (row->unk_6C + 0x8A);
     packet.y = (row->unk_64 + 3);
     packet.z = 41.0f;
@@ -1598,11 +1601,11 @@ void fn_1_147188(s32 mode, const fn_1_147188_Row *row) {
         show = lbl_1_bss_3C30.unk_8 > row->unk_4C;
     }
     if (show) {
-        packet.image = 0x971E;
+        packet.image = VERSION_SELECT(0x971E, 0x971E, 0x971D);
         fn_1_51564(0, 0, 0x18, 0x14, 2, 2);
         fn_1_5158C(&packet, packet.image, (row->unk_4C % 2), (row->unk_4C / 2));
     } else {
-        packet.image = 0x971F;
+        packet.image = VERSION_SELECT(0x971F, 0x971F, 0x971E);
         fn_1_51564(0, 0, 0x18, 0x14, 2, 2);
         fn_1_5158C(&packet, packet.image, (row->unk_20 % 2), (row->unk_20 / 2 % 2));
         if (lbl_1_bss_8E548 > 4) {
@@ -1624,6 +1627,7 @@ void fn_1_147188(s32 mode, const fn_1_147188_Row *row) {
 /* fzgx:end fn_1_147188 */
 
 /* fzgx:begin fn_1_147508 noprologue */
+#include "version.h"
 #include "types.h"
 #include "rel/main_rel/game_task.h"
 #include "font.h"
@@ -1870,7 +1874,7 @@ void fn_1_147508(s32 mode, fn_1_147508_Entry *entry) {
         s32 packetIY, packetIX;
         u32 packetImage;
         packet = entry->packet[1];
-        packetImage = 0x9724;
+        packetImage = VERSION_SELECT(0x9724, 0x9724, 0x9723);
         packetIX = entry->unk_74 + 126;
         packetIY = entry->unk_64 + 32;
         fn_1_147508_setPacket(&packet, packetImage, packetIX, packetIY);
@@ -2119,14 +2123,14 @@ void fn_1_148738(s32 mode, const fn_1_148738_Row *row) {
 
     if (fn_1_148738_mode_4_5_6_9_10(mode)) {
         packet = *(const FontDrawPacket *)fzgx_pool_rodata_58;
-        packet.image = 0x971D;
+        packet.image = VERSION_SELECT(0x971D, 0x971D, 0x971C);
         packet.x = x;
         packet.y = y;
         packet.z = 46.0f;
         fn_1_4F734(&packet);
         packet = *(const FontDrawPacket *)fzgx_pool_rodata_58;
-        packet.image = 0x970B;
-        packet.x = (x - 4) + (f32)row->unk_36 * (fn_1_48690(0x971D) - 2) / 100.0f;
+        packet.image = VERSION_SELECT(0x970B, 0x970B, 0x973E);
+        packet.x = (x - 4) + (f32)row->unk_36 * (fn_1_48690(VERSION_SELECT(0x971D, 0x971D, 0x971C)) - 2) / 100.0f;
         packet.y = (y - 10);
         packet.z = 45.0f;
         fn_1_4F734(&packet);
@@ -2135,6 +2139,7 @@ void fn_1_148738(s32 mode, const fn_1_148738_Row *row) {
 /* fzgx:end fn_1_148738 */
 
 /* fzgx:begin fn_1_1490FC noprologue */
+#include "version.h"
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sel_static_disp.h"
@@ -2188,13 +2193,13 @@ void fn_1_1490FC(s32 mode, fn_1_1490FC_Row *__restrict row) {
 
     if (mode == 3 && (n = row->unk_62) >= 1) {
         packet = *(const FontDrawPacket *)fzgx_pool_rodata_58;
-        packet.image = 0x9908;
+        packet.image = VERSION_SELECT(0x9908, 0x9908, 0x9907);
         packet.x = x;
         packet.y = y;
         packet.z = 46.0f;
         fn_1_4F734(&packet);
         packet = *(const FontDrawPacket *)fzgx_pool_rodata_58;
-        packet.image = 0x990C;
+        packet.image = VERSION_SELECT(0x990C, 0x990C, 0x990B);
         packet.x = (x + 11);
         packet.y = (y + 12);
         packet.z = 45.0f;

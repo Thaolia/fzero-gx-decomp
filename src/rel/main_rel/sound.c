@@ -382,7 +382,7 @@ void *fn_1_9FE74(u32 size) {
     void *result;
 
     lbl_1_bss_6EA9C.saved_heap = (u32)fn_80008E84(fn_1_44A4());
-    result = fn_1_45D0(lbl_801A6410, size, lbl_1_data_33F1C, SND_LINE(0x94, 0xb9));
+    result = fn_1_45D0(lbl_801A6410, size, lbl_1_data_33F1C, SND_LINE(VERSION_SELECT(0x94, 0x94, 0x92), 0xb9));
     fn_80008E84(lbl_1_bss_6EA9C.saved_heap);
     return result;
 }
@@ -392,7 +392,7 @@ void *fn_1_9FE74(u32 size) {
 // Initialize the sound resource and register it with the sound manager.
 void fn_1_9FEE8(void *arg) {
     lbl_1_bss_6EA9C.saved_heap = (u32)fn_80008E84(fn_1_44A4());
-    fn_1_46B4(lbl_801A6410, (void *)(arg), (const char *)(void *)(&lbl_1_data_33F1C), SND_LINE(0x9c, 0xc1));
+    fn_1_46B4(lbl_801A6410, (void *)(arg), (const char *)(void *)(&lbl_1_data_33F1C), SND_LINE(VERSION_SELECT(0x9c, 0x9c, 0x9a), 0xc1));
     fn_80008E84(lbl_1_bss_6EA9C.saved_heap);
 }
 /* fzgx:end fn_1_9FEE8 */

@@ -173,7 +173,9 @@ __declspec(section ".data") u32 lbl_16_data_830C0[176] __attribute__((aligned(4)
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_16_data_82F18.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".data") u32 lbl_16_data_83380[44] __attribute__((aligned(4))) = {0x00004A00, 0x00005400, 0x00003800, 0x00003E00, 0x00003700, 0x00005500, 0x00003000, 0x00003500, 0x00003A00, 0x00004000, 0x00004400, 0x00005000, 0x00003300, 0x00002E00, 0x00003100, 0x00004F00, 0x00003900, 0x00003D00, 0x00004C00, 0x00003F00, 0x00004800, 0x00005200, 0x00004500, 0x00005300, 0x00003C00, 0x00005600, 0x00004300, 0x00004200, 0x00003200, 0x00002F00, 0x00003400, 0x00003600, 0x00004D00, 0x00004600, 0x00004100, 0x00005100, 0x00004E00, 0x00004700, 0x00003B00, 0x00004B00, 0x00004900, 0x25732530, 0x32640000, 0x81F40000};
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on

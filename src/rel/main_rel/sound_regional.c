@@ -27,22 +27,27 @@ extern void *lbl_801A6410;
 extern void *fn_1_45D0(int heap, s32 size, const char *file, int line);
 
 /* fzgx:begin fn_1_A2D84 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A2D84(u32 arg0) {
     if (lbl_1_bss_6F1D8 == 0 && lbl_1_bss_6F1DC <= 0x2D) {
         fn_80067898(arg0);
     }
 }
+#endif
 /* fzgx:end fn_1_A2D84 */
 
 /* fzgx:begin fn_1_A2DC4 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_A2DC4(u32 arg0) {
     if (lbl_1_bss_6F1DC <= 0x2D) {
         fn_80067898(arg0);
     }
 }
+#endif
 /* fzgx:end fn_1_A2DC4 */
 
 /* fzgx:begin fn_1_A2E5C noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 
 typedef struct {
@@ -178,9 +183,11 @@ void fn_1_A2E5C(s32 arg0, s32 arg1) {
     }
 }
 #endif
+#endif
 /* fzgx:end fn_1_A2E5C */
 
 /* fzgx:begin fn_1_A31E4 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 
 extern const struct fn_1_A31E4_lbl_1_rodata_4540_pool {
@@ -374,9 +381,11 @@ void fn_1_A31E4(void) {
     }
 }
 #endif
+#endif
 /* fzgx:end fn_1_A31E4 */
 
 /* fzgx:begin fn_1_A358C noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sound.h"
@@ -458,9 +467,11 @@ void fn_1_A358C(s32 arg0) {
     }
 }
 #endif
+#endif
 /* fzgx:end fn_1_A358C */
 
 /* fzgx:begin fn_1_A3D5C noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "fzgx_ppcfp_expr.h"
 #include "dolphin/os/OSFastCast.h"
@@ -600,9 +611,11 @@ u8 fn_1_A3D5C(void *obj, s8 *pan, s8 *span, u8 *vol) {
     }
     return ret;
 }
+#endif
 /* fzgx:end fn_1_A3D5C */
 
 /* fzgx:begin fn_1_A47F4 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "fzgx_ppcfp_expr.h"
 #include "game/vec3.h"
@@ -731,9 +744,11 @@ void fn_1_A47F4(s32 index, u8 vol, u32 player, s8 *pitch, s8 *fine) {
     *pitch = (*pitch < -3) ? -3 : ((*pitch > 32) ? 32 : *pitch);
     *fine = (*fine < -64) ? -64 : ((*fine > 63) ? 63 : *fine);
 }
+#endif
 /* fzgx:end fn_1_A47F4 */
 
 /* fzgx:begin fn_1_A59AC noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/sound.h"
@@ -816,9 +831,11 @@ void fn_1_A59AC(void) {
     }
 }
 #endif
+#endif
 /* fzgx:end fn_1_A59AC */
 
 /* fzgx:begin fn_1_A5AA0 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "rel_module.h"
 #include "types.h"
 #include "rel/main_rel/sound.h"
@@ -941,4 +958,5 @@ void fn_1_A5AA0(const char *arg0, Fn1A5AA0Object *arg1) {
         OSPanic((const char *)SOUND_LINK_STR(p, 0x150), 0x69, (const char *)SOUND_LINK_STR(p, 0x190));
     }
 }
+#endif
 /* fzgx:end fn_1_A5AA0 */

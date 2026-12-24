@@ -13,7 +13,7 @@
 
 Run it from the repository root. Audits (TOOL names): stack stride evalorder overlay handle byteorder view copy
 decl hdr race rodata fnptr trunc lp64 blobword wordrec padview ptralloc rawoff blobstruct libembed localinit padptr
-numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase shadowpad ownerwide slotwalk idxext namedoff aliasarm uidx sentinel f64view nullres tblextent (the `*_audit.py`
+numconv extsize twin deadcopy protomatch rawgaps ptrwalk fmtargs idxunder threadsites regread heapbudget leakpair fpfuse staleobj viewshift cbview cbsize cbslot gxstore poolcap shortarr swapcover bitfield unionview initview textword textobj imgaddr stream ctxview sibview rawaddr rawbase shadowpad ownerwide slotwalk idxext namedoff aliasarm uidx sentinel f64view nullres tblextent flagbits (the `*_audit.py`
 scripts, each started with `--json`), gccsweep (`gccsweep.py`: the port's GCC warnings of every source, ranked; high/med rows and the rows
 triaged in `gccsweep_triage.json`, r760), linkcheck (`linkcheck.py`: the host link of the port's objects, without linking;
 its fingerprint also covers the port checkout's src/ and Makefile) and gccall (`gccall.sh`: the port's GCC on every
@@ -22,7 +22,7 @@ a string of the MWCC baseline reversed in a host object). sibview (class 44, r70
 `sibview_triage.json`) and rawaddr (class 46: a GameCube address folded from a constant expression and used as a pointer; HIGH/MED
 rows only, the INFO rows are listed by the tool itself) were wired in r710; rawbase (class 47, M-148: a raw offset >= 0x20 over a base
 expression nobody types; an open row is `med`, a row closed in `rawbase_triage.json` is `info`, class R-base-closed) in r720. slotwalk (class 45, M-147: a record walked as an array of pointer-wide slots whose host layout does not tile them; proved high, likely med, weak/triaged info) and idxext (class 49, M-149: a small literal that reaches the index of a smaller table; proved high, likely med, guarded/sentinel/triaged info) in r740. aliasarm (class 52, M-154, r770: the two arms of an `#ifdef __MWERKS__` pair that name one retail object, a host `#define`/extern against the MWCC arm's table or storage: another address, other content, another member on LP64, another element type; proved high, likely med, triaged info; scaffold/unused/weak/extent/decl rows are the tool's own `--all` listing) in r770.
-uidx (class 53, M-155: a 32-bit unsigned index that receives a negative value; a negative literal or a signed expression reaching an unsigned index node is high, the same through a member/global or inside `+ -` arithmetic is med, a node the function tests / a row of `uidx_triage.json` is info) in r770. alloczero (class 69), ptrmask (class 68), partinit (class 67), versionsize (M-168, `--scope all --retail`) and palextent (M-168) were wired in r19: their adapters mark a row of the tool's triage file `info` and `(triaged)` in the key message, so that removing the entry makes the row a NEW key (the baseline compares keys, not severities). deadcopy keeps one key per file for its SAFE rows (the
+uidx (class 53, M-155: a 32-bit unsigned index that receives a negative value; a negative literal or a signed expression reaching an unsigned index node is high, the same through a member/global or inside `+ -` arithmetic is med, a node the function tests / a row of `uidx_triage.json` is info) in r770. alloczero (class 69), ptrmask (class 68), partinit (class 67), versionsize (M-168, `--scope all --retail`) and palextent (M-168) were wired in r19: their adapters mark a row of the tool's triage file `info` and `(triaged)` in the key message, so that removing the entry makes the row a NEW key (the baseline compares keys, not severities); narrow, padcopy, fallbackdiff and usalabel (wired in r18) do the same since r900. deadcopy keeps one key per file for its SAFE rows (the
 dead groups are thousands). stream and ctxview are judged by their own triage files too (portcheck --audits all
 reads them through tools/portable/portaudits.py, with portcheck_known.json for their `likely` rows); their adapters
 live here. Nothing is edited. The subprocesses run at `nice 15`.
@@ -147,6 +147,7 @@ of earlier `--json` runs, also the `<tool>.out.json` files this tool leaves in i
 the scan to the given files run (`pos` in TOOLS); the findings are compared with the baseline keys of those
 files only (no "fixed" report, no cache).
 """
+import collections
 import hashlib
 import json
 import os
@@ -1080,7 +1081,7 @@ NOT_WIRED = {
                          "lp64 X-copy / X-retail and decl",
     "usabytes_audit.py": "run by hand (r16, residue of the USA fallback members): a comparison tool per data name (address, size, bytes, relocation "
                          "targets of the USA member against the PAL object), not a finding audit; needs the main tree's build/GFZP01 (--pal-build); `--differs` (r19, M-164) lists the "
-                         "names the PAL link takes from the USA member that differ from PAL's object and are read by PAL files (63 untriaged leads on HEAD, a listing, exit 0)",
+                         "names the PAL link takes from the USA member that differ from PAL's object and are read by PAL files (a listing, exit 0; judged rows in usabytes_triage.json: 60 over the 15 modules, 59 harmless, 1 held)",
     "fontpacket_audit.py": "run by hand (r20, class 71, M-173: a retail-size object handed to a function that copies a larger host record, FontDrawPacket 0x58 -> 0x68): "
                            "`python3 tools/portable/fontpacket_audit.py --regional` (139 s) or `--version GFZP01` (77 s); exits 1 while a high or med row is open (0 on HEAD, 13 judged in "
                            "fontpacket_triage.json: 11 harmless, 2 held); witness by selftest only (the pre-fix text pinned to 21e979d5); no adapter for auditall yet",
@@ -1104,6 +1105,8 @@ READS_OK = {
                                       "load_probe_build, export_tree, game_flags and selection, never its main",
     ("deadcopy", "gccone.sh"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
     ("usalabel", "gccone.sh"): "named in usalabel_audit.py's comments and error text only: it builds its include set itself, never runs the script",
+    ("flagbits", "gccone.sh"): "named in usalabel_audit.py's comments and error text only: flagbits_audit.py imports its host_flags, preprocess and token regexes, which never run the script",
+    ("flagbits", "usalabel_triage.json"): "usalabel_audit.py's own triage, read by its main only: flagbits_audit.py imports host_flags, preprocess and the token regexes",
     ("partinit", "padcopy_triage.json"): "reached by partinit_audit.py's --selftest only (it imports padcopy_audit to show that tool sees no row of M-161); a run of the audit never loads it",
     ("narrow", "gccone.sh"): "named in narrow_audit.py's comments and error text only: it compiles with the include set of gccone.sh itself, never runs it",
     ("deadcopy", "regcheck.py"): "started by deadcopy_audit.py's --fix gate only; auditall never passes --fix",
@@ -1312,26 +1315,30 @@ KEY_RULES.append(("splitcopy", r"^C-(?:alias|twin)$", r"\s*<-.*$", ""))
 # narrow / padcopy / fallbackdiff (classes 64-66, M-171 / M-169 / M-168, round 18): wired here, after TOOLS / DEPS / REGIONAL / ORDER / KEY_RULES exist.
 def ad_narrow(d):
     """narrow_audit.py (class 64, M-171): a pointer-width value (`uptr`/`sptr`/`long`/`size_t`) converted to a 32-bit or narrower integer without a cast, from GCC's
-    -Wconversion. key = N-<class>|file|function|`DEST OP EXPR` (the tool's own row key; a repeat of one statement in a function carries ` #2`). high / med / low as the tool
-    ranks the row (`value`: strong or weak evidence of an address; `index`: a pointer difference); a row of narrow_triage.json and the `offset` class (a constant by
-    construction) are info. Evidence (strong/weak, defs, later reads) is in the tool's --json only."""
-    return [F("N-" + r["cls"], r["file"], r["fn"], r["key"], "info" if r.get("triage") else r["rank"], r.get("line")) for r in d]
+    -Wconversion. key = N-<class>|file|function|`(rank) DEST OP EXPR` (the tool's own row key; a repeat of one statement in a function carries ` #2`). high / med / low as the
+    tool ranks the row (`value`: strong or weak evidence of an address; `index`: a pointer difference); a row of narrow_triage.json (`(triaged)` in the key) and the `offset`
+    class (a constant by construction) are info. Evidence (strong/weak, defs, later reads) is in the tool's --json only."""
+    out = []
+    for r in d:
+        rank = "triaged" if r.get("triage") else r["rank"]
+        out.append(F("N-" + r["cls"], r["file"], r["fn"], _tri_msg(rank, r["key"]), _TRI_SEV[rank], r.get("line")))
+    return out
 
 
 def ad_padcopy(d):
     """padcopy_audit.py (class 65, M-169): a whole-struct copy (assignment, or memcpy of sizeof) whose type has host-only padding (LP64 holes retail does not have) and
-    whose source is a local record, a by-value parameter or a call result that nothing writes whole. key = P-copy|file|function|`T`: `source` -> `destination`.
+    whose source is a local record, a by-value parameter or a call result that nothing writes whole. key = P-copy|file|function|`(rank) T`: `source` -> `destination`.
     high = the destination is a static object (directly, or through a pointer parameter that some caller feeds with a static), med = a pointer of unknown origin or a
-    parameter nobody feeds a static; low (memory behind a pointer of unknown origin) is info; a row of padcopy_triage.json is info. The tool exits 1 while a high or
-    med row is open (OK_RC)."""
+    parameter nobody feeds a static; low (memory behind a pointer of unknown origin) is info; a row of padcopy_triage.json is info, `(triaged)` in the key. The tool exits
+    1 while a high or med row is open (OK_RC)."""
     sev = {"high": "high", "med": "med", "low": "info", "triaged": "info"}
-    return [F("P-copy", r["file"], r["fn"], "`%s`: `%s` -> `%s`" % (r["T"], r["src"], r["dst"]), sev[r["rank"]], r.get("line")) for r in d]
+    return [F("P-copy", r["file"], r["fn"], _tri_msg(r["rank"], "`%s`: `%s` -> `%s`" % (r["T"], r["src"], r["dst"])), sev[r["rank"]], r.get("line")) for r in d]
 
 
 def ad_fallbackdiff(d):
     """fallbackdiff_audit.py (class 66, M-168): a source file behind a weak USA fallback unit that compiles to another host object for USA and for PAL. Only the rows the
     PAL link takes from the USA-built member count (scope `weak`; the thousands of `built-for-PAL` and `pal-listed` rows are the arm files and the PAL-defined names, info
-    in the tool and not rows here). key = FB-weak|file|symbol|...: high = open, info = covered by a PAL-compiled definition (fallbackdiff_known.json). FB-nocompile =
+    in the tool and not rows here). key = FB-weak|file|symbol|(high|triaged) ...: high = open, info = covered by a PAL-compiled definition (fallbackdiff_known.json). FB-nocompile =
     a file that does not compile for one of the versions (high: the port could not build it either)."""
     out = []
     for f in d["results"]:
@@ -1339,8 +1346,9 @@ def ad_fallbackdiff(d):
             if f["status"] == "nocompile":
                 out.append(F("FB-nocompile", f["file"], r["symbol"], "does not compile for USA or PAL <- %s" % r["cause"], "high"))
             elif r["scope"] == "weak":
-                out.append(F("FB-weak", f["file"], r["symbol"], "weak USA fallback symbol differs between the USA and the PAL host object <- %s%s" % (
-                    r["cause"], "; covered by " + r["covered_by"] if r.get("covered_by") else ""), "info" if r.get("covered_by") else "high"))
+                rank = "triaged" if r.get("covered_by") else "high"
+                out.append(F("FB-weak", f["file"], r["symbol"], _tri_msg(rank, "weak USA fallback symbol differs between the USA and the PAL host object", "%s%s" % (
+                    r["cause"], "; covered by " + r["covered_by"] if r.get("covered_by") else "")), _TRI_SEV[rank]))
     return out
 
 
@@ -1365,15 +1373,17 @@ for _t in ("narrow", "padcopy", "fallbackdiff"):
 def ad_usalabel(d):
     """usalabel_audit.py (class 63): a dtk address name of the USA build that a PAL fragment / PAL arm names in its host view, that PAL has no object of and that no file
     of the PAL compile set defines (the port needs a --defsym). high = a use with a proved PAL candidate (twin / shift), med = a use without one (value / unresolved);
-    decl-only rows (low) are not reported. key = U-label|file|name|message without the candidate (witness: KEY_RULES); a row of usalabel_triage.json is info.
+    decl-only rows (low) are not reported. key = U-label|file|name|(rank) message without the candidate (witness: KEY_RULES); a row of usalabel_triage.json is info,
+    `(triaged)` in the key.
     The tool exits 0 whatever the rows are."""
     out = []
     for r in d:
         if r["rank"] not in ("high", "med"):
             continue
-        sev = "info" if r.get("triaged") else r["rank"]
+        rank = "triaged" if r.get("triaged") else r["rank"]
         cand = ", ".join(c["name"] + ("+%#x" % c["addend_delta"] if c["addend_delta"] else "") for c in r["candidates"]) or "none"
-        out.append(F("U-label", "src/" + r["file"], r["name"], "USA label named in PAL host code <- PAL candidate %s (%s)" % (cand, r["verdict"]), sev, r.get("line")))
+        out.append(F("U-label", "src/" + r["file"], r["name"], _tri_msg(rank, "USA label named in PAL host code", "PAL candidate %s (%s)" % (cand, r["verdict"])),
+                     _TRI_SEV[rank], r.get("line")))
     return out
 
 
@@ -1393,17 +1403,18 @@ _KEY_RULES.append(({"usalabel"}, re.compile(r"^U-label$"), re.compile(r"\s*<-.*$
 KEY_RULES.append(("usalabel", r"^U-label$", r"\s*<-.*$", ""))
 
 # alloczero / ptrmask / partinit (classes 69 / 68 / 67, M-166 + M-170 / M-165 / M-161), round 19: wired here, after TOOLS / DEPS / REGIONAL / ORDER / KEY_RULES exist.
+# (narrow, padcopy, fallbackdiff and usalabel above take the same shape since r900.)
 # The three exit 1 while a high or med row is open and key their rows `file|function|expression`; their --json holds every row, triaged and low ones too. A row of the
 # tool's triage file is `info` AND carries `(triaged)` in its key message, an open row carries its rank (`(med)`): the baseline compares keys, not severities, so with the same
 # key a triage entry that is removed (or whose `key` stops matching), or a rank that rises, would stay "known" and the open row would never be NEW; with the marker it is a key
 # of its own and printed.
-_TRI_SEV = {"high": "high", "med": "med", "low": "low", "triaged": "info"}
+_TRI_SEV = {"high": "high", "med": "med", "low": "low", "info": "info", "triaged": "info"}
 
 
-def _tri_msg(rank, head, witness):
+def _tri_msg(rank, head, witness=None):
     """`head` is the finding, `witness` what the tool followed (after `<-`: KEY_RULES drops it from the key). The key carries the tool's rank of the row (`(med)`), or `(triaged)`
     when its triage file clears it: a row whose rank rises (a reader appears, a PAL file starts to reach past the host object) is then a NEW key, not the known one."""
-    return "(%s) %s <- %s" % (rank, head, witness)
+    return "(%s) %s" % (rank, head) + ("" if witness is None else " <- %s" % witness)
 
 
 def ad_alloczero(d):
@@ -1538,8 +1549,49 @@ _KEY_RULES.append(({"palextent"}, re.compile(r"^PE-"), re.compile(r"\s*<-.*$"), 
 KEY_RULES.append(("palextent", r"^PE-", r"\s*<-.*$", ""))
 
 # stream S-proved rows name the regional fragment the buffer comes from (`src/rel/title/operation_regional.c`): a generated-path witness, not part of the finding (r810)
+# flagbits (class 75, P5, round 900): wired here, after TOOLS / DEPS / ORDER / KEY_RULES exist, so that the whole audit is one hunk. Not REGIONAL: the tool reads
+# the PAL and JP compile sets itself.
+def ad_flagbits(d):
+    """flagbits_audit.py (class 75): a host caller of the PAL / JP build passes a constant to an argument whose bits that region numbers differently (the retail
+    twin callers pass other words, or the callee tests other bits). key = FB-arg|file|function|`(rank) VERSION callee argument N` (the constants are a witness:
+    KEY_RULES). high = the host passes USA's word, med = a word neither twin passes or an argument that is not resolved, low = region words missing / nothing to
+    compare; a row of flagbits_triage.json is info, `(triaged)` in the key. A version whose split is not there (build/<V>/config.json: `configure.py --version <V> &&
+    ninja build/<V>/config.json`, then configure GFZE01 again) is an FB-nobuild row, never zero rows. The tool exits 1 while a high or med row
+    is open and 3 when a version was not audited (OK_RC)."""
+    out = []
+    for r in d["rows"]:
+        tri = r.get("triaged")
+        out.append(F("FB-arg", r["file"], r["fn"], _tri_msg("triaged" if tri else r["rank"], "%s `%s` argument %d" % (r["version"], r["callee"], r["arg"] + 1),
+                                                            r["why"]), "info" if tri else r["rank"], r.get("line")))
+    for v in d.get("skipped", []):
+        out.append(F("FB-nobuild", "config/%s/config.yml" % v, "", "%s not audited: build/%s/config.json is missing" % (v, v), "low"))
+    return out
+
+
+TOOLS["flagbits"] = ("flagbits_audit.py", [], ad_flagbits, None)
+DEPS["flagbits"] = ["flagbits_triage.json", "version_manifest.py", "paltwin.py", "portflags.py", "portflags.json"]
+OK_RC["flagbits"] = (0, 1, 3)    # exit 1 while a high or med row is open, 3 when a version has no split
+ORDER.insert(ORDER.index("usalabel") + 1, "flagbits")
+_KEY_RULES.append(({"flagbits"}, re.compile(r"^FB-arg$"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("flagbits", r"^FB-arg$", r"\s*<-.*$", ""))
+
 _KEY_RULES.append(({"stream"}, re.compile(r"^S-"), re.compile(r"\s+src/rel/\S+_regional\.c"), ""))
 KEY_RULES.append(("stream", r"^S-", r"\s+src/rel/\S+_regional\.c", ""))
+
+# filecopy (class 76, M-177, r900): wired here in one hunk, after TOOLS / DEPS / REGIONAL / ORDER / KEY_RULES exist.
+def ad_filecopy(d):
+    """filecopy_audit.py (class 76): a fixed-size copy out of a file that does not look at the file's length. key = F-copy|file|function|`(rank) dest` <- copy(`source`,
+    `size`) (a pointer into an archive member or a loaded file) or F-read|file|function|`(rank) dest` <- reader(`file`, `size`) (a read whose size is not the file's
+    length); no line numbers. F-copy with a constant, parameter or mixed size is high, a data size med; F-read with a constant, parameter or mixed size is med, a data
+    size low; a size compared with the length is info; a row of filecopy_triage.json is info and `(triaged)` in the key."""
+    sev = {"high": "high", "med": "med", "low": "low", "info": "info"}
+    return [F(r["cls"], r["file"], r["fn"], "(%s) %s" % ("triaged" if r.get("triaged") else r["rank"], r["msg"]), sev[r["rank"]], r.get("line")) for r in d]
+
+
+TOOLS["filecopy"] = ("filecopy_audit.py", ["--all"], ad_filecopy, None)
+DEPS["filecopy"] = ["filecopy_triage.json"]
+REGIONAL.add("filecopy")
+ORDER.insert(ORDER.index("usalabel") + 1, "filecopy")
 
 # --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
 # (tool, class regex, file regex, severity or None, verdict, reason)
@@ -2367,7 +2419,8 @@ def migrate_baseline(table_out):
     raw = load_baseline(raw=True)
     keys, src, conflicts = canon_baseline(raw, MIGRATION)
     moved = {o: n for n, olds in src.items() for o in olds}
-    merged = {n: olds for n, olds in src.items() if len(olds) > 1 or sum(1 for o in raw if canon_key(MIGRATION.get(o, o)) == n) > 1}
+    into = collections.Counter(canon_key(MIGRATION.get(o, o)) for o in raw)      # counted once: per renamed key it was 732 x 10839 canon_key calls
+    merged = {n: olds for n, olds in src.items() if len(olds) > 1 or into[n] > 1}
     write_baseline_file(keys)
     if table_out:
         Path(table_out).write_text(json.dumps({

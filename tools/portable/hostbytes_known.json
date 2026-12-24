@@ -2,6 +2,886 @@
  "_doc": "hostbytes.py known rows: (file, object, member, kind) accepted with a verdict; `untriaged` = reported by the tool, not yet judged",
  "rows": [
   {
+   "file": "src/rel/customize/data/regional/lbl_3_rodata_288_jp.c",
+   "object": "lbl_3_rodata_288",
+   "member": "-[18]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/customize/data/regional/lbl_3_rodata_288_jp.c",
+   "object": "lbl_3_rodata_288",
+   "member": "-[42]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_68",
+   "member": "-[0]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_68",
+   "member": "-[10]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_68",
+   "member": "-[4]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_68",
+   "member": "-[6]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_68",
+   "member": "-[8]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_E0",
+   "member": "-[23]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_E0",
+   "member": "-[25]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_E0",
+   "member": "-[29]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_E0",
+   "member": "-[31]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_17_rodata_E0",
+   "member": "-[7]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_18_rodata_40",
+   "member": "-[2]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_18_rodata_40",
+   "member": "-[4]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/interview/data/regional/lbl_17_rodata_0_jp.c",
+   "object": "lbl_18_rodata_40",
+   "member": "-[6]",
+   "kind": "typing",
+   "verdict": "open",
+   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_0_jp.c",
+   "object": "lbl_1_rodata_70",
+   "member": "-[0]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_0_jp.c",
+   "object": "lbl_1_rodata_70",
+   "member": "-[10]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_0_jp.c",
+   "object": "lbl_1_rodata_70",
+   "member": "-[1]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_0_jp.c",
+   "object": "lbl_1_rodata_70",
+   "member": "-[2]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_0_jp.c",
+   "object": "lbl_1_rodata_70",
+   "member": "-[3]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_0_jp.c",
+   "object": "lbl_1_rodata_70",
+   "member": "-[4]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_0_jp.c",
+   "object": "lbl_1_rodata_70",
+   "member": "-[5]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_0_jp.c",
+   "object": "lbl_1_rodata_70",
+   "member": "-[6]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_0_jp.c",
+   "object": "lbl_1_rodata_70",
+   "member": "-[7]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_200",
+   "member": "v_230[2]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_230",
+   "member": "-[28]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_230",
+   "member": "-[29]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_230",
+   "member": "-[2]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_230",
+   "member": "-[38]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_230",
+   "member": "-[42]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_230",
+   "member": "-[4]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[10]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[11]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[12]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[14]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[16]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[17]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[18]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[22]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[23]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[28]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[30]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[4]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[5]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_160_jp.c",
+   "object": "lbl_1_rodata_2E0",
+   "member": "-[8]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_83C0_jp.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[29]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_83C0_jp.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[63]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_83C0_jp.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[83]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_83C0_jp.c",
+   "object": "lbl_1_rodata_83C0",
+   "member": "-[85]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_8D78_jp.c",
+   "object": "lbl_1_rodata_8DD8",
+   "member": "-",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[11]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[13]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[14]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[17]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[19]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[1]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[20]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[22]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[26]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[32]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[34]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[37]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[38]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[44]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[45]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[46]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[48]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[49]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[50]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[51]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[52]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[53]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[54]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[55]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[56]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[57]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[58]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[59]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[60]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[61]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[62]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[63]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[64]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[65]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[66]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[67]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[68]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[69]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[70]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[71]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[72]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[73]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[74]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[8]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_99D8_jp.c",
+   "object": "lbl_1_rodata_99D8",
+   "member": "-[9]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_D5B8_jp.c",
+   "object": "lbl_1_rodata_D8C8",
+   "member": "-[18]",
+   "kind": "bytes",
+   "verdict": "accepted",
+   "why": "the host array keeps USA's layout for the USA text of ranking.c that the port runs for JP (retail JP lacks the 5 / -5 pair; its fn_1_157358 reads the same 700 / 150 at 0x48 / 0x4C)",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_data_820_palonly.c",
+   "object": "lbl_1_data_7C0",
+   "member": "[44].f20",
+   "kind": "reloc",
+   "verdict": "accepted",
+   "why": "SMD_GAME_PILOTPOINT f20: retail names the PAL stub by its PAL address (fn_1_3E83C, one blr); the host defines the same stub under its USA name fn_1_3E628 (game_pal32k_regional.c), nothing defines the PAL-address name on the host"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/lbl_1_data_820_palonly.c",
+   "object": "lbl_1_data_7C0",
+   "member": "[44].f28",
+   "kind": "reloc",
+   "verdict": "accepted",
+   "why": "SMD_GAME_PILOTPOINT f28: retail fn_1_3E880 (one blr), host fn_1_3E66C, see f20"
+  },
+  {
    "file": "src/rel/main_rel/data/regional/lbl_1_rodata_4E38_palonly.c",
    "object": "lbl_1_rodata_5074",
    "member": "m14[11]",
@@ -370,6 +1250,24 @@
    "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it) (and, for the four words that are no float, a word that is not a plausible float inside an f32 table (the low half of a double: 0x9999999A = the 0.1 mantissa, or a power-of-two with a zero low word): same family as the lfd rows, typed by the USA header)"
   },
   {
+   "file": "src/rel/main_rel/data/regional/rod9828_pal51_g2.c",
+   "object": "lbl_1_rodata_CF40",
+   "member": "-[53]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
+   "file": "src/rel/main_rel/data/regional/rod9828_pal51_g2.c",
+   "object": "lbl_1_rodata_CF70",
+   "member": "-[41]",
+   "kind": "typing",
+   "verdict": "accepted",
+   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "version": "GFZJ01"
+  },
+  {
    "file": "src/rel/option/regional/lbl_4_rodata_0_palonly.c",
    "object": "lbl_4_rodata_4C",
    "member": "-[3]",
@@ -648,22 +1546,6 @@
    "kind": "typing",
    "verdict": "open",
    "why": "the PAL text reads this word pair with lfd and the object types it as two 4-byte words (a natural f64 member cannot sit there: the object base or the member offset is 4 mod 8, or a header types the whole table f32): a host read as a double sees the halves swapped. Not judged: the host consumer decides (check how the port reads it)"
-  },
-  {
-   "file": "src/rel/main_rel/data/regional/lbl_1_data_820_palonly.c",
-   "object": "lbl_1_data_7C0",
-   "member": "[44].f20",
-   "kind": "reloc",
-   "verdict": "accepted",
-   "why": "SMD_GAME_PILOTPOINT f20: retail names the PAL stub by its PAL address (fn_1_3E83C, one blr); the host defines the same stub under its USA name fn_1_3E628 (game_pal32k_regional.c), nothing defines the PAL-address name on the host"
-  },
-  {
-   "file": "src/rel/main_rel/data/regional/lbl_1_data_820_palonly.c",
-   "object": "lbl_1_data_7C0",
-   "member": "[44].f28",
-   "kind": "reloc",
-   "verdict": "accepted",
-   "why": "SMD_GAME_PILOTPOINT f28: retail fn_1_3E880 (one blr), host fn_1_3E66C, see f20"
   }
  ]
 }

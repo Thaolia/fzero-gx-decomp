@@ -1,0 +1,119 @@
+[
+ {
+  "version": "GFZP01",
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_23524",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_3_23524 from rel/customize/toolkit_b_pal_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x24000000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_255DC",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_3_255DC from rel/customize/toolkit_b_pal_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x24000000, 0x24080000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_286BC",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_3_286BC from rel/customize/toolkit_b_pal_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x24000000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_29508",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_3_29508 from rel/customize/toolkit_b_pal_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x24080000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_29C94",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_3_29C94 from rel/customize/toolkit_b_pal_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x24000000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_2B268",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_3_2B268 from rel/customize/toolkit_b_pal_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x24000000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_2BFB4",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_3_2BFB4 from rel/customize/toolkit_b_pal_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x0, 0x24000000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "fn_3_2C164",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_3_2C164 from rel/customize/toolkit_b_pal_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x24000000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/option/_prolog_c.c",
+  "fn": "fn_4_AC58",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_4_AC58 from rel/option/regional/_prolog_c.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x0, 0x24000000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/profile/profile.c",
+  "fn": "fn_16_4E90",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_16_4E90 from rel/profile/profile_pal_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x24000000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/sel/sel_b.c",
+  "fn": "fn_10_E45C",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_10_E45C from rel/sel/sel_b_pal43k_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x0, 0x24000000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/sel/sel_b.c",
+  "fn": "fn_10_F57C",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_10_F57C from rel/sel/sel_b_pal43k_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x4000000, 0x24000000, 0x24200000, 0x24400000}; this copy's USA word never runs (round 900, L1)"
+ },
+ {
+  "version": "GFZP01",
+  "file": "src/rel/sel/sel_b.c",
+  "fn": "fn_10_10168",
+  "callee": "fn_1_13ABA8",
+  "arg": 0,
+  "rank": "low",
+  "why": "copy not linked: the port's game_archive.py takes fn_10_10168 from rel/sel/sel_b_pal43k_regional.c (the unit that owns the symbol, else a regional fragment), which passes retail PAL's words {0x24000000, 0x24040000}; this copy's USA word never runs (round 900, L1)"
+ }
+]

@@ -316,7 +316,9 @@ __declspec(section ".rodata") const f32 lbl_8_rodata_44 __attribute__((aligned(4
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_8_rodata_0.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".rodata") const u32 lbl_8_rodata_48[16] __attribute__((aligned(8))) = {0xFFFFFFFE, 0x00000000, 0xFFFFFFFE, 0x00000000, 0x00008E00, 0x06000063, 0x00008E01, 0x06000100, 0x00008E03, 0x0A0000F0, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000, 0xFFFFFFFF, 0x00000000};
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -340,7 +342,9 @@ __declspec(section ".rodata") const f32 lbl_8_rodata_A0 __attribute__((aligned(8
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_8_rodata_0.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".rodata") const char lbl_8_rodata_A4[12] __attribute__((aligned(4))) = "C4\000\000\377\377\377\377C\372";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -436,7 +440,9 @@ __declspec(section ".rodata") const f32 lbl_8_rodata_154 __attribute__((aligned(
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_8_rodata_0.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".rodata") const char lbl_8_rodata_15C[8] __attribute__((aligned(8))) = "C\202";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -874,7 +880,9 @@ __declspec(section ".rodata") const f64 lbl_8_rodata_360 __attribute__((aligned(
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_8_rodata_0.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".rodata") void *const lbl_8_rodata_368[40] __attribute__((aligned(8))) = {(void *)lbl_8_data_A0C4, (void *)lbl_8_data_A174, (void *)lbl_8_data_A178, (void *)lbl_8_data_A17C, (void *)lbl_8_data_A180, (void *)lbl_8_data_A184, (void *)0xFFFFFF00, 0, (void *)0x408EE800, 0, (void *)0x4088D800, 0, (void *)0x402E0000, 0, (void *)0x408E7800, 0, 0, 0, (void *)0x40740000, 0, (void *)0x40840000, 0, (void *)0x3FF00000, 0, (void *)0x40886000, 0, (void *)0x408EF000, 0, (void *)0x3F000000, (void *)0x43700000, 0, (void *)0x3F800000, (void *)0x3F555555, (void *)0x40A00000, (void *)0x437F0000, (void *)0x41A00000, (void *)0x409C2000, 0, (void *)0x43300000, (void *)0x80000000}; // fzgx-allow: A1,A2 data words of the retail JP object, not addresses
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -1072,7 +1080,9 @@ __declspec(section ".rodata") const f64 lbl_8_rodata_B40 __attribute__((aligned(
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_8_rodata_0.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".rodata") const char lbl_8_rodata_B48[8] __attribute__((aligned(8))) = "A!\231\232";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
@@ -1204,7 +1214,9 @@ __declspec(section ".rodata") const f32 lbl_8_rodata_BE4 __attribute__((aligned(
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_8_rodata_0.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".rodata") const char lbl_8_rodata_BE8[8] __attribute__((aligned(8))) = "C\275";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on

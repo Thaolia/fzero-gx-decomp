@@ -304,7 +304,9 @@ __declspec(section ".rodata") const f32 lbl_16_rodata_128 __attribute__((aligned
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on
+#ifdef __MWERKS__   /* r900: the host takes lbl_16_rodata_0.c (same retail bytes, in the types the USA code reads) */
 __declspec(section ".rodata") const char lbl_16_rodata_12C[8] __attribute__((aligned(8))) = "C\264";
+#endif
 #pragma explicit_zero_data reset
 
 #pragma explicit_zero_data on

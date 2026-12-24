@@ -1,4 +1,5 @@
 /* Previously matched Japan/PAL fragments retained until memcard.c matches those releases as one TU. */
+#include "version.h"
 #include "types.h"
 /* a block compiled without this prologue (noprologue) keeps its own libc declarations; the whole file takes the prologue's */
 #ifndef __MWERKS__
@@ -673,10 +674,10 @@ extern u8 lbl_1_bss_7ABCC[84];
 void fn_1_C2454(void) {
     u8 *state = &lbl_1_bss_716C0 + 0x10000;
 
-    FZGX_RUN(state[-0x6b04], lbl_1_bss_7ABBC[0]) = 0;
-    FZGX_RUN(state[-0x6afc], lbl_1_bss_7ABC4) = 0;
+    FZGX_RUN(state[-VERSION_SELECT(0x6b04, 0x6b04, 0x6b38)], lbl_1_bss_7ABBC[0]) = 0;
+    FZGX_RUN(state[-VERSION_SELECT(0x6afc, 0x6afc, 0x6b30)], lbl_1_bss_7ABC4) = 0;
     fn_1_C36EC();
-    FZGX_RUN(*(u32 *)(state - 0x6af8), lbl_1_bss_7ABC8) = 3;
-    FZGX_RUN(state[-0x6af4], lbl_1_bss_7ABCC[0]) = 0;
+    FZGX_RUN(*(u32 *)(state - VERSION_SELECT(0x6af8, 0x6af8, 0x6b2c)), lbl_1_bss_7ABC8) = 3;
+    FZGX_RUN(state[-VERSION_SELECT(0x6af4, 0x6af4, 0x6b28)], lbl_1_bss_7ABCC[0]) = 0;
 }
 /* fzgx:end fn_1_C2454 */

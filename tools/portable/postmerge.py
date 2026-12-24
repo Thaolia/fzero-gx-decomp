@@ -27,6 +27,7 @@ caches such as pal_ownership --defs's linkcheck_cache, `build/`) are not watched
   pal_ownership_pal     pal_ownership.py --version GFZP01 --defs --check docs/pal_ownership_GFZP01.json   (SKIP without the port checkout)
   pal_ownership_jp      pal_ownership.py --version GFZJ01 --check docs/pal_ownership_GFZJ01.json
   mkworkcopy_selftest   mkworkcopy.sh --selftest
+  regcheck_selftest     regcheck.py --selftest                                               (which objects HEAD builds; MWCC, scratch under $TMPDIR)
   pal_ownership_selftest pal_ownership.py --selftest
   examples_selftest     asmcheck_examples/run_examples.py --selftest                         (the examples.d loader, --split, the two-agent merge)
   integrate_selftest    integrate_patches.py --selftest                                      (--fuzz fallback, conflicts, rollback)
@@ -80,6 +81,7 @@ def steps(root, data, quick):
              need_port=True),
         Step("pal_ownership_jp", [PY, t + "pal_ownership.py", "--version", "GFZJ01", "--check", "docs/pal_ownership_GFZJ01.json"]),
         Step("mkworkcopy_selftest", ["bash", t + "mkworkcopy.sh", "--selftest"]),
+        Step("regcheck_selftest", [PY, t + "regcheck.py", "--selftest"]),
         Step("pal_ownership_selftest", [PY, t + "pal_ownership.py", "--selftest"]),
         Step("examples_selftest", [PY, t + "asmcheck_examples/run_examples.py", "--selftest"]),
         Step("integrate_selftest", [PY, t + "integrate_patches.py", "--selftest"]),
@@ -91,7 +93,8 @@ def steps(root, data, quick):
 HELP_STEP = "help_rc0"
 NAMES = [
     "paltwin_selftest", "asmcheck_ppc_selftest", "asmcheck_examples", "lint", "wiring", "portflags", "triagecheck", "pal_differs",
-    "pal_ownership_pal", "pal_ownership_jp", "mkworkcopy_selftest", "pal_ownership_selftest", "examples_selftest", "integrate_selftest",
+    "pal_ownership_pal", "pal_ownership_jp", "mkworkcopy_selftest", "regcheck_selftest", "pal_ownership_selftest", "examples_selftest",
+    "integrate_selftest",
     "witness_selftest", "fnharness_selftest", HELP_STEP,
 ]
 

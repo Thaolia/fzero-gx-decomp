@@ -8,6 +8,9 @@
 # block carries its own prologue): it is compiled as the fragment units of config/GFZE01/regional_fragments.json
 # (tools/portable/regunits.py), the way the build does, for the given version or, without --version, for
 # both GFZP01 and GFZJ01. Errors then point into the generated unit (named in the FAIL line), not the TU.
+# A whole-file fragment (src/**/data/regional/*.c, *_jp*.c, ...) or a `compile_source` file is, without --version, compiled for the
+# versions that build it (and GFZE01 when units.json does): the label then ends in [GFZP01] / [GFZJ01] (regioncc.py --versions-of).
+# Every PAL/JP file at once, both compilers: python3 tools/portable/regioncc.py.
 # --whole: a *_regional.c file is compiled as ONE translation unit, the file itself, the way the Switch port compiles it (default versions
 # GFZP01 and GFZJ01 as above); the fragment mode misses errors that come from the blocks sharing one prologue.
 # GCC_WARN=1 (environment): instead of -w, enable the host-bug warning set (GCC_WARN_FLAGS below:
@@ -27,7 +30,7 @@ declare -A FLS
 GCC_ID=
 while [ $# -gt 0 ]; do
   case "$1" in
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;   # r10
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;   # r10
     --undefined) UNDEF=.; shift ;;
     --whole) WHOLE=1; shift ;;
     --warn) W="-Wint-to-pointer-cast -Wpointer-to-int-cast -Wincompatible-pointer-types -Wint-conversion"; shift ;;
@@ -71,9 +74,9 @@ cc() { # cc VERSION SRC LABEL
       [ -n "$fk" ] && printf '%s' "${FLS[$ver]}" > "$fk"
     fi
   fi
-  if [ -n "$C" ] && [ "$src" = "$D/$label" ]; then
+  if [ -n "$C" ] && [ "$src" = "$D/${label% \[*\]}" ]; then
     [ -n "$GCC_ID" ] || GCC_ID=$("$G/aarch64-none-elf-gcc" --version | head -1; "$G/aarch64-none-elf-nm" --version | head -1)
-    key=$(printf '%s\n' "$GCC_ID" "$ver" "$W" "$PAT" "$UNDEF" "${FLS[$ver]}" "$D" "$src" | sha1sum | cut -c1-40)
+    key=$(printf '%s\n' "$GCC_ID" "$ver" "$W" "$PAT" "$UNDEF" "${FLS[$ver]}" "$D" "$src" "$label" | sha1sum | cut -c1-40)
     if [ -f "$C/$key.out" ] && [ -f "$C/$key.dep" ] && sha1sum -c --quiet "$C/$key.dep" >/dev/null 2>&1; then
       cat "$C/$key.out"; return
     fi
@@ -96,7 +99,21 @@ for f in "$@"; do
           cc "$ver" "$u" "$f [$ver $(basename "$u")]"
         done
       done ;;
-    *) cc "${V:-GFZE01}" "$D/$f" "$f" ;;
+    *)
+      vers=${V:-GFZE01}
+      # without --version a file the fragments name is compiled with its versions' defines (r900: a *_jp.c file was compiled
+      # as GFZE01, so its OK said nothing about the only version that builds it)
+      if [ -z "$V" ] && grep -qF "\"${f#src/}\"" "$D/config/GFZE01/regional_fragments.json" 2>/dev/null; then
+        vers=
+        for ver in $(python3 "$S/regioncc.py" --versions-of "$f"); do
+          if [ "$ver" = GFZE01 ] || [ -f "$D/build/$ver/include/sdk_addresses.h" ]; then vers="$vers $ver"
+          else echo "NOTE $f: not compiled for $ver (configure.py --version $ver has not run here)"; fi
+        done
+        [ -n "$vers" ] || { echo "NOTE $f: compiled with GFZE01's defines instead"; vers=GFZE01; }
+      fi
+      for ver in $vers; do
+        if [ "$ver" = GFZE01 ]; then cc "$ver" "$D/$f" "$f"; else cc "$ver" "$D/$f" "$f [$ver]"; fi
+      done ;;
   esac
 done
 rm -rf "$E"; exit $rc

@@ -32,6 +32,7 @@ f32 lbl_1_data_3EF30[24] = {
 };
 
 /* fzgx:begin fn_1_FC4E0 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/customize/customize_slot.h"
 #include "rel/main_rel/globals.h"
@@ -57,9 +58,11 @@ void fn_1_FC4E0(void *arg0, int arg1) {
         fn_80008BEC(arg0, 0, (arg1 & 0xff) * sizeof(CustomizeMachineSlot));
     }
 }
+#endif
 /* fzgx:end fn_1_FC4E0 */
 
 /* fzgx:begin fn_1_FC51C noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -114,9 +117,11 @@ void fn_1_FC51C(void) {
                 0, 0, GX_ANISO_1);
 }
 #pragma opt_common_subs reset
+#endif
 /* fzgx:end fn_1_FC51C */
 
 /* fzgx:begin fn_1_FC60C noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -173,9 +178,11 @@ void fn_1_FC60C(void) {
     GXInitTexObjLOD((GXTexObj *)tex, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, 0, 0, GX_ANISO_1);
     DCFlushRange(buf, size);
 }
+#endif
 /* fzgx:end fn_1_FC60C */
 
 /* fzgx:begin fn_1_FCF50 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -199,9 +206,11 @@ int fn_1_FCF50(void) {
     fn_1_FCA10();
     return 1;
 }
+#endif
 /* fzgx:end fn_1_FCF50 */
 
 /* fzgx:begin fn_1_FCF74 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -224,9 +233,11 @@ extern void fn_1_7F230(void *, s32, f32);
 void fn_1_FCF74(void) {
     fn_80008BEC(&lbl_1_data_3EFB0, 0, 4);
 }
+#endif
 /* fzgx:end fn_1_FCF74 */
 
 /* fzgx:begin fn_1_FD1D4 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -287,9 +298,11 @@ void fn_1_FD1D4(fn_1_FD1D4_Fn1FD27CArg0 *arg0, fn_1_FD1D4_Fn1FD27CArg1 *arg1) {
         fn_1_563B8(result);
     }
 }
+#endif
 /* fzgx:end fn_1_FD1D4 */
 
 /* fzgx:begin fn_1_FD27C noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -340,9 +353,11 @@ void fn_1_FD27C(fn_1_FD27C_Fn1FD27CArg0 *arg0, fn_1_FD27C_Fn1FD27CArg1 *arg1) {
         fn_1_563B8(result);
     }
 }
+#endif
 /* fzgx:end fn_1_FD27C */
 
 /* fzgx:begin fn_1_FD324 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -381,9 +396,11 @@ int fn_1_FD324(void *arg0) {
 	}
 	return 1;
 }
+#endif
 /* fzgx:end fn_1_FD324 */
 
 /* fzgx:begin fn_1_FD388 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -406,9 +423,11 @@ extern void fn_1_7F230(void *, s32, f32);
 void fn_1_FD388(void *arg0, f32 arg1) {
     fn_1_FD3A8(arg0, arg1);
 }
+#endif
 /* fzgx:end fn_1_FD388 */
 
 /* fzgx:begin fn_1_FD844 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/customize/customize_slot.h"
 #include "layout_check.h"
@@ -672,9 +691,11 @@ int fn_1_FD844(FD844_Src *src, FD844_Ctx *ctx) {
     }
     return 1;
 }
+#endif
 /* fzgx:end fn_1_FD844 */
 
 /* fzgx:begin fn_1_FDB40 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -727,9 +748,11 @@ s32 fn_1_FDB40(void **arg0) {
     }
     return 1;
 }
+#endif
 /* fzgx:end fn_1_FDB40 */
 
 /* fzgx:begin fn_1_FDC00 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -812,9 +835,11 @@ v0 = *(u8 **)(v0 + (uptr)&((Car *)0)->lods[0].models);
         }
     }
 }
+#endif
 /* fzgx:end fn_1_FDC00 */
 
 /* fzgx:begin fn_1_FDEC8 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -893,9 +918,11 @@ void fn_1_FDEC8(fn_1_FDEC8_Racer **arg0, fn_1_FDEC8_Scene *scene) {
     lbl_8006DBAC(mtx);
     fn_80072558();
 }
+#endif
 /* fzgx:end fn_1_FDEC8 */
 
 /* fzgx:begin fn_1_FE014 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef signed short s16;
 #include "types.h"
 #include "game/main_rel/car_types.h"
@@ -1049,9 +1076,11 @@ cas_draw_nested(ref, ctx);
 }
 }
 }
+#endif
 /* fzgx:end fn_1_FE014 */
 
 /* fzgx:begin fn_1_FE5C4 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "rel/main_rel/globals.h"
 #include "rel/main_rel/bg_cas.h"
@@ -1080,4 +1109,5 @@ void fn_1_FE5C4(u8 arg0, uptr arg1, uptr arg2, u8 arg3) {
     BG_CAS_STATE.unk_8 = (void *)arg2;
     BG_CAS_STATE.unk_C = (u8 *)arg1;
 }
+#endif
 /* fzgx:end fn_1_FE5C4 */

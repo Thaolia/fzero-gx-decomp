@@ -343,6 +343,7 @@ extern void fn_1_495B0(u32 value);
 extern void fn_1_49590(f32 value);
 #include "font_color.h"
 #include "rel/main_rel/game_mode.h"
+#include "version.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
@@ -2059,10 +2060,10 @@ void fn_1_EB080(int mode) {
     }
 
     if (mode == 11) {
-        GHOST_DATA(state[0x1e0 / 4], lbl_1_data_3E538) = GHOST_DATA(state[0x1d4 / 4], lbl_1_data_3E52C);
+        GHOST_DATA(state[VERSION_SELECT(0x1e0, 0x1e0, 0x1b4) / 4], lbl_1_data_3E538) = GHOST_DATA(state[VERSION_SELECT(0x1d4, 0x1d4, 0x1a8) / 4], lbl_1_data_3E52C);
     }
 
-    GHOST_DATA(state[0x1d8 / 4], lbl_1_data_3E530) = mode;
+    GHOST_DATA(state[VERSION_SELECT(0x1d8, 0x1d8, 0x1ac) / 4], lbl_1_data_3E530) = mode;
 }
 /* fzgx:end fn_1_EB080 */
 
@@ -2547,7 +2548,7 @@ void fn_1_EB330(void) {
 
     for (i = 0; i < 0x7f; i++, entry++) {
         if (*entry != 0) {
-            fn_1_46B4(lbl_801A6410[0], (void *)*entry, (const char *)lbl_1_data_3E62C, 0x626);
+            fn_1_46B4(lbl_801A6410[0], (void *)*entry, (const char *)lbl_1_data_3E62C, VERSION_SELECT(0x626, 0x626, 0x60b));
         }
     }
 
@@ -2762,17 +2763,17 @@ s32 fn_1_EB4BC(void) {
 			fn_80008BA8(&fn_1_EB4BC__fzgx_obj_lbl_1_bss_7B1AC[i], src, 0x28);
 
 			if ((*((i) + fn_1_EB4BC__fzgx_obj_lbl_1_bss_7C584)) != 0) {
-				fn_1_46B4(lbl_801A6410[0], (void *)(*((i) + fn_1_EB4BC__fzgx_obj_lbl_1_bss_7C584)), "ghost.c", 0x67c);
+				fn_1_46B4(lbl_801A6410[0], (void *)(*((i) + fn_1_EB4BC__fzgx_obj_lbl_1_bss_7C584)), "ghost.c", VERSION_SELECT(0x67c, 0x67c, 0x661));
 			}
 
-			buf = (void *)fn_1_4630(lbl_801A6410[0], 0x3e80, "ghost.c", 0x67e);
+			buf = (void *)fn_1_4630(lbl_801A6410[0], 0x3e80, "ghost.c", VERSION_SELECT(0x67e, 0x67e, 0x663));
 			fn_80008BA8(buf, (u8*)src + 0x28, 0x3e80);
-			fn_1_46B4(lbl_801A6410[0], (void *)lbl_1_bss_77380[0][i].info, "ghost.c", 0x682);
+			fn_1_46B4(lbl_801A6410[0], (void *)lbl_1_bss_77380[0][i].info, "ghost.c", VERSION_SELECT(0x682, 0x682, 0x667));
 			lbl_1_bss_77380[0][i].info = 0;
 
-			fn_1_EB4BC__fzgx_obj_lbl_1_bss_7C584[i] = (void *)fn_1_4630(lbl_801A6410[0], 0x3e80, "ghost.c", 0x685);
+			fn_1_EB4BC__fzgx_obj_lbl_1_bss_7C584[i] = (void *)fn_1_4630(lbl_801A6410[0], 0x3e80, "ghost.c", VERSION_SELECT(0x685, 0x685, 0x66a));
 			fn_80008BA8((*((i) + fn_1_EB4BC__fzgx_obj_lbl_1_bss_7C584)), buf, 0x3e80);
-			fn_1_46B4(lbl_801A6410[0], (void *)buf, "ghost.c", 0x689);
+			fn_1_46B4(lbl_801A6410[0], (void *)buf, "ghost.c", VERSION_SELECT(0x689, 0x689, 0x66e));
 		} else {
 			fn_80008BEC(&fn_1_EB4BC__fzgx_obj_lbl_1_bss_7B1AC[i], 0, 0x28);
 			fn_1_EB4BC__fzgx_obj_lbl_1_bss_7C584[i] = 0;
@@ -6104,7 +6105,7 @@ void fn_1_EF4F4(void) {
 
 /* fzgx:begin fn_1_EF4F8 */
 typedef struct {
-    u8 pad_000[0x1D4];
+    u8 pad_000[VERSION_SELECT(0x1D4, 0x1D4, 0x1A8)];
     s32 state;
     u8 pad_1D8[0x08];
     s32 saved_state;
@@ -6146,7 +6147,7 @@ void fn_1_EF4F8(void) {
     zero = 0;
     for (; i < 0x7F; i++) {
         if (*entries.value != 0) {
-            fn_1_46B4(*global, (void *)*entries.value, GHOST_DATA((const char *)(void *)(&data->work[0xF0]), (const char *)lbl_1_data_3E62C), 0xEBA);
+            fn_1_46B4(*global, (void *)*entries.value, GHOST_DATA((const char *)(void *)(&data->work[0xF0]), (const char *)lbl_1_data_3E62C), VERSION_SELECT(0xEBA, 0xEBA, 0xE8F));
             *entries.value = zero;
         }
         entries.value++;
@@ -6496,7 +6497,7 @@ void fn_1_EF768(void) {
 
     
     fn_1_EE530();
-    h = (uptr)fn_1_4630(lbl_801A6410[0], 0x3ea8, (const char *)lbl_1_data_3E62C, 0xf14);
+    h = (uptr)fn_1_4630(lbl_801A6410[0], 0x3ea8, (const char *)lbl_1_data_3E62C, VERSION_SELECT(0xf14, 0xf14, 0xee9));
     lbl_1_bss_7B19C[0] = h;
     fn_80008BA8((void *)h, fn_1_EF768__fzgx_obj_lbl_1_bss_7B1AC.unk_2c, 0x28);
     fn_80008BA8((void *)(lbl_1_bss_7B19C[0] + 0x28), (void *)fn_1_EF768__fzgx_obj_lbl_1_bss_7C584.unk_1404[0], 0x3e80);
@@ -6509,7 +6510,7 @@ void fn_1_EF768(void) {
     for (i = 0; i < 0x7f; i++) {
         v = p[i];
         if (v != 0) {
-            fn_1_46B4(lbl_801A6410[0], (void *)v, (const char *)lbl_1_data_3E62C, 0xf28);
+            fn_1_46B4(lbl_801A6410[0], (void *)v, (const char *)lbl_1_data_3E62C, VERSION_SELECT(0xf28, 0xf28, 0xefd));
             p[i] = 0;
         }
     }
@@ -6543,17 +6544,17 @@ void fn_1_EF860(void) {
     if (!fn_1_B7C00()) {
         if (!fn_1_B7CD4()) {
             value = ((int)fn_1_B7C5C());
-            OSReport(GHOST_DATA((const char *)(base + 0x3ac), (const char *)lbl_1_data_3E704), value);
+            OSReport(GHOST_DATA((const char *)(base + VERSION_SELECT(0x3ac, 0x3ac, 0x380)), (const char *)lbl_1_data_3E704), value);
         }
         if (lbl_1_bss_7B19C[0] != 0) {
-            fn_1_46B4(lbl_801A6410[0], (void *)lbl_1_bss_7B19C[0], GHOST_DATA((const char *)(void *)((base + 0x2d4)), (const char *)lbl_1_data_3E62C), 0xf44);
+            fn_1_46B4(lbl_801A6410[0], (void *)lbl_1_bss_7B19C[0], GHOST_DATA((const char *)(void *)((base + VERSION_SELECT(0x2d4, 0x2d4, 0x2a8))), (const char *)lbl_1_data_3E62C), VERSION_SELECT(0xf44, 0xf44, 0xf19));
             lbl_1_bss_7B19C[0] = 0;
         }
         if (lbl_1_bss_7ECB4.unk_14 == (s8)8) {
             fn_1_C1394(&lbl_1_bss_7ECB4);
-            GHOST_DATA(*((u32 *)(base + 0x1d4)), lbl_1_data_3E52C) = 0xd;
+            GHOST_DATA(*((u32 *)(base + VERSION_SELECT(0x1d4, 0x1d4, 0x1a8))), lbl_1_data_3E52C) = 0xd;
         } else {
-            GHOST_DATA(*((u32 *)(base + 0x1d4)), lbl_1_data_3E52C) = 8;
+            GHOST_DATA(*((u32 *)(base + VERSION_SELECT(0x1d4, 0x1d4, 0x1a8))), lbl_1_data_3E52C) = 8;
         }
     }
 }
@@ -6595,7 +6596,7 @@ void fn_1_EF97C(void) {
     fn_1_EE530();
 
     if ((lbl_1_bss_9F8[0].unk_8 >> 8) & 1) {
-        GHOST_DATA(*(s32 *)(base + 0x1D4), *(s32 *)&lbl_1_data_3E52C) = 10;
+        GHOST_DATA(*(s32 *)(base + VERSION_SELECT(0x1D4, 0x1D4, 0x1A8)), *(s32 *)&lbl_1_data_3E52C) = 10;
     }
 
     fn_1_49410();
@@ -6604,9 +6605,9 @@ void fn_1_EF97C(void) {
     fn_1_495C8(9);
 
     if (lbl_1_bss_7B198) {
-        fn_1_4AE0C(GHOST_DATA((const char *)(base + 0x40C), (const char *)lbl_1_data_3E73C + 0x28));
+        fn_1_4AE0C(GHOST_DATA((const char *)(base + VERSION_SELECT(0x40C, 0x40C, 0x3F0)), (const char *)lbl_1_data_3E73C + 0x28));
     } else {
-        fn_1_4AE0C(GHOST_DATA((const char *)(base + 0x458), (const char *)lbl_1_data_3E73C + 0x74));
+        fn_1_4AE0C(GHOST_DATA((const char *)(base + VERSION_SELECT(0x458, 0x458, 0x43c)), (const char *)lbl_1_data_3E73C + 0x74));
     }
 }
 /* fzgx:end fn_1_EF97C */
@@ -8473,14 +8474,14 @@ void fn_1_F1A24(void) {
     i = 0;
     while (i < bss[GHOST_OFS(unk_1754)]) {
         if (((0) != (*entry))) {
-            fn_1_46B4((*((u32 *)&lbl_801A6410)), (void *)*entry, GHOST_DATA((const char *)(u8 *)(data + 0x2d4), (const char *)lbl_1_data_3E62C), 0x12a7);
+            fn_1_46B4((*((u32 *)&lbl_801A6410)), (void *)*entry, GHOST_DATA((const char *)(u8 *)(data + VERSION_SELECT(0x2d4, 0x2d4, 0x2a8)), (const char *)lbl_1_data_3E62C), VERSION_SELECT(0x12a7, 0x12a7, 0x127c));
         }
-        *entry = (uptr)fn_1_4630((*((u32 *)&lbl_801A6410)), 0x3ec0, GHOST_DATA((const char *)(data + 0x2d4), (const char *)lbl_1_data_3E62C), 0x12a9);
+        *entry = (uptr)fn_1_4630((*((u32 *)&lbl_801A6410)), 0x3ec0, GHOST_DATA((const char *)(data + VERSION_SELECT(0x2d4, 0x2d4, 0x2a8)), (const char *)lbl_1_data_3E62C), VERSION_SELECT(0x12a9, 0x12a9, 0x127e));
         fn_1_F1A24_read(bss, (void *)*entry, size, 0x3ec0);
         buffer = (u8 *)(*entry);
-        OSReport(GHOST_DATA((const char *)(data + 0x4a0), (const char *)lbl_1_data_3E73C + 0xBC), *buffer);
-        OSReport(GHOST_DATA((const char *)(data + 0x4b0), (const char *)lbl_1_data_3E73C + 0xCC), buffer + 8);
-        OSReport(GHOST_DATA((const char *)(data + 0x4bc), (const char *)lbl_1_data_3E73C + 0xD8), *(u16 *)(buffer + 0x18));
+        OSReport(GHOST_DATA((const char *)(data + VERSION_SELECT(0x4a0, 0x4a0, 0x484)), (const char *)lbl_1_data_3E73C + 0xBC), *buffer);
+        OSReport(GHOST_DATA((const char *)(data + VERSION_SELECT(0x4b0, 0x4b0, 0x494)), (const char *)lbl_1_data_3E73C + 0xCC), buffer + 8);
+        OSReport(GHOST_DATA((const char *)(data + VERSION_SELECT(0x4bc, 0x4bc, 0x4a0)), (const char *)lbl_1_data_3E73C + 0xD8), *(u16 *)(buffer + 0x18));
         entry++;
         size += 0x3ec0;
         i++;

@@ -708,8 +708,23 @@ s32 fn_1_12A7C4(const char *path, void *dest, u32 size) {
             s32 aligned;
             aligned = (fn_1_45B2C(&info) + 0x1F) & ~0x1F;
             fn_1_458A0(&info, dest, aligned, 0);
+#ifndef __MWERKS__
+            /* host only: the read ends on a 0x20 block, so dest keeps disc bytes past the file's end and, beyond them, the previous image */
+            {
+                u32 length = fn_1_45B2C(&info);
+                if (length < size) {
+                    fn_80008BEC((u8 *)dest + length, 0, size - length);
+                }
+            }
+#endif
             fn_1_45850(&info);
         }
+#ifndef __MWERKS__
+        /* host only: no file, no image: the previous one would depend on what was loaded before, and the caller's FZGX_FMI_SWAP would turn it back */
+        else {
+            fn_80008BEC(dest, 0, size);
+        }
+#endif
     }
 
     return 1;

@@ -1,0 +1,64 @@
+{
+ "name": "fn_1_581AC",
+ "about": "Round 900, the held row of fontpacket_triage.json: fn_1_59EE4 (effect.c) passes a stack array of 12 vertices, fn_1_581AC (avline.c) queued it by copying the 16 slots of an AvLine (0x100 bytes out of 0xC0). On the console the 0x40 extra bytes are its own stack; on the host they are stack garbage that differs between machines and stays in the AvLine heap block lbl_1_bss_6C840. The host now copies `count` slots (never more than 16) and zeroes the rest, under `#ifndef __MWERKS__`. The caller's array here is 12 vertices followed by `fill`, the queued line is pre-filled with the previous frame's 0xA5; `behind` counts the bytes of slots 12..15 equal to what follows the array, `stale` those equal to 0xA5, `dirty` those not zero. Old text (--rev HEAD before the fix, and the `noguard` variant): behind=64. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "queue",
+   "file": "src/rel/main_rel/avline.c",
+   "start": "^s32 fn_1_581AC\\(u16 zMode, u16 count, AvVertex \\*verts\\) \\{$",
+   "end": "^\\}$"
+  }
+ ],
+ "cflags": ["-O1", "-w", "-std=gnu11"],
+ "prelude": {
+  "includes": ["stdio.h", "stdlib.h", "string.h", "stdint.h"],
+  "types": [
+   "typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int32_t s32; typedef float f32;",
+   "typedef struct { u8 r, g, b, a; } AvColor;",
+   "typedef struct { f32 x; f32 y; f32 z; AvColor color; } AvVertex;",
+   "typedef struct AvLine { u16 zMode; u16 count; AvVertex verts[16]; } AvLine;"
+  ],
+  "globals": [
+   "static AvLine *lbl_1_bss_6C840; static u16 lbl_1_bss_6C844;"
+  ],
+  "stubs": [
+   "static void fn_80008BA8(void *dst, const void *src, u32 size) { memcpy(dst, src, size); }",
+   "static void fn_80008BEC(void *dst, int value, u32 size) { memset(dst, value, size); }"
+  ]
+ },
+ "main": [
+  "    static AvLine queue[100];",
+  "    static struct { AvVertex verts[12]; u8 behind[0x40]; } caller;",
+  "    static AvVertex full[16];",
+  "    int count = atoi(argv[1]), fill = (int)strtol(argv[2], NULL, 0), used = argc > 3 ? atoi(argv[3]) : 0;",
+  "    lbl_1_bss_6C840 = queue;",
+  "    memset(queue, 0xA5, sizeof queue);",
+  "    memset(&caller, fill, sizeof caller);",
+  "    for (int i = 0; i < 12 * 16; i++) ((u8 *)caller.verts)[i] = (u8)(1 + i % 0x50);",
+  "    for (int i = 0; i < 16 * 16; i++) ((u8 *)full)[i] = (u8)(1 + i % 0x50);",
+  "    lbl_1_bss_6C844 = used;",
+  "    s32 ret = fn_1_581AC(7, count, count > 12 ? full : caller.verts);",
+  "    if (used == 100) { int kept = 1; for (u32 k = 0; k < sizeof queue; k++) kept &= ((u8 *)queue)[k] == 0xA5; printf(\"full ret=%d n=%d kept=%d\\n\", ret, lbl_1_bss_6C844, kept); return 0; }",
+  "    AvLine *line = &queue[used];",
+  "    int n = count < 16 ? count : 16, copied = memcmp(line->verts, count > 12 ? full : caller.verts, n * 16) == 0;",
+  "    int behind = 0, stale = 0, dirty = 0, next = 1;",
+  "    for (int k = n * 16; k < 16 * 16; k++) { u8 b = ((u8 *)line->verts)[k]; behind += b == (u8)fill; stale += b == 0xA5; dirty += b != 0; }",
+  "    for (u32 k = 0; k < sizeof(AvLine); k++) next &= ((u8 *)(line + 1))[k] == 0xA5;",
+  "    printf(\"ret=%d z=%d count=%d n=%d copied=%d next_kept=%d behind=%d stale=%d dirty=%d\\n\", ret, line->zMode, line->count, lbl_1_bss_6C844, copied, next, behind, stale, dirty);",
+  "    return 0;"
+ ],
+ "variants": {
+  "noguard": {
+   "strip": ["#ifndef __MWERKS__\\n.*?#else\\n", "#endif\\n"]
+  }
+ },
+ "runs": [
+  {"name": "effect-12-machine-a", "args": ["12", "0x5A"], "expect": {"exit": 0, "stdout": ["ret=1 z=7 count=12 n=1 copied=1 next_kept=1 behind=0 stale=0 dirty=0"]}},
+  {"name": "effect-12-machine-b", "args": ["12", "0xEE"], "expect": {"exit": 0, "stdout": ["ret=1 z=7 count=12 n=1 copied=1 next_kept=1 behind=0 stale=0 dirty=0"]}},
+  {"name": "sixteen", "args": ["16", "0x5A"], "expect": {"exit": 0, "stdout": ["ret=1 z=7 count=16 n=1 copied=1 next_kept=1 behind=0 stale=0 dirty=0"]}},
+  {"name": "over-sixteen", "args": ["40", "0x5A"], "expect": {"exit": 0, "stdout": ["ret=1 z=7 count=40 n=1 copied=1 next_kept=1"]}},
+  {"name": "queue-full", "args": ["12", "0x5A", "100"], "expect": {"exit": 0, "stdout": ["full ret=0 n=100 kept=1"]}},
+  {"name": "effect-12-machine-a-noguard", "args": ["12", "0x5A"], "variant": "noguard", "expect": {"exit": 0, "stdout": ["ret=1 z=7 count=12 n=1 copied=1 next_kept=1 behind=64 stale=0 dirty=64"]}},
+  {"name": "effect-12-machine-b-noguard", "args": ["12", "0xEE"], "variant": "noguard", "expect": {"exit": 0, "stdout": ["ret=1 z=7 count=12 n=1 copied=1 next_kept=1 behind=64 stale=0 dirty=64"]}}
+ ]
+}

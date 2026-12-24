@@ -1,0 +1,849 @@
+[
+ {
+  "file": "src/dol/adx/gcci.c",
+  "fn": "fn_8005596C",
+  "msg": "`buffer` <- DVDReadAsyncPrio(`&handle->file_info`, `aligned_length`)",
+  "verdict": "harmless",
+  "why": "r900: the sector request is clamped to handle->file_size before it is rounded to 32 (gcci.c): the file's length through a member."
+ },
+ {
+  "file": "src/dol/adx/gcci.c",
+  "fn": "fn_8005596C",
+  "msg": "`buffer` <- DVDReadPrio(`&handle->file_info`, `aligned_length`)",
+  "verdict": "harmless",
+  "why": "r900: the sector request is clamped to handle->file_size before it is rounded to 32 (gcci.c): the file's length through a member."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c",
+  "fn": "fn_80065F34",
+  "msg": "`bank` <- DVDReadPrio(`&fi`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `psize`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `read_len`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `rem`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x40`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x80`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r1.c",
+  "fn": "fn_80066C14",
+  "msg": "`(void *)dst` <- memcpy(`(u8 *)data + off`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: parser of a bank image already in memory: `size` and `off` come from the bank's header. sound.c loads the whole file before (fn_80006354 with the file's length rounded to 32), so the copy leaves the block only for an inconsistent bank; same bytes on every machine otherwise."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r2.c",
+  "fn": "fn_80065F34",
+  "msg": "`bank` <- DVDReadPrio(`&fi`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r2.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `psize`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r2.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `read_len`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r2.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `rem`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r2.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r2.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x40`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r2.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x80`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r2.c",
+  "fn": "fn_80066C14",
+  "msg": "`(void *)dst` <- memcpy(`(u8 *)data + off`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: parser of a bank image already in memory: `size` and `off` come from the bank's header. sound.c loads the whole file before (fn_80006354 with the file's length rounded to 32), so the copy leaves the block only for an inconsistent bank; same bytes on every machine otherwise."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r3.c",
+  "fn": "fn_80065F34",
+  "msg": "`bank` <- DVDReadPrio(`&fi`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r3.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `psize`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r3.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `read_len`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r3.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `rem`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r3.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r3.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x40`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r3.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x80`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r3.c",
+  "fn": "fn_80066C14",
+  "msg": "`(void *)dst` <- memcpy(`(u8 *)data + off`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: parser of a bank image already in memory: `size` and `off` come from the bank's header. sound.c loads the whole file before (fn_80006354 with the file's length rounded to 32), so the copy leaves the block only for an inconsistent bank; same bytes on every machine otherwise."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r4.c",
+  "fn": "fn_80065F34",
+  "msg": "`bank` <- DVDReadPrio(`&fi`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r4.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `psize`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r4.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `read_len`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r4.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `rem`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r4.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r4.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x40`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r4.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x80`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r4.c",
+  "fn": "fn_80066C14",
+  "msg": "`(void *)dst` <- memcpy(`(u8 *)data + off`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: parser of a bank image already in memory: `size` and `off` come from the bank's header. sound.c loads the whole file before (fn_80006354 with the file's length rounded to 32), so the copy leaves the block only for an inconsistent bank; same bytes on every machine otherwise."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r5.c",
+  "fn": "fn_80065F34",
+  "msg": "`bank` <- DVDReadPrio(`&fi`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r5.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `psize`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r5.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `read_len`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r5.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `rem`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r5.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r5.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x40`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r5.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x80`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r5.c",
+  "fn": "fn_80066C14",
+  "msg": "`(void *)dst` <- memcpy(`(u8 *)data + off`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: parser of a bank image already in memory: `size` and `off` come from the bank's header. sound.c loads the whole file before (fn_80006354 with the file's length rounded to 32), so the copy leaves the block only for an inconsistent bank; same bytes on every machine otherwise."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r6.c",
+  "fn": "fn_80065F34",
+  "msg": "`bank` <- DVDReadPrio(`&fi`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r6.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `psize`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r6.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `read_len`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r6.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `rem`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r6.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r6.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x40`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r6.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x80`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/regional/sasnd_core_pal42_r6.c",
+  "fn": "fn_80066C14",
+  "msg": "`(void *)dst` <- memcpy(`(u8 *)data + off`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: parser of a bank image already in memory: `size` and `off` come from the bank's header. sound.c loads the whole file before (fn_80006354 with the file's length rounded to 32), so the copy leaves the block only for an inconsistent bank; same bytes on every machine otherwise."
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_80065F34",
+  "msg": "`bank` <- DVDReadPrio(`&fi`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `psize`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `read_len`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_80065F34",
+  "msg": "`buf` <- DVDReadPrio(`&fi`, `rem`)",
+  "verdict": "harmless",
+  "why": "r900: chunk and sample lengths read through a work buffer of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x40`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_80065F34",
+  "msg": "`hdr` <- DVDReadPrio(`&fi`, `0x80`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20 / 0x80 / 0x40 headers of a sound bank file, at offsets and lengths taken from the bank's own chunk chain, so past the end only for a truncated bank. No caller of fn_80065F34 found in src/ (force_active in symbols.txt), so no run is known to reach it. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/dol/sasnd/sasnd_core.c",
+  "fn": "fn_80066C14",
+  "msg": "`(void *)dst` <- memcpy(`(u8 *)data + off`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: parser of a bank image already in memory: `size` and `off` come from the bank's header. sound.c loads the whole file before (fn_80006354 with the file's length rounded to 32), so the copy leaves the block only for an inconsistent bank; same bytes on every machine otherwise."
+ },
+ {
+  "file": "src/rel/customize/emb_paste_editor.c",
+  "fn": "fn_3_11FF0",
+  "msg": "`buffer1` <- fn_1_458A0(`&file1`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: the loop count is the file's length >> 13 (fn_1_45B2C) and the offset is the record index << 13, so each 0x2000 read ends inside the file (emblem/sample.bin 0x52000, chara.bin 0x58000 on GFZJ01: whole multiples). The clamp is on the count, which the audit does not follow."
+ },
+ {
+  "file": "src/rel/customize/emb_paste_editor.c",
+  "fn": "fn_3_11FF0",
+  "msg": "`buffer2` <- fn_1_458A0(`&file2`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: the loop count is the file's length >> 13 (fn_1_45B2C) and the offset is the record index << 13, so each 0x2000 read ends inside the file (emblem/sample.bin 0x52000, chara.bin 0x58000 on GFZJ01: whole multiples). The clamp is on the count, which the audit does not follow."
+ },
+ {
+  "file": "src/rel/customize/emb_paste_editor_pal_regional.c",
+  "fn": "fn_3_11FF0",
+  "msg": "`buffer1` <- fn_1_458A0(`&file1`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: the loop count is the file's length >> 13 (fn_1_45B2C) and the offset is the record index << 13, so each 0x2000 read ends inside the file (emblem/sample.bin 0x52000, chara.bin 0x58000 on GFZJ01: whole multiples). The clamp is on the count, which the audit does not follow."
+ },
+ {
+  "file": "src/rel/customize/emb_paste_editor_pal_regional.c",
+  "fn": "fn_3_11FF0",
+  "msg": "`buffer2` <- fn_1_458A0(`&file2`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: the loop count is the file's length >> 13 (fn_1_45B2C) and the offset is the record index << 13, so each 0x2000 read ends inside the file (emblem/sample.bin 0x52000, chara.bin 0x58000 on GFZJ01: whole multiples). The clamp is on the count, which the audit does not follow."
+ },
+ {
+  "file": "src/rel/customize/emblem.c",
+  "fn": "fn_3_13D98",
+  "msg": "`buffer` <- fn_1_458A0(`&header`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: the loop count is the file's length >> 13 (fn_1_45B2C) and the offset is the record index << 13, so each 0x2000 read ends inside the file (emblem/sample.bin 0x52000, chara.bin 0x58000 on GFZJ01: whole multiples). The clamp is on the count, which the audit does not follow."
+ },
+ {
+  "file": "src/rel/customize/emblem.c",
+  "fn": "fn_3_13EA4",
+  "msg": "`buffer` <- fn_1_458A0(`&header`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: the loop count is the file's length >> 13 (fn_1_45B2C) and the offset is the record index << 13, so each 0x2000 read ends inside the file (emblem/sample.bin 0x52000, chara.bin 0x58000 on GFZJ01: whole multiples). The clamp is on the count, which the audit does not follow."
+ },
+ {
+  "file": "src/rel/customize/emblem_pal46_regional.c",
+  "fn": "fn_3_13D98",
+  "msg": "`buffer` <- fn_1_458A0(`&header`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: the loop count is the file's length >> 13 (fn_1_45B2C) and the offset is the record index << 13, so each 0x2000 read ends inside the file (emblem/sample.bin 0x52000, chara.bin 0x58000 on GFZJ01: whole multiples). The clamp is on the count, which the audit does not follow."
+ },
+ {
+  "file": "src/rel/customize/emblem_pal46_regional.c",
+  "fn": "fn_3_13EA4",
+  "msg": "`buffer` <- fn_1_458A0(`&header`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: the loop count is the file's length >> 13 (fn_1_45B2C) and the offset is the record index << 13, so each 0x2000 read ends inside the file (emblem/sample.bin 0x52000, chara.bin 0x58000 on GFZJ01: whole multiples). The clamp is on the count, which the audit does not follow."
+ },
+ {
+  "file": "src/rel/main_rel/archive.c",
+  "fn": "fn_1_12A4B0",
+  "msg": "`fn_1_12A4B0__lbl_1_bss_897AC__fzgx_offset_1B14` <- fn_1_458A0(`arg0`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20-byte header of an .arc.lz; only the two words at +0 and +4 are used. The smallest .lz of the GFZJ01 disc is 31 bytes (chara/arc/arro_sel.arc.lz): one byte past its end is read and not used. Over 596 .lz files of bg, bmp, chara, init, stage, vehicle and vehicle_parts both header words fit the file. Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/rel/main_rel/bitmap.c",
+  "fn": "fn_1_47AD4",
+  "msg": "`(void *)tmp` <- fn_1_458A0(`&info`, `sizeA`)",
+  "verdict": "harmless",
+  "why": "r900: sizeA = (header word 0 + 0x27) & ~0x1F of the .lz itself: never more than the file's length rounded to 32 on the 596 .lz files of the GFZJ01 disc (bg, bmp, chara, init, stage, vehicle, vehicle_parts). Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/bitmap.c",
+  "fn": "fn_1_47AD4",
+  "msg": "`lbl_1_bss_3E000` <- fn_1_458A0(`&info`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20-byte header of a name ending in .lz, of which the words at +0 and +4 are used (at least 31 bytes on the GFZJ01 disc). Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/rel/main_rel/enemy_ctrl.c",
+  "fn": "fn_1_C3A0C",
+  "msg": "`lbl_1_bss_7AC54` <- fn_1_458A0(`&res`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: enemy_line/line%02d.bin: all 43 of the GFZJ01 disc are 0x800 bytes, the size read. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/load.c",
+  "fn": "fn_1_451E4",
+  "msg": "`(void *)(lbl_1_bss_3DD2C)` <- fn_80006DAC(`file`, `(lbl_1_bss_3DD34).chunk`)",
+  "verdict": "harmless",
+  "why": "r900: chunk = min(remaining, half buffer), remaining = (fn_80006DE8(file) + 31) & ~31 less the chunks done: the file's length, through members of the loader's state that the audit does not follow."
+ },
+ {
+  "file": "src/rel/main_rel/load.c",
+  "fn": "fn_1_451E4",
+  "msg": "`file` <- fn_80006DAC(`&(lbl_1_bss_3DD34).file`, `(lbl_1_bss_3DD34).chunk`)",
+  "verdict": "harmless",
+  "why": "r900: chunk = min(remaining, half buffer), remaining = (fn_80006DE8(file) + 31) & ~31 less the chunks done: the file's length, through members of the loader's state that the audit does not follow."
+ },
+ {
+  "file": "src/rel/main_rel/load_pal33_regional.c",
+  "fn": "fn_1_451E4",
+  "msg": "`(void *)(lbl_1_bss_3DD2C)` <- fn_80006DAC(`file`, `(lbl_1_bss_3DD34).chunk`)",
+  "verdict": "harmless",
+  "why": "r900: chunk = min(remaining, half buffer), remaining = (fn_80006DE8(file) + 31) & ~31 less the chunks done: the file's length, through members of the loader's state that the audit does not follow."
+ },
+ {
+  "file": "src/rel/main_rel/load_pal33_regional.c",
+  "fn": "fn_1_451E4",
+  "msg": "`file` <- fn_80006DAC(`&(lbl_1_bss_3DD34).file`, `(lbl_1_bss_3DD34).chunk`)",
+  "verdict": "harmless",
+  "why": "r900: chunk = min(remaining, half buffer), remaining = (fn_80006DE8(file) + 31) & ~31 less the chunks done: the file's length, through members of the loader's state that the audit does not follow."
+ },
+ {
+  "file": "src/rel/main_rel/load_pal58k_regional.c",
+  "fn": "fn_1_451E4",
+  "msg": "`(void *)(lbl_1_bss_3DD2C)` <- fn_80006DAC(`file`, `(lbl_1_bss_3DD34).chunk`)",
+  "verdict": "harmless",
+  "why": "r900: chunk = min(remaining, half buffer), remaining = (fn_80006DE8(file) + 31) & ~31 less the chunks done: the file's length, through members of the loader's state that the audit does not follow."
+ },
+ {
+  "file": "src/rel/main_rel/load_pal58k_regional.c",
+  "fn": "fn_1_451E4",
+  "msg": "`file` <- fn_80006DAC(`&(lbl_1_bss_3DD34).file`, `(lbl_1_bss_3DD34).chunk`)",
+  "verdict": "harmless",
+  "why": "r900: chunk = min(remaining, half buffer), remaining = (fn_80006DE8(file) + 31) & ~31 less the chunks done: the file's length, through members of the loader's state that the audit does not follow."
+ },
+ {
+  "file": "src/rel/main_rel/mdlload.c",
+  "fn": "fn_1_D35D4",
+  "msg": "`buffer1` <- fn_1_458A0(`&file`, `size0`)",
+  "verdict": "harmless",
+  "why": "r900: the compressed size is (header word 0 + 0x27) & ~0x1F of the .lz itself: never more than the file's length rounded to 32 on the 596 .lz files of the GFZJ01 disc (bg, bmp, chara, init, stage, vehicle, vehicle_parts). Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/mdlload.c",
+  "fn": "fn_1_D35D4",
+  "msg": "`lbl_1_bss_3BC0` <- fn_1_458A0(`&file`, `32`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20-byte header of an .lz, of which the words at +0 and +4 are used (the smallest .lz has 31 bytes; stage/COLI_COURSE*.lz at least 0x2a22). Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/rel/main_rel/mdlload.c",
+  "fn": "fn_1_D3768",
+  "msg": "`lbl_1_bss_3BC0` <- fn_1_458A0(`&file`, `32`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20-byte header of an .lz, of which the words at +0 and +4 are used (the smallest .lz has 31 bytes; stage/COLI_COURSE*.lz at least 0x2a22). Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/rel/main_rel/mdlload.c",
+  "fn": "fn_1_D38C4",
+  "msg": "`data2` <- fn_1_458A0(`&file`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: the compressed size is (header word 0 + 0x27) & ~0x1F of the .lz itself: never more than the file's length rounded to 32 on the 596 .lz files of the GFZJ01 disc (bg, bmp, chara, init, stage, vehicle, vehicle_parts). Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/mdlload.c",
+  "fn": "fn_1_D38C4",
+  "msg": "`lbl_1_bss_3BC0` <- fn_1_458A0(`&file`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20-byte header of an .lz, of which the words at +0 and +4 are used (the smallest .lz has 31 bytes; stage/COLI_COURSE*.lz at least 0x2a22). Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/rel/main_rel/mdlload.c",
+  "fn": "fn_1_D3A4C",
+  "msg": "`lbl_1_bss_3BC0` <- fn_1_458A0(`&file`, `32`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20-byte header of an .lz, of which the words at +0 and +4 are used (the smallest .lz has 31 bytes; stage/COLI_COURSE*.lz at least 0x2a22). Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info1`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info2`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info3`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info4`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info5`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info1`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info2`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info3`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info4`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info5`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AECCC",
+  "msg": "`(void *)(arg0->unk_24->unk_94 + 0x1860)` <- fn_80006354(`&fileInfo`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_AECCC",
+  "msg": "`(void *)(arg0->unk_24->unk_94 + 0x60)` <- fn_80006354(`&fileInfo`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_C062C",
+  "msg": "`buf + 0x60` <- fn_1_458A0(`&file`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/{emb,gho,rep}[_e].bin, 0x2000 bytes: the Japanese names (table entry 5) are 0x2000 on the GFZJ01 disc; the _e files are not on it. Retail DVDReadPrio panics when offset + length >= the file's length + 32, and retail runs these reads on a save, so they hold at least 0x1FE1 bytes there."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "fn_1_C0E00",
+  "msg": "`buf + 0x60` <- fn_1_458A0(`&file`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/{emb,gho,rep}[_e].bin, 0x2000 bytes: the Japanese names (table entry 5) are 0x2000 on the GFZJ01 disc; the _e files are not on it. Retail DVDReadPrio panics when offset + length >= the file's length + 32, and retail runs these reads on a save, so they hold at least 0x1FE1 bytes there."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info1`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info2`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info3`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info4`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x1860` <- fn_80006354(`&info5`, `0x800`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info1`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info2`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info3`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info4`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_AD264",
+  "msg": "`a->unk_24->unk_94 + 0x60` <- fn_80006354(`&info5`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/<card file name> (sys_e.bin outside Japanese): 0x2000 at 0 or 0x800 at 0x1800, both ending at 0x2000; the six memcard/*.bin of the GFZJ01 disc are 0x2000 bytes. A name that does not open panics. Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_C062C",
+  "msg": "`buf + 0x60` <- fn_1_458A0(`&file`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/{emb,gho,rep}[_e].bin, 0x2000 bytes: the Japanese names (table entry 5) are 0x2000 on the GFZJ01 disc; the _e files are not on it. Retail DVDReadPrio panics when offset + length >= the file's length + 32, and retail runs these reads on a save, so they hold at least 0x1FE1 bytes there."
+ },
+ {
+  "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+  "fn": "fn_1_C0E00",
+  "msg": "`buf + 0x60` <- fn_1_458A0(`&file`, `0x2000`)",
+  "verdict": "harmless",
+  "why": "r900: ./memcard/{emb,gho,rep}[_e].bin, 0x2000 bytes: the Japanese names (table entry 5) are 0x2000 on the GFZJ01 disc; the _e files are not on it. Retail DVDReadPrio panics when offset + length >= the file's length + 32, and retail runs these reads on a save, so they hold at least 0x1FE1 bytes there."
+ },
+ {
+  "file": "src/rel/main_rel/som.c",
+  "fn": "fn_1_1350C",
+  "msg": "`arg1` <- fn_1_458A0(`arg0`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: streaming chunk: a fixed chunk size, replaced by the remaining length rounded to 32 when position + chunk passes fn_1_45B2C (the test compares the position and the chunk, not the variable that is read with, which the audit does not follow)."
+ },
+ {
+  "file": "src/rel/main_rel/som.c",
+  "fn": "fn_1_1361C",
+  "msg": "`(void *)b[SOM_BUFFER]` <- fn_1_45964(`a`, `n`)",
+  "verdict": "harmless",
+  "why": "r900: streaming chunk: a fixed chunk size, replaced by the remaining length rounded to 32 when position + chunk passes fn_1_45B2C (the test compares the position and the chunk, not the variable that is read with, which the audit does not follow)."
+ },
+ {
+  "file": "src/rel/main_rel/stcoli.c",
+  "fn": "fn_1_13B98",
+  "msg": "`compData` <- fn_1_458A0(`&file`, `compSize`)",
+  "verdict": "harmless",
+  "why": "r900: the compressed size is (header word 0 + 0x27) & ~0x1F of the .lz itself: never more than the file's length rounded to 32 on the 596 .lz files of the GFZJ01 disc (bg, bmp, chara, init, stage, vehicle, vehicle_parts). Sizes: file table of the GFZJ01 disc (dtk vfs, sys/fst.bin); the USA and PAL disc images are not on this machine."
+ },
+ {
+  "file": "src/rel/main_rel/stcoli.c",
+  "fn": "fn_1_13B98",
+  "msg": "`lbl_1_bss_3BC0` <- fn_1_458A0(`&file`, `0x20`)",
+  "verdict": "harmless",
+  "why": "r900: 0x20-byte header of an .lz, of which the words at +0 and +4 are used (the smallest .lz has 31 bytes; stage/COLI_COURSE*.lz at least 0x2a22). Past the end, a DVD read returns the following disc bytes (port file_range_ok: only the start must be in the file), the same on every machine."
+ },
+ {
+  "file": "src/rel/sample/_prolog.c",
+  "fn": "_prolog",
+  "msg": "`data` <- fn_80006354(`&file`, `size`)",
+  "verdict": "harmless",
+  "why": "r900: size = (file.length + align - 1) & ~(align - 1): the file's own length, rounded to a variable alignment."
+ },
+ {
+  "file": "src/rel/title/operation.c",
+  "fn": "fn_8_988C",
+  "msg": "`(void *)v160[0]` <- fn_80008BA8(`(void *)base`, `0x5a0`)",
+  "verdict": "known",
+  "why": "r900: fixed copies (0x5a0 + 0x1fc + 4*0xc0 + 0x194 = 0xc30 bytes) out of operation/op_fzc_%s.bin, run only when fn_1_45730 opens it. The GFZJ01 disc has no operation/ directory, no op_rep_*.bin and no op_fzc_*.bin (4605 files), so they never run with that disc; USA / PAL discs not checked. A file added there and shorter than 0xc30 would make this the M-177 shape (the block is allocated at the file's length)."
+ },
+ {
+  "file": "src/rel/title/operation.c",
+  "fn": "fn_8_988C",
+  "msg": "`(void *)v184[0]` <- fn_80008BA8(`(void *)(base + 0x5a0)`, `0x1fc`)",
+  "verdict": "known",
+  "why": "r900: fixed copies (0x5a0 + 0x1fc + 4*0xc0 + 0x194 = 0xc30 bytes) out of operation/op_fzc_%s.bin, run only when fn_1_45730 opens it. The GFZJ01 disc has no operation/ directory, no op_rep_*.bin and no op_fzc_*.bin (4605 files), so they never run with that disc; USA / PAL discs not checked. A file added there and shorter than 0xc30 would make this the M-177 shape (the block is allocated at the file's length)."
+ },
+ {
+  "file": "src/rel/title/operation.c",
+  "fn": "fn_8_988C",
+  "msg": "`(void *)v1A8[0]` <- fn_80008BA8(`(void *)dest`, `0x194`)",
+  "verdict": "known",
+  "why": "r900: fixed copies (0x5a0 + 0x1fc + 4*0xc0 + 0x194 = 0xc30 bytes) out of operation/op_fzc_%s.bin, run only when fn_1_45730 opens it. The GFZJ01 disc has no operation/ directory, no op_rep_*.bin and no op_fzc_*.bin (4605 files), so they never run with that disc; USA / PAL discs not checked. A file added there and shorter than 0xc30 would make this the M-177 shape (the block is allocated at the file's length)."
+ },
+ {
+  "file": "src/rel/title/operation.c",
+  "fn": "fn_8_988C",
+  "msg": "`(void *)v1CC[j]` <- fn_80008BA8(`(void *)dest`, `0xc0`)",
+  "verdict": "known",
+  "why": "r900: fixed copies (0x5a0 + 0x1fc + 4*0xc0 + 0x194 = 0xc30 bytes) out of operation/op_fzc_%s.bin, run only when fn_1_45730 opens it. The GFZJ01 disc has no operation/ directory, no op_rep_*.bin and no op_fzc_*.bin (4605 files), so they never run with that disc; USA / PAL discs not checked. A file added there and shorter than 0xc30 would make this the M-177 shape (the block is allocated at the file's length)."
+ },
+ {
+  "file": "src/rel/title/operation_regional.c",
+  "fn": "fn_8_988C",
+  "msg": "`(void *)v160[0]` <- fn_80008BA8(`(void *)base`, `0x5a0`)",
+  "verdict": "known",
+  "why": "r900: fixed copies (0x5a0 + 0x1fc + 4*0xc0 + 0x194 = 0xc30 bytes) out of operation/op_fzc_%s.bin, run only when fn_1_45730 opens it. The GFZJ01 disc has no operation/ directory, no op_rep_*.bin and no op_fzc_*.bin (4605 files), so they never run with that disc; USA / PAL discs not checked. A file added there and shorter than 0xc30 would make this the M-177 shape (the block is allocated at the file's length)."
+ },
+ {
+  "file": "src/rel/title/operation_regional.c",
+  "fn": "fn_8_988C",
+  "msg": "`(void *)v184[0]` <- fn_80008BA8(`(void *)(base + 0x5a0)`, `0x1fc`)",
+  "verdict": "known",
+  "why": "r900: fixed copies (0x5a0 + 0x1fc + 4*0xc0 + 0x194 = 0xc30 bytes) out of operation/op_fzc_%s.bin, run only when fn_1_45730 opens it. The GFZJ01 disc has no operation/ directory, no op_rep_*.bin and no op_fzc_*.bin (4605 files), so they never run with that disc; USA / PAL discs not checked. A file added there and shorter than 0xc30 would make this the M-177 shape (the block is allocated at the file's length)."
+ },
+ {
+  "file": "src/rel/title/operation_regional.c",
+  "fn": "fn_8_988C",
+  "msg": "`(void *)v1A8[0]` <- fn_80008BA8(`(void *)dest`, `0x194`)",
+  "verdict": "known",
+  "why": "r900: fixed copies (0x5a0 + 0x1fc + 4*0xc0 + 0x194 = 0xc30 bytes) out of operation/op_fzc_%s.bin, run only when fn_1_45730 opens it. The GFZJ01 disc has no operation/ directory, no op_rep_*.bin and no op_fzc_*.bin (4605 files), so they never run with that disc; USA / PAL discs not checked. A file added there and shorter than 0xc30 would make this the M-177 shape (the block is allocated at the file's length)."
+ },
+ {
+  "file": "src/rel/title/operation_regional.c",
+  "fn": "fn_8_988C",
+  "msg": "`(void *)v1CC[j]` <- fn_80008BA8(`(void *)dest`, `0xc0`)",
+  "verdict": "known",
+  "why": "r900: fixed copies (0x5a0 + 0x1fc + 4*0xc0 + 0x194 = 0xc30 bytes) out of operation/op_fzc_%s.bin, run only when fn_1_45730 opens it. The GFZJ01 disc has no operation/ directory, no op_rep_*.bin and no op_fzc_*.bin (4605 files), so they never run with that disc; USA / PAL discs not checked. A file added there and shorter than 0xc30 would make this the M-177 shape (the block is allocated at the file's length)."
+ }
+]

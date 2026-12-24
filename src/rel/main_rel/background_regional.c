@@ -14,6 +14,7 @@ extern u8 lbl_1_bss_8E51D;
 #endif
 
 /* fzgx:begin fn_1_9A958 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #ifdef __MWERKS__
 #include "types.h"
 
@@ -102,5 +103,6 @@ void fn_1_9A958(int index, int flag) {
         }
     }
 }
+#endif
 #endif
 /* fzgx:end fn_1_9A958 */

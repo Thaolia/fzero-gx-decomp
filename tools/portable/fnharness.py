@@ -416,7 +416,9 @@ def selftest(root):
             ("fn_4_7938", 2, "the controller menu of option passes PAL's guide-bar word 0x24000000 on both compile files (the USA word drew 'Save changes')"),
             ("fn_10_E45C", 2, "the Select Mode guide bars pass PAL's word 0x24000000 through PAL_VALUE"),
             ("fn_1_13ABA8", 7, "the PAL callee draws ids 6,3 for 0x24000000 and 6,20 for the USA word 0x28000000"),
-            ("fn_1_12A7C4", 7, "the archive branch copies at most the file's length (real ARC open path, big-endian FST) and zeroes the rest")):
+            ("fn_1_581AC", 7, "the host queues the caller's `count` vertices and zeroes the other slots of the line: nothing from behind the 12-vertex array"),
+            ("fn_1_12A7C4", 14, "the archive branch copies at most the file's length (real ARC open path, big-endian FST) and zeroes the rest; the DVD branch zeroes past the file's length too"),
+            ("fn_4_AC58", 2, "the JP host draws the guide bar retail JP draws (0x28000000) whatever the controller state")):
         fx = FIXTURES / (name + ".json")
         try:
             res = run_spec(load_spec(fx), root)
@@ -453,12 +455,28 @@ def selftest(root):
     except SpecError as e:
         case("fixture fn_10_E45C on the old text loads and runs", False, str(e))
     try:
+        res = run_spec(load_spec(FIXTURES / "fn_4_AC58.json"), root, rev="e918c15a")
+        shown = [r for r in res if not r[2]]
+        case("fixture fn_4_AC58 on the text of e918c15a (the USA branch on the JP host): 2 runs FAIL",
+             len(shown) == 2, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res))
+    except SpecError as e:
+        case("fixture fn_4_AC58 on the old text loads and runs", False, str(e))
+    try:
         res = run_spec(load_spec(FIXTURES / "fn_1_12A7C4.json"), root, rev="42d454bf")
         shown = [r for r in res if not r[2]]
-        case("fixture fn_1_12A7C4 on the text of 42d454bf (copies `size` bytes): the last-file and middle-file runs FAIL",
-             len(shown) == 2 and all("tail=0" in r[3] for r in shown), "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res))
+        case("fixture fn_1_12A7C4 on the text of 42d454bf (copies `size` bytes): the last-file, middle-file and three DVD runs FAIL",
+             sorted(r[1] for r in shown) == ["dvd-mid-block", "dvd-missing-file", "dvd-short-file", "last-file", "middle-file"],
+             "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res))
     except SpecError as e:
         case("fixture fn_1_12A7C4 on the old text loads and runs", False, str(e))
+    for name, failing in (("fn_1_12A7C4", ["dvd-mid-block", "dvd-missing-file", "dvd-short-file"]),
+                          ("fn_1_581AC", ["effect-12-machine-a", "effect-12-machine-b"])):
+        try:
+            res = run_spec(load_spec(FIXTURES / (name + ".json")), root, rev="e918c15a")
+            case("fixture %s on the text of e918c15a (before round 900): exactly %s FAIL" % (name, ", ".join(failing)),
+                 sorted(r[1] for r in res if not r[2]) == failing, "\n       ".join("%s/%s: %s" % (a, b, d) for a, b, ok, d in res))
+        except SpecError as e:
+            case("fixture %s on the old text loads and runs" % name, False, str(e))
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "-h"], capture_output=True, text=True)
     case("-h exits 0", r.returncode == 0 and "fnharness" in r.stdout, r.stdout + r.stderr)
     r = subprocess.run([sys.executable, str(HERE / "fnharness.py"), "--nope"], capture_output=True, text=True)

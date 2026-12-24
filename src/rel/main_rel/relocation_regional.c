@@ -17,6 +17,7 @@ extern void OSPanic(const char *file, int line, const char *msg, ...);
 extern void fn_1_46B4(int heap, void *ptr, const char *file, int line);
 
 /* fzgx:begin fn_1_A5C98 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 
 typedef struct Fn1A5C98Object {
@@ -56,4 +57,5 @@ void fn_1_A5C98(Fn1A5C98Object *self) {
         self->unk4 = 0;
     }
 }
+#endif
 /* fzgx:end fn_1_A5C98 */

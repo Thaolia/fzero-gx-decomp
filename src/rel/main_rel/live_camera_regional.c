@@ -13,6 +13,7 @@ extern void lbl_8006DC6C(void *);
 extern void lbl_8006E1B0(void *, void *);
 
 /* fzgx:begin fn_1_1138C */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "mathutil_lc.h"
 typedef struct { f32 x, y, z; } V3;
 extern void fn_1_862D4(int, V3 *);
@@ -89,9 +90,11 @@ void fn_1_1138C(Cam *c)
         fn_1_1138C_read_pointer(c, base, c->unk_4);
     }
 }
+#endif
 /* fzgx:end fn_1_1138C */
 
 /* fzgx:begin fn_1_11C08 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "dolphin/hw_regs.h"
 
 typedef struct {
@@ -176,9 +179,11 @@ void fn_1_11C08(fn_1_11C08_Camera *cam) {
     lbl_8006DB30();
 }
 #pragma fp_contract reset
+#endif
 /* fzgx:end fn_1_11C08 */
 
 /* fzgx:begin fn_1_11544 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "mathutil_lc.h"
 /* WARNING: compiler-diff device, not original code: fp_contract off; removal changes 89 disassembly lines (live_camera/fn_1_11544.c) */
 #pragma fp_contract off
@@ -296,9 +301,11 @@ void fn_1_11544(LiveCam *cam) {
 
 
 #pragma opt_propagation reset
+#endif
 /* fzgx:end fn_1_11544 */
 
 /* fzgx:begin fn_1_11E98 noprologue */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #include "types.h"
 #include "types.h"
 #include "types.h"
@@ -420,4 +427,5 @@ void fn_1_11E98(Cam11E98 *cam) {
     lbl_8006E1B0(&up, &cam->pos);
     cam->unk_4C = target;
 }
+#endif
 /* fzgx:end fn_1_11E98 */

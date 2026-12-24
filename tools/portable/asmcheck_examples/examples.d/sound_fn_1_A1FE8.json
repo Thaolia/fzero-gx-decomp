@@ -1,0 +1,29 @@
+{
+ "name": "sound_fn_1_A1FE8",
+ "about": "PAL sound fn_1_A1FE8 (stop the streams; host fn_1_A1364 of sound.c): the streams are not stopped once the 100 ms wait gave up",
+ "gaps": [],
+ "function": "fn_1_A1FE8",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sound.c",
+ "spec": "sound_fn_1_A1FE8.json",
+ "mutations": [
+  {
+   "name": "test_dropped",
+   "replace": [
+    [
+     "#if VERSION == VERSION_PAL\n    if (fn_1_A116C__lbl_1_bss_6EAA5__fzgx_offset_0 == 0) /* PAL: not once the 100 ms wait gave up */\n#endif\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "test_inverted",
+   "replace": [
+    [
+     "#if VERSION == VERSION_PAL\n    if (fn_1_A116C__lbl_1_bss_6EAA5__fzgx_offset_0 == 0) /* PAL: not once the 100 ms wait gave up */\n#endif\n",
+     "#if VERSION == VERSION_PAL\n    if (fn_1_A116C__lbl_1_bss_6EAA5__fzgx_offset_0 != 0) /* PAL: not once the 100 ms wait gave up */\n#endif\n"
+    ]
+   ]
+  }
+ ]
+}

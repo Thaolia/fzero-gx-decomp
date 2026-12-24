@@ -1,0 +1,351 @@
+{
+ "notes": "PAL main_rel fn_1_5233C (the outlined quad of a text glyph): GX pipe writes logged (fifo), the two TEV colours, the vertex order, the PAL table (10 entries) and the PAL mirror flags 0x80000 (horizontal) / 0x100000 (vertical) of the packet.",
+ "fifo": true,
+ "function": {
+  "host": "fn_1_5233C",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "pk"
+    }
+   },
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "vtx"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "idx": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "flags": [
+   0,
+   524288,
+   1048576,
+   1572864,
+   268435456,
+   270008320,
+   131072,
+   2097152,
+   4293394431,
+   4026531839
+  ],
+  "z": [
+   0.0,
+   0.5
+  ]
+ },
+ "objects": {
+  "pk": {
+   "scratch": true,
+   "size": 88,
+   "c_decl": "FontDrawPacket pk;",
+   "host": "pk",
+   "fields": {
+    "z": {
+     "off": 12,
+     "kind": "f32",
+     "host": "$.z"
+    },
+    "u0": {
+     "off": 24,
+     "kind": "f32",
+     "host": "$.u0"
+    },
+    "v0": {
+     "off": 28,
+     "kind": "f32",
+     "host": "$.v0"
+    },
+    "u1": {
+     "off": 32,
+     "kind": "f32",
+     "host": "$.u1"
+    },
+    "v1": {
+     "off": 36,
+     "kind": "f32",
+     "host": "$.v1"
+    },
+    "flags": {
+     "off": 48,
+     "kind": "u32",
+     "host": "$.flags"
+    },
+    "r": {
+     "off": 56,
+     "kind": "u8",
+     "host": "$.color[0]"
+    },
+    "g": {
+     "off": 57,
+     "kind": "u8",
+     "host": "$.color[1]"
+    },
+    "b": {
+     "off": 58,
+     "kind": "u8",
+     "host": "$.color[2]"
+    },
+    "sel": {
+     "off": 84,
+     "kind": "f32",
+     "host": "*(f32 *)&$.unk_54"
+    }
+   }
+  },
+  "vtx": {
+   "scratch": true,
+   "size": 48,
+   "c_decl": "f32 vtx[12];",
+   "host": "vtx",
+   "fields": {
+    "p0": {
+     "off": 0,
+     "kind": "f32",
+     "host": "vtx[0]"
+    },
+    "p1": {
+     "off": 4,
+     "kind": "f32",
+     "host": "vtx[1]"
+    },
+    "p2": {
+     "off": 8,
+     "kind": "f32",
+     "host": "vtx[2]"
+    },
+    "p3": {
+     "off": 12,
+     "kind": "f32",
+     "host": "vtx[3]"
+    },
+    "p4": {
+     "off": 16,
+     "kind": "f32",
+     "host": "vtx[4]"
+    },
+    "p5": {
+     "off": 20,
+     "kind": "f32",
+     "host": "vtx[5]"
+    },
+    "p6": {
+     "off": 24,
+     "kind": "f32",
+     "host": "vtx[6]"
+    },
+    "p7": {
+     "off": 28,
+     "kind": "f32",
+     "host": "vtx[7]"
+    },
+    "p8": {
+     "off": 32,
+     "kind": "f32",
+     "host": "vtx[8]"
+    },
+    "p9": {
+     "off": 36,
+     "kind": "f32",
+     "host": "vtx[9]"
+    },
+    "p10": {
+     "off": 40,
+     "kind": "f32",
+     "host": "vtx[10]"
+    },
+    "p11": {
+     "off": 44,
+     "kind": "f32",
+     "host": "vtx[11]"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "pk",
+   "field": "u0",
+   "value": 0.125
+  },
+  {
+   "object": "pk",
+   "field": "v0",
+   "value": 0.25
+  },
+  {
+   "object": "pk",
+   "field": "u1",
+   "value": 0.75
+  },
+  {
+   "object": "pk",
+   "field": "v1",
+   "value": 0.875
+  },
+  {
+   "object": "pk",
+   "field": "z",
+   "value": "$z"
+  },
+  {
+   "object": "pk",
+   "field": "flags",
+   "value": "$flags"
+  },
+  {
+   "object": "pk",
+   "field": "r",
+   "value": 17
+  },
+  {
+   "object": "pk",
+   "field": "g",
+   "value": 34
+  },
+  {
+   "object": "pk",
+   "field": "b",
+   "value": 51
+  },
+  {
+   "object": "pk",
+   "field": "sel",
+   "value": "$idx"
+  },
+  {
+   "object": "vtx",
+   "field": "p0",
+   "value": 10.0
+  },
+  {
+   "object": "vtx",
+   "field": "p1",
+   "value": 20.5
+  },
+  {
+   "object": "vtx",
+   "field": "p2",
+   "value": 30.0
+  },
+  {
+   "object": "vtx",
+   "field": "p3",
+   "value": -40.25
+  },
+  {
+   "object": "vtx",
+   "field": "p4",
+   "value": 50.0
+  },
+  {
+   "object": "vtx",
+   "field": "p5",
+   "value": 60.0
+  },
+  {
+   "object": "vtx",
+   "field": "p6",
+   "value": 70.5
+  },
+  {
+   "object": "vtx",
+   "field": "p7",
+   "value": 80.0
+  },
+  {
+   "object": "vtx",
+   "field": "p8",
+   "value": 90.0
+  },
+  {
+   "object": "vtx",
+   "field": "p9",
+   "value": 100.0
+  },
+  {
+   "object": "vtx",
+   "field": "p10",
+   "value": -110.0
+  },
+  {
+   "object": "vtx",
+   "field": "p11",
+   "value": 120.75
+  }
+ ],
+ "compare": [
+  "pk",
+  "vtx"
+ ],
+ "callees": {
+  "__cvt_fp2unsigned": {
+   "module": "main",
+   "args": [
+    "f64"
+   ],
+   "ret": "u32",
+   "returns": "$idx"
+  },
+  "fn_800371F8": {
+   "module": "main",
+   "args": [
+    "u32",
+    {
+     "kind": "pkt",
+     "byval": true,
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u8"
+      },
+      {
+       "off": 1,
+       "kind": "u8"
+      },
+      {
+       "off": 2,
+       "kind": "u8"
+      },
+      {
+       "off": 3,
+       "kind": "u8"
+      }
+     ]
+    }
+   ],
+   "proto": "void fn_800371F8(u32 reg, FontColor c)"
+  },
+  "fn_8003462C": {
+   "module": "main",
+   "args": [
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "proto": "void fn_8003462C(u32 a, u32 b, u32 c)"
+  }
+ },
+ "normalize": [
+  {
+   "side": "retail",
+   "pattern": "^__cvt_fp2unsigned\\(.*\\)$",
+   "replace": ""
+  }
+ ]
+}

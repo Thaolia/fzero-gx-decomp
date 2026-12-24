@@ -31,26 +31,41 @@ UNIT_PATH = re.compile(r"(?:^|/)\.fzgx/portable/(?:regfrag|gccsweep_frag|linkche
 
 @functools.lru_cache(maxsize=1)
 def _names():
-    """{unit file name: (tu path under src/, symbols)} of every fragment unit that regunits writes (`compile_source` ones are plain
-    files of src/ and need no mapping). The name `<tu stem>__<source basename>` is unique over the 148 fragments (asserted here)."""
-    out = {}
+    """{(VERSION, unit file name): (tu path under src/, symbols)} of every fragment unit that regunits writes (`compile_source` ones are
+    plain files of src/ and need no mapping). The units of a version are written under <dir>/<VERSION>/, so the name
+    `<tu stem>__<source basename>` must be unique within a version only (asserted here): a PAL and a JP fragment of one TU share it
+    with different symbols (18 names since the JP second pass, when a name-only table stopped every regional audit). A name never
+    belongs to two TUs, in any versions (asserted too: unit_tu relies on it)."""
+    out, tus = {}, {}
     for u in json.loads((ROOT / "config/GFZE01/regional_fragments.json").read_text()):
         if u.get("compile_source") or not u.get("tu"):
             continue
         name = Path(u["tu"]).stem + "__" + Path(u["source"]).name
-        if out.setdefault(name, (u["tu"], tuple(u["symbols"]))) != (u["tu"], tuple(u["symbols"])):
-            raise SystemExit(f"regunits: two fragments write the unit file name {name}")
+        if tus.setdefault(name, u["tu"]) != u["tu"]:
+            raise SystemExit(f"regunits: the unit file name {name} belongs to two TUs")
+        for ver in u["matching_for"]:
+            if out.setdefault((ver, name), (u["tu"], tuple(u["symbols"]))) != (u["tu"], tuple(u["symbols"])):
+                raise SystemExit(f"regunits: two {ver} fragments write the unit file name {name}")
     return out
+
+
+def unit_entry(path):
+    """(tu path under src/, symbols) of the fragment unit file `path` (<dir>/<VERSION>/<name>), or None."""
+    p = Path(path)
+    return _names().get((p.parent.name, p.name))
 
 
 def unit_tu(path):
     """The `*_regional.c` file (relative to the repository, `src/rel/...`) a generated fragment unit was cut from, or None when
     `path` is not such a unit. This is the stable name of a row found in a unit: the line numbers are the unit's, the file, the
-    function and the finding identify it the same way on every run and for both regions (a triage file names the TU)."""
-    m = UNIT_PATH.search(str(path).replace("\\", "/"))
-    if not m:
+    function and the finding identify it the same way on every run and for both regions (a triage file names the TU). The version
+    of the path does not have to be the fragment's: linkcheck.regional_name asks for a JP unit under GFZP01."""
+    path = str(path).replace("\\", "/")
+    if not UNIT_PATH.search(path):
         return None
-    hit = _names().get(m.group("name"))
+    hit = unit_entry(path)
+    if hit is None:
+        hit = next((v for (_, name), v in _names().items() if name == Path(path).name), None)
     return "src/" + hit[0] if hit else None
 
 

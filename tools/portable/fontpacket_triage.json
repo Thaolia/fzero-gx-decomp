@@ -22,13 +22,6 @@
  },
  {
   "file": "src/rel/main_rel/effect.c",
-  "fn": "fn_1_59EE4",
-  "key": "fn_1_581AC#2|verts",
-  "verdict": "held",
-  "why": "Retail copies the same 0x100 bytes out of `verts[12]` (0xC0), but on the host the 0x40 bytes behind the local are stack garbage that differs per run, and they land in the AvLine heap block `lbl_1_bss_6C840` (100 * sizeof(AvLine)). AvLine_draw(line->count, line->verts) (avline.c:347) reads only `count` = 12 vertices, so the picture is unaffected; the open questions are whether the port's per-tick sum covers that block (port statement needed) and the fix itself: a host-only 16-slot array with the four extra slots zeroed in effect.c, or a host-only copy bounded by `count` in avline.c fn_1_581AC (its only caller is this one). Both are outside the files of lot P1 (sel_static_disp*.c): left held, exact change in the report."
- },
- {
-  "file": "src/rel/main_rel/effect.c",
   "fn": "fn_1_5D1B8",
   "key": "fn_1_9F914#1|obj",
   "verdict": "held",

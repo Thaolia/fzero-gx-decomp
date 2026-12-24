@@ -1564,6 +1564,14 @@ void fn_1_5233C(void *arg0, void *arg1) {
     entry = &table.e[(u32)*(f32 *)((u8 *)arg0+(uptr)&((struct FontDrawPacket *)0)->unk_54)];
     if (!(*(u32 *)((u8 *)arg0+0x30) & 0x10000000)) {
         copy = *(struct fn_1_5233C_Copy88 *)arg0;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        {
+            /* PAL: flag 0x80000 mirrors the image horizontally (u0 <-> u1), 0x100000 vertically (v0 <-> v1) */
+            u32 flags = *(u32 *)((u8 *)arg0+0x30), swap;
+            if (flags & 0x80000) { swap = copy.a[6]; copy.a[6] = copy.a[8]; copy.a[8] = swap; }
+            if (flags & 0x100000) { swap = copy.a[7]; copy.a[7] = copy.a[9]; copy.a[9] = swap; }
+        }
+#endif
         c0 = entry->color;
         dx = entry->x;
         dy = entry->y;

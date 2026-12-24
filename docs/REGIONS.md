@@ -100,6 +100,14 @@ object leaves undefined is defined there.
   on 32-byte boundaries.
 - `enemy_line/line__.bin`: GFZP01 uses the GFZE01 key, GFZJ01 its own (`tools/linecrypt.py`).
 
+- NTSC-J movie module: the whole translation unit is one fragment
+  (`rel/movie/movie_jp/movie.c` with `compile_source` `rel/movie/movie.c`, `pal_split` at the
+  JP addresses). The JP build has no subtitle toggle, six assert lines are 22 lower, and the
+  `.text`/`.data` sizes differ, so the split cannot be derived from the GFZE01 one. The
+  differences are `VERSION_GFZJ01` arms in `movie.c`.
+- DOL MSL runtime units are built at `-opt level=0 -use_lmw_stmw on -inline off` (GC/1.3.2)
+  in GFZJ01 (`src/dol/runtime/regional/*_jp_*.c`).
+
 ## Verifying a region
 
 ```sh

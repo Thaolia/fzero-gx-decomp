@@ -583,7 +583,8 @@ void fn_80008DB4(void *first, f32 amount, void *second, void *out) {
     PSMTXQuat(out, &result);
 }
 
-#if defined(VERSION_GFZE01)
+/* JP host: the retail JP executable has no fn_80008E30, but the port compiles the USA text of its callers (live_camera.c) for JP */
+#if defined(VERSION_GFZE01) || (defined(VERSION_GFZJ01) && !defined(__MWERKS__))
 u32 fn_80008E30(u32 value) {
     return value;
 }

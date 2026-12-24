@@ -110,6 +110,7 @@ extern struct fn_1_4404_lbl_1_bss_DC0 lbl_1_bss_DC0;
 extern int fn_80008F60(void *start, void *end);
 
 /* fzgx:begin fn_1_3B34 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_3B34(void) {
     u32 i;
 
@@ -120,55 +121,69 @@ void fn_1_3B34(void) {
         i++;
     } while (i < 4);
 }
+#endif
 /* fzgx:end fn_1_3B34 */
 
 /* fzgx:begin fn_1_3BB0 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 u8 fn_1_3BB0(u32 arg0) {
     return *((u8 *)&lbl_1_data_2B78 + arg0);
 }
+#endif
 /* fzgx:end fn_1_3BB0 */
 
 /* fzgx:begin fn_1_3BC0 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_3BC0(void) {
     lbl_1_bss_990[0] = 0;
     lbl_1_bss_990[1] = 0;
     lbl_1_bss_990[2] = 0;
     lbl_1_bss_990[3] = 0;
 }
+#endif
 /* fzgx:end fn_1_3BC0 */
 
 /* fzgx:begin fn_1_3BDC */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_3BDC(u32 arg0) {
     u32 t0;
     t0 = OSGetTick();
     *(u32 *)((u8 *)&lbl_1_bss_D7C + (arg0 << 2)) = t0;
 }
+#endif
 /* fzgx:end fn_1_3BDC */
 
 /* fzgx:begin fn_1_3C18 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 /* Milliseconds elapsed since the tick stored in slot arg0. */
 u32 fn_1_3C18(volatile s32 arg0) /* volatile: retail spills the slot index to the frame across OSGetTick */
 {
     return ((OSGetTick() - ((u32 *)(((u8 *)&lbl_1_bss_D7C)))[arg0]) * 8) / (OS_TIMER_CLOCK / 125000);
 }
+#endif
 /* fzgx:end fn_1_3C18 */
 
 /* fzgx:begin fn_1_3C78 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_3C78(void) {
     if (lbl_1_bss_D78 == 0) { return; }
     lbl_1_bss_DA4 = 0;
 }
+#endif
 /* fzgx:end fn_1_3C78 */
 
 /* fzgx:begin fn_1_3C98 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_3C98(void) {
     if (lbl_1_bss_D78 == 0) { return; }
     if (lbl_1_bss_DA5.unk_0 != 0) { return; }
     lbl_1_bss_DA5.unk_0 = 1;
 }
+#endif
 /* fzgx:end fn_1_3C98 */
 
 /* fzgx:begin fn_1_3CC4 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_3CC4(void) {
     if (lbl_1_bss_D78 == 0) {
         return;
@@ -177,9 +192,11 @@ void fn_1_3CC4(void) {
         lbl_1_bss_DA6 = 1;
     }
 }
+#endif
 /* fzgx:end fn_1_3CC4 */
 
 /* fzgx:begin fn_1_3CF0 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 /* 0x24-byte work node: 32 fixed nodes follow the manager, then `count` extra nodes */
 
 
@@ -246,9 +263,11 @@ void fn_1_3CF0(struct fn_1_3CF0_Mgr *buf, u32 count) {
     /* fixed nodes */
     fn_1_3CF0_init_fixed(mgr, nodes, data, 0);
 }
+#endif
 /* fzgx:end fn_1_3CF0 */
 
 /* fzgx:begin fn_1_3F8C */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef struct Fn1_3F8C_Entry Fn1_3F8C_Entry;
 
 struct Fn1_3F8C_Entry {
@@ -304,9 +323,11 @@ s32 fn_1_3F8C(char *name, void *func, void *arg, u32 priority) {
     link->next = entry;
     return entry->result;
 }
+#endif
 /* fzgx:end fn_1_3F8C */
 
 /* fzgx:begin fn_1_4010 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 // Store a value in the indexed entry of the active table.
 void *fn_1_4010(s32 arg0, void *arg1) {
     uptr *table = (uptr *)lbl_1_bss_DAC;
@@ -315,9 +336,11 @@ void *fn_1_4010(s32 arg0, void *arg1) {
     *(void **)(entry + LAYOUT_OFFSETOF(struct fn_1_3CF0_Node, unk_18)) = arg1;
     return entry;
 }
+#endif
 /* fzgx:end fn_1_4010 */
 
 /* fzgx:begin fn_1_4030 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 struct fn_1_4030_lbl_1_bss_DA8 {
     uptr unk_0;
 };
@@ -337,9 +360,11 @@ void *fn_1_4030(void *arg0) {
     v2 = v1;
     return (void *)v2;
 }
+#endif
 /* fzgx:end fn_1_4030 */
 
 /* fzgx:begin fn_1_4060 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 uptr fn_1_4060(void) {
     u32 *base;
     uptr *slot;
@@ -349,9 +374,11 @@ uptr fn_1_4060(void) {
     *slot = 0;
     return (uptr)slot;
 }
+#endif
 /* fzgx:end fn_1_4060 */
 
 /* fzgx:begin fn_1_407C */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 struct fn_1_407C_lbl_1_bss_DAC {
     uptr unk_0;
 };
@@ -406,9 +433,11 @@ void fn_1_407C(void) {
     (*(struct fn_1_407C_lbl_1_bss_DAC *)&lbl_1_bss_DAC).unk_0 = temp_r30;
     (*(struct fn_1_407C_lbl_1_bss_DA8 *)&lbl_1_bss_DA8).unk_0 = 0;
 }
+#endif
 /* fzgx:end fn_1_407C */
 
 /* fzgx:begin fn_1_41A8 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 typedef struct fn_1_41A8_Node fn_1_41A8_Node;
 struct fn_1_41A8_Node {
     void *field_0;
@@ -472,9 +501,11 @@ void fn_1_41A8(void) {
         lbl_1_bss_DA8 = 0;
     }
 }
+#endif
 /* fzgx:end fn_1_41A8 */
 
 /* fzgx:begin fn_1_426C */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 #pragma opt_propagation off
 void fn_1_426C(u32 arg0) {
     fn_1_426C_Manager *mgr = (*((fn_1_426C_Manager * *)&lbl_1_bss_DAC));
@@ -496,33 +527,41 @@ void fn_1_426C(u32 arg0) {
     fn_1_4374( (fn_1_4374_Node **)(fn_1_426C_Manager *)(mgr), (fn_1_4374_Node *)(fn_1_426C_Node *)(node));
 }
 #pragma opt_propagation reset
+#endif
 /* fzgx:end fn_1_426C */
 
 /* fzgx:begin fn_1_4404 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 u32 fn_1_4404(void) {
     u32 t0;
     t0 = ((u32)fn_80008E84(lbl_1_bss_DC0.unk_0));
     lbl_1_data_2C70 = t0;
     return t0;
 }
+#endif
 /* fzgx:end fn_1_4404 */
 
 /* fzgx:begin fn_1_4438 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_4438(void) {
     u32 t0;
     t0 = ((u32)fn_80008E84(lbl_1_bss_DC4.unk_0));
     lbl_1_data_2C70 = t0;
 }
+#endif
 /* fzgx:end fn_1_4438 */
 
 /* fzgx:begin fn_1_446C */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_446C(void) {
     fn_80008E84(lbl_1_data_2C70);
     lbl_1_data_2C70 = (u32)-1;
 }
+#endif
 /* fzgx:end fn_1_446C */
 
 /* fzgx:begin fn_1_44A4 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 struct fn_1_44A4_lbl_1_bss_DC4 {
     u32 unk_0;
 };
@@ -530,9 +569,11 @@ struct fn_1_44A4_lbl_1_bss_DC4 {
 u32 fn_1_44A4(void) {
     return (*(struct fn_1_44A4_lbl_1_bss_DC4 *)&lbl_1_bss_DC4).unk_0;
 }
+#endif
 /* fzgx:end fn_1_44A4 */
 
 /* fzgx:begin fn_1_44B4 */
+#ifdef __MWERKS__   /* r900: retail JP == USA for this function; the port takes the audited USA text */
 void fn_1_44B4(void) {
     struct fn_1_44B4_lbl_1_bss_DB8 *p_lbl_1_bss_DB8;
     uptr t0; uptr t1, t2; u32 t3;
@@ -545,4 +586,5 @@ void fn_1_44B4(void) {
     p_lbl_1_bss_DB8->unk_C = t3;
     p_lbl_1_bss_DB8->unk_8 = -1;
 }
+#endif
 /* fzgx:end fn_1_44B4 */

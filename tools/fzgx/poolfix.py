@@ -20,6 +20,13 @@ appended at the end of the file; only that section header, the symbol entry
 and the .rodata size change. SDK string pools in .data use the same binding.
 A compiler BSS section base may also bind to its named object; that object
 stays defined and its BSS range remains owned by the C unit.
+
+The mapping key `.text` (value `FIRST:LAST`) is not a binding: it keeps only the
+code of the functions FIRST..LAST of the object. A code-only unit of one version
+can then compile a whole translation unit (same statics, same literal order, so
+the kept code is the code of the whole file) when one of its functions does not
+match there: each window of matching functions is its own unit, every private
+data object is bound to the retail symbol, and the private sections are emptied.
 """
 
 from __future__ import annotations
@@ -35,6 +42,8 @@ SHN_UNDEF = 0
 STB_GLOBAL = 1
 STT_NOTYPE = 0
 STT_OBJECT = 1
+STT_FUNC = 2
+STT_SECTION = 3
 SHT_SYMTAB = 2
 SHT_RELA = 4
 SHT_STRTAB = 3
@@ -190,6 +199,63 @@ class Elf:
             done.append(f"{private}->{retail}")
         return done, skipped
 
+    def keep_text(self, first: str, last: str) -> List[str]:
+        """Cut .text down to the functions `first`..`last`; returns the problems found.
+
+        The kept bytes, their symbols and their relocations move to offset 0. A removed
+        function still referenced from the kept code becomes a global undefined symbol
+        (the retail object defines it); an unreferenced one is left undefined."""
+        text = self.section('.text')
+        syms = self.symbols()
+        funcs = {s['name']: s for s in syms
+                 if text and s['shndx'] == text['index'] and s['info'] & 0xF == STT_FUNC}
+        if first not in funcs or last not in funcs or funcs[first]['value'] > funcs[last]['value']:
+            return [f'.text={first}:{last}: no such run of functions']
+        lo, hi = funcs[first]['value'], funcs[last]['value'] + funcs[last]['size']
+        # mwld strips a local function nothing references (a literal-order primer written
+        # as a static function): its relocations must not keep a private literal alive.
+        referenced = {struct.unpack_from('>I', self.data, pos + 4)[0] >> 8
+                      for rs in self.sections if rs['type'] == SHT_RELA
+                      for pos in range(rs['offset'], rs['offset'] + rs['size'], 12)}
+        dead = [(f['value'], f['value'] + f['size']) for f in funcs.values()
+                if f['info'] >> 4 == 0 and f['index'] not in referenced]
+        used: set = set()
+        for rs in self.sections:
+            if rs['type'] != SHT_RELA or rs['info'] != text['index']:
+                continue
+            kept = b''
+            for pos in range(rs['offset'], rs['offset'] + rs['size'], 12):
+                off, info, addend = struct.unpack_from('>IIi', self.data, pos)
+                if not lo <= off < hi or any(a <= off < b for a, b in dead):
+                    continue
+                if syms[info >> 8]['shndx'] == text['index'] and syms[info >> 8]['info'] & 0xF == STT_SECTION:
+                    return [f'.text+0x{off:x}: relocation against the .text section symbol']
+                kept += struct.pack('>IIi', off - lo, info, addend)
+                used.add(info >> 8)
+            self.data[rs['offset']:rs['offset'] + len(kept)] = kept
+            rs['size'] = len(kept)
+            self._write_shdr(rs)
+        symtab = next(s for s in self.sections if s['type'] == SHT_SYMTAB)
+        for s in syms:
+            if s['shndx'] != text['index'] or s['info'] & 0xF == STT_SECTION:
+                continue
+            if lo <= s['value'] < hi:
+                self.data[s['off'] + 4:s['off'] + 8] = struct.pack('>I', s['value'] - lo)
+                continue
+            binding = s['info'] >> 4
+            if s['index'] in used:
+                binding = STB_GLOBAL
+                # locals must precede globals: sh_info is the first non-local index
+                if symtab['info'] > s['index']:
+                    symtab['info'] = s['index']
+                    self._write_shdr(symtab)
+            self.data[s['off'] + 4:s['off'] + 16] = struct.pack(
+                '>IIBBH', 0, 0, (binding << 4) | STT_NOTYPE, 0, SHN_UNDEF)
+        text['offset'] += lo
+        text['size'] = hi - lo
+        self._write_shdr(text)
+        return []
+
     def drop_private_data(self, private_names: List[str]) -> bool:
         """Discard retargeted tables and unused compiler-private string copies.
 
@@ -290,6 +356,8 @@ def apply(obj: Path, mapping: Dict[str, str]) -> Dict[str, object]:
     of the same TU reuse), and the owning unit now defines it.
     """
     elf = Elf(obj.read_bytes())
+    mapping = dict(mapping)
+    window = mapping.pop('.text', None)
     owned = {k: v[1:] for k, v in mapping.items() if v.startswith("=")}
     exported = {k for k, v in owned.items() if v.startswith("+")}
     owned = {k: v.lstrip("+") for k, v in owned.items()}
@@ -319,6 +387,9 @@ def apply(obj: Path, mapping: Dict[str, str]) -> Dict[str, object]:
                     "skipped": [f"{name}: private copy in owned .rodata" for name in private],
                     "rodata_emptied": False}
     elf.drop_section('.fzgxpool')  # the pool primer (see fixup_evidence.shared_pool_primer)
+    cut = elf.keep_text(*window.split(':', 1)) if window else []
+    if cut:
+        return {"retargeted": [], "skipped": cut, "rodata_emptied": False}
     done, skipped = elf.retarget(mapping)
     renamed, missing = elf.rename_defined(owned, exported)
     pending = (['.rodata'] if pooled and not owns_rodata else []) + (['.data'] if data_names else [])
@@ -335,6 +406,10 @@ def apply(obj: Path, mapping: Dict[str, str]) -> Dict[str, object]:
             if defined and all(s['name'] in mapping.values() for s in defined):
                 continue
         pending.append(name)
+    if window:  # a code-only window owns no data: every private section has to go
+        pending += [name for name in ('.rodata', '.data', '.bss', '.sdata', '.sdata2', '.sbss')
+                    if name not in pending and name not in owned_sections
+                    and elf.section(name) is not None and elf.section(name)['size']]
     # A private section can only be emptied once nothing else reaches it, and a layout
     # scaffold's .data can point into its own .rodata: retry until no section empties.
     while pending:

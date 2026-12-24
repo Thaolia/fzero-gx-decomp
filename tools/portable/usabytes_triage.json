@@ -1,0 +1,482 @@
+[
+ {
+  "module": "customize",
+  "name": "lbl_3_bss_A1778",
+  "usa_size": 1,
+  "pal_size": 12,
+  "verdict": "harmless",
+  "why": "u8 scalar"
+ },
+ {
+  "module": "customize",
+  "name": "lbl_3_bss_A1784",
+  "usa_size": 4,
+  "pal_size": 20,
+  "verdict": "harmless",
+  "why": "one pointer"
+ },
+ {
+  "module": "customize",
+  "name": "lbl_3_bss_A17D0",
+  "usa_size": 2,
+  "pal_size": 1,
+  "verdict": "harmless",
+  "why": "host u8[2] >= PAL's 1"
+ },
+ {
+  "module": "customize",
+  "name": "lbl_3_bss_A17D4",
+  "usa_size": 3072,
+  "pal_size": 3076,
+  "verdict": "harmless",
+  "why": "EmblemEntry[128] in every file; PAL's 4 extra bytes have no name"
+ },
+ {
+  "module": "interview",
+  "name": "lbl_17_data_644F8",
+  "usa_size": 102,
+  "pal_size": 132,
+  "verdict": "harmless",
+  "why": "the only reader uses offset 0 (the PM time format, byte-equal). PAL's further format takes per-language words; the USA fn_17_8F84 the host runs has its own literal (English headline labels in every language)"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_3E058",
+  "usa_size": 4,
+  "pal_size": 1,
+  "verdict": "harmless",
+  "why": "host definition 4 bytes (font.c), PAL's object 1: covered"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_4B9CC",
+  "usa_size": 92,
+  "pal_size": 100,
+  "verdict": "harmless",
+  "why": "host definition 0x68 >= PAL's 0x64"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_4BB30",
+  "usa_size": 12,
+  "pal_size": 108,
+  "verdict": "harmless",
+  "why": "font.c and the PAL fragments declare the same 0xC-byte FontViewer; PAL asm reaches at most +8; the rest of PAL's 0x6C has no name"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_data_1AEA8",
+  "usa_size": 2464,
+  "pal_size": 2464,
+  "verdict": "harmless",
+  "why": "the three differing value words are FontInfo[5,6,8].last, which font.c sets to PAL's 0x7A / 0x7A / 0x7C under VERSION_GFZP01 on the host (the audit reads the USA MWCC object); the pointer words name objects of the same member"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_data_1BCAC",
+  "usa_size": 24,
+  "pal_size": 15,
+  "verdict": "harmless",
+  "why": "PAL's object under this generated name is another object that happens to have the address; only font.c (the member itself) names it"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_6C710",
+  "usa_size": 132,
+  "pal_size": 136,
+  "verdict": "harmless",
+  "why": "host 0x84; the PAL fragments copy sizeof(Frustum) = 0x84; PAL's last 4 bytes are padding"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_104C",
+  "usa_size": 16,
+  "pal_size": 64,
+  "verdict": "harmless",
+  "why": "host 0x10; PAL asm reaches at most +0xC"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_10D8",
+  "usa_size": 72,
+  "pal_size": 112,
+  "verdict": "harmless",
+  "why": "CameraState[2], camera_save_slot is only called with 0 and 1; PAL asm reaches +0x44 < 0x48"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_C",
+  "usa_size": 72,
+  "pal_size": 4,
+  "verdict": "harmless",
+  "why": "host definition 0x50 >= PAL's 4"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_17F8",
+  "usa_size": 8,
+  "pal_size": 32,
+  "verdict": "harmless",
+  "why": "scalar uses only (live_camera.c), PAL asm offset 0"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_58",
+  "usa_size": 44,
+  "pal_size": 48,
+  "verdict": "harmless",
+  "why": "host 0x2C; every PAL-side view (InterviewCfg, MovieDisplay, MovieParams, Screen, u8[0x2C]) is at most 0x2C"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_9C",
+  "usa_size": 12,
+  "pal_size": 1,
+  "verdict": "harmless",
+  "why": "host definition 0xC >= PAL's 1"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_6D1A8",
+  "usa_size": 1112,
+  "pal_size": 1088,
+  "verdict": "harmless",
+  "why": "host definition 0x8B0 >= PAL's 0x440"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_718E0",
+  "usa_size": 23008,
+  "pal_size": 23016,
+  "verdict": "harmless",
+  "why": "host definition 0x59E8 = PAL's"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_77310",
+  "usa_size": 4,
+  "pal_size": 112,
+  "verdict": "harmless",
+  "why": "s32 scalar; PAL's extent holds unnamed neighbours"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_data_4244C",
+  "usa_size": 44,
+  "pal_size": 44,
+  "verdict": "harmless",
+  "why": "the three differing entries name fn_1_14A000/4/8 where PAL has fn_1_14A870/4/8: all six are a single blr"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_6F648",
+  "usa_size": 16,
+  "pal_size": 4112,
+  "verdict": "harmless",
+  "why": "host 0x18, the PAL fragments use the driver.h struct or smaller views; the strings and entries are other names (6F658 0x1000, 70658, 71658) laid out as PAL's"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_71658",
+  "usa_size": 4,
+  "pal_size": 24,
+  "verdict": "harmless",
+  "why": "s32 scalar"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_71690",
+  "usa_size": 48,
+  "pal_size": 32,
+  "verdict": "harmless",
+  "why": "host definition 0x30 >= PAL's 0x20"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_3C30",
+  "usa_size": 5304,
+  "pal_size": 5308,
+  "verdict": "harmless",
+  "why": "host definition 0x1658 >= PAL's 0x14BC"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_5138",
+  "usa_size": 236,
+  "pal_size": 260,
+  "verdict": "harmless",
+  "why": "host 0xEC; PAL asm's direct reach is +0xEB; the rest of PAL's 0x104 has no name"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_25B88",
+  "usa_size": 4,
+  "pal_size": 16,
+  "verdict": "harmless",
+  "why": "one pointer"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_25C48",
+  "usa_size": 60,
+  "pal_size": 92,
+  "verdict": "harmless",
+  "why": "s16[30] indexed by racer, the loops are bounded by the race's racer count as in USA"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_25CA4",
+  "usa_size": 4,
+  "pal_size": 44,
+  "verdict": "harmless",
+  "why": "one pointer"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_25E98",
+  "usa_size": 4,
+  "pal_size": 1,
+  "verdict": "harmless",
+  "why": "host definition 4 >= PAL's 1"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_262F8",
+  "usa_size": 4,
+  "pal_size": 8,
+  "verdict": "harmless",
+  "why": "u32 scalar"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_26B04",
+  "usa_size": 4,
+  "pal_size": 20,
+  "verdict": "harmless",
+  "why": "u8[4] indexed by racer->unk_475 as in USA; PAL asm has no static reach past 0"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_26B54",
+  "usa_size": 4,
+  "pal_size": 8,
+  "verdict": "harmless",
+  "why": "u8[4], only [0] is written"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_26B80",
+  "usa_size": 150,
+  "pal_size": 168,
+  "verdict": "harmless",
+  "why": "u8[30][5] = 0x96, indexed as in USA; PAL's extra bytes have no name"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_26C2C",
+  "usa_size": 4,
+  "pal_size": 8,
+  "verdict": "harmless",
+  "why": "s32 scalar"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_26C34",
+  "usa_size": 4,
+  "pal_size": 36,
+  "verdict": "harmless",
+  "why": "u32 scalar"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_26C68",
+  "usa_size": 2,
+  "pal_size": 71052,
+  "verdict": "harmless",
+  "why": "u16 scalar; PAL's 0x1158C is the unnamed .bss behind it"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_38460",
+  "usa_size": 28,
+  "pal_size": 84,
+  "verdict": "harmless",
+  "why": "uptr[7] on the host (0x38) = retail's seven slots; PAL asm reaches +0x18"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_data_341B8",
+  "usa_size": 4,
+  "pal_size": 4,
+  "verdict": "harmless",
+  "why": "the pointer names lbl_1_bss_6F5F8 (prog.c's own static) where PAL's names lbl_1_bss_70328; no PAL file uses either object but through this pointer"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_8F568",
+  "usa_size": 1,
+  "pal_size": 16,
+  "verdict": "harmless",
+  "why": "u8 scalar; the further offsets of PAL asm are neighbours addressed off one base, separate names in C"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_8F57C",
+  "usa_size": 4,
+  "pal_size": 12,
+  "verdict": "harmless",
+  "why": "s32 scalar"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_8EDF0",
+  "usa_size": 304,
+  "pal_size": 320,
+  "verdict": "harmless",
+  "why": "host definition 0x140 = PAL's"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_6D600",
+  "usa_size": 1,
+  "pal_size": 32,
+  "verdict": "harmless",
+  "why": "u8 scalar; the further offsets of PAL asm are neighbours addressed off one base, separate names in C"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_6D620",
+  "usa_size": 96,
+  "pal_size": 312,
+  "verdict": "harmless",
+  "why": "the host run is one ScreenFadeState (screen_fade.h); PAL's 0x138 is that run's retail size"
+ },
+ {
+  "module": "main_rel",
+  "name": "lbl_1_bss_6D778",
+  "usa_size": 4,
+  "pal_size": 48,
+  "verdict": "harmless",
+  "why": "one pointer"
+ },
+ {
+  "module": "option",
+  "name": "lbl_4_bss_C4",
+  "usa_size": 84,
+  "pal_size": 21844,
+  "verdict": "harmless",
+  "why": "PadCfg[3] indexed as in USA; PAL's 0x5554 is unnamed .bss behind it"
+ },
+ {
+  "module": "option",
+  "name": "lbl_4_bss_5618",
+  "usa_size": 1,
+  "pal_size": 32,
+  "verdict": "harmless",
+  "why": "u8 scalar"
+ },
+ {
+  "module": "option",
+  "name": "lbl_4_bss_5678",
+  "usa_size": 4,
+  "pal_size": 8,
+  "verdict": "harmless",
+  "why": "s32 scalar"
+ },
+ {
+  "module": "pilotpoint",
+  "name": "lbl_14_bss_20",
+  "usa_size": 4,
+  "pal_size": 236,
+  "verdict": "harmless",
+  "why": "one pointer"
+ },
+ {
+  "module": "pilotpoint",
+  "name": "lbl_14_bss_160",
+  "usa_size": 2,
+  "pal_size": 32,
+  "verdict": "harmless",
+  "why": "s16 scalar"
+ },
+ {
+  "module": "pilotpoint",
+  "name": "lbl_14_bss_92FC",
+  "usa_size": 324,
+  "pal_size": 342,
+  "verdict": "harmless",
+  "why": "PPReward[54] = 0x144, which is also the size the PAL asm clears; PAL's extra 0x12 bytes have no name"
+ },
+ {
+  "module": "pilotpoint",
+  "name": "lbl_14_bss_9454",
+  "usa_size": 4,
+  "pal_size": 12,
+  "verdict": "harmless",
+  "why": "s32 scalar"
+ },
+ {
+  "module": "profile",
+  "name": "lbl_16_data_0",
+  "usa_size": 535296,
+  "pal_size": 551040,
+  "verdict": "held",
+  "why": "memory-safe (the USA _prolog strides the USA object), but PAL's 0x86880 bytes of pilot text (biographies[41][6][2048] + machines[41][3][6][64]) are missing: the German, French, Spanish and Italian biographies are empty strings on the PAL host. Needs PAL text data in the tree and a PAL arm of _prolog: owner decision"
+ },
+ {
+  "module": "replay",
+  "name": "lbl_13_bss_4",
+  "usa_size": 4,
+  "pal_size": 52,
+  "verdict": "harmless",
+  "why": "u32 scalar"
+ },
+ {
+  "module": "replay",
+  "name": "lbl_13_bss_40",
+  "usa_size": 4,
+  "pal_size": 12,
+  "verdict": "harmless",
+  "why": "s32 scalar"
+ },
+ {
+  "module": "replay",
+  "name": "lbl_13_bss_50",
+  "usa_size": 4,
+  "pal_size": 14,
+  "verdict": "harmless",
+  "why": "s32 scalar"
+ },
+ {
+  "module": "story",
+  "name": "lbl_7_bss_1C",
+  "usa_size": 4,
+  "pal_size": 44,
+  "verdict": "harmless",
+  "why": "one pointer"
+ },
+ {
+  "module": "story",
+  "name": "lbl_7_bss_48",
+  "usa_size": 592,
+  "pal_size": 596,
+  "verdict": "harmless",
+  "why": "StoryContext 0x250; PAL asm reaches +0x244"
+ },
+ {
+  "module": "story",
+  "name": "lbl_7_bss_29C",
+  "usa_size": 4,
+  "pal_size": 5828,
+  "verdict": "harmless",
+  "why": "s32 scalar"
+ },
+ {
+  "module": "title",
+  "name": "lbl_8_bss_238",
+  "usa_size": 112,
+  "pal_size": 5,
+  "verdict": "harmless",
+  "why": "host 0x70 >= the 5 bytes of the PAL object under this generated name"
+ }
+]

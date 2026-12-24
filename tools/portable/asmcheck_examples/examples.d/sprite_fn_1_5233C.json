@@ -1,0 +1,29 @@
+{
+ "name": "sprite_fn_1_5233C",
+ "about": "PAL main_rel fn_1_5233C (outlined glyph quad): GX pipe writes compared (spec key fifo), mirror flags 0x80000 / 0x100000 and the tenth table entry",
+ "gaps": [],
+ "function": "fn_1_5233C",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/sprite_pal56w_regional.c",
+ "spec": "sprite_fn_1_5233C.json",
+ "mutations": [
+  {
+   "name": "mirror_bit",
+   "replace": [
+    [
+     "if (flags & 0x80000)",
+     "if (flags & 0x40000)"
+    ]
+   ]
+  },
+  {
+   "name": "tenth_entry",
+   "replace": [
+    [
+     "{{0x00, 0x80, 0x00, 0x00}, 1.0f, 1.0f}, /* PAL",
+     "{{0x00, 0x00, 0x00, 0x00}, 1.0f, 1.0f}, /* PAL"
+    ]
+   ]
+  }
+ ]
+}

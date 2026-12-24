@@ -1,4 +1,5 @@
 /* Previously matched Japan/PAL units of screen_effect_b.c, retained until that TU matches those releases as one unit. */
+#include "version.h"
 #include "types.h"
 #include "fzgx_layout.h"
 #include "rel/main_rel/rob_object.h"
@@ -328,7 +329,7 @@ void fn_1_7926C(s32 arg0) {
 
     if (arg0 != 0) {
         packet = lbl_1_rodata_26F8;
-        packet.image = 0x9458;
+        packet.image = VERSION_SELECT(0x9458, 0x9458, 0x9457);
         packet.x = 320.0f;
         packet.y = 240.0f;
         packet.z += 0.03f;

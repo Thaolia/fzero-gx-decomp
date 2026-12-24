@@ -21,6 +21,7 @@
 #include "mathutil_mtxA_translate_col.h"
 #include "rel/main_rel/game_mode.h"
 #include "rel/main_rel/font_state.h"
+#include "version.h"
 
 /* flags holds the colour as the number 0xRRGGBBAA, which retail stores as its four bytes in that order. */
 #ifdef __MWERKS__
@@ -698,10 +699,10 @@ int fn_1_48A0C(int ch, s32 idx, FontInfo *font, int noLoad) {
     if (noLoad) {
         lbl_1_bss_3E060[tex] = (uptr)OSAllocFromArenaLo(font->tex_size, 0x20);
     } else {
-        lbl_1_bss_3E060[tex] = (uptr)fn_1_45D0(lbl_801A6410, font->tex_size, "font.c", FONT_LINE(0x14E, 409));
+        lbl_1_bss_3E060[tex] = (uptr)fn_1_45D0(lbl_801A6410, font->tex_size, "font.c", FONT_LINE(VERSION_SELECT(0x14E, 0x14E, 0x14D), 409));
     }
     if (lbl_1_bss_3E060[tex] == 0) {
-        OSPanic("font.c", FONT_LINE(0x150, 411), "cannot OSAlloc at font_test_init\n");
+        OSPanic("font.c", FONT_LINE(VERSION_SELECT(0x150, 0x150, 0x14f), 411), "cannot OSAlloc at font_test_init\n");
     }
     fn_1_4BA24(idx, ch, (void *)lbl_1_bss_3E060[tex]);
 
@@ -752,7 +753,7 @@ void fn_1_48C28(int index) {
             if (found != 0) {
                 entry->kana_image[j] = -1;
             } else {
-                fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_3E060[id], "font.c", FONT_LINE(0x217, 610));
+                fn_1_46B4(lbl_801A6410, (void *)lbl_1_bss_3E060[id], "font.c", FONT_LINE(VERSION_SELECT(0x217, 0x217, 0x216), 610));
                 id = entry->kana_image[j];
                 lbl_1_bss_3E060[id] = 0;
                 entry->kana_image[j] = -1;

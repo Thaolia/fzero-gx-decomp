@@ -146,6 +146,7 @@ extern u32 fn_1_58C4(void);
 extern void fn_1_494DC(s16 index);
 #include "font_color.h"
 #include "fzgx_interior.h"
+#include "version.h"
 #ifdef __MWERKS__
 /* WARNING: compiler-diff device, not original code: see font_color.h */
 extern void fn_1_49514(u32 *);
@@ -1369,7 +1370,7 @@ void fn_1_15DD7C(int arg0) {
 
     s.unk_4 = 320.0f;
     s.unk_8 = 240.0f;
-    s.unk_0 = 37931;
+    s.unk_0 = VERSION_SELECT(37931, 37931, 37930);
     s.unk_30 = 10;
 
     if (fn_1_58C4() > 1 || lbl_1_bss_3C30.unk_13F6 == 0) {
@@ -2337,7 +2338,7 @@ void fn_1_15EFEC(s32 arg0) {
  loc_60.x = fn_1_519FC(pool_14);
  loc_60.y = fn_1_51AC0(pool_fc);
  loc_60.z = pool_190;
- loc_60.image = 0x9431;
+ loc_60.image = VERSION_SELECT(0x9431, 0x9431, 0x9430);
  loc_60.flags = 0x400000A;
  loc_60.vertex_callback = (void (*)(const FontDrawPacket*,FontVertex*))fn_1_15C4EC;
  *(f32*)&loc_60.unk_54 = (f32)index;

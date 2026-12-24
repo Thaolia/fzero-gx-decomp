@@ -20,6 +20,7 @@
 #define lbl_1_data_3D108 hdr_data_3D108
 #define lbl_1_data_3D11C hdr_data_3D11C
 #define lbl_1_data_3D124 hdr_data_3D124
+#include "version.h"
 #include "types.h"
 #include "rel/main_rel/font_info.h"
 #include "fzgx_rgba8.h"
@@ -6796,13 +6797,13 @@ int fn_1_B800C(s32 index) {
     fn_1_AAB98_Entry *card;
 
     card = &lbl_1_bss_716C8[index];
-    card->unk_C = (fn_1_45D0((int)lbl_801A6410, 0xA000, (void *)"memcard.c", 0x25B9));
+    card->unk_C = (fn_1_45D0((int)lbl_801A6410, 0xA000, (void *)"memcard.c", VERSION_SELECT(0x25B9, 0x25B9, 0x2483)));
     do {
         status = fn_8002DFE0(index, card->unk_C, 0);
     } while (status == -1);
     if (status != 0 && status != -6) {
         if (card->unk_C != 0) {
-            fn_1_46B4((int)lbl_801A6410, card->unk_C, "memcard.c", 0x25BF);
+            fn_1_46B4((int)lbl_801A6410, card->unk_C, "memcard.c", VERSION_SELECT(0x25BF, 0x25BF, 0x2489));
             card->unk_C = 0;
         }
         return status;
@@ -6830,7 +6831,7 @@ void fn_1_B80F0(s32 index) {
 
     if (entry->unk_C != 0) {
         fn_1_46B4((int)lbl_801A6410, entry->unk_C,
-                  "memcard.c", 0x25D8);
+                  "memcard.c", VERSION_SELECT(0x25D8, 0x25D8, 0x24A2));
         entry->unk_C = 0;
     }
 }
@@ -8960,7 +8961,7 @@ void fn_1_C34F0(void) {
 
     if ((u32)(serialized_data + 0x8A -
               ((u8 *)lbl_1_bss_718C0.unk_0 + 0x4)) != 0x8A) {
-        OSPanic((void *)"memcard.c", 0x35D0, (void *)"OKASII by tokieda\n");
+        OSPanic((void *)"memcard.c", VERSION_SELECT(0x35D0, 0x35D0, 0x32E7), (void *)"OKASII by tokieda\n");
     }
     fn_1_F79C8();
 }
@@ -9000,7 +9001,7 @@ void fn_1_C36EC(void) {
 
     if ((u32)(serialized_data + 0x8A -
               ((u8 *)lbl_1_bss_718C0.unk_0 + 4)) != 0x8A) {
-        OSPanic((void *)"memcard.c", 0x3616, (void *)"OKASII by tokieda\n");
+        OSPanic((void *)"memcard.c", VERSION_SELECT(0x3616, 0x3616, 0x332d), (void *)"OKASII by tokieda\n");
     }
 }
 #undef FZGX_SC
