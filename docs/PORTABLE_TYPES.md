@@ -1314,6 +1314,13 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   `fn_1_42044`'s downstream index checks; `deadcopy_audit.py`: about 1,400 SAFE groups remain (game.c, memcard.c, motasglist.c were being edited, the
   `lbl_1_rodata_*` data units are not in `hand_owned.json`); `fn_80026D0C` exact registers; TEV/XF shader keys (802 TEV / 219 XF merged): the port will
   not normalise `fzgx_tev_spec_key` without the owner's OK.
+- r920 (2026-12-24, triage of the full `auditall --check` that rounds 900/910 had not run; host-only fixes, not run on hardware): the JP prototype of
+  `fn_8008D92C` (`FileMode` passed by value to a definition that takes a pointer), the JP part-name tables (Shift-JIS text held as `void *`), the word
+  loop of `strcmp` (USA and JP ordered native little-endian words), JP `strtol` negative overflow, the interview timeline words `lbl_17_data_63058`,
+  the extent of `lbl_1_rodata_3278` on JP, two PAL text words, the `sel` message timer `fn_10_1772C`. **Rule:** a regional TU that defines a function
+  its version does not build weakens that version's arm of the USA file at the port's link (`fn_1_138144`: PAL panel constants; `fn_1_4B1D4`: PAL
+  accented letters): guard the copy, `tools/portable/armshadow.py --check`. `pal_differs.py` / `pal_ownership.py` do not count an arm file as a
+  definer: such a symbol reads `weak_usa_fallback` while the link takes the arm. Run the full `auditall --check` before publishing a round.
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
   216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 

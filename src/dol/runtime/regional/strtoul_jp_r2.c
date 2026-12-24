@@ -31,7 +31,7 @@ long strtol(const char *str, char **end, int base) {
         *end = (char *)str + count;
     }
     if (overflow || (!negative && value > 0x7FFFFFFFUL) || (negative && value > 0x80000000UL)) {
-        result = negative ? 0x80000000UL : 0x7FFFFFFFUL;
+        result = negative ? -0x7FFFFFFF - 1 : 0x7FFFFFFF;
         lbl_801A6DE0 = 34;
     } else {
         result = negative ? -(long)value : (long)value;

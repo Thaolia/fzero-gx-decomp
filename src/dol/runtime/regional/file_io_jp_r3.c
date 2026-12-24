@@ -15,7 +15,12 @@ void __stdio_atexit(void);
 void fn_8007B1CC(FILE *file, FileMode mode, char *buffer, size_t buffer_size);
 FILE *fn_8007B2A8(void);
 int fn_8007F508(const char *mode, FileMode *modes);
+#ifdef __MWERKS__
 int fn_8008D92C(const char *name, FileMode mode, FILE *file);
+#else
+/* the definition (trk/UDP_Stubs.c) takes a pointer: the PPC ABI passes this struct by address, a 64-bit host does not */
+int fn_8008D92C(const char *name, FileMode *mode, FILE *file);
+#endif
 int fseek(FILE *file, u32 offset, int origin);
 int fclose(FILE *file);
 void fn_8008068C(FILE *file);
@@ -37,7 +42,11 @@ FILE *fn_8007DEBC(const char *name, const char *mode_string, FILE *file) {
         return 0;
     }
     fn_8007B1CC(file, mode, 0, 0x400);
+#ifdef __MWERKS__
     if (fn_8008D92C(name, mode, file) != 0) {
+#else
+    if (fn_8008D92C(name, &mode, file) != 0) {
+#endif
         file->mode.bits.file_kind = FILE_KIND_CLOSED;
         if (file->state.free_buffer) {
             fn_8007A150(file->buffer);

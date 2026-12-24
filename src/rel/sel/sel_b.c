@@ -1298,8 +1298,9 @@ extern u16 fn_1_A5D88(void);
 #ifdef __MWERKS__
 extern u16 lbl_10_bss_51750__fzgx_offset_2[27];
 #else
-FZGX_OWNER(lbl_10_bss_51750);
-#define lbl_10_bss_51750__fzgx_offset_2 ((u16 *)(lbl_10_bss_51750__fzgx_owner + 0x2))
+/* the u16 that follows the 1-byte lbl_10_bss_51750 in retail is an object of its own on the host, lbl_10_bss_51752: +2 from the 1-byte object is
+ * whatever the link places after it */
+#define lbl_10_bss_51750__fzgx_offset_2 (&lbl_10_bss_51752)
 #endif
 extern void fn_1_13E080(u32, u32, u32, u32);
 extern void fn_1_52250(struct Sig_fn_1_52250_fn_1_52250_Arg0 *, struct Sig_fn_1_52250_fn_1_52250_Arg1 *);

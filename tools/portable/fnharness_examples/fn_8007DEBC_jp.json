@@ -1,0 +1,40 @@
+{
+  "name": "fn_8007DEBC (JP fopen): the FileMode reaches fn_8008D92C through a pointer",
+  "targets": [{"label": "jp", "file": "src/dol/runtime/regional/file_io_jp_r3.c", "start": "^void __stdio_atexit\\(void\\);", "end": "^}$"}],
+  "cflags": ["-O2", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-fsigned-char", "-Iinclude"],
+  "prelude": {
+    "includes": ["stdio.h", "stdlib.h", "stdint.h"],
+    "types": [
+      "#define FILE MslFile",
+      "#define fseek msl_fseek",
+      "#define fclose msl_fclose",
+      "#define fopen msl_fopen",
+      "#include \"types.h\"",
+      "typedef struct FileMode { u32 open_mode : 2; u32 io_mode : 3; u32 buffer_mode : 2; u32 file_kind : 3; u32 file_orientation : 2; u32 binary_io : 1; } FileMode;",
+      "typedef struct MslFile { struct { FileMode bits; } mode; struct { int free_buffer; } state; char *buffer; } MslFile;",
+      "enum { FILE_KIND_CLOSED };",
+      "enum { IO_MODE_APPEND = 4 };"
+    ],
+    "globals": ["static FileMode wanted;"],
+    "stubs": [
+      "int stub_open(const char *name, FileMode *mode, MslFile *file) __asm__(\"fn_8008D92C\");",
+      "int stub_open(const char *name, FileMode *mode, MslFile *file) { if ((uintptr_t)mode <= 0xFFFFFFFFu) { puts(\"mode is not an address\"); exit(3); } printf(\"open=%u io=%u binary=%u\\n\", mode->open_mode, mode->io_mode, mode->binary_io); return 0; }",
+      "void __stdio_atexit(void) {}",
+      "int msl_fclose(MslFile *file) { return 0; }",
+      "int msl_fseek(MslFile *file, u32 offset, int origin) { puts(\"seek\"); return 0; }",
+      "void fn_8008068C(MslFile *file) {}",
+      "void fn_8007A150(void *allocation) {}",
+      "void fn_8007B1CC(MslFile *file, FileMode mode, char *buffer, size_t buffer_size) { file->mode.bits = mode; }",
+      "int fn_8007F508(const char *mode, FileMode *modes) { *modes = wanted; return 1; }"
+    ]
+  },
+  "main": [
+    "static MslFile file;",
+    "wanted.open_mode = atoi(argv[1]); wanted.io_mode = atoi(argv[2]); wanted.binary_io = atoi(argv[3]);",
+    "return fn_8007DEBC(\"name\", \"mode\", &file) == &file ? 0 : 1;"
+  ],
+  "runs": [
+    {"name": "read binary", "args": ["1", "2", "1"], "expect": {"stdout": ["open=1 io=2 binary=1"], "stdout_absent": ["seek"]}},
+    {"name": "append text", "args": ["0", "6", "0"], "expect": {"stdout": ["open=0 io=6 binary=0", "seek"]}}
+  ]
+}

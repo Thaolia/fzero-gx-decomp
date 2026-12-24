@@ -146,7 +146,7 @@ void fn_80005738(void);
 extern void OSReport(const char *, ...);
 extern uptr lbl_801A6CF0;
 extern u32 lbl_801A66C8;
-static uptr fzgx_work_block;
+extern uptr fzgx_work_block; /* defined in dol/av/game_main.c, which would store it too if GCC inlined its own fn_800057CC */
 static int fzgx_work_block_reported;
 
 /* M-168: the PAL run faulted on a work block pointer that had been overwritten after fn_800057CC stored it; this names the first frame step

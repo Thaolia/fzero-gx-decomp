@@ -1,0 +1,69 @@
+{
+ "name": "interview timeline words (lbl_17_data_63058): the s32 views of fn_17_1798_Times read the retail values on the host",
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/rel/interview/interview.c",
+   "start": "^(__declspec\\(section \".data\"\\) )?Obj_17_data_63058 lbl_17_data_63058 __attribute__",
+   "end": "^\\};"
+  },
+  {
+   "label": "pal46",
+   "file": "src/rel/interview/interview_pal46_regional.c",
+   "start": "^(__declspec\\(section \".data\"\\) )?Obj_17_data_63058 lbl_17_data_63058 __attribute__",
+   "end": "^\\};"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-Iinclude"
+ ],
+ "prelude": {
+  "includes": [
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [
+   "#include \"types.h\"",
+   "#include \"fzgx_endian.h\"",
+   "#define __declspec(x)",
+   "typedef struct { u8 pad_0[0x10]; u32 unk_10; u8 pad_14[0x14]; u32 unk_28; u8 pad_2C[0x4]; u32 unk_30; u8 pad_34[0x4]; u32 unk_38; u32 unk_3C; u8 pad_40[0x4]; } Obj_17_data_63058; /* include/rel/interview/interview.h */"
+  ],
+  "globals": [],
+  "stubs": []
+ },
+ "main": [
+  "    int bad = 0; s32 v;",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x4, 4); if (v != 0x1A4) { printf(\"0x4: read 0x%08X want 0x1A4\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x8, 4); if (v != 0x26C) { printf(\"0x8: read 0x%08X want 0x26C\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0xC, 4); if (v != 0x2A8) { printf(\"0xC: read 0x%08X want 0x2A8\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x10, 4); if (v != 0x4EC) { printf(\"0x10: read 0x%08X want 0x4EC\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x24, 4); if (v != 0x32) { printf(\"0x24: read 0x%08X want 0x32\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x28, 4); if (v != 0x190) { printf(\"0x28: read 0x%08X want 0x190\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x30, 4); if (v != 0x230) { printf(\"0x30: read 0x%08X want 0x230\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x34, 4); if (v != 0x276) { printf(\"0x34: read 0x%08X want 0x276\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x38, 4); if (v != 0x2E4) { printf(\"0x38: read 0x%08X want 0x2E4\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x3C, 4); if (v != 0x366) { printf(\"0x3C: read 0x%08X want 0x366\\n\", (unsigned)v); bad = 1; }",
+  "    memcpy(&v, (char *)&lbl_17_data_63058 + 0x40, 4); if (v != 0x4CE) { printf(\"0x40: read 0x%08X want 0x4CE\\n\", (unsigned)v); bad = 1; }",
+  "    if (!bad) puts(\"all words ok\");",
+  "    return bad;"
+ ],
+ "runs": [
+  {
+   "name": "timeline words",
+   "args": [
+    "-"
+   ],
+   "expect": {
+    "stdout": [
+     "all words ok"
+    ]
+   }
+  }
+ ]
+}

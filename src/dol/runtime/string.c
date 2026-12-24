@@ -1,4 +1,5 @@
 #include "types.h"
+#include "fzgx_endian.h"
 
 char *strtok(char *string, const char *delimiters);
 
@@ -150,16 +151,17 @@ int strcmp(const char *s1, const char *s2) {
         ++right;
     }
 
-    lw = *(const u32 *)left;
-    rw = *(const u32 *)right;
+    /* big-endian words: the ordering after the loop is the byte order */
+    lw = FZGX_BE32_LOAD(left);
+    rw = FZGX_BE32_LOAD(right);
     if (((lw - 0x01010101U) & 0x80808080U) != 0)
         goto byte_cmp; /* Keep the verified branch to byte_cmp. */
 
     /* Word loop: equality is tested at the bottom; a zero byte found in the
        advanced word jumps out to the byte comparison. */
     while (lw == rw) {
-        lw = *(const u32 *)(left += 4);
-        rw = *(const u32 *)(right += 4);
+        lw = FZGX_BE32_LOAD(left += 4);
+        rw = FZGX_BE32_LOAD(right += 4);
         if (((lw - 0x01010101U) & 0x80808080U) != 0)
             goto byte_cmp; /* Keep the verified branch to byte_cmp. */
     }

@@ -1,0 +1,26 @@
+{
+  "name": "MSL strcmp (USA and JP): the word loop orders two strings as their bytes do on a little-endian host",
+  "targets": [
+    {"label": "usa", "file": "src/dol/runtime/string.c", "start": "^int strcmp\\(const char \\*s1, const char \\*s2\\) \\{", "end": "^}$"},
+    {"label": "jp", "file": "src/dol/runtime/regional/string_jp_r5.c", "start": "^int strcmp\\(const char \\*s1, const char \\*s2\\) \\{", "end": "^}$"}
+  ],
+  "cflags": ["-O2", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-fsigned-char", "-Iinclude"],
+  "prelude": {
+    "includes": ["stdio.h", "stdlib.h", "string.h"],
+    "types": ["#include \"types.h\"", "#include \"fzgx_endian.h\"", "#define strcmp msl_strcmp"]
+  },
+  "main": [
+    "static char a[32] __attribute__((aligned(4))), b[32] __attribute__((aligned(4)));",
+    "strncpy(a, argv[1], 31); strncpy(b, argv[2], 31);",
+    "int r = msl_strcmp(a, b);",
+    "puts(r < 0 ? \"less\" : r > 0 ? \"greater\" : \"equal\");",
+    "return 0;"
+  ],
+  "runs": [
+    {"name": "differ in the first word", "args": ["abczefg", "accaefg"], "expect": {"stdout": ["less"]}},
+    {"name": "differ in the second word", "args": ["abcdabczefg", "abcdaccaefg"], "expect": {"stdout": ["less"]}},
+    {"name": "differ in the second word, reversed", "args": ["abcdaccaefg", "abcdabczefg"], "expect": {"stdout": ["greater"]}},
+    {"name": "equal", "args": ["abcdefghij", "abcdefghij"], "expect": {"stdout": ["equal"]}},
+    {"name": "prefix", "args": ["abcdef", "abcdefgh"], "expect": {"stdout": ["less"]}}
+  ]
+}

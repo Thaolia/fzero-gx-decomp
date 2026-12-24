@@ -569,6 +569,9 @@ extern s32 fn_1_49B70(u8 *arg0, void *arg1);
 extern u32 fn_1_49F08(u32 c, void *state, void *font);
 #endif
 
+/* JP only (matching_for): the PAL host compiles this file whole and keeps it over the PAL arm of font.c (accented Latin letters), so this
+ * text must not be a second definition there (tools/portable/armshadow.py) */
+#if !defined(VERSION_GFZP01) || defined(__MWERKS__)
 f32 fn_1_4B1D4(s32 mode, u8 *str) {
     Obj_1_bss_4B9CC * p;
     s32 i;
@@ -754,6 +757,7 @@ f32 fn_1_4B1D4(s32 mode, u8 *str) {
         return -1.0f;
     }
 }
+#endif
 /* fzgx:end fn_1_4B1D4 */
 
 /* fzgx:begin fn_1_4BD4C */

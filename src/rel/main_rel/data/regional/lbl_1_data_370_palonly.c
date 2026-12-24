@@ -2,6 +2,7 @@
    (strings, pointer tables with the retail relocation targets, raw gap objects); data scaffold, not game code.
    Placed by `pal_split` (explicit PAL addresses): no USA counterpart. */
 #include "types.h"
+#include "fzgx_endian.h"
 
 typedef struct { u32 v0[3]; u8 *p1[6]; u32 v2; } PalData_lbl_1_data_498;
 
@@ -107,9 +108,9 @@ __declspec(section ".data") char lbl_1_data_490[8] __attribute__((aligned(8))) =
 
 #pragma explicit_zero_data on
 __declspec(section ".data") PalData_lbl_1_data_498 lbl_1_data_498 __attribute__((aligned(8))) = {
-    {0x4A415041, 0x4E455345, 0x00000000},
+    {FZGX_BE32_WORD(0x4A415041), FZGX_BE32_WORD(0x4E455345), 0x00000000},
     {(u8 *)&lbl_1_data_470, (u8 *)&lbl_1_data_478, (u8 *)&lbl_1_data_480, (u8 *)&lbl_1_data_488, (u8 *)&lbl_1_data_490, (u8 *)&lbl_1_data_498},
-    0x25730000
+    FZGX_BE32_WORD(0x25730000)
 };
 #pragma explicit_zero_data reset
 

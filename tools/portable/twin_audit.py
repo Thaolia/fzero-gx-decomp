@@ -133,9 +133,9 @@ def strip_comments(text):
     return COMMENT_RE.sub(repl, text)
 
 
-def eval_cond(expr, macros):
+def eval_cond(expr, macros, defined=DEFINED):
     e = re.sub(r"defined\s*\(\s*(\w+)\s*\)|defined\s+(\w+)",
-               lambda m: "1" if (m.group(1) or m.group(2)) in DEFINED else "0", expr)
+               lambda m: "1" if (m.group(1) or m.group(2)) in defined else "0", expr)
 
     def sub(m):
         w = m.group(0)
@@ -152,8 +152,77 @@ def eval_cond(expr, macros):
         return True
 
 
-def host_view(text):
-    """Resolve #if/#ifdef/#ifndef/#else/#elif for the host (KNOWN_MACROS); other directives are kept."""
+VERSIONS = {"GFZE01": 0, "GFZP01": 1, "GFZJ01": 2}     # include/version.h
+VERSION_RE = re.compile(r"\b(?:VERSION|BUILD_VERSION|VERSION_GF\w+)\b")
+DIRECTIVE_RE = re.compile(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)")
+
+
+def version_value(d, rest, version, mw):
+    """One #if/#ifdef/#ifndef/#elif condition of a build of `version`, compiled by MWCC (mw) or not."""
+    defined = DEFINED | {"VERSION_" + version} | ({"__MWERKS__"} if mw else set())
+    if d in ("ifdef", "ifndef"):
+        return (rest.split()[0] in defined) == (d == "ifdef")
+    macros = dict(KNOWN_MACROS, __MWERKS__=int(mw), VERSION=VERSIONS[version], BUILD_VERSION=VERSIONS[version],
+                  VERSION_USA=0, VERSION_PAL=1, VERSION_JPN=2)
+    return eval_cond(rest, macros, defined)
+
+
+def version_view(text, version):
+    """Resolve every conditional chain that tests the version for a build of `version`. An arm that still depends on the compiler is
+    rewritten as a plain `#ifdef __MWERKS__` / `#ifndef __MWERKS__`; chains that never name a version are left as written."""
+    lines = text.split("\n")
+    chains, stack = [], []                     # a chain: the (line, directive, condition) of its #if, #elif, #else, #endif
+    for i, ln in enumerate(lines):
+        m = DIRECTIVE_RE.match(ln)
+        if not m:
+            continue
+        d, rest = m.group(1), re.sub(r"/\*.*?\*/|//.*|/\*.*", " ", m.group(2)).strip()
+        if d in ("if", "ifdef", "ifndef"):
+            stack.append([(i, d, rest)])
+        elif stack:
+            stack[-1].append((i, d, rest))
+            if d == "endif":
+                chains.append(stack.pop())
+    out = list(lines)
+    for chain in chains:
+        if not any(VERSION_RE.search(rest) for _, d, rest in chain if d not in ("else", "endif")):
+            continue
+        arms, taken = [], [False, False]
+        for _, d, rest in chain[:-1]:
+            active = [not taken[mw] and (d == "else" or version_value(d, rest, version, mw)) for mw in (0, 1)]
+            taken = [taken[0] or active[0], taken[1] or active[1]]
+            arms.append(tuple(active))
+        opened = False
+        for k, (i, d, _) in enumerate(chain):
+            tail = re.sub(r"/\*.*?\*/", " ", lines[i])
+            put = [tail[tail.index("/*"):]] if "/*" in tail else []      # a comment that opens on the directive line stays open
+            if opened:
+                put.insert(0, "#endif")
+                opened = False
+            if d != "endif":
+                a0, a1 = arms[k]
+                if a0 != a1:
+                    put.insert(len(put), "#ifndef __MWERKS__" if a0 else "#ifdef __MWERKS__")
+                    opened = True
+            out[i] = "\n".join(put)
+    # the lines of a dead arm go, the block markers stay (a block that is empty in this version keeps its twin)
+    for chain in chains:
+        if not any(VERSION_RE.search(rest) for _, d, rest in chain if d not in ("else", "endif")):
+            continue
+        taken = [False, False]
+        for (i, d, rest), (end, _, _) in zip(chain[:-1], chain[1:]):
+            active = [not taken[mw] and (d == "else" or version_value(d, rest, version, mw)) for mw in (0, 1)]
+            taken = [taken[0] or active[0], taken[1] or active[1]]
+            if not any(active):
+                for j in range(i + 1, end):
+                    if not (BEGIN_RE.match(lines[j]) or END_RE.match(lines[j])):
+                        out[j] = ""
+    return "\n".join(out)
+
+
+def host_view(text, version="GFZE01"):
+    """Resolve #if/#ifdef/#ifndef/#else/#elif for the host (KNOWN_MACROS, the version's macros); other directives are kept."""
+    text = version_view(text, version)
     defined = DEFINED
     macros = dict(KNOWN_MACROS)
     stack, out = [], []                       # stack entries: [active, taken]
@@ -319,10 +388,13 @@ class Block:
 
 
 class TuFile:
-    """A TU file split into prologue and fzgx blocks; blocks and the prologue index are parsed on demand."""
+    """A TU file split into prologue and fzgx blocks; blocks and the prologue index are parsed on demand.
+    The text is the one `version` builds (default: the first version that builds a regional copy, else USA)."""
 
-    def __init__(self, path, text):
+    def __init__(self, path, text, version=None):
         self.path = path
+        self.version = version or (versions_of(path)[0] if is_regional(path) else "GFZE01")
+        text = version_view(text, self.version)
         pro, self.raw, cur, buf = [], {}, None, []
         self.noprologue = set()
         for ln in text.split("\n"):
@@ -387,6 +459,10 @@ class TuFile:
                         head = u[:u.index("{")].rstrip() + ";"
                         self._pheads.append("\n".join(open_ + [head] + ["#endif"] * len(open_)))
         defs = self._pdefs.get(name, [])
+        # braces that differ between the two arms of a conditional unbalance the raw split: a definition is then swallowed by the one
+        # before it (missing here) or swallows the next ones (several functions in one host view); the host view's text is used then
+        if name in self.host_defs() and (not defs or any(sum(map(is_function_def, top_level(host_view(u, self.version)))) > 1 for u in defs)):
+            defs = self.host_defs()[name]
         if len(defs) > 1:
             defs = [u for u in self.host_units() if is_function_def(u) and unit_name(u) == name]
         return defs
@@ -817,6 +893,42 @@ def harmless_reason(kind, name, a, b, pa, pb, udefs, rdefs, rbody=""):
     return None
 
 
+def initialiser_count(decl):
+    """(elements, all braced) of the initialiser `= {...}` of a declaration; None without one, or with designators."""
+    m = re.search(r"=\s*\{(.*)\}\s*;?\s*$", decl, re.S)
+    if not m:
+        return None
+    body = re.sub(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'", "0", m.group(1))
+    depth, items, cur = 0, [], ""
+    for c in body:
+        depth += c in "{([" 
+        depth -= c in "})]"
+        if c == "," and not depth:
+            items.append(cur)
+            cur = ""
+        else:
+            cur += c
+    items = [x.strip() for x in items + [cur] if x.strip()]
+    if any(x.startswith(("[", ".")) for x in items):
+        return None
+    return len(items), all(x.startswith("{") for x in items)
+
+
+def same_length(a, b, ca, cb):
+    """Is the only difference `[]` with an initialiser on one side against the `[N]` that initialiser has on the other?"""
+    for open_text, open_cls, sized_cls in ((a, ca, cb), (b, cb, ca)):
+        m = re.search(r"\[(\d+)\]", sized_cls)
+        if not m or open_cls != sized_cls[:m.start()] + "[]" + sized_cls[m.end():]:
+            continue
+        counted = initialiser_count(open_text)
+        if not counted or counted[0] != int(m.group(1)):
+            return False
+        base = open_cls.split()[0]
+        # elided braces of a record array make the count the number of members, not of elements
+        return counted[1] or "*" in open_cls or base.endswith("_P") or base in PRIMITIVES or base in ("char", "int", "short", "long", "float", "double")
+    return False
+
+
 def type_rows(name, a_list, b_list, udefs=None, rdefs=None, rbody=""):
     """MEDIUM rows for one identifier declared on both sides: (kind, item, detail, usa text, regional text, why)."""
     # `typedef struct X X;` only forwards the record: the body is the other declaration of the name
@@ -831,6 +943,8 @@ def type_rows(name, a_list, b_list, udefs=None, rdefs=None, rbody=""):
         for b in b_list:
             if fa is not None and (fb := struct_fields(b)) is not None:
                 for f in sorted(set(fa) & set(fb)):
+                    if expand_macros(fa[f], udefs or {}) == expand_macros(fb[f], rdefs or {}):
+                        continue                    # an array size written as a macro on one side
                     if fa[f] != fb[f] and not FIELDNAME_RE.fullmatch(f) or fa[f] != fb[f] and fa[f].split("[")[0] != fb[f].split("[")[0]:
                         out.append(("field-type", f"{name}.{f}", f"USA `{fa[f]}` vs regional `{fb[f]}`", a, b, None))
             elif pa is not None and (pb := proto_classes(b)) is not None:
@@ -839,7 +953,7 @@ def type_rows(name, a_list, b_list, udefs=None, rdefs=None, rbody=""):
                                 harmless_reason("proto-differs", name, a, b, pa, pb, udefs or {}, rdefs or {}, rbody)))
             elif fa is None and pa is None and struct_fields(b) is None and proto_classes(b) is None:
                 ca, cb = decl_class(view_as_decl(a)), decl_class(view_as_decl(b))
-                if ca != cb:
+                if ca != cb and not same_length(a, b, ca, cb):
                     out.append(("type-differs", name, f"USA `{ca[:200]}` vs regional `{cb[:200]}`", a, b,
                                 harmless_reason("type-differs", name, a, b, None, None, udefs or {}, rdefs or {})))
     seen, uniq = set(), []
@@ -1028,7 +1142,24 @@ def is_regional(rel):
     return rel.endswith("_regional.c") or "/regional/" in rel
 
 
-def usa_index(tree):
+def versions_of(rel, root=None):
+    """The non-USA versions that build a regional copy (config/GFZE01/regional_fragments.json); by its name when unlisted."""
+    path = (root or ROOT) / "config/GFZE01/regional_fragments.json"
+    if path not in FRAGMENTS:
+        table = {}
+        for e in (json.loads(path.read_text()) if path.is_file() else []):
+            for k in ("source", "tu"):
+                if e.get(k):
+                    table.setdefault("src/" + e[k], set()).update(e.get("matching_for") or VERSIONS)
+        FRAGMENTS[path] = table
+    found = sorted(FRAGMENTS[path].get(rel, set()) - {"GFZE01"}, key=VERSIONS.get)
+    return found or ["GFZJ01" if re.search(r"_jp(?:\w*)\.c$", rel) else "GFZP01"]
+
+
+FRAGMENTS = {}
+
+
+def usa_index(tree, version="GFZE01"):
     idx = {}
     for p in tree.files("src", ".c"):
         s = tree.rel(p)
@@ -1037,7 +1168,7 @@ def usa_index(tree):
         text = p.read_text(errors="replace")
         if "fzgx:begin" not in text:
             continue
-        tf = TuFile(s, text)
+        tf = TuFile(s, text, version)
         for nm in tf.raw:
             idx.setdefault(nm, []).append(tf)
     return idx
@@ -1054,32 +1185,47 @@ def pick_twin(twins, regional):
 def run(args):
     tree = Tree(args.rev)
     htypes = header_types(tree)
-    usa = usa_index(tree)
+    usa = {}                                   # version -> {block name: USA files as that version builds them}
     hdr = Headers(tree)
     results = []
     for p in tree.files("src/rel", ".c"):
         rel = tree.rel(p)
         if not is_regional(rel) or (args.only and args.only not in rel):
             continue
-        reg = TuFile(rel, p.read_text(errors="replace"))
-        for nm in reg.raw:
-            rb = reg.block(nm)
-            twins = usa.get(nm)
-            if not twins:
-                results.append({"file": rel, "function": nm, "level": "INFO", "kind": "no-twin",
-                                "item": "", "detail": "no USA block of that name"})
-                continue
-            tf = pick_twin(twins, rel)
-            rtext = reg.raw[nm] + ("" if nm in reg.noprologue else "\n" + reg.pro)
-            rextra = hdr.decls(rtext, tree.root / rel)
-            for lvl, kind, item, detail, ev in compare(tf, tf.block(nm), reg, rb, htypes, hdr, tree.root, rextra):
-                r = {"file": rel, "function": nm, "twin": tf.path, "level": lvl,
-                     "kind": kind, "item": item, "detail": detail, "ev": ev}
-                if ev.get("why"):
-                    r.update(rank="auto-harmless", why=ev["why"], level="LOW")
-                results.append(r)
+        text = p.read_text(errors="replace")
+        seen = set()
+        for version in versions_of(rel, tree.root):
+            if version not in usa:
+                usa[version] = usa_index(tree, version)
+            for r in compare_file(tree, hdr, htypes, usa[version], rel, TuFile(rel, text, version)):
+                key = (r["function"], r["kind"], r["item"])
+                if key not in seen:
+                    seen.add(key)
+                    results.append(r)
     if tree.tmp:
         tree.tmp.cleanup()
+    return results
+
+
+def compare_file(tree, hdr, htypes, usa, rel, reg):
+    """The rows of one regional file against the USA blocks of the same version."""
+    results = []
+    for nm in reg.raw:
+        rb = reg.block(nm)
+        twins = usa.get(nm)
+        if not twins:
+            results.append({"file": rel, "function": nm, "level": "INFO", "kind": "no-twin",
+                            "item": "", "detail": "no USA block of that name"})
+            continue
+        tf = pick_twin(twins, rel)
+        rtext = reg.raw[nm] + ("" if nm in reg.noprologue else "\n" + reg.pro)
+        rextra = hdr.decls(rtext, tree.root / rel)
+        for lvl, kind, item, detail, ev in compare(tf, tf.block(nm), reg, rb, htypes, hdr, tree.root, rextra):
+            r = {"file": rel, "function": nm, "twin": tf.path, "level": lvl,
+                 "kind": kind, "item": item, "detail": detail, "ev": ev}
+            if ev.get("why"):
+                r.update(rank="auto-harmless", why=ev["why"], level="LOW")
+            results.append(r)
     return results
 
 
@@ -1204,6 +1350,72 @@ def explain(rows, key):
     return 0
 
 
+def selftest():
+    """The version conditionals: a mini tree with one USA file and its PAL and JP copies."""
+    global ROOT
+    head = '#include "version.h"\nextern u32 lbl[2];\nvoid use(u32 v);\n'
+
+    def block(name, body):
+        return f"/* fzgx:begin {name} */\nvoid {name}(void) {{\n{body}}}\n/* fzgx:end {name} */\n"
+
+    plain = "    use(lbl[0]);\n"
+    host = "    use(FZGX_BE32_LOAD(lbl));\n"
+    cases = {  # name: (USA body, rows expected for the PAL copy, rows expected for the JP copy)
+        "jp_arm_marker": ("#if VERSION == VERSION_JPN\n" + host + "#else\n" + plain + "#endif\n", False, True),
+        "usa_arm_marker": ("#if VERSION == VERSION_JPN\n" + plain + "#else\n" + host + "#endif\n", True, False),
+        "not_jp_marker": ("#ifndef VERSION_GFZJ01\n" + host + "#else\n" + plain + "#endif\n", True, False),
+        "jp_mwcc_block": ("#if VERSION == VERSION_JPN && defined(__MWERKS__)\n    use(1);\n#else\n" + plain + "#endif\n", False, True),   # JP has a real compiler split there: the copy lacks it
+        "plain_marker": (host, True, True),
+    }
+    # declarations: an array size written as a macro, or left to the initialiser, is the same type when the count is the same
+    usa_decls = ("#define LANGS 5\ntypedef struct { u8 m[LANGS][3]; } DimSame;\ntypedef struct { u8 m[LANGS][3]; } DimOther;\n"
+                 "typedef struct { s32 a, b; } Pair;\nPair lenSame[] = { {1, 2}, {3, 4}, {5, 6} };\nPair lenOther[] = { {1, 2}, {3, 4} };\n"
+                 "Pair lenFlat[] = { 1, 2, 3, 4, 5, 6 };\nchar *lenStr[] = { \"a,b\", \"c\", };\n")
+    reg_decls = ("typedef struct { u8 m[5][3]; } DimSame;\ntypedef struct { u8 m[6][3]; } DimOther;\ntypedef struct { s32 a, b; } Pair;\n"
+                 "extern Pair lenSame[3];\nextern Pair lenOther[3];\nextern Pair lenFlat[6];\nextern char *lenStr[2];\n")
+    decls = {"DimSame": ("    use(sizeof(DimSame));\n", False), "DimOther": ("    use(sizeof(DimOther));\n", True),
+             "lenSame": ("    use(lenSame[0].a);\n", False), "lenOther": ("    use(lenOther[0].a);\n", True),
+             "lenFlat": ("    use(lenFlat[0].a);\n", True),   # braces elided: the count says nothing
+             "lenStr": ("    use(*lenStr[0]);\n", False)}
+    saved, bad = ROOT, []
+    with tempfile.TemporaryDirectory(prefix="twin_selftest_") as tmp:
+        ROOT = Path(tmp)
+        try:
+            (ROOT / "src/rel/m").mkdir(parents=True)
+            (ROOT / "include").mkdir()
+            (ROOT / "config/GFZE01").mkdir(parents=True)
+            (ROOT / "include/version.h").write_text("#define VERSION_USA 0\n#define VERSION_PAL 1\n#define VERSION_JPN 2\n")
+            # a regional copy whose function sits in the prologue, after a body whose braces differ between the arms
+            unbalanced = ("void first(void) {\n#ifndef __MWERKS__\n    if (lbl[0]) {\n#endif\n#ifdef __MWERKS__\n    if (lbl[1]) {\n#endif\n"
+                          "    }\n}\nvoid swallowed(void) {\n" + host + "}\n/* fzgx:begin swallowed */\n/* fzgx:end swallowed */\n")
+            (ROOT / "src/rel/m/a.c").write_text(head + "".join(block(n, c[0]) for n, c in cases.items()) + block("swallowed", host))
+            for f in ("a_pal_regional.c", "a_jp_regional.c"):
+                (ROOT / "src/rel/m" / f).write_text(head + reg_decls + unbalanced + "".join(block(n, plain) for n in cases)
+                                                   + "".join(block("use_" + n, d[0]) for n, d in decls.items()))
+            (ROOT / "src/rel/m/a.c").write_text((ROOT / "src/rel/m/a.c").read_text() + usa_decls + "".join(block("use_" + n, d[0]) for n, d in decls.items()))
+            (ROOT / "config/GFZE01/regional_fragments.json").write_text(json.dumps([
+                {"source": "rel/m/a_pal_regional.c", "matching_for": ["GFZP01"]},
+                {"source": "rel/m/a_jp_regional.c", "matching_for": ["GFZJ01"]}]))
+            rows = run(argparse.Namespace(rev=None, only=None))
+        finally:
+            ROOT = saved
+    for name, (_, pal, jp) in cases.items():
+        for f, want in (("a_pal_regional.c", pal), ("a_jp_regional.c", jp)):
+            got = [r["kind"] for r in rows if r["function"] == name and r["file"].endswith(f) and r["level"] != "INFO"]
+            if bool(got) != want:
+                bad.append(f"{name} {f}: expected {'a row' if want else 'no row'}, got {got}")
+    for name, (_, want) in decls.items():
+        got = [f"{r['kind']} {r['item']}" for r in rows if r["function"] == "use_" + name and r["file"].endswith("a_pal_regional.c") and r["level"] != "INFO"]
+        if bool(got) != want:
+            bad.append(f"{name}: expected {'a row' if want else 'no row'}, got {got}")
+    bad += [f"swallowed {r['file']}: a definition of the prologue was not seen: {r['kind']} {r['item']}" for r in rows
+            if r["function"] == "swallowed" and r["level"] != "INFO"]
+    for x in bad:
+        print("FAIL " + x)
+    print(f"twin_audit: --selftest: {len(cases) * 2 + 2 + len(decls)} checks, {len(bad)} failed")
+    return 1 if bad else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1217,7 +1429,10 @@ def main():
     ap.add_argument("--triage", default=str(TRIAGE_FILE), help="cleared row families (default tools/portable/twin_triage.json)")
     ap.add_argument("--check-triage", action="store_true",
                     help="every triage entry must match a row of this run (and every alternative of its regexes); exit 1 on a dead one")
+    ap.add_argument("--selftest", action="store_true", help="check the version conditionals on a mini tree")
     args = ap.parse_args()
+    if args.selftest:
+        return selftest()
     if args.check_triage:
         if args.only:
             sys.exit("twin_audit: --check-triage needs the whole tree (no --only)")

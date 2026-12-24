@@ -1,5 +1,6 @@
 /* JP (GFZJ01) string functions. The JP runtime is built at optimisation level 0, so the source shape shows in the code. */
 #include "types.h"
+#include "fzgx_endian.h"
 
 int strcmp(const char *s1, const char *s2) {
     const u8 *p1 = (const u8 *)s1;
@@ -34,14 +35,14 @@ int strcmp(const char *s1, const char *s2) {
             p2++;
         }
         k1 = 0xFEFEFEFF;
-        c1 = *(const u32 *)p1;
+        c1 = FZGX_BE32_LOAD(p1); /* big-endian words: the ordering after the loop is the byte order */
         k2 = 0x80808080; /* fzgx-allow: A1 zero-byte mask of the word loop, not an address */
-        c2 = *(const u32 *)p2;
+        c2 = FZGX_BE32_LOAD(p2);
         t = c1 + k1;
         if (!(t & k2)) {
             while (c1 == c2) {
-                c1 = *(const u32 *)(p1 += 4);
-                c2 = *(const u32 *)(p2 += 4);
+                c1 = FZGX_BE32_LOAD(p1 += 4);
+                c2 = FZGX_BE32_LOAD(p2 += 4);
                 t = c1 + k1;
                 if (t & k2) {
                     goto bytes; /* a zero or different byte in this word: finish byte by byte */

@@ -1,0 +1,23 @@
+{
+  "name": "fn_10_1772C (sel): the u16 retail keeps 2 bytes after the 1-byte lbl_10_bss_51750 is lbl_10_bss_51752, an object of its own on the host",
+  "targets": [{"label": "usa", "file": "src/rel/sel/sel_b.c", "start": "^extern u16 fn_1_A5D88\\(void\\);", "end": "^extern void fn_1_13E080\\(u32, u32, u32, u32\\);"}],
+  "cflags": ["-O2", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-fsigned-char", "-Iinclude"],
+  "prelude": {
+    "includes": ["stdio.h", "stdint.h"],
+    "types": ["#include \"types.h\"", "#include \"fzgx_interior.h\""],
+    "globals": [
+      "/* apart from each other, as the common symbols of sel.c are after the link */",
+      "struct { u8 first; u8 gap[31]; } lbl_10_bss_51750_storage = {0};",
+      "__asm__(\".globl lbl_10_bss_51750\\n.set lbl_10_bss_51750, lbl_10_bss_51750_storage\");",
+      "extern u8 lbl_10_bss_51750;",
+      "u16 lbl_10_bss_51752;"
+    ],
+    "stubs": []
+  },
+  "main": [
+    "lbl_10_bss_51752 = 60;",
+    "printf(\"%u %s\\n\", lbl_10_bss_51750__fzgx_offset_2[0], (void *)&lbl_10_bss_51750__fzgx_offset_2[0] == (void *)&lbl_10_bss_51752 ? \"same object\" : \"other memory\");",
+    "return 0;"
+  ],
+  "runs": [{"name": "the message timer is read", "args": [], "expect": {"stdout": ["60 same object"]}}]
+}

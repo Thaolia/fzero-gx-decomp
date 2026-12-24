@@ -232,6 +232,7 @@ KEY_RULES = [
     ("view", r"^V-", r"\s*\(" + _HEX + "/" + _HEX + r"\)", ""),
     ("view", r"^V-(?:param|decl)$", r"\s*\(" + _PATH + r"\)", ""),
     ("view", r"^V-(?:param|cast|decl)$", r"(?<=`): (?:same PowerPC|\d+ ).*$", ""),
+    ("view", r"^V-decl$", r"\bat " + _PATH, "at its definition"),
     ("lp64", r"^(?:A|I|A-view|C-infer)$", r"\s*\(" + _HEX + r" bytes PowerPC, " + _HEX + r" LP64\)", ""),
     ("lp64", r"^C-infer$", r"\s*\(" + _HEX + r" PowerPC, " + _HEX + r" LP64\)", ""),
     ("lp64", r"^A-view$", r"\s*\(" + _HEX + "/" + _HEX + r"\)(?: \(PowerPC/LP64 sizes\))?", ""),
@@ -251,6 +252,8 @@ KEY_RULES = [
     ("lp64", r"^X-def$", r";\s*\d+ accesses?\b.*$", ""),
     # P-decl: the file that defines the function is the witness (a PAL copy of the definition moves it); the function and both types name the finding
     ("lp64", r"^P-decl$", r"\bits definition at " + _PATH + ":", "its definition:"),
+    ("lp64", r"^P-float$", r"\s*\(" + _PATH + r"\)", ""),                      # the file of the definition
+    ("lp64", r"^P-float$", r"\bat " + _PATH, "at the caller"),
     # overlay: both definitions are the finding (paths kept); sizes and counts are not
     ("overlay", r"^O-decl$", r"\s*\(LP64 " + _HEX + r"\)", ""),
     ("overlay", r"^O-overlap$", r", \d+ member pair\(s\) overlap", ", member pair(s) overlap"),

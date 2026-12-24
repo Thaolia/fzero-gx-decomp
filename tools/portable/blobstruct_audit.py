@@ -690,9 +690,19 @@ def scan(files, objs, layouts, only, hv):
             continue
         if regional(r["defined"].rsplit(":", 1)[0]) and not regional(r["file"]):
             continue            # a PAL/JP data fragment defines the bytes; a USA file is never linked with it (r820: rodata_260 f32 views)
+        if r["check"] == "S-extern" and regional(r["file"]) and r["defined"].rsplit(":", 1)[0] != r["file"] \
+                and defines(files[r["file"]], r["object"]):
+            continue            # the fragment declares and defines the object itself: the byte definition is another version's
         out.append(r)
     out.sort(key=lambda r: (SEV_ORDER[r["sev"]], r["file"], r["line"]))
     return out
+
+
+def defines(text, name):
+    """True when `text` holds a file-scope definition of `name` (column 0, not `extern`)."""
+    return re.search(r"^(?!extern\b|return\b)(?:__declspec\([^)]*\)[ \t]*)?(?:(?:const|volatile)[ \t]+)*[A-Za-z_]\w*[ \t*]+"
+                     + re.escape(name) + r"[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:__attribute__[ \t]*\(\([^;=\n]*\)\)[ \t]*)?[=;]",
+                     text, re.M) is not None
 
 
 def regional(path):

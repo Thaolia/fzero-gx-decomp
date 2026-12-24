@@ -3,6 +3,7 @@
    not game code. Placed by `pal_split` (explicit PAL addresses): no USA counterpart. Objects another source already defines for the host are
    MWCC only. */
 #include "types.h"
+#include "fzgx_endian.h"
 
 typedef struct { f32 m0[2]; u32 m1[10]; u8 m2[4]; f32 m3[2]; } PalRo_lbl_1_rodata_93F0;
 #ifdef __MWERKS__
@@ -104,7 +105,7 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_9478 __attribute__((aligned
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const PalRo_lbl_1_rodata_9480 lbl_1_rodata_9480 __attribute__((aligned(8))) = {
     4503599627370496.0,
-    {0x4E4F204EU, 0x414D4500U, 0x4E4F2044U, 0x41544100U},
+    {FZGX_BE32_WORD(0x4E4F204EU), FZGX_BE32_WORD(0x414D4500U), FZGX_BE32_WORD(0x4E4F2044U), FZGX_BE32_WORD(0x41544100U)},
     {52776567004672.0, 68719493376.0},
     {0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0xF0, 0xE6, 0xFF, 0x00, 0x78, 0x73, 0xFF, 0xA0, 0xFF, 0x00, 0xFF},
     {0x0000001AU, 0x00000023U, 0x0000013CU, 0x00000145U, 0x00000018U, 0x00000021U, 0x00000065U, 0x0000006EU, 0x000000B2U, 0x000000BBU},

@@ -680,6 +680,9 @@ void fn_1_138120(void* arg0) {
 /* fzgx:end fn_1_138120 */
 
 /* fzgx:begin fn_1_138144 */
+/* JP only (matching_for): the PAL host compiles this file whole and takes the PAL arm of sel_static_disp.c, so this text must not be a second
+ * definition there (PAL's constants sit at other addresses) */
+#if !defined(VERSION_GFZP01) || defined(__MWERKS__)
 void fn_1_138144(sptr arg0, s32 arg1) {
     FontPkt p;
     s32 v0;
@@ -782,6 +785,7 @@ void fn_1_138144(sptr arg0, s32 arg1) {
         fn_1_4F734( (FontDrawPacket*)(FontPkt *)(&p));
     }
 }
+#endif
 /* fzgx:end fn_1_138144 */
 
 /* fzgx:begin fn_1_13B548 */

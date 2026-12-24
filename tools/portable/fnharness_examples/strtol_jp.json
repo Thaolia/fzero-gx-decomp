@@ -1,0 +1,26 @@
+{
+  "name": "JP strtol: an out-of-range negative number clamps to the negative 32-bit limit on a 64-bit long",
+  "targets": [{"label": "jp", "file": "src/dol/runtime/regional/strtoul_jp_r2.c", "start": "^long strtol\\(const char \\*str, char \\*\\*end, int base\\) \\{", "end": "^}$"}],
+  "prelude": {
+    "includes": ["stdio.h", "stdlib.h"],
+    "types": ["typedef struct __InStrCtrl { char *NextChar; int NullCharDetected; } __InStrCtrl;", "#define strtol msl_strtol"],
+    "globals": ["static int lbl_801A6DE0;", "static unsigned long stub_value;", "static int stub_negative, stub_overflow;"],
+    "stubs": [
+      "static int __StringRead(void *context, int character, int action) { return -1; }",
+      "static unsigned long __strtoul(int base, int max_width, int (*read_proc)(void *, int, int), void *read_context, int *chars_scanned, int *negative, int *overflow) { *chars_scanned = 0; *negative = stub_negative; *overflow = stub_overflow; return stub_value; }"
+    ]
+  },
+  "main": [
+    "stub_value = strtoul(argv[1], 0, 10); stub_negative = atoi(argv[2]); stub_overflow = atoi(argv[3]);",
+    "long r = msl_strtol(\"\", 0, 10);",
+    "printf(\"r=%ld errno=%d\\n\", r, lbl_801A6DE0);",
+    "return 0;"
+  ],
+  "runs": [
+    {"name": "negative overflow", "args": ["0", "1", "1"], "expect": {"stdout": ["r=-2147483648 errno=34"]}},
+    {"name": "negative past the limit", "args": ["2147483649", "1", "0"], "expect": {"stdout": ["r=-2147483648 errno=34"]}},
+    {"name": "negative limit", "args": ["2147483648", "1", "0"], "expect": {"stdout": ["r=-2147483648 errno=0"]}},
+    {"name": "positive past the limit", "args": ["2147483648", "0", "0"], "expect": {"stdout": ["r=2147483647 errno=34"]}},
+    {"name": "plain negative", "args": ["12", "1", "0"], "expect": {"stdout": ["r=-12 errno=0"]}}
+  ]
+}

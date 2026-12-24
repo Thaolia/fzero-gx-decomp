@@ -292,6 +292,9 @@ class Walker:
             return b + "." + e.spelling if b else None
         if k == K.ARRAY_SUBSCRIPT_EXPR:
             ks = kids(e)
+            obj = self.run_object(ks)       # before the array test: the base has decayed to a pointer
+            if obj is not None:
+                return self.lkey(obj)
             if not ks or ks[0].type.get_canonical().kind not in ARRAYS:
                 return None
             b = self.lkey(ks[0])
@@ -299,6 +302,29 @@ class Walker:
         if k == K.UNARY_OPERATOR and unop(e)[0] == "*":
             return self.viewkey(e)
         return None
+
+    def run_object(self, ks):
+        """`object` of the host FZGX_RUN lvalue `(*(T (*)[1])&(object))[0]` (include/fzgx_run.h), else None:
+        without it a store through the macro was recorded as a read and the object reported `never written`"""
+        if len(ks) != 2:
+            return None
+        o = strip(ks[0])        # macro expansions have no tokens (unop gives "?"): the types tell `*` from `&`
+        if o is None or o.kind != K.UNARY_OPERATOR or len(kids(o)) != 1:
+            return None
+        c = strip(kids(o)[0])
+        if c is None or c.kind != K.CSTYLE_CAST_EXPR or not kids(c):
+            return None
+        t = c.type.get_canonical().get_pointee().get_canonical()
+        if t.kind != TK.CONSTANTARRAY or t.element_count != 1:     # one element: the index can only be 0
+            return None
+        a = strip(kids(c)[-1])
+        if a is None or a.kind != K.UNARY_OPERATOR or len(kids(a)) != 1:
+            return None
+        obj = kids(a)[0]
+        at = a.type.get_canonical()
+        if at.kind != TK.POINTER or at.get_pointee().get_canonical() != obj.type.get_canonical():
+            return None
+        return obj
 
     def viewkey(self, e):
         """`*(T *)(arr + 0x20)` over a file-scope array (the `OWNER__fzgx_owner` byte views of the objects the port links one by one):
