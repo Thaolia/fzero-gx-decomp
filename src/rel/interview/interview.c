@@ -5457,7 +5457,7 @@ void fn_17_2938(void) {
         p = (void *)fn_17_72C0(fn_17_2938__fzgx_obj_lbl_17_bss_60.unk_8);
         fn_17_2938__fzgx_obj_lbl_17_bss_60.unk_10 = p;
         fn_17_2938__fzgx_obj_lbl_17_bss_60.unk_14 = p;
-#if !IV_JP
+#if VERSION != VERSION_JPN /* code only: the host follows the version */
         if (fn_17_2938__fzgx_obj_lbl_17_bss_54 == 0) {
             fn_1_154FC0();
         } else {
@@ -5489,7 +5489,7 @@ void fn_17_2B9C(void) {
     if (IV_BSS(state, unk_58, lbl_17_bss_58[0]) & 1) {
         fn_17_1798();
     }
-#if !IV_JP /* the Japanese build tests the flag for fn_17_1798 only and has neither fn_1_FA650 nor the second branch */
+#if VERSION != VERSION_JPN /* the Japanese build tests the flag for fn_17_1798 only and has neither fn_1_FA650 nor the second branch */
     if (IV_BSS(state, unk_58, lbl_17_bss_58[0]) & 1) {
 #endif
         if (((((lbl_1_bss_9F8[lbl_1_bss_25E98].unk_8 >> 8) & 1) ||
@@ -5497,7 +5497,7 @@ void fn_17_2B9C(void) {
               !fn_1_B7C00() && IV_BSS(state, unk_28, IV_BSS24(u8, 0x4)) && !IV_BSS(state, unk_128, lbl_17_bss_D8.unk_50)) || IV_BSS(state, unk_30, IV_BSS24(u8, 0xC))) {
             fn_17_9F8();
         }
-#if !IV_JP
+#if VERSION != VERSION_JPN
         if ((lbl_1_bss_9F8[lbl_1_bss_25E98].unk_8 >> 4) & 1) {
             fn_1_FA650();
         }
@@ -5922,7 +5922,7 @@ void fn_17_3090(void) {
     sub = &fn_17_3090__fzgx_obj_lbl_17_bss_60;
     if (sub->flags & 2) {
         fn_17_5C24();
-#if !IV_JP /* the Japanese build sets no caption style here */
+#if VERSION != VERSION_JPN /* the Japanese build sets no caption style here; VERSION: the host build too */
         if (fn_17_3090__fzgx_obj_lbl_17_bss_54 == 5) {
             fn_1_154F74(0x50, 0x181);
             fn_1_154F88(lbl_17_rodata_3C);
@@ -145829,14 +145829,14 @@ uptr fn_17_72C0(u32 arg0) {
     Entry_72C0 *q;
     Entry_72C0 *p;
     LoadFile file;
-    u32 name;
+    uptr name; /* a pointer out of the pilot name table (u32 under MWCC) */
     int i;
     char * lab_t0;
     u8 *base = (u8 *)&lbl_17_data_0 + 0x60000;
 
     fn_80006E10((char *)(IV_DATA(base, 0x4464)));
-    name = (*(u32 (*)[])&lbl_1_data_20D1C)[(s16)fn_1_12C930(arg0)];
-#if IV_JP
+    name = (*(uptr (*)[])&lbl_1_data_20D1C)[(s16)fn_1_12C930(arg0)];
+#if IV_JP || (!defined(__MWERKS__) && VERSION == VERSION_JPN)
     sprintf(buf, (char *)(IV_DATA(base, 0x4468)), name); /* one language */
 #else
     switch (lbl_17_bss_54) {
@@ -145867,7 +145867,12 @@ uptr fn_17_72C0(u32 arg0) {
     }
 #endif
     if (fn_1_45730(buf, &file) == 0) {
+#if !defined(__MWERKS__) && VERSION == VERSION_JPN
+        /* the host object is GFZJ01's 40 bytes: "falcon_int.bin" is at +0x18, not at USA's +0x68 */
+        fn_1_45730((char *)lbl_17_data_6445C + 0x18, &file);
+#else
         fn_1_45730((char *)(IV_DATA(base, 0x44c4)), &file);
+#endif
     }
 #if FZGX_RETAIL_LAYOUT
     {

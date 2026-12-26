@@ -35,12 +35,16 @@ Run from anywhere (it moves to the repository root). Full gate, in order:
   portflags `portflags.py --check`: the flag list the tools use equals the port's (SKIP without a port checkout).
   triage   `triagecheck.py` (no DEAD triage entry, tumatch's census included, no baseline TU left the census without a hoist) and `auditall.py --wiring` (every audit script wired or
            excluded with a reason, and every file of tools/portable its code reaches held by its cache fingerprint): r720/r730, a few seconds each.
+  closing    full gate only (r930): `armshadow.py --check` and `twin_audit.py --check-triage`. This gate does NOT close a round: the witnesses
+             of the changed audits and the full `auditall.py --check` are `integrate.py --close --since REV`.
   hostbytes  (only when tools/portable/hostbytes.py exists, GFZP01 in --versions) right after the GFZP01 ninja/shasum:
            `hostbytes.py --version GFZP01 --check [--known hostbytes_known.json]`; noted as skipped otherwise.
   linkcheck  `linkcheck.py --staged` when the index is not empty.
   devices  number of "compiler-diff device" lines in src include, working tree against --devices N or HEAD:
            FAIL if it grew; then `devicecheck.py` (r730: every marker inside a comment, none next to `__rlwnm`; its warnings
            about a marker far from its code are printed in the log, not a failure).
+
+--selftest: the order of the steps with every command faked.
 
 --quick: no ninja, no full MWCC compile. tree + lint + `portcheck.py --skip reg,frag,gcc,ppc,link` on the files
 that differ from HEAD (portcheck expands a header to every includer and runs unitcheck on them) + devices.
@@ -323,6 +327,18 @@ class Gate:
         rc, secs = self.run("auditall --wiring", [sys.executable, "tools/portable/auditall.py", "--wiring"], "auditall_wiring.log")
         return self.finish_step("auditall --wiring", rc, secs, "auditall_wiring.log", "every audit is wired or excluded with a reason")
 
+    def step_closing(self):
+        """The two checks a round was published without (r930): a regional copy that shadows a USA arm (armshadow.py, about a minute) and a
+        dead twin_triage.json entry (twin_audit.py --check-triage, several minutes). Full gate only; the witnesses of the changed audits and the
+        full auditall --check are `integrate.py --close`."""
+        for name, args, ok in (("armshadow", ["tools/portable/armshadow.py", "--check"], "no version loses its own text"),
+                               ("twin triage", ["tools/portable/twin_audit.py", "--check-triage"], "no dead twin_triage.json entry")):
+            log = name.replace(" ", "_") + ".log"
+            rc, secs = self.run(name, [sys.executable, *args], log)
+            if not self.finish_step(name, rc, secs, log, ok):
+                return False
+        return True
+
     def configure(self, version):
         if getattr(self, "configured", None) == version:
             return True
@@ -498,6 +514,8 @@ class Gate:
                 return
             if not self.step_triage() or self.stop:
                 return
+            if not self.step_closing() or self.stop:
+                return
             for lk in locks:
                 lk.acquire()
             say("locks held: build.lock, unitcheck.lock")
@@ -564,7 +582,80 @@ def prune_old_objs(keep_current=None):
             shutil.rmtree(d)
 
 
+def selftest():
+    """The order of the steps with every command faked (no lock, no build, logs in a scratch directory)."""
+    global LOGS, FileLock
+    import contextlib
+    import io
+    import tempfile
+    from types import SimpleNamespace
+    scratch = Path(tempfile.mkdtemp(prefix="gate_selftest."))
+    bad, saved = [], (LOGS, FileLock)
+
+    class NoLock:
+        def __init__(self, *_a):
+            pass
+
+        def acquire(self):
+            pass
+
+        def release(self):
+            pass
+
+    def go(mode, fail=()):
+        calls = []
+
+        class Fake(Gate):
+            def run(self, name, cmd, log, heartbeat=60):
+                calls.append(" ".join(str(c) for c in cmd))
+                (LOGS / log).write_text("0 finding(s)\n")
+                return (1 if any(f in calls[-1] for f in fail) else 0), 0.0
+
+            def step_mwcc(self):
+                calls.append("MWCC")
+                return False
+
+            def step_portcheck(self, skip):
+                return True
+
+            def step_devices(self):
+                return True
+
+        g = Fake(SimpleNamespace(abort=True, versions="GFZE01", no_portcheck=False))
+        g.built, g.configured = False, None
+        with contextlib.redirect_stdout(io.StringIO()):
+            getattr(g, mode)()
+        return calls, [r[0] for r in g.rows if r[1] == "FAIL"]
+
+    def check(label, ok, why=""):
+        print(f"{'ok  ' if ok else 'FAIL'} {label}{'' if ok else '  (' + str(why)[:300] + ')'}")
+        if not ok:
+            bad.append(label)
+
+    def at(calls, *words):
+        return next((i for i, c in enumerate(calls) if all(w in c for w in words)), None)
+
+    try:
+        LOGS, FileLock = scratch, NoLock
+        calls, failed = go("full")
+        for words in (("twin_audit.py", "--check-triage"), ("armshadow.py", "--check")):
+            i = at(calls, *words)
+            check(f"the full gate runs {' '.join(words)} before the MWCC compile", i is not None and at(calls, "MWCC") is not None and i < at(calls, "MWCC"), calls)
+        for script, row in (("twin_audit.py", "twin triage"), ("armshadow.py", "armshadow")):
+            calls, failed = go("full", fail=(script,))
+            check(f"a failing {script} fails the full gate and stops it before the compile", failed == [row] and at(calls, "MWCC") is None,
+                  (failed, calls))
+        calls, failed = go("quick")
+        check("--quick runs neither (the twin check takes minutes)", at(calls, "twin_audit.py") is None and at(calls, "armshadow.py") is None and not failed, calls)
+    finally:
+        LOGS, FileLock = saved
+    print(f"gate selftest: {'FAIL' if bad else 'PASS'} (scratch {scratch}, delete it with your own tools)")
+    return 1 if bad else 0
+
+
 def main():
+    if sys.argv[1:] == ["--selftest"]:
+        sys.exit(selftest())
     os.nice(15)
     os.chdir(ROOT)
 

@@ -12,7 +12,8 @@ then the USA flavour of a file whose PAL flavour is another size, layout or code
 one. M-168: `dol/data/gxData.c` is 0x500 bytes for USA and 0x5B8 for PAL; PAL GX stores ran over `lbl_801A66CC`. versionsize_audit.py compares the SIZES of the
 dol/data objects only; this tool compares every symbol of every source file behind a fallback unit, code included.
 
-Files: those of `docs/pal_fallback_units.json` (pal_differs.py --fallback-units) with a `weak_usa_fallback` symbol (188 of 223 units; --all-units: every unit), plain
+Files: those of `docs/pal_fallback_units.json` (pal_differs.py --fallback-units) with a `weak_usa_fallback` symbol (or one only an arm file of another
+path defines) (188 of 223 units; --all-units: every unit), plain
 `src/**.c` only (a *_regional.c file is PAL/JP only and has no USA member; an `asm` unit has no C file). Each is compiled for GFZE01 and for GFZP01 with the port's flags (portflags.py,
 devkitA64 gcc, `-I include -I src -I build/V/include`) and the two ELF objects are compared symbol by symbol (_elfmini.py): section kind, size, the bytes with the
 relocations resolved to their target NAMES (a string literal or merged constant by its content, so a shifted pool is not a difference) and the local statics (a
@@ -216,8 +217,10 @@ def context(root):
     rep = read_json(os.path.join(root, "docs", "pal_fallback_units.json"))
     units = {}
     for u in rep.get("units", []):
-        units["src/" + u["file"]] = {"module": u["module"], "kind": u["kind"], "weak": {s["name"] for s in u["symbols"] if s["host"].get("how") == "weak_usa_fallback"},
-                                     "strong": {s["name"] for s in u["symbols"] if str(s["host"].get("how")).startswith("strong")}, "hosts": u["hosts"]}
+        # an arm file that defines a member's symbol stands in for it only as long as it does: the member is still scanned (gxData, GXInit.c)
+        weak = {s["name"] for s in u["symbols"] if s["host"].get("how") == "weak_usa_fallback" or (s["host"].get("role") == "arm" and s["host"].get("file") != u["file"])}
+        units["src/" + u["file"]] = {"module": u["module"], "kind": u["kind"], "weak": weak,
+                                     "strong": {s["name"] for s in u["symbols"] if str(s["host"].get("how")).startswith("strong")} - weak, "hosts": u["hosts"]}
     built = {}
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "m.json")

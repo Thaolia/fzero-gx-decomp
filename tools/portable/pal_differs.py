@@ -88,7 +88,12 @@ whose host is `strong:*` with role `usa_block` (USA code that a PAL-compiled fil
 defines and PAL retail reads 600 / 350, host `usa_block`, no arm) runs USA text on PAL as well, and the table called nothing missing. Such a row
 that differs and has no PAL arm is now counted and needs a triage verdict like the others; `by_set` has the new key `usa_unlisted_usa_block`
 (`usa_unlisted` is still the weak-fallback rows only, `total` is the sum). Role `copy` (scaffold, out-of-run copy) and `foreign_version` are not
-USA text that runs and are not counted.
+counted. That does NOT mean a `copy` never runs: a block of a regional fragment file that no unit lists is a `copy`, and the port's link keeps
+it (movie `fn_5_4C8`, winning `fn_15_5460`: both lacked PAL code). `summary.differs_on_copy` counts those rows; they are read by hand.
+
+ARM_FILE (tool version 8). The arm files of the manifest are compile files of the port and the ownership table did not see them, so a name only
+they define read `weak_usa_fallback` (`fn_1_4B1D4`, font.c) while the link takes the arm file. Such a row is `strong:arm_file` with role `arm`
+(`host_of`); with no arm for the function it still runs USA text and is counted as before (`by_set.usa_unlisted`).
 
 TU_WHOLE_LISTED (tool version 7). A function that a `tu_whole` regional fragment lists (PAL text of its own, the whole translation unit) had no
 row unless paltwin called its pair REAL (`twin_unlisted`): 933 of 980 were invisible. The set `tu_whole_listed` has one row per such code function:
@@ -137,7 +142,8 @@ import pal_ownership as po  # noqa: E402
 import version_manifest as vm  # noqa: E402
 
 ROOT = vm.ROOT
-TOOL_VERSION = 7      # 7: by_set.usa_unlisted_usa_block, set tu_whole_listed, summary.listed_without_row, --fallback-units
+TOOL_VERSION = 8      # 8: host strong:arm_file (role arm), summary.differs_on_copy
+                      # 7: by_set.usa_unlisted_usa_block, set tu_whole_listed, summary.listed_without_row, --fallback-units
                       # 6: section twin_unlisted, summary.differs_without_arm.by_set, summary.twin_unlisted, --fill-digests
 # What paltwin.py may count as "the two retail files hold the same values". Never: `-16B` (only a 16-byte prefix compared), regalloc and
 # sched (not proved), line (an assert's line number), same-address (a name at the same offset, no bytes compared).
@@ -753,12 +759,30 @@ USA_TEXT_HOSTS = {"usa_unlisted": ("weak_usa_fallback",), "twin_unlisted": ("wea
 USA_BLOCK = "usa_unlisted_usa_block"      # by_set key of the rows whose USA text sits in a PAL-compiled file (host role `usa_block`)
 
 
+def host_of(own, n):
+    """What the port compiles for USA symbol `n` according to the ownership table `own`: the definition the table picks among the
+    compile files (file, role), else the arm file whose definition the port's link keeps (`arm_defs`; role `arm`: the USA unit compiled with
+    the version's defines, PAL text only where it has an arm), else the weak USA fallback."""
+    host = {"how": "weak_usa_fallback", "file": None, "role": None, "version_arm": None}
+    d = own["defs"].get(n)
+    arm = own.get("arm_defs", {}).get(n)
+    if d:
+        pick = d["pick"]
+        roles = dict(x.split(":") for x in d["definers"])
+        host.update(how="strong:" + d["basis"], file=own["files"][pick]["file"] if pick is not None else None,
+                    role=po.ROLE_NAMES[roles.get(str(pick), "c")] if pick is not None else None)
+    if arm and arm[1] is not None:
+        host.update(how="strong:arm_file", file=own["arm_files"][arm[1]]["file"], role="arm")
+    return host
+
+
 def runs_usa_text(r):
     """Which kind of USA text the port runs for the row or entry on PAL: `usa_unlisted` (the weak fallback, or for a twin_unlisted entry also the
     file of a unit that lists the symbol), `usa_unlisted_usa_block` (a `usa_unlisted` row whose strong definition is USA code kept inside a
-    PAL-compiled file: ownership role `usa_block`), or None (PAL text of its own, a `copy` scaffold, a foreign-version definition)."""
+    PAL-compiled file: ownership role `usa_block`), or None (PAL text of its own, a `copy`, a foreign-version definition). An arm file
+    (role `arm`) is the USA text too, except for the functions it has an arm for, and counts in the row's own set."""
     h = r.get("host") or {}
-    if h.get("how") in USA_TEXT_HOSTS.get(r["set"], ()):
+    if h.get("how") in USA_TEXT_HOSTS.get(r["set"], ()) or (h.get("role") == "arm" and r["set"] in USA_TEXT_HOSTS):
         return r["set"]
     if r["set"] == "usa_unlisted" and h.get("role") == "usa_block":
         return USA_BLOCK
@@ -868,7 +892,7 @@ FALLBACK_SCHEMA = {
     "units[]": "one per USA source file (module + file, the compile file of the manifest) with a symbol that no PAL unit or fragment lists",
     "units[].kind": "manifest kind of the file: data / unit / collapsed / tu_whole / tu_split / asm",
     "units[].usa_symbols / pal_listed": "symbols of the file in units.json / those among them that PAL lists (the rest is `symbols`)",
-    "units[].hosts": "{host.how|role: count}: weak_usa_fallback = the USA object's member; strong:* = a definition inside a PAL-compiled file",
+    "units[].hosts": "{host.how|role: count}: weak_usa_fallback = the USA object's member; strong:* = a definition inside a PAL-compiled file (strong:arm_file|arm = a USA unit with PAL arms that the port compiles with PAL's defines)",
     "units[].symbols[]": "name, pal (the twin's name when it differs), kind (code|data), class, table_class, reason, host, triage (verdict or null)",
     "class": "identical | equivalent | equivalent_initial | reviewed | differs_with_arm | differs_without_arm | held | unknown (data: unknown unless sizes differ)",
     "units[].host_only[]": "{name, line, static}: top-level functions defined only in text MWCC does not see (`__MWERKS__` excluded) that no manifest symbol names",
@@ -1233,15 +1257,9 @@ def build(version, ownership_path):
         file to compile twice (version and GFZE01) for the arm compare goes into `todo` {file: [symbols]}."""
         if own is None:
             return None
-        d = own["defs"].get(n)
-        host = {"how": "weak_usa_fallback", "file": None, "role": None, "version_arm": None}
-        if d:
-            pick = d["pick"]
-            roles = dict(x.split(":") for x in d["definers"])
-            host.update(how="strong:" + d["basis"], file=own["files"][pick]["file"] if pick is not None else None,
-                        role=po.ROLE_NAMES[roles.get(str(pick), "c")] if pick is not None else None)
-            if pick is not None and kind == "code":
-                todo[own["files"][pick]["file"]].append(n)
+        host = host_of(own, n)
+        if host["file"] and kind == "code":
+            todo[host["file"]].append(n)
         if kind == "code" and not host.get("file"):
             cand = sorted(f for f in usa.get((m, n), ()) if (ROOT / "src" / f).exists() and f.endswith(".c"))
             if cand:
@@ -1396,13 +1414,10 @@ def build(version, ownership_path):
     def pal_host(name):
         if own is None:
             return None
-        d = own["defs"].get(name)
-        if not d:
+        h = host_of(own, name)
+        if h["how"] == "weak_usa_fallback":      # a PAL-only name: there is no USA object behind it
             return {"how": "none", "file": None}
-        pick = d["pick"]
-        roles = dict(x.split(":") for x in d["definers"])
-        return {"how": "strong:" + d["basis"], "file": own["files"][pick]["file"] if pick is not None else None,
-                "role": po.ROLE_NAMES[roles.get(str(pick), "c")] if pick is not None else None}
+        return {k: h[k] for k in ("how", "file", "role")}
 
     # 3. PAL-only symbols that a unit or fragment of the version lists
     usa_names = set(usa)
@@ -1525,12 +1540,14 @@ def build(version, ownership_path):
     summary["twin_unlisted"]["total"] = len(twin_rows)
     summary["pairing"] = pair_summary
     summary["differs_without_arm"] = without_arm(rows + twin_rows)
+    on_copy = [r for r in rows if r["set"] == "usa_unlisted" and r["kind"] == "code" and r["class"] == "differs" and (r.get("host") or {}).get("role") == "copy"]
+    summary["differs_on_copy"] = {"total": len(on_copy), "untriaged": sum(1 for r in on_copy if "triage" not in r)}
     summary["listed_without_row"] = dict(sorted(no_row.items()))
     arm_files = collections.defaultdict(list)
     for r in rows:
         h = r.get("host") or {}
-        if r["set"] == "usa_unlisted" and h.get("version_arm") and not h.get("file"):
-            arm_files[h["arm_file"]].append(r["usa"])
+        if r["set"] == "usa_unlisted" and h.get("version_arm") and (h.get("role") == "arm" or not h.get("file")):
+            arm_files[h["file"] if h.get("role") == "arm" else h["arm_file"]].append(r["usa"])
     manifest_files = {f["file"] for f in files}
     hosts = collections.Counter(((r.get("host") or {}).get("how"), (r.get("host") or {}).get("role"), r["kind"]) for r in rows if r["set"] == "usa_unlisted")
     def twin_host_key(e):
@@ -1673,6 +1690,21 @@ def selftest(only=None):
         got = without_arm([bare, held, arm, eq, copy, weak])
         check(got == {"total": 3, "held": 1, "untriaged": 2, "by_set": {"usa_unlisted": 1, "twin_unlisted": 0, USA_BLOCK: 2}}, repr(got))
         check(needs_verdict(bare) and not needs_verdict(arm) and not needs_verdict(eq) and not needs_verdict(copy), "usa_block rows: only a differing one with no arm needs a verdict")
+
+    def arm_file_host():
+        # fn_1_4B1D4 (font.c): no compile file of the manifest defines it, an arm file does, and the port's link takes that definition
+        own = {"files": [], "defs": {}, "arm_files": [{"file": "rel/main_rel/font.c"}], "arm_defs": {"fn_1_4B1D4": [[0], 0], "shadowed": [[0], None]}}
+        h = host_of(own, "fn_1_4B1D4")
+        check(h["how"] == "strong:arm_file" and h["role"] == "arm" and h["file"] == "rel/main_rel/font.c", repr(h))
+        check(host_of(own, "shadowed")["how"] == "weak_usa_fallback", "an arm definition a manifest file beats is not the link's")
+
+    def arm_file_rows():
+        arm = {"how": "strong:arm_file", "role": "arm", "file": "rel/m/a.c", "version_arm": False}
+        bare = entry_row(set="usa_unlisted", usa="fn_1", pal="fn_1", host=dict(arm))        # memcard.c fn_1_BA144: USA text in an arm file
+        armed = entry_row(set="usa_unlisted", usa="fn_2", pal="fn_2", host=dict(arm, version_arm=True))
+        entry = entry_row(usa="fn_3", pal="fn_3", host=dict(arm))
+        got = without_arm([bare, armed, entry])
+        check(got == {"total": 2, "held": 0, "untriaged": 2, "by_set": {"usa_unlisted": 1, "twin_unlisted": 1, USA_BLOCK: 0}}, repr(got))
 
     def verdict_classes():
         check(verdict_class("IDENTICAL", {}) == "identical", "IDENTICAL")
@@ -1857,6 +1889,8 @@ void mixed(void) { }
                      ("[gap A] asm_digest of paltwin functions", digest_of_paltwin),
                      ("[gap A] --check: a table of another tool version is stale", old_format),
                      ("[round 15] differs_without_arm counts usa_block rows", usa_block_counts),
+                     ("[r930] host_of: a name only an arm file defines", arm_file_host),
+                     ("[r930] differs_without_arm counts arm-file rows with no arm", arm_file_rows),
                      ("[round 15] verdict_class", verdict_classes),
                      ("[round 15] tu_whole_listed rows", tu_whole_rows_cases),
                      ("[round 15] host_only_definitions", host_only_scan),

@@ -1125,8 +1125,8 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   that exist only on the host (scan of the `#if !FZGX_RETAIL_LAYOUT` / `#ifndef __MWERKS__` / `#else` branches; the other hits
   are `face.c`'s `FACE_ALLOC` host spelling of an original call and `interview.c` `fn_1_4630`, already covered by the panic).
   Open, not provable from the source: the rare overwrite of a free-cell header seen once at `4feb4aad7`
-  (`heap 2 corrupt after alloc(0xf80, 0x8fc)`, free cell size `0x60592700`); no repeat since the read-ahead drain
-  (`666ade491`). The port-side log that decides it: the new `fzgx_alloc_failed` second line at the first failure, and
+  (`heap 2 corrupt after alloc(0xf80, 0x8fc)`, free cell size `0x60592700`), and again at `1083daa2f`, which has the read-ahead drain
+  (`666ade491`): the drain did not remove it (corrected in r930; this note read "no repeat since the drain"). The port-side log that decides it: the new `fzgx_alloc_failed` second line at the first failure, and
   `OSCheckHeap`'s result of heap 2 (`fn_800090A4`) logged before and after the 0x8F5/0x8FC/0x907 allocations of `fn_1_9D420`
   together with the DVD/ARQ ring the port already keeps.
   The port's heapcheck reads 0x40-byte cell headers: `src/debug/heap_check.c` `CELL_HEADER 0x40` (line 58, used at :114 and :140) and
@@ -1321,6 +1321,36 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   its version does not build weakens that version's arm of the USA file at the port's link (`fn_1_138144`: PAL panel constants; `fn_1_4B1D4`: PAL
   accented letters): guard the copy, `tools/portable/armshadow.py --check`. `pal_differs.py` / `pal_ownership.py` do not count an arm file as a
   definer: such a symbol reads `weak_usa_fallback` while the link takes the arm. Run the full `auditall --check` before publishing a round.
+- r930 (2026-12-26, five lots plus one follow-up; host-only game fixes, not run on hardware):
+  - Port leftovers: no source change. The 3 `void_return` rows of the abi report are uses inside `#ifdef __MWERKS__`, `struct_by_value` is a `(`
+    in a comment, and `tools/portable/abirank.py` finds 0 overflow in the 481 `data` / `unparsed` / `struct_by_value` rows. M-043: 14 objects /
+    35 extra storages, no value written through one name is expected through another (GFZE01). M-105 stays open: the worst course is unmeasured
+    (`fzgx_heap_stats` of heap 2 before `som.c:579`) and so is the free-cell overwrite (`OSCheckHeap` of heap 2 around the `.mta` load on the
+    course of files 1961 / 1962). M-123 and M-144 wait for owner runs.
+  - PAL: the port links arm files and unlisted blocks of regional fragments; `pal_ownership` and `pal_differs` now see the arm files. Ten kept
+    copies lacked PAL code (movie `fn_5_4C8`, sel `fn_10_24BD0` / `fn_10_1E67C`, winning `fn_15_5460` / `fn_15_5730`, option `fn_4_40C4` /
+    `fn_4_82A0` / `fn_4_7DEC`, main_rel `fn_1_2EBB8`, story `fn_7_3AB0`), each with an asmcheck example that fails on the old text.
+    Open: the story chapter table `lbl_7_rodata_0` repeats English in the five language columns (PAL retail differs from English in 40 / 40
+    titles, 108 / 120 mission texts and 40 / 40 story texts); `summary.differs_on_copy` is the next reading list.
+  - JP: the JP host runs the USA statements wherever a function has no JP C, over JP-layout data. Fixed: the `D8C8` run (20 floats in JP),
+    the interview file names and the pilot name pointer of `fn_17_72C0` (the `u32` read of the pointer table hit USA and PAL too), the garage
+    panel `fn_3_2BFB4`, the titles of `fn_3_2B778`, a pool zero read as 216.0f, a fragment of `background.c` that did not compile, 29
+    undefined symbols and four USA objects taken where retail JP differs.
+  - PAL profile screen (found by the audits below): the PAL constant table at `.rodata 0x1EC` has 23 words, `12.0f` sits apart at `0x154`, and
+    the host indexed it with the USA word numbers. On PAL `fn_16_6834` returned 0 for every row and `fn_16_6B24` drew its text at scale -70
+    with an x read past the table. Fixed in the four `profile_pal*_regional.c` files and the PAL arm of `profile.c`; asmcheck
+    `pal_profile_fn_16_6834` / `_6B24` fail on the old indices. Not run on hardware.
+  - Two audits had blind spots. `twin_audit.py` lost functions: a `#define` with `=` between a storage macro and the head, or a definition cut
+    by a stray `}` of an earlier one (fixed, two selftest cases). `hdr_audit.py` and `lp64_audit.py` took the first definition of a name, so
+    the JP data units hid the PAL ones: JP-only files are now ranked last. The choice is still not by version: the two `lbl_16_rodata_1DC`
+    rows of `profile.c` (USA) are judged against the PAL definition and carry a verdict. `decl_audit.py` still takes the first definition
+    (11 new `info` rows on declarations PAL data files never use).
+  - `countread_audit.py` cleared sites it could not prove (`i++; a[i]`, `while (i++ < K)`, a cursor advanced by two loops) and dropped unknown
+    extents behind wrappers: unresolved goes from 1427 to 1821 (`--regional`), no new row.
+  - Closing a round: `integrate.py --close --since <last published commit>` (needs `build/GFZJ01/config.json`). Host guards: `fn_1_10576C` tests
+    the car progress on JP too, `fn_1_ED540` draws a ghost car with the LOD it holds, and the `interview.c` statements that differ by code only
+    test `VERSION` on the host (`fn_17_2938`, `2B9C`, `3090`). Known gap: `twin_audit.eval_cond` reads an unknown macro as 1, so `#if !IV_JP`
+    blocks are invisible to the audits that use `host_view`.
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
   216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 

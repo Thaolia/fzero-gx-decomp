@@ -1,0 +1,22 @@
+{
+ "name": "pal_option_fn_4_2D4",
+ "about": "PAL option: yes/no box: PAL string tables of six languages (r930, lot L2)",
+ "function": "fn_4_2D4",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b_pal63w_regional.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "pal_option_fn_4_2D4.json",
+ "mutations": [
+  {
+   "name": "question_y",
+   "replace": [
+    [
+     "fn_1_496FC(320.0f, 216.0f);",
+     "fn_1_496FC(320.0f, 217.0f);"
+    ]
+   ]
+  }
+ ]
+}

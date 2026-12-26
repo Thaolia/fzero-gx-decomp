@@ -31,6 +31,11 @@ extern u8 lbl_801A66B0[4];
 extern char lbl_801A63C4[8];
 extern u8 lbl_801A66AC;
 extern char lbl_80095EA0[15];
+#if defined(VERSION_GFZJ01) && !defined(__MWERKS__)
+/* GFZJ01 names these files "fz.*": with the USA objects the Japanese host asked its disc for "fze.*" */
+char lbl_801A63C4[8] = "fz.str";
+char lbl_80095EA0[15] = "fz.sample.rel";
+#endif
 extern u8 lbl_8015B920[];
 extern GXColor lbl_801A6E58;
 extern GXColor lbl_801A7908;

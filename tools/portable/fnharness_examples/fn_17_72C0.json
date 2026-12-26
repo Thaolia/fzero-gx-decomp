@@ -1,0 +1,130 @@
+{
+ "name": "fn_17_72C0: the Japanese host opens <pilot>_int.bin then falcon_int.bin, pointers whole (r930, L3)",
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZJ01",
+  "-DVERSION=2",
+  "-DVERSION_JPN=2",
+  "-fno-pie",
+  "-no-pie"
+ ],
+ "targets": [
+  {
+   "label": "interview",
+   "file": "src/rel/interview/interview.c",
+   "marker": "fn_17_72C0"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdio.h",
+   "stdlib.h",
+   "string.h",
+   "stdint.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int32_t s32; typedef int16_t s16; typedef uintptr_t uptr;",
+   "typedef struct { u8 b[0x40]; } LoadFile;",
+   "typedef struct { u8 pad_0[0x134]; char *text; } fn_17_1798_TextRow;",
+   "#define IV_JP 0",
+   "#define FZGX_RETAIL_LAYOUT 0",
+   "#define VERSION_SELECT(USA, PAL, JPN) (JPN)",
+   "#define FZGX_BE32_LOAD(p) 0u"
+  ],
+  "globals": [
+   "/* GFZJ01: the 40 bytes of lbl_17_data_6445C (lbl_17_data_64328_jp.c), then whatever the host link put behind them */",
+   "char lbl_17_data_6445C[160] = \"int_50\\000\\000dlg\\000%s_int.bin\\000\\000falcon_int.bin\\000\" \"PAST THE OBJECT\\000PAST THE OBJECT\\000PAST THE OBJECT\\000PAST THE OBJECT\\000PAST THE OBJECT\\000PAST THE OBJECT\\000PAST THE OBJECT\";",
+   "char elsewhere[8]; u8 lbl_17_data_0[1]; static char pilot[] = \"mr_zero\"; char *lbl_1_data_20D1C[2] = { \"other\", pilot }; u32 lbl_801A6410; s32 lbl_17_bss_54; static LoadFile *opened;",
+   "/* IV_DATA_ABS of interview.c, its lbl_17_data_6445C range */",
+   "#define IV_DATA(base, off) ((void)(base), (off) >= 0x445c ? lbl_17_data_6445C + ((off) - 0x445c) : elsewhere)"
+  ],
+  "stubs": [
+   "void fn_80006E10(char *s) {} s32 fn_1_12C930(u32 a) { return 1; }",
+   "int fn_1_45730(const char *path, LoadFile *f) { static int n; printf(\"open %.20s\\n\", path); return n++; }",
+   "s32 fn_1_45B2C(LoadFile *f) { return 0x20; } void fn_1_45850(LoadFile *f) {} void fn_1_458A0(LoadFile *f, void *p, u32 n, int z) { memset(p, 0, n); }",
+   "void *fn_1_4630(u32 heap, u32 size, void *file, int line) { return calloc(1, size + 16 * 0x138); }"
+  ]
+ },
+ "main": [
+  "lbl_17_bss_54 = atoi(argv[1]); return fn_17_72C0(0) == 0;"
+ ],
+ "runs": [
+  {
+   "name": "language 0",
+   "args": [
+    "0"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "open mr_zero_int.bin\nopen falcon_int.bin\n"
+    ]
+   }
+  },
+  {
+   "name": "language 1",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "open mr_zero_int.bin\nopen falcon_int.bin\n"
+    ]
+   }
+  },
+  {
+   "name": "language 2",
+   "args": [
+    "2"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "open mr_zero_int.bin\nopen falcon_int.bin\n"
+    ]
+   }
+  },
+  {
+   "name": "language 3",
+   "args": [
+    "3"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "open mr_zero_int.bin\nopen falcon_int.bin\n"
+    ]
+   }
+  },
+  {
+   "name": "language 4",
+   "args": [
+    "4"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "open mr_zero_int.bin\nopen falcon_int.bin\n"
+    ]
+   }
+  },
+  {
+   "name": "language 5",
+   "args": [
+    "5"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "open mr_zero_int.bin\nopen falcon_int.bin\n"
+    ]
+   }
+  }
+ ]
+}

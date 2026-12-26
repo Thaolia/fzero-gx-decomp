@@ -7,7 +7,7 @@
    "member": "-[18]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "the flagged word belongs to a 0x43300000 pair (the int-to-double bias) that retail reads with lfd; host code converts natively and the pool views over this object (emb_memcard_b, emb_paste_editor) have no double member (r930)",
    "version": "GFZJ01"
   },
   {
@@ -15,8 +15,8 @@
    "object": "lbl_3_rodata_288",
    "member": "-[42]",
    "kind": "typing",
-   "verdict": "open",
-   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "verdict": "accepted",
+   "why": "the flagged word belongs to a 0x43300000 pair (the int-to-double bias) that retail reads with lfd; host code converts natively and the pool views over this object (emb_memcard_b, emb_paste_editor) have no double member (r930)",
    "version": "GFZJ01"
   },
   {
@@ -25,7 +25,7 @@
    "member": "-[0]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "no JP host object references lbl_17_rodata_68 (nm of the linkcheck objects); interview.c reaches this run through interview_rodata, the USA layout (r930)",
    "version": "GFZJ01"
   },
   {
@@ -34,7 +34,7 @@
    "member": "-[10]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "no JP host object references lbl_17_rodata_68 (nm of the linkcheck objects); interview.c reaches this run through interview_rodata, the USA layout (r930)",
    "version": "GFZJ01"
   },
   {
@@ -43,7 +43,7 @@
    "member": "-[4]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "no JP host object references lbl_17_rodata_68 (nm of the linkcheck objects); interview.c reaches this run through interview_rodata, the USA layout (r930)",
    "version": "GFZJ01"
   },
   {
@@ -52,7 +52,7 @@
    "member": "-[6]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "no JP host object references lbl_17_rodata_68 (nm of the linkcheck objects); interview.c reaches this run through interview_rodata, the USA layout (r930)",
    "version": "GFZJ01"
   },
   {
@@ -61,7 +61,7 @@
    "member": "-[8]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "no JP host object references lbl_17_rodata_68 (nm of the linkcheck objects); interview.c reaches this run through interview_rodata, the USA layout (r930)",
    "version": "GFZJ01"
   },
   {
@@ -69,8 +69,8 @@
    "object": "lbl_17_rodata_E0",
    "member": "-[23]",
    "kind": "typing",
-   "verdict": "open",
-   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "verdict": "accepted",
+   "why": "only interview.c names lbl_17_rodata_E0 on the JP host and it reads [0]; the pair is reached through interview_rodata (USA layout), and the lfd reader is the MWCC-only JP code (r930)",
    "version": "GFZJ01"
   },
   {
@@ -78,8 +78,8 @@
    "object": "lbl_17_rodata_E0",
    "member": "-[25]",
    "kind": "typing",
-   "verdict": "open",
-   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "verdict": "accepted",
+   "why": "only interview.c names lbl_17_rodata_E0 on the JP host and it reads [0]; the pair is reached through interview_rodata (USA layout), and the lfd reader is the MWCC-only JP code (r930)",
    "version": "GFZJ01"
   },
   {
@@ -87,8 +87,8 @@
    "object": "lbl_17_rodata_E0",
    "member": "-[29]",
    "kind": "typing",
-   "verdict": "open",
-   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "verdict": "accepted",
+   "why": "only interview.c names lbl_17_rodata_E0 on the JP host and it reads [0]; the pair is reached through interview_rodata (USA layout), and the lfd reader is the MWCC-only JP code (r930)",
    "version": "GFZJ01"
   },
   {
@@ -96,8 +96,8 @@
    "object": "lbl_17_rodata_E0",
    "member": "-[31]",
    "kind": "typing",
-   "verdict": "open",
-   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "verdict": "accepted",
+   "why": "only interview.c names lbl_17_rodata_E0 on the JP host and it reads [0]; the pair is reached through interview_rodata (USA layout), and the lfd reader is the MWCC-only JP code (r930)",
    "version": "GFZJ01"
   },
   {
@@ -105,8 +105,8 @@
    "object": "lbl_17_rodata_E0",
    "member": "-[7]",
    "kind": "typing",
-   "verdict": "open",
-   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "verdict": "accepted",
+   "why": "only interview.c names lbl_17_rodata_E0 on the JP host and it reads [0]; the pair is reached through interview_rodata (USA layout), and the lfd reader is the MWCC-only JP code (r930)",
    "version": "GFZJ01"
   },
   {
@@ -114,8 +114,8 @@
    "object": "lbl_18_rodata_40",
    "member": "-[2]",
    "kind": "typing",
-   "verdict": "open",
-   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "verdict": "accepted",
+   "why": "no JP host object references lbl_18_rodata_40 (nm of the linkcheck objects): the lfd reader is retail code the host runs from interview_rodata (USA layout) (r930)",
    "version": "GFZJ01"
   },
   {
@@ -123,8 +123,8 @@
    "object": "lbl_18_rodata_40",
    "member": "-[4]",
    "kind": "typing",
-   "verdict": "open",
-   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "verdict": "accepted",
+   "why": "no JP host object references lbl_18_rodata_40 (nm of the linkcheck objects): the lfd reader is retail code the host runs from interview_rodata (USA layout) (r930)",
    "version": "GFZJ01"
   },
   {
@@ -132,8 +132,8 @@
    "object": "lbl_18_rodata_40",
    "member": "-[6]",
    "kind": "typing",
-   "verdict": "open",
-   "why": "retail JP reads the pair with lfd and these bytes are not the USA object's: a host read of it as a double would see the halves swapped; no host consumer of it as a double has been found",
+   "verdict": "accepted",
+   "why": "no JP host object references lbl_18_rodata_40 (nm of the linkcheck objects): the lfd reader is retail code the host runs from interview_rodata (USA layout) (r930)",
    "version": "GFZJ01"
   },
   {
@@ -142,7 +142,7 @@
    "member": "-[0]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -151,7 +151,7 @@
    "member": "-[10]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -160,7 +160,7 @@
    "member": "-[1]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -169,7 +169,7 @@
    "member": "-[2]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -178,7 +178,7 @@
    "member": "-[3]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -187,7 +187,7 @@
    "member": "-[4]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -196,7 +196,7 @@
    "member": "-[5]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -205,7 +205,7 @@
    "member": "-[6]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -214,7 +214,7 @@
    "member": "-[7]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -223,7 +223,7 @@
    "member": "v_230[2]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -232,7 +232,7 @@
    "member": "-[28]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -241,7 +241,7 @@
    "member": "-[29]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -250,7 +250,7 @@
    "member": "-[2]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -259,7 +259,7 @@
    "member": "-[38]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -268,7 +268,7 @@
    "member": "-[42]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -277,7 +277,7 @@
    "member": "-[4]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -286,7 +286,7 @@
    "member": "-[10]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -295,7 +295,7 @@
    "member": "-[11]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -304,7 +304,7 @@
    "member": "-[12]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -313,7 +313,7 @@
    "member": "-[14]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -322,7 +322,7 @@
    "member": "-[16]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -331,7 +331,7 @@
    "member": "-[17]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -340,7 +340,7 @@
    "member": "-[18]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -349,7 +349,7 @@
    "member": "-[22]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -358,7 +358,7 @@
    "member": "-[23]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -367,7 +367,7 @@
    "member": "-[28]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -376,7 +376,7 @@
    "member": "-[30]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -385,7 +385,7 @@
    "member": "-[4]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -394,7 +394,7 @@
    "member": "-[5]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -403,7 +403,7 @@
    "member": "-[8]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -412,7 +412,7 @@
    "member": "-[29]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -421,7 +421,7 @@
    "member": "-[63]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -430,7 +430,7 @@
    "member": "-[83]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -439,7 +439,7 @@
    "member": "-[85]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -448,7 +448,7 @@
    "member": "-",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -457,7 +457,7 @@
    "member": "-[11]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -466,7 +466,7 @@
    "member": "-[13]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -475,7 +475,7 @@
    "member": "-[14]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -484,7 +484,7 @@
    "member": "-[17]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -493,7 +493,7 @@
    "member": "-[19]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -502,7 +502,7 @@
    "member": "-[1]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -511,7 +511,7 @@
    "member": "-[20]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -520,7 +520,7 @@
    "member": "-[22]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -529,7 +529,7 @@
    "member": "-[26]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -538,7 +538,7 @@
    "member": "-[32]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -547,7 +547,7 @@
    "member": "-[34]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -556,7 +556,7 @@
    "member": "-[37]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -565,7 +565,7 @@
    "member": "-[38]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -574,7 +574,7 @@
    "member": "-[44]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -583,7 +583,7 @@
    "member": "-[45]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -592,7 +592,7 @@
    "member": "-[46]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -601,7 +601,7 @@
    "member": "-[48]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -610,7 +610,7 @@
    "member": "-[49]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -619,7 +619,7 @@
    "member": "-[50]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -628,7 +628,7 @@
    "member": "-[51]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -637,7 +637,7 @@
    "member": "-[52]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -646,7 +646,7 @@
    "member": "-[53]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -655,7 +655,7 @@
    "member": "-[54]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -664,7 +664,7 @@
    "member": "-[55]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -673,7 +673,7 @@
    "member": "-[56]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -682,7 +682,7 @@
    "member": "-[57]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -691,7 +691,7 @@
    "member": "-[58]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -700,7 +700,7 @@
    "member": "-[59]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -709,7 +709,7 @@
    "member": "-[60]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -718,7 +718,7 @@
    "member": "-[61]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -727,7 +727,7 @@
    "member": "-[62]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -736,7 +736,7 @@
    "member": "-[63]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -745,7 +745,7 @@
    "member": "-[64]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -754,7 +754,7 @@
    "member": "-[65]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -763,7 +763,7 @@
    "member": "-[66]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -772,7 +772,7 @@
    "member": "-[67]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -781,7 +781,7 @@
    "member": "-[68]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -790,7 +790,7 @@
    "member": "-[69]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -799,7 +799,7 @@
    "member": "-[70]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -808,7 +808,7 @@
    "member": "-[71]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -817,7 +817,7 @@
    "member": "-[72]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -826,7 +826,7 @@
    "member": "-[73]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -835,7 +835,7 @@
    "member": "-[74]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -844,7 +844,7 @@
    "member": "-[8]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -853,16 +853,7 @@
    "member": "-[9]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
-   "version": "GFZJ01"
-  },
-  {
-   "file": "src/rel/main_rel/data/jp/lbl_1_rodata_D5B8_jp.c",
-   "object": "lbl_1_rodata_D8C8",
-   "member": "-[18]",
-   "kind": "bytes",
-   "verdict": "accepted",
-   "why": "the host array keeps USA's layout for the USA text of ranking.c that the port runs for JP (retail JP lacks the 5 / -5 pair; its fn_1_157358 reads the same 700 / 150 at 0x48 / 0x4C)",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -1255,7 +1246,7 @@
    "member": "-[53]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {
@@ -1264,7 +1255,7 @@
    "member": "-[41]",
    "kind": "typing",
    "verdict": "accepted",
-   "why": "the typing of the USA data unit (same retail bytes there, or the same host image as USA's object: twin check), or a word no JP code reads",
+   "why": "twin: the retail JP bytes of this object equal those of the USA object of the same name, and hostbytes compares the two host images (no [twin] row): the JP host holds what the USA host holds (r930)",
    "version": "GFZJ01"
   },
   {

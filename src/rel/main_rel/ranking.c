@@ -21,7 +21,7 @@ extern s16 lbl_1_bss_96A;
 extern void fn_1_A1360(void);
 extern void fn_1_A1364(void);
 extern u8 lbl_1_bss_8F420[8];
-extern f32 lbl_1_rodata_D8C8[18];
+extern f32 lbl_1_rodata_D8C8[VERSION_SELECT(18, 18, 20)];
 extern void fn_80008BEC(void *dst, int value, int size);
 extern void fn_1_1568C4(void *);
 extern void fn_80008BA8(void *, void *, int);
@@ -749,7 +749,7 @@ typedef struct {
     RankingEntry entry[2];
 } fn_1_15659C_RankingEntry;
 
-extern f32 lbl_1_rodata_D8C8[18];
+extern f32 lbl_1_rodata_D8C8[VERSION_SELECT(18, 18, 20)];
 extern void fn_80008BEC(void *dst, int value, int size);
 
 // Clears both ranking entries to their default sentinel values.
@@ -1102,7 +1102,7 @@ typedef struct Sig_fn_8006B55C_Fn8006B55CData {
     u16 value; u8 _pad1[0x44]; u8 payload[1];
 } Sig_fn_8006B55C_Fn8006B55CData;
 extern f64 __fabs(f64);
-extern f32 lbl_1_rodata_D8C8[18];
+extern f32 lbl_1_rodata_D8C8[VERSION_SELECT(18, 18, 20)];
 typedef struct {
     u32 flags; Sig_fn_8006B55C_Fn8006B55CData *data; u32 pad8; u32 handle;
     u8 pad10[0x28]; f32 value; f32 delta;
@@ -1339,7 +1339,7 @@ void fn_1_156F54(RankingState *state) {
 /* fzgx:end fn_1_156F54 */
 
 /* fzgx:begin fn_1_157070 */
-extern f32 lbl_1_rodata_D8C8[18];
+extern f32 lbl_1_rodata_D8C8[VERSION_SELECT(18, 18, 20)];
 extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
 extern s32 fn_8006B628(u32 value, void *param);
 extern s32 fn_8006B6F8(u32 value);
@@ -1530,7 +1530,7 @@ void fn_1_157200(RankingState_7200 *state) {
 /* fzgx:end fn_1_157200 */
 
 /* fzgx:begin fn_1_157358 */
-extern f32 lbl_1_rodata_D8C8[18];
+extern f32 lbl_1_rodata_D8C8[VERSION_SELECT(18, 18, 20)];
 extern s32 fn_8006B7B4(u32 value);
 extern s32 fn_8006B55C(void *data, u32 *arg1, void *arg2);
 extern s32 fn_8006B628(u32 value, void *param);
@@ -1577,11 +1577,19 @@ void fn_1_157358(fn_1_157358_RankingState *state) {
     void *node;
 
     if (state->enabled4c & 0x20) {
-        value = state->value40 / FZGX_RUN(table[VERSION_SELECT(20, 20, 18)], lbl_1_rodata_D914[1]);
+#if VERSION == VERSION_JPN /* GFZJ01 has no 5 / -5 pair: 700 and 150 end lbl_1_rodata_D8C8 */
+        value = state->value40 / table[18];
+#else
+        value = state->value40 / FZGX_RUN(table[20], lbl_1_rodata_D914[1]);
+#endif
         if (value > table[11]) {
             value = table[11];
         }
-        value *= FZGX_RUN(table[VERSION_SELECT(21, 21, 19)], lbl_1_rodata_D914[2]);
+#if VERSION == VERSION_JPN
+        value *= table[19];
+#else
+        value *= FZGX_RUN(table[21], lbl_1_rodata_D914[2]);
+#endif
 
         if (state->flags & 0x40) {
             u8 converted = value;

@@ -39596,7 +39596,7 @@
 "u":"listed by a unit of units.json selected for the version (status matching, version in matching_for)"
 },
 "tool":"tools/portable/pal_ownership.py",
-"tool_version":1,
+"tool_version":2,
 "units":[
 "rel/car_colchg/car_colchg.c",
 "rel/customize/_prolog/_epilog.c",

@@ -1,0 +1,411 @@
+{
+ "function": {
+  "host": "fn_16_6B24",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "mode": [
+   0,
+   1
+  ],
+  "busy": [
+   0,
+   1
+  ],
+  "id": [
+   3
+  ]
+ },
+ "objects": {
+  "lbl_16_rodata_198": {
+   "at": "profile:.rodata:0x1A8",
+   "size": 4,
+   "host": "lbl_16_rodata_198",
+   "define": true,
+   "init_from_retail": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "f32",
+     "host": "*(float *)&$"
+    }
+   }
+  },
+  "lbl_16_rodata_68": {
+   "at": "profile:.rodata:0x68",
+   "size": 4,
+   "host": "lbl_16_rodata_68",
+   "define": true,
+   "init_from_retail": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "f32",
+     "host": "*(float *)&$"
+    }
+   }
+  },
+  "lbl_16_rodata_84": {
+   "at": "profile:.rodata:0x84",
+   "size": 4,
+   "host": "lbl_16_rodata_84",
+   "define": true,
+   "init_from_retail": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "f32",
+     "host": "*(float *)&$"
+    }
+   }
+  },
+  "lbl_16_rodata_C4": {
+   "at": "profile:.rodata:0xC4",
+   "size": 4,
+   "host": "lbl_16_rodata_C4",
+   "define": true,
+   "init_from_retail": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "f32",
+     "host": "*(float *)&$"
+    }
+   }
+  },
+  "rgn_lbl_16_rodata_154": {
+   "at": "profile:.rodata:0x154",
+   "size": 4,
+   "host": "rgn_lbl_16_rodata_154",
+   "c_decl": "const u32 rgn_lbl_16_rodata_154;",
+   "init_from_retail": true,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "*(u32 *)&$"
+    }
+   }
+  },
+  "lbl_16_rodata_1DC": {
+   "at": "profile:.rodata:0x1EC",
+   "size": 92,
+   "host": "lbl_16_rodata_1DC",
+   "define": true,
+   "init_from_retail": true,
+   "fields": {
+    "w0": {
+     "off": 0,
+     "kind": "u32",
+     "host": "((u32 *)&$)[0]"
+    },
+    "w1": {
+     "off": 4,
+     "kind": "u32",
+     "host": "((u32 *)&$)[1]"
+    },
+    "w2": {
+     "off": 8,
+     "kind": "u32",
+     "host": "((u32 *)&$)[2]"
+    },
+    "w3": {
+     "off": 12,
+     "kind": "u32",
+     "host": "((u32 *)&$)[3]"
+    },
+    "w4": {
+     "off": 16,
+     "kind": "u32",
+     "host": "((u32 *)&$)[4]"
+    },
+    "w5": {
+     "off": 20,
+     "kind": "u32",
+     "host": "((u32 *)&$)[5]"
+    },
+    "w6": {
+     "off": 24,
+     "kind": "u32",
+     "host": "((u32 *)&$)[6]"
+    },
+    "w7": {
+     "off": 28,
+     "kind": "u32",
+     "host": "((u32 *)&$)[7]"
+    },
+    "w8": {
+     "off": 32,
+     "kind": "u32",
+     "host": "((u32 *)&$)[8]"
+    },
+    "w9": {
+     "off": 36,
+     "kind": "u32",
+     "host": "((u32 *)&$)[9]"
+    },
+    "w10": {
+     "off": 40,
+     "kind": "u32",
+     "host": "((u32 *)&$)[10]"
+    },
+    "w11": {
+     "off": 44,
+     "kind": "u32",
+     "host": "((u32 *)&$)[11]"
+    },
+    "w12": {
+     "off": 48,
+     "kind": "u32",
+     "host": "((u32 *)&$)[12]"
+    },
+    "w13": {
+     "off": 52,
+     "kind": "u32",
+     "host": "((u32 *)&$)[13]"
+    },
+    "w14": {
+     "off": 56,
+     "kind": "u32",
+     "host": "((u32 *)&$)[14]"
+    },
+    "w15": {
+     "off": 60,
+     "kind": "u32",
+     "host": "((u32 *)&$)[15]"
+    },
+    "w16": {
+     "off": 64,
+     "kind": "u32",
+     "host": "((u32 *)&$)[16]"
+    },
+    "w17": {
+     "off": 68,
+     "kind": "u32",
+     "host": "((u32 *)&$)[17]"
+    },
+    "w18": {
+     "off": 72,
+     "kind": "u32",
+     "host": "((u32 *)&$)[18]"
+    },
+    "w19": {
+     "off": 76,
+     "kind": "u32",
+     "host": "((u32 *)&$)[19]"
+    },
+    "w20": {
+     "off": 80,
+     "kind": "u32",
+     "host": "((u32 *)&$)[20]"
+    },
+    "w21": {
+     "off": 84,
+     "kind": "u32",
+     "host": "((u32 *)&$)[21]"
+    },
+    "w22": {
+     "off": 88,
+     "kind": "u32",
+     "host": "((u32 *)&$)[22]"
+    }
+   }
+  },
+  "lbl_1_rodata_26F8": {
+   "module": "main_rel",
+   "size": 72,
+   "host": "lbl_1_rodata_26F8",
+   "define": true,
+   "init_from_retail": true,
+   "fields": {
+    "x": {
+     "off": 4,
+     "kind": "f32",
+     "host": "*(float *)((char *)&$ + 4)"
+    },
+    "y": {
+     "off": 8,
+     "kind": "f32",
+     "host": "*(float *)((char *)&$ + 8)"
+    },
+    "z": {
+     "off": 12,
+     "kind": "f32",
+     "host": "*(float *)((char *)&$ + 12)"
+    },
+    "scale_x": {
+     "off": 16,
+     "kind": "f32",
+     "host": "*(float *)((char *)&$ + 16)"
+    },
+    "scale_y": {
+     "off": 20,
+     "kind": "f32",
+     "host": "*(float *)((char *)&$ + 20)"
+    }
+   }
+  },
+  "lbl_1_bss_8B614": {
+   "module": "main_rel",
+   "size": 48,
+   "host": "lbl_1_bss_8B614",
+   "define": true,
+   "fields": {
+    "unk_A": {
+     "off": 10,
+     "kind": "s16",
+     "host": "*(short *)((char *)&$ + 10)"
+    },
+    "unk_C": {
+     "off": 12,
+     "kind": "s16",
+     "host": "*(short *)((char *)&$ + 12)"
+    },
+    "unk_2C": {
+     "off": 44,
+     "kind": "s32",
+     "host": "*(int *)((char *)&$ + 44)"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lbl_1_bss_8B614",
+   "field": "unk_2C",
+   "value": "$busy"
+  },
+  {
+   "object": "lbl_1_bss_8B614",
+   "field": "unk_C",
+   "value": "$id"
+  }
+ ],
+ "compare": [
+  "lbl_1_bss_8B614"
+ ],
+ "callees": {
+  "fn_1_A5DC4": {
+   "args": [],
+   "ret": "s8",
+   "returns": "$mode"
+  },
+  "fn_1_8D3F8": {
+   "args": [
+    "ign",
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 4,
+       "kind": "f32",
+       "host_off": 4
+      },
+      {
+       "off": 8,
+       "kind": "f32",
+       "host_off": 8
+      },
+      {
+       "off": 12,
+       "kind": "f32",
+       "host_off": 12
+      },
+      {
+       "off": 16,
+       "kind": "f32",
+       "host_off": 16
+      },
+      {
+       "off": 20,
+       "kind": "f32",
+       "host_off": 20
+      }
+     ]
+    },
+    "ign",
+    "ign"
+   ],
+   "ret": "u32",
+   "returns": 0,
+   "proto": "u32 fn_1_8D3F8(void *a, void *b, void *c, void *d)"
+  },
+  "fn_1_133DBC": {
+   "args": [
+    "s32"
+   ],
+   "ret": "void"
+  },
+  "fn_16_2574": {
+   "args": [
+    "s16"
+   ],
+   "ret": "void",
+   "host": "fn_16_2560"
+  },
+  "fn_16_2EEC": {
+   "args": [
+    "s16",
+    "s16",
+    "s16"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_16_2EEC(s16 index, s16 x, s16 y)"
+  },
+  "fn_16_3BF4": {
+   "args": [
+    "s16",
+    "s16",
+    "s16"
+   ],
+   "ret": "void",
+   "host": "fn_16_3BCC"
+  },
+  "fn_1_49410": {
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4965C": {
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4955C": {
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_496FC": {
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4AE0C": {
+   "args": [
+    "ign"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4AE0C(const char *format, ...)"
+  }
+ },
+ "notes": "r930: PAL draw of the profile header; scale and x of the text come from the PAL pool words 21 and 22"
+}

@@ -251,7 +251,7 @@ struct fn_16_607C_lbl_16_rodata_1DC {
     u32 unk_4;
     u32 unk_8;
 #ifndef __MWERKS__
-    u32 pool_tail[21]; /* the object is 24 words: PROFILE_POOL58_WORD reads the whole pool; MWCC schedules by declared size */
+    u32 pool_tail[20]; /* the PAL object is 23 words: PROFILE_POOL58_WORD reads the whole pool; MWCC schedules by declared size */
 #endif
 };
 typedef struct ProfileCar {
@@ -339,13 +339,15 @@ extern const f32 lbl_16_rodata_78;
 #define PROFILE_POOL58_unk_1B0 PROFILE_POOL58_WORD(11)
 #define PROFILE_POOL58_unk_1B4 PROFILE_POOL58_WORD(12)
 #define PROFILE_POOL58_unk_1B8 PROFILE_POOL58_WORD(13)
-#define PROFILE_POOL58_unk_1BC PROFILE_POOL58_WORD(14)
-#define PROFILE_POOL58_unk_1C0 PROFILE_POOL58_WORD(15)
-#define PROFILE_POOL58_unk_1C4 PROFILE_POOL58_WORD(16)
-#define PROFILE_POOL58_unk_1C8 PROFILE_POOL58_WORD(17)
-#define PROFILE_POOL58_unk_1CC PROFILE_POOL58_WORD(18)
-#define PROFILE_POOL58_unk_1DC PROFILE_POOL58_WORD(22)
-#define PROFILE_POOL58_unk_1E0 PROFILE_POOL58_WORD(23)
+/* PAL keeps 12.0f apart (.rodata 0x154, not in the table at 0x1EC): the words after it sit one index lower than USA */
+extern const u32 rgn_lbl_16_rodata_154;
+#define PROFILE_POOL58_unk_1BC (*(const f32 *)&rgn_lbl_16_rodata_154)
+#define PROFILE_POOL58_unk_1C0 PROFILE_POOL58_WORD(14)
+#define PROFILE_POOL58_unk_1C4 PROFILE_POOL58_WORD(15)
+#define PROFILE_POOL58_unk_1C8 PROFILE_POOL58_WORD(16)
+#define PROFILE_POOL58_unk_1CC PROFILE_POOL58_WORD(17)
+#define PROFILE_POOL58_unk_1DC PROFILE_POOL58_WORD(21)
+#define PROFILE_POOL58_unk_1E0 PROFILE_POOL58_WORD(22)
 #endif
 struct ProfileMenuState {
     u8 pad0[0xA];

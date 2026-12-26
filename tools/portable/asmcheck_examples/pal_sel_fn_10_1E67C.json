@@ -1,0 +1,96 @@
+{
+ "function": {
+  "host": "fn_10_1E67C",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "cap"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "ch": [
+   65,
+   66
+  ]
+ },
+ "objects": {
+  "cap": {
+   "scratch": true,
+   "size": 8,
+   "c_decl": "char cap_text[8];",
+   "host": "cap_text",
+   "fields": {
+    "c": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$[0]"
+    }
+   }
+  }
+ },
+ "compare": [],
+ "unregistered": "ok",
+ "callees": {
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_496FC": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4955C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4AE0C": {
+   "module": "main_rel",
+   "args": [
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4AE0C(const char *fmt, ...)"
+  }
+ },
+ "seeds": [
+  {
+   "object": "cap",
+   "field": "c",
+   "value": "$ch"
+  }
+ ]
+}

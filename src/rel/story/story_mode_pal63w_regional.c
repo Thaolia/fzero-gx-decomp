@@ -5647,11 +5647,26 @@ void fn_7_3AB0(s32 *timer) {
     fn_1_494DC(42);
     fn_1_4955C(0.8f, 0.8f * t);
     fn_1_495A0(t);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL: a text without a line break sits 13 lower, and the text is fitted to 450 wide */
+    fn_1_496FC(320.0f, (200.0f + 10.0f * t) +
+                           (strstr(lbl_7_rodata_0[lbl_7_bss_10->chapter].mission[lbl_801A66B4][lbl_7_bss_10->difficulty], "\n") != NULL ? 0.0f : 13.0f));
+    fn_1_4CF3C("%s", 450.0f, lbl_7_rodata_0[lbl_7_bss_10->chapter].mission[lbl_801A66B4][lbl_7_bss_10->difficulty]);
+#else
     fn_1_496FC(320.0f, 200.0f + 10.0f * t);
     fn_1_4AF64("%s", lbl_7_rodata_0[lbl_7_bss_10->chapter].mission[lbl_801A66B4][lbl_7_bss_10->difficulty]);
+#endif
     if (lbl_7_bss_10->difficulty > 0) {
         u32 images[3] = {0x10000 - 17897, 0x10000 - 17896, 0x10000 - 17895};
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        char *names[5][3] = {{"NORMAL", "HARD", "VERY HARD"},
+                             {"NORMAL", "SCHWER", "EXTREM"},
+                             {"NORMAL", "DIFFICILE", "TRES DIFFICILE"},
+                             {"NORMAL", "DIF\315CIL", "MUY DIF\315CIL"},
+                             {"NORMALE", "DIFFICILE", "MOLTO DIFFICILE"}};
+#else
         char *names[3] = {"NORMAL", "HARD", "VERY HARD"};
+#endif
 
         pkt = lbl_1_rodata_26F8;
         pkt.image = 0xBA21;
@@ -5687,9 +5702,15 @@ void fn_7_3AB0(s32 *timer) {
         fn_1_495A0(t);
         fn_1_4966C(-1.0f, 0.0f);
         fn_1_4955C(0.5f, 0.5833333f * t);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_4954C(7e-7f);
+        fn_1_496FC(320.0f, 200.0f - 27.0f * t);
+        fn_1_4CF3C("%s", 104.0f, names[lbl_801A66B4][lbl_7_bss_10->difficulty]);
+#else
         fn_1_4954C(9e-7f);
         fn_1_496FC(320.0f, 200.0f - 27.0f * t);
         fn_1_4AE0C("%s", names[lbl_7_bss_10->difficulty]);
+#endif
     }
 }
 #undef FZGX_SC

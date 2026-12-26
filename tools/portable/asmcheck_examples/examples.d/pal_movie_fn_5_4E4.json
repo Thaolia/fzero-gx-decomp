@@ -1,0 +1,26 @@
+{
+ "name": "pal_movie_fn_5_4E4",
+ "about": "PAL movie: X toggles the subtitles only while the movie language is 0 (r930, lot L2)",
+ "function": "fn_5_4E4",
+ "module": "movie",
+ "host": "src/rel/movie/movie_pal64w_regional.c",
+ "include": [
+  "src/rel/movie"
+ ],
+ "spec": "pal_movie_fn_5_4E4.json",
+ "mutations": [
+  {
+   "name": "language_test",
+   "replace": [
+    [
+     "if (sLanguage != 0) {\n            x = 0;",
+     "if (sLanguage != 1) {\n            x = 0;"
+    ]
+   ]
+  }
+ ],
+ "tool_args": [
+  "--sample",
+  "4000"
+ ]
+}

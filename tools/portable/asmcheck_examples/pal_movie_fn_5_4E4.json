@@ -1,0 +1,39 @@
+{
+ "notes": "PAL movie fn_5_4E4 (USA fn_5_4C8): the frame input handler. PAL toggles the subtitles on X only while sLanguage (.bss 0x5D) is 0.",
+ "function": {"host": "fn_5_4C8", "args": [], "ret": "void"},
+ "inputs": {"mode": [1, 0, -1, 2, 3], "fade": [0, 1], "port": [-1, 2, 4], "lang": [0, 1, 5], "btn": [0, 16, 256, 512, 4096, 4624],
+            "skip": [0, 7], "subs": [0, 1], "prev": [15, 9], "c10": [0, 1]},
+ "objects": {
+  "sMode": {"at": "movie:.bss:0x40", "size": 1, "host": "sMode", "fields": {"v": {"off": 0, "kind": "s8", "host": "$"}}},
+  "sLanguage": {"at": "movie:.bss:0x5D", "size": 1, "host": "sLanguage", "fields": {"v": {"off": 0, "kind": "s8", "host": "$"}}},
+  "sSkipMask": {"at": "movie:.bss:0x60", "size": 1, "host": "sSkipMask", "fields": {"v": {"off": 0, "kind": "s8", "host": "$"}}},
+  "sPadPort": {"at": "movie:.bss:0x62", "size": 1, "host": "sPadPort", "fields": {"v": {"off": 0, "kind": "s8", "host": "$"}}},
+  "sSubtitles": {"at": "movie:.bss:0x67", "size": 1, "host": "sSubtitles", "fields": {"v": {"off": 0, "kind": "s8", "host": "$"}}},
+  "sFadeMode": {"at": "movie:.bss:0x68", "size": 1, "host": "sFadeMode", "fields": {"v": {"off": 0, "kind": "s8", "host": "$"}}},
+  "sHeap1": {"at": "movie:.bss:0x2C", "size": 4, "host": "sHeap1", "fields": {"v": {"off": 0, "kind": "u32", "host": "$"}}},
+  "pad": {"retail": "lbl_1_bss_9F8", "module": "main_rel", "size": 80, "c_decl": "PadInput lbl_1_bss_9F8[4];", "host": "lbl_1_bss_9F8",
+          "fields": {"b0": {"off": 8, "kind": "u16", "host": "$[0].unk_8"}, "b2": {"off": 48, "kind": "u16", "host": "$[2].unk_8"}}},
+  "disp": {"retail": "lbl_1_bss_58", "module": "main_rel", "size": 32, "c_decl": "__typeof__(lbl_1_bss_58) lbl_1_bss_58;", "host": "lbl_1_bss_58",
+           "fields": {"req": {"off": 28, "kind": "u32", "host": "$.unk_1C"}}},
+  "prev": {"retail": "lbl_1_bss_964", "module": "main_rel", "size": 2, "c_decl": "__typeof__(game_mode_state) game_mode_state;",
+           "host": "game_mode_state.prev_mode", "fields": {"v": {"off": 0, "kind": "s16", "host": "$"}}},
+  "next": {"retail": "lbl_1_bss_968", "module": "main_rel", "size": 2, "host": "game_mode_state.next_mode",
+           "fields": {"v": {"off": 0, "kind": "s16", "host": "$"}}}
+ },
+ "seeds": [
+  {"object": "sMode", "field": "v", "value": "$mode"}, {"object": "sFadeMode", "field": "v", "value": "$fade"},
+  {"object": "sPadPort", "field": "v", "value": "$port"}, {"object": "sLanguage", "field": "v", "value": "$lang"},
+  {"object": "sSkipMask", "field": "v", "value": "$skip"}, {"object": "sSubtitles", "field": "v", "value": "$subs"},
+  {"object": "sHeap1", "field": "v", "value": 4660}, {"object": "pad", "field": "b0", "value": "$btn"},
+  {"object": "pad", "field": "b2", "value": "$btn"}, {"object": "prev", "field": "v", "value": "$prev"},
+  {"object": "next", "field": "v", "value": 3}
+ ],
+ "unregistered": "ok",
+ "compare": ["sMode", "sSubtitles", "disp", "next"],
+ "callees": {
+  "fn_1_FA650": {"module": "main_rel", "args": [], "ret": "void"},
+  "fn_5_3C44": {"module": "movie", "args": [], "ret": "void", "host_defined": true, "proto": "void fn_5_3C44(void)"},
+  "fn_1_4A00": {"module": "main_rel", "args": ["s32", "s32", "ptr"], "ret": "void", "proto": "void fn_1_4A00(s32 a, u8 b, void *c)"},
+  "fn_1_4C10": {"module": "main_rel", "args": [], "ret": "s32", "returns": "$c10"}
+ }
+}

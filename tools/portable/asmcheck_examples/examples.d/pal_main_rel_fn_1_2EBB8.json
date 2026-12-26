@@ -1,0 +1,22 @@
+{
+ "name": "pal_main_rel_fn_1_2EBB8",
+ "about": "PAL main_rel: replay menu box width + 80 (r930, lot L2)",
+ "function": "fn_1_2EBB8",
+ "module": "main_rel",
+ "host": "src/rel/main_rel/game_pal32k_regional.c",
+ "include": [
+  "src/rel/main_rel"
+ ],
+ "spec": "pal_main_rel_fn_1_2EBB8.json",
+ "mutations": [
+  {
+   "name": "usa_width",
+   "replace": [
+    [
+     "lbl_1_bss_25C30 = 80.0f + width;",
+     "lbl_1_bss_25C30 = 40.0f + width;"
+    ]
+   ]
+  }
+ ]
+}

@@ -2721,7 +2721,8 @@ static union { struct { u32 w_0[9]; void *p_24[180]; u32 w_2F4[9]; } r; u32 w[19
 }};
 #else
 /* fn_1_9A864 reads the hook table through the copy: see fn_1_9A770's */
-#define fn_1_9A864_fzgx_pool_data_lbl_1_data_2ABAC (*(Fn9A770PoolWords *)lbl_1_data_2ABAC__fzgx_owner)
+FZGX_OWNER(lbl_1_data_2ABAC);
+#define fn_1_9A864_fzgx_pool_data_lbl_1_data_2ABAC (*(union { u32 w[1]; } *)lbl_1_data_2ABAC__fzgx_owner) /* Fn9A770PoolWords, not in scope in a unit of this block alone */
 #endif
 static union {  /* fzgx-allow: A1 retail data bytes and bindings */
     struct {

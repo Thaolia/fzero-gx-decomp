@@ -1,0 +1,22 @@
+{
+ "name": "pal_winning_fn_15_57B0",
+ "about": "PAL winning: per-language class suffix (r930, lot L2)",
+ "function": "fn_15_57B0",
+ "module": "winning",
+ "host": "src/rel/winning/winning_pal64w_regional.c",
+ "include": [
+  "src/rel/winning"
+ ],
+ "spec": "pal_winning_fn_15_57B0.json",
+ "mutations": [
+  {
+   "name": "german_suffix",
+   "replace": [
+    [
+     "-KLASSE\\nFREIGESCHALTET!",
+     "-KLASSE\\nFREIGESCHALTET?"
+    ]
+   ]
+  }
+ ]
+}

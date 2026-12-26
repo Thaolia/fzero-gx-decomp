@@ -1,0 +1,223 @@
+{
+ "function": {
+  "host": "fn_15_5460",
+  "args": [
+   {
+    "kind": "f32",
+    "value": "$alpha"
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "lang": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "alpha": [
+   0.25,
+   1.0
+  ],
+  "b35": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "lang": {
+   "retail": "lbl_801A66B4",
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "host": "lbl_801A66B4",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "b35": {
+   "retail": "lbl_15_bss_35",
+   "module": "winning",
+   "size": 1,
+   "host": "lbl_15_bss_35",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lang",
+   "field": "v",
+   "value": "$lang"
+  },
+  {
+   "object": "b35",
+   "field": "v",
+   "value": "$b35"
+  }
+ ],
+ "compare": [],
+ "callees": {
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_494DC": {
+   "module": "main_rel",
+   "args": [
+    "s16"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4962C": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_49644": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4955C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_496FC": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495A0": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4AE0C": {
+   "module": "main_rel",
+   "args": [
+    "fmt"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4AE0C(const char *fmt, ...)"
+  },
+  "fn_1_520A0": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_52070": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4F734": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 12,
+       "kind": "f32"
+      },
+      {
+       "off": 16,
+       "kind": "f32"
+      },
+      {
+       "off": 20,
+       "kind": "f32"
+      },
+      {
+       "off": 44,
+       "kind": "f32"
+      },
+      {
+       "off": 48,
+       "kind": "u32"
+      }
+     ]
+    }
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_4F734(FontDrawPacket *packet)"
+  },
+  "fn_1_141360": {
+   "module": "main_rel",
+   "args": [
+    "u8",
+    "s32",
+    "s32",
+    "s32",
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_520CC": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  }
+ },
+ "host_prelude": "char *lbl_15_data_1C80[6][6] = {\n    {\"ALL CUP\", \"RUBY CUP\", \"SAPPHIRE CUP\", \"EMERALD CUP\", \"DIAMOND CUP\", \"AX CUP\"},\n    {\"ALL CUP GER\", \"Rubin-Cup\", \"Saphir-Cup\", \"Smaragd-Cup\", \"Diamant-Cup\", \"AX-Cup\"},\n    {\"ALL CUP FRA\", \"Coupe Rubis\", \"Coupe Saphir\", \"Coupe Emeraude\", \"Coupe Diamant\", \"Coupe AX\"},\n    {\"ALL CUP SPA\", \"Copa Rub\\355\", \"Copa Zafiro\", \"Copa Esmeralda\", \"Copa Diamante\", \"Copa AX\"},\n    {\"ALL CUP ITA\", \"Coppa Rubino\", \"Coppa Zaffiro\", \"Coppa Smeraldo\", \"Coppa Diamante\", \"Coppa AX\"},\n    {\"ALL CUP\", \"RUBY CUP\", \"SAPPHIRE CUP\", \"EMERALD CUP\", \"DIAMOND CUP\", \"AX CUP\"},\n};\nchar *lbl_15_data_1D50[6][4] = {\n    {\"NOVICE\", \"STANDARD\", \"EXPERT\", \"MASTER\"},\n    {\"Einsteiger\", \"Fortgeschrittener\", \"Profi\", \"Experte\"},\n    {\"D\\351butant\", \"Standard\", \"Expert\", \"Ma\\356tre\"},\n    {\"Principiante\", \"Normal\", \"Experto\", \"Campe\\363n\"},\n    {\"Principiante\", \"Standard\", \"Esperto\", \"Campione\"},\n    {\"NOVICE\", \"STANDARD\", \"EXPERT\", \"MASTER\"},\n};\nchar *lbl_15_data_1E6C[6] = {\"CONGRATULATIONS!!\", \"GL\\334CKWUNSCH!\", \"F\\351licitations!!\", \"\\241\\241FELICIDADES!!\", \"CONGRATULAZIONI!\", \"CONGRATULATIONS!!\"};\nchar *lbl_15_data_1ECC[6] = {\"YOU GOT\", \"\", \"VOUS AVEZ TERMINE LA CATEGORIE\", \"\\241TIENES LA CATEGOR\\315A\", \"OTTENUTA CATEGORIA\", \"YOU GOT\"};"
+}

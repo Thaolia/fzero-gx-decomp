@@ -320,7 +320,11 @@ struct fn_16_607C_lbl_16_rodata_1DC {
     u32 unk_4;
     u32 unk_8;
 #ifndef __MWERKS__
+#ifdef VERSION_GFZP01
+    u32 pool_tail[20]; /* the PAL object is 23 words */
+#else
     u32 pool_tail[21]; /* the object is 24 words: PROFILE_POOL58_WORD reads the whole pool; MWCC schedules by declared size */
+#endif
 #endif
 };
 
@@ -464,6 +468,23 @@ extern const f32 lbl_16_rodata_78;
 #define PROFILE_POOL58_unk_1CC PROFILE_POOL58_WORD(18)
 #define PROFILE_POOL58_unk_1DC PROFILE_POOL58_WORD(22)
 #define PROFILE_POOL58_unk_1E0 PROFILE_POOL58_WORD(23)
+#ifdef VERSION_GFZP01 /* PAL keeps 12.0f apart (.rodata 0x154, not in the table at 0x1EC): the words after it sit one index lower than USA */
+#undef PROFILE_POOL58_unk_1BC
+extern const u32 rgn_lbl_16_rodata_154;
+#define PROFILE_POOL58_unk_1BC (*(const f32 *)&rgn_lbl_16_rodata_154)
+#undef PROFILE_POOL58_unk_1C0
+#define PROFILE_POOL58_unk_1C0 PROFILE_POOL58_WORD(14)
+#undef PROFILE_POOL58_unk_1C4
+#define PROFILE_POOL58_unk_1C4 PROFILE_POOL58_WORD(15)
+#undef PROFILE_POOL58_unk_1C8
+#define PROFILE_POOL58_unk_1C8 PROFILE_POOL58_WORD(16)
+#undef PROFILE_POOL58_unk_1CC
+#define PROFILE_POOL58_unk_1CC PROFILE_POOL58_WORD(17)
+#undef PROFILE_POOL58_unk_1DC
+#define PROFILE_POOL58_unk_1DC PROFILE_POOL58_WORD(21)
+#undef PROFILE_POOL58_unk_1E0
+#define PROFILE_POOL58_unk_1E0 PROFILE_POOL58_WORD(22)
+#endif
 #ifdef VERSION_GFZJ01 /* the Japanese table has four more words before these */
 #undef PROFILE_POOL58_unk_1B0
 #define PROFILE_POOL58_unk_1B0 PROFILE_POOL58_WORD(15)

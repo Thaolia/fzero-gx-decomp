@@ -2089,6 +2089,7 @@ class XScan:
                         yield x, f"{name} size", f"{c:#x} bytes", r, (c, c)
 
 
+JP_ONLY_RE = re.compile(r"/jp/|/GFZJ01/|_jp(_r\d+|\d+)?\.c$")
 XCOPY_RE = re.compile(r"__(?:\w*?fzgx_obj_)?((?:lbl|gap)_\w+|[A-Za-z]\w*)$")
 
 
@@ -2950,6 +2951,10 @@ def report(results):
             xdefs[name].append(d)
         for name, d in (r.get("pdefs") or {}).items():
             pdefs[name].append(d)
+    # r930: eval_X / eval_P take the first fitting definition; a JP-only file must not stand in for the USA / PAL object
+    for defs in (xdefs, pdefs):
+        for rows in defs.values():
+            rows.sort(key=lambda d: bool(JP_ONLY_RE.search(d["file"])))
     xp = eval_X([u for r in results for u in r.get("xuses") or []],
                 [c for r in results for c in r.get("xcopies") or []], xdefs, module_of)
     xp += eval_P([c for r in results for c in r.get("pcalls") or []], pdefs, module_of)

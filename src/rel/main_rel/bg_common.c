@@ -1838,7 +1838,11 @@ void fn_1_10576C(void) {
         if (v0 == -1 || v0 < 0) v0 = 0;
 #endif
         v7 = (CarProgress *)fn_1_8627C(v0);
-        if (VERSION == VERSION_JPN || v7 != 0) {
+        if (
+#ifdef __MWERKS__
+            VERSION == VERSION_JPN ||
+#endif
+            v7 != 0) {  /* the host tests on JP too: fn_1_8627C gives 0 without a car, retail JP then reads low memory */
             v1 = (ColiSub54 *)p_lbl_1_bss_854B8->unk_4;
             if (v1 != 0
 #ifndef __MWERKS__

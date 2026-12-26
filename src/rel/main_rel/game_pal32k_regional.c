@@ -2824,7 +2824,11 @@ s32 fn_1_2EBB8(u32 flags, u8 kind) {
     if (width < 200.0f) {
         width = 200.0f;
     }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    lbl_1_bss_25C30 = 80.0f + width; /* PAL: 80 (USA 40) */
+#else
     lbl_1_bss_25C30 = 40.0f + width;
+#endif
     lbl_1_bss_25C34 = 30.0f + (count * 24);
     lbl_1_data_5B70 -= (count * 10);
     return lbl_1_bss_25C34;

@@ -1,0 +1,566 @@
+{
+ "function": {
+  "host": "fn_7_3AB0",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "timer"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "lang": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "ch": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "diff": [
+   0,
+   1,
+   2
+  ],
+  "time": [
+   0,
+   4,
+   10
+  ],
+  "state": [
+   1,
+   3
+  ],
+  "nl": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "lang": {
+   "retail": "lbl_801A66B4",
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "host": "lbl_801A66B4",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "timer": {
+   "scratch": true,
+   "size": 4,
+   "c_decl": "int timer_obj;",
+   "host": "timer_obj",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "state": {
+   "scratch": true,
+   "size": 1,
+   "c_decl": "unsigned char state_obj[1];",
+   "host": "state_obj",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$[0]"
+    }
+   }
+  },
+  "prog": {
+   "scratch": true,
+   "size": 8,
+   "c_decl": "StoryProgress prog_obj;",
+   "host": "prog_obj",
+   "fields": {
+    "chapter": {
+     "off": 0,
+     "kind": "s8"
+    },
+    "difficulty": {
+     "off": 1,
+     "kind": "s8"
+    }
+   }
+  },
+  "bss10": {
+   "retail": "lbl_7_bss_10",
+   "size": 4,
+   "host": "lbl_7_bss_10",
+   "fields": {
+    "p": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "$"
+    }
+   }
+  },
+  "tmpl": {
+   "retail": "lbl_1_rodata_26F8",
+   "module": "main_rel",
+   "size": 88,
+   "host": "lbl_1_rodata_26F8",
+   "define": true,
+   "const": true,
+   "init_from_retail": true,
+   "fields": {
+    "w0": {
+     "off": 0,
+     "kind": "u32",
+     "host": "((u32 *)&$)[0]"
+    },
+    "w1": {
+     "off": 4,
+     "kind": "u32",
+     "host": "((u32 *)&$)[1]"
+    },
+    "w2": {
+     "off": 8,
+     "kind": "u32",
+     "host": "((u32 *)&$)[2]"
+    },
+    "w3": {
+     "off": 12,
+     "kind": "u32",
+     "host": "((u32 *)&$)[3]"
+    },
+    "w4": {
+     "off": 16,
+     "kind": "u32",
+     "host": "((u32 *)&$)[4]"
+    },
+    "w5": {
+     "off": 20,
+     "kind": "u32",
+     "host": "((u32 *)&$)[5]"
+    },
+    "w6": {
+     "off": 24,
+     "kind": "u32",
+     "host": "((u32 *)&$)[6]"
+    },
+    "w7": {
+     "off": 28,
+     "kind": "u32",
+     "host": "((u32 *)&$)[7]"
+    },
+    "w8": {
+     "off": 32,
+     "kind": "u32",
+     "host": "((u32 *)&$)[8]"
+    },
+    "w9": {
+     "off": 36,
+     "kind": "u32",
+     "host": "((u32 *)&$)[9]"
+    },
+    "w10": {
+     "off": 40,
+     "kind": "u32",
+     "host": "((u32 *)&$)[10]"
+    },
+    "w11": {
+     "off": 44,
+     "kind": "u32",
+     "host": "((u32 *)&$)[11]"
+    },
+    "w12": {
+     "off": 48,
+     "kind": "u32",
+     "host": "((u32 *)&$)[12]"
+    },
+    "w13": {
+     "off": 52,
+     "kind": "u32",
+     "host": "((u32 *)&$)[13]"
+    },
+    "w14": {
+     "off": 56,
+     "kind": "u32",
+     "host": "((u32 *)&$)[14]"
+    },
+    "w15": {
+     "off": 60,
+     "kind": "u32",
+     "host": "((u32 *)&$)[15]"
+    },
+    "w16": {
+     "off": 64,
+     "kind": "u32",
+     "host": "((u32 *)&$)[16]"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lang",
+   "field": "v",
+   "value": "$lang"
+  },
+  {
+   "object": "timer",
+   "field": "v",
+   "value": "$time"
+  },
+  {
+   "object": "state",
+   "field": "v",
+   "value": "$state"
+  },
+  {
+   "object": "prog",
+   "field": "chapter",
+   "value": "$ch"
+  },
+  {
+   "object": "prog",
+   "field": "difficulty",
+   "value": "$diff"
+  },
+  {
+   "object": "bss10",
+   "field": "p",
+   "value": {
+    "obj": "prog"
+   }
+  }
+ ],
+ "compare": [
+  "timer"
+ ],
+ "unregistered": "ok",
+ "callees": {
+  "fn_1_40B14": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "ptr",
+   "returns": {
+    "obj": "state"
+   },
+   "proto": "u8 *fn_1_40B14(void)"
+  },
+  "fn_1_50A90": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 12,
+       "kind": "f32"
+      },
+      {
+       "off": 16,
+       "kind": "f32"
+      },
+      {
+       "off": 20,
+       "kind": "f32"
+      },
+      {
+       "off": 40,
+       "kind": "s16"
+      },
+      {
+       "off": 44,
+       "kind": "f32"
+      },
+      {
+       "off": 48,
+       "kind": "u32"
+      },
+      {
+       "off": 56,
+       "kind": "u32"
+      }
+     ]
+    },
+    "u32",
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_50A90(FontDrawPacket *p, u32 a, u32 b, u32 c, u32 d)"
+  },
+  "fn_1_51678": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 12,
+       "kind": "f32"
+      },
+      {
+       "off": 16,
+       "kind": "f32"
+      },
+      {
+       "off": 20,
+       "kind": "f32"
+      },
+      {
+       "off": 40,
+       "kind": "s16"
+      },
+      {
+       "off": 44,
+       "kind": "f32"
+      },
+      {
+       "off": 48,
+       "kind": "u32"
+      },
+      {
+       "off": 56,
+       "kind": "u32"
+      }
+     ]
+    },
+    "u32",
+    "s16",
+    "s16",
+    "s16",
+    "s16"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_51678(FontDrawPacket *p, u32 a, s16 b, s16 c, s16 d, s16 e)"
+  },
+  "fn_1_4F734": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 12,
+       "kind": "f32"
+      },
+      {
+       "off": 16,
+       "kind": "f32"
+      },
+      {
+       "off": 20,
+       "kind": "f32"
+      },
+      {
+       "off": 40,
+       "kind": "s16"
+      },
+      {
+       "off": 44,
+       "kind": "f32"
+      },
+      {
+       "off": 48,
+       "kind": "u32"
+      },
+      {
+       "off": 56,
+       "kind": "u32"
+      }
+     ]
+    }
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_4F734(FontDrawPacket *p)"
+  },
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_495FC": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_4954C": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4966C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4965C": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_494DC": {
+   "module": "main_rel",
+   "args": [
+    "s16"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4955C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495A0": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_496FC": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4AF64": {
+   "module": "main_rel",
+   "args": [
+    "str",
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4AF64(const char *fmt, ...)"
+  },
+  "fn_1_4AE0C": {
+   "module": "main_rel",
+   "args": [
+    "str",
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4AE0C(const char *fmt, ...)"
+  },
+  "fn_1_4CF3C": {
+   "module": "main_rel",
+   "args": [
+    "str",
+    "f32",
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4CF3C(const char *fmt, f32 width, ...)"
+  },
+  "strstr": {
+   "module": "main",
+   "args": [
+    "str",
+    "str"
+   ],
+   "ret": "ptr",
+   "returns": "$nl",
+   "proto": "char *strstr(const char *a, const char *b)"
+  }
+ },
+ "normalize": [
+  {
+   "side": "both",
+   "pattern": "^(fn_1_4CF3C\\(\"%s\", 450, ).*\\)$",
+   "replace": "\\1<mission>)"
+  },
+  {
+   "side": "both",
+   "pattern": "^strstr\\(.*, (\"\\\\n\"\\))$",
+   "replace": "strstr(<mission>, \\1"
+  }
+ ]
+}

@@ -532,7 +532,8 @@ extern const f32 lbl_3_rodata_E2C;
 extern const f32 lbl_3_rodata_E30;
 #define TOOLKIT_B_POOL768(p, m) TOOLKIT_B_POOL768_##m
 #define TOOLKIT_B_POOL768_one ((const f32 *)&lbl_3_rodata_8F0)[0]
-#define TOOLKIT_B_POOL768_zero ((const f32 *)&lbl_3_rodata_8F0)[18]
+/* GFZJ01: lbl_3_rodata_8F0 is shorter and [18] is 216.0f there; retail JP loads a zero at its own pool offset */
+#define TOOLKIT_B_POOL768_zero VERSION_SELECT(((const f32 *)&lbl_3_rodata_8F0)[18], ((const f32 *)&lbl_3_rodata_8F0)[18], 0.0f)
 #define TOOLKIT_B_POOL768_ten lbl_3_rodata_994
 #define TOOLKIT_B_POOL768_unk_22C lbl_3_rodata_994
 #define TOOLKIT_B_POOL768_unk_418 lbl_3_rodata_B80
@@ -6653,7 +6654,8 @@ extern const f32 lbl_3_rodata_B80;
 #define FN_3_273F4_POOL_unk_60 lbl_3_rodata_7C8
 #define FN_3_273F4_POOL_unk_180 lbl_3_rodata_8E8
 #define FN_3_273F4_POOL_unk_188 ((const f32 *)&lbl_3_rodata_8F0)[0]
-#define FN_3_273F4_POOL_unk_1D0 ((const f32 *)&lbl_3_rodata_8F0)[18]
+/* GFZJ01: lbl_3_rodata_8F0 is shorter and [18] is 216.0f there; retail JP loads a zero at its own pool offset */
+#define FN_3_273F4_POOL_unk_1D0 VERSION_SELECT(((const f32 *)&lbl_3_rodata_8F0)[18], ((const f32 *)&lbl_3_rodata_8F0)[18], 0.0f)
 #define FN_3_273F4_POOL_unk_22C lbl_3_rodata_994
 #define FN_3_273F4_POOL_unk_37C lbl_3_rodata_AE4
 #define FN_3_273F4_POOL_unk_3F4 lbl_3_rodata_B5C
@@ -9700,7 +9702,10 @@ void fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected) {
     pkt.alpha = 0.5f;
     fn_1_4F734(&pkt);
 
-    if (lbl_3_bss_F0.unk_A == 5) {
+#if VERSION != VERSION_JPN /* GFZJ01 has no test: it draws these titles in every language, its rows 6 entries lower */
+    if (lbl_3_bss_F0.unk_A == 5)
+#endif
+    {
         fn_1_49410();
         fn_1_495FC();
         fn_1_495B0(0x80000000);
@@ -9711,16 +9716,16 @@ void fn_3_2B778(s32 x, s32 y, s16 z, s16 idx, s32 selected) {
         fn_1_4954C(zz - 2);
         switch (sel) {
         case 0:
-            fn_1_4AE0C((const char *)(&lbl_3_data_4648.unk_0)[276 + lbl_3_bss_F0.unk_A]);
+            fn_1_4AE0C((const char *)(&lbl_3_data_4648.unk_0)[VERSION_SELECT(276, 276, 270) + lbl_3_bss_F0.unk_A]);
             break;
         case 1:
-            fn_1_4AE0C((const char *)(&lbl_3_data_4648.unk_0)[282 + lbl_3_bss_F0.unk_A]);
+            fn_1_4AE0C((const char *)(&lbl_3_data_4648.unk_0)[VERSION_SELECT(282, 282, 276) + lbl_3_bss_F0.unk_A]);
             break;
         case 2:
-            fn_1_4AE0C((const char *)(&lbl_3_data_4648.unk_0)[288 + lbl_3_bss_F0.unk_A]);
+            fn_1_4AE0C((const char *)(&lbl_3_data_4648.unk_0)[VERSION_SELECT(288, 288, 282) + lbl_3_bss_F0.unk_A]);
             break;
         default:
-            fn_1_4AE0C((const char *)(&lbl_3_data_4648.unk_0)[276 + lbl_3_bss_F0.unk_A]);
+            fn_1_4AE0C((const char *)(&lbl_3_data_4648.unk_0)[VERSION_SELECT(276, 276, 270) + lbl_3_bss_F0.unk_A]);
             break;
         }
     }
@@ -9788,8 +9793,9 @@ struct fn_3_2BFB4_lbl_3_data_3D50 {
 #ifdef __MWERKS__
 extern u8 lbl_3_data_4BA0__fzgx_offset_8[];
 #else
-FZGX_OWNER(lbl_3_data_4BA0);
-#define lbl_3_data_4BA0__fzgx_offset_8 ((u8 *)(lbl_3_data_4BA0__fzgx_owner + 0x8))
+/* retail lbl_3_data_4BA0 + 8 is an object of its own on the host, which the link does not keep adjacent */
+extern u8 lbl_3_data_44FC[];
+#define lbl_3_data_4BA0__fzgx_offset_8 lbl_3_data_44FC
 #endif
 void fn_3_2BFB4(void) {
     const u8 *pool;
@@ -9801,9 +9807,16 @@ void fn_3_2BFB4(void) {
     fn_1_13ABA8(0);
     packet = *(const FontDrawPacket *)&lbl_1_rodata_26F8;
     packet.image = 0x8503;
+#ifdef __MWERKS__
     packet.x = *(const f32 *)(pool + 0x658);
     packet.y = *(const f32 *)(pool + 0x408);
     packet.z = *(const f32 *)(pool + 0x220);
+#else
+    /* lbl_3_rodata_768 is one f32 on the host: these words are the objects retail's pool offsets reach */
+    packet.x = lbl_3_rodata_DE0;
+    packet.y = lbl_3_rodata_B80;
+    packet.z = lbl_3_rodata_994;
+#endif
     packet.flags = 10;
     fn_1_4F734((FontDrawPacket *)&packet);
     fn_1_13ABA8(0x28000000);

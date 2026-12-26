@@ -1,1 +1,261 @@
-[]
+[
+ {
+  "file": "src/dol/axfx/regional/delay_pal36_r2.c",
+  "fn": "",
+  "key": "fn_80026D0C",
+  "verdict": "harmless",
+  "why": "The copies differ only by the name of the delay table (lbl_8012B1F0 / fn_80026D0C_delays); both tables hold the ten words retail PAL has at 0x8012B1F0, and the float bounds of the C match the retail pool. The body is not emulated against retail."
+ },
+ {
+  "file": "src/rel/customize/_prolog.c",
+  "fn": "",
+  "key": "fn_3_5500_gap_BC",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_23A1C_fzgx_pool_table_1c0",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_23A1C_fzgx_pool_table_1d4",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_23A1C_fzgx_pool_table_200",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_2AAF4__fzgx_pool_table_3a8",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_2AAF4__fzgx_pool_table_3d0",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_2AAF4__fzgx_pool_table_51c",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_2AAF4__fzgx_pool_table_5bc",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_2AAF4_fzgx_pool_table_1c0",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_2AAF4_fzgx_pool_table_1d4",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/customize/toolkit_b.c",
+  "fn": "",
+  "key": "fn_3_2AAF4_fzgx_pool_table_200",
+  "verdict": "harmless",
+  "why": "Layout scaffold of the .fzgxpool fillers: no relocation in either file's host object refers to the name (GFZJ01 objects), so whichever the link keeps is never read."
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "",
+  "key": "fn_1_2EBB8",
+  "verdict": "fixed",
+  "why": "Retail PAL sizes the box at width + 80, the kept fragment passed the USA 40; host-only PAL value added in game_pal32k_regional.c. The copies now differ by that value only. asmcheck against retail PAL: 10/10 cases differed before, 0 after."
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "",
+  "key": "fn_1_3CE94",
+  "verdict": "harmless",
+  "why": "Preprocessed source identical; the relocation that differs is each file's own out-of-line part of fn_1_2EBB8, whose PAL width the kept fragment carries. The link keeps the fragment for fn_1_3CE94 and for every caller game.c has."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "",
+  "key": "fn_1_AA6D8",
+  "verdict": "harmless",
+  "why": "Preprocessed source of the two copies is identical (GFZP01 and GFZJ01 defines) and the normalized AArch64 code differs only by a relocation note; retail PAL against USA reviewed (pal_differs no_arm_needed)."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "",
+  "key": "fn_1_AAF1C",
+  "verdict": "harmless",
+  "why": "The copies differ only by two OSPanic line numbers; the kept memcard_pal56w block has the PAL ones (0x5EC, 0x670)."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "",
+  "key": "fn_1_B277C",
+  "verdict": "harmless",
+  "why": "Preprocessed source identical (GFZP01 and GFZJ01), the code differs by the order of one byte store. Against retail PAL the kept text passes USA heap-tag line numbers (11 immediates, debug tags only); the other paltwin rows are register names, data displacements to equal initial bytes, the renamed callee B22AC/B2674 and base-register setup order. Not emulated."
+ },
+ {
+  "file": "src/rel/main_rel/memcard.c",
+  "fn": "",
+  "key": "fn_1_B7CE4",
+  "verdict": "harmless",
+  "why": "Preprocessed source identical; the code differs by the order of two independent address loads and one move. The 547 literal cells of the kept PAL table lbl_1_data_3B74C equal retail PAL .data 0x43A44 with its row order (PAL row = USA row, +5 from row 84), 62 long ones on a truncated prefix."
+ },
+ {
+  "file": "src/rel/main_rel/prog.c",
+  "fn": "",
+  "key": "fn_1_A5DB0",
+  "verdict": "harmless",
+  "why": "Kept: prog_pal28 returns 448, retail PAL is `li r3,0x1c0; blr`. prog.c returns xfbHeight; no function of prog.c that the link keeps inlined it (relocations checked)."
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": "",
+  "key": "fn_5_169C",
+  "verdict": "harmless",
+  "why": "PAL link keeps the movie_pal64w block. It holds the PAL text (50 Hz rate, PAL lines, Spanish subtitles); movie.c holds USA's. PAL verdict of M-160: pal_differs arm_written."
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": "",
+  "key": "fn_5_20FC",
+  "verdict": "harmless",
+  "why": "PAL link keeps the movie_pal64w block. It holds the PAL text (staff roll scale by video mode, unescaped subtitles); movie.c holds USA's. PAL verdict of M-160: pal_differs arm_written."
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": "",
+  "key": "fn_5_37C",
+  "verdict": "harmless",
+  "why": "PAL link keeps the movie_pal64w block. It adds the PAL sRefresh50 read that movie.c's arm lacks; PAL verdict of M-160: pal_differs arm_written."
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": "",
+  "key": "fn_5_3C44",
+  "verdict": "harmless",
+  "why": "Preprocessed source identical, the code differs by register choice. Against retail PAL the 11 operand rows are heap-tag line numbers and movie state offsets +4, no load row differs; not emulated."
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": "",
+  "key": "fn_5_4C8",
+  "verdict": "fixed",
+  "why": "r930: PAL toggles the subtitles only while sLanguage is 0; no copy had the test. asmcheck against retail PAL fn_5_4E4: 188 of 4000 cases differ before, 0 after."
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": "",
+  "key": "fn_5_6E8",
+  "verdict": "harmless",
+  "why": "PAL link keeps the movie_pal64w block. It holds the PAL sRefresh50 init that movie.c lacks; PAL verdict of M-160: pal_differs arm_written."
+ },
+ {
+  "file": "src/rel/movie/movie.c",
+  "fn": "",
+  "key": "fn_5_7A0",
+  "verdict": "harmless",
+  "why": "PAL link keeps the movie_pal64w block. It holds the PAL 50 / 60 Hz menu line; PAL verdict of M-160: pal_differs arm_written."
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "",
+  "key": "fn_4_2D4",
+  "verdict": "harmless",
+  "why": "Preprocessed source identical; one call to the file's own static option_draw_cursor is constant-propagated differently. The kept copy passes asmcheck against retail PAL (24 cases, six languages, strings compared)."
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "",
+  "key": "fn_4_40C4",
+  "verdict": "fixed",
+  "why": "r930: the kept copy lacked PAL's per-language scales, columns, mark size and cursor x. asmcheck against retail PAL fn_4_44B4: 216 of 216 cases differ before, 0 after."
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "",
+  "key": "fn_4_7938",
+  "verdict": "harmless",
+  "why": "Identical code; the relocation that differs is each file's own specialisation of the same static option_draw_menu. The kept copy passes asmcheck against retail PAL (36 cases, six languages)."
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "",
+  "key": "fn_4_7DEC",
+  "verdict": "fixed",
+  "why": "Retail PAL draws the title at scale 0.9, the kept copy passed the USA 1.0; host-only PAL value added in _prolog_b_pal63w_regional.c. asmcheck against retail PAL: 24/24 cases differed before, 0 after."
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "",
+  "key": "fn_4_82A0",
+  "verdict": "fixed",
+  "why": "r930: the kept copy lacked the German / Spanish font scales. asmcheck against retail PAL fn_4_82A0: 8 of 48 cases differ before, 0 after."
+ },
+ {
+  "file": "src/rel/option/_prolog_b.c",
+  "fn": "",
+  "key": "fn_4_A78C",
+  "verdict": "harmless",
+  "why": "Same source: _prolog_b.c's object is a GCC partial-inlining split (.part.0) of it, the kept copy is whole. PAL text read in M-160 (pal_differs arm_written)."
+ },
+ {
+  "file": "src/rel/sel/name_entry.c",
+  "fn": "",
+  "key": "fn_10_2325C",
+  "verdict": "harmless",
+  "why": "Kept: the name_entry_pal63w block. It differs from name_entry.c only by the two PAL heap-tag lines (0x15F, 0x1CD) and fn_1_495B0 before the letter; read on PAL in M-160 (pal_differs arm_written)."
+ },
+ {
+  "file": "src/rel/sel/name_entry.c",
+  "fn": "",
+  "key": "fn_10_24BD0",
+  "verdict": "fixed",
+  "why": "r930: the kept copy drew the USA prompt and lacked fn_1_495B0 before the letter. asmcheck against retail PAL fn_10_24C00: 288 of 288 cases differ before, 0 after."
+ },
+ {
+  "file": "src/rel/winning/winning.c",
+  "fn": "",
+  "key": "fn_15_5460",
+  "verdict": "fixed",
+  "why": "r930: the kept copy lacked fn_1_4962C/49644, the class suffix, the PAL order, the German line y and the Spanish marks. asmcheck against PAL fn_15_5470: 24 of 24 differ before, 0 after."
+ },
+ {
+  "file": "src/rel/winning/winning.c",
+  "fn": "",
+  "key": "fn_15_5730",
+  "verdict": "fixed",
+  "why": "r930: the kept copy lacked fn_1_4962C/49644 and the per-language class suffix. asmcheck against retail PAL fn_15_57B0: 12 of 12 cases differ before, 0 after."
+ },
+ {
+  "file": "src/rel/story/story_mode.c",
+  "fn": "",
+  "key": "fn_7_3AB0",
+  "verdict": "fixed",
+  "why": "Retail PAL fits the mission text with fn_1_4CF3C, shifts it by strstr and has per-language difficulty names; the kept fragment held the USA text. Host-only PAL code added in story_mode_pal63w_regional.c. asmcheck against retail PAL: 1800/1800 cases differed before; 0 after with retail mission strings (the chapter table's own English text is a separate open defect)."
+ }
+]

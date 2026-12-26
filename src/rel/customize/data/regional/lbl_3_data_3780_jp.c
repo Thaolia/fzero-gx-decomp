@@ -543,3 +543,28 @@ __declspec(section ".data") char lbl_3_data_4BA0[8] __attribute__((aligned(4))) 
 #pragma explicit_zero_data on
 __declspec(section ".data") char lbl_3_data_44FC[36] __attribute__((aligned(4))) = "\203\201\203\202\203\212\201[\203J\201[\203h\202\311\203A\203N\203Z\203X\222\206\202\305\202\267\201B   ";
 #pragma explicit_zero_data reset
+
+#ifndef __MWERKS__
+/* The toolkit's 18 menu rows (kind, image id, shadow image id, fade): the Japanese image ids are one below USA's, and with USA's
+   object the Japanese host drew the neighbouring images. Words, as toolkit.c's host definition stores them. */
+u32 lbl_3_data_3618[72] __attribute__((aligned(8))) = {
+    0, 0x8628U, 0x8616U, 0,
+    1, 0x8623U, 0x8611U, 0,
+    2, 0x8627U, 0x8615U, 0,
+    3, 0x8624U, 0x8612U, 0,
+    4, 0x861FU, 0x860DU, 0,
+    5, 0x8630U, 0x861CU, 0,
+    6, 0x8626U, 0x8614U, 0,
+    7, 0x8620U, 0x860EU, 0,
+    8, 0x8631U, 0x861DU, 0,
+    9, 0x862DU, 0x8619U, 0,
+    10, 0x862CU, 0x8618U, 0,
+    11, 0x862EU, 0x861AU, 0,
+    12, 0x8621U, 0x860FU, 0,
+    13, 0x8632U, 0x861EU, 0,
+    14, 0x862BU, 0x8617U, 0,
+    15, 0x8625U, 0x8613U, 0,
+    16, 0x862FU, 0x861BU, 0,
+    17, 0x8622U, 0x8610U, 0,
+};
+#endif

@@ -1,0 +1,80 @@
+{
+ "name": "fn_17_2B9C_jp_host",
+ "about": "JP host behaviour of an interview.c function (r930): `IV_JP` is 1 only under MWCC, so the Japanese host build ran the USA statements where retail JP has none. The statements that differ by code only (not by the module's data layout) now test `VERSION` itself. The harness compiles with VERSION = JPN and IV_JP = 0, as a Japanese host build does; `unfixed` removes the `#if` around the block. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "usa_file",
+   "file": "src/rel/interview/interview.c",
+   "start": "^void fn_17_2B9C\\(void\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stddef.h"
+  ],
+  "types": [
+   "#define VERSION_JPN 2\n#define VERSION 2\n#define IV_JP 0\n#define VERSION_SELECT(a, b, c) (c)",
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint16_t u16; typedef int16_t s16; typedef uint8_t u8; typedef float f32; typedef uintptr_t uptr; typedef intptr_t sptr;",
+   "typedef struct { s32 unk_8; } Pad; typedef struct { u16 unk_E0; u16 unk_E2; } InterviewTimer;",
+   "typedef struct { s32 unused; } InterviewControl;",
+   "#define IV_BSS(view, member, object) (object)\n#define IV_BSS24(type, off) g_b24[off]"
+  ],
+  "globals": [
+   "Pad lbl_1_bss_9F8[4]; int lbl_1_bss_25E98; InterviewTimer lbl_1_bss_5138; int lbl_17_bss_0; u8 lbl_17_bss_58[4]; static u8 g_b24[16]; struct { u8 unk_50; } lbl_17_bss_D8;"
+  ],
+  "stubs": [
+   "void fn_17_1798() {} int fn_1_B7C00() { return 0; } void fn_17_9F8() { printf(\"panel\\n\"); } void fn_1_FA650() { printf(\"usa extra call\\n\"); }"
+  ]
+ },
+ "main": [
+  "    lbl_1_bss_9F8[0].unk_8 = (1 << 4) | (1 << 12); g_b24[4] = 1;",
+  "    lbl_17_bss_58[0] = 0; fn_17_2B9C(); printf(\"flag clear done\\n\");",
+  "    lbl_17_bss_58[0] = 1; fn_17_2B9C(); printf(\"flag set done\\n\");",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "jp",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "panel\nflag clear done\npanel\nflag set done"
+    ],
+    "stdout_absent": [
+     "usa extra call"
+    ]
+   }
+  },
+  {
+   "name": "unfixed",
+   "variant": "unfixed",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "panel\nflag clear done\npanel\nusa extra call\nflag set done"
+    ]
+   }
+  }
+ ],
+ "variants": {
+  "unfixed": {
+   "strip": [
+    "#if VERSION != VERSION_JPN[^\\n]*\\n",
+    "#endif\\n"
+   ]
+  }
+ }
+}

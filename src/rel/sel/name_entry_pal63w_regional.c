@@ -479,11 +479,20 @@ void fn_10_24BD0(void) {
             fn_1_4F734((FontDrawPacket *)&packet);
         }
         if ((((*(NameEntryState * *)&lbl_10_bss_55CD8)->flags) >> 0x1FU) == 0) {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            /* PAL retail fn_10_24C00: one prompt per language (.rodata 0x2148) */
+            static char *const prompts[6] = {
+                "Please enter your name.", "Bitte gib deinen Namen ein.", "Veuillez entrer votre nom.",
+                "Introduce tu nombre.", "Inserisci il tuo nome.",
+                "\x96\xbc\x91O\x82\xf0\x93\xfc\x82\xea\x82\xc4\x82\xad\x82\xbe\x82\xb3\x82\xa2\x81\x42"};
+            fn_1_1380F0(prompts[lbl_801A66B4]);
+#else
             if (lbl_801A66B4 == 5) {
                 fn_1_1380F0("\x96\xbc\x91O\x82\xf0\x93\xfc\x82\xea\x82\xc4\x82\xad\x82\xbe\x82\xb3\x82\xa2\x81\x42");
             } else {
                 fn_1_1380F0("Please enter your name.  ");
             }
+#endif
         } else {
             fn_1_1380F0((*(void * (*)[])&lbl_1_data_418D4)[lbl_801A66B4]);
         }
@@ -664,6 +673,9 @@ void fn_10_24BD0(void) {
             f64 t = (2.1666666666666665) * pulse_scale;
             fn_1_4955C(t, t);
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        fn_1_495B0(0x80000000U); /* PAL fn_10_24C00: before the letter, as in fn_10_23284 */
+#endif
         fn_1_4A0D8((const char *)buf);
         packet = *(FontDrawPacket *)(*(u8 (*)[])&lbl_1_rodata_26F8);
         packet.image = 0x8F03;

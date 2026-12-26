@@ -1,0 +1,22 @@
+{
+ "name": "pal_option_fn_4_82A0",
+ "about": "PAL option: German and Spanish text scales (r930, lot L2)",
+ "function": "fn_4_82A0",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b_pal63w_regional.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "pal_option_fn_4_82A0.json",
+ "mutations": [
+  {
+   "name": "german_scale",
+   "replace": [
+    [
+     "fn_1_4955C(0.75f, 0.75f); /* PAL: German */",
+     "fn_1_4955C(0.7f, 0.75f); /* PAL: German */"
+    ]
+   ]
+  }
+ ]
+}

@@ -5315,7 +5315,17 @@ void fn_1_ED540(void) {
             if (ghostAlt[i] != NULL) {
                 fn_1_14E5E4(ghostAlt[i], ghostCar[i]->lod, lbl_1_rodata_6D00);
             } else if (ghostCar[i] != NULL) {
+#ifndef __MWERKS__
+                /* host only: fn_1_EA314 keeps a loaded car when ghostCount grows, so it may hold only its old LOD (retail reads *NULL) */
+                {
+                    s32 held = ghostCar[i]->lods[lod].models != NULL ? lod : ghostCar[i]->lod;
+                    if (ghostCar[i]->lods[held].models != NULL) { /* a model the host could not load */
+                        fn_1_556B8(*ghostCar[i]->lods[held].models);
+                    }
+                }
+#else
                 fn_1_556B8(*ghostCar[i]->lods[lod].models);
+#endif
                 lbl_8006DAEC();
                 fn_1_87610(ghostCar[i], ghostCar[i]);
                 { GCar *car = ghostCar[i]; fn_1_875B4(car, car, car->lod, lbl_1_rodata_6D00); }

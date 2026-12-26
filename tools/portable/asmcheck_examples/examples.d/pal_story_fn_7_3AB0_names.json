@@ -1,0 +1,22 @@
+{
+ "name": "pal_story_fn_7_3AB0_names",
+ "about": "PAL story mission banner, difficulty names of the other four languages; the mission text is masked (r930, lot L2)",
+ "function": "fn_7_3AB0",
+ "module": "story",
+ "host": "src/rel/story/story_mode_pal63w_regional.c",
+ "include": [
+  "src/rel/story"
+ ],
+ "spec": "pal_story_fn_7_3AB0_names.json",
+ "mutations": [
+  {
+   "name": "german_name",
+   "replace": [
+    [
+     "\"SCHWER\"",
+     "\"SCHWERT\""
+    ]
+   ]
+  }
+ ]
+}

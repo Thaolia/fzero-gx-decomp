@@ -156,11 +156,11 @@ __declspec(section ".rodata") const f32 lbl_1_rodata_D8C8[18] __attribute__((ali
 };
 #pragma explicit_zero_data reset
 #else
-/* ranking.c's fn_1_157358 reads table[18..21] through this array: lbl_1_rodata_D910 and
- * lbl_1_rodata_D914, which follow it in retail and keep their own (read-only) definitions below. */
-const f32 lbl_1_rodata_D8C8[22] = {
+/* ranking.c's fn_1_157358 reads table[18] and table[19] through this array. GFZJ01 has no 5 / -5
+ * pair (lbl_1_rodata_D910 and lbl_1_rodata_D914[0] of USA): 700 and 150 follow 140 directly. */
+const f32 lbl_1_rodata_D8C8[20] = {
     0.0f, -1.89999998f, 25.0f, -25.0f, 30.0f, 1.5f, 170.0f, 0.5f, 248.0f, 10.0f, 60.0f, 1.0f, 1000.0f, 0.100000001f, 2.0f, 2.80000019f, 600.0f, 140.0f,
-    5.0f, -5.0f, 700.0f, 150.0f
+    700.0f, 150.0f
 };
 #endif
 

@@ -520,7 +520,7 @@ M-160 round 14 (ten agents H1 to H10 in their own work copies, patches merged by
 - **Read and needing no arm.** `fn_1_4E338` / `fn_1_4E378`, `fn_1_AA6D8`, and 36 of the 37 `twin_unlisted` pairs on a USA-text host (bss objects at another address, a call to a mid-function label written `function + decimal offset`, renamed callees; each with its evidence in `pal_differs_triage.json`). The OptionLabel read at 0x16B4 had been done in round 12 (45 of 45 records equal).
 - **A defect for every version.** `fn_1_C24A4_string` (`STR(0x978)`) added a byte offset of 4-byte pointers to the address of a table of 8-byte pointers on the host, so it read row 50 instead of row 101 on the USA host too; it now indexes the table by row.
 - **Tools.** `paltwin.py`: every load form, whole-object compare for an indexed load, the relocated words of an escaping `addi` window by target name, labels missing from PAL symbols.txt read from the split objects (`recovered`, never equivalent), cross-module labels; `--selftest` 61 cases (round 13's tool fails 21 synthetic and 4 retail ones); counts `main` 1588 / 12 / 166, `main_rel` 2326 / 140 / 167 (`--all-twins` REAL 266 / 177); 11 functions went IDENTICAL -> REAL and 11 COSMETIC -> REAL, the pointer-window and pointee ones being the weakest evidence. `asmcheck.py`: `out` and `va` callee arguments, `host_defined` callees, stack arguments and variadic functions, paired singles with ps0 and ps1; 36 examples, all as expected; call-log floats now print with 9 digits when exact for a single, else 17. `pal_differs.py` v6: `twin_unlisted`, `--fill-digests`. New: `postmerge.py` (the post-merge checklist in one command), `mkworkcopy.sh --with-untracked`, `pal_ownership.py --check` reading the version from the file; the `-h` of `mktrace.py`, `portaudits.py`, `portcheck.py`, `regcheck.py` and `bgrun.sh` now exits 0.
-- **Open.** `fn_3_15A0` (`_prolog.c`) is a row `differs` on a `usa_block` host with no arm and 23 real findings (the same 600 / 350 pair, data references): `differs_without_arm` does not count `usa_block` hosts, a gap of the tool; `sprite_pal28_regional.c:445` still declares `lbl_1_bss_4E6D0[0x400]`; `name_entry_b_pal_regional.c` (`fn_10_25E1C`) reads the USA text of the shared name tables `lbl_10_data_6B2C`, `6B44`, `6B68`; 644 text cells that a non-English PAL console shows are still USA stand-ins (`title_pal46` 344, `sel_b_pal43k` 100, `winning` 44 each in three files, `interview` 24 each in two, `sel_static_disp_b_pal56w` 20); USA `fn_80036058` still says "PAL twin not located" (its twin is `rgn_fn_80037B68`) and PAL `fn_8001C878` (`VIGetNextField`) is an unknown row; `paltwin` could pair labels written `function + offset` by (symbol, offset) and read bss objects by the shifted-neighbour rule (closing 13 and 18 of the 37 pairs read by hand); functions owned by a `tu_whole` fragment get no row of `rows`. Not done: the `arm_files` compile with the GFZP01 defines and `OSGetEuRgb60Mode` are the port's.
+- **Closed since (r930).** `fn_3_15A0` has its PAL arm and `usa_block` rows count in `differs_without_arm`; `sprite_pal28_regional.c` declares `lbl_1_bss_4E6D0[0x600]` for the PAL host. Still open: `name_entry_b_pal_regional.c` (`fn_10_25E1C`) reads the USA text of the shared name tables `lbl_10_data_6B2C`, `6B44`, `6B68`; 644 text cells that a non-English PAL console shows are still USA stand-ins (`title_pal46` 344, `sel_b_pal43k` 100, `winning` 44 each in three files, `interview` 24 each in two, `sel_static_disp_b_pal56w` 20); USA `fn_80036058` still says "PAL twin not located" (its twin is `rgn_fn_80037B68`) and PAL `fn_8001C878` (`VIGetNextField`) is an unknown row; `paltwin` could pair labels written `function + offset` by (symbol, offset) and read bss objects by the shifted-neighbour rule (closing 13 and 18 of the 37 pairs read by hand); functions owned by a `tu_whole` fragment get no row of `rows`. Not done: the `arm_files` compile with the GFZP01 defines and `OSGetEuRgb60Mode` are the port's.
 
 M-160 round 15 (ten agents J1 to J10 in their own work copies, patches merged by the lead; the 4374 MWCC objects are unchanged; host-only C and tools; nothing was run on hardware):
 
@@ -713,19 +713,18 @@ The host checks of the port had never run for GFZJ01. Commands (decomp root, `FZ
   pointers (24 bytes on LP64) and writes byte 0x28; the 115 functions of 14 JP-only `*_regional.c` files, whose retail words equal
   USA's, now exist for MWCC only, so the port takes the audited USA text.
 
-#### What remains before a JP NRO (measured with `linkcheck --fallback`)
+#### What remains before a JP NRO (measured with `linkcheck --fallback`, r930)
 
-- 36 undefined symbols, all JP data objects with no C: 34 in `main_rel` (used by the JP copies of camera_c, font, font_b/c/d,
-  memcard, objput, screen_effect_b, sel_static_disp_b) and `lbl_80121888` / `lbl_8012205C` (the message tables of
-  `dol/av/game_main_disc.c`).
+- No HIGH or MEDIUM undefined symbol is left. The Japanese disc message table `lbl_80121888` is defined but not reached
+  while the port's `OSGetFontEncode` returns 0.
 - `dol/av/mmu.c` does not compile with GCC (all versions; the port replaces it).
-- 517 symbols the JP code takes from 102 USA objects (main_rel 431, customize 40, dol 20, interview 16, sel 6, profile 3,
-  title 1): USA code and USA data would run, and USA text reads JP data at USA offsets (the `L-usasize` rows: customize menu
-  strings, `lbl_17_data_6445C` 40 bytes under 140, `lbl_17_rodata_68` / `E0`, `lbl_3_rodata_8F0`, `lbl_16_data_83430`).
-- 4 DOL data fragments are not compared with retail by `hostbytes`; 9 `open` rows in `hostbytes_known.json` (doubles typed as
-  `u32` pairs in JP-only objects).
+- 129 `L-usa` rows (symbols the JP code takes from USA objects): 22 bss equal in size, 70 data objects equal, 5 that differ
+  from retail JP (no effect or text only), 23 without a JP symbol, 7 functions (USA code, unproven on JP data), 2 host names.
+- 25 `L-usasize` rows (customize menu strings, `lbl_17_rodata_68` / `E0`, `lbl_3_rodata_8F0`, `lbl_16_data_83430`, `D8C8`).
+  The reads of `fn_17_72C0` past `lbl_17_data_6445C` are fixed.
+- 4 DOL data fragments are not compared with retail by `hostbytes`; no `open` row is left in `hostbytes_known.json`.
+- Unmatched JP functions run USA statements: constants, text ids and language branches can differ (`fn_3_273F4`).
 - PAL code in the JP link: the movie module was already a whole JP file at r900 (the JP manifest lists only `rel/movie/movie.c`). The `_prolog_b_pal63w_regional.c` rows (`fn_4_2D4`, `40C4`, `7938`, `7DEC`, `82A0`) never ran (the port's one-owner rule keeps `_prolog_b.c`, which sorts first), but the PAL files were compiled whole for JP; since r910 lot J5 the JP build compiles no PAL-named `option` or `title` file (`dupdef_audit.py --version GFZJ01 --code`: 8 `differs` rows before, 3 after: two `memcard` functions and the story table `lbl_7_rodata_0`). The same goes for the `sel_b_pal28` / `sel_b_pal43k` files; `sel` still compiles `sel_pal28`, `sel_pal35` and `sel_pal43k`.
-- `lbl_17_data_6445C`: USA `interview.c` reads offsets 0x08 to 0x68 (`IV_DATA`) over the 40 JP bytes (out-of-bounds host read).
 - Port side: a JP region in the Makefile and `link_game`, the disc ID, JP stubs; nothing was built or run.
 
 ### PAL rows held for C only
@@ -840,7 +839,8 @@ interview 54 of 59. Code functions built from C for GFZJ01: 6,719 -> 6,780 of 7,
   Primers go to `.fzgxpool`, which the link drops. This is a choice made to reproduce the register numbering, not evidence
   of the original source.
 - **The host does not see these arms**: `IV_JP` needs `__MWERKS__`, so the Japanese host build runs the USA statements
-  of `interview.c` (language branches included), with only the `VERSION_SELECT` values taken for JP.
+  of `interview.c` (language branches included), with only the `VERSION_SELECT` values taken for JP. Since r930
+  `fn_17_2938`, `2B9C` and `3090` follow `VERSION`; `6C8`, `1798` and the data-dependent functions still do not.
 - Left (6,840 bytes): `fn_15_4578` (3,344); `fn_17_2D5C`, `424C`, `58E0` differ only in the register numbers of the
   section-base temporaries in the prologue (4, 5, 4 words); `fn_17_8F84` differs only in its prologue (10 words,
   registers and order); `fn_17_2938` is 88 words against 87.

@@ -1,0 +1,22 @@
+{
+ "name": "pal_sel_fn_10_1E67C",
+ "about": "PAL sel: heading text scale 0.8333 x 0.75 (r930, lot L2)",
+ "function": "fn_10_1E67C",
+ "module": "sel",
+ "host": "src/rel/sel/sel_b_pal43k_regional.c",
+ "include": [
+  "src/rel/sel"
+ ],
+ "spec": "pal_sel_fn_10_1E67C.json",
+ "mutations": [
+  {
+   "name": "usa_scale",
+   "replace": [
+    [
+     "fn_1_4955C(0.8333333f, 0.75f); /* PAL */",
+     "fn_1_4955C(0.6666667f, 0.6666667f); /* PAL */"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "name": "pal_sel_fn_10_24C00",
+ "about": "PAL sel: six-language name entry prompt, colour call before the letter (r930, lot L2)",
+ "function": "fn_10_24C00",
+ "module": "sel",
+ "host": "src/rel/sel/name_entry_pal63w_regional.c",
+ "include": [
+  "src/rel/sel"
+ ],
+ "spec": "pal_sel_fn_10_24C00.json",
+ "mutations": [
+  {
+   "name": "no_colour_call",
+   "replace": [
+    [
+     "fn_1_495B0(0x80000000U); /* PAL fn_10_24C00",
+     "fn_1_495B0(0x80000001U); /* PAL fn_10_24C00"
+    ]
+   ]
+  }
+ ]
+}

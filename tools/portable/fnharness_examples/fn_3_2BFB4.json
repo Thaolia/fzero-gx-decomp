@@ -1,0 +1,67 @@
+{
+ "name": "fn_3_2BFB4: the Japanese garage panel draws the string of retail .data 0x44FC at retail's x / y / z on the host, reading nothing past lbl_3_rodata_768 (r930, L3)",
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZJ01"
+ ],
+ "targets": [
+  {
+   "label": "toolkit_b",
+   "file": "src/rel/customize/toolkit_b.c",
+   "marker": "fn_3_2BFB4"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdio.h",
+   "stdint.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int32_t s32; typedef float f32;",
+   "typedef struct { u32 image; f32 x, y, z; u32 flags; u8 rest[0x44]; } FontDrawPacket;",
+   "#define FZGX_OWNER(owner) extern u8 owner##__fzgx_owner[] __asm__(#owner)",
+   "#define FZGX_INTERIOR_H"
+  ],
+  "globals": [
+   "f32 lbl_3_rodata_768[1] = { 0.7f }; FontDrawPacket lbl_1_rodata_26F8; /* GFZJ01: the pool symbol is one f32 */",
+   "u8 lbl_3_data_4BA0[64] = \" %3d\\n\\000\\000\\000the next object of the host link\"; /* GFZJ01: 8 bytes, what follows it is another object */",
+   "u8 lbl_3_data_44FC[36] = \"\\203\\201\\203\\202\\203\\212\\201\\133\\203\\112\\201\\133\\203\\150\\202\\311\\203\\101\\203\\116\\203\\132\\203\\130\\222\\206\\202\\305\\202\\267\\201\\102\\040\\040\\040\"; /* lbl_3_data_3780_jp.c */",
+   "f32 lbl_3_rodata_DE0 = 167.0f, lbl_3_rodata_B80 = 38.0f, lbl_3_rodata_994 = 10.0f; /* lbl_3_rodata_6A0_jp.c */"
+  ],
+  "stubs": [
+   "void fn_1_133DBC(int a) {} void fn_1_134AD4(void) {} void fn_1_13ABA8(u32 a) {} void fn_1_4F734(FontDrawPacket *p) { printf(\"at %g %g %g\\n\", p->x, p->y, p->z); }",
+   "void fn_1_138120(void *text) { const u8 *t = text; int i; printf(\"text\"); for (i = 0; i < 36 && t[i]; i++) printf(\" %02x\", t[i]); printf(\"\\n\"); }"
+  ]
+ },
+ "main": [
+  "fn_3_2BFB4(); return 0;"
+ ],
+ "runs": [
+  {
+   "name": "panel",
+   "args": [
+    "0"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "text 83 81 83 82 83 8a 81 5b 83 4a 81 5b 83 68 82 c9 83 41 83 4e 83 5a 83 58 92 86 82 c5 82 b7 81 42 20 20 20",
+     "at 167 38 10\n"
+    ]
+   },
+   "variant": "host"
+  }
+ ],
+ "variants": {
+  "host": {
+   "strip": [
+    "^#include \"fzgx_interior\\.h\"\\n"
+   ]
+  }
+ }
+}

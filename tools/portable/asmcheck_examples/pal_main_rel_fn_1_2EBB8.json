@@ -1,0 +1,151 @@
+{
+ "function": {
+  "host": "fn_1_2EBB8",
+  "args": [
+   {
+    "kind": "u32",
+    "value": "$flags"
+   },
+   {
+    "kind": "u8",
+    "value": 1
+   }
+  ],
+  "ret": "s32"
+ },
+ "inputs": {
+  "flags": [
+   0,
+   1,
+   5,
+   256,
+   16383
+  ],
+  "w": [
+   100,
+   250
+  ]
+ },
+ "objects": {
+  "run": {
+   "at": "main_rel:.bss:0x5124",
+   "size": 1,
+   "host": "lbl_1_bss_5104",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s8",
+     "host": "$"
+    }
+   }
+  },
+  "bw": {
+   "at": "main_rel:.bss:0x25C50",
+   "size": 4,
+   "host": "lbl_1_bss_25C30",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "f32",
+     "host": "$"
+    }
+   }
+  },
+  "bh": {
+   "at": "main_rel:.bss:0x25C54",
+   "size": 4,
+   "host": "lbl_1_bss_25C34",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "f32",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "run",
+   "field": "v",
+   "value": -1
+  }
+ ],
+ "compare": [
+  "bw",
+  "bh",
+  "run"
+ ],
+ "ignore_writes": [
+  "lbl_1_bss_25BA0",
+  "rgn_lbl_1_data_5B88"
+ ],
+ "unregistered": "ok",
+ "callees": {
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_495FC": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_494DC": {
+   "module": "main_rel",
+   "args": [
+    "s16"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_494DC(s16 a)"
+  },
+  "fn_1_4955C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4B068": {
+   "module": "main_rel",
+   "args": [
+    "str"
+   ],
+   "ret": "f32",
+   "returns": "$w",
+   "proto": "f32 fn_1_4B068(char *s)"
+  },
+  "fn_1_15BA78": {
+   "module": "main_rel",
+   "args": [
+    "str"
+   ],
+   "ret": "ptr",
+   "returns": 0,
+   "proto": "char *fn_1_15BA78(char *s)"
+  }
+ }
+}

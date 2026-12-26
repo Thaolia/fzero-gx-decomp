@@ -1,0 +1,22 @@
+{
+ "name": "pal_option_fn_4_7938",
+ "about": "PAL option: menu page whose kept copy equals the USA text (r930, lot L2)",
+ "function": "fn_4_7938",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b_pal63w_regional.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "pal_option_fn_4_7938.json",
+ "mutations": [
+  {
+   "name": "title_scale",
+   "replace": [
+    [
+     "option_draw_title(110.0f, 1.0f, lbl_4_data_958",
+     "option_draw_title(110.0f, 0.9f, lbl_4_data_958"
+    ]
+   ]
+  }
+ ]
+}

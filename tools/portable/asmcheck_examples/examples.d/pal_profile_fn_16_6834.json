@@ -1,0 +1,31 @@
+{
+ "name": "pal_profile_fn_16_6834",
+ "about": "PAL profile row offsets: the PAL pool keeps 12.0f at .rodata 0x154, the words after it sit one index lower than USA (r930)",
+ "function": "fn_16_6834",
+ "module": "profile",
+ "host": "src/rel/profile/profile_pal67_regional.c",
+ "include": [
+  "src/rel/profile"
+ ],
+ "spec": "pal_profile_fn_16_6834.json",
+ "mutations": [
+  {
+   "name": "usa_word_index",
+   "replace": [
+    [
+     "#define PROFILE_POOL58_unk_1CC PROFILE_POOL58_WORD(17)",
+     "#define PROFILE_POOL58_unk_1CC PROFILE_POOL58_WORD(18)"
+    ]
+   ]
+  },
+  {
+   "name": "usa_twelve",
+   "replace": [
+    [
+     "(*(const f32 *)&rgn_lbl_16_rodata_154)",
+     "PROFILE_POOL58_WORD(14)"
+    ]
+   ]
+  }
+ ]
+}

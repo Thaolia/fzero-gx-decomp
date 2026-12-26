@@ -1,0 +1,82 @@
+{
+ "name": "fn_17_2938_jp_host",
+ "about": "JP host behaviour of an interview.c function (r930): `IV_JP` is 1 only under MWCC, so the Japanese host build ran the USA statements where retail JP has none. The statements that differ by code only (not by the module's data layout) now test `VERSION` itself. The harness compiles with VERSION = JPN and IV_JP = 0, as a Japanese host build does; `unfixed` removes the `#if` around the block. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "usa_file",
+   "file": "src/rel/interview/interview.c",
+   "start": "^void fn_17_2938\\(void\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stddef.h"
+  ],
+  "types": [
+   "#define VERSION_JPN 2\n#define VERSION 2\n#define IV_JP 0\n#define VERSION_SELECT(a, b, c) (c)",
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint16_t u16; typedef int16_t s16; typedef uint8_t u8; typedef float f32; typedef uintptr_t uptr; typedef intptr_t sptr;",
+   "typedef struct { u8 unk_4; } fn_17_2938_Mode; typedef struct { u8 r, g, b, a; } fn_17_2938_Color; typedef struct { int x; } fn_17_2938_Group, Interview;",
+   "struct Sub60 { u8 unk_8; void *unk_10; void *unk_14; };"
+  ],
+  "globals": [
+   "static fn_17_2938_Mode g_mode; s32 fn_17_2938__fzgx_obj_lbl_17_bss_14, fn_17_2938__fzgx_obj_lbl_17_bss_18, fn_17_2938__fzgx_obj_lbl_17_bss_58 = 1, fn_17_2938__fzgx_obj_lbl_17_bss_20, fn_17_2938__fzgx_obj_lbl_17_bss_54;",
+   "s32 fn_17_2938__lbl_17_bss_58__fzgx_offset_4, fn_17_2938__lbl_17_bss_18__fzgx_offset_4, fn_17_2938__lbl_17_bss_FA__fzgx_offset_A, fn_17_2938__lbl_17_bss_FA__fzgx_offset_E, fn_17_2938__lbl_17_bss_FA__fzgx_offset_6, fn_17_2938__lbl_17_bss_D8__fzgx_offset_20;",
+   "f32 fn_17_2938__lbl_17_bss_FA__fzgx_offset_12, fn_17_2938__lbl_17_bss_FA__fzgx_offset_16, fn_17_2938__lbl_17_bss_FA__fzgx_offset_1A; fn_17_2938_Color fn_17_2938__lbl_17_bss_FA__fzgx_offset_1E[4];",
+   "fn_17_2938_Mode *fn_17_2938__fzgx_obj_lbl_17_bss_10 = &g_mode; struct Sub60 fn_17_2938__fzgx_obj_lbl_17_bss_60; int lbl_801A6410;"
+  ],
+  "stubs": [
+   "void fn_17_2D5C() {} void fn_1_4A00() {} void fn_1_154F1C() {} void fn_1_46B4() {} void *fn_17_72C0() { return 0; } void camera_disable_flags() {} int fn_17_2938_entry() { return 0; }",
+   "void fn_1_154FC0() { printf(\"usa text mode\\n\"); } void fn_1_154FA8() { printf(\"other text mode\\n\"); } void fn_17_74C0() { printf(\"started\\n\"); }"
+  ]
+ },
+ "main": [
+  "    fn_17_2938();",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "jp",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "started"
+    ],
+    "stdout_absent": [
+     "text mode"
+    ]
+   }
+  },
+  {
+   "name": "unfixed",
+   "variant": "unfixed",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "usa text mode",
+     "started"
+    ]
+   }
+  }
+ ],
+ "variants": {
+  "unfixed": {
+   "strip": [
+    "#if VERSION != VERSION_JPN[^\\n]*\\n",
+    "#endif\\n"
+   ]
+  }
+ }
+}

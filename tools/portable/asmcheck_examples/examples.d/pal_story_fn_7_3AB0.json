@@ -1,0 +1,49 @@
+{
+ "name": "pal_story_fn_7_3AB0",
+ "about": "PAL story mission banner, English: line offset by strstr, text fitted by fn_1_4CF3C (r930, lot L2)",
+ "function": "fn_7_3AB0",
+ "module": "story",
+ "host": "src/rel/story/story_mode_pal63w_regional.c",
+ "include": [
+  "src/rel/story"
+ ],
+ "spec": "pal_story_fn_7_3AB0.json",
+ "mutations": [
+  {
+   "name": "line_offset",
+   "replace": [
+    [
+     "0.0f : 13.0f",
+     "0.0f : 12.0f"
+    ]
+   ]
+  },
+  {
+   "name": "text_width",
+   "replace": [
+    [
+     "fn_1_4CF3C(\"%s\", 450.0f,",
+     "fn_1_4CF3C(\"%s\", 451.0f,"
+    ]
+   ]
+  },
+  {
+   "name": "label_depth",
+   "replace": [
+    [
+     "fn_1_4954C(7e-7f);",
+     "fn_1_4954C(9e-7f);"
+    ]
+   ]
+  },
+  {
+   "name": "label_width",
+   "replace": [
+    [
+     "104.0f, names",
+     "105.0f, names"
+    ]
+   ]
+  }
+ ]
+}

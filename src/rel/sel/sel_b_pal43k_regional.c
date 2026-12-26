@@ -7986,7 +7986,11 @@ void fn_10_1E67C(const char *text) {
     fn_1_496FC(320.0f, 27.0f);
     fn_1_495B0(0x80000000);
     fn_1_495C8(1);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_4955C(0.8333333f, 0.75f); /* PAL */
+#else
     fn_1_4955C(0.6666667f, 0.6666667f);
+#endif
     fn_1_49590(0.5f);
     fn_1_4AE0C(text);
 }

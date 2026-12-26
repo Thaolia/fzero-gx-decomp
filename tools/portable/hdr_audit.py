@@ -79,6 +79,7 @@ Usage (decomp root): python3 tools/portable/hdr_audit.py [--only SUBSTR] [--jobs
 import json
 import os
 import pickle
+import re
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
@@ -87,6 +88,8 @@ import clang.cindex as ci  # noqa: E402
 from decl_audit import PPC_ARGS, _flatten, _strip, def_name, per_file  # noqa: E402
 
 HEADER_PREFIXES = ("include/rel/", "include/dol/")
+# r930: "the definition" of a symbol is the first one scanned; a JP-only file must not stand in for the USA / PAL object
+JP_ONLY_RE = re.compile(r"/jp/|/GFZJ01/|_jp(_r\d+|\d+)?\.c$")
 
 
 def _leaves(tu_file, name, args, decl_file=None):
@@ -445,6 +448,7 @@ def extent_main(argv, arg):
         scanned = list(scan(source_files([], data=True), extent_scan, label="files", cache=True))
         if cache:
             pickle.dump(scanned, open(cache, "wb"))
+    scanned.sort(key=lambda r: bool(JP_ONLY_RE.search(r[0])))
     defs, best, wide = {}, {}, {}
     for _, d, _a in scanned:
         for key, size, f, line, ty, leaves, init in d:
@@ -502,6 +506,7 @@ def main(argv):
         scanned = list(scan(source_files([], data=True), per_file, label="files", cache=True))
         if cache:
             pickle.dump(scanned, open(cache, "wb"))
+    scanned.sort(key=lambda r: bool(JP_ONLY_RE.search(r[0])))
     defs, statics, local = {}, set(), set()
     for path, decls, _ in scanned:
         for d in decls:

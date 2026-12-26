@@ -1,0 +1,31 @@
+{
+ "name": "pal_profile_fn_16_6834_arm",
+ "about": "the same check on the VERSION_GFZP01 arm of the USA file profile.c, which the PAL port can inline into its fn_16_69B8 (r930)",
+ "function": "fn_16_6834",
+ "module": "profile",
+ "host": "src/rel/profile/profile.c",
+ "include": [
+  "src/rel/profile"
+ ],
+ "spec": "pal_profile_fn_16_6834.json",
+ "mutations": [
+  {
+   "name": "arm_word_index",
+   "replace": [
+    [
+     "#define PROFILE_POOL58_unk_1CC PROFILE_POOL58_WORD(17)",
+     "#define PROFILE_POOL58_unk_1CC PROFILE_POOL58_WORD(18)"
+    ]
+   ]
+  },
+  {
+   "name": "arm_twelve",
+   "replace": [
+    [
+     "(*(const f32 *)&rgn_lbl_16_rodata_154)",
+     "PROFILE_POOL58_WORD(14)"
+    ]
+   ]
+  }
+ ]
+}

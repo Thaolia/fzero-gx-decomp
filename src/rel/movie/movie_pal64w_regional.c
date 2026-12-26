@@ -693,6 +693,11 @@ void fn_5_4C8(void) {
         } else if ((sSkipMask & 4) && y != 0) {
             flags |= 4;
         }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+        if (sLanguage != 0) {
+            x = 0; /* PAL retail fn_5_4E4: X toggles the subtitles only while the movie language is 0 */
+        }
+#endif
         if (x != 0) {
             sSubtitles = !sSubtitles;
             fn_1_FA650();

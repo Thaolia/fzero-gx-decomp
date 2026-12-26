@@ -1,0 +1,22 @@
+{
+ "name": "pal_option_fn_4_44B4",
+ "about": "PAL option: per-language scales, columns, mark and cursor x of the card menu (r930, lot L2)",
+ "function": "fn_4_44B4",
+ "module": "option",
+ "host": "src/rel/option/_prolog_b_pal63w_regional.c",
+ "include": [
+  "src/rel/option"
+ ],
+ "spec": "pal_option_fn_4_44B4.json",
+ "mutations": [
+  {
+   "name": "german_column",
+   "replace": [
+    [
+     "fn_1_496FC(408.0f, y)",
+     "fn_1_496FC(409.0f, y)"
+    ]
+   ]
+  }
+ ]
+}

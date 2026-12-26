@@ -1,0 +1,118 @@
+{
+ "name": "fn_1_ED540_lod",
+ "about": "Ghost car LOD that was never loaded (r930, nullres N-deref of fn_1_ED540). The draw picks the LOD from the CURRENT ghostCount (<=1: 0, <=3: 1, else 2) while a ghost car loads only the LOD of the count at load time, into zeroed memory (fn_1_4630). fn_1_EA314 keeps a car already loaded when it adds the ghost just recorded (count 1 -> 2), so lods[1].models of the first car is NULL: retail reads *NULL, the host faulted. The host-only guard draws the LOD the car has (car->lod), as the two following calls do. A car whose model file failed to load on the host (fn_1_80294 skips the LOD) is not drawn. The text is the draw statement block of the loop; main closes a nested function around it (GCC extension). Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/rel/main_rel/ghost.c",
+   "start": "^            if \\(ghostAlt\\[i\\] != NULL\\) \\{$",
+   "end": "^            \\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stddef.h"
+  ],
+  "types": [
+   "typedef int32_t s32; typedef float f32;",
+   "typedef struct { int id; } CarModel; typedef struct { void *info; CarModel **models; } CarLod;",
+   "typedef struct GCar { s32 lod; CarLod lods[6]; } GCar;"
+  ],
+  "globals": [
+   "GCar *ghostCar[5]; void *ghostAlt[5]; f32 lbl_1_rodata_6D00;"
+  ],
+  "stubs": [
+   "static int g_drawn; void fn_1_556B8(CarModel *m) { g_drawn = m->id; }",
+   "void lbl_8006DAEC(void) {} void fn_1_87610(void *a, void *b) {} void fn_1_875B4(void *a, void *b, s32 c, f32 d) {} void lbl_8006DC20(void) {} void fn_1_14E5E4(void *a, s32 b, f32 c) {}",
+   "static void draw(int i, s32 lod) {"
+  ]
+ },
+ "main": [
+  "    return 0; }",
+  "}",
+  "int main(int argc, char **argv) {",
+  "    static CarModel m0 = {100}, m1 = {101}; static CarModel *l0[1] = {&m0}, *l1[1] = {&m1};",
+  "    static GCar car; int held = argv[1][0] - '0', drawn = argv[1][1] - '0';",
+  "    car.lod = held; if (argv[1][2] != 'n') car.lods[held].models = held ? l1 : l0; ghostCar[0] = &car;",
+  "    draw(0, drawn);",
+  "    printf(\"drawn=%d\\n\", g_drawn);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "same_lod",
+   "args": [
+    "00"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "drawn=100"
+    ]
+   }
+  },
+  {
+   "name": "count_crossed_1",
+   "args": [
+    "01"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "drawn=100"
+    ]
+   }
+  },
+  {
+   "name": "count_crossed_3",
+   "args": [
+    "12"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "drawn=101"
+    ]
+   }
+  },
+  {
+   "name": "model_load_failed",
+   "args": [
+    "01n"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "drawn=0"
+    ]
+   }
+  },
+  {
+   "name": "unfixed_count_crossed",
+   "variant": "unfixed",
+   "args": [
+    "01"
+   ],
+   "expect": {
+    "signal": "SIGSEGV"
+   }
+  }
+ ],
+ "variants": {
+  "unfixed": {
+   "strip": [
+    "#ifndef __MWERKS__\\n.*?#else\\n",
+    "#endif\\n"
+   ]
+  }
+ }
+}

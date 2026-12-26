@@ -8,6 +8,9 @@ audit that finds nothing is green). This script re-runs them.
 
   python3 tools/portable/witness.py --list                      the entries (id, audit, class, request, fix commit, files)
   python3 tools/portable/witness.py [--only TOOL|ID[,..]] [--check] [--head] [--tree DIR] [--jobs N] [--parallel 2] [--json OUT] [-v] [--fast]
+  python3 tools/portable/witness.py --since REV [--check --head] [--allow-skip]
+                                                               only the entries whose audit sources differ from REV (see `--since` below);
+                                                               with --check a SKIPped entry fails too (--allow-skip: it does not)
   python3 tools/portable/witness.py --coverage                  every audit of auditall.TOOLS has an entry or a `no_witness` reason (exit 2 if not);
                                                                audits and bug classes with a witness / with a pin only / without
   python3 tools/portable/witness.py --probe ID[,ID] [--rows REGEX]  a new witness: print the keys of the rows of the entry ID as they are
@@ -49,6 +52,14 @@ docs/PORTABLE_BUG_CLASSES.md again and replace the pin by a real witness or drop
 HEAD has, not on the defect) and is counted separately: an audit that has only a pin keeps its `no_witness` reason, and `--coverage` lists the
 classes with a witness, with a pin only, and without either. Never write a pin for a row that does not exist on HEAD: a class with no row stays
 a class without a witness.
+
+`--since REV` (r930): the round's closing run. Selected are the entries of an audit (and its pins) whose inputs (`auditall.tool_inputs`: the
+script, what it imports, DEPS with its triage file, the shared flags) differ from REV (tracked diff plus untracked files; a `.py` whose parsed
+code is the same does not count), EVERY audit and pin entry when auditall.py's code differs (it holds the adapters and KEY_RULES), a script
+entry whose script or a file it names differs, and every entry that REV's witness.json lacks or holds with other fields. A change of src/,
+include/ or config/ alone selects nothing (that is what `auditall.py --check` reads). Nothing selected is printed as such and exits 0 without
+building the throwaway tree; a REV git cannot read is exit 2. Changed audits that have no entry are named. witness.py's own logic is
+covered by --selftest, not by this selection.
 
 `"fix": "PENDING"` (r15): an entry written in the same patch as the tool change it witnesses has no fix commit yet (round 14 had to drop two
 entries before the gate). PENDING is accepted by the validation and by `--check` (never a FAIL by itself; each run prints a note and the summary
@@ -822,8 +833,119 @@ def selftest():
           done == ["p2"] and resolve_pending(wf, head) == ([], None) and PENDING not in wf.read_text(), (done, err))
     done, err = resolve_pending(wf, head, only={"nope"})
     check("--resolve-pending --only with an unknown id is an error", err is not None and "nope" in err, err)
+    selftest_since(check, scratch)
     print(f"witness selftest: {'FAIL' if bad else 'PASS'} (scratch {scratch}, delete it with your own tools)")
     return 1 if bad else 0
+
+
+def behaviour_changes(changed, unchanged):
+    """`changed` (repository paths) without the `.py` files of which `unchanged(path)` says that the parsed code is the same."""
+    return {p for p in changed if not (p.endswith(".py") and unchanged(p))}
+
+
+def changed_since(rev, auditall):
+    """(paths that differ from `rev`: tracked diff plus untracked, comment-only .py edits dropped, None) or (None, why)."""
+    if not rev_ok(ROOT, rev):
+        return None, f"{rev!r} is not a commit of this repository"
+    rc, diff = git(ROOT, "diff", "--name-only", "--no-renames", rev, "--")
+    rc2, new = git(ROOT, "ls-files", "-o", "--exclude-standard")
+    if rc or rc2:
+        return None, f"git cannot list the changes since {rev}"
+    changed = set(diff.decode().splitlines()) | set(new.decode().splitlines())
+    return behaviour_changes(changed, lambda p: auditall.same_behaviour(rev, p)), None
+
+
+def entries_at(rev):
+    """{id: entry} of witness.json at `rev` ({} when the file did not exist)."""
+    data = show(ROOT, rev, "tools/portable/witness.json")
+    return {e["id"]: e for e in json.loads(data)["entries"]} if data else {}
+
+
+def script_inputs(script, auditall):
+    path = HERE / script
+    if path.suffix != ".py" or not path.exists():
+        return {"tools/portable/" + script}
+    named = {n for n in re.findall(r"\w+\.json", path.read_text(errors="replace")) if (HERE / n).exists() and n != "witness.json"}  # entries: compared one by one
+    return {"tools/portable/" + p.name for p in auditall._digest.closure(path)} | {"tools/portable/" + n for n in named}
+
+
+def since_select(entries, changed, old, auditall):
+    """([(entry, why)], [note]): the entries to run for the change set `changed`; `old` is {id: entry} of the revision."""
+    picked, notes = [], []
+    every = "tools/portable/auditall.py" in changed
+    inputs = {t: auditall.tool_inputs(t) for t in auditall.TOOLS}
+    for e in entries:
+        tool, why = e["tool"], None
+        if e != old.get(e["id"]):
+            why = "the entry is new or edited"
+        elif e.get("kind") == "script":
+            hit = sorted(script_inputs(e["script"], auditall) & changed)
+            why = hit[0] if hit else None
+        elif every:
+            why = "tools/portable/auditall.py"
+        elif tool not in inputs:
+            why = "the audit is no longer in auditall.TOOLS"
+        else:
+            hit = sorted(inputs[tool] & changed)
+            why = hit[0] if hit else None
+        if why:
+            picked.append((e, why))
+    have = {e["tool"] for e in entries if e.get("kind") != "script"}
+    for t, i in sorted(inputs.items()):
+        if t not in have and i & changed:
+            notes.append(f"{t}: its sources changed and it has no witness entry (`no_witness`): nothing re-checks its recall")
+    return picked, notes
+
+
+def exit_status(cnt, check, since, allow_skip):
+    """1 with --check on a FAIL or an ERROR; with --since a SKIP too (a selected entry that did not run verified nothing)."""
+    return 1 if check and (cnt["FAIL"] or cnt["ERROR"] or (since and cnt["SKIP"] and not allow_skip)) else 0
+
+
+def selftest_since(check, scratch):
+    """The --since selection (r930) on synthetic change sets, and the CLI refusals."""
+    import auditall
+    need = [n for n in ("since_select", "behaviour_changes", "exit_status") if n not in globals()]
+    if need:
+        check("--since: the selection functions exist", False, "missing: " + ", ".join(need))
+    else:
+        def audit(i, tool, **kw):
+            return dict({"id": i, "tool": tool, "keys": ["x"], "fix": "0" * 8}, **kw)
+        entries = [audit("u1", "poolcap"), audit("n1", "nullres"), {"id": "p1", "tool": "poolcap", "kind": "pin", "keys": ["x"]},
+                   {"id": "s1", "tool": "pal_differs", "kind": "script", "script": "pal_differs.py", "keys": ["x"]}]
+        old = {e["id"]: e for e in entries}
+
+        def ids(changed, old=old):
+            return sorted(e["id"] for e, _why in since_select(entries, set(changed), old, auditall)[0])
+        t = "tools/portable/"
+        check("--since: a src/ and docs/ change selects no entry", ids(["src/rel/a.c", "docs/x.md"]) == [], ids(["src/rel/a.c"]))
+        check("--since: an audit's own script selects its entries and its pins only", ids([t + "poolcap_audit.py"]) == ["p1", "u1"], ids([t + "poolcap_audit.py"]))
+        check("--since: an audit another one imports selects both", ids([t + "uidx_audit.py"]) == ["n1"], ids([t + "uidx_audit.py"]))
+        check("--since: an audit's triage file (DEPS) selects its entries", ids([t + "poolcap_triage.json"]) == ["p1", "u1"], ids([t + "poolcap_triage.json"]))
+        check("--since: a file every audit reads selects every audit and pin entry", ids([t + "_clang.py"]) == ["n1", "p1", "u1"], ids([t + "_clang.py"]))
+        check("--since: auditall.py (adapters, KEY_RULES) selects every audit and pin entry", ids([t + "auditall.py"]) == ["n1", "p1", "u1"], ids([t + "auditall.py"]))
+        check("--since: a script entry follows its script", ids([t + "pal_differs.py"]) == ["s1"], ids([t + "pal_differs.py"]))
+        check("--since: an entry that REV lacks is selected", ids([], {k: v for k, v in old.items() if k != "n1"}) == ["n1"], ids([], {}))
+        check("--since: an entry edited since REV is selected", ids([], dict(old, u1=dict(old["u1"], keys=["y"]))) == ["u1"], "")
+        notes = since_select(entries, {t + "castpast_audit.py", t + "twin_audit.py"}, old, auditall)[1]
+        check("--since: a changed audit that has no entry is named", any("twin" in n for n in notes), notes)
+        kept = behaviour_changes({t + "a.py", t + "b.py", t + "c_triage.json", "src/x.c"}, lambda p: p.endswith("a.py"))
+        check("--since: a comment-only .py edit is dropped, nothing else", kept == {t + "b.py", t + "c_triage.json", "src/x.c"}, kept)
+        check("--since --check: a SKIPped entry verified nothing and fails", exit_status({"FAIL": 0, "ERROR": 0, "SKIP": 1}, True, True, False) == 1, "")
+        check("... unless --allow-skip", exit_status({"FAIL": 0, "ERROR": 0, "SKIP": 1}, True, True, True) == 0, "")
+        check("without --since a SKIP stays non-fatal", exit_status({"FAIL": 0, "ERROR": 0, "SKIP": 1}, True, False, False) == 0, "")
+        check("--check: a FAIL or an ERROR is fatal", exit_status({"FAIL": 1, "ERROR": 0, "SKIP": 0}, True, True, True) == 1
+              and exit_status({"FAIL": 0, "ERROR": 1, "SKIP": 0}, True, False, False) == 1, "")
+
+    def cli(*args):
+        r = subprocess.run([sys.executable, str(HERE / "witness.py"), *args], capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+    rc, out = cli("--since", "no_such_rev_zz", "--list")
+    check("--since with an unknown revision is exit 2, never `nothing changed`", rc == 2 and "no_such_rev_zz" in out and "unrecognized" not in out, (rc, out[-200:]))
+    rc, out = cli("--since", "HEAD", "--only", "uidx", "--list")
+    check("--since with --only is refused", rc == 2 and "--only" in out and "unrecognized" not in out, (rc, out[-200:]))
+    rc, out = cli("--since", "HEAD", "--list")
+    check("--since REV --list says how many entries are selected", rc == 0 and "selected" in out, (rc, out[-200:]))
 
 
 def main():
@@ -836,6 +958,8 @@ def main():
     ap.add_argument("--coverage", action="store_true", help="only check that every audit of auditall.TOOLS has an entry or a no_witness reason")
     ap.add_argument("--head", action="store_true", help="also run the audit on the live tree (expect_head_silent entries)")
     ap.add_argument("--fast", action="store_true", help="skip the entries marked slow")
+    ap.add_argument("--since", metavar="REV", help="only the entries whose audit sources differ from REV (the closing run of a round)")
+    ap.add_argument("--allow-skip", action="store_true", help="with --since --check: a SKIPped entry is not a failure")
     ap.add_argument("--tree", help="the throwaway tree (default: <tmp>/fzgx_witness/<hash>-<HEAD>, one tree per HEAD)")
     ap.add_argument("--no-seed-cache", action="store_true", help="do not copy the live tree's scan cache into a new throwaway tree")
     ap.add_argument("--jobs", type=int, default=6, help="workers of each audit run")
@@ -888,6 +1012,28 @@ def main():
     if len(ids) != len(set(ids)):
         print("witness: duplicate entry ids", file=sys.stderr)
         return 2
+    if a.since:
+        clash = [n for n, v in (("--only", a.only), ("--probe", a.probe), ("--fast", a.fast)) if v]
+        if clash:
+            print(f"witness: --since selects the entries itself: not with {', '.join(clash)}", file=sys.stderr)
+            return 2
+        changed, why = changed_since(a.since, auditall)
+        if changed is None:
+            print(f"witness: --since: {why}", file=sys.stderr)
+            return 2
+        total = len(entries)
+        picked, notes = since_select(entries, changed, entries_at(a.since), auditall)
+        entries = [e for e, _why in picked]
+        print(f"witness: --since {a.since}: {len(entries)} of {total} entries selected ({len(changed)} changed file(s))", flush=True)
+        reasons = {}
+        for e, why in picked:
+            reasons.setdefault(why, []).append(e["id"])
+        for why, who in sorted(reasons.items()):
+            print(f"  {why}: {len(who)} ({', '.join(who[:6])}{' ...' if len(who) > 6 else ''})")
+        for n in notes:
+            print(f"  note: {n}")
+        if not entries and not a.list:
+            return 0
     if a.probe:
         entries = [e for e in entries if e["id"] in a.probe.split(",")]
         if not entries:
@@ -950,7 +1096,7 @@ def main():
           f"{time.time() - t0:.0f}s (tree {tree.path if tree else 'none: pins only'})" + (f"; {len(pending)} with fix PENDING" if pending else ""))
     if a.json:
         Path(a.json).write_text(json.dumps(results, indent=1))
-    return 1 if a.check and (cnt["FAIL"] or cnt["ERROR"]) else 0
+    return exit_status(cnt, a.check, a.since, a.allow_skip)
 
 
 if __name__ == "__main__":

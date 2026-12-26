@@ -53,3 +53,9 @@ extern void fn_1_EFA1C(void);
 extern void fn_1_EFA8C(void);
 extern void fn_1_F0168(void);
 extern void ghost_reset(void);
+
+#ifndef __MWERKS__
+/* The two file-name suffixes memcard_regional.c appends (strcat): retail JP objects the decomp links as binary. */
+char lbl_1_data_3C7C4[5] = ".dat";
+char lbl_1_data_3C89C[5] = ".000";
+#endif

@@ -17,6 +17,10 @@ This tool says, for every symbol, which file is the owner and why. Two layers:
            table says where the choice between two definitions changes the program (`equivalent: false`) and where it does not.
            For each multiply defined symbol (and every symbol whose only definition is not its owner's) `pick` is the recommended
            host definition and `basis` the rule that gave it.
+           The arm files (version_manifest.py `arm_files`: USA units with arms of the version, which the port compiles with the version's
+           defines) are compiled too. They are not in `files` (they build nothing for MWCC): `arm_files` lists them and `arm_defs` gives,
+           for every strong name one of them defines, {name: [[arm file indexes], index the port's link keeps or null]} (`port_keeps`:
+           null when a definition of `files` beats it). A name only an arm file defines has no `defs` row and is the port's definition.
 
     python3 tools/portable/pal_ownership.py --version GFZP01 [--defs] [--out docs/pal_ownership_GFZP01.json] [--jobs N]
     python3 tools/portable/pal_ownership.py --version GFZP01 --check docs/pal_ownership_GFZP01.json          exit 1 if stale
@@ -57,12 +61,26 @@ sys.path.insert(0, str(HERE))
 import version_manifest as vm  # noqa: E402
 
 ROOT = vm.ROOT
-TOOL_VERSION = 1
+TOOL_VERSION = 2      # 2: arm_files, arm_defs
 DEFAULT_VERSION = "GFZP01"
 STRONG = set("TDBRGSI")
 ENTRY_POINTS = {"_prolog", "_epilog", "_unresolved", "main"}
 SCAFFOLD_FN = re.compile(r"^(fn_\d+_[0-9A-F]+)(?:_gap_|__fzgx_)")
 ROLE_NAMES = {"o": "owner", "s": "shadow", "f": "foreign_version", "u": "usa_block", "c": "copy"}
+
+
+def link_member(f):
+    """The archive member name game_archive.py gives the object of compile file `f`."""
+    return f[:-2].replace("/", "__") + ".o"
+
+
+def port_keeps(definers, listed, fragments, arms):
+    """The compile file whose strong definition of one name the port's link keeps (src/tools/game_archive.py of the port): the listed
+    owner, else a regional fragment file, else any file that is not an arm file, else an arm file; among equals the first member name.
+    The others are made weak after compilation, so a body GCC already inlined into a caller of its own file stays there."""
+    keep = ([f for f in definers if f in listed] or [f for f in definers if f in fragments]
+            or [f for f in definers if f not in arms] or list(definers))
+    return min(keep, key=link_member)
 
 
 # --- layer 1: the listed owners (config only) ------------------------------------------------------------------------------
@@ -315,12 +333,40 @@ def build(version, jobs=4, defs=False):
         if len(roles) > 1:
             counts["multiply_defined"] += 1
     out["defs"] = rows
+    out.update(arm_table(version, versions, units, frags, files, owners, by_sym, jobs))
+    out["counts"]["arm_defs"] = len(out["arm_defs"])
+    out["counts"]["arm_kept"] = sum(1 for v in out["arm_defs"].values() if v[1] is not None)
     # symbols a selected unit lists that no compiled file defines at all (strong, common or weak): the port gets them from the USA
     # objects or a stand-in; a file that fails to compile (gcc_failed) or code that only MWCC builds explains most of them
     undefined = sorted("%s:%s" % ms for ms in owners if ms[1] not in any_def)
     out["listed_not_defined"] = undefined
     out["counts"].update({"defs_rows": len(rows), "defs_by_basis": dict(counts), "listed_not_defined": len(undefined)})
     return out
+
+
+def arm_table(version, versions, units, frags, files, owners, by_sym, jobs):
+    """{"arm_files", "arm_defs", "gcc_failed_arm"}: who defines a name besides the compile files (see the module docstring)."""
+    import linkcheck as lc
+    manifest, _problems = vm.build(versions, units, frags)
+    replaced = set(getattr(lc.load_probe_build(lc.port_dir(None)), "PORT_REPLACED", {}))
+    arm = sorted(({k: r[k] for k in ("file", "module", "kind")} for r in manifest["versions"][version].get("arm_files", [])
+                  if r["file"] not in replaced), key=lambda r: r["file"])
+    comp = compile_defs(version, arm, jobs) if arm else {}
+    index = {r["file"]: i for i, r in enumerate(arm)}
+    definers = collections.defaultdict(list)
+    for f in sorted(comp):
+        for name, t, _size in (comp[f]["defs"] if comp[f]["ok"] else ()):
+            if t in STRONG and name not in ENTRY_POINTS:
+                definers[name].append(f)
+    listed = collections.defaultdict(set)
+    for (_m, n), (fi, _why, _ui) in owners.items():
+        listed[n].add(files[fi]["file"])
+    fragments = {files[fi]["file"] for fi, why, _ui in owners.values() if why == "f"}
+    out = {}
+    for n, fs in sorted(definers.items()):
+        kept = port_keeps(by_sym.get(n, []) + fs, listed.get(n, ()), fragments, set(index))
+        out[n] = [[index[f] for f in fs], index.get(kept)]
+    return {"arm_files": arm, "arm_defs": out, "gcc_failed_arm": sorted(f for f, r in comp.items() if not r["ok"])}
 
 
 def dump_lines(obj, depth=3, _level=0):
@@ -427,6 +473,29 @@ def selftest():
         if not ok:
             fails.append(label)
             print("     rc %d (wanted %d), wanted text %s, got: %s" % (r.returncode, want_rc, want_text, out.strip().splitlines()[-1:] or ""))
+    # the port's link rule (game_archive.py) for a name several files define, and the arm files as definers of the committed PAL table
+    def rule(label, definers, listed, fragments, arms, want):
+        try:
+            got = port_keeps(definers, listed, fragments, arms)
+        except NameError as e:
+            got = repr(e)
+        print("%s link rule: %s" % ("ok  " if got == want else "FAIL", label))
+        if got != want:
+            fails.append(label)
+            print("     wanted %s, got %s" % (want, got))
+    rule("only an arm file defines it: the arm file", ["rel/m/font.c"], set(), set(), {"rel/m/font.c"}, "rel/m/font.c")
+    rule("arm file and a fragment block nobody lists: the fragment", ["rel/m/a.c", "rel/m/z_pal_regional.c"], set(), {"rel/m/z_pal_regional.c"},
+         {"rel/m/a.c"}, "rel/m/z_pal_regional.c")
+    rule("the listed owner beats both", ["rel/m/a.c", "rel/m/o.c", "rel/m/b_regional.c"], {"rel/m/o.c"}, {"rel/m/b_regional.c"}, {"rel/m/a.c"}, "rel/m/o.c")
+    rule("a plain file beats an arm file", ["rel/m/a.c", "rel/m/z.c"], set(), set(), {"rel/m/a.c"}, "rel/m/z.c")
+    rule("two of a kind: the first member name", ["rel/m/z.c", "rel/m/b.c"], set(), set(), set(), "rel/m/b.c")
+    pal = json.loads((ROOT / "docs" / "pal_ownership_GFZP01.json").read_text())
+    hit = pal.get("arm_defs", {}).get("fn_1_4B1D4")
+    got = pal["arm_files"][hit[1]]["file"] if hit and hit[1] is not None else None
+    print("%s committed PAL table: fn_1_4B1D4 (only font.c defines it, an arm file) is the port's link's definition" % ("ok  " if got == "rel/main_rel/font.c" else "FAIL"))
+    if got != "rel/main_rel/font.c":
+        fails.append("fn_1_4B1D4")
+        print("     arm_defs gives %r" % (hit,))
     run("--check JP table, no --version: current (version read from the file)", ["--check", str(jp)], 0, ["is current", "GFZJ01"])
     run("--check JP table with --version GFZJ01: current", ["--version", "GFZJ01", "--check", str(jp)], 0, ["is current"])
     run("--check JP table with --version GFZP01: names the mismatch, not a stale table", ["--version", "GFZP01", "--check", str(jp)], 1,
@@ -468,6 +537,11 @@ def main():
             for d in r["definers"]:
                 i, ro = d.split(":")
                 print("  %-16s %s" % (ROLE_NAMES[ro], table["files"][int(i)]["file"]))
+    if a.symbol:
+        arm = table.get("arm_defs", {}).get(a.symbol)
+        if arm:
+            for i in arm[0]:
+                print("  %-16s %s%s" % ("arm_file", table["arm_files"][i]["file"], "  <- the port's link keeps it" if i == arm[1] else ""))
         return 0
     text = dump(table)
     if a.out:

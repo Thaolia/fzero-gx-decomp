@@ -1,0 +1,78 @@
+{
+ "name": "fn_17_3090_jp_host",
+ "about": "JP host behaviour of an interview.c function (r930): `IV_JP` is 1 only under MWCC, so the Japanese host build ran the USA statements where retail JP has none. The statements that differ by code only (not by the module's data layout) now test `VERSION` itself. The harness compiles with VERSION = JPN and IV_JP = 0, as a Japanese host build does; `unfixed` removes the `#if` around the block. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "usa_file",
+   "file": "src/rel/interview/interview.c",
+   "start": "^void fn_17_3090\\(void\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stddef.h"
+  ],
+  "types": [
+   "#define VERSION_JPN 2\n#define VERSION 2\n#define IV_JP 0\n#define VERSION_SELECT(a, b, c) (c)",
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint16_t u16; typedef int16_t s16; typedef uint8_t u8; typedef float f32; typedef uintptr_t uptr; typedef intptr_t sptr;",
+   "typedef struct { u32 flags; } InterviewFlags;"
+  ],
+  "globals": [
+   "s32 fn_17_3090__fzgx_obj_lbl_17_bss_58[1]; InterviewFlags fn_17_3090__fzgx_obj_lbl_17_bss_60 = {2}; s32 fn_17_3090__fzgx_obj_lbl_17_bss_54; f32 lbl_17_rodata_3C, lbl_17_rodata_24;"
+  ],
+  "stubs": [
+   "void fn_17_50F0() {} void fn_17_3E08() {} void fn_17_4540() {} void fn_17_49B8() {} void fn_17_3410() {} void fn_17_4E50() {} void fn_17_5C24() {} void fn_1_49410() {} void fn_1_49590() {} void fn_1_154F74() {} void fn_1_154F88() {} void fn_1_154F98() {}",
+   "void fn_1_495B0() { printf(\"caption style set\\n\"); } void fn_1_154FD8() { printf(\"drawn\\n\"); }"
+  ]
+ },
+ "main": [
+  "    fn_17_3090();",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "jp",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "drawn"
+    ],
+    "stdout_absent": [
+     "caption style set"
+    ]
+   }
+  },
+  {
+   "name": "unfixed",
+   "variant": "unfixed",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "caption style set",
+     "drawn"
+    ]
+   }
+  }
+ ],
+ "variants": {
+  "unfixed": {
+   "strip": [
+    "#if VERSION != VERSION_JPN[^\\n]*\\n",
+    "#endif\\n"
+   ]
+  }
+ }
+}

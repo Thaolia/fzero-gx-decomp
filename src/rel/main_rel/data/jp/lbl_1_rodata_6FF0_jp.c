@@ -194,3 +194,61 @@ extern u8 lbl_1_data_3EC74[];
 extern u8 lbl_1_data_3ECA0[];
 extern u8 lbl_1_data_3ECBC[];
 extern u8 lbl_1_data_3ECE0[];
+
+#ifndef __MWERKS__
+/* Constants the JP host names in the regional TUs (memcard, font, font_b, font_c, sel_static_disp_b) and that no C defined: retail JP keeps them in
+ * objects the decomp links as binary. Each holds the retail bytes the readers reach, which is more than the symbol where they index past it. */
+const struct __attribute__((packed, aligned(4))) { f32 words[0x110 / 4]; f64 bias; u32 color[2]; f32 scale; } lbl_1_rodata_FD0 = {
+    {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+     -1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f, 2.6f, 0.0f, 2.6f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+     1.6f, -1.0f, 3.6f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f, -1.4f, 3.7f, 1.3f, 0.0f, 1.6f, 0.5f, -0.9f, -0.8f,
+     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.75f, 0.0f,
+     0.75f, 1.0f, 255.0f, 0.0f},
+    4503599627370496.0,
+    {0xFFFFFFFFU, 0x00000000U}, 0.05f
+};
+const f32 lbl_1_rodata_10C0[5] = {0.0f, 0.0f, 1.75f, 0.0f, 0.75f};
+const f32 lbl_1_rodata_10D4 = 1.0f;
+const f32 lbl_1_rodata_2750 = 0.0f;
+const f32 lbl_1_rodata_2754 = 1.0f;
+const f32 lbl_1_rodata_2760 = 55.0f;
+const f32 lbl_1_rodata_2764 = 0.1f;
+const f32 lbl_1_rodata_2768 = 90000.0f;
+const f32 lbl_1_rodata_276C = 480.0f;
+const f32 lbl_1_rodata_2770 = 640.0f;
+const f32 lbl_1_rodata_2788 = 0.75f;
+const f32 lbl_1_rodata_27A4 = 0.5f;
+const struct { struct { u8 color[4]; f32 x, y; } e[9]; } lbl_1_rodata_27B0 = {{
+    {{0x00, 0x00, 0x00, 0x00}, 2.0f, 2.0f},
+    {{0x00, 0x00, 0x00, 0x00}, 1.0f, 1.0f},
+    {{0x9B, 0x00, 0x00, 0x00}, 2.0f, 2.0f},
+    {{0x9B, 0x00, 0x00, 0x00}, 1.0f, 1.0f},
+    {{0x00, 0x00, 0xFF, 0x00}, 2.0f, 2.0f},
+    {{0x00, 0x00, 0xFF, 0x00}, 1.0f, 1.0f},
+    {{0xFF, 0xF2, 0x00, 0x00}, 1.0f, 1.0f},
+    {{0xFF, 0x80, 0x00, 0x00}, 1.0f, 1.0f},
+    {{0x00, 0x00, 0x80, 0x00}, 2.0f, 2.0f},
+}};
+const f32 lbl_1_rodata_2868 = 20.0f;
+const f32 lbl_1_rodata_2870 = 0.0f;
+const f32 lbl_1_rodata_4CA8 = 0.0f;
+const f32 lbl_1_rodata_4CD0 = 126.0f;
+const f32 lbl_1_rodata_4D18 = 8.0f;
+const f32 lbl_1_rodata_5080 = 0.07f;
+const f32 lbl_1_rodata_93F0 = 596.0f;
+const f32 lbl_1_rodata_942C = 480.0f;
+const f32 lbl_1_rodata_9474 = 12.0f;
+const f32 lbl_1_rodata_9478 = 15.0f;
+const f32 lbl_1_rodata_9700 = 50.0f;
+const f32 lbl_1_rodata_970C = 47.0f;
+#include "rel/main_rel/pad_cfg.h"
+/* default button maps: types 1 and 2 bind 0x0008 where USA's type 1 has 0x0001 */
+const PadCfgDefaults lbl_1_rodata_108 __attribute__((aligned(8))) = {
+    {
+        {{0x0010U, 0x0100U, 0x0020U, 0x0002U}, {0x00000100U, 0x00000200U, 0x00000400U, 0x00000010U, 0x00000800U}},
+        {{0x0010U, 0x0100U, 0x0002U, 0x0008U}, {0x00000100U, 0x00000200U, 0x80000000U, 0x80000000U, 0x00000800U}},
+        {{0x0010U, 0x0100U, 0x0002U, 0x0008U}, {0x00400000U, 0x00800000U, 0x80000000U, 0x80000000U, 0x00000100U}}
+    },
+    {0x00U, 0x00U, 0x00U, 0x00U}
+};
+#endif

@@ -1,0 +1,818 @@
+{
+ "function": {
+  "host": "fn_10_24BD0",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "lang": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "flags": [
+   0,
+   2147483648
+  ],
+  "len": [
+   0,
+   7
+  ],
+  "done": [
+   0,
+   1
+  ],
+  "case": [
+   0,
+   1,
+   2
+  ],
+  "t960": [
+   3,
+   0
+  ],
+  "ticks": [
+   0
+  ]
+ },
+ "objects": {
+  "lang": {
+   "retail": "lbl_801A66B4",
+   "module": "main",
+   "size": 4,
+   "define": true,
+   "host": "lbl_801A66B4",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s32",
+     "host": "$"
+    }
+   }
+  },
+  "t960": {
+   "retail": "lbl_1_bss_960",
+   "module": "main_rel",
+   "size": 2,
+   "host": "lbl_1_bss_960",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s16",
+     "host": "$"
+    }
+   }
+  },
+  "pp": {
+   "retail": "lbl_10_bss_55CD8",
+   "module": "sel",
+   "size": 4,
+   "host": "(*(NameEntryState **)&lbl_10_bss_55CD8)",
+   "fields": {
+    "p": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "$"
+    }
+   }
+  },
+  "st": {
+   "scratch": true,
+   "size": 64,
+   "c_decl": "NameEntryState st_obj;",
+   "host": "st_obj",
+   "fields": {
+    "flags": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$.flags"
+    },
+    "idx": {
+     "off": 13,
+     "kind": "u8",
+     "host": "$.alphabet_index"
+    },
+    "len": {
+     "off": 14,
+     "kind": "u8",
+     "host": "$.name_length"
+    },
+    "case": {
+     "off": 15,
+     "kind": "u8",
+     "host": "$.letter_case"
+    },
+    "rot": {
+     "off": 17,
+     "kind": "u8",
+     "host": "$.rotation"
+    },
+    "sx": {
+     "off": 18,
+     "kind": "u16",
+     "host": "$.selection_x"
+    },
+    "done": {
+     "off": 54,
+     "kind": "u8",
+     "host": "$.name_complete"
+    },
+    "ticks": {
+     "off": 58,
+     "kind": "u8",
+     "host": "$.pulse_ticks"
+    },
+    "al": {
+     "off": 60,
+     "kind": "ptr",
+     "host": "$.alphabets"
+    }
+   }
+  },
+  "al": {
+   "scratch": true,
+   "size": 20,
+   "c_decl": "NameEntryAlphabet al_obj;",
+   "host": "al_obj",
+   "fields": {
+    "sel": {
+     "off": 0,
+     "kind": "u16",
+     "host": "$.selected_character"
+    },
+    "capital": {
+     "off": 4,
+     "kind": "ptr",
+     "host": "$.capital"
+    },
+    "small": {
+     "off": 8,
+     "kind": "ptr",
+     "host": "$.small"
+    },
+    "signs": {
+     "off": 12,
+     "kind": "ptr",
+     "host": "$.signs"
+    },
+    "label": {
+     "off": 16,
+     "kind": "ptr",
+     "host": "$.label"
+    }
+   }
+  },
+  "s0": {
+   "scratch": true,
+   "size": 9,
+   "c_decl": "char s0_text[] = \"ABCDEFGH\";",
+   "host": "s0_text",
+   "fields": {
+    "b0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "s0_text[0]"
+    },
+    "b1": {
+     "off": 1,
+     "kind": "u8",
+     "host": "s0_text[1]"
+    },
+    "b2": {
+     "off": 2,
+     "kind": "u8",
+     "host": "s0_text[2]"
+    },
+    "b3": {
+     "off": 3,
+     "kind": "u8",
+     "host": "s0_text[3]"
+    },
+    "b4": {
+     "off": 4,
+     "kind": "u8",
+     "host": "s0_text[4]"
+    },
+    "b5": {
+     "off": 5,
+     "kind": "u8",
+     "host": "s0_text[5]"
+    },
+    "b6": {
+     "off": 6,
+     "kind": "u8",
+     "host": "s0_text[6]"
+    },
+    "b7": {
+     "off": 7,
+     "kind": "u8",
+     "host": "s0_text[7]"
+    }
+   }
+  },
+  "s1": {
+   "scratch": true,
+   "size": 9,
+   "c_decl": "char s1_text[] = \"abcdefgh\";",
+   "host": "s1_text",
+   "fields": {
+    "b0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "s1_text[0]"
+    },
+    "b1": {
+     "off": 1,
+     "kind": "u8",
+     "host": "s1_text[1]"
+    },
+    "b2": {
+     "off": 2,
+     "kind": "u8",
+     "host": "s1_text[2]"
+    },
+    "b3": {
+     "off": 3,
+     "kind": "u8",
+     "host": "s1_text[3]"
+    },
+    "b4": {
+     "off": 4,
+     "kind": "u8",
+     "host": "s1_text[4]"
+    },
+    "b5": {
+     "off": 5,
+     "kind": "u8",
+     "host": "s1_text[5]"
+    },
+    "b6": {
+     "off": 6,
+     "kind": "u8",
+     "host": "s1_text[6]"
+    },
+    "b7": {
+     "off": 7,
+     "kind": "u8",
+     "host": "s1_text[7]"
+    }
+   }
+  },
+  "s2": {
+   "scratch": true,
+   "size": 9,
+   "c_decl": "char s2_text[] = \"01234567\";",
+   "host": "s2_text",
+   "fields": {
+    "b0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "s2_text[0]"
+    },
+    "b1": {
+     "off": 1,
+     "kind": "u8",
+     "host": "s2_text[1]"
+    },
+    "b2": {
+     "off": 2,
+     "kind": "u8",
+     "host": "s2_text[2]"
+    },
+    "b3": {
+     "off": 3,
+     "kind": "u8",
+     "host": "s2_text[3]"
+    },
+    "b4": {
+     "off": 4,
+     "kind": "u8",
+     "host": "s2_text[4]"
+    },
+    "b5": {
+     "off": 5,
+     "kind": "u8",
+     "host": "s2_text[5]"
+    },
+    "b6": {
+     "off": 6,
+     "kind": "u8",
+     "host": "s2_text[6]"
+    },
+    "b7": {
+     "off": 7,
+     "kind": "u8",
+     "host": "s2_text[7]"
+    }
+   }
+  },
+  "s3": {
+   "scratch": true,
+   "size": 6,
+   "c_decl": "char s3_text[] = \"LABEL\";",
+   "host": "s3_text",
+   "fields": {
+    "b0": {
+     "off": 0,
+     "kind": "u8",
+     "host": "s3_text[0]"
+    },
+    "b1": {
+     "off": 1,
+     "kind": "u8",
+     "host": "s3_text[1]"
+    },
+    "b2": {
+     "off": 2,
+     "kind": "u8",
+     "host": "s3_text[2]"
+    },
+    "b3": {
+     "off": 3,
+     "kind": "u8",
+     "host": "s3_text[3]"
+    },
+    "b4": {
+     "off": 4,
+     "kind": "u8",
+     "host": "s3_text[4]"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "lang",
+   "field": "v",
+   "value": "$lang"
+  },
+  {
+   "object": "t960",
+   "field": "v",
+   "value": "$t960"
+  },
+  {
+   "object": "pp",
+   "field": "p",
+   "value": {
+    "obj": "st"
+   }
+  },
+  {
+   "object": "st",
+   "field": "flags",
+   "value": "$flags"
+  },
+  {
+   "object": "st",
+   "field": "idx",
+   "value": 0
+  },
+  {
+   "object": "st",
+   "field": "len",
+   "value": "$len"
+  },
+  {
+   "object": "st",
+   "field": "case",
+   "value": "$case"
+  },
+  {
+   "object": "st",
+   "field": "rot",
+   "value": 3
+  },
+  {
+   "object": "st",
+   "field": "sx",
+   "value": 200
+  },
+  {
+   "object": "st",
+   "field": "done",
+   "value": "$done"
+  },
+  {
+   "object": "st",
+   "field": "ticks",
+   "value": "$ticks"
+  },
+  {
+   "object": "st",
+   "field": "al",
+   "value": {
+    "obj": "al"
+   }
+  },
+  {
+   "object": "al",
+   "field": "sel",
+   "value": 2
+  },
+  {
+   "object": "al",
+   "field": "capital",
+   "value": {
+    "obj": "s0"
+   }
+  },
+  {
+   "object": "al",
+   "field": "small",
+   "value": {
+    "obj": "s1"
+   }
+  },
+  {
+   "object": "al",
+   "field": "signs",
+   "value": {
+    "obj": "s2"
+   }
+  },
+  {
+   "object": "al",
+   "field": "label",
+   "value": {
+    "obj": "s3"
+   }
+  },
+  {
+   "object": "s0",
+   "field": "b0",
+   "value": 65
+  },
+  {
+   "object": "s0",
+   "field": "b1",
+   "value": 66
+  },
+  {
+   "object": "s0",
+   "field": "b2",
+   "value": 67
+  },
+  {
+   "object": "s0",
+   "field": "b3",
+   "value": 68
+  },
+  {
+   "object": "s0",
+   "field": "b4",
+   "value": 69
+  },
+  {
+   "object": "s0",
+   "field": "b5",
+   "value": 70
+  },
+  {
+   "object": "s0",
+   "field": "b6",
+   "value": 71
+  },
+  {
+   "object": "s0",
+   "field": "b7",
+   "value": 72
+  },
+  {
+   "object": "s1",
+   "field": "b0",
+   "value": 97
+  },
+  {
+   "object": "s1",
+   "field": "b1",
+   "value": 98
+  },
+  {
+   "object": "s1",
+   "field": "b2",
+   "value": 99
+  },
+  {
+   "object": "s1",
+   "field": "b3",
+   "value": 100
+  },
+  {
+   "object": "s1",
+   "field": "b4",
+   "value": 101
+  },
+  {
+   "object": "s1",
+   "field": "b5",
+   "value": 102
+  },
+  {
+   "object": "s1",
+   "field": "b6",
+   "value": 103
+  },
+  {
+   "object": "s1",
+   "field": "b7",
+   "value": 104
+  },
+  {
+   "object": "s2",
+   "field": "b0",
+   "value": 48
+  },
+  {
+   "object": "s2",
+   "field": "b1",
+   "value": 49
+  },
+  {
+   "object": "s2",
+   "field": "b2",
+   "value": 50
+  },
+  {
+   "object": "s2",
+   "field": "b3",
+   "value": 51
+  },
+  {
+   "object": "s2",
+   "field": "b4",
+   "value": 52
+  },
+  {
+   "object": "s2",
+   "field": "b5",
+   "value": 53
+  },
+  {
+   "object": "s2",
+   "field": "b6",
+   "value": 54
+  },
+  {
+   "object": "s2",
+   "field": "b7",
+   "value": 55
+  },
+  {
+   "object": "s3",
+   "field": "b0",
+   "value": 76
+  },
+  {
+   "object": "s3",
+   "field": "b1",
+   "value": 65
+  },
+  {
+   "object": "s3",
+   "field": "b2",
+   "value": 66
+  },
+  {
+   "object": "s3",
+   "field": "b3",
+   "value": 69
+  },
+  {
+   "object": "s3",
+   "field": "b4",
+   "value": 76
+  }
+ ],
+ "compare": [
+  "st"
+ ],
+ "unregistered": "ok",
+ "callees": {
+  "fn_1_49410": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "void"
+  },
+  "fn_1_134AD4": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "u32",
+   "returns": 0,
+   "proto": "u32 fn_1_134AD4(void)"
+  },
+  "fn_1_4F734": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u32"
+      },
+      {
+       "off": 4,
+       "kind": "f32"
+      },
+      {
+       "off": 8,
+       "kind": "f32"
+      },
+      {
+       "off": 12,
+       "kind": "f32"
+      },
+      {
+       "off": 16,
+       "kind": "f32"
+      },
+      {
+       "off": 20,
+       "kind": "f32"
+      },
+      {
+       "off": 40,
+       "kind": "s16"
+      },
+      {
+       "off": 44,
+       "kind": "f32"
+      },
+      {
+       "off": 48,
+       "kind": "u32"
+      },
+      {
+       "off": 56,
+       "kind": "u8"
+      },
+      {
+       "off": 60,
+       "kind": "u8"
+      },
+      {
+       "off": 61,
+       "kind": "u8"
+      },
+      {
+       "off": 62,
+       "kind": "u8"
+      }
+     ]
+    }
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_4F734(FontDrawPacket *packet)"
+  },
+  "fn_1_1380F0": {
+   "module": "main_rel",
+   "args": [
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_1380F0(void *s)"
+  },
+  "fn_1_13ABA8": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "u32",
+   "returns": 0,
+   "proto": "u32 fn_1_13ABA8(u32 f)"
+  },
+  "lbl_8006D188": {
+   "module": "main",
+   "args": [
+    "s16"
+   ],
+   "ret": "f32",
+   "returns": 0.5
+  },
+  "memset": {
+   "args": [
+    "ptr",
+    "s32",
+    "u32"
+   ],
+   "ret": "ptr",
+   "effect": "memset",
+   "module": "main",
+   "host": "ac_memset",
+   "proto": "void *ac_memset(void *d, int v, unsigned int n)"
+  },
+  "strncpy": {
+   "args": [
+    "ptr",
+    "ptr",
+    "u32"
+   ],
+   "ret": "ptr",
+   "effect": "memcpy",
+   "module": "main",
+   "host": "ac_strncpy",
+   "proto": "void *ac_strncpy(void *d, const void *s, unsigned int n)"
+  },
+  "fn_1_494DC": {
+   "module": "main_rel",
+   "args": [
+    "s16"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495C8": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ],
+   "ret": "void"
+  },
+  "fn_1_496FC": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4955C": {
+   "module": "main_rel",
+   "args": [
+    "f32",
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_495B0": {
+   "module": "main_rel",
+   "args": [
+    "u32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_4A0D8": {
+   "module": "main_rel",
+   "args": [
+    "str"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_4A0D8(const char *s)"
+  },
+  "fn_1_49514": {
+   "module": "main_rel",
+   "args": [
+    {
+     "kind": "pkt",
+     "byval": true,
+     "fields": [
+      {
+       "off": 0,
+       "kind": "u8"
+      },
+      {
+       "off": 1,
+       "kind": "u8"
+      },
+      {
+       "off": 2,
+       "kind": "u8"
+      },
+      {
+       "off": 3,
+       "kind": "u8"
+      }
+     ]
+    }
+   ],
+   "ret": "void",
+   "proto": "void fn_1_49514(NameEntryRGBA c)"
+  },
+  "fn_1_49590": {
+   "module": "main_rel",
+   "args": [
+    "f32"
+   ],
+   "ret": "void"
+  },
+  "fn_1_133DBC": {
+   "module": "main_rel",
+   "args": [
+    "s32"
+   ],
+   "ret": "void"
+  }
+ },
+ "host_prelude": "const FontDrawPacket lbl_1_rodata_26F8 = {0, 0, 0, 0.1f, 1.0f, 1.0f, 0, 0, 1.0f, 1.0f, 0, 0, 1.0f, 5, 0, {255, 255, 255, 255}};\nvoid *lbl_1_data_418D4[6] = {\"Please wait a moment.\", \"Bitte warten!\", \"Veuillez patienter un instant.\", \"Espera un momento.\", \"Un momento per favore.\", \"\\x82\\xb5\\x82\\xce\\x82\\xe7\\x82\\xad\\x82\\xa8\\x91\\xd2\\x82\\xbf\\x82\\xad\\x82\\xbe\\x82\\xb3\\x82\\xa2\\x81\\x42\"};",
+ "normalize": [
+  {
+   "side": "both",
+   "pattern": "^(memset|strncpy|ac_memset|ac_strncpy)\\(.*",
+   "replace": ""
+  }
+ ]
+}

@@ -155,8 +155,66 @@ void fn_80006B30(void (*func)(void));
 /* JP: the message texts and tables are Japanese; the retail objects stay linked */
 extern u8 *lbl_80122030[5];
 extern char lbl_80122044[23];
+#ifdef __MWERKS__
 extern StringGroup lbl_8012205C[6];
 extern StringGroup lbl_80121888[6];
+#else
+/* host: the English and Japanese disc-error texts of the GFZJ01 main.dol (which the decomp links as binary) */
+static u8 jp_disc_line_0[] = "The Disc Cover is open.";
+static u8 jp_disc_line_1[] = "If you continue to play the game, please close the Disc Cover.";
+static u8 jp_disc_line_2[] = "Please insert";
+static u8 jp_disc_line_3[] = "the F-ZERO GX Game Disc.";
+static u8 jp_disc_line_4[] = "The Game Disc could not be read.";
+static u8 jp_disc_line_5[] = "";
+static u8 jp_disc_line_6[] = "Please read";
+static u8 jp_disc_line_7[] = "the Nintendo GameCube Instruction Booklet";
+static u8 jp_disc_line_8[] = "for more information.";
+static u8 jp_disc_line_9[] = "An error has occurred.";
+static u8 jp_disc_line_10[] = "Press the POWER Button to turn off";
+static u8 jp_disc_line_11[] = "the Nintendo GameCube.";
+static u8 jp_disc_line_12[] = "Follow the instructions in the Instruction Booklet.";
+static u8 jp_disc_line_13[] = "Now reading Game Disc.";
+static u8 jp_disc_line_14[] = "\203f\203B\203X\203N\203J\203o\201[\202\252\212J\202\242\202\304\202\242\202\334\202\267\201B";
+static u8 jp_disc_line_15[] = "\203Q\201[\203\200\202\360\221\261\202\257\202\351\217\352\215\207\202\315\201A";
+static u8 jp_disc_line_16[] = "\203f\203B\203X\203N\203J\203o\201[\202\360\225\302\202\337\202\304\202\255\202\276\202\263\202\242\201B";
+static u8 jp_disc_line_17[] = "\202e\201|\202y\202d\202q\202n\201@\202f\202w\202\314";
+static u8 jp_disc_line_18[] = "\203f\203B\203X\203N\202\360\203Z\203b\203g\202\265\202\304\202\255\202\276\202\263\202\242\201B";
+static u8 jp_disc_line_19[] = "\203f\203B\203X\203N\202\360\223\307\202\337\202\334\202\271\202\361\202\305\202\265\202\275\201B";
+static u8 jp_disc_line_20[] = "\202\255\202\355\202\265\202\255\202\315\201A\226{\221\314\202\314\216\346\210\265\220\340\226\276\217\221\202\360";
+static u8 jp_disc_line_21[] = "\202\250\223\307\202\335\202\255\202\276\202\263\202\242\201B";
+static u8 jp_disc_line_22[] = "\203G\203\211\201[\202\252\224\255\220\266\202\265\202\334\202\265\202\275\201B";
+static u8 jp_disc_line_23[] = "\226{\221\314\202\314\203p\203\217\201[\203{\203^\203\223\202\360\211\237\202\265\202\304\223d\214\271\202\360\202n\202e\202e\202\311\202\265\201A";
+static u8 jp_disc_line_24[] = "\226{\221\314\202\314\216\346\210\265\220\340\226\276\217\221\202\314\216w\216\246\202\311\217]\202\301\202\304\202\255\202\276\202\263\202\242\201B";
+static u8 jp_disc_line_25[] = "\203f\203B\203X\203N\202\360\223\307\202\361\202\305\202\242\202\334\202\267\201B";
+static u8 *jp_disc_en_0[2] = {jp_disc_line_0, jp_disc_line_1};
+static u8 *jp_disc_en_1[2] = {jp_disc_line_2, jp_disc_line_3};
+static u8 *jp_disc_en_2[2] = {jp_disc_line_2, jp_disc_line_3};
+static u8 *jp_disc_en_3[5] = {jp_disc_line_4, jp_disc_line_5, jp_disc_line_6, jp_disc_line_7, jp_disc_line_8};
+static u8 *jp_disc_en_4[6] = {jp_disc_line_9, jp_disc_line_5, jp_disc_line_10, jp_disc_line_11, jp_disc_line_5, jp_disc_line_12};
+static u8 *jp_disc_en_5[1] = {jp_disc_line_13};
+StringGroup lbl_8012205C[6] = {
+    {jp_disc_en_0, 2},
+    {jp_disc_en_1, 2},
+    {jp_disc_en_2, 2},
+    {jp_disc_en_3, 5},
+    {jp_disc_en_4, 6},
+    {jp_disc_en_5, 1},
+};
+static u8 *jp_disc_ja_0[3] = {jp_disc_line_14, jp_disc_line_15, jp_disc_line_16};
+static u8 *jp_disc_ja_1[2] = {jp_disc_line_17, jp_disc_line_18};
+static u8 *jp_disc_ja_2[2] = {jp_disc_line_17, jp_disc_line_18};
+static u8 *jp_disc_ja_3[4] = {jp_disc_line_19, jp_disc_line_5, jp_disc_line_20, jp_disc_line_21};
+static u8 *jp_disc_ja_4[4] = {jp_disc_line_22, jp_disc_line_5, jp_disc_line_23, jp_disc_line_24};
+static u8 *jp_disc_ja_5[1] = {jp_disc_line_25};
+StringGroup lbl_80121888[6] = {
+    {jp_disc_ja_0, 3},
+    {jp_disc_ja_1, 2},
+    {jp_disc_ja_2, 2},
+    {jp_disc_ja_3, 4},
+    {jp_disc_ja_4, 4},
+    {jp_disc_ja_5, 1},
+};
+#endif
 #define SPACE_WIDTH 12.0
 #else
 u8 *lbl_80122030[5] = {

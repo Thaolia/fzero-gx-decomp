@@ -1,0 +1,156 @@
+{
+ "name": "fn_3_2B778: the Japanese host draws the titles of retail GFZJ01 (lbl_3_data_4648[270/276/282/270 + language], in every language) (r930, L3)",
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-DVERSION_GFZJ01",
+  "-DVERSION=2",
+  "-DVERSION_JPN=2",
+  "-lm"
+ ],
+ "targets": [
+  {
+   "label": "toolkit_b",
+   "file": "src/rel/customize/toolkit_b.c",
+   "start": "^void fn_3_2B778\\(s32 x",
+   "end": "^\\}"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdio.h",
+   "stdlib.h",
+   "stdint.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef uint32_t u32; typedef int32_t s32; typedef int16_t s16; typedef float f32;",
+   "typedef struct { u32 image; f32 x, y, z; u32 flags; u8 color[4]; f32 alpha, scale_x, scale_y; } FontDrawPacket;",
+   "struct fn_3_2B778_Color { u8 r, g, b, a; }; struct fn_3_2B778_lbl_801A66A8 { u32 unk_0; };",
+   "#define VERSION_SELECT(USA, PAL, JPN) (JPN)",
+   "#define PULSE(base) (base)"
+  ],
+  "globals": [
+   "static const struct fn_3_2B778_Color fn_3_2B778__fzgx_pool_color_6AC, fn_3_2B778__fzgx_pool_color_6B0;",
+   "FontDrawPacket lbl_1_rodata_26F8; u32 lbl_801A66A8; struct { s32 unk_A; } lbl_3_bss_F0; struct { uintptr_t unk_0; uintptr_t unk_4[305]; } lbl_3_data_4648; /* the Obj_3_data_4648 view of GFZJ01's 306 pointers */ static char names[306][4];"
+  ],
+  "stubs": [
+   "s32 fn_1_B7C00(void) { return 0; } void fn_1_4F734(void *p) {} void fn_1_50A90(void *p, int a, int b, int c, int d) {} void fn_1_50164(void *p, f32 a, f32 b, f32 c, f32 d) {}",
+   "void fn_1_49410(void) {} void fn_1_495FC(void) {} void fn_1_495B0(u32 a) {} void fn_1_4965C(int a) {} void fn_1_495C8(int a) {} void fn_1_4955C(f32 a, f32 b) {} void fn_1_496FC(int a, int b) {} void fn_1_4954C(f32 a) {}",
+   "void fn_1_4AE0C(const char *s) { printf(\"title %s\\n\", s); }"
+  ]
+ },
+ "main": [
+  "int i; for (i = 0; i < 306; i++) { snprintf(names[i], 4, \"%d\", i); (&lbl_3_data_4648.unk_0)[i] = (uintptr_t)names[i]; }",
+  "lbl_3_bss_F0.unk_A = atoi(argv[1]); fn_3_2B778(0, 0, 10, atoi(argv[2]), 0); return 0;"
+ ],
+ "runs": [
+  {
+   "name": "language 0, screen 0",
+   "args": [
+    "0",
+    "0"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "title 270\n"
+    ]
+   }
+  },
+  {
+   "name": "language 0, screen 1",
+   "args": [
+    "0",
+    "1"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "title 276\n"
+    ]
+   }
+  },
+  {
+   "name": "language 0, screen 2",
+   "args": [
+    "0",
+    "2"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "title 282\n"
+    ]
+   }
+  },
+  {
+   "name": "language 0, screen 3",
+   "args": [
+    "0",
+    "3"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "title 270\n"
+    ]
+   }
+  },
+  {
+   "name": "language 5, screen 0",
+   "args": [
+    "5",
+    "0"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "title 275\n"
+    ]
+   }
+  },
+  {
+   "name": "language 5, screen 1",
+   "args": [
+    "5",
+    "1"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "title 281\n"
+    ]
+   }
+  },
+  {
+   "name": "language 5, screen 2",
+   "args": [
+    "5",
+    "2"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "title 287\n"
+    ]
+   }
+  },
+  {
+   "name": "language 5, screen 3",
+   "args": [
+    "5",
+    "3"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "title 275\n"
+    ]
+   }
+  }
+ ]
+}

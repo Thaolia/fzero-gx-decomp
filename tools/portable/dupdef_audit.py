@@ -32,6 +32,9 @@ f foreign, u usa block, c copy (`pal_ownership.py`), a for an arm file (not in t
 A scaffold object (`fn_N_ADDR_gap_X`, `fn_N_ADDR__fzgx_pool_X`: the layout the generator writes beside a function, one copy per TU) follows the owner of its function,
 as `pal_ownership.py` does (`scaffold_of`).
 
+Every row also says which file's definition the port's link keeps (`kept`, pal_ownership.py `port_keeps`): the listed owner, else a regional
+fragment file, else a file that is not an arm file. That definition is the one to compare with the retail code.
+
 A row is OPEN until `dupdef_triage.json` holds an entry with `file` (`src/` + the first definer, as the other triage files), `fn` (empty), `key` (the name):
 `verdict` harmless / fixed / held and `why`. Exit 1 when a `differs` row is open, 2 on a usage or setup problem (no port checkout, no compiler, bad option),
 0 otherwise. A file that does not compile with GCC (dol/av/mmu.c always; JP: eight regional files) is printed on stderr and listed in the JSON `uncompilable`; it is
@@ -148,6 +151,21 @@ def fold(defs_by_file, roles, owners_of, only_data=True):
     return rows
 
 
+def kept_by(rows, roles_src, by_file, arms):
+    """Add `kept` to every row: the definer whose definition the port's link keeps (PAL / JP; a foreign-version block is a definer too)."""
+    import pal_ownership as po
+    if roles_src is None:
+        return
+    files, own = roles_src[0], roles_src[1]
+    listed = collections.defaultdict(set)
+    for (_m, n), v in own.items():
+        listed[n].add(files[v[0]]["file"])
+    fragments = {files[v[0]]["file"] for v in own.values() if v[1] == "f"}
+    for row in rows:
+        definers = [f for f in by_file if row["name"] in by_file[f]]
+        row["kept"] = po.port_keeps(definers, listed.get(row["name"], ()), fragments, arms)
+
+
 # --- the compile set --------------------------------------------------------------------------------------------------
 
 
@@ -248,7 +266,9 @@ def audit(version, jobs, only, rev, text_file, text_as, with_code, rev_files=(),
         files, own, _o, _u = roles_src
         for (m, n), (fi, _why, _ui) in own.items():
             owners_of.setdefault(n, files[fi]["file"])
-    return fold(by_file, roles, owners_of), bad, len(defs)
+    rows = fold(by_file, roles, owners_of)
+    kept_by(rows, roles_src, by_file, {f for f, a in arm_of.items() if a})
+    return rows, bad, len(defs)
 
 
 # --- triage and output ------------------------------------------------------------------------------------------------
@@ -271,7 +291,8 @@ def show(rows, with_info):
         tag = {"differs": "HIGH  ", "owned": "INFO  ", "equal": "info  "}[r["verdict"]]
         extra = "  %s" % r["diff"] if r.get("diff") else ""
         mark = "" if not r.get("triaged") else "  [triaged: %s]" % r["triaged"]
-        print("%s%s %s  %s  owner=%s%s%s" % (tag, r["kind"], r["name"], ", ".join("%s(%s)" % (f, r["roles"][f]) for f in r["files"]), r["owner"] or "-", extra, mark))
+        kept = "  link keeps %s" % r["kept"] if r.get("kept") and r["verdict"] != "equal" else ""
+        print("%s%s %s  %s  owner=%s%s%s%s" % (tag, r["kind"], r["name"], ", ".join("%s(%s)" % (f, r["roles"][f]) for f in r["files"]), r["owner"] or "-", kept, extra, mark))
 
 
 def counts_of(rows):

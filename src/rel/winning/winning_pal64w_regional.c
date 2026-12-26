@@ -2378,6 +2378,11 @@ const Vec3 lbl_15_rodata_1A0[2] = {
     {0.0f, 1.2f, 0.0f},
 };
 const f32 lbl_15_rodata_1B8 = 6.0f;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+extern void fn_1_49644(void);
+/* PAL .data 0x28F4: what follows the class name, per language */
+static char *const winning_pal_class_suffix[6] = {" CLASS!", "-KLASSE\nFREIGESCHALTET!", "!", "!", "!", " CLASS!"};
+#endif
 FZGX_SC
 void fn_15_5460(f32 alpha) {
     FontDrawPacket packet;
@@ -2403,6 +2408,9 @@ void fn_15_5460(f32 alpha) {
     fn_1_141360(4, packet.x, packet.y, 2, 1.0f, alpha);
     fn_1_520CC();
     fn_1_49410();
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_4962C(); /* PAL fn_15_5470 */
+#endif
     fn_1_494DC(6);
     fn_1_495B0(0xC0000000U);
     fn_1_495C8(1);
@@ -2417,6 +2425,22 @@ void fn_15_5460(f32 alpha) {
     fn_1_4AE0C("%s", lbl_15_data_1ECC[lbl_801A66B4]);
     fn_1_496FC(320.0f, offset);
     fn_1_4955C(1.2f, 1.2f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL prints the class line first, then the cup; language 3 (Spanish) opens with the inverted marks */
+    if (lbl_15_bss_35) {
+        fn_1_496FC(320.0f, lbl_801A66B4 == 1 ? 285.0f : 308.0f);
+        fn_1_4955C(1.5f, 1.5f);
+        fn_1_4AE0C("%s%s", lbl_15_data_1D50[lbl_801A66B4][3], winning_pal_class_suffix[lbl_801A66B4]);
+        fn_1_496FC(320.0f, 340.0f);
+        fn_1_4955C(1.5f, 1.5f);
+        fn_1_4AE0C(lbl_801A66B4 == 3 ? "\241\241%s!!\n" : "%s!!\n", lbl_15_data_1C80[lbl_801A66B4][4]);
+    } else {
+        fn_1_496FC(320.0f, 330.0f);
+        fn_1_4955C(1.5f, 1.5f);
+        fn_1_4AE0C(lbl_801A66B4 == 3 ? "\241\241%s!!\n" : "%s!!\n", lbl_15_data_1C80[lbl_801A66B4][4]);
+    }
+    fn_1_49644();
+#else
     if (lbl_15_bss_35) {
         fn_1_496FC(320.0f, 308.0f);
         fn_1_4955C(1.5f, 1.5f);
@@ -2429,6 +2453,7 @@ void fn_15_5460(f32 alpha) {
         fn_1_4955C(1.5f, 1.5f);
         fn_1_4AE0C("%s!!\n", lbl_15_data_1C80[lbl_801A66B4][4]);
     }
+#endif
 }
 #undef FZGX_SC
 #if !FZGX_IN(46)
@@ -2442,6 +2467,9 @@ void fn_15_5730(f32 alpha) {
     fn_1_494DC(6);
     fn_1_495B0(0xC0000000U);
     fn_1_495C8(1);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_4962C(); /* PAL fn_15_57B0 */
+#endif
     fn_1_49590(0.5f);
     fn_1_4955C(1.4f, 1.4f);
     fn_1_496FC(320.0f, 185.0f);
@@ -2452,7 +2480,12 @@ void fn_15_5730(f32 alpha) {
     fn_1_4AE0C("%s", lbl_15_data_1ECC[lbl_801A66B4]);
     fn_1_496FC(320.0f, 270.0f);
     fn_1_4955C(1.5f, 1.5f);
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    fn_1_4AE0C("%s%s", lbl_15_data_1D50[lbl_801A66B4][3], winning_pal_class_suffix[lbl_801A66B4]);
+    fn_1_49644();
+#else
     fn_1_4AE0C("%s!!", lbl_15_data_1D50[lbl_801A66B4][3]);
+#endif
 }
 #undef FZGX_SC
 #if !FZGX_IN(47)

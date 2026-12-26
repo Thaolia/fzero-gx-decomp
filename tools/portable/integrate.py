@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""The integrator's close-of-round steps in ONE command (r850): merge the agents' verdict files, write the audit baseline, run the gates.
+"""The integrator's close-of-round steps in ONE command (r850): merge the agents' verdict files, run the gates, write the audit baseline.
 
-  python3 tools/portable/integrate.py --audit AUDIT.json --backup BACKUP.json [VERDICTS.json ...]
+  python3 tools/portable/integrate.py --close --since REV [--jobs N] [--timeout 7200] [--allow-skipped-witness] [--witness-args "ARGS"]
+         [--log-dir DIR] [--dry-run]                                       the closing run of a round that writes nothing (r930)
+  python3 tools/portable/integrate.py --audit AUDIT.json --backup BACKUP.json --since REV [VERDICTS.json ...]
          [--allow-downgrade-file NAME]... [--allow-untriaged] [--allow-failed-audit] [--allow-lost-keys]
          [--timeout 7200] [--jobs N] [--baseline FILE] [--override-out FILE] [--auditall-args "ARGS"] [--no-gates] [--dry-run]
 
@@ -16,20 +18,28 @@ the reason and what to do; no step is retried and nothing is committed or pushed
               BACKUP.mirror.json: they are never merged, review the file and pass it back as a verdict file
   3 untriaged the rows of the audit that no verdict file (and no SEEDS rule) covers are listed and the command ENDS here (exit 2, nothing written)
               unless --allow-untriaged
-  4 write     `auditall.py --write-baseline --override-file OVERRIDE --timeout N` (default 7200 s per audit): it refuses a baseline when an audit
+  4 gates     BEFORE the write (none reads the audit baseline, and a fix for one of them changes an audit input): `triagecheck.py`,
+              `twin_audit.py --check-triage`, `devicecheck.py`, `auditall.py --wiring`, `armshadow.py --check` and the witnesses of the audits
+              whose sources differ from --since (`witness.py --since REV --check --head`). Every one runs, then the command stops when one
+              failed. --since is required (the last published commit, not HEAD once the round is committed); --no-gates skips them all
+  5 write     `auditall.py --write-baseline --override-file OVERRIDE --timeout N` (default 7200 s per audit): it refuses a baseline when an audit
               failed or timed out (exit 2/3: the baseline is untouched, the failed audit is named and its rerun command printed; the audits that
               passed keep their result in the cache, so running this command again is cheap), when the tree moved during the run (exit 2) and when
               there is nothing to write; then every merged key is looked up in the written file (a verdict whose row the run no longer reports
               is lost: failure unless --allow-lost-keys)
-  5 check     `auditall.py --check` must end `OK` (exit 0)
-  6 gates     `triagecheck.py`, `twin_audit.py --check-triage`, `devicecheck.py`, `auditall.py --wiring`, each exit 0 (--no-gates skips them)
+  6 check     `auditall.py --check` (the FULL one) must end `OK` (exit 0)
+
+--close (r930) is the one command that says a round may be published: the gates of step 4 and the check of step 6 on the tree as it is, with
+the baseline as it is; no verdict file, no audit JSON, no --no-gates. Every step runs, every failure is listed, exit 0 only when none. Run it
+last, on the tree to publish (after any edit that followed the write mode). --allow-skipped-witness: a selected witness entry that SKIPs
+(revision not in the clone, no port checkout) is not a failure. Logs in --log-dir (default .fzgx/portable/close).
 
 then ONE table: key counts per verdict before/after, keys removed/added, the verdict changes, the audits that failed, the commands run. The table and
 the output of every step are also written next to --backup (BACKUP.<step>.log, BACKUP.summary.txt; BACKUP without its `.json`). After a failure that follows the write, the restore
 command is printed (never run). `--dry-run` prints the plan and runs nothing (it writes nothing, not even the backup).
 
 Test on a copy (nothing touches the live baseline): `--baseline COPY.json --auditall-args "--from-dir SNAPDIR --cache-dir SCRATCH"` (SNAPDIR: the
-`<tool>.out.json` of an earlier run's cache directory; no audit runs and the live cache is untouched) and `--no-gates`.
+`<tool>.out.json` of an earlier run's cache directory; no audit runs and the live cache is untouched) and `--no-gates`. `--selftest`: the order and the refusals with every command faked.
 Writes: --backup and the files named after it, --override-out, the baseline (--baseline, default state/portable/audit_baseline.json) and what
 auditall itself keeps in its cache directory.
 """
@@ -85,7 +95,10 @@ class Run:
         self.base = Path(a.baseline).resolve()
         bk = Path(a.backup).resolve() if a.backup else None
         self.backup = bk
-        self.prefix = str(bk.with_suffix("")) if bk.suffix == ".json" else str(bk)     # BACKUP.<step>.log ... are written next to the backup
+        if a.close:
+            self.prefix = str(Path(a.log_dir).resolve() / "close")
+        else:
+            self.prefix = str(bk.with_suffix("")) if bk.suffix == ".json" else str(bk)     # BACKUP.<step>.log ... are written next to the backup
         self.override = Path(a.override_out).resolve() if a.override_out else Path(self.prefix + ".override.json")
         self.mirror = Path(self.prefix + ".mirror.json")
         self.summary_lines = []
@@ -137,22 +150,31 @@ class Run:
 
 def plan(r):
     a = r.a
+    check = ("check", " ".join(r.auditall("--check", "--json", f"{r.prefix}.check.json", "--timeout", str(a.timeout), *(["--jobs", str(a.jobs)] if a.jobs else []))))
+    if a.close:
+        return [("gate", c) for c in gates(a)] + [check]
     steps = [
         ("backup", f"copy {r.base} -> {r.backup} (refused when it exists with another content)"),
         ("merge", f"verdicts_merge.merge({len(a.files)} file(s)) against {a.audit} -> {r.override}; --mirror-twins proposals -> {r.mirror}"),
         ("untriaged", "list the audit rows no verdict covers; stop (exit 2) unless --allow-untriaged"),
+        *([] if a.no_gates else [("gate", c) for c in gates(a)]),
         ("write", " ".join(r.auditall("--write-baseline", "--override-file", str(r.override), "--timeout", str(a.timeout), *(["--jobs", str(a.jobs)] if a.jobs else [])))),
         ("lookup", "every merged key must be in the written baseline with its verdict"),
-        ("check", " ".join(r.auditall("--check", "--json", f"{r.prefix}.check.json", "--timeout", str(a.timeout)))),
+        check,
     ]
-    if not a.no_gates:
-        steps += [("gate", c) for c in GATES]
     steps.append(("table", "key counts per verdict before/after, keys removed/added, failed audits, commands run"))
     return steps
 
 
 GATES = ["python3 tools/portable/triagecheck.py", "python3 tools/portable/twin_audit.py --check-triage",
-         "python3 tools/portable/devicecheck.py", "python3 tools/portable/auditall.py --wiring"]
+         "python3 tools/portable/devicecheck.py", "python3 tools/portable/auditall.py --wiring", "python3 tools/portable/armshadow.py --check"]
+
+
+def gates(a):
+    """The gate commands of this run: the static ones, then the witnesses of the audits whose sources differ from --since."""
+    w = ["python3", "tools/portable/witness.py", "--since", a.since, "--check", "--head"]
+    w += (["--allow-skip"] if a.allow_skipped_witness else []) + (["--jobs", str(a.jobs)] if a.jobs else []) + shlex.split(a.witness_args or "")
+    return GATES + [" ".join(shlex.quote(c) for c in w)]
 
 
 def step_backup(r):
@@ -256,22 +278,27 @@ def step_lookup(r):
 
 
 def step_check(r):
-    rc, text = r.run("check", r.auditall("--check", "--json", f"{r.prefix}.check.json", "--timeout", str(r.a.timeout)))
+    rc, text = r.run("check", r.auditall("--check", "--json", f"{r.prefix}.check.json", "--timeout", str(r.a.timeout),
+                                         *(["--jobs", str(r.a.jobs)] if r.a.jobs else [])))
     m = re.findall(r"^auditall: (\w+)", text, re.M)
     r.failed = set(r.failed) | failed_audits(text)
     if rc or not m or m[-1] != "OK":
-        raise Stop(f"auditall --check ended {m[-1] if m else '?'} (exit {rc}): the baseline just written does not describe the tree")
+        raise Stop(f"auditall --check ended {m[-1] if m else '?'} (exit {rc}): the baseline does not describe the tree")
 
 
 def step_gates(r):
-    for cmd in GATES:
-        parts = cmd.split()
+    """Every gate runs (one pass names every failure), then Stop when one failed."""
+    failed = []
+    for cmd in gates(r.a):
+        parts = shlex.split(cmd)
         full = ["nice", "-n", "15", sys.executable, *parts[1:]]
         name = Path(parts[1]).stem + (".wiring" if "--wiring" in parts else "")
         rc, _ = r.run("gate-" + name, full, stream=False)
         if rc:
-            raise Stop(f"{cmd}: exit {rc} (full output in {r.logpath('gate-' + name)}). A failure caused by a half-finished edit of another agent "
-                       "is not the baseline's: rerun on a quiet tree")
+            failed.append(f"{cmd}: exit {rc} (full output in {r.logpath('gate-' + name)})")
+    if failed:
+        raise Stop(f"{len(failed)} gate(s) failed. A failure caused by a half-finished edit of another agent is not the round's: rerun on a quiet tree\n  "
+                   + "\n  ".join(failed))
 
 
 def table(r, old):
@@ -301,11 +328,145 @@ def table(r, old):
         Path(f"{r.prefix}.summary.txt").write_text("\n".join(r.summary_lines) + "\n", encoding="utf-8")
 
 
+def selftest():
+    """The closing run and its gates with every command faked: nothing is audited and nothing of the tree is written."""
+    import contextlib
+    import io
+    import tempfile
+    scratch = Path(tempfile.mkdtemp(prefix="integrate_selftest."))
+    base, audit, verdicts = scratch / "base.json", scratch / "audit.json", scratch / "v.json"
+    base.write_text(json.dumps({"keys": {}}) + "\n")
+    audit.write_text(json.dumps({"findings": {}, "untriaged": []}))
+    verdicts.write_text("{}")
+    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    bad, real = [], Run.run
+
+    def check(label, ok, why=""):
+        print(f"{'ok  ' if ok else 'FAIL'} {label}{'' if ok else '  (' + str(why)[:300] + ')'}")
+        if not ok:
+            bad.append(label)
+
+    def go(argv, fail=(), check_word="OK"):
+        """(exit status, the commands that would have run, everything printed) of main(argv) with `fail` substrings exiting 1."""
+        cmds = []
+
+        def fake(r, step, cmd, stream=True):
+            shown = " ".join(cmd)
+            cmds.append(shown)
+            r.commands.append(shown)
+            rc = 1 if any(f in shown for f in fail) else 0
+            text = ""
+            if "auditall.py --check" in shown:
+                text = f"auditall: {check_word}\n"
+                rc = 0 if check_word == "OK" else 1
+            return rc, text
+        Run.run = fake
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                try:
+                    rc = main(argv)
+                except SystemExit as e:
+                    rc = e.code
+        finally:
+            Run.run = real
+        return rc, cmds, out.getvalue()
+
+    def has(cmds, *words):
+        return any(all(w in c for w in words) for c in cmds)
+
+    close = ["--close", "--since", head, "--log-dir", str(scratch / "close"), "--baseline", str(base)]
+    before = base.read_bytes()
+    rc, cmds, out = go(close)
+    check("--close with every step passing exits 0", rc == 0, (rc, out[-300:]))
+    for words in (("armshadow.py", "--check"), ("twin_audit.py", "--check-triage"), ("witness.py", "--since " + head, "--check", "--head"),
+                  ("auditall.py", "--check"), ("triagecheck.py",), ("devicecheck.py",), ("auditall.py", "--wiring")):
+        check("--close runs " + " ".join(words).replace(head, "REV"), has(cmds, *words), cmds)
+    check("--close writes no baseline", not has(cmds, "--write-baseline") and base.read_bytes() == before, cmds)
+    for label, fail in (("armshadow", "armshadow.py"), ("twin triage", "--check-triage"), ("witness", "witness.py"), ("triagecheck", "triagecheck.py")):
+        rc, cmds, out = go(close, fail=(fail,))
+        check(f"--close refuses to pass when the {label} step fails, and still runs the rest", rc not in (0, None) and has(cmds, "auditall.py", "--check")
+              and has(cmds, "armshadow.py") and has(cmds, "witness.py") and fail in out, (rc, out[-300:]))
+    rc, cmds, out = go(close, check_word="NEW")
+    check("--close refuses to pass when the full auditall --check is not OK", rc == 1 and has(cmds, "auditall.py", "--check"), (rc, out[-300:]))
+    rc, cmds, out = go(close + ["--jobs", "2"])
+    check("--jobs reaches the witnesses and the full check", has(cmds, "witness.py", "--jobs 2") and has(cmds, "auditall.py --check", "--jobs 2"), cmds)
+    rc, cmds, out = go(close + ["--allow-skipped-witness"])
+    check("--allow-skipped-witness reaches witness.py as --allow-skip", has(cmds, "witness.py", "--allow-skip"), cmds)
+    for label, argv in (("--close without --since", ["--close", "--log-dir", str(scratch / "c2")]),
+                        ("--close with an unknown revision", ["--close", "--since", "no_such_rev_zz", "--log-dir", str(scratch / "c3")]),
+                        ("--close --no-gates", close + ["--no-gates"]),
+                        ("--close with a verdict file", close + [str(verdicts)])):
+        rc, cmds, out = go(argv)
+        check(label + " is refused (exit 2) before anything runs", rc == 2 and not cmds and "integrate: STOPPED" in out, (rc, cmds, out[-200:]))
+    write = ["--audit", str(audit), "--baseline", str(base), str(verdicts)]
+    rc, cmds, out = go(write + ["--backup", str(scratch / "b1.json")])
+    check("the write mode without --since (gates on) is refused before anything runs", rc == 2 and not cmds and not (scratch / "b1.json").exists(), (rc, out[-300:]))
+    rc, cmds, out = go(write + ["--backup", str(scratch / "b2.json"), "--since", head], fail=("armshadow.py",))
+    check("write mode: a failing gate stops before the baseline is written", rc == 1 and has(cmds, "armshadow.py") and not has(cmds, "--write-baseline"),
+          (rc, cmds, out[-300:]))
+    rc, cmds, out = go(write + ["--backup", str(scratch / "b3.json"), "--since", head])
+    order = [next((i for i, c in enumerate(cmds) if w in c), -1) for w in ("armshadow.py", "witness.py", "--write-baseline")]
+    check("write mode: exit 0, the gates run before the write", rc == 0 and -1 < order[0] < order[2] and -1 < order[1] < order[2], (rc, order, out[-300:]))
+    rc, cmds, out = go(write + ["--backup", str(scratch / "b4.json"), "--no-gates"])
+    check("--no-gates does not read like a closed round", rc == 0 and "NOT closed" in out and not has(cmds, "armshadow.py"), (rc, out[-300:]))
+    print(f"integrate selftest: {'FAIL' if bad else 'PASS'} (scratch {scratch}, delete it with your own tools)")
+    return 1 if bad else 0
+
+
+def require_since(a):
+    """--since names the revision the witnesses are selected against: required whenever the gates run, and it must be a commit."""
+    if not a.since:
+        raise Stop("--since REV is required (the last published commit): the witnesses of the audits whose sources differ from it are run", 2)
+    if subprocess.run(["git", "-C", str(ROOT), "rev-parse", "-q", "--verify", a.since + "^{commit}"], capture_output=True).returncode:
+        raise Stop(f"--since {a.since!r} is not a commit of this repository", 2)
+
+
+def close_round(r):
+    """--close: the gates and the full check on the tree as it is; every step runs, every failure is reported."""
+    a = r.a
+    refused = [n for n, v in (("--no-gates", a.no_gates), ("a verdict file", a.files), ("--audit", a.audit), ("--backup", a.backup)) if v]
+    if refused:
+        raise Stop(f"--close writes nothing and skips nothing: not with {', '.join(refused)}", 2)
+    require_since(a)
+    r.say(f"integrate --close: since {a.since}, baseline {r.base} (read only)")
+    if a.dry_run:
+        r.say("PLAN (dry run, nothing is run or written):")
+        for i, (name, what) in enumerate(plan(r), 1):
+            r.say(f"  {i}. {name:10} {what}")
+        return 0
+    Path(r.prefix).parent.mkdir(parents=True, exist_ok=True)
+    problems = []
+    for step in (step_gates, step_check):
+        try:
+            step(r)
+        except Stop as e:
+            problems.append(str(e))
+    r.say(f"\ncommands run ({len(r.commands)}):")
+    for c in r.commands:
+        r.say(f"  {c}")
+    r.say(f"total {time.time() - r.t0:.0f} s")
+    if problems:
+        r.say("\nclose: FAIL (the round is NOT closed)")
+        for p in problems:
+            r.say(f"  {p}")
+    else:
+        r.say(f"\nclose: PASS (since {a.since}; no commit, no push)")
+    Path(f"{r.prefix}.summary.txt").write_text("\n".join(r.summary_lines) + "\n", encoding="utf-8")
+    return 1 if problems else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("files", nargs="*", help="verdict files {key: [verdict, proof]}")
-    ap.add_argument("--audit", required=True, help="auditall.py --json output of the tree")
-    ap.add_argument("--backup", required=True, help="where the baseline is copied first (the derived logs and files are written next to it)")
+    ap.add_argument("--close", action="store_true", help="the closing run: gates + full auditall --check, nothing is written to the tree")
+    ap.add_argument("--since", metavar="REV", help="run the witnesses of the audits whose sources differ from REV (required with the gates)")
+    ap.add_argument("--allow-skipped-witness", action="store_true", help="a selected witness entry that SKIPs is not a failure")
+    ap.add_argument("--witness-args", default="", metavar="ARGS", help="extra arguments of witness.py (one quoted string): --tree, --parallel 2")
+    ap.add_argument("--log-dir", default=str(ROOT / ".fzgx/portable/close"), help="where --close writes its logs")
+    ap.add_argument("--selftest", action="store_true", help="check the order and the refusals with every command faked")
+    ap.add_argument("--audit", help="auditall.py --json output of the tree (required without --close)")
+    ap.add_argument("--backup", help="where the baseline is copied first; the logs are written next to it (required without --close)")
     ap.add_argument("--baseline", default=str(LIVE), help="the baseline to read and write (default state/portable/audit_baseline.json; a COPY for a test)")
     ap.add_argument("--override-out", help="the merged override file (default BACKUP.override.json, BACKUP without its `.json`)")
     ap.add_argument("--allow-downgrade-file", action="append", default=[], metavar="NAME", help="a verdict file allowed to set `unproven` over harmless/known/info")
@@ -315,14 +476,22 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=7200, help="time limit of each audit in the writing run, seconds (default 7200; 0: none)")
     ap.add_argument("--jobs", type=int, help="auditall --jobs N for the writing run")
     ap.add_argument("--auditall-args", default="", metavar="ARGS", help="extra arguments of every auditall call (one quoted string): --from-dir, --cache-dir ...")
-    ap.add_argument("--no-gates", action="store_true", help="skip triagecheck, twin_audit --check-triage, devicecheck, auditall --wiring")
+    ap.add_argument("--no-gates", action="store_true", help="skip the gates (a test on a copy: the round is not closed by such a run)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and run nothing")
     a = ap.parse_args(argv)
     os.chdir(ROOT)
+    if a.selftest:
+        return selftest()
+    if not a.close and not (a.audit and a.backup):
+        ap.error("--audit and --backup are required without --close")
 
     r = Run(a)
     r.failed, r.new, r.merge, r.audit_failed = set(), None, None, False
     try:
+        if a.close:
+            return close_round(r)
+        if not a.no_gates:
+            require_since(a)
         for f in [a.audit, *a.files]:
             if not Path(f).is_file():
                 raise Stop(f"no such file: {f}", 2)
@@ -348,21 +517,24 @@ def main(argv=None):
         step_backup(r)
         step_merge(r)
         step_untriaged(r)
+        if not a.no_gates:
+            step_gates(r)
         wrote = False
         try:
             step_write(r)
             wrote = True
             step_lookup(r)
             step_check(r)
-            if not a.no_gates:
-                step_gates(r)
         except Stop as e:
             if wrote:
                 r.say(f"\nthe baseline was written; restore the old one with: cp {r.backup} {r.base}")
                 table(r, old)
             raise
         table(r, old)
-        r.say("\nintegrate: OK (no commit, no push: review `git diff state/portable/audit_baseline.json`)")
+        if a.no_gates:
+            r.say("\nintegrate: written and checked, gates skipped (--no-gates): the round is NOT closed; run integrate.py --close --since REV")
+        else:
+            r.say("\nintegrate: OK (no commit, no push: review `git diff state/portable/audit_baseline.json`; after any later edit, --close)")
         return 0
     except Stop as e:
         print(f"\nintegrate: STOPPED: {e}", file=sys.stderr)

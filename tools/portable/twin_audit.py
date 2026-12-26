@@ -253,6 +253,7 @@ def host_view(text, version="GFZE01"):
 
 
 def is_function_head(head):
+    head = PP_LINE_RE.sub("", head)     # r930: a `#define X (a == 2 ? ..)` between a storage macro and the head is not part of it
     return (")" in head and "=" not in head
             and not re.match(r"\s*(typedef|struct|union|enum)\b", head))
 
@@ -263,6 +264,7 @@ TOKEN_RE = re.compile(r"[{};]|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'")
 KNR_RE = re.compile(r"[^;{}()=]*\w\s*\(\s*\w+(?:\s*,\s*\w+)*\s*\)\s*[A-Za-z_][^;{}()]*;(?:\s*[^;{}()]+;)*\s*$")
 SPACE_RE = re.compile(r"\s*")
 PP_RE = re.compile(r"(?:[^\n]*\\\n)*[^\n]*")
+PP_LINE_RE = re.compile(r"(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*")
 
 
 def top_level(text):
@@ -301,6 +303,12 @@ def top_level(text):
         units.append(text[i:j])
         i = j
     return units
+
+
+def truncated(unit):
+    """A raw function unit that does not end with its own closing brace (the text of a definition cut by the splitter)."""
+    t = TOKEN_RE.findall(unit)
+    return t.count("{") != t.count("}") or not unit.rstrip().endswith("}")
 
 
 def is_function_def(unit):
@@ -371,7 +379,7 @@ def index_units(units):
 
 def unit_name(unit):
     """Name of a function definition unit: the identifier before the first `(` once `__declspec(...)`/`__attribute__((...))` are dropped."""
-    head = re.sub(r"__(?:declspec|attribute__)\s*\(+[^()]*\)+", " ", unit[:unit.index("{")])
+    head = re.sub(r"__(?:declspec|attribute__)\s*\(+[^()]*\)+", " ", PP_LINE_RE.sub("", unit[:unit.index("{")]))
     m = re.search(r"(\w+)\s*\(", head)
     return m.group(1) if m else ""
 
@@ -461,7 +469,9 @@ class TuFile:
         defs = self._pdefs.get(name, [])
         # braces that differ between the two arms of a conditional unbalance the raw split: a definition is then swallowed by the one
         # before it (missing here) or swallows the next ones (several functions in one host view); the host view's text is used then
-        if name in self.host_defs() and (not defs or any(sum(map(is_function_def, top_level(host_view(u, self.version)))) > 1 for u in defs)):
+        # r930: a stray `}` (a closing brace written in both arms earlier) can also truncate a definition at its first `;`
+        if name in self.host_defs() and (not defs or any(truncated(u) or sum(map(is_function_def, top_level(host_view(u, self.version)))) > 1
+                                                         for u in defs)):
             defs = self.host_defs()[name]
         if len(defs) > 1:
             defs = [u for u in self.host_units() if is_function_def(u) and unit_name(u) == name]
@@ -1386,11 +1396,16 @@ def selftest():
             (ROOT / "config/GFZE01").mkdir(parents=True)
             (ROOT / "include/version.h").write_text("#define VERSION_USA 0\n#define VERSION_PAL 1\n#define VERSION_JPN 2\n")
             # a regional copy whose function sits in the prologue, after a body whose braces differ between the arms
+            # r930: a closing brace in both compiler arms leaves a stray `}` that truncates the next raw definition
+            stray = ("void two_tails(void) {\n    use(1);\n#ifdef __MWERKS__\n}\n#endif\n#ifndef __MWERKS__\n}\n#endif\n"
+                     "void after_stray(void) {\n    int local;\n" + host + "}\n/* fzgx:begin after_stray */\n/* fzgx:end after_stray */\n")
             unbalanced = ("void first(void) {\n#ifndef __MWERKS__\n    if (lbl[0]) {\n#endif\n#ifdef __MWERKS__\n    if (lbl[1]) {\n#endif\n"
-                          "    }\n}\nvoid swallowed(void) {\n" + host + "}\n/* fzgx:begin swallowed */\n/* fzgx:end swallowed */\n")
-            (ROOT / "src/rel/m/a.c").write_text(head + "".join(block(n, c[0]) for n, c in cases.items()) + block("swallowed", host))
+                          "    }\n}\nvoid swallowed(void) {\n" + host + "}\n/* fzgx:begin swallowed */\n/* fzgx:end swallowed */\n"
+                          # r930: a macro with `=` between a storage macro and the head made the splitter read the head as an initialiser
+                          "FZGX_SC\n#define SHIFT_X (lbl[0] == 2 ? 1 : 2)\nvoid after_macro(void) {\n" + host + "}\n/* fzgx:begin after_macro */\n/* fzgx:end after_macro */\n")
+            (ROOT / "src/rel/m/a.c").write_text(head + "".join(block(n, c[0]) for n, c in cases.items()) + block("swallowed", host) + block("after_macro", host) + block("after_stray", "    int local;\n" + host))
             for f in ("a_pal_regional.c", "a_jp_regional.c"):
-                (ROOT / "src/rel/m" / f).write_text(head + reg_decls + unbalanced + "".join(block(n, plain) for n in cases)
+                (ROOT / "src/rel/m" / f).write_text(head + reg_decls + stray + unbalanced + "".join(block(n, plain) for n in cases)
                                                    + "".join(block("use_" + n, d[0]) for n, d in decls.items()))
             (ROOT / "src/rel/m/a.c").write_text((ROOT / "src/rel/m/a.c").read_text() + usa_decls + "".join(block("use_" + n, d[0]) for n, d in decls.items()))
             (ROOT / "config/GFZE01/regional_fragments.json").write_text(json.dumps([
@@ -1408,11 +1423,11 @@ def selftest():
         got = [f"{r['kind']} {r['item']}" for r in rows if r["function"] == "use_" + name and r["file"].endswith("a_pal_regional.c") and r["level"] != "INFO"]
         if bool(got) != want:
             bad.append(f"{name}: expected {'a row' if want else 'no row'}, got {got}")
-    bad += [f"swallowed {r['file']}: a definition of the prologue was not seen: {r['kind']} {r['item']}" for r in rows
-            if r["function"] == "swallowed" and r["level"] != "INFO"]
+    bad += [f"{r['function']} {r['file']}: a definition of the prologue was not seen: {r['kind']} {r['item']}" for r in rows
+            if r["function"] in ("swallowed", "after_macro", "after_stray") and r["level"] in ("HIGH", "MEDIUM")]
     for x in bad:
         print("FAIL " + x)
-    print(f"twin_audit: --selftest: {len(cases) * 2 + 2 + len(decls)} checks, {len(bad)} failed")
+    print(f"twin_audit: --selftest: {len(cases) * 2 + 6 + len(decls)} checks, {len(bad)} failed")
     return 1 if bad else 0
 
 

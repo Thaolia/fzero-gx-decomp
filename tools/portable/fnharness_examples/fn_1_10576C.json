@@ -1,0 +1,114 @@
+{
+ "name": "fn_1_10576C",
+ "about": "Null car progress on the JP host (r930): fn_1_10576C (bg_common.c) tests the result of fn_1_8627C only in the USA/PAL builds (`VERSION == VERSION_JPN ||`, retail JP has no test and reads low memory). fn_1_8627C gives 0 once the car array is gone, and the host faulted at v7->unk_11C. The fix keeps the JP bypass for MWCC only. Scenario: no model object at +0 / +4, an object at +8, fn_1_8627C returns 0. `jp` runs with VERSION_JPN, `usa` with VERSION_USA, `jp_car` with a car present. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "usa_file",
+   "file": "src/rel/main_rel/bg_common.c",
+   "start": "^void fn_1_10576C\\(void\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h"
+  ],
+  "types": [
+   "typedef uint32_t u32; typedef int32_t s32; typedef uint16_t u16; typedef int16_t s16; typedef uint8_t u8; typedef float f32; typedef uintptr_t uptr;",
+   "#define VERSION_GFZE01 0\n#define VERSION_GFZJ01 2\n#define VERSION_JPN 2",
+   "static int g_version;\n#define VERSION g_version",
+   "typedef struct { void *unk_0; void *unk_4; } Sub34;",
+   "typedef struct { u32 flags; Sub34 *unk_34; void *unk_8; s16 rx; } ColiSub54;",
+   "typedef struct { void *object; } Frame; typedef struct { Frame *frames; } ColiModelEntry;",
+   "typedef struct { u32 unk_11C; } CarProgress;",
+   "struct Table10576C { u32 a[10]; };",
+   "struct bg_common_rodata_78D0 { f32 unk_38; f32 unk_138; struct Table10576C table; };",
+   "typedef struct { void *unk_0; void *unk_4; void *unk_8; u32 unk_C; } Obj_1_bss_854B8;",
+   "#define BGC_SUB54_MODEL_OK(v) 1\n#define FZGX_BE16_LOAD(p) 0\n#define FZGX_MMU_ADDR(a) ((uptr)(a))"
+  ],
+  "globals": [
+   "struct bg_common_rodata_78D0 lbl_1_rodata_78D0; Obj_1_bss_854B8 lbl_1_bss_854B8; uptr lbl_1_bss_38460[4];",
+   "static CarProgress g_car; static int g_has_car;"
+  ],
+  "stubs": [
+   "s16 camera_get_mode(void) { return 0; } s16 fn_1_3F0C8(void) { return 0; } s32 fn_1_58C4(void) { return 1; }",
+   "uptr fn_1_86244(void) { return 1; } u8 fn_1_3F114(void) { return 0; }",
+   "uptr fn_1_8627C(s32 i) { return g_has_car ? (uptr)&g_car : 0; }"
+  ]
+ },
+ "main": [
+  "    static ColiSub54 sub8; char which = argv[1][0];",
+  "    g_version = which == 'u' ? VERSION_GFZE01 : VERSION_JPN;",
+  "    g_has_car = argv[1][1] == 'c';",
+  "    lbl_1_bss_854B8.unk_8 = &sub8; lbl_1_bss_854B8.unk_C = 100;",
+  "    fn_1_10576C();",
+  "    printf(\"flags=0x%08x rx=%d\\n\", sub8.flags, sub8.rx);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "jp_no_car",
+   "args": [
+    "j"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "flags=0x00000000 rx=0"
+    ]
+   }
+  },
+  {
+   "name": "jp_car",
+   "args": [
+    "jc"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "flags=0x80000000 rx=0"
+    ]
+   }
+  },
+  {
+   "name": "usa_no_car",
+   "args": [
+    "u"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "flags=0x00000000 rx=0"
+    ]
+   }
+  },
+  {
+   "name": "unfixed_jp_no_car",
+   "variant": "unfixed",
+   "args": [
+    "j"
+   ],
+   "expect": {
+    "signal": "SIGSEGV"
+   }
+  }
+ ],
+ "variants": {
+  "unfixed": {
+   "strip": [
+    "#ifdef __MWERKS__\\n(?= *VERSION == VERSION_JPN \\|\\|\\n)",
+    "#endif\\n(?= *v7 != 0\\) \\{)"
+   ]
+  }
+ }
+}
