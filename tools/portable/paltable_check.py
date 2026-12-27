@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""paltable_check: compare the PAL host definitions of a struct table of pointers with the retail PAL table. Read-only, no network.
+"""paltable_check: compare the PAL host definitions of the story chapter table and of its trigger arrays with retail PAL.
+Read-only, no network.
 
 Why: palstrings.py judges a cell of a table that is not bound by name on its content alone, so an English sentence copied into the
 French column is `found` (it exists in PAL). The story chapter table `lbl_7_rodata_0` repeated English in its five language columns
-that way (r930). This check is positional: field i of the host definition against word i of the retail object.
+that way (r930). This check is positional: field i of the host definition against word i of the retail object. The trigger arrays
+the table names are compared the same way, record by record, in the same file and with the declared extent: the USA array of
+chapter 4 `triggers[3]` had three records retail PAL does not have, and the PAL host ran them.
 
   python3 tools/portable/paltable_check.py            exit 1 on any difference
   python3 tools/portable/paltable_check.py --emit     write include/story/chapters_pal.inc from retail
 
-Retail side: the split object of the PAL-only data fragment (bytes and relocations of orig/GFZP01, so a PAL `ninja` must have
+Retail side: the split objects of the PAL story module (bytes and relocations of orig/GFZP01, so a PAL `ninja` must have
 run) and the text of the relocation targets from palstrings' catalogue. Host side: every file of src/rel/story that defines the
 table, preprocessed with the port's PAL defines; the initializer is compiled and run by gcc, so the C rules apply to it, not a
 parser's. A pointer field must hold the retail string (bytes up to the NUL), NULL where retail has no relocation, and in the
@@ -16,7 +19,8 @@ trigger slots the array the USA table names at that position (NULL where retail 
 
 Without a PAL build the retail object is absent: the check prints SKIP and exits 0, as portflags.py does without the port.
 
-Not seen: versions other than GFZP01, the trigger arrays' own contents, and which definition the port links.
+Not seen: versions other than GFZP01, which object a pointer field of a trigger record names (only that both sides hold a
+pointer there), and which definition the port links.
 """
 import argparse
 import re
@@ -42,6 +46,7 @@ FIELDS = ([f"title[{i}]" for i in range(5)] + [f"movie[{i}]" for i in range(2)] 
           + ["course_name"] + [f"mission[{i}][{j}]" for i in range(5) for j in range(3)] + [f"story[{i}]" for i in range(5)])
 CHAPTERS, SIZE = 10, 4 + 4 * len(FIELDS)
 TRIGGERS = range(7, 11)
+RECORD = 0x18  # one StoryTrigger: u16 type, u16 opcode, then five words; words 1, 2 and 4 may hold a pointer
 
 
 def retail():
@@ -73,16 +78,16 @@ def retail():
     return rows
 
 
-def initializer(path, version):
-    """(initializer text, preprocessed text before it) of the table in `path` under the host defines of `version`."""
+def preprocessed(path, version):
+    """`path` preprocessed with the host defines of `version`, without the line markers."""
     rc, text, err = palstrings.preprocess(path.relative_to(ROOT), version, False)
     if rc != 0:
         raise SystemExit(f"{path}: gcc -E failed: {err.strip().splitlines()[0]}")
-    text = "\n".join(line for line in text.split("\n") if not line.startswith("#"))
-    found = list(HEAD.finditer(text))
-    if len(found) != 1:
-        raise SystemExit(f"{path}: {len(found)} definitions of {SYMBOL} for {version}")
-    start = found[0].end() - 1
+    return "\n".join(line for line in text.split("\n") if not line.startswith("#"))
+
+
+def braces(path, text, start):
+    """The braced text that opens at text[start]."""
     depth, i, quoted = 0, start, False
     while i < len(text):
         ch = text[i]
@@ -94,9 +99,18 @@ def initializer(path, version):
         elif ch in "{}":
             depth += 1 if ch == "{" else -1
             if depth == 0:
-                return text[start:i + 1], text[:found[0].start()]
+                return text[start:i + 1]
         i += 1
     raise SystemExit(f"{path}: unterminated initializer")
+
+
+def initializer(path, version):
+    """(initializer text, preprocessed text before it) of the table in `path` under the host defines of `version`."""
+    text = preprocessed(path, version)
+    found = list(HEAD.finditer(text))
+    if len(found) != 1:
+        raise SystemExit(f"{path}: {len(found)} definitions of {SYMBOL} for {version}")
+    return braces(path, text, found[0].end() - 1), text[:found[0].start()]
 
 
 def host(path, tmp, version=VERSION):
@@ -153,6 +167,94 @@ def host(path, tmp, version=VERSION):
     return rows, undeclared
 
 
+def retail_arrays(names):
+    """{retail array name: records}; a record is its seven fields, None where retail holds a pointer."""
+    found = {}
+    for obj in sorted((ROOT / f"build/{VERSION}/story/obj").rglob("*.o")):
+        elf = Elf(obj)
+        for y in elf.symbols:
+            if y.name not in names or y.name in found or not (0 < y.shndx < len(elf.sections) and y.size):
+                continue
+            data = elf.data(y.shndx)[y.value:y.value + y.size]
+            pointers = {off - y.value for off, _t, _si, _add in elf.relocs(y.shndx)}
+            if y.size % RECORD:
+                raise SystemExit(f"{obj}: {y.name} is {y.size} bytes, not a whole number of records")
+            records = []
+            for base in range(0, y.size, RECORD):
+                rec = [int.from_bytes(data[base:base + 2], "big"), int.from_bytes(data[base + 2:base + 4], "big")]
+                rec += [None if base + o in pointers else int.from_bytes(data[base + o:base + o + 4], "big")
+                        for o in range(4, RECORD, 4)]
+                records.append(rec)
+            found[y.name] = records
+    missing = sorted(set(names) - set(found))
+    if missing:
+        raise SystemExit(f"retail trigger arrays not found: {', '.join(missing)}")
+    return found
+
+
+def host_arrays(path, names, tmp):
+    """{array name: records} of the trigger arrays `path` defines for the PAL host, compiled with their declared extent and
+    run; None for a pointer field. A name the file does not define is absent."""
+    text = preprocessed(path, VERSION)
+    defs = {}
+    for name in names:
+        found = list(re.finditer(rf"^\s*StoryTrigger\s+{name}\s*\[(\s*\d*\s*)\]\s*=\s*\{{", text, re.M))
+        if len(found) > 1:
+            raise SystemExit(f"{path}: {len(found)} definitions of {name}")
+        if found:
+            defs[name] = (found[0][1].strip(), braces(path, text, found[0].end() - 1))
+    refs = sorted({r for _, init in defs.values() for r in re.findall(r"\blbl_\w+\b", init)})
+    prog = ["#include <stdio.h>",
+            "typedef unsigned char u8; typedef signed char s8; typedef unsigned short u16; typedef short s16;",
+            "typedef unsigned int u32; typedef int s32; typedef long sptr; typedef unsigned long uptr; typedef float f32;",
+            "typedef struct { u16 type, opcode; sptr a, b; s32 c; sptr d; f32 e; } Rec;"]
+    prog += [f"static char {r}[64];" for r in refs]
+    prog += [f"static const Rec A_{n}[{extent}] = {init};" for n, (extent, init) in defs.items()]
+    prog += ["static const char *const refs[] = {", *[f"  {r}," for r in refs], "  0};",
+             "static void word(sptr v) {",
+             "  for (int i = 0; refs[i]; i++) if ((uptr)v >= (uptr)refs[i] && (uptr)v < (uptr)refs[i] + 64) { printf(\" R\"); return; }",
+             "  printf(\" %u\", (unsigned)v);",
+             "}",
+             "static void dump(const char *n, const Rec *r, int count) {",
+             "  for (int i = 0; i < count; i++) {",
+             "    union { f32 f; u32 u; } e = {r[i].e};",
+             "    printf(\"%s %u %u\", n, r[i].type, r[i].opcode);",
+             "    word(r[i].a); word(r[i].b); printf(\" %u\", (unsigned)r[i].c); word(r[i].d);",
+             "    printf(\" %u\\n\", e.u);",
+             "  }",
+             "}",
+             "int main(void) {",
+             *[f'  dump("{n}", A_{n}, sizeof A_{n} / sizeof *A_{n});' for n in defs],
+             "  return 0;",
+             "}"]
+    src, exe = tmp / "arrays.c", tmp / "arrays"
+    src.write_text("\n".join(prog), encoding="latin-1")
+    p = subprocess.run(["gcc", *portflags.pick("-fsigned-char"), "-w", "-o", str(exe), str(src)], capture_output=True, text=True)
+    if p.returncode:
+        raise SystemExit(f"{path}: the trigger arrays do not compile: {p.stderr.strip().splitlines()[0]}")
+    out = {name: [] for name in defs}
+    for line in subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.splitlines():
+        name, *cells = line.split(" ")
+        out[name].append([None if c == "R" else int(c) for c in cells])
+    return out
+
+
+def compare_arrays(path, pairs, want, got):
+    """(rows that differ, records compared): `pairs` is [(slot label, source name, retail name)]."""
+    bad, compared = [], 0
+    for slot, source, ret in pairs:
+        w, g = want[ret], got.get(source)
+        if g is None:
+            bad.append(f"{slot} {source}: not defined in {path.name}")
+            continue
+        compared += len(w)
+        first = next((i for i, (a, b) in enumerate(zip(w, g)) if a != b), None)
+        if len(w) != len(g) or first is not None:
+            at = "" if first is None else f", first difference at record {first}: host {g[first]} retail {w[first]}"
+            bad.append(f"{slot} {source}: host {len(g)} records, retail {ret} {len(w)}{at}")
+    return bad, compared
+
+
 def with_source_triggers(rows):
     """Retail rows with each trigger slot named as the sources name that array (the USA table of story_mode.c): PAL keeps
     some arrays at other addresses, so the retail label is not a name the source defines."""
@@ -202,10 +304,18 @@ def main():
     if not args.emit and not (ROOT / RETAIL).exists():
         print(f"SKIP: {RETAIL} is absent (no {VERSION} build)")
         return 0
+    labels = [cells[:] for _, cells in retail()]
     want = with_source_triggers(retail())
     if args.emit:
         emit(want)
         return 0
+    pairs, seen = [], set()
+    for c, (_, cells) in enumerate(want):
+        for i in TRIGGERS:
+            if cells[i] is not None and cells[i][1] not in seen:
+                seen.add(cells[i][1])
+                pairs.append((f"chapter {c} {FIELDS[i]}", cells[i][1], labels[c][i][1]))
+    records = retail_arrays({ret for _, _, ret in pairs})
     files = sorted(p for p in (ROOT / "src/rel/story").glob("*.c")
                    if re.search(rf"^const StoryChapter {SYMBOL}\[10\]", p.read_text(encoding="latin-1"), re.M))
     if not files:
@@ -223,6 +333,13 @@ def main():
                     for i, (w, g) in enumerate(zip(wc, gc, strict=True)) if w != g]
         total += len(bad)
         print(f"{path.relative_to(ROOT)}: {len(bad)} of {CHAPTERS * (len(FIELDS) + 1)} fields differ")
+        for row in bad[:6]:
+            print(f"    {row}")
+        with tempfile.TemporaryDirectory() as tmp:
+            arrays = host_arrays(path, [source for _, source, _ in pairs], Path(tmp))
+        bad, compared = compare_arrays(path, pairs, records, arrays)
+        total += len(bad)
+        print(f"{path.relative_to(ROOT)}: {len(bad)} of {len(pairs)} trigger arrays differ ({compared} retail records)")
         for row in bad[:6]:
             print(f"    {row}")
     return 1 if total else 0

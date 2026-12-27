@@ -1583,7 +1583,11 @@ StoryTrigger lbl_7_data_6DB0[6] = {
     {4, 9, 0, 4, 0x8000, 0, 0.0f},
     {5, 0, 0, 0, 0, 0, 0.0f},
 };
+#if !defined(VERSION_GFZP01) || defined(__MWERKS__)
 StoryTrigger lbl_7_data_6E40[830] = {
+#else
+StoryTrigger lbl_7_data_6E40[827] = {
+#endif
     {0, 0, -1, 1, 0, 0, 0.0f},
     {4, 21, 3, 2, 0x10, 0, 0.0f},
     {4, 21, 4, (sptr)(lbl_1_data_3D544), 0x11000000, 0, 0.0f},
@@ -2146,9 +2150,11 @@ StoryTrigger lbl_7_data_6E40[830] = {
     {4, 20, 1, 0, 5, 0, 0.0f},
     {0, 11, 1, 0, 2, 0x31, 0.0f},
     {4, 9, 1, 3, 0x40, 0, 0.0f},
+#if !defined(VERSION_GFZP01) || defined(__MWERKS__) /* rows retail PAL does not have */
     {1, 11, 1, 0, 2, 0x31, 0.0f},
     {1, 11, 1, 0, 4, 0x33, 0.1f},
     {4, 8, 1, 9, 1, 0, 1e+04f},
+#endif
     {0, 11, 2, 0, 2, 4, 0.0f},
     {4, 9, 2, 3, 0x40, 0, 0.0f},
     {0, 11, 3, 0, 2, 4, 0.0f},

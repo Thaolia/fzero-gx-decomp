@@ -1358,9 +1358,12 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   (title spacing, colour codes). `tools/portable/paltable_check.py` compares the 330 fields of each definition with retail by position:
   218 differed in each before, 0 now. `palstrings.py` could not see it (the English sentence exists in PAL, and the table is not bound).
   The trigger slots keep the array names of the sources: from chapter 5 the retail PAL arrays sit at other addresses (`BBD8` for the source's
-  `BC20`), and `lbl_7_data_12958` is a different array under each naming. Open: PAL retail `triggers[3]` of chapter 4 has 3 records
-  (0x18 bytes each, record 562 on) fewer than the USA array `lbl_7_data_6E40` the PAL host runs; the other arrays are equal (names of
-  relocation targets aside).
+  `BC20`), and `lbl_7_data_12958` is a different array under each naming. The trigger arrays themselves
+  differed in one place: retail PAL `triggers[3]` of chapter 4 has 827 records, the USA array `lbl_7_data_6E40` 830 (records 562-564,
+  two conditions and one action, are absent), and the PAL host ran the USA ones. Fixed: the four definitions drop the three rows and
+  declare `[827]` under `VERSION_GFZP01 && !__MWERKS__`. `paltable_check.py` now compares the 35 arrays the table names record by
+  record with retail (3222 records): one array differed in each definition before, none now. Pointer fields are compared by presence
+  only. Not run on hardware.
   `twin_audit.py` now reads an included `.inc` in place (`Tree.read`): without it the PAL view of `story_mode.c` held an empty table, the
   trigger arrays became unreachable and one triaged row vanished from the audit (selftest `viaInc`).
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost

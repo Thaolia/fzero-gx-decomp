@@ -392,7 +392,7 @@ extern StoryTrigger lbl_7_data_25B0[687];
 extern StoryTrigger lbl_7_data_6618[49];
 extern StoryTrigger lbl_7_data_6AB0[32];
 extern StoryTrigger lbl_7_data_6DB0[6];
-extern StoryTrigger lbl_7_data_6E40[830];
+extern StoryTrigger lbl_7_data_6E40[];
 extern f32 lbl_7_data_BC10;
 extern f32 lbl_7_data_BC14;
 extern f32 lbl_7_data_BC18;
