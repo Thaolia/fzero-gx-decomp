@@ -1,0 +1,57 @@
+{
+ "name": "fn_1_141754",
+ "about": "Glyph widths of the six-letter label fn_1_141754 (sel_static_disp.c) draws: lbl_1_rodata_9214 holds six halfwords in three u32 words and the function reads them back as halfwords, so a little-endian host drew the widths swapped in pairs (20 44 20 20 44 20). The function swaps each pair back on the host; the data stays retail's three words. The stubs record the atlas x and width of each glyph and its screen x. Old text (--rev HEAD): the run fails. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "all",
+   "file": "src/rel/main_rel/sel_static_disp.c",
+   "marker": "fn_1_141754"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-Iinclude"
+ ],
+ "prelude": {
+  "includes": [
+   "stdio.h"
+  ],
+  "types": [
+   "#include \"types.h\"",
+   "#include \"fzgx_endian.h\"",
+   "typedef struct { u32 image; s16 x, y; f32 z; u8 rest[0x4C]; } FontDrawPacket;"
+  ],
+  "globals": [
+   "u32 lbl_1_rodata_9214[3] = {0x002C0014U, 0x00140014U, 0x0014002CU};",
+   "u16 lbl_1_rodata_9220[6] = {0x60, 0x52, 0x52, 0x52, 0x60, 0};",
+   "f32 lbl_1_rodata_26F8[sizeof(FontDrawPacket) / 4];",
+   "const f32 lbl_1_rodata_8E9C = 0.5f;"
+  ],
+  "stubs": [
+   "u16 fn_1_486C4(u32 value) { return 20; }",
+   "void fn_1_51678(FontDrawPacket *p, u32 image, s16 ax, s16 ay, s16 w, s16 h) { printf(\"%d:%d \", ax, w); }",
+   "void fn_1_4F734(FontDrawPacket *p) { printf(\"x%d \", p->x); }"
+  ]
+ },
+ "main": [
+  "    fn_1_141754(0, 0);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "widths",
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "0:44 x22 44:20 x118 64:20 x200 84:20 x282 104:20 x364 144:44 x460"
+    ]
+   }
+  }
+ ]
+}

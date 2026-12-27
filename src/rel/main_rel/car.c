@@ -2681,6 +2681,9 @@ void fn_1_80294(Fn80294Entry *entry, Car *car, s32 arg2) {
         return;
     }
 #endif
+#ifndef __MWERKS__
+    texture = NULL;  /* host only: with no colour bit set the original hands an unset value to the model loader */
+#endif
     common = 0;
     if (entry->unk_C & 0x100000) {
         common = 1;

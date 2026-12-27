@@ -1190,6 +1190,10 @@ void fn_3_BA74(void)
     lbl_3_bss_7EBA4->unk_3A0 = CUSTOMIZE_ENTRY_PTR(*buf);
     base = (u8 *)&fn_3_ACF4__fzgx_obj_lbl_3_bss_140 + idx * 0x81C0;
     for (i = 0; i < 3; i++) {
+#ifndef __MWERKS__
+        /* host only: for a piece id outside its slot's 25 (an empty slot holds 0) the original copies what lies around the table; the record stays zeroed */
+        if (base[0x81A4 + i * 8] < i * 25 || base[0x81A4 + i * 8] >= (i + 1) * 25) continue;
+#endif
         tmp_cse1 = i * (s32)sizeof(StaticDispRecord);
         fn_80008BA8((u8 *)*buf + tmp_cse1,
                     lbl_3_bss_6DE20 + ((*((0x81A4 + i * 8) + base)) - i * 25) * (s32)sizeof(StaticDispSet) + tmp_cse1,

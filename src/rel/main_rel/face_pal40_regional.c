@@ -578,6 +578,12 @@ void fn_1_D2404(void) {
                 e_2->unk38 = 10;
             }
             if (e_2->unk10 != e_2->unk14) {
+#ifndef __MWERKS__
+                /* host only: when the place changes again in the frame after an update, the original counts down from 0 and the portrait stays wrong for 2^32 frames */
+                if (e_2->unk1C == 0) {
+                    e_2->unk1C = 20;
+                }
+#endif
                 e_2->unk1C--;
             } else {
                 e_2->unk1C = 20;

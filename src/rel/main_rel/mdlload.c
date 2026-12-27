@@ -707,6 +707,13 @@ void fn_1_D4370(void *arg0) {
     s32 idx;
 
     temp_r30 = (struct D4370State *)((u8 *)(arg0) + 0xC040);
+#ifndef __MWERKS__
+    /* Until fn_1_D4360 sets the first pause there is no series (pause and count 0): retail then moves `unk_4`
+       one step per update, past the five flashes. The host holds the timer instead. */
+    if (temp_r30->unk_34 == 0 && temp_r30->unk_8 == 0) {
+        temp_r30->unk_38 = 2;
+    }
+#endif
     if ((*(s32 *)((u8 *)(arg0) + 49268)) != 0) {
         temp_r30->unk_34 = temp_r30->unk_34 - 1;
         if (temp_r30->unk_34 <= 0) {

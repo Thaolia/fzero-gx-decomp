@@ -1366,6 +1366,32 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   only. Not run on hardware.
   `twin_audit.py` now reads an included `.inc` in place (`Tree.read`): without it the PAL view of `story_mode.c` held an empty table, the
   trigger arrays became unreachable and one triaged row vanished from the audit (selftest `viaInc`).
+- Twelve host faults the upstream decompilation (karamzov123, v1.0 and after) fixes and this branch did not (2026-12-27, host only,
+  nothing run on hardware). Each has a `fnharness.py` fixture that fails on the text of `0e8dd1c3` and passes now; all are in the
+  selftest list. Found by comparing upstream's host guards and late-December fixes, so it is not a complete list: the prototype
+  batch of 2026-12-23 (argument widths) and fixes spelled without a host guard were not compared.
+  - Faults of the retail code that only hurt a host: the emblem projection copied around its table for an empty slot (`fn_3_BA74`,
+    USA and PAL; the record now stays zeroed, so `fn_1_FD844` does not prepare that car's projection); the replay wrote `done[4]`
+    for up to 30 racers (`replay.c`: racers 4..29 flag a host array); the name cursor counted bytes (`fn_1_14C35C`: with the default
+    four-katakana name the host now starts at 4, the console at 8) and its mark overflowed `loc_34[17]` (`fn_1_147A04`); the spline
+    read `samples[0xFFFFFFFF]` before its first key; `fn_1_80294` handed an unset `texture` to the model loader; the lightning
+    index walked past its five entries before the first series; Story classes 5 to 7 read past the 4-entry stock table
+    `lbl_1_rodata_DCD4` (the host table holds retail's next four values).
+  - Host-only behaviour: six glyph widths held in a `u32[3]` were swapped in pairs (`fn_1_141754` swaps them back; the data
+    stays retail's words, which `hostbytes.py` checks); the two YUYV converters of
+    `cftyp422_ppc.c` moved big-endian words bare (whether the game selects this output is not established). The loads are
+    swapped on their own host-only lines: written as `FZGX_BE32_WORD(*++cb)`, `nullres_audit.py` stops seeing the
+    dereference inside the macro argument (37 sinks fell to 29 and 8 baseline rows vanished without anything being fixed).
+  - A change against the console: a race-order portrait no longer stays wrong for 2^32 frames when its place changes right after
+    an update (`fn_1_D2404`, USA and PAL).
+  - Sound waits (`sound.c`): after 100 ms the host clears the flag and goes on, without the time-out flag and without
+    `fn_1_A04C4`, which clears the work area in use. Upstream waits without a limit; that would hang a port that runs the AX
+    callback on the game thread. **The port has to check its deterministic mode**, where every such wait may expire. On a
+    host no wait sets `lbl_1_bss_6EAA5` any more, so the branches that test it never see a give-up. The asmcheck example
+    `sound_fn_1_A1FE8` therefore checks the retail-shaped text (`host_edit` removes the host-only skip); the shipped
+    text is covered by `fnharness_examples/fn_1_A02F0_wait.json`.
+  - Open, seen on the way: the PAL host runs the USA name setup of `fn_1_14C35C` (held, `pal_differs_triage.json`); `game.c`
+    indexes `lbl_1_rodata_DCDC[cup]` (4 rows) by the same class; `story_mode_b.c` stores an `s16` over `unk_8`/`unk_9`.
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
   216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 

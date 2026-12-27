@@ -1,0 +1,131 @@
+{
+ "name": "fn_1_80294",
+ "about": "car load: `texture` was only set when a colour bit (entry->unk_8) was set, and both model loaders receive it. The host starts it at NULL, which the model loader handles (fn_80078F0C with no texture list). -ftrivial-auto-var-init=pattern makes the unset value of the old text deterministic. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-ftrivial-auto-var-init=pattern"
+ ],
+ "targets": [
+  {
+   "label": "all",
+   "file": "src/rel/main_rel/car.c",
+   "start": "^void fn_1_80294\\(Fn80294Entry \\*entry, Car \\*car, s32 arg2\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef int8_t s8; typedef int16_t s16; typedef int32_t s32; typedef uint32_t u32; typedef float f32;",
+   "typedef struct { u32 unk_0; } CarModel;",
+   "typedef struct { s8 count; struct { u32 unk_0; } entries[4]; } CarModelInfo;",
+   "typedef struct { s16 unk_0, unk_2; u32 unk_4, unk_8, unk_C; void *unk_10; u32 unk_18; } Fn80294Entry;",
+   "typedef struct { CarModelInfo *info; CarModel **models; s16 unk_8; } CarLod;",
+   "typedef struct { s16 index; u32 unk_390; CarLod lods[6]; s32 unk_3BC; void *tex[4]; u8 cv; void *unk_3C0[8]; u32 unk_3E0[8]; u32 unk_3A8; f32 unk_3AC; void *unk_400[5]; u32 unk_414[5]; u8 lod_mask; u32 unk_3B0; f32 unk_3B4; s16 kind; s32 limit; void *parts; } Car;",
+   "#define CAR_SELF_SRC(b) (b)",
+   "#define FZGX_FMI_SWAP(c) ((void)0)",
+   "#define FZGX_MMU_ADDR(v) (v)",
+   "#define sprintf(...) ((void)0)"
+  ],
+  "globals": [
+   "void *lbl_1_bss_6D82C; u32 lbl_1_bss_6D834, lbl_1_bss_6D830, lbl_801A6410;",
+   "u8 lbl_1_data_1FFF0[8], lbl_1_data_1FFF8[8], lbl_1_data_205E4[8], lbl_1_data_20530[8], lbl_1_data_2053C[8], lbl_1_data_20548[8], lbl_1_data_20550[8], lbl_1_data_20558[8], lbl_1_data_20568[8], lbl_1_data_20574[8];",
+   "static u8 texture_file[4];"
+  ],
+  "stubs": [
+   "static void fn_1_80294_name(char *buf, s16 id, s32 common) {}",
+   "static void fn_1_80294_parts(Fn80294Entry *entry, Car *car) {}",
+   "static void fn_1_80294_table(CarModelInfo *model) {}",
+   "static f32 fn_1_80294_share(u32 *size) { return 0.0f; }",
+   "void fn_1_12AB38(void *p) {}",
+   "void *fn_1_12AC00(void *name) { return name == (void *)lbl_1_data_205E4 ? (void *)lbl_1_data_205E4 : (void *)texture_file; }",
+   "void *fn_1_12AC28(char *name, void **a, void **b) { return texture_file; }",
+   "static void report(const char *who, void *texture) { if (texture == (void *)texture_file) printf(\"%s: the loaded texture file\\n\", who); else printf(\"%s: texture=%llx\\n\", who, (unsigned long long)(uintptr_t)texture); }",
+   "CarModelInfo *fn_1_12ADA0(char *name, void *texture) { report(\"fn_1_12ADA0\", texture); return NULL; }",
+   "CarModelInfo *fn_1_12ADC8(char *name, void *texture, void **buffer, u32 *size) { report(\"fn_1_12ADC8\", texture); return NULL; }",
+   "u32 fn_80077D40(void *p) { return 0; } u32 fn_80077BD4(void *p) { return 0; }",
+   "void *fn_1_45D0(u32 a, u32 size, void *file, u32 line) { return NULL; }",
+   "void fn_1_12A7C4(char *name, void *car, s32 size) {}"
+  ]
+ },
+ "main": [
+  "    static Car car; static Fn80294Entry entry;",
+  "    entry.unk_2 = 6; entry.unk_4 = 1; entry.unk_8 = (u32)strtoul(argv[1], 0, 0);",
+  "    fn_1_80294(&entry, &car, atoi(argv[2]));",
+  "    printf(\"returned, lod_mask=%d\\n\", car.lod_mask);",
+  "    return 0;"
+ ],
+ "variants": {
+  "preguard": {
+   "strip": [
+    "#ifndef __MWERKS__\\n    texture = NULL;[^\\n]*\\n#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "no-colour-bit",
+   "args": [
+    0,
+    0
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "fn_1_12ADA0: texture=0",
+     "returned, lod_mask=0"
+    ]
+   }
+  },
+  {
+   "name": "no-colour-bit-buffered",
+   "args": [
+    0,
+    1
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "fn_1_12ADC8: texture=0",
+     "returned, lod_mask=0"
+    ]
+   }
+  },
+  {
+   "name": "colour-bit",
+   "args": [
+    "0x10",
+    0
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "fn_1_12ADA0: the loaded texture file"
+    ]
+   }
+  },
+  {
+   "name": "preguard-no-colour-bit",
+   "variant": "preguard",
+   "args": [
+    0,
+    0
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "fn_1_12ADA0: texture=fefefefefefefefe"
+    ]
+   }
+  }
+ ]
+}

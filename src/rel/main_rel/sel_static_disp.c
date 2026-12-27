@@ -6108,6 +6108,12 @@ void fn_1_141754(s32 arg0, s32 arg1) {
     copy9214.w[0] = *lbl_1_rodata_9214;
     copy9214.w[1] = *(u32 *)((u8 *)lbl_1_rodata_9214 + 4);
     copy9214.w[2] = *(u32 *)((u8 *)lbl_1_rodata_9214 + 8);
+#ifndef __MWERKS__
+    /* host only: the three words hold six halfword glyph widths; put each pair back in retail order */
+    for (i = 0; i < 3; i++) {
+        copy9214.w[i] = FZGX_S16_PAIR(copy9214.w[i] >> 16, copy9214.w[i]);
+    }
+#endif
     copy9220.w0 = *(u32 *)(lbl_1_rodata_9220);
     copy9220.w1 = *(u32 *)((u8 *)lbl_1_rodata_9220 + 4);
     copy9220.h = *(u16 *)((u8 *)lbl_1_rodata_9220 + 8);

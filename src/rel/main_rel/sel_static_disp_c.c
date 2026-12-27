@@ -3089,6 +3089,11 @@ void fn_1_14C35C(void) {
             }
         }
         *dst = 0;
+#ifndef __MWERKS__
+        /* the original keeps strlen of the saved name: a two-byte character counts twice and the cursor leaves the
+         * 20 byte name */
+        fn_1_14C35C__lbl_1_bss_8E560__fzgx_offset_4 = ((u32)strlen(fn_1_14C35C__lbl_1_bss_8E570__fzgx_offset_8)) / 2;
+#endif
     }
     if (fn_1_14C35C__lbl_1_bss_8E560__fzgx_offset_4 == 0) {
         fn_1_14C35C__lbl_1_bss_8E570__fzgx_offset_4 = 0;

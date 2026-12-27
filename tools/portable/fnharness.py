@@ -418,7 +418,20 @@ def selftest(root):
             ("fn_1_13ABA8", 7, "the PAL callee draws ids 6,3 for 0x24000000 and 6,20 for the USA word 0x28000000"),
             ("fn_1_581AC", 7, "the host queues the caller's `count` vertices and zeroes the other slots of the line: nothing from behind the 12-vertex array"),
             ("fn_1_12A7C4", 14, "the archive branch copies at most the file's length (real ARC open path, big-endian FST) and zeroes the rest; the DVD branch zeroes past the file's length too"),
-            ("fn_4_AC58", 2, "the JP host draws the guide bar retail JP draws (0x28000000) whatever the controller state")):
+            ("fn_4_AC58", 2, "the JP host draws the guide bar retail JP draws (0x28000000) whatever the controller state"),
+            ("fn_3_BA74", 14, "the emblem projection skips a piece id outside its slot's 25 (an empty slot holds 0)"),
+            ("fn_1_D2404", 6, "a race-order portrait whose place changes right after an update is shown 20 frames later"),
+            ("fn_1_80294", 4, "the car loader hands NULL, not an unset value, to the model loader when no colour bit is set"),
+            ("fn_1_F5458", 4, "the spline reads nothing before its first key (u32 index -1)"),
+            ("fn_1_F326C", 4, "the replay flags of racers 4..29 stay out of the state's four bytes and its buffer pointer"),
+            ("fn_1_14C35C", 5, "the name cursor counts characters, so a full two-byte name stays in its 20 bytes"),
+            ("fn_1_147A04", 3, "the cursor mark behind a full name stays in the host's loc_34"),
+            ("fn_1_141754", 1, "the label draws its six glyph widths in retail order on a little-endian host"),
+            ("fn_1_D4370", 3, "the lightning timer holds before the first series instead of walking past the five flashes"),
+            ("lbl_1_rodata_DCD4", 5, "Story classes 5 to 7 read retail's machine stocks"),
+            ("fn_1_A02F0_wait", 12, "a 100 ms sound wait on the host neither sets the time-out flag nor restarts the sound system"),
+            ("fn_12_3C4A8", 1, "the table-driven YUYV converter writes the planes' bytes in retail order"),
+            ("fn_12_3C8CC", 1, "the second YUYV converter writes the planes' bytes in retail order")):
         fx = FIXTURES / (name + ".json")
         try:
             res = run_spec(load_spec(fx), root)

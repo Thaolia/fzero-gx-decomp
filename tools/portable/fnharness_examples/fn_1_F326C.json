@@ -1,0 +1,142 @@
+{
+ "name": "fn_1_F326C",
+ "about": "Finish flags of a replay recording (replay.c): ReplayState has done[4] at 0x24, and fn_1_F326C (ReplayInfoEncode) writes done[i] for a racer that finishes while it is processed, which is the leader (fn_1_86810 is car_get_rank, 0 = first) or a racer with a controller. A CPU winner can be any of racers 4..29: its flag lands in active[4] (4..19), controller_kinds / wheel_steering (20..27) or the two low bytes of `buffer` (28, 29). The host keeps the flags of racers 4..29 outside the structure and fn_1_F2F84 clears them for each recording. Text: the real fn_1_F2F84 .. fn_1_F326C range. Each run records one race per winner w (ranks are a permutation with w first, racers 0..3 hold the controllers, only w has the finish flag, two frames), the recording buffer on a 64 KiB boundary (OSAlloc aligns to 32 bytes, so a zero low byte is reachable). `recorded` counts the winners with exactly one finish event, `touched` the winners after which 0x28..0x3F changed, `moved` those after which `buffer` changed, `bad` the events given a wrong buffer. `stale`: the words a playback leaves in active[] (fn_1_F38C0 sets them to 1) and non-zero controller kinds are there before the race. `rerecord`: the same winner in two successive recordings. On the console the same aliasing exists (racers 4..27 are flagged or skipped through those bytes): the fix departs from it. Old text (--rev HEAD): all four runs fail. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "replay",
+   "file": "src/rel/main_rel/replay.c",
+   "start": "^/\\* fzgx:begin fn_1_F2F84 \\*/$",
+   "end": "^/\\* fzgx:end fn_1_F326C \\*/$"
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fno-aggressive-loop-optimizations",
+  "-fsigned-char"
+ ],
+ "prelude": {
+  "includes": [
+   "stddef.h",
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int32_t s32; typedef signed char s8; typedef int16_t s16; typedef float f32; typedef uintptr_t uptr;",
+   "#define CHECK_SIZE_FIXED(T, n) _Static_assert(sizeof(T) == (n), \"size\")",
+   "#define CHECK_OFFSET_FIXED(T, m, n) _Static_assert(offsetof(T, m) == (n), \"offset\")",
+   "#define FZGX_FMADDS(a, b, c) ((a) * (b) + (c))",
+   "typedef struct { u8 pad_0[0x98]; u32 unk_98; u32 unk_9C; s8 unk_A0; u8 pad_A1; s8 unk_A2; } Obj_1_bss_7EFD8_At40;",
+   "typedef struct { u32 unk_0, unk_4, unk_8, unk_C, unk_10, unk_14; u8 unk_18, unk_19, unk_1A, unk_1B, unk_1C, unk_1D, unk_1E, unk_1F, unk_20, unk_21, unk_22, unk_23, unk_24, unk_25, unk_26, unk_27; u32 unk_28; u8 pad_2C[0xC]; u8 unk_38; u8 pad_39[3]; u8 unk_3C; u8 pad_3D[3]; Obj_1_bss_7EFD8_At40 *unk_40; } Obj_1_bss_7EFD8;",
+   "_Static_assert(offsetof(Obj_1_bss_7EFD8, unk_40) == 0x40, \"buffer\");",
+   "typedef struct { u8 unk_8, unk_9; u8 unk_E[30]; } Obj3C30;"
+  ],
+  "globals": [
+   "Obj_1_bss_7EFD8 lbl_1_bss_7EFD8; u8 lbl_1_bss_7EFD4; u16 lbl_1_bss_7F01C;",
+   "static int g_winner, g_events[30], g_bad_buffer; static void *g_buffer; static int run_scenario(const char *which);"
+  ],
+  "stubs": [
+   "void fn_1_3EF14(Obj3C30 *o) { memset(o, 0, sizeof *o); o->unk_8 = 4; o->unk_9 = 30; }",
+   "u8 fn_1_86624(void) { return 30; } u8 fn_1_86810(s32 i) { return (i - g_winner + 30) % 30; } u8 fn_1_86678(int i) { return i < 4 ? i : 0xFF; }",
+   "u32 fn_1_864E8(int i) { return i == g_winner ? 0x10000 : 0; }",
+   "u32 fn_1_C39FC(void) { return 0; } u32 lbl_801A63C0; s16 fn_1_3F0C8(void) { return 0; } void fn_1_862D4(int i, void *p) { memset(p, 0, 12); } f32 fn_1_8CAF4(u32 a, s32 b) { return 100.0f; }",
+   "u8 fn_1_3F23C(u8 i) { return 0; } u8 fn_1_3F250(u8 i) { return 1; } u8 fn_1_3F264(u8 i) { return 50; }",
+   "void fn_80008BEC(u8 *p, int v, u32 n) { memset(p, v, n); }"
+  ]
+ },
+ "main": [
+  "    return run_scenario(argv[1]);",
+  "}",
+  "void fn_1_F3574(ReplayState_F3574 *state, u8 index, u8 value, u8 kind, u8 result) { g_bad_buffer += (void *)state->buffer != g_buffer; if (kind == 6) g_events[index]++; }",
+  "static int race(int winner, int stale) {",
+  "    u8 *bytes = (u8 *)&lbl_1_bss_7EFD8;",
+  "    memset(&lbl_1_bss_7EFD8, 0, sizeof lbl_1_bss_7EFD8);",
+  "    memset(g_buffer, 0, 0x20000);",
+  "    lbl_1_bss_7EFD8.unk_40 = g_buffer;",
+  "    g_winner = winner;",
+  "    fn_1_F2F84();",
+  "    if (stale) {",
+  "        u32 one = 1;",
+  "        for (int k = 0; k < 4; k++) { memcpy(bytes + 0x28 + 4 * k, &one, 4); bytes[0x38 + k] = 1; }",
+  "    }",
+  "    memset(g_events, 0, sizeof g_events);",
+  "    fn_1_F326C((ReplayState_F3574 *)&lbl_1_bss_7EFD8);",
+  "    fn_1_F326C((ReplayState_F3574 *)&lbl_1_bss_7EFD8);",
+  "    return g_events[winner] == 1;",
+  "}",
+  "static int run_scenario(const char *which) {",
+  "    u8 *bytes = (u8 *)&lbl_1_bss_7EFD8;",
+  "    int stale = strcmp(which, \"stale\") == 0, twice = strcmp(which, \"rerecord\") == 0;",
+  "    int first = strcmp(which, \"finish28\") == 0 || stale ? 4 : 28, last = strcmp(which, \"finish28\") == 0 ? 27 : 29;",
+  "    int winners = 0, recorded = 0, touched = 0, moved = 0;",
+  "    g_buffer = aligned_alloc(0x10000, 0x20000);",
+  "    lbl_1_bss_7EFD4 = 1; /* the `active` bit of the host's ReplayFlags_F326C */",
+  "    if (twice) { first = 4; last = 29; }",
+  "    for (int w = first; w <= last; w++) {",
+  "        int ok = race(w, stale);",
+  "        if (twice) ok = race(w, 0) && ok;",
+  "        u8 expect[0x18] = {0};",
+  "        if (stale) { u32 one = 1; for (int k = 0; k < 4; k++) { memcpy(expect + 4 * k, &one, 4); expect[0x10 + k] = 1; } }",
+  "        winners++; recorded += ok;",
+  "        touched += memcmp(bytes + 0x28, expect, 0x18) != 0;",
+  "        moved += (void *)lbl_1_bss_7EFD8.unk_40 != g_buffer;",
+  "    }",
+  "    printf(\"winners=%d recorded=%d touched=%d moved=%d bad=%d\\n\", winners, recorded, touched, moved, g_bad_buffer);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "winner-4-to-27",
+   "args": [
+    "finish28"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "winners=24 recorded=24 touched=0 moved=0 bad=0"
+    ]
+   }
+  },
+  {
+   "name": "winner-28-29",
+   "args": [
+    "buffer"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "winners=2 recorded=2 touched=0 moved=0 bad=0"
+    ]
+   }
+  },
+  {
+   "name": "stale",
+   "args": [
+    "stale"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "winners=26 recorded=26 touched=0 moved=0 bad=0"
+    ]
+   }
+  },
+  {
+   "name": "rerecord",
+   "args": [
+    "rerecord"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "winners=26 recorded=26 touched=0 moved=0 bad=0"
+    ]
+   }
+  }
+ ]
+}

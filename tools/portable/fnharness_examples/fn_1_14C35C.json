@@ -1,0 +1,187 @@
+{
+ "name": "fn_1_14C35C",
+ "about": "Name entry cursor (sel_static_disp_c.c): outside Japanese, fn_1_14C35C takes the cursor from strlen of the saved name (memcard name, lbl_1_bss_718E0 + 0x5522), which counts bytes. Outside Japanese the title and option screens narrow an entered name to one byte per character, so two-byte names come from a save made under Japanese, or from the four katakana the title screen stores for an empty name. A full two-byte name of 8 gives cursor 16 (6 characters give 12) and the next frame of fn_1_14CAC8 writes at name + cursor * 2, past the 20 byte buffer; the katakana default gives cursor 8 (END preselected, four characters). The host recounts characters after the widening. Text: the real fn_1_14C35C_wide + fn_1_14C35C and fn_1_14CAC8 (variant `pair` cuts the scaffolding between them); one load then one idle frame of the update. `outside` counts the guard bytes written after the object's last member (0x8E598 on, past the 20 byte name at 0x8E578); `rank` is the int at name + 0x18, which a cursor of 12 overwrites before strncpy uses it as a ranking index. The console has the retail cursor, so what it shows differs. Old text (--rev HEAD): the two-byte runs fail. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "entry",
+   "file": "src/rel/main_rel/sel_static_disp_c.c",
+   "start": "^static inline char \\*fn_1_14C35C_wide\\(u8 c\\) \\{$",
+   "end": "^/\\* fzgx:end fn_1_14CAC8 \\*/$"
+  }
+ ],
+ "variants": {
+  "pair": {
+   "strip": [
+    "^/\\* fzgx:end fn_1_14C35C \\*/$.*(?=^void fn_1_14CAC8\\(void\\) \\{)"
+   ]
+  }
+ },
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fno-aggressive-loop-optimizations",
+  "-fsigned-char",
+  "-fno-toplevel-reorder"
+ ],
+ "prelude": {
+  "includes": [
+   "stddef.h",
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int32_t s32; typedef uintptr_t uptr;",
+   "#define VERSION_JPN 2\n#define VERSION 1",
+   "#define __rlwinm(w, sh, mb, me) ((((u32)(w) << (sh)) | ((u32)(w) >> ((32 - (sh)) & 31))) & 1)\n#define PAD_BIT(word, n) __rlwinm((word), (32 - (n)) & 31, 31, 31)",
+   "typedef struct { char *unk_0; s32 unk_4; } fn_1_14C35C_Entry;",
+   "typedef struct { fn_1_14C35C_Entry unk_0[4]; } fn_1_14C35C_Table;",
+   "typedef fn_1_14C35C_Entry fn_1_14CAC8_Page;",
+   "typedef struct { u32 unk_8; u16 unk_10; u16 unk_12; } Pad_9F8;",
+   "static struct Bss8E518 { u32 unk_8E518; u8 pad[0x44]; u32 unk_8E560; s32 unk_8E564; char *unk_8E568; s32 unk_8E56C; union { u8 b[0x24]; s32 w[9]; } unk_8E570; u8 unk_8E594; u8 guard[0x80]; } lbl_1_bss_8E518;",
+   "#define unk_8E570_(off) (lbl_1_bss_8E518.unk_8E570.b + (off))"
+  ],
+  "globals": [
+   "static u8 lbl_1_bss_718E0[0x8000]; static s32 lbl_801A66B4, lbl_1_bss_3C04; static Pad_9F8 lbl_1_bss_9F8[4]; static u8 g_rank[0x400]; static u8 *lbl_1_bss_25CD0[1] = {g_rank};",
+   "static char lbl_1_data_42E78[60] = \"\\202`\\202a\\202b\\202c\\202d\\202e\\202f\\202g\\202h\\202i\\202j\\202k\\202l\\202m\\202n\\202o\\202p\\202q\\202r\\202s\\202t\\202u\\202v\\202w\\202x\\202y\\201\\347\\201\\350\";",
+   "static char g_page[] = \"\\202\\240\\202\\242\\202\\244\";",
+   "static u8 g_upper[29] = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ  \", g_none29[29], g_none33[33], g_none13[13];",
+   "static fn_1_14C35C_Table g_table = {{{g_page, 3}}}; static s32 g_pages = 4;",
+   "typedef char name20_t[20];",
+   "#define lbl_1_bss_8E570_at(T, off) (*(T *)(lbl_1_bss_8E518.unk_8E570.b + (off)))",
+   "#define fn_1_14C35C__lbl_1_bss_8E560__fzgx_offset_4 lbl_1_bss_8E518.unk_8E564",
+   "#define fn_1_14C35C__lbl_1_bss_8E560__fzgx_offset_8 lbl_1_bss_8E518.unk_8E568",
+   "#define fn_1_14C35C__lbl_1_bss_8E560__fzgx_offset_C lbl_1_bss_8E518.unk_8E56C",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_bss_8E570 lbl_1_bss_8E570_at(s32, 0)",
+   "#define fn_1_14C35C__lbl_1_bss_8E570__fzgx_offset_4 lbl_1_bss_8E570_at(s32, 4)",
+   "#define fn_1_14C35C__lbl_1_bss_8E570__fzgx_offset_8 lbl_1_bss_8E570_at(name20_t, 8)",
+   "#define fn_1_14C35C__lbl_1_bss_8E570__fzgx_offset_1C lbl_1_bss_8E570_at(s32, 0x1C)",
+   "#define fn_1_14C35C__lbl_1_bss_8E570__fzgx_offset_20 lbl_1_bss_8E570_at(s32, 0x20)",
+   "#define fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_4 lbl_1_bss_8E518.unk_8E564",
+   "#define fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_8 lbl_1_bss_8E518.unk_8E568",
+   "#define fn_1_14C7F4__lbl_1_bss_8E560__fzgx_offset_C lbl_1_bss_8E518.unk_8E56C",
+   "#define fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E570 lbl_1_bss_8E570_at(s32, 0)",
+   "#define fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_4 lbl_1_bss_8E570_at(s32, 4)",
+   "#define fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_8 lbl_1_bss_8E570_at(name20_t, 8)",
+   "#define fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_1C lbl_1_bss_8E570_at(s32, 0x1C)",
+   "#define fn_1_14C7F4__lbl_1_bss_8E570__fzgx_offset_20 lbl_1_bss_8E570_at(s32, 0x20)",
+   "#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_90 g_table",
+   "#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_B4 g_table",
+   "#define fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_90 g_table.unk_0",
+   "#define fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B4 g_table.unk_0",
+   "#define fn_1_14C7F4__lbl_1_data_42F34__fzgx_offset_B0 g_pages",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_data_42E78 (*(u16 (*)[30])lbl_1_data_42E78)",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_data_42EB4 (*(u16 (*)[30])lbl_1_data_42E78)",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_data_42EF0 (*(u16 (*)[34])lbl_1_data_42E78)",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_data_42F34 (*(u16 (*)[14])lbl_1_data_42E78)",
+   "#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_1C g_upper",
+   "#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_3C g_none29",
+   "#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_5C g_none33",
+   "#define fn_1_14C35C__lbl_1_data_42F34__fzgx_offset_80 g_none13",
+   "static u8 g_u8[4]; static s32 g_s32[8];",
+   "#define fn_1_14C35C__lbl_1_bss_8E554__fzgx_offset_4 g_s32[0]",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_bss_8E559 g_u8[0]",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_bss_8E520 g_u8[1]",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_bss_8E548 g_s32[1]",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_bss_8E538 g_s32[2]",
+   "#define fn_1_14C35C__fzgx_obj_lbl_1_bss_8E530 g_s32[3]",
+   "#define fn_1_14C7F4__fzgx_obj_lbl_1_bss_8E594 lbl_1_bss_8E518.unk_8E594",
+   "static const char fn_1_14C7F4__fzgx_pool_rodata_160[12] = \"\\203G\\203t\\203[\\203\\215\"; static const char fn_1_14C7F4__fzgx_pool_rodata_16C[16] = \"\\202e\\201|\\202y\\202d\\202q\\202n\";"
+  ],
+  "stubs": [
+   "static void fn_1_1556B4(int a, int b) {} static int fn_1_155F7C(void) { return 1; } static int fn_1_155F8C(void) { return 2; } static void fn_1_155FB4(const char *n) {}",
+   "static void fn_1_A2DC4(u32 id) {} static void fn_1_14CEB8(u8 *n) {} static void OSReport(const char *f, ...) {}"
+  ]
+ },
+ "main": [
+  "    char *saved = (char *)&lbl_1_bss_718E0[0x5522];",
+  "    lbl_801A66B4 = atoi(argv[1]);",
+  "    for (const char *h = argv[2]; *h; h += 2) { unsigned b; sscanf(h, \"%2x\", &b); *saved++ = (char)b; }",
+  "    memset(lbl_1_bss_8E518.guard, 0xA5, sizeof lbl_1_bss_8E518.guard);",
+  "    fn_1_14C35C();",
+  "    int cursor = lbl_1_bss_8E518.unk_8E564;",
+  "    printf(\"loaded cursor=%d\\n\", cursor); fflush(stdout);",
+  "    lbl_1_bss_8E518.unk_8E570.w[8] = 2; /* the rank fn_1_155F8C gave, at name + 0x18 */",
+  "    fn_1_14CAC8();",
+  "    int outside = 0;",
+  "    for (u32 k = 0; k < sizeof lbl_1_bss_8E518.guard; k++) outside += lbl_1_bss_8E518.guard[k] != 0xA5;",
+  "    printf(\"cursor=%d end=%d name=%d rank=%d outside=%d\\n\", cursor, lbl_1_bss_8E518.unk_8E594, (int)strlen(lbl_1_bss_8E570_at(name20_t, 8)), (int)lbl_1_bss_8E570_at(s32, 0x20), outside);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "english-eight-wide",
+   "variant": "pair",
+   "args": [
+    "0",
+    "82608261826282638264826582668267"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "cursor=8 end=1 name=18 rank=2 outside=0"
+    ]
+   }
+  },
+  {
+   "name": "english-six-wide",
+   "variant": "pair",
+   "args": [
+    "0",
+    "8265817c827982648271826e"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "cursor=6 end=0 name=14 rank=2 outside=0"
+    ]
+   }
+  },
+  {
+   "name": "english-default-katakana",
+   "variant": "pair",
+   "args": [
+    "0",
+    "83478374835b838d"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "cursor=4 end=0 name=10 rank=2 outside=0"
+    ]
+   }
+  },
+  {
+   "name": "english-ascii",
+   "variant": "pair",
+   "args": [
+    "0",
+    "41424344"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "cursor=4 end=0 name=10 rank=2 outside=0"
+    ]
+   }
+  },
+  {
+   "name": "japanese-eight-wide",
+   "variant": "pair",
+   "args": [
+    "5",
+    "82608261826282638264826582668267"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "cursor=8 end=1 name=18 rank=2 outside=0"
+    ]
+   }
+  }
+ ]
+}

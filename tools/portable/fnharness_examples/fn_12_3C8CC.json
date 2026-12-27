@@ -1,0 +1,71 @@
+{
+ "name": "fn_12_3C8CC",
+ "about": "CFT Ycc420 planar -> YUYV without tables, on a little-endian host: plane words are loaded and the packed words stored as retail bytes (reference per byte: Y0 Cb Y1 Cr). The host pack macros sit outside the extracted function, so `types` holds a copy of them (keep it equal to the file's #else block). Not executed on hardware; which output mode the game selects is not established.",
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-Iinclude"
+ ],
+ "targets": [
+  {
+   "label": "all",
+   "file": "src/rel/movie_module/cftyp422_ppc.c",
+   "start": "^void fn_12_3C8CC\\(",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [
+   "#include \"types.h\"",
+   "#include \"fzgx_endian.h\"",
+   "typedef struct CFTYcc420Planar { const u8 *y; const u8 *cb; const u8 *cr; s32 y_stride; s32 cb_stride; s32 cr_stride; } CFTYcc420Planar;",
+   "typedef struct CFTYcc422Output { u8 *data; u32 width; u32 height; u32 buffer_width; u32 line_step; s32 reserved_14; u32 buffer_height; } CFTYcc422Output;",
+   "#define CFT_CACHE_TOUCH(base, offset) __builtin_prefetch((const u8 *)(base) + (offset))",
+   "#define CFT_YUYV_ROTL(x, n) (((u32)(x) << (n)) | ((u32)(x) >> ((32 - (n)) & 31)))",
+   "#define CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, cb_rotate, cr_rotate, high_rotate, low_rotate) do { (row0) = (CFT_YUYV_ROTL(cb, cb_rotate) & 0x00FF0000) | (CFT_YUYV_ROTL(cr, cr_rotate) & 0x000000FF); (row1) = (row0); (row0) |= (CFT_YUYV_ROTL(y0, high_rotate) & 0xFF000000) | (CFT_YUYV_ROTL(y0, low_rotate) & 0x0000FF00); (row1) |= (CFT_YUYV_ROTL(y1, high_rotate) & 0xFF000000) | (CFT_YUYV_ROTL(y1, low_rotate) & 0x0000FF00); } while (0)",
+   "#define CFT_YUYV_PACK_C0_Y01(row0, row1, cb, cr, y0, y1) CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, 24, 8, 0, 24)",
+   "#define CFT_YUYV_PACK_C1_Y23(row0, row1, cb, cr, y0, y1) CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, 0, 16, 16, 8)",
+   "#define CFT_YUYV_PACK_C2_Y01(row0, row1, cb, cr, y0, y1) CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, 8, 24, 0, 24)",
+   "#define CFT_YUYV_PACK_C3_Y23(row0, row1, cb, cr, y0, y1) CFT_YUYV_PACK(row0, row1, cb, cr, y0, y1, 16, 0, 16, 8)"
+  ]
+ },
+ "main": [
+  "    static u8 y[4 * 32 + 64] __attribute__((aligned(8))), cb[2 * 16 + 64] __attribute__((aligned(8))), cr[2 * 16 + 64] __attribute__((aligned(8)));",
+  "    static u8 out[4 * 64] __attribute__((aligned(32))), want[4 * 64];",
+  "    CFTYcc420Planar src = {y, cb, cr, 32, 16, 16};",
+  "    CFTYcc422Output dst = {out, 32, 4, 32, 1, 0, 4};",
+  "    int r, p, i;",
+  "    for (i = 0; i < 4 * 32; i++) y[i] = (u8)(i + 1);",
+  "    for (i = 0; i < 2 * 16; i++) { cb[i] = (u8)(0x90 + i); cr[i] = (u8)(0xC0 + i); }",
+  "    for (r = 0; r < 4; r++) for (p = 0; p < 16; p++) {",
+  "        u8 *w = want + r * 64 + p * 4;",
+  "        w[0] = y[r * 32 + 2 * p]; w[1] = cb[r / 2 * 16 + p]; w[2] = y[r * 32 + 2 * p + 1]; w[3] = cr[r / 2 * 16 + p];",
+  "    }",
+  "    fn_12_3C8CC(&src, &dst);",
+  "    for (i = 0; i < 4 * 64; i++) if (out[i] != want[i]) {",
+  "        printf(\"byte %d: got %02X %02X %02X %02X want %02X %02X %02X %02X\\n\", i, out[i & ~3], out[(i & ~3) + 1], out[(i & ~3) + 2], out[(i & ~3) + 3],",
+  "               want[i & ~3], want[(i & ~3) + 1], want[(i & ~3) + 2], want[(i & ~3) + 3]);",
+  "        return 1;",
+  "    }",
+  "    printf(\"256 bytes match\\n\");",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "frame 32x4",
+   "expect": {
+    "stdout": [
+     "256 bytes match"
+    ]
+   }
+  }
+ ]
+}

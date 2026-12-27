@@ -66,6 +66,11 @@ __declspec(section ".rodata") const u16 lbl_1_rodata_DBE4[4][5][6] __attribute__
 #pragma explicit_zero_data on
 __declspec(section ".rodata") const u16 lbl_1_rodata_DCD4[] __attribute__((aligned(4))) = {
     0x0005U, 0x0004U, 0x0003U, 0x0001U
+#ifndef __MWERKS__
+    /* Story is classes 5 to 7: retail reads on into lbl_1_rodata_DCDC, which follows at +8. The host does not
+       place the two together, so the four entries for classes 4 to 7 are its first four values. */
+    , 0x000AU, 0x000BU, 0x0010U, 0x0011U
+#endif
 };
 #pragma explicit_zero_data reset
 

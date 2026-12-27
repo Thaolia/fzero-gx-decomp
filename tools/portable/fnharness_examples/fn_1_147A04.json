@@ -1,0 +1,110 @@
+{
+ "name": "fn_1_147A04",
+ "about": "Result list row (sel_static_disp_b.c, the PAL port's arm definition): the name is copied into loc_34[17] (16 bytes + NUL) and, on the row being entered with the cursor on END (lbl_1_bss_8E594), the two-byte cursor mark is appended with strncpy(.., 3). With eight two-byte characters that writes loc_34[16..18], two bytes past the buffer. The host declares loc_34[20]. Built with AddressSanitizer; a report prints `asan <kind> size <n>` to stdout. `drawn` is the length of the string given to the font. Old text (--rev HEAD): the eight-character run fails. Not executed on hardware.",
+ "targets": [
+  {
+   "label": "row",
+   "file": "src/rel/main_rel/sel_static_disp_b.c",
+   "marker": "fn_1_147A04"
+  }
+ ],
+ "cflags": [
+  "-O0",
+  "-g",
+  "-w",
+  "-std=gnu11",
+  "-fsigned-char",
+  "-fsanitize=address",
+  "-DVERSION_GFZP01"
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int32_t s32; typedef int16_t s16; typedef float f32; typedef int BOOL;",
+   "#define TRUE 1\n#define FALSE 0\n#define VERSION_JPN 2\n#define VERSION 1\n#define FZGX_F2S32(x) ((s32)(x))\n#define FONT_COLOR_BYTES(c) 0",
+   "typedef struct { u8 r, g, b, a; } Color_144F40;",
+   "typedef struct { s32 unk_20; u32 unk_24; char unk_28[0x20]; const char *unk_2C; s32 unk_4C; s32 unk_64, unk_68, unk_74; f32 unk_78; } fn_1_147A04_Obj;",
+   "typedef struct { u8 unk_8, unk_9; } Obj3C30_view;"
+  ],
+  "globals": [
+   "static u8 lbl_1_bss_8E51D, lbl_1_bss_8E594, lbl_1_bss_8E52C; static s32 lbl_1_bss_8E570, lbl_801A66A4; static s32 lbl_801A66B4; static Obj3C30_view lbl_1_bss_3C30; static const char *lbl_1_data_212A8[1];",
+   "static int g_drawn = -1; static char g_tail[3];"
+  ],
+  "stubs": [
+   "const char *__asan_get_report_description(void); size_t __asan_get_report_access_size(void); void __asan_on_error(void) { printf(\"asan %s size %zu\\n\", __asan_get_report_description(), __asan_get_report_access_size()); fflush(stdout); }",
+   "void fn_1_49410() {} void fn_1_49738() {} void fn_1_49748() {} void fn_1_495C8() {} void fn_1_496FC() {} void fn_1_4955C() {} void fn_1_4954C() {} void fn_1_49514() {} void fn_1_49528() {} void fn_1_495B0() {} void fn_1_49590() {} void fn_1_53C9C() {} void fn_1_53B14() {} void fn_1_494DC() {} void fn_1_4962C() {} void fn_1_4966C() {} void fn_1_4CE48() {} void fn_1_149B64() {} void fn_1_149B24() {}",
+   "f32 fn_1_4B068() { return 0; } f32 fn_1_4B090() { return 0; } f32 lbl_8006D188() { return 0; } u32 fn_1_155F8C() { return 3; } s32 fn_1_155F7C() { return 0; } s32 fn_1_12C930() { return 0; } s32 fn_8006FC1C() { return 0; }",
+   "void fn_1_4A0D8(const char *s) { if (g_drawn < 0) { g_drawn = strlen(s); if (g_drawn >= 2) memcpy(g_tail, s + g_drawn - 2, 2); } }"
+  ]
+ },
+ "main": [
+  "    static fn_1_147A04_Obj row;",
+  "    char *p = row.unk_28;",
+  "    for (const char *h = argv[1]; *h; h += 2) { unsigned b; sscanf(h, \"%2x\", &b); *p++ = (char)b; }",
+  "    row.unk_20 = 3;",
+  "    lbl_1_bss_8E51D = 6;",
+  "    lbl_1_bss_8E594 = atoi(argv[2]);",
+  "    lbl_801A66A4 = atoi(argv[3]);",
+  "    fn_1_147A04(6, &row);",
+  "    printf(\"drawn=%d mark=%d\\n\", g_drawn, memcmp(g_tail, \"\\201\\350\", 2) == 0);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "full-name-cursor-on-end",
+   "args": [
+    "82608261826282638264826582668267",
+    "1",
+    "30"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "drawn=18 mark=1"
+    ],
+    "stdout_absent": [
+     "asan "
+    ]
+   }
+  },
+  {
+   "name": "seven-characters",
+   "args": [
+    "8260826182628263826482658266",
+    "1",
+    "30"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "drawn=16 mark=1"
+    ],
+    "stdout_absent": [
+     "asan "
+    ]
+   }
+  },
+  {
+   "name": "full-name-blink-off",
+   "args": [
+    "82608261826282638264826582668267",
+    "1",
+    "5"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "drawn=16 mark=0"
+    ],
+    "stdout_absent": [
+     "asan "
+    ]
+   }
+  }
+ ]
+}

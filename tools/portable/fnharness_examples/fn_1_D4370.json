@@ -1,0 +1,43 @@
+{
+ "name": "fn_1_D4370",
+ "about": "Lightning stage flashes before the first series: the stage work is zeroed, so pause and count are 0 until fn_1_D4360 writes pause = 200. Retail then advances the flash index one per update, past the five entries of arrC/arr20; the host-only guard holds the timer instead. `normal` checks that a series started by the pause still runs through its flashes. Not executed on hardware; that the update runs before the start in the game is not checked here.",
+ "targets": [
+  {"label": "all", "file": "src/rel/main_rel/mdlload.c", "marker": "fn_1_D4370"}
+ ],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "string.h"],
+  "types": ["typedef int32_t s32; typedef uint32_t u32; typedef uint8_t u8; typedef float f32;"],
+  "globals": ["u32 lbl_801A63C0 = 1;", "static u32 work[0x10000 / 4];"],
+  "stubs": [
+   "u32 fn_1_539CC(u32 *a, u32 *b, f32 t) { (void)b; (void)t; return *a; }",
+   "void fn_1_9A7A8(u32 *color) { (void)color; }"
+  ]
+ },
+ "main": [
+  "    u8 *base = (u8 *)work;",
+  "    s32 *index = (s32 *)(base + 0xC044), *count = (s32 *)(base + 0xC048), *pause = (s32 *)(base + 0xC074);",
+  "    f32 *level = (f32 *)(base + 0xC040);",
+  "    int i, max_index = 0, past = 0, series = 0, bad = 0;",
+  "    if (!strcmp(argv[1], \"prestart\")) {",
+  "        for (i = 0; i < 600; i++) { fn_1_D4370(work); if (*index > max_index) max_index = *index; past += *index >= 5; }",
+  "        printf(\"max_index=%d past_flashes=%d level=%.3f\\n\", max_index, past, *level);",
+  "        return 0;",
+  "    }",
+  "    if (!strcmp(argv[1], \"then_start\")) { for (i = 0; i < 3; i++) fn_1_D4370(work); }",
+  "    *pause = 200;",
+  "    for (i = 0; i < 2000; i++) {",
+  "        int was = *pause;",
+  "        fn_1_D4370(work);",
+  "        if (was == 1) series++;",
+  "        if (*count && (*index < 0 || *index >= *count)) bad++;",
+  "        if (*level < 0.0f || *level > 1.0f) bad++;",
+  "    }",
+  "    printf(\"series=%d bad=%d\\n\", series > 1, bad);",
+  "    return 0;"
+ ],
+ "runs": [
+  {"name": "prestart", "args": ["prestart"], "expect": {"stdout": ["max_index=0 past_flashes=0 level=0.000"]}},
+  {"name": "normal", "args": ["normal"], "expect": {"stdout": ["series=1 bad=0"]}},
+  {"name": "then_start", "args": ["then_start"], "expect": {"stdout": ["series=1 bad=0"]}}
+ ]
+}

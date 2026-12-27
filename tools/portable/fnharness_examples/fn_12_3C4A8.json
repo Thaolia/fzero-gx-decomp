@@ -1,0 +1,39 @@
+{
+ "name": "fn_12_3C4A8",
+ "about": "CFT Ycc420 planar -> YUYV through lookup tables, on a little-endian host. Planes are byte streams in retail order (the sibling fn_12_3C17C already loads them with FZGX_BE32_WORD); the tables hold numbers built by fn_12_3D968 (luma << 24, luma << 8, Cb << 16, Cr), so the output word is retail's and must be stored as retail's bytes. Reference per byte: Y0 Cb Y1 Cr, two luma rows per chroma row. Identity tables, a 32x4 frame. The text starts at the includes so that the file's host macros are the ones tested. Not executed on hardware; which output mode the game selects is not established.",
+ "cflags": ["-O2", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-fsigned-char", "-Iinclude"],
+ "targets": [
+  {"label": "all", "file": "src/rel/movie_module/cftyp422_ppc.c", "start": "^#include \"types.h\"$", "end": "^/\\* --- rel/movie_module/fn_12_3C8CC.c --- \\*/$"}
+ ],
+ "prelude": {
+  "includes": ["stdio.h", "string.h"],
+  "types": ["#define __declspec(x)"],
+  "stubs": ["float fmaf(float a, float b, float c) { return a * b + c; }"]
+ },
+ "main": [
+  "    static u8 y[4 * 32 + 64] __attribute__((aligned(8))), cb[2 * 16 + 64] __attribute__((aligned(8))), cr[2 * 16 + 64] __attribute__((aligned(8)));",
+  "    static u8 out[4 * 64] __attribute__((aligned(32))), want[4 * 64];",
+  "    static u32 tbl[4 * 256];",
+  "    CFTYcc420Planar src = {y, cb, cr, 32, 16, 16};",
+  "    CFTYcc422Output dst = {out, 32, 4, 32, 1, 0, 4};",
+  "    int r, p, i;",
+  "    for (i = 0; i < 4 * 32; i++) y[i] = (u8)(i + 1);",
+  "    for (i = 0; i < 2 * 16; i++) { cb[i] = (u8)(0x90 + i); cr[i] = (u8)(0xC0 + i); }",
+  "    for (i = 0; i < 256; i++) { tbl[i] = (u32)i << 24; tbl[256 + i] = (u32)i << 8; tbl[512 + i] = (u32)i << 16; tbl[768 + i] = (u32)i; }",
+  "    for (r = 0; r < 4; r++) for (p = 0; p < 16; p++) {",
+  "        u8 *w = want + r * 64 + p * 4;",
+  "        w[0] = y[r * 32 + 2 * p]; w[1] = cb[r / 2 * 16 + p]; w[2] = y[r * 32 + 2 * p + 1]; w[3] = cr[r / 2 * 16 + p];",
+  "    }",
+  "    fn_12_3C4A8(&src, &dst, tbl);",
+  "    for (i = 0; i < 4 * 64; i++) if (out[i] != want[i]) {",
+  "        printf(\"byte %d: got %02X %02X %02X %02X want %02X %02X %02X %02X\\n\", i, out[i & ~3], out[(i & ~3) + 1], out[(i & ~3) + 2], out[(i & ~3) + 3],",
+  "               want[i & ~3], want[(i & ~3) + 1], want[(i & ~3) + 2], want[(i & ~3) + 3]);",
+  "        return 1;",
+  "    }",
+  "    printf(\"256 bytes match\\n\");",
+  "    return 0;"
+ ],
+ "runs": [
+  {"name": "frame 32x4", "expect": {"stdout": ["256 bytes match"]}}
+ ]
+}

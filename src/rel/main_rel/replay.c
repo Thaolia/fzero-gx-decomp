@@ -495,6 +495,12 @@ extern u8 fn_1_3F264(u8);
 extern u8 fn_1_86810(s32);
 extern void fn_80008BEC(u8 *, int, u32);
 
+#ifndef __MWERKS__
+/* The state has done[4], but fn_1_F326C can flag any of the 30 racers: in the original, racers 4..29 land in active[],
+ * controller_kinds, wheel_steering and `buffer`. The host keeps their flags apart. */
+static u8 replay_done_host[30];
+#endif
+
 /* WARNING: compiler-diff device, not original code */
 #pragma opt_dead_assignments off
 void fn_1_F2F84(void) {
@@ -545,6 +551,9 @@ void fn_1_F2F84(void) {
     lbl_1_bss_7EFD8.unk_1F = 0;
     lbl_1_bss_7EFD8.unk_23 = 0;
     lbl_1_bss_7EFD8.unk_27 = 0;
+#ifndef __MWERKS__
+    fn_80008BEC(replay_done_host, 0, sizeof(replay_done_host));
+#endif
     p_lbl_1_bss_7EFD8->unk_40->unk_98 = fn_1_C39FC();
     p_lbl_1_bss_7EFD8->unk_40->unk_9C = lbl_801A63C0;
     v17.value = 0;
@@ -584,6 +593,12 @@ typedef float f32;
 
 extern u8 lbl_1_bss_7EFD4;
 
+#ifdef __MWERKS__
+#define REPLAY_DONE(state, i) (state)->done[i]
+#else
+/* racers 0..3 keep the state's bytes, which fn_1_F37F4 reads too */
+#define REPLAY_DONE(state, i) (*((i) < 4 ? &(state)->done[i] : &replay_done_host[i]))
+#endif
 
 typedef struct {
 u32 x;
@@ -733,7 +748,7 @@ return;
 count = fn_1_86624();
 for (i = 0; i < count; i++) {
 value = fn_1_86810(i);
-if (state->done[i] != 0) {
+if (REPLAY_DONE(state, i) != 0) {
 continue;
 }
 buttons = fn_1_864E8(i);
@@ -749,7 +764,7 @@ if (!active) {
 continue;
 }
 if (buttons & 0x10000) {
-state->done[i] = 1;
+REPLAY_DONE(state, i) = 1;
 fn_1_F3574(state, i, i, 6, value);
 } else if (buttons & 0x40000) {
 fn_1_F3574(state, i, i, 7, value);

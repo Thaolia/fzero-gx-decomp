@@ -1,0 +1,106 @@
+{
+ "name": "fn_1_F5458",
+ "about": "Before the first key the search leaves the u32 index at 0xFFFFFFFF and `samples[index]` read about 16 GiB past the keys on LP64 (the console reads samples[-1] and drops it: ratio 1.0 on the last segment). The keys sit between two inaccessible pages, so a read before them also crashes. The result must stay retail's (last segment, ratio 1.0). -O0 keeps the dead load. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "all",
+   "file": "src/rel/main_rel/spline.c",
+   "marker": "fn_1_F5458"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h",
+   "sys/mman.h",
+   "unistd.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef int32_t s32; typedef uint32_t u32; typedef float f32; typedef double f64;"
+  ],
+  "globals": [
+   "static f32 table[4][4];"
+  ],
+  "stubs": [
+   "void fn_8006EB4C(void *out, void *a, void *b, f32 t) { printf(\"slerp keys %ld %ld ratio %g\\n\", (long)((f32 *)a - table[0]) / 4, (long)((f32 *)b - table[0]) / 4, (double)t); }",
+   "void fn_1_F55C4(f32 *out, f32 *a, f32 *b, f32 *c) {}",
+   "void fn_1_F588C(f32 *out, f32 *a, f32 *b, f32 t) { printf(\"squad step ratio %g\\n\", (double)t); }"
+  ]
+ },
+ "main": [
+  "    long page = sysconf(_SC_PAGESIZE);",
+  "    u8 *map = mmap(0, 3 * page, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);",
+  "    f32 out[4];",
+  "    mprotect(map + page, page, PROT_READ | PROT_WRITE);",
+  "    f32 *samples = (f32 *)(map + page);",
+  "    for (int i = 0; i < 4; i++) samples[i] = (f32)(i + 1);",
+  "    fn_1_F5458(out, 4, (f32)atof(argv[1]), samples, table);",
+  "    return 0;"
+ ],
+ "variants": {
+  "preguard": {
+   "strip": [
+    "#ifndef __MWERKS__\\n    /\\* host only: before the first key.*?#else\\n",
+    "#endif\\n(?=    upper = )"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "before-first-key",
+   "args": [
+    "0.5"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "slerp keys 2 3 ratio 1"
+    ]
+   }
+  },
+  {
+   "name": "first-segment",
+   "args": [
+    "1.5"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "slerp keys 0 1 ratio 0.5"
+    ]
+   }
+  },
+  {
+   "name": "middle-segment",
+   "args": [
+    "2.5"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "squad step ratio 0.5"
+    ]
+   }
+  },
+  {
+   "name": "preguard-before-first-key",
+   "variant": "preguard",
+   "args": [
+    "0.5"
+   ],
+   "expect": {
+    "signal": "SIGSEGV"
+   }
+  }
+ ]
+}

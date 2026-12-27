@@ -226,7 +226,12 @@ void fn_1_F5458(void *arg0, u32 count, f32 value, f32 *samples, void *table) {
     }
 
     offset = index << 2;
+#ifndef __MWERKS__
+    /* host only: before the first key index is -1; the original reads samples[-1] and drops it (ratio 1.0 below), a u32 index reads 16 GiB past on LP64 */
+    lower = index != 0xFFFFFFFF ? samples[index] : 0.0f;
+#else
     lower = samples[index];
+#endif
     upper = samples[index + 1];
     ratio = (value - lower) / (upper - lower);
 

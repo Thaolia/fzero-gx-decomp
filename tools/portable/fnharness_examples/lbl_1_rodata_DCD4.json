@@ -1,0 +1,24 @@
+{
+ "name": "lbl_1_rodata_DCD4",
+ "about": "Machine stocks by class (game.c, game_pal32k_regional.c: lbl_1_rodata_DCD4[fn_1_3FC9C()]). Story is classes 5 to 7 (enemy_ctrl.c) and the table has 4 entries: retail reads on into lbl_1_rodata_DCDC, which starts 8 bytes later with 0x000A 0x000B 0x0010 0x0011 in both GFZE01 and GFZP01 (classes 4 to 7). The host links the two objects apart, so its table holds those four values itself. The expected values are read from the retail split asm. Not executed on hardware.",
+ "targets": [
+  {"label": "all", "file": "src/rel/main_rel/data/lbl_1_rodata_DAF8.c", "start": "^__declspec\\(section \".rodata\"\\) const u16 lbl_1_rodata_DCD4\\[\\]", "end": "^\\};$"}
+ ],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "stdlib.h"],
+  "types": ["typedef uint16_t u16;", "#define __declspec(x)"]
+ },
+ "main": [
+  "    int cls = atoi(argv[1]), n = (int)(sizeof(lbl_1_rodata_DCD4) / sizeof(lbl_1_rodata_DCD4[0]));",
+  "    if (cls >= n) { printf(\"class %d is past the %d entries of the table\\n\", cls, n); return 1; }",
+  "    printf(\"class %d stocks %u\\n\", cls, lbl_1_rodata_DCD4[cls]);",
+  "    return 0;"
+ ],
+ "runs": [
+  {"name": "class0", "args": ["0"], "expect": {"stdout": ["class 0 stocks 5"]}},
+  {"name": "class3", "args": ["3"], "expect": {"stdout": ["class 3 stocks 1"]}},
+  {"name": "story5", "args": ["5"], "expect": {"stdout": ["class 5 stocks 11"]}},
+  {"name": "story6", "args": ["6"], "expect": {"stdout": ["class 6 stocks 16"]}},
+  {"name": "story7", "args": ["7"], "expect": {"stdout": ["class 7 stocks 17"]}}
+ ]
+}

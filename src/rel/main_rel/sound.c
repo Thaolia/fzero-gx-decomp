@@ -755,6 +755,12 @@ static inline void fn_1_A02F0_wait(void) {
     while (fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAA4 != 0) {
         if (OSGetTick() - fn_1_A02F0__lbl_1_bss_6EA9C__fzgx_offset_4 >= OS_TIMER_CLOCK / 1000 * 100) {
             fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAA4 = 0;
+#ifndef __MWERKS__
+            /* A host also gets here when it is only busy: no time-out flag and no restart, which clears the work
+               area in use. The wait stays bounded: a port that renders audio frames on the game thread cannot run
+               the callback during it. */
+            continue;
+#endif
 #if VERSION != VERSION_JPN /* GFZJ01 has no time-out flag */
             fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAA5 = 1;
 #endif
@@ -1094,6 +1100,9 @@ static inline void fn_1_A0680_wait(void) {
     while (fn_1_A0680__fzgx_obj_lbl_1_bss_6EAA4 != 0) {
         if (OSGetTick() - fn_1_A0680__lbl_1_bss_6EA9C__fzgx_offset_4 >= OS_TIMER_CLOCK / 1000 * 100) {
             fn_1_A0680__fzgx_obj_lbl_1_bss_6EAA4 = 0;
+#ifndef __MWERKS__
+            continue; /* no time-out flag and no restart on a host: see fn_1_A02F0_wait */
+#endif
 #if VERSION != VERSION_JPN /* GFZJ01 has no time-out flag */
             fn_1_A0680__fzgx_obj_lbl_1_bss_6EAA5 = 1;
 #endif
@@ -1406,6 +1415,9 @@ static inline void fn_1_A0AA4_wait(void) {
     while (fn_1_A0AA4__fzgx_obj_lbl_1_bss_6EAA4 != 0) {
         if (OSGetTick() - fn_1_A0AA4__lbl_1_bss_6EA9C__fzgx_offset_4 >= OS_TIMER_CLOCK / 1000 * 100) {
             fn_1_A0AA4__fzgx_obj_lbl_1_bss_6EAA4 = 0;
+#ifndef __MWERKS__
+            continue; /* no time-out flag and no restart on a host: see fn_1_A02F0_wait */
+#endif
 #if VERSION != VERSION_JPN /* GFZJ01 has no time-out flag */
             fn_1_A0AA4__fzgx_obj_lbl_1_bss_6EAA5 = 1;
 #endif
@@ -2201,6 +2213,9 @@ static inline void fn_1_A1364_wait(void) {
     while (fn_1_A116C__fzgx_obj_lbl_1_bss_6EAA4 != 0) {
         if (OSGetTick() - fn_1_A116C__lbl_1_bss_6EA9C__fzgx_offset_4 >= OS_TIMER_CLOCK / 1000 * 100) {
             fn_1_A116C__fzgx_obj_lbl_1_bss_6EAA4 = 0;
+#ifndef __MWERKS__
+            continue; /* no time-out flag and no restart on a host: see fn_1_A02F0_wait */
+#endif
 #if VERSION != VERSION_JPN /* GFZJ01 has no time-out flag */
             fn_1_A116C__lbl_1_bss_6EAA5__fzgx_offset_0 = 1;
 #endif

@@ -1,0 +1,51 @@
+{
+ "name": "fn_1_A02F0_wait",
+ "about": "The four copies of sound.c's wait for the AX frame callback (the PAL sound_pal*_regional.c files only declare them). After 100 ms retail takes the sound hardware for hung: it sets 0x6EAA5 and restarts the sound system (fn_1_A04C4), which clears the work area. On a host the same 100 ms pass when it is only busy. The wait must still end when the callback never comes: the port's deterministic mode renders audio frames on the game thread at the retrace, so none runs during the wait (its virtual clock advances 10 us, 405 ticks, per read, as here). `prompt` and `late` set the number of clock reads after which the callback clears the flag. The names of each copy are mapped to one set. Not executed on hardware.",
+ "targets": [
+  {"label": "A02F0", "file": "src/rel/main_rel/sound.c", "start": "^static inline void fn_1_A02F0_wait\\(void\\) \\{$", "end": "^\\}$"},
+  {"label": "A0680", "file": "src/rel/main_rel/sound.c", "start": "^static inline void fn_1_A0680_wait\\(void\\) \\{$", "end": "^\\}$"},
+  {"label": "A0AA4", "file": "src/rel/main_rel/sound.c", "start": "^static inline void fn_1_A0AA4_wait\\(void\\) \\{$", "end": "^\\}$"},
+  {"label": "A1364", "file": "src/rel/main_rel/sound.c", "start": "^static inline void fn_1_A1364_wait\\(void\\) \\{$", "end": "^\\}$"}
+ ],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "stdlib.h"],
+  "types": [
+   "typedef uint32_t u32; typedef uint8_t u8;",
+   "#define VERSION_JPN 2",
+   "#define VERSION 1",
+   "#define OS_TIMER_CLOCK 40500000u",
+   "#define fn_1_A02F0_wait wait_under_test",
+   "#define fn_1_A0680_wait wait_under_test",
+   "#define fn_1_A0AA4_wait wait_under_test",
+   "#define fn_1_A1364_wait wait_under_test",
+   "#define fn_1_A02F0__lbl_1_bss_6EA9C__fzgx_offset_4 wait_tick",
+   "#define fn_1_A0680__lbl_1_bss_6EA9C__fzgx_offset_4 wait_tick",
+   "#define fn_1_A0AA4__lbl_1_bss_6EA9C__fzgx_offset_4 wait_tick",
+   "#define fn_1_A116C__lbl_1_bss_6EA9C__fzgx_offset_4 wait_tick",
+   "#define fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAA4 wait_flag",
+   "#define fn_1_A0680__fzgx_obj_lbl_1_bss_6EAA4 wait_flag",
+   "#define fn_1_A0AA4__fzgx_obj_lbl_1_bss_6EAA4 wait_flag",
+   "#define fn_1_A116C__fzgx_obj_lbl_1_bss_6EAA4 wait_flag",
+   "#define fn_1_A02F0__fzgx_obj_lbl_1_bss_6EAA5 timed_out",
+   "#define fn_1_A0680__fzgx_obj_lbl_1_bss_6EAA5 timed_out",
+   "#define fn_1_A0AA4__fzgx_obj_lbl_1_bss_6EAA5 timed_out",
+   "#define fn_1_A116C__lbl_1_bss_6EAA5__fzgx_offset_0 timed_out"
+  ],
+  "globals": ["u32 wait_tick; volatile u8 wait_flag; u8 timed_out; static int restarts, reads, callback_at;"],
+  "stubs": [
+   "u32 OSGetTick(void) { if (++reads == callback_at) wait_flag = 0; return (u32)reads * 405u; }",
+   "void fn_1_A04C4(void) { restarts++; }"
+  ]
+ },
+ "main": [
+  "    callback_at = atoi(argv[1]);",
+  "    wait_under_test();",
+  "    printf(\"flag=%d restarts=%d timed_out=%d\\n\", wait_flag, restarts, timed_out);",
+  "    return 0;"
+ ],
+ "runs": [
+  {"name": "prompt 5ms", "args": ["500"], "expect": {"stdout": ["flag=0 restarts=0 timed_out=0"]}},
+  {"name": "late 150ms", "args": ["15000"], "expect": {"stdout": ["flag=0 restarts=0 timed_out=0"]}},
+  {"name": "never", "args": ["0"], "expect": {"stdout": ["flag=0 restarts=0 timed_out=0"]}}
+ ]
+}

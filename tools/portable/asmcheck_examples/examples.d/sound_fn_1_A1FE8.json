@@ -1,10 +1,16 @@
 {
  "name": "sound_fn_1_A1FE8",
- "about": "PAL sound fn_1_A1FE8 (stop the streams; host fn_1_A1364 of sound.c): the streams are not stopped once the 100 ms wait gave up",
+ "about": "PAL sound fn_1_A1FE8 (stop the streams; host fn_1_A1364 of sound.c): the streams are not stopped once the 100 ms wait gave up; checked on a copy of the host text without the host-only skip of the time-out (the shipped host text never sets the give-up byte: tools/portable/fnharness_examples/fn_1_A02F0_wait.json)",
  "gaps": [],
  "function": "fn_1_A1FE8",
  "module": "main_rel",
  "host": "src/rel/main_rel/sound.c",
+ "host_edit": [
+  [
+   "#ifndef __MWERKS__\n            continue; /* no time-out flag and no restart on a host: see fn_1_A02F0_wait */\n#endif\n",
+   ""
+  ]
+ ],
  "spec": "sound_fn_1_A1FE8.json",
  "mutations": [
   {

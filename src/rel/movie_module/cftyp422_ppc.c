@@ -424,7 +424,10 @@ typedef struct CFTYcc422Output {
  *   row 1's low-table entry before `i` is reused for the row-1 high lookup. The compiler numbers its
  *   scaled-index temporaries in source order and colours them in reverse; retail's registers in
  *   these two pairs (row 1's high index in r3, row 0's in r4) need row 1's low index scaled before
- *   its high index. With `d1 |= y_lo[i]` after the store instead, 59 of 265 words differ. */
+ *   its high index. With `d1 |= y_lo[i]` after the store instead, 59 of 265 words differ.
+ *
+ * The planes and the output are byte streams the original moves as big-endian words (FZGX_BE32_WORD); the
+ * tables hold numbers and are read bare. */
 void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_hi) {
     register s32 prefetch;
     u32 a;
@@ -508,6 +511,12 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
             v = *++cr;
             a = *++y0;
             b = *++y1;
+#ifndef __MWERKS__
+            u = FZGX_BE32_WORD(u);
+            v = FZGX_BE32_WORD(v);
+            a = FZGX_BE32_WORD(a);
+            b = FZGX_BE32_WORD(b);
+#endif
             /* Pair 1: luma bytes 3 and 2 of the first words, chroma byte 3. */
             j = u >> 24;
             i = a >> 24;
@@ -521,10 +530,10 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
             d0 |= c;
             d1 |= c;
             d0 |= y_lo[i];
-            *++out0 = d0;
+            *++out0 = FZGX_BE32_WORD(d0);
             i = (b >> 16) & 0xFF;
             d1 |= y_lo[i];
-            *++out1 = d1;
+            *++out1 = FZGX_BE32_WORD(d1);
             /* Pair 2: luma bytes 1 and 0, chroma byte 2: chroma, row 0, row 1 (see above). */
             j = (u >> 16) & 0xFF;
             c = cb_tbl[j];
@@ -539,12 +548,16 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
             lo1 = &y_lo[i];
             i = (b >> 8) & 0xFF;
             d1 = y_hi[i];
-            *++out0 = d0;
+            *++out0 = FZGX_BE32_WORD(d0);
             d1 |= c;
             d1 |= *lo1;
-            *++out1 = d1;
+            *++out1 = FZGX_BE32_WORD(d1);
             a = *++y0;
             b = *++y1;
+#ifndef __MWERKS__
+            a = FZGX_BE32_WORD(a);
+            b = FZGX_BE32_WORD(b);
+#endif
             /* Pair 3: luma bytes 3 and 2 of the second words, chroma byte 1. */
             j = (u >> 8) & 0xFF;
             i = a >> 24;
@@ -558,10 +571,10 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
             d0 |= c;
             d1 |= c;
             d0 |= y_lo[i];
-            *++out0 = d0;
+            *++out0 = FZGX_BE32_WORD(d0);
             i = (b >> 16) & 0xFF;
             d1 |= y_lo[i];
-            *++out1 = d1;
+            *++out1 = FZGX_BE32_WORD(d1);
             /* Pair 4: luma bytes 1 and 0, chroma byte 0. */
             j = u & 0xFF;
             i = (a >> 8) & 0xFF;
@@ -575,15 +588,21 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
             d0 |= c;
             d1 |= c;
             d0 |= y_lo[i];
-            *++out0 = d0;
+            *++out0 = FZGX_BE32_WORD(d0);
             i = b & 0xFF;
             d1 |= y_lo[i];
-            *++out1 = d1;
+            *++out1 = FZGX_BE32_WORD(d1);
             CFT_CACHE_TOUCH(y1, prefetch);
             u = *++cb;
             v = *++cr;
             a = *++y0;
             b = *++y1;
+#ifndef __MWERKS__
+            u = FZGX_BE32_WORD(u);
+            v = FZGX_BE32_WORD(v);
+            a = FZGX_BE32_WORD(a);
+            b = FZGX_BE32_WORD(b);
+#endif
             /* Pair 5: luma bytes 3 and 2 of the first words, chroma byte 3. */
             j = u >> 24;
             i = a >> 24;
@@ -597,10 +616,10 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
             d0 |= c;
             d1 |= c;
             d0 |= y_lo[i];
-            *++out0 = d0;
+            *++out0 = FZGX_BE32_WORD(d0);
             i = (b >> 16) & 0xFF;
             d1 |= y_lo[i];
-            *++out1 = d1;
+            *++out1 = FZGX_BE32_WORD(d1);
             /* Pair 6: luma bytes 1 and 0, chroma byte 2: chroma, row 0, row 1 (see above). */
             j = (u >> 16) & 0xFF;
             c = cb_tbl[j];
@@ -615,12 +634,16 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
             lo1 = &y_lo[i];
             i = (b >> 8) & 0xFF;
             d1 = y_hi[i];
-            *++out0 = d0;
+            *++out0 = FZGX_BE32_WORD(d0);
             d1 |= c;
             d1 |= *lo1;
-            *++out1 = d1;
+            *++out1 = FZGX_BE32_WORD(d1);
             a = *++y0;
             b = *++y1;
+#ifndef __MWERKS__
+            a = FZGX_BE32_WORD(a);
+            b = FZGX_BE32_WORD(b);
+#endif
             /* Pair 7: luma bytes 3 and 2 of the second words, chroma byte 1. */
             j = (u >> 8) & 0xFF;
             i = a >> 24;
@@ -634,10 +657,10 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
             d0 |= c;
             d1 |= c;
             d0 |= y_lo[i];
-            *++out0 = d0;
+            *++out0 = FZGX_BE32_WORD(d0);
             i = (b >> 16) & 0xFF;
             d1 |= y_lo[i];
-            *++out1 = d1;
+            *++out1 = FZGX_BE32_WORD(d1);
             /* Pair 8: luma bytes 1 and 0, chroma byte 0. */
             j = u & 0xFF;
             i = (a >> 8) & 0xFF;
@@ -651,10 +674,10 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
             d0 |= c;
             d1 |= c;
             d0 |= y_lo[i];
-            *++out0 = d0;
+            *++out0 = FZGX_BE32_WORD(d0);
             i = b & 0xFF;
             d1 |= y_lo[i];
-            *++out1 = d1;
+            *++out1 = FZGX_BE32_WORD(d1);
         }
         out0 += out_skip;
         out1 += out_skip;
@@ -676,7 +699,9 @@ void fn_12_3C4A8(const CFTYcc420Planar *src, CFTYcc422Output *dst, const u32 *y_
  * a function that got no IR-level optimisation: it reloads dst->buffer_width and src->y_stride in every
  * block, keeps the prefetch distance in a register set at entry, and has the scaled pointer steps hoisted
  * by the back end. The declaration order and the order of the five set-up statements before the loop give
- * retail's registers. */
+ * retail's registers.
+ *
+ * The planes and the output are byte streams the original moves as big-endian words (FZGX_BE32_WORD). */
 void fn_12_3C8CC(const CFTYcc420Planar *src, CFTYcc422Output *dst) {
     register s32 prefetch;
     u32 *out0;
@@ -730,39 +755,59 @@ void fn_12_3C8CC(const CFTYcc420Planar *src, CFTYcc422Output *dst) {
             v = *++cr;
             a = *++y0;
             b = *++y1;
+#ifndef __MWERKS__
+            u = FZGX_BE32_WORD(u);
+            v = FZGX_BE32_WORD(v);
+            a = FZGX_BE32_WORD(a);
+            b = FZGX_BE32_WORD(b);
+#endif
             CFT_YUYV_PACK_C0_Y01(row0, row1, u, v, a, b);
-            *++out0 = row0;
-            *++out1 = row1;
+            *++out0 = FZGX_BE32_WORD(row0);
+            *++out1 = FZGX_BE32_WORD(row1);
             CFT_YUYV_PACK_C1_Y23(row0, row1, u, v, a, b);
             a = *++y0;
             b = *++y1;
-            *++out0 = row0;
-            *++out1 = row1;
+#ifndef __MWERKS__
+            a = FZGX_BE32_WORD(a);
+            b = FZGX_BE32_WORD(b);
+#endif
+            *++out0 = FZGX_BE32_WORD(row0);
+            *++out1 = FZGX_BE32_WORD(row1);
             CFT_YUYV_PACK_C2_Y01(row0, row1, u, v, a, b);
-            *++out0 = row0;
-            *++out1 = row1;
+            *++out0 = FZGX_BE32_WORD(row0);
+            *++out1 = FZGX_BE32_WORD(row1);
             CFT_YUYV_PACK_C3_Y23(row0, row1, u, v, a, b);
-            *++out0 = row0;
-            *++out1 = row1;
+            *++out0 = FZGX_BE32_WORD(row0);
+            *++out1 = FZGX_BE32_WORD(row1);
             CFT_CACHE_TOUCH(y1, prefetch);
             u = *++cb;
             v = *++cr;
             a = *++y0;
             b = *++y1;
+#ifndef __MWERKS__
+            u = FZGX_BE32_WORD(u);
+            v = FZGX_BE32_WORD(v);
+            a = FZGX_BE32_WORD(a);
+            b = FZGX_BE32_WORD(b);
+#endif
             CFT_YUYV_PACK_C0_Y01(row0, row1, u, v, a, b);
-            *++out0 = row0;
-            *++out1 = row1;
+            *++out0 = FZGX_BE32_WORD(row0);
+            *++out1 = FZGX_BE32_WORD(row1);
             CFT_YUYV_PACK_C1_Y23(row0, row1, u, v, a, b);
             a = *++y0;
             b = *++y1;
-            *++out0 = row0;
-            *++out1 = row1;
+#ifndef __MWERKS__
+            a = FZGX_BE32_WORD(a);
+            b = FZGX_BE32_WORD(b);
+#endif
+            *++out0 = FZGX_BE32_WORD(row0);
+            *++out1 = FZGX_BE32_WORD(row1);
             CFT_YUYV_PACK_C2_Y01(row0, row1, u, v, a, b);
-            *++out0 = row0;
-            *++out1 = row1;
+            *++out0 = FZGX_BE32_WORD(row0);
+            *++out1 = FZGX_BE32_WORD(row1);
             CFT_YUYV_PACK_C3_Y23(row0, row1, u, v, a, b);
-            *++out0 = row0;
-            *++out1 = row1;
+            *++out0 = FZGX_BE32_WORD(row0);
+            *++out1 = FZGX_BE32_WORD(row1);
         }
         out0 += out_skip;
         out1 += out_skip;

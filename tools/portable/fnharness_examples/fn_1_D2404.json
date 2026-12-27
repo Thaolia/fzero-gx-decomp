@@ -1,0 +1,116 @@
+{
+ "name": "fn_1_D2404",
+ "about": "Race-order portraits: the frame after an update leaves the entry's delay (u32 unk1C) at 0; a place that changes again in that very frame made it count down from 0, so the portrait waited 2^32 frames. The host restarts the delay. Behaviour differs from the console there (accepted by the owner); a change at any other moment is unchanged (20 frames). Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char"
+ ],
+ "targets": [
+  {
+   "label": "usa",
+   "file": "src/rel/main_rel/face.c",
+   "start": "^void fn_1_D2404\\(void\\) \\{",
+   "end": "^\\}$"
+  },
+  {
+   "label": "pal40",
+   "file": "src/rel/main_rel/face_pal40_regional.c",
+   "start": "^void fn_1_D2404\\(void\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef int8_t s8; typedef int16_t s16; typedef int32_t s32; typedef uint32_t u32; typedef uintptr_t uptr;",
+   "typedef struct FaceEntry { u32 flags; u32 id; s32 unk8; u8 padC[4]; u32 unk10; u32 unk14; u32 unk18; u32 unk1C; u8 pad20[0x18]; u32 unk38; u32 unk3C; u8 pad40[0x20]; uptr unk60; } FaceEntry;",
+   "typedef struct FaceManager { FaceEntry *entries; void **list4; void **list8; u8 countC; u8 countD; u8 padE[2]; s32 unk10; } FaceManager;"
+  ],
+  "globals": [
+   "FaceManager lbl_1_bss_7ACD8; s32 lbl_1_data_3D924 = 0;",
+   "static FaceEntry faces[2]; static u8 place[2];"
+  ],
+  "stubs": [
+   "u32 fn_1_58C4(void) { return 1; }",
+   "void fn_1_D2F50(void) {} void fn_1_D2F84(void) {}",
+   "u8 fn_1_D2E44(u8 id) { return place[id]; }",
+   "void fn_1_D2110(void *e) {}",
+   "u32 fn_1_864E8(u32 id) { return 0; }",
+   "int fn_1_3F0C8(void) { return 0; }",
+   "u32 fn_1_3F440(u32 p) { return p; }",
+   "void fn_80071718(void *p) {} void fn_800711A8(void *p) {}",
+   "s8 fn_1_86690(s8 a) { return a; } s16 fn_1_12C7B8(s16 a) { return a; }",
+   "int fn_1_D123C(int a) { return 0; }"
+  ]
+ },
+ "main": [
+  "    int gap = atoi(argv[1]), shown;",
+  "    lbl_1_bss_7ACD8.entries = faces; lbl_1_bss_7ACD8.countD = 2; lbl_1_bss_7ACD8.countC = 0;",
+  "    for (int i = 0; i < 2; i++) { faces[i].id = i; faces[i].unk10 = faces[i].unk14 = place[i] = i == 0 ? 0 : 3; faces[i].unk1C = 20; }",
+  "    place[0] = 1;",
+  "    for (shown = 1; shown <= 1000; shown++) { fn_1_D2404(); if (faces[0].unk10 == 1) break; }",
+  "    printf(\"first change shown after %d frames\\n\", shown);",
+  "    for (int i = 0; i < gap; i++) fn_1_D2404();",
+  "    place[0] = 2;",
+  "    for (shown = 1; shown <= 1000; shown++) { fn_1_D2404(); if (faces[0].unk10 == 2) break; }",
+  "    if (shown > 1000) printf(\"portrait still shows place %u after 1000 frames, delay %u\\n\", faces[0].unk10, faces[0].unk1C);",
+  "    else printf(\"second change shown after %d frames\\n\", shown);",
+  "    return 0;"
+ ],
+ "variants": {
+  "preguard": {
+   "strip": [
+    "#ifndef __MWERKS__\\n[^#]*change[^#]*#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "change-right-after-update",
+   "args": [
+    0
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "first change shown after 20 frames",
+     "second change shown after 20 frames"
+    ]
+   }
+  },
+  {
+   "name": "change-one-frame-later",
+   "args": [
+    1
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "first change shown after 20 frames",
+     "second change shown after 20 frames"
+    ]
+   }
+  },
+  {
+   "name": "preguard-right-after-update",
+   "variant": "preguard",
+   "args": [
+    0
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "portrait still shows place 1 after 1000 frames"
+    ]
+   }
+  }
+ ]
+}

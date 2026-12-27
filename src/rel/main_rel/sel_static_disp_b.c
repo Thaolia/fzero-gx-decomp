@@ -2443,7 +2443,11 @@ void fn_1_147A04(s32 arg0, const fn_1_147A04_Obj *arg1) {
 #if VERSION != VERSION_JPN
     char loc_A8[0x100];
 #endif
+#ifdef __MWERKS__
     char loc_34[17];
+#else
+    char loc_34[20]; /* the original has 17: the cursor mark behind a full name ends at byte 18 */
+#endif
     Color_144F40 loc_18;
 
     if (fn_1_147A04_special(arg0)) {
