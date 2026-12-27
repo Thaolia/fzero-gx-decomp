@@ -1,0 +1,552 @@
+{
+ "function": {
+  "host": "fn_15_27D4",
+  "args": [
+   {
+    "kind": "ptr",
+    "value": {
+     "obj": "rob"
+    }
+   }
+  ],
+  "ret": "void"
+ },
+ "inputs": {
+  "slot": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "players": [
+   2,
+   3,
+   4
+  ],
+  "vs": [
+   0,
+   128
+  ]
+ },
+ "objects": {
+  "stage": {
+   "retail": "lbl_1_data_2A7E0",
+   "module": "main_rel",
+   "size": 64,
+   "host": "lbl_1_data_2A7E0",
+   "define": true,
+   "fields": {
+    "info": {
+     "off": 60,
+     "kind": "ptr",
+     "host": "*(void **)&$.info"
+    }
+   }
+  },
+  "info": {
+   "scratch": true,
+   "size": 92,
+   "c_decl": "StageInfo info;",
+   "host": "info",
+   "fields": {
+    "first_x": {
+     "off": 28,
+     "kind": "f32",
+     "host": "info.unk_1C.x"
+    },
+    "first_y": {
+     "off": 32,
+     "kind": "f32",
+     "host": "info.unk_1C.y"
+    },
+    "first_z": {
+     "off": 36,
+     "kind": "f32",
+     "host": "info.unk_1C.z"
+    },
+    "second_x": {
+     "off": 40,
+     "kind": "f32",
+     "host": "info.unk_28.x"
+    },
+    "second_y": {
+     "off": 44,
+     "kind": "f32",
+     "host": "info.unk_28.y"
+    },
+    "second_z": {
+     "off": 48,
+     "kind": "f32",
+     "host": "info.unk_28.z"
+    },
+    "third_x": {
+     "off": 52,
+     "kind": "f32",
+     "host": "info.unk_34.x"
+    },
+    "third_y": {
+     "off": 56,
+     "kind": "f32",
+     "host": "info.unk_34.y"
+    },
+    "third_z": {
+     "off": 60,
+     "kind": "f32",
+     "host": "info.unk_34.z"
+    },
+    "p0": {
+     "off": 76,
+     "kind": "ptr",
+     "host": "((void **)info.unk_4C)[0]"
+    },
+    "p1": {
+     "off": 80,
+     "kind": "ptr",
+     "host": "((void **)info.unk_4C)[1]"
+    },
+    "p2": {
+     "off": 84,
+     "kind": "ptr",
+     "host": "((void **)info.unk_4C)[2]"
+    },
+    "p3": {
+     "off": 88,
+     "kind": "ptr",
+     "host": "((void **)info.unk_4C)[3]"
+    }
+   }
+  },
+  "rob": {
+   "scratch": true,
+   "size": 1224,
+   "c_decl": "WinRob rob;",
+   "host": "rob",
+   "fields": {
+    "pos_x": {
+     "off": 168,
+     "kind": "f32",
+     "host": "rob.unk_A8.x"
+    },
+    "pos_y": {
+     "off": 172,
+     "kind": "f32",
+     "host": "rob.unk_A8.y"
+    },
+    "pos_z": {
+     "off": 176,
+     "kind": "f32",
+     "host": "rob.unk_A8.z"
+    },
+    "flags": {
+     "off": 24,
+     "kind": "u32",
+     "host": "rob.flags"
+    },
+    "state": {
+     "off": 136,
+     "kind": "s32",
+     "host": "rob.unk_88"
+    },
+    "scale": {
+     "off": 184,
+     "kind": "f32",
+     "host": "rob.unk_B8"
+    },
+    "slot": {
+     "off": 1220,
+     "kind": "u8",
+     "host": "rob.unk_4C4"
+    }
+   }
+  },
+  "table": {
+   "scratch": true,
+   "size": 404,
+   "c_decl": "GameSlotTable table;",
+   "host": "table",
+   "fields": {
+    "players": {
+     "off": 402,
+     "kind": "u8",
+     "host": "table.unk_192"
+    }
+   }
+  },
+  "slots": {
+   "retail": "lbl_15_bss_2C",
+   "module": "winning",
+   "size": 4,
+   "host": "lbl_15_bss_2C",
+   "fields": {
+    "p": {
+     "off": 0,
+     "kind": "ptr",
+     "host": "*(void **)&$"
+    }
+   }
+  },
+  "bits": {
+   "retail": "lbl_15_bss_14",
+   "module": "winning",
+   "size": 4,
+   "host": "lbl_15_bss_14",
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  },
+  "model0": {
+   "scratch": true,
+   "size": 4,
+   "c_decl": "int model0;",
+   "host": "model0"
+  },
+  "p0": {
+   "scratch": true,
+   "size": 64,
+   "c_decl": "ColiSub54 p0;",
+   "host": "p0",
+   "fields": {
+    "flags": {
+     "off": 0,
+     "kind": "u32",
+     "host": "p0.flags"
+    },
+    "unk_4": {
+     "off": 4,
+     "kind": "u32",
+     "host": "p0.unk_4"
+    },
+    "unk_8": {
+     "off": 8,
+     "kind": "ptr",
+     "host": "*(void **)&p0.unk_8"
+    },
+    "pos_x": {
+     "off": 12,
+     "kind": "f32",
+     "host": "p0.pos.x"
+    },
+    "pos_y": {
+     "off": 16,
+     "kind": "f32",
+     "host": "p0.pos.y"
+    },
+    "pos_z": {
+     "off": 20,
+     "kind": "f32",
+     "host": "p0.pos.z"
+    }
+   }
+  },
+  "model1": {
+   "scratch": true,
+   "size": 4,
+   "c_decl": "int model1;",
+   "host": "model1"
+  },
+  "p1": {
+   "scratch": true,
+   "size": 64,
+   "c_decl": "ColiSub54 p1;",
+   "host": "p1",
+   "fields": {
+    "flags": {
+     "off": 0,
+     "kind": "u32",
+     "host": "p1.flags"
+    },
+    "unk_4": {
+     "off": 4,
+     "kind": "u32",
+     "host": "p1.unk_4"
+    },
+    "unk_8": {
+     "off": 8,
+     "kind": "ptr",
+     "host": "*(void **)&p1.unk_8"
+    },
+    "pos_x": {
+     "off": 12,
+     "kind": "f32",
+     "host": "p1.pos.x"
+    },
+    "pos_y": {
+     "off": 16,
+     "kind": "f32",
+     "host": "p1.pos.y"
+    },
+    "pos_z": {
+     "off": 20,
+     "kind": "f32",
+     "host": "p1.pos.z"
+    }
+   }
+  },
+  "model2": {
+   "scratch": true,
+   "size": 4,
+   "c_decl": "int model2;",
+   "host": "model2"
+  },
+  "p2": {
+   "scratch": true,
+   "size": 64,
+   "c_decl": "ColiSub54 p2;",
+   "host": "p2",
+   "fields": {
+    "flags": {
+     "off": 0,
+     "kind": "u32",
+     "host": "p2.flags"
+    },
+    "unk_4": {
+     "off": 4,
+     "kind": "u32",
+     "host": "p2.unk_4"
+    },
+    "unk_8": {
+     "off": 8,
+     "kind": "ptr",
+     "host": "*(void **)&p2.unk_8"
+    },
+    "pos_x": {
+     "off": 12,
+     "kind": "f32",
+     "host": "p2.pos.x"
+    },
+    "pos_y": {
+     "off": 16,
+     "kind": "f32",
+     "host": "p2.pos.y"
+    },
+    "pos_z": {
+     "off": 20,
+     "kind": "f32",
+     "host": "p2.pos.z"
+    }
+   }
+  },
+  "model3": {
+   "scratch": true,
+   "size": 4,
+   "c_decl": "int model3;",
+   "host": "model3"
+  },
+  "p3": {
+   "scratch": true,
+   "size": 64,
+   "c_decl": "ColiSub54 p3;",
+   "host": "p3",
+   "fields": {
+    "flags": {
+     "off": 0,
+     "kind": "u32",
+     "host": "p3.flags"
+    },
+    "unk_4": {
+     "off": 4,
+     "kind": "u32",
+     "host": "p3.unk_4"
+    },
+    "unk_8": {
+     "off": 8,
+     "kind": "ptr",
+     "host": "*(void **)&p3.unk_8"
+    },
+    "pos_x": {
+     "off": 12,
+     "kind": "f32",
+     "host": "p3.pos.x"
+    },
+    "pos_y": {
+     "off": 16,
+     "kind": "f32",
+     "host": "p3.pos.y"
+    },
+    "pos_z": {
+     "off": 20,
+     "kind": "f32",
+     "host": "p3.pos.z"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "stage",
+   "field": "info",
+   "value": {
+    "obj": "info"
+   }
+  },
+  {
+   "object": "slots",
+   "field": "p",
+   "value": {
+    "obj": "table"
+   }
+  },
+  {
+   "object": "bits",
+   "field": "v",
+   "value": "$vs"
+  },
+  {
+   "object": "table",
+   "field": "players",
+   "value": "$players"
+  },
+  {
+   "object": "rob",
+   "field": "slot",
+   "value": "$slot"
+  },
+  {
+   "object": "info",
+   "field": "first_x",
+   "value": -347.000214
+  },
+  {
+   "object": "info",
+   "field": "first_y",
+   "value": 504.1585
+  },
+  {
+   "object": "info",
+   "field": "first_z",
+   "value": 659.6499
+  },
+  {
+   "object": "info",
+   "field": "second_x",
+   "value": -345.2
+  },
+  {
+   "object": "info",
+   "field": "second_y",
+   "value": 503.8584
+  },
+  {
+   "object": "info",
+   "field": "second_z",
+   "value": 659.6501
+  },
+  {
+   "object": "info",
+   "field": "third_x",
+   "value": -348.8
+  },
+  {
+   "object": "info",
+   "field": "third_y",
+   "value": 503.5588
+  },
+  {
+   "object": "info",
+   "field": "third_z",
+   "value": 659.6501
+  },
+  {
+   "object": "info",
+   "field": "p0",
+   "value": {
+    "obj": "p0"
+   }
+  },
+  {
+   "object": "p0",
+   "field": "unk_8",
+   "value": {
+    "obj": "model0"
+   }
+  },
+  {
+   "object": "p0",
+   "field": "unk_4",
+   "value": 4660
+  },
+  {
+   "object": "info",
+   "field": "p1",
+   "value": {
+    "obj": "p1"
+   }
+  },
+  {
+   "object": "p1",
+   "field": "unk_8",
+   "value": {
+    "obj": "model1"
+   }
+  },
+  {
+   "object": "p1",
+   "field": "unk_4",
+   "value": 4661
+  },
+  {
+   "object": "info",
+   "field": "p2",
+   "value": {
+    "obj": "p2"
+   }
+  },
+  {
+   "object": "p2",
+   "field": "unk_8",
+   "value": {
+    "obj": "model2"
+   }
+  },
+  {
+   "object": "p2",
+   "field": "unk_4",
+   "value": 4662
+  },
+  {
+   "object": "info",
+   "field": "p3",
+   "value": {
+    "obj": "p3"
+   }
+  },
+  {
+   "object": "p3",
+   "field": "unk_8",
+   "value": {
+    "obj": "model3"
+   }
+  },
+  {
+   "object": "p3",
+   "field": "unk_4",
+   "value": 4663
+  }
+ ],
+ "compare": [
+  "rob",
+  "p0",
+  "p1",
+  "p2",
+  "p3"
+ ],
+ "includes": [
+  "rel/main_rel/coli_course.h"
+ ],
+ "callees": {
+  "fn_15_2620": {
+   "module": "winning",
+   "args": [
+    "ptr"
+   ],
+   "ret": "void",
+   "host_defined": true,
+   "proto": "void fn_15_2620(WinRob *rob)"
+  }
+ },
+ "notes": "M-179: fn_15_27D4 stores the winner's position into the placement WINNER0n (ColiSub54.pos, retail 0xC, host 0x10) through a view of its own; unk_8 (the model entry pointer) must survive."
+}

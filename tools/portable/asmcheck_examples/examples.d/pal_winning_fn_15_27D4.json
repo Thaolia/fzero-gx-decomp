@@ -1,0 +1,32 @@
+{
+ "name": "pal_winning_fn_15_27D4",
+ "about": "PAL winning fn_15_27D4: same store through the PAL copy (M-179)",
+ "version": "GFZP01",
+ "function": "fn_15_27D4",
+ "module": "winning",
+ "host": "src/rel/winning/winning_pal64w_regional.c",
+ "include": [
+  "src/rel/winning"
+ ],
+ "spec": "pal_winning_fn_15_27D4.json",
+ "mutations": [
+  {
+   "name": "x_offset_dropped",
+   "replace": [
+    [
+     "rob->unk_A8.x = 1.0f + info->unk_1C.x;",
+     "rob->unk_A8.x = info->unk_1C.x;"
+    ]
+   ]
+  },
+  {
+   "name": "powerpc_offset",
+   "replace": [
+    [
+     "u8 pad_0[LAYOUT_OFFSETOF(ColiSub54, pos)];",
+     "u8 pad_0[0xC];"
+    ]
+   ]
+  }
+ ]
+}

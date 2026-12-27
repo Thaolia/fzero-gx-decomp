@@ -8,6 +8,7 @@
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/rob_offsets.h"
 #include "rel/main_rel/rob_size.h"
+#include "rel/main_rel/coli_course.h"
 
 /* PAL differs from USA by single constants here and there. PAL_VALUE keeps the USA spelling and gives PAL's value on the PAL host:
    the scene ids from 0xB7 up are one higher in PAL, which inserts one scene (the 50 / 60 Hz screen) before them. */
@@ -174,8 +175,9 @@ typedef struct AdxWork {
     u8 work2[0x3000];
 } AdxWork;
 
+/* a course placement (ColiSub54): its pointer at 0x8 widens, so pos moves with it */
 typedef struct StageDst {
-    u8 pad_0[0xC];
+    u8 pad_0[LAYOUT_OFFSETOF(ColiSub54, pos)];
     Vec3 pos;
 } StageDst;
 
@@ -186,7 +188,7 @@ typedef struct StageInfo {
     Vec3 unk_28;
     Vec3 unk_34;
     u8 pad_40[0xC];
-    StageDst *unk_4C[3];   /* indexed by the racer slot (0..2); the third was named unk_54 */
+    StageDst *unk_4C[4];   /* indexed by the racer slot (0..3): the placements WINNER01..04 */
 } StageInfo;
 
 /* Obj_1_data_2A7E0 (the owner, globals.h) holds pointers before unk_3C: 0x50 where pointers are 8 bytes;

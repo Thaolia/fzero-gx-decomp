@@ -1392,6 +1392,14 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
     text is covered by `fnharness_examples/fn_1_A02F0_wait.json`.
   - Open, seen on the way: the PAL host runs the USA name setup of `fn_1_14C35C` (held, `pal_differs_triage.json`); `game.c`
     indexes `lbl_1_rodata_DCDC[cup]` (4 rows) by the same class; `story_mode_b.c` stores an `s16` over `unk_8`/`unk_9`.
+- M-179, the VS victory scene crashed the port (2026-12-27, host only, corrected, not run on hardware): `fn_15_27D4`
+  (`winning.c` and its PAL copy) stores the winner's position into the course placement `WINNER0n` through a view of
+  its own, `StageDst { u8 pad_0[0xC]; Vec3 pos; }`. `ColiSub54.unk_8` widens, so `pos` is at 0x10 on a host: x landed in
+  the high half of the model entry pointer, y in `pos.x`, z in `pos.y`. Proven against the disc: placement 383 of
+  `COLI_COURSE50` is `WINNER01` with x = `0xC3AD8007`, and `1.0f + x` = `0xC3AD0007`, the value the port read.
+  The view now takes `LAYOUT_OFFSETOF(ColiSub54, pos)`; asmcheck examples `winning_fn_15_27D4` and
+  `pal_winning_fn_15_27D4` compare it with retail. **No audit sees this class** (a private padded view laid over a
+  record whose pointers widen): when a view reaches a course record, take its offsets from the record type.
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
   216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 

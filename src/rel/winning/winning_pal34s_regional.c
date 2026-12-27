@@ -14,6 +14,7 @@
 #include "rel/main_rel/game_task.h"
 #include "rel/main_rel/rob_offsets.h"
 #include "rel/main_rel/rob_size.h"
+#include "rel/main_rel/coli_course.h"
 /* winning.c: the winning run and the award scene (fze.winning.rel, one translation unit) */
 typedef struct GXColor {
     u8 r;
@@ -150,8 +151,9 @@ typedef struct AdxWork {
     u8 work1[0x4A248];
     u8 work2[0x3000];
 } AdxWork;
+/* a course placement (ColiSub54): its pointer at 0x8 widens, so pos moves with it */
 typedef struct StageDst {
-    u8 pad_0[0xC];
+    u8 pad_0[LAYOUT_OFFSETOF(ColiSub54, pos)];
     Vec3 pos;
 } StageDst;
 typedef struct StageInfo {
@@ -161,7 +163,7 @@ typedef struct StageInfo {
     Vec3 unk_28;
     Vec3 unk_34;
     u8 pad_40[0xC];
-    StageDst *unk_4C[3];   /* indexed by the racer slot (0..2); the third was named unk_54 */
+    StageDst *unk_4C[4];   /* indexed by the racer slot (0..3): the placements WINNER01..04 */
 } StageInfo;
 /* Obj_1_data_2A7E0 (the owner, globals.h) holds pointers before unk_3C: 0x50 where pointers are 8 bytes;
    src/rel/main_rel/data/lbl_1_data_2A7E0.c checks it */
