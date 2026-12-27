@@ -21,6 +21,7 @@ caches such as pal_ownership --defs's linkcheck_cache, `build/`) are not watched
   asmcheck_examples     asmcheck_examples/run_examples.py --root R --build-root D/build [--quick]
   lint                  fzgx.py lint                                                         (a line must be exactly `0 finding(s)`)
   wiring                auditall.py --wiring
+  paltable_check        paltable_check.py                                                    (SKIP, exit 0, without a PAL build)
   portflags             portflags.py --check                                                 (SKIP, exit 0, when the port checkout is absent)
   triagecheck           triagecheck.py
   pal_differs           pal_differs.py --check docs/pal_differs.json --build-root D/build
@@ -76,6 +77,7 @@ def steps(root, data, quick):
         Step("asmcheck_examples", ex),
         Step("lint", [PY, "tools/fzgx.py", "lint"], ok_line="0 finding(s)"),
         Step("wiring", [PY, t + "auditall.py", "--wiring"]),
+        Step("paltable_check", [PY, t + "paltable_check.py"]),
         Step("portflags", [PY, t + "portflags.py", "--check"]),
         Step("triagecheck", [PY, t + "triagecheck.py"]),
         Step("pal_differs", [PY, t + "pal_differs.py", "--check", "docs/pal_differs.json", "--build-root", str(data / "build")]),
@@ -96,7 +98,7 @@ def steps(root, data, quick):
 
 HELP_STEP = "help_rc0"
 NAMES = [
-    "paltwin_selftest", "asmcheck_ppc_selftest", "asmcheck_examples", "lint", "wiring", "portflags", "triagecheck", "pal_differs",
+    "paltwin_selftest", "asmcheck_ppc_selftest", "asmcheck_examples", "lint", "wiring", "paltable_check", "portflags", "triagecheck", "pal_differs",
     "pal_ownership_pal", "pal_ownership_jp", "mkworkcopy_selftest", "regcheck_selftest", "pal_ownership_selftest", "examples_selftest",
     "integrate_selftest",
     "witness_selftest", "close_selftest", "gate_selftest", "fnharness_selftest", HELP_STEP,

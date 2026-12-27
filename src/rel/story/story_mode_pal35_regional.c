@@ -3683,6 +3683,11 @@ s32 lbl_7_data_12E6C = -1;
 u32 lbl_7_data_12E70 = -1; /* heap handle: fn_7_4094, queued through fn_1_46B44, frees the heap and writes -1 here */
 volatile uptr lbl_7_data_12E74 = -1;
 s32 lbl_7_data_12E78 = -1; /* story course table: first object of the TU's .rodata */
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__) /* the port's PAL table; MWCC keeps the text below, which its fragment does not link */
+const StoryChapter lbl_7_rodata_0[10] = {
+#include "story/chapters_pal.inc"
+};
+#else
 const StoryChapter lbl_7_rodata_0[10] = {
     {
         0, 0, 0, 0,
@@ -4015,6 +4020,7 @@ const StoryChapter lbl_7_rodata_0[10] = {
          "With the Ultimate Champion's Belt\nin hand, /bcffff00/Falcon/bcffffff/ can relax. But..."},
     },
 };
+#endif
 u32 lbl_7_data_13A14[10] = {0xA4, 0xA4, 0xA5, 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xAB, 0xAC};
 extern uptr lbl_7_bss_0;
 extern s32 lbl_7_bss_4;

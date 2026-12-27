@@ -1330,8 +1330,8 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   - PAL: the port links arm files and unlisted blocks of regional fragments; `pal_ownership` and `pal_differs` now see the arm files. Ten kept
     copies lacked PAL code (movie `fn_5_4C8`, sel `fn_10_24BD0` / `fn_10_1E67C`, winning `fn_15_5460` / `fn_15_5730`, option `fn_4_40C4` /
     `fn_4_82A0` / `fn_4_7DEC`, main_rel `fn_1_2EBB8`, story `fn_7_3AB0`), each with an asmcheck example that fails on the old text.
-    Open: the story chapter table `lbl_7_rodata_0` repeats English in the five language columns (PAL retail differs from English in 40 / 40
-    titles, 108 / 120 mission texts and 40 / 40 story texts); `summary.differs_on_copy` is the next reading list.
+    The story chapter table `lbl_7_rodata_0` was still open (English in the five language columns); fixed after the round, below.
+    `summary.differs_on_copy` is the next reading list.
   - JP: the JP host runs the USA statements wherever a function has no JP C, over JP-layout data. Fixed: the `D8C8` run (20 floats in JP),
     the interview file names and the pilot name pointer of `fn_17_72C0` (the `u32` read of the pointer table hit USA and PAL too), the garage
     panel `fn_3_2BFB4`, the titles of `fn_3_2B778`, a pool zero read as 216.0f, a fragment of `background.c` that did not compile, 29
@@ -1351,6 +1351,18 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
     the car progress on JP too, `fn_1_ED540` draws a ghost car with the LOD it holds, and the `interview.c` statements that differ by code only
     test `VERSION` on the host (`fn_17_2938`, `2B9C`, `3090`). Known gap: `twin_audit.eval_cond` reads an unknown macro as 1, so `#if !IV_JP`
     blocks are invisible to the audits that use `host_view`.
+- PAL story chapter table (2026-12-27, host only, not run on hardware): every PAL host definition of `lbl_7_rodata_0` held the USA text in
+  all five language columns. The port links the `story_mode_pal35_regional.c` one (`docs/pal_ownership_GFZP01.json`, `pick`). The four
+  definitions (`pal35`, `pal45`, `pal63w`, the arm file `story_mode.c`) now take `include/story/chapters_pal.inc`, generated from the retail
+  object, under `VERSION_GFZP01 && !__MWERKS__`: MWCC, USA and JP preprocess to the same tokens. PAL English differs from USA English too
+  (title spacing, colour codes). `tools/portable/paltable_check.py` compares the 330 fields of each definition with retail by position:
+  218 differed in each before, 0 now. `palstrings.py` could not see it (the English sentence exists in PAL, and the table is not bound).
+  The trigger slots keep the array names of the sources: from chapter 5 the retail PAL arrays sit at other addresses (`BBD8` for the source's
+  `BC20`), and `lbl_7_data_12958` is a different array under each naming. Open: PAL retail `triggers[3]` of chapter 4 has 3 records
+  (0x18 bytes each, record 562 on) fewer than the USA array `lbl_7_data_6E40` the PAL host runs; the other arrays are equal (names of
+  relocation targets aside).
+  `twin_audit.py` now reads an included `.inc` in place (`Tree.read`): without it the PAL view of `story_mode.c` held an empty table, the
+  trigger arrays became unreachable and one triaged row vanished from the audit (selftest `viaInc`).
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
   216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 

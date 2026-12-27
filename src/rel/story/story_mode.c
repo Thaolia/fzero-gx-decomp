@@ -3936,6 +3936,10 @@ const StoryChapter lbl_7_rodata_0[10] = {
         {"\213\206[\202\253\202\343\202\244 ]\213\311[ \202\253\202\345\202\255]\202\314\203`\203\203\203\223\203s\203I\203\223\203x\203\213\203g\202\360\216\350[\202\304]\202\311\223\374[\202\242]\202\352\202\275\n/bcffff00/\203t\203@\203\213\203R\203\223/bcffffff/\202\315\225\275[\202\326\202\242]\211\270[\202\250\202\361]\202\310\223\372[\202\320]\201X[\202\321]\202\360\221\227[\202\250\202\255]\202\301\202\304\202\242\202\275\202\252\201c"},
     },
 };
+#elif defined(VERSION_GFZP01) && !defined(__MWERKS__) /* the port's PAL table; MWCC keeps the text below, which its fragment does not link */
+const StoryChapter lbl_7_rodata_0[10] = {
+#include "story/chapters_pal.inc"
+};
 #else
 const StoryChapter lbl_7_rodata_0[10] = {
     {

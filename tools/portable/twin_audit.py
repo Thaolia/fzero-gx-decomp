@@ -116,12 +116,22 @@ class Tree:
         else:
             self.root = ROOT
 
+    def read(self, p):
+        """A source file with its `#include "*.inc"` lines replaced by the file under include/: those hold the
+        elements of a table (story/chapters_pal.inc), and the arrays it names must stay reachable from the block."""
+        def body(m):
+            inc = self.root / "include" / m[1]
+            return inc.read_text(errors="replace") if inc.is_file() else m[0]
+        return INC_RE.sub(body, p.read_text(errors="replace"))
+
     def files(self, sub, suffix):
         return sorted((self.root / sub).rglob("*" + suffix))
 
     def rel(self, p):
         return str(p.relative_to(self.root))
 
+
+INC_RE = re.compile(r'^[ \t]*#[ \t]*include[ \t]+"([^"]+\.inc)"[^\n]*$', re.M)
 
 COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
 
@@ -1175,7 +1185,7 @@ def usa_index(tree, version="GFZE01"):
         s = tree.rel(p)
         if is_regional(s):
             continue
-        text = p.read_text(errors="replace")
+        text = tree.read(p)
         if "fzgx:begin" not in text:
             continue
         tf = TuFile(s, text, version)
@@ -1202,7 +1212,7 @@ def run(args):
         rel = tree.rel(p)
         if not is_regional(rel) or (args.only and args.only not in rel):
             continue
-        text = p.read_text(errors="replace")
+        text = tree.read(p)
         seen = set()
         for version in versions_of(rel, tree.root):
             if version not in usa:
@@ -1380,13 +1390,17 @@ def selftest():
     # declarations: an array size written as a macro, or left to the initialiser, is the same type when the count is the same
     usa_decls = ("#define LANGS 5\ntypedef struct { u8 m[LANGS][3]; } DimSame;\ntypedef struct { u8 m[LANGS][3]; } DimOther;\n"
                  "typedef struct { s32 a, b; } Pair;\nPair lenSame[] = { {1, 2}, {3, 4}, {5, 6} };\nPair lenOther[] = { {1, 2}, {3, 4} };\n"
-                 "Pair lenFlat[] = { 1, 2, 3, 4, 5, 6 };\nchar *lenStr[] = { \"a,b\", \"c\", };\n")
+                 "Pair lenFlat[] = { 1, 2, 3, 4, 5, 6 };\nchar *lenStr[] = { \"a,b\", \"c\", };\n"
+                 "sptr marked[1];\nvoid *viaInc[1] = {\n#include \"t.inc\"\n};\n")
     reg_decls = ("typedef struct { u8 m[5][3]; } DimSame;\ntypedef struct { u8 m[6][3]; } DimOther;\ntypedef struct { s32 a, b; } Pair;\n"
-                 "extern Pair lenSame[3];\nextern Pair lenOther[3];\nextern Pair lenFlat[6];\nextern char *lenStr[2];\n")
+                 "extern Pair lenSame[3];\nextern Pair lenOther[3];\nextern Pair lenFlat[6];\nextern char *lenStr[2];\n"
+                 "s32 marked[1];\nvoid *viaInc[1] = {marked};\n")
     decls = {"DimSame": ("    use(sizeof(DimSame));\n", False), "DimOther": ("    use(sizeof(DimOther));\n", True),
              "lenSame": ("    use(lenSame[0].a);\n", False), "lenOther": ("    use(lenOther[0].a);\n", True),
              "lenFlat": ("    use(lenFlat[0].a);\n", True),   # braces elided: the count says nothing
-             "lenStr": ("    use(*lenStr[0]);\n", False)}
+             "lenStr": ("    use(*lenStr[0]);\n", False),
+             # r930: a table whose initialiser is an included .inc still reaches the arrays it names
+             "viaInc": ("    use((u32)viaInc[0]);\n", True)}
     saved, bad = ROOT, []
     with tempfile.TemporaryDirectory(prefix="twin_selftest_") as tmp:
         ROOT = Path(tmp)
@@ -1395,6 +1409,7 @@ def selftest():
             (ROOT / "include").mkdir()
             (ROOT / "config/GFZE01").mkdir(parents=True)
             (ROOT / "include/version.h").write_text("#define VERSION_USA 0\n#define VERSION_PAL 1\n#define VERSION_JPN 2\n")
+            (ROOT / "include/t.inc").write_text("    marked,\n")
             # a regional copy whose function sits in the prologue, after a body whose braces differ between the arms
             # r930: a closing brace in both compiler arms leaves a stray `}` that truncates the next raw definition
             stray = ("void two_tails(void) {\n    use(1);\n#ifdef __MWERKS__\n}\n#endif\n#ifndef __MWERKS__\n}\n#endif\n"
