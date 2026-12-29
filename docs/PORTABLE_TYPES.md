@@ -1410,6 +1410,11 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   host `GameLinkRec` is 0xE8 bytes with its slots at 0x28, so the player icons of the course screen animated from the
   wrong halfword. Now typed `GameLinkRec *` (`sel_b_pal28` declared the same view); asmcheck examples `sel_fn_10_12024`
   and `pal_sel_fn_10_12024` failed 480 of 512 cases before and pass now. Corrected, not run on hardware.
+- `interview.c`, Japanese host (2026-12-29, host only, not run): the statements that differ by code only test
+  `VERSION` (state bound and phase store, caption styles, Japanese title literals and captions, unconditional overlay,
+  single answer table). Before, the host mixed the Japanese `VERSION_SELECT` phase bound with USA statements. The
+  layout stays under `IV_JP` (MWCC only). Checked by preprocessing: the call sequence of each function equals what
+  MWCC compiles for GFZJ01, except the language row of `fn_17_DB4`; USA and PAL text is unchanged.
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
   216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 

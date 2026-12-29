@@ -838,9 +838,13 @@ interview 54 of 59. Code functions built from C for GFZJ01: 6,719 -> 6,780 of 7,
   emits the existing `.data` layout primer after the `.bss` primer (`fn_17_DB4`, `1798`, `2414`, `49DC`, `50F0`, `5C24`).
   Primers go to `.fzgxpool`, which the link drops. This is a choice made to reproduce the register numbering, not evidence
   of the original source.
-- **The host does not see these arms**: `IV_JP` needs `__MWERKS__`, so the Japanese host build runs the USA statements
-  of `interview.c` (language branches included), with only the `VERSION_SELECT` values taken for JP. Since r930
-  `fn_17_2938`, `2B9C` and `3090` follow `VERSION`; `6C8`, `1798` and the data-dependent functions still do not.
+- **What a Japanese host build follows**: `IV_JP` is the layout and needs `__MWERKS__` (a host links the USA tables of
+  `interview.c` and the USA `interview_rodata`). Code-only statements test `VERSION`: `fn_17_2938`, `2B9C`, `3090`
+  (r930), and since 2026-12-29 `6C8`, `1798`, `2414`, `802C`, `86C4`, the captions of `8870` / `8B44` and the single
+  answer table of `DB4`, `1DA4`, `2414`, `2938` (retail `.data+0x5F158` equals the USA table the host carries).
+  Still USA on a Japanese host: the language row and its menu line (`fn_17_DB4`), the winner headline (`fn_17_8F84`),
+  the language word and every text table (the Japanese `.data` does not exist as host C). No Japanese NRO exists:
+  none of this has run.
 - Left (6,840 bytes): `fn_15_4578` (3,344); `fn_17_2D5C`, `424C`, `58E0` differ only in the register numbers of the
   section-base temporaries in the prologue (4, 5, 4 words); `fn_17_8F84` differs only in its prologue (10 words,
   registers and order); `fn_17_2938` is 88 words against 87.

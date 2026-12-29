@@ -3,7 +3,9 @@
 /* The Japanese build (IV_JP) lays the module's data out differently. .bss has no lbl_17_bss_54 (the language
    word), so what follows +0x54 sits 4 bytes lower (IV_BSS_OFF). .rodata lacks a float at +0x40, a double at
    +0xB0 and the padding around them, so later constants sit lower (IV_RO_OFF, IV_RO_IX for an f32 index);
-   IV_USA_WORD drops the words it does not have from a block's copy of that run. */
+   IV_USA_WORD drops the words it does not have from a block's copy of that run.
+   IV_JP is this layout and needs MWCC: a host links the USA tables. Statements that differ by code only test
+   VERSION instead, so that a Japanese host build follows them. */
 #if defined(__MWERKS__) && VERSION == VERSION_JPN
 #define IV_JP 1
 #define IV_USA_WORD(w)
@@ -3256,7 +3258,7 @@ void fn_17_6C8(void) {
         (*((u16 *)&lbl_1_bss_968)) = 10;
         return;
     }
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
     if ((flags & 1) && ((state = fn_17_6C8__fzgx_obj_lbl_17_bss_58__fzgx_offset_4) < 4 || (state > 5 && state < 11))) {
 #else
     if ((flags & 1) && ((state = fn_17_6C8__fzgx_obj_lbl_17_bss_58__fzgx_offset_4) < 4 || (state > 5 && state < 12))) {
@@ -3777,7 +3779,7 @@ __declspec(section ".fzgxpool") static void fn_17_DB4_fzgx_bss_prime(void) {
 #pragma section code_type ".text"
 
 
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
 /* one answer table for every winner type, read in place */
 #define fn_17_DB4_entry(kind, row, col, i) (fn_17_DB4__fzgx_pool_data_62D38[row][col][i])
 #else
@@ -4330,7 +4332,7 @@ void fn_17_1798(void) {
         fn_1_154F1C();
         fn_17_1DA4();
         fn_17_2414();
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
         fn_1_154F74(80, 385);
 #else
         fn_1_154F74(60, 385);
@@ -4347,7 +4349,7 @@ void fn_17_1798(void) {
     if (fn_17_1798__lbl_17_bss_18__fzgx_offset_4 == IV_FRAMES(fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_10)) {
         fn_17_1798__lbl_17_bss_58__fzgx_offset_4 = 4;
     }
-#if !IV_JP
+#if VERSION != VERSION_JPN /* code only: the host follows the version */
     if (fn_17_1798__fzgx_obj_lbl_17_bss_20 == IV_FRAMES(fn_17_1798__fzgx_obj_lbl_17_data_63058.unk_30)) {
         fn_17_1798__lbl_17_bss_58__fzgx_offset_4 = 12;
     }
@@ -4404,7 +4406,7 @@ void fn_17_1798(void) {
             }
         }
         fn_17_1798__lbl_17_bss_58__fzgx_offset_4 = 3;
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
         fn_1_154F74(40, 360);
 #else
         if (fn_17_1798__fzgx_obj_lbl_17_bss_54 == 5) {
@@ -4419,7 +4421,7 @@ void fn_17_1798(void) {
 #endif
     }
     if (fn_17_1798__lbl_17_bss_58__fzgx_offset_4 >= 3 && fn_17_1798__lbl_17_bss_58__fzgx_offset_4 < 4) {
-#if !IV_JP
+#if VERSION != VERSION_JPN /* code only: the host follows the version */
         fn_1_49410();
 #endif
         fn_1_495B0(1U << 31);
@@ -4678,7 +4680,7 @@ __declspec(section ".fzgxpool") static void fzgx_pool_keep_24(void) { const u32 
 
 
 
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
 /* one answer table for every winner type, read in place */
 #define fn_17_1DA4_entry(kind, row, col, i) (fn_17_1DA4__fzgx_pool_data_62D38[row][col][i])
 #else
@@ -5048,7 +5050,7 @@ __declspec(section ".fzgxpool") static void fn_17_2414_fzgx_pool_prime_68(void) 
 
 
 
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
 /* one answer table for every winner type, read in place */
 #define fn_17_2414_entry(kind, row, col, i) (fn_17_2414__fzgx_pool_data_62D38[row][col][i])
 #else
@@ -5100,7 +5102,7 @@ void fn_17_2414(void) {
     fn_1_495A0(fade);
     fn_1_4955C(scale, scale);
     fn_1_496FC(320.0f, 205.0f);
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
     /* "Select a Question" in Shift-JIS, plain and with ruby markup; literals: retail keeps the second address in a
      * saved register, which a named array does not give */
     title_width = fn_1_4B068("\216\277\226\342\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242");
@@ -5122,7 +5124,7 @@ void fn_17_2414(void) {
     for (i = 0; i < fn_17_2414__lbl_17_bss_FA__fzgx_offset_A; i++) {
         n = fn_17_2414_entry(fn_17_2414__fzgx_obj_lbl_17_bss_10->unk_4, fn_17_2414__lbl_17_bss_FA__fzgx_offset_6, fn_17_2414__lbl_17_bss_D8__fzgx_offset_20, i);
         record = &fn_17_2414__fzgx_obj_lbl_17_bss_60.unk_10[n - 1];
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
         fn_1_4AEC0(1);
 #else
         fn_1_49410();
@@ -5139,7 +5141,7 @@ void fn_17_2414(void) {
             fn_1_49514(FONT_COLOR_ARG(color));
         }
         fn_1_496FC(320.0f, 250.0f + (scale * (i * 38)));
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
         fn_1_4955C(scale, scale);
 #else
         if (fn_17_2414__fzgx_obj_lbl_17_bss_54 == 5) {
@@ -5400,7 +5402,7 @@ static const u32 fn_17_2938_fzgx_pool_rodata_24[5] = {0x3DCCCCCD, 0x47AFC800, 0x
 __declspec(section ".fzgxpool") static void fn_17_2938_fzgx_pool_keep_24(void) { const u32 *volatile cp; cp = fn_17_2938_fzgx_pool_rodata_24; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
 /* one answer table for every winner type, read in place */
 #define fn_17_2938_entry(kind, row, col, i) (fn_17_2938__fzgx_pool_data_62D38[row][col][i])
 #else
@@ -146780,6 +146782,8 @@ void fn_17_802C(void) {
         fn_17_87C0(v6);
 #if IV_JP
         pb->jp_unk_58 = 0xb;
+#elif VERSION == VERSION_JPN
+        IV_BSS58_PHASE = 0xb; /* host only: the .bss word at Japanese +0x58 (USA +0x5C) */
 #endif
     }
     v11 = IV_BSS(pb, unk_20, lbl_17_bss_20);
@@ -147136,7 +147140,7 @@ static const u32 fn_17_86C4_fzgx_pool_rodata_24[] = {0x3DCCCCCD, 0x47AFC800, 0x0
 __declspec(section ".fzgxpool") static void fn_17_86C4_fzgx_pool_keep_24(void) { const u32 *volatile cp; cp = fn_17_86C4_fzgx_pool_rodata_24; }  /* fzgx-allow: S2 pool primer sink */
 #pragma section code_type ".text"
 #endif
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
 void fn_17_86C4(f32 a, f32 b, f32 c, f32 d) {
     InterviewParams params;
 
@@ -147292,7 +147296,7 @@ void fn_17_8870(f32 alpha) {
     fn_1_4955C(1.4f, 1.4f);
     fn_1_496FC(320.0f, 146.0f + offset);
     fn_1_495A0(alpha);
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
     fn_1_4A0D8("CONGRATULATIONS!!\n"); /* the Japanese captions are fixed: the cup and class are part of the text */
 #else
     fn_1_4AE0C("%s", fn_17_8870__fzgx_pool_data_6282C[lbl_801A66B4]);
@@ -147300,7 +147304,7 @@ void fn_17_8870(f32 alpha) {
     y = 303.0f + offset;
     fn_1_496FC(320.0f, y);
     fn_1_4955C(1.2f, 1.2f);
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
     fn_1_4A0D8("YOU GOT\n");
 #else
     fn_1_4AE0C("%s", fn_17_8870__fzgx_pool_data_6288C[lbl_801A66B4]);
@@ -147310,14 +147314,14 @@ void fn_17_8870(f32 alpha) {
     if (lbl_17_bss_D8__fzgx_offset_22) {
         fn_1_496FC(320.0f, 308.0f);
         fn_1_4955C(1.5f, 1.5f);
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
         fn_1_4A0D8("DIAMOND CUP!!");
 #else
         fn_1_4AE0C("%s!!\n", fn_17_8870__fzgx_pool_data_628E8[lbl_17_bss_54][4]);
 #endif
         fn_1_496FC(320.0f, 340.0f);
         fn_1_4955C(1.5f, 1.5f);
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
         fn_1_4A0D8("MASTER CLASS!!");
 #else
         fn_1_4AE0C("%s!!", fn_17_8870__fzgx_pool_data_629B8[lbl_17_bss_54][3]);
@@ -147325,7 +147329,7 @@ void fn_17_8870(f32 alpha) {
     } else {
         fn_1_496FC(320.0f, 330.0f);
         fn_1_4955C(1.5f, 1.5f);
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
         fn_1_4A0D8("DIAMOND CUP!!\n");
 #else
         fn_1_4AE0C("%s!!\n", fn_17_8870__fzgx_pool_data_628E8[lbl_17_bss_54][4]);
@@ -147412,7 +147416,7 @@ void fn_17_8B44(f32 arg0) {
     fn_1_4955C(1.4f, 1.4f);
     fn_1_496FC(320.0f, 185.0f);
     fn_1_495A0(arg0);
-#if IV_JP
+#if VERSION == VERSION_JPN /* code only: the host follows the version */
     fn_1_4A0D8("CONGRATULATIONS!!\n"); /* the Japanese captions are fixed (see fn_17_8870) */
     fn_1_496FC(320.0f, 242.0f);
     fn_1_4955C(1.2f, 1.2f);
