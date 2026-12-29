@@ -2563,7 +2563,7 @@
    "tool": "protowidth",
    "class": 83,
    "request": "r940",
-   "fix": "PENDING",
+   "fix": "4439f2ff",
    "files": [
     "src/dol/sasnd/sasnd_voice.c",
     "src/dol/sasnd/regional/sasnd_voice_pal42_r1.c",
@@ -2608,7 +2608,7 @@
    "tool": "twin",
    "class": 24,
    "request": "r940",
-   "fix": "PENDING",
+   "fix": "4439f2ff",
    "files": [
     "src/rel/interview/interview_pal_regional.c"
    ],

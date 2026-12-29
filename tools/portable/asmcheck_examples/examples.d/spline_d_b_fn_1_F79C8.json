@@ -37,8 +37,8 @@
    "name": "wrong_offset",
    "replace": [
     [
-     "((u8 *)lbl_1_bss_84420)[0x86]",
-     "((u8 *)lbl_1_bss_84420)[0x85]"
+     "u8 saved = ((u8 *)lbl_1_bss_84420)[0x86];",
+     "u8 saved = ((u8 *)lbl_1_bss_84420)[0x85];"
     ]
    ]
   },

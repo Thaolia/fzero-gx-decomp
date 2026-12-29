@@ -6975,7 +6975,7 @@
   "fn_1_862D4": {
    "module": "main_rel",
    "args": [
-    "s16",
+    "s32",
     {
      "kind": "out",
      "log": "none",
@@ -7014,7 +7014,7 @@
     }
    ],
    "ret": "void",
-   "proto": "void fn_1_862D4(s16 index, fn_1_8D08_Vec *out)"
+   "proto": "void fn_1_862D4(int index, fn_1_8D08_Vec *out)"
   },
   "fn_1_863E4": {
    "module": "main_rel",
