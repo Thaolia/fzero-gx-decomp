@@ -1597,6 +1597,24 @@ REGIONAL.add("filecopy")
 ORDER.insert(ORDER.index("usalabel") + 1, "filecopy")
 
 
+# cellview (class 81, M-179): views of one object reached through the same pointer cell. Wired here, after TOOLS / DEPS / REGIONAL / ORDER exist.
+def ad_cellview(d):
+    """cellview_audit.py (class 81, M-179): two records that a pointer to one place reached from a global is declared, cast or stored as put a
+    member of the same retail offset at different host offsets (`StageDst.pos` at 0xC against the placement's at 0x10, winning.c). The link is
+    the cell, not a cast or a name: viewshift_audit did not pair them. key = C-cell|file|function|`View.member` against `Other` (the offsets and
+    the cell are a witness: KEY_RULES). high = written, med = read, low = address taken; a row of cellview_triage.json is info."""
+    return [F("C-cell", r["file"], r["fn"], "`%s.%s` against `%s` <- %s [%s]" % (r["view"], r["member"], r["other"], r["msg"], r["cell"]),
+              r["sev"], r.get("line")) for r in d]
+
+
+TOOLS["cellview"] = ("cellview_audit.py", [], ad_cellview, None)
+DEPS["cellview"] = ["cellview_triage.json", "viewshift_audit.py"]
+REGIONAL.add("cellview")
+ORDER.insert(ORDER.index("viewshift") + 1, "cellview")
+_KEY_RULES.append(({"cellview"}, re.compile(r"^C-"), re.compile(r"\s*<-.*$"), ""))
+KEY_RULES.append(("cellview", r"^C-", r"\s*<-.*$", ""))
+
+
 def ad_countread(d):
     """countread_audit.py (class 80, M-178, r910): a callee reaches more bytes behind a pointer than the local handed in holds, the count coming from a `sizeof`, a loop
     bound or an argument of the call. key = S-count-read|S-count-write, file, function, `callee#argi local` (`loop local` for a loop of the function itself); no line numbers,

@@ -1,0 +1,23 @@
+{
+ "name": "pal_sel_fn_10_12024",
+ "about": "PAL sel fn_10_12024: same read through the PAL copy",
+ "version": "GFZP01",
+ "function": "fn_10_12024",
+ "module": "sel",
+ "host": "src/rel/sel/sel_b_pal43k_regional.c",
+ "include": [
+  "src/rel/sel"
+ ],
+ "spec": "pal_sel_fn_10_12024.json",
+ "mutations": [
+  {
+   "name": "one_course_off",
+   "replace": [
+    [
+     "courses[lbl_1_bss_962 - 14]",
+     "courses[lbl_1_bss_962 - 14 + 1]"
+    ]
+   ]
+  }
+ ]
+}

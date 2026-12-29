@@ -793,6 +793,26 @@
    "note": "84c9b081~1 = af37513e (M-141): ABACByteFlags bitfield order (MWCC from the MSB, GCC from the LSB) over shared storage"
   },
   {
+   "id": "cellview-M179",
+   "tool": "cellview",
+   "class": 81,
+   "request": "M-179",
+   "fix": "572c1dec",
+   "mode": "rev",
+   "args": [
+    "--rev",
+    "{pre}",
+    "--regional"
+   ],
+   "keys": [
+    "^cellview\\|C-cell\\|src/rel/winning/winning\\.c\\|fn_15_27D4\\|`StageDst\\.pos\\.x` against `fn_1_15B70C_Entry`",
+    "^cellview\\|C-cell\\|src/rel/winning/winning_pal64w_regional\\.c\\|fn_15_27D4\\|`StageDst\\.pos\\.x` against `fn_1_15B70C_Entry`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "572c1dec~1 (M-179): StageDst { u8 pad_0[0xC]; Vec3 pos; } over a course placement reached through lbl_1_data_2A7E0; no cast and no name link it"
+  },
+  {
    "id": "viewshift-M135",
    "tool": "viewshift",
    "class": 29,

@@ -1398,8 +1398,18 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   the high half of the model entry pointer, y in `pos.x`, z in `pos.y`. Proven against the disc: placement 383 of
   `COLI_COURSE50` is `WINNER01` with x = `0xC3AD8007`, and `1.0f + x` = `0xC3AD0007`, the value the port read.
   The view now takes `LAYOUT_OFFSETOF(ColiSub54, pos)`; asmcheck examples `winning_fn_15_27D4` and
-  `pal_winning_fn_15_27D4` compare it with retail. **No audit sees this class** (a private padded view laid over a
-  record whose pointers widen): when a view reaches a course record, take its offsets from the record type.
+  `pal_winning_fn_15_27D4` compare it with retail. No audit saw this class then; `cellview_audit.py` (next entry) does.
+  When a view reaches a course record, take its offsets from the record type.
+- `tools/portable/cellview_audit.py` (class 81, 2026-12-28, wired in `auditall`, witness `cellview-M179`): views of one
+  object reached through the same pointer CELL (a global, then the retail offset of each member followed) that put a
+  member at different host offsets. viewshift needs a cast or a name to link a view to its record; here the link is the
+  place the pointer is kept. A cell with more than 6 records is a work area that holds a different one at a time: only
+  views one file uses are compared, plus the groups `cellview_triage.json` declares (`{"same": [...]}`). Not seen:
+  pointers that arrive as parameters or results. First run: one defect. `sel_b.c` `fn_10_12024` (and `sel_b_pal43k`)
+  read `courses[n].slot[i].timer` through a private `SelCourse` with retail's layout (0x94 bytes, slots at 0x24); the
+  host `GameLinkRec` is 0xE8 bytes with its slots at 0x28, so the player icons of the course screen animated from the
+  wrong halfword. Now typed `GameLinkRec *` (`sel_b_pal28` declared the same view); asmcheck examples `sel_fn_10_12024`
+  and `pal_sel_fn_10_12024` failed 480 of 512 cases before and pass now. Corrected, not run on hardware.
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
   216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 

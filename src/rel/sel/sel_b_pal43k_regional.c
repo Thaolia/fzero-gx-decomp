@@ -345,14 +345,6 @@ typedef struct SelPlayer {
     s16 machine;
     u8 pad_10[0x10];
 } SelPlayer; /* fn_10_12024 */
-typedef struct SelLapSlot {
-    s16 timer;
-    u8 pad_2[0x1A];
-} SelLapSlot; /* fn_10_12024 */
-typedef struct SelCourse {
-    u8 pad_0[0x24];
-    SelLapSlot slot[4];
-} SelCourse; /* fn_10_12024 */
 typedef struct SelEntry {
     s16 id;
     u8 pad_2[2];
@@ -755,7 +747,7 @@ typedef struct fn_10_12024_SelState {
     u8 pad_80[0x14];
     u32 flags;
     u8 pad_98[0xC];
-    SelCourse *courses;
+    GameLinkRec *courses;
     u8 pad_A8[0x48];
     u32 start[4];
 } fn_10_12024_SelState; /* fn_10_12024 (renamed) */
@@ -3744,7 +3736,7 @@ void fn_10_12024(void) {
             }
         }
 
-        timer = &(*((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)).courses[lbl_1_bss_962 - 14].slot[i].timer;
+        timer = &(*((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)).courses[lbl_1_bss_962 - 14].slots[i].state;
         player = &(*((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)).players[i];
         if (player->machine < 0) {
             continue;

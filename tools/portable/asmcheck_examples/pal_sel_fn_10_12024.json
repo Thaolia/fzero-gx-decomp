@@ -1,0 +1,450 @@
+{
+ "function": {
+  "host": "fn_10_12024",
+  "args": [],
+  "ret": "void"
+ },
+ "inputs": {
+  "mode": [
+   14,
+   15
+  ],
+  "a0": [
+   0,
+   1
+  ],
+  "a1": [
+   0,
+   1
+  ],
+  "a2": [
+   0,
+   1
+  ],
+  "a3": [
+   0,
+   1
+  ],
+  "b0": [
+   0,
+   1
+  ],
+  "b1": [
+   0,
+   1
+  ],
+  "b2": [
+   0,
+   1
+  ],
+  "b3": [
+   0,
+   1
+  ]
+ },
+ "objects": {
+  "sel": {
+   "retail": "lbl_1_bss_8B3A0",
+   "module": "main_rel",
+   "size": 256,
+   "host": "lbl_1_bss_8B3A0",
+   "define": true,
+   "fields": {
+    "machine0": {
+     "off": 14,
+     "kind": "s16",
+     "host": "((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->players[0].machine"
+    },
+    "start0": {
+     "off": 240,
+     "kind": "u32",
+     "host": "((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->start[0]"
+    },
+    "machine1": {
+     "off": 46,
+     "kind": "s16",
+     "host": "((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->players[1].machine"
+    },
+    "start1": {
+     "off": 244,
+     "kind": "u32",
+     "host": "((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->start[1]"
+    },
+    "machine2": {
+     "off": 78,
+     "kind": "s16",
+     "host": "((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->players[2].machine"
+    },
+    "start2": {
+     "off": 248,
+     "kind": "u32",
+     "host": "((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->start[2]"
+    },
+    "machine3": {
+     "off": 110,
+     "kind": "s16",
+     "host": "((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->players[3].machine"
+    },
+    "start3": {
+     "off": 252,
+     "kind": "u32",
+     "host": "((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->start[3]"
+    },
+    "flags": {
+     "off": 148,
+     "kind": "u32",
+     "host": "((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->flags"
+    },
+    "courses": {
+     "off": 164,
+     "kind": "ptr",
+     "host": "*(void **)&((fn_10_12024_SelState *)&lbl_1_bss_8B3A0)->courses"
+    }
+   }
+  },
+  "recs": {
+   "scratch": true,
+   "size": 296,
+   "c_decl": "GameLinkRec recs[2];",
+   "host": "recs",
+   "fields": {
+    "r0_0": {
+     "off": 36,
+     "kind": "s16",
+     "host": "recs[0].slots[0].state"
+    },
+    "r0_1": {
+     "off": 64,
+     "kind": "s16",
+     "host": "recs[0].slots[1].state"
+    },
+    "r0_2": {
+     "off": 92,
+     "kind": "s16",
+     "host": "recs[0].slots[2].state"
+    },
+    "r0_3": {
+     "off": 120,
+     "kind": "s16",
+     "host": "recs[0].slots[3].state"
+    },
+    "r1_0": {
+     "off": 184,
+     "kind": "s16",
+     "host": "recs[1].slots[0].state"
+    },
+    "r1_1": {
+     "off": 212,
+     "kind": "s16",
+     "host": "recs[1].slots[1].state"
+    },
+    "r1_2": {
+     "off": 240,
+     "kind": "s16",
+     "host": "recs[1].slots[2].state"
+    },
+    "r1_3": {
+     "off": 268,
+     "kind": "s16",
+     "host": "recs[1].slots[3].state"
+    }
+   }
+  },
+  "mode": {
+   "retail": "lbl_1_bss_962",
+   "module": "main_rel",
+   "size": 2,
+   "host": "lbl_1_bss_962",
+   "define": false,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s16",
+     "host": "$"
+    }
+   }
+  },
+  "time": {
+   "retail": "lbl_801A66A0",
+   "module": "main",
+   "size": 4,
+   "host": "lbl_801A66A0",
+   "define": false,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u32",
+     "host": "$"
+    }
+   }
+  },
+  "solo": {
+   "retail": "lbl_1_bss_8CA26",
+   "module": "main_rel",
+   "size": 1,
+   "host": "lbl_1_bss_8CA26",
+   "define": false,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "u8",
+     "host": "$"
+    }
+   }
+  },
+  "rows": {
+   "retail": "lbl_10_bss_1A",
+   "module": "sel",
+   "size": 2,
+   "host": "lbl_10_bss_1A",
+   "define": false,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s16",
+     "host": "$"
+    }
+   }
+  },
+  "cols": {
+   "retail": "lbl_10_bss_18",
+   "module": "sel",
+   "size": 2,
+   "host": "lbl_10_bss_18",
+   "define": false,
+   "fields": {
+    "v": {
+     "off": 0,
+     "kind": "s16",
+     "host": "$"
+    }
+   }
+  }
+ },
+ "seeds": [
+  {
+   "object": "sel",
+   "field": "courses",
+   "value": {
+    "obj": "recs"
+   }
+  },
+  {
+   "object": "sel",
+   "field": "flags",
+   "value": 1073741824
+  },
+  {
+   "object": "solo",
+   "field": "v",
+   "value": 0
+  },
+  {
+   "object": "rows",
+   "field": "v",
+   "value": 0
+  },
+  {
+   "object": "cols",
+   "field": "v",
+   "value": 0
+  },
+  {
+   "object": "time",
+   "field": "v",
+   "value": 1000
+  },
+  {
+   "object": "mode",
+   "field": "v",
+   "value": "$mode"
+  },
+  {
+   "object": "sel",
+   "field": "machine0",
+   "value": 0
+  },
+  {
+   "object": "sel",
+   "field": "start0",
+   "value": 990
+  },
+  {
+   "object": "recs",
+   "field": "r0_0",
+   "value": "$a0"
+  },
+  {
+   "object": "recs",
+   "field": "r1_0",
+   "value": "$b0"
+  },
+  {
+   "object": "sel",
+   "field": "machine1",
+   "value": 0
+  },
+  {
+   "object": "sel",
+   "field": "start1",
+   "value": 989
+  },
+  {
+   "object": "recs",
+   "field": "r0_1",
+   "value": "$a1"
+  },
+  {
+   "object": "recs",
+   "field": "r1_1",
+   "value": "$b1"
+  },
+  {
+   "object": "sel",
+   "field": "machine2",
+   "value": 0
+  },
+  {
+   "object": "sel",
+   "field": "start2",
+   "value": 988
+  },
+  {
+   "object": "recs",
+   "field": "r0_2",
+   "value": "$a2"
+  },
+  {
+   "object": "recs",
+   "field": "r1_2",
+   "value": "$b2"
+  },
+  {
+   "object": "sel",
+   "field": "machine3",
+   "value": 0
+  },
+  {
+   "object": "sel",
+   "field": "start3",
+   "value": 987
+  },
+  {
+   "object": "recs",
+   "field": "r0_3",
+   "value": "$a3"
+  },
+  {
+   "object": "recs",
+   "field": "r1_3",
+   "value": "$b3"
+  }
+ ],
+ "compare": [],
+ "callees": {
+  "fn_80008BA8": {
+   "module": "main",
+   "args": [
+    "ptr",
+    "ptr",
+    "u32"
+   ],
+   "ret": "ptr",
+   "proto": "void *fn_80008BA8(void *dst, const void *src, u32 size)",
+   "returns": {
+    "obj": "recs",
+    "off": 0
+   }
+  },
+  "fn_1_142004": {
+   "module": "main_rel",
+   "args": [
+    "s32"
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_142004(u32 a)"
+  },
+  "fn_1_141F94": {
+   "module": "main_rel",
+   "args": [
+    "u8"
+   ],
+   "ret": "u8",
+   "returns": 0,
+   "proto": "u8 fn_1_141F94(u8 arg0)"
+  },
+  "fn_10_0": {
+   "module": "sel",
+   "args": [
+    "ptr",
+    "ptr",
+    "s32",
+    "s32"
+   ],
+   "ret": "s16",
+   "returns": 1,
+   "proto": "s16 fn_10_0(s16 *col, s16 *row, int id, int mode)"
+  },
+  "fn_1_B7F58": {
+   "module": "main_rel",
+   "args": [
+    "ptr"
+   ],
+   "ret": "s32",
+   "returns": 0,
+   "proto": "int fn_1_B7F58(Sig_fn_1_B7F58_Result *a)"
+  },
+  "lbl_8006D188": {
+   "module": "main",
+   "args": [
+    "s32"
+   ],
+   "ret": "f32",
+   "returns": 0.5,
+   "proto": "f32 lbl_8006D188(s32 a)"
+  },
+  "fn_1_51564": {
+   "module": "main_rel",
+   "args": [
+    "s16",
+    "s16",
+    "s16",
+    "s16",
+    "s16",
+    "s16"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_51564(s16 a, s16 b, s16 c, s16 d, s16 e, s16 f)"
+  },
+  "fn_1_8623C": {
+   "module": "main_rel",
+   "args": [],
+   "ret": "u32",
+   "returns": 0,
+   "proto": "u32 fn_1_8623C(void)"
+  },
+  "fn_1_5158C": {
+   "module": "main_rel",
+   "args": [
+    "ptr",
+    "u32",
+    "s16",
+    "s16"
+   ],
+   "ret": "void",
+   "proto": "void fn_1_5158C(FontDrawPacket *a, u32 b, s16 c, s16 d)"
+  },
+  "fn_1_4F734": {
+   "module": "main_rel",
+   "args": [
+    "ptr"
+   ],
+   "ret": "s32",
+   "proto": "int fn_1_4F734(FontDrawPacket *packet)",
+   "returns": 0
+  }
+ },
+ "unregistered": "ok",
+ "notes": "fn_10_12024 draws the four player icons of the course screen; a slot whose state is set also calls lbl_8006D188. The course record is GameLinkRec (retail 0x94 bytes, slots at 0x24; host 0xE8, slots at 0x28)."
+}

@@ -1,0 +1,23 @@
+{
+ "name": "sel_fn_10_12024",
+ "about": "USA sel fn_10_12024: the icon of a set slot is animated, read from the host GameLinkRec",
+ "version": "GFZE01",
+ "function": "fn_10_12024",
+ "module": "sel",
+ "host": "src/rel/sel/sel_b.c",
+ "include": [
+  "src/rel/sel"
+ ],
+ "spec": "sel_fn_10_12024.json",
+ "mutations": [
+  {
+   "name": "one_course_off",
+   "replace": [
+    [
+     "courses[lbl_1_bss_962 - 14]",
+     "courses[lbl_1_bss_962 - 14 + 1]"
+    ]
+   ]
+  }
+ ]
+}

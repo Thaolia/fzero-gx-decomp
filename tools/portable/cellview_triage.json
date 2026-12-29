@@ -1,0 +1,20 @@
+[
+ {
+  "same": ["StageInfo", "StageObject"],
+  "why": "the stage object of the victory scene, lbl_1_data_2A7E0.unk_3C: bg_win.c fills it (StageObject), winning.c reads it (StageInfo); M-179"
+ },
+ {
+  "file": "src/rel/main_rel/bg_cas.c",
+  "view": "DrawList",
+  "member": "records[0]",
+  "other": ["Fn_1_15B42C_Chunk", "fn_1_15B70C_Vec3"],
+  "why": "two stages: DrawList is bg_cas.c's own work (lbl_1_data_2A7E0.unk_3C + 4, allocated for its stage), the other records are the victory stage's object (ranking_d.c, bg_win.c); only one stage is loaded at a time"
+ },
+ {
+  "file": "src/rel/main_rel/alloc_b.c",
+  "view": "CamRecord",
+  "member": "unk_58",
+  "other": "Obj_1_bss_F68_Target",
+  "why": "same pair as viewshift_triage.json (r360): Obj_1_bss_F68_Target is the generated type of the whole p_lbl_1_bss_F68 pointer table, not of the pointed camera record, which holds no pointer"
+ }
+]
