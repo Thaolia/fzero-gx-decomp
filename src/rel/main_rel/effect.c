@@ -4354,6 +4354,13 @@ void fn_1_5B578(Obj_1_5B578_T *p)
     lbl_8006D7B0();
     d = p->unk_28 / GCMF_RADIUS_OF(entity, unk_14);
     lbl_8006E14C(d * t);
+#ifndef __MWERKS__
+    /* host only: the stack words no code writes hold what a 64-bit build left there (huge floats or NaN squared into
+       the scale). A zero vector keeps the ring at its size. */
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+#endif
     vx = v.x;
     vy = v.y;
     vz = v.z;

@@ -1,0 +1,102 @@
+{
+ "name": "fn_1_5B578",
+ "about": "ring effect drawn for every boost in one view (effect type 6 of the burner spawns type 9): retail squares three stack words no code writes. The host zeroes them, so the ring keeps its size; with the unset words of the old text the scale is NaN under -ftrivial-auto-var-init=pattern. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-ftrivial-auto-var-init=pattern"
+ ],
+ "targets": [
+  {
+   "label": "all",
+   "file": "src/rel/main_rel/effect.c",
+   "start": "^void fn_1_5B578\\(Obj_1_5B578_T \\*p\\)",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h",
+   "math.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef int8_t s8; typedef int16_t s16; typedef uint16_t u16; typedef int32_t s32; typedef uint32_t u32; typedef float f32; typedef double f64; typedef uintptr_t uptr;",
+   "typedef struct { f32 x, y, z; } Vec_1_5B578_T;",
+   "typedef struct { u8 pad_0[8]; uptr unk_8; } Obj_1_5B578_Scene_T;",
+   "typedef struct { uptr unk_70; } Obj_1_5B578_World_T;",
+   "typedef struct { f32 unk_14; } Obj_1_5B578_Entity_T;",
+   "typedef struct { Vec_1_5B578_T vec; } Obj_1_5B578_Child_T;",
+   "typedef struct { s16 unk_2; f32 unk_1c, unk_20, unk_24, unk_28; uptr unk_34; u8 unk_3c[48]; } Obj_1_5B578_T;",
+   "typedef struct { Obj_1_5B578_Scene_T *pad_0; } Root;",
+   "#define FZGX_MMU_ADDR(v) (v)",
+   "#define GCMF_CENTER_OF(c, m) (&(c)->m)",
+   "#define GCMF_RADIUS_OF(e, m) ((e)->m)",
+   "#define FZGX_MADD_EQ(a, b, c) ((a) += (b) * (c))",
+   "#define FZGX_FMULS(a, b) ((a) * (b))"
+  ],
+  "globals": [
+   "static u32 lbl_801A66A0; static Obj_1_5B578_Entity_T entity = {1.0f}; static Obj_1_5B578_World_T world = {(uptr)&entity};",
+   "static Obj_1_5B578_Scene_T scene; static Root root = {&scene}; static Root *lbl_1_bss_38458 = &root; static Obj_1_5B578_Child_T child;"
+  ],
+  "stubs": [
+   "void lbl_8006D9D8(void *m) {} void lbl_8006D7B0(void) {} void lbl_8006E14C(f32 s) {}",
+   "s32 fn_1_54E34(void *c, f32 r) { return 1; }",
+   "f32 lbl_8006D0B4(f32 v) { f64 x = v; if (!(v > 0.0f) || v - v != 0.0f) return v; for (int i = 0; i < 200; i++) x = 0.5 * (x + v / x); return (f32)x; }",
+   "void lbl_8006DB74(void *m) {} void lbl_8006DFC4(void *m) {}",
+   "void lbl_8006D848(f32 s) { printf(\"rescaled by %f\\n\", s); }",
+   "void fn_1_56000(u32 a, u32 b, u32 c) {} void fn_1_5621C(f32 a, f32 b, f32 c, f32 d) {}",
+   "void fn_1_557C4(void *e) { printf(\"drawn\\n\"); }"
+  ]
+ },
+ "main": [
+  "    static Obj_1_5B578_T p; scene.unk_8 = (uptr)&world;",
+  "    p.unk_28 = 5.0f; p.unk_34 = (uptr)&child;",
+  "    fn_1_5B578(&p);",
+  "    return 0;"
+ ],
+ "variants": {
+  "preguard": {
+   "strip": [
+    "#ifndef __MWERKS__\\n[^#]*?v\\.x = 0\\.0f;[^#]*#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "ring-keeps-its-size",
+   "args": [
+    0
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "drawn"
+    ],
+    "stdout_absent": [
+     "rescaled"
+    ]
+   }
+  },
+  {
+   "name": "preguard-unset-vector",
+   "args": [
+    0
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "rescaled by",
+     "nan"
+    ]
+   },
+   "variant": "preguard"
+  }
+ ]
+}

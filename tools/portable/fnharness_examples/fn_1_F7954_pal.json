@@ -1,0 +1,40 @@
+{
+ "name": "fn_1_F7954_pal",
+ "about": "PAL retail fn_1_F7954 writes the current language into byte 0x86 of the save block before encoding it (fn_1_F79C8 reads it back and switches the language). The PAL host copy had the read and not the write, so a save made without the language screen held 0 and the next load switched the game to English. Not executed on hardware.",
+ "cflags": ["-O2", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-DVERSION_GFZP01"],
+ "targets": [
+  {"label": "pal47k", "file": "src/rel/main_rel/spline_d_b_pal47k_regional.c", "start": "^s32 fn_1_F7954\\(void\\) \\{$", "end": "^\\}$"}
+ ],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "stdlib.h", "string.h"],
+  "types": [
+   "typedef uint8_t u8; typedef int32_t s32; typedef uintptr_t uptr;",
+   "typedef struct { u8 bytes[0x5360]; } Obj_1_bss_7F0C0;"
+  ],
+  "globals": [
+   "static struct { u8 pad[0x1c0]; u8 work[0x5360]; } lbl_1_bss_718E0;",
+   "static Obj_1_bss_7F0C0 lbl_1_bss_7F0C0;",
+   "uptr lbl_1_bss_84420;",
+   "s32 lbl_801A66B4;",
+   "static int saves, byte_at_save = -1;",
+   "static int decoded_differs;"
+  ],
+  "stubs": [
+   "void fn_1_F8918(u8 *src, u8 *dst) { memcpy(dst, &lbl_1_bss_7F0C0, 0x5360); dst[0] ^= decoded_differs; (void)src; }",
+   "void fn_1_F85A0(Obj_1_bss_7F0C0 *save, u8 *dst) { (void)dst; saves++; byte_at_save = save->bytes[0x4b5c + 0x86]; }"
+  ]
+ },
+ "main": [
+  "    lbl_801A66B4 = argc > 1 ? atoi(argv[1]) : 1;",
+  "    decoded_differs = argc > 2 ? atoi(argv[2]) : 1;",
+  "    lbl_1_bss_84420 = (uptr)&lbl_1_bss_7F0C0.bytes[0x4b5c];",
+  "    s32 r = fn_1_F7954();",
+  "    printf(\"ret %d saves %d byte %d\\n\", r, saves, byte_at_save);",
+  "    return 0;"
+ ],
+ "runs": [
+  {"name": "changed-german", "args": ["1", "1"], "expect": {"stdout": ["ret 1 saves 1 byte 1"]}},
+  {"name": "changed-italian", "args": ["4", "1"], "expect": {"stdout": ["ret 1 saves 1 byte 4"]}},
+  {"name": "unchanged", "args": ["4", "0"], "expect": {"stdout": ["ret 0 saves 0 byte -1"]}}
+ ]
+}

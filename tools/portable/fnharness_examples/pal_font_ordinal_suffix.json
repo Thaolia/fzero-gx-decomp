@@ -1,0 +1,59 @@
+{
+ "name": "the PAL ordinal suffix table of the host build is retail PAL lbl_1_data_1C5EC (column 2 is empty, unlike USA) (r940, L4)",
+ "targets": [
+  {
+   "label": "sprite_pal56w_regional",
+   "file": "src/rel/main_rel/sprite_pal56w_regional.c",
+   "start": "^char \\*font_ordinal_suffix\\[4\\]\\[6\\] = \\{",
+   "end": "^\\};"
+  },
+  {
+   "label": "sprite_pal59w_regional",
+   "file": "src/rel/main_rel/sprite_pal59w_regional.c",
+   "start": "^char \\*font_ordinal_suffix\\[4\\]\\[6\\] = \\{",
+   "end": "^\\};"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdio.h",
+   "string.h"
+  ],
+  "types": [],
+  "globals": [],
+  "stubs": []
+ },
+ "main": [
+  "static const char *retail[4][6] = {",
+  "    {\"st\", \".\", \"\", \".\", \".\", \"\"},",
+  "    {\"nd\", \".\", \"\", \".\", \".\", \"\"},",
+  "    {\"rd\", \".\", \"\", \".\", \".\", \"\"},",
+  "    {\"th\", \".\", \"\", \".\", \".\", \"\"},",
+  "};",
+  "int r, c, bad = 0;",
+  "for (r = 0; r < 4; r++) for (c = 0; c < 6; c++) if (strcmp(font_ordinal_suffix[r][c], retail[r][c])) { bad++; printf(\"[%d][%d] host \\\"%s\\\" retail \\\"%s\\\"\\n\", r, c, font_ordinal_suffix[r][c], retail[r][c]); }",
+  "printf(\"cells differing: %d\\n\", bad);",
+  "return bad != 0;"
+ ],
+ "runs": [
+  {
+   "name": "cells",
+   "args": [
+    "0"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "cells differing: 0\n"
+    ]
+   }
+  }
+ ],
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fsigned-char",
+  "-DVERSION_GFZP01"
+ ]
+}

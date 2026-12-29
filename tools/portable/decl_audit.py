@@ -6,7 +6,7 @@ The port links each data definition alone, so a local `extern T sym;` in a .c fi
 `sym` on the host (M-047, M-050, M-110). The tool parses every C file of the build, data units
 included, for AArch64 LP64 (`_clang.py` flags), collects every file-scope variable declaration and
 compares each declaration made in a `.c` file (header declarations are the generated-header lot's)
-with the definition found anywhere in the tree:
+with the definition of the declaring file's version (declpick.py: its own region's, else USA's, r940):
 
   D-size    the declared type is larger than the defined one on LP64 (reads/writes past the object)
   D-shape   same-or-smaller size but a member the TU actually accesses through `sym` sits at another
@@ -46,6 +46,7 @@ Usage (decomp root): python3 tools/portable/decl_audit.py [--only SUBSTR] [--job
 """
 import json
 import sys
+import tempfile
 if __name__ == "__main__":      # r10: an audit that ignored --help ran in full (a __main__ block: not in the cache digest)
     if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
         print(__doc__ or "usage: see the header of %s" % sys.argv[0])
@@ -53,6 +54,7 @@ if __name__ == "__main__":      # r10: an audit that ignored --help ran in full 
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import _only  # noqa: E402
+import declpick  # noqa: E402
 from _clang import ARGS, K, ROOT, parse_memo, ppc_args, rel, scan, slotted, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
 
@@ -252,7 +254,26 @@ def judge(file, name, decl_file, uses):
     return ("bad" if notes else "ok"), notes
 
 
+def selftest(script=__file__):
+    """A name defined by the USA, PAL and JP files with a type each: every declaration is judged against its own version's (r940).
+    The paths sort so that the wrong definition is the first one scanned, and `aa_japan.c` carries no `_jp`."""
+    usa = {"rel/m/data/def_usa.c": "int x[2];\nint z[4];\nint w[4];\n",
+           "rel/m/use_usa.c": "extern int x[2];\nextern int z[4];\nint f_usa(void) { return x[1] + z[3]; }\n"}
+    pal = {"rel/m/aa_pal.c": "int x[4];\nint z[1];\n",
+           "rel/m/use_pal.c": "extern int x[4];\nextern int z[4];\nextern int w[4];\nint f_pal(void) { return x[3] + z[3] + w[3]; }\n"}
+    jp = {"rel/m/aa_japan.c": "short x[1];\nint w[1];\n",
+          "rel/m/use_jp.c": "extern short x[1];\nextern int w[1];\nint f_jp(void) { return x[0] + w[0]; }\n"}
+    with tempfile.TemporaryDirectory(prefix="decl_selftest_") as tmp:
+        declpick.mini_tree(tmp, usa, pal, jp)
+        rows = declpick.run_on_tree(script, tmp, "--regional")
+    got = sorted((r["file"], r["sym"]) for r in rows if r["kind"] != "D-def")
+    want = [("src/rel/m/use_pal.c", "z")]       # PAL defines z[1] and declares z[4]; w has no PAL definition: USA's, not JP's
+    return declpick.report("decl_audit", 1, [] if got == want else [f"rows {got}, expected {want}"])
+
+
 def main(argv):
+    if "--selftest" in argv:
+        return selftest()
     only = _only.value(argv)      # the report only: a declaration is judged against the definition, which another file holds (r790)
     files = source_files(_only.read_all(argv), data=True)
     defs, exts, acc = {}, [], {}
@@ -266,6 +287,7 @@ def main(argv):
         if cache:
             pickle.dump(scanned, open(cache, "wb"))
     statics = {(path, d["name"]) for path, decls, _ in scanned for d in decls if d.get("static")}
+    picker = declpick.Picker(ROOT)
     for path, decls, paths in scanned:
         for d in decls:
             if d.get("static"):
@@ -274,7 +296,7 @@ def main(argv):
                 if d["file"] == path and path.endswith(".c"):
                     exts.append((path, d))
             elif d["file"]:
-                defs.setdefault(d["name"], d)
+                defs.setdefault(d["name"], []).append((path, d))    # the unit that was parsed: d["file"] drops its version
         for var, lst in paths.items():
             acc[(path, var)] = lst
     res, seen, todo = [], set(), []
@@ -305,8 +327,10 @@ def main(argv):
         if (path, name) in seen or (path, name) in statics:
             continue  # an extern redeclaration of a file-local static is that static
         seen.add((path, name))
-        df = defs.get(name)
-        if df is None or d["incomplete"] or df["incomplete"] or df["ty"] == d["ty"]:
+        if name not in defs or d["incomplete"]:
+            continue
+        unit, df = picker.best(defs[name], path, lambda c: c[0])[0]
+        if df["incomplete"] or df["ty"] == d["ty"]:
             continue
         uses = sorted(set(acc.get((path, name), [])))
         o = dict(file=path, line=d["line"], sym=name, declared=d["tspell"], dsize=d["size"],
@@ -320,7 +344,7 @@ def main(argv):
         else:
             if d["size"] > df["size"]:
                 o["kind"] = "D-size"
-            todo.append((o, (path, name, df["file"], uses), d["size"] > df["size"]))
+            todo.append((o, (path, name, unit, uses), d["size"] > df["size"]))
             continue
         res.append(o)
     import multiprocessing
@@ -365,4 +389,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv)
+    sys.exit(main(sys.argv))

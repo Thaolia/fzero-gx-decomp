@@ -74,6 +74,9 @@ Ranks (the class in the key is V-slot, V-alias or V-name; the rank is only the s
   --triage FILE  rows a person read and cleared: tools/portable/ctxview_triage.json by default, a list of
                  {file, view, [other], [fn], [line], why}; they become `triaged` (r820: an entry of the USA file also closes the
                  row of its PAL/JP twin, see usa_twin)
+`--selftest` scans throw-away fragment units (two records at one position, no port checkout needed).
+A record of a generated PAL/JP unit is keyed by position and source text (ctxview_scan.rloc): the units of one TU have
+line numbers of their own, and two different records must not be merged.
 `--help` does not scan anything. The port checkout (.fzgx/portable/port or $FZGX_PORT) provides the compat headers
 the host parse needs, as for libembed_audit.py. The per-file scan lives in ctxview_scan.py and is cached in
 .fzgx/portable/scan_cache (valid while the file, its includes, ctxview_scan.py and _clang.py are unchanged; the
@@ -415,7 +418,7 @@ def evaluate(allrecs, incs_by_module, ev):
     best = {}
     order = {r: i for i, r in enumerate(RANKS)}
     for f in out:
-        k = (f["file"], f["line"], f["other"], f["cls"])
+        k = (f["file"], f["line"], f["view"], f["other"], f["cls"])     # the view: two fragment units share line numbers
         rk = lambda g: (order[g["rank"]], -g["diverge"], g["other_file"], g["other_line"])  # noqa: E731 - a total order
         if k not in best or rk(f) < rk(best[k]):
             best[k] = f
@@ -430,22 +433,79 @@ def scan_files(jobs):
     else:
         pool = multiprocessing.get_context("fork").Pool(njobs)
         it = pool.imap(per_file, jobs, chunksize=2)
-    allrecs, incs_by_module, ev = {}, defaultdict(set), Evidence()
     try:
-        for n, r in enumerate(it, 1):
-            if n % 250 == 0:
-                print(f"{n}/{len(jobs)} files", file=sys.stderr)
-            if r.get("error"):
-                print(f"extract error {r['path']}: {r['error']}", file=sys.stderr)
-                continue
-            allrecs.update(r["recs"])
-            incs_by_module[module_of(r["path"])].update(r["includes"])
-            ev.feed(r["walk"])
+        return merge(it, len(jobs))
     finally:
         if pool is not None:
             pool.close()
             pool.join()
+
+
+def merge(results, total=0):
+    """The records and the evidence of every file's scan."""
+    allrecs, incs_by_module, ev = {}, defaultdict(set), Evidence()
+    for n, r in enumerate(results, 1):
+        if n % 250 == 0:
+            print(f"{n}/{total} files", file=sys.stderr)
+        if r.get("error"):
+            print(f"extract error {r['path']}: {r['error']}", file=sys.stderr)
+            continue
+        allrecs.update(r["recs"])
+        incs_by_module[module_of(r["path"])].update(r["includes"])
+        ev.feed(r["walk"])
     return allrecs, dict(incs_by_module), ev
+
+
+SELFTEST_UNITS = {
+    # two fragment units of one regional TU: View and Other sit at the same line and column and are different records
+    "x__a.c": """struct View { int unk_0; int count; };
+struct Canon { void *cb; int count; };
+int fa(struct Canon *c) { return ((struct View *)c)->count; }
+""",
+    # the same record at the same position in a second unit is the same record
+    "x__c.c": """struct View { int unk_0; int count; };
+int fc(struct View *v) { return v->count; }
+""",
+    # read last: keyed by position alone it replaces View
+    "x__b.c": """struct Other { int unk_0; int total; };
+int fb(struct Other *o) { return o->total; }
+""",
+}
+
+
+def selftest():
+    bad = 0
+
+    def check(what, got, want):
+        nonlocal bad
+        ok = got == want
+        bad += not ok
+        print(("ok   " if ok else "FAIL ") + what + ("" if ok else f": got {got!r}, want {want!r}"))
+
+    with tempfile.TemporaryDirectory(prefix="ctxview_self_") as tmp:
+        d = Path(tmp).resolve() / ".fzgx/portable/regfrag/GFZP01"
+        d.mkdir(parents=True)
+        results = []
+        for name, text in SELFTEST_UNITS.items():
+            p = d / name
+            p.write_text(text)
+            scan._REAL[str(p)] = "src/rel/x/x_regional.c"      # what _clang.rel answers for a unit of this TU
+            args = portflags.clang_front(None) + ["-w"]
+            results.append(per_file.__wrapped__((str(p), name, ["--target=aarch64-none-elf"] + args,
+                                                 ["--target=powerpc-none-eabi"] + args)))
+        check("the units parse", [r.get("error") for r in results], [None] * len(SELFTEST_UNITS))
+        allrecs, incs, ev = merge(results)
+        check("different records at one position stay apart, equal ones are one",
+              sorted(r["name"] for r in allrecs.values()), ["Canon", "Other", "View"])
+        check("a fragment record is reported in its TU", sorted({r["file"] for r in allrecs.values()}),
+              ["src/rel/x/x_regional.c"])
+        ev.finish()
+        rows = evaluate(allrecs, defaultdict(set, incs), ev)
+        check("the row names the record that was cast, and the functions that reach it",
+              [(f["rank"], f["view"], f["other"], f["fns"]) for f in rows],
+              [("proved", "View", "Canon", ["src/rel/x/x_regional.c:fa", "src/rel/x/x_regional.c:fc"])])
+    print(f"ctxview_audit --selftest: {'PASS' if not bad else 'FAIL'} ({bad} failure(s))")
+    return 1 if bad else 0
 
 
 
@@ -459,6 +519,8 @@ def usa_twin(path):
 
 
 def main():
+    if "--selftest" in sys.argv:
+        return selftest()
     port = Path(opt("--port") or os.environ.get("FZGX_PORT") or ROOT / ".fzgx/portable/port")
     rev = opt("--rev")
     valued = {"--only", "--jobs", "--json", "--md", "--rev", "--port", "--scope", "--triage", "--raw", "--from-raw"}
@@ -529,5 +591,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
 

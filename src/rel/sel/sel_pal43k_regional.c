@@ -4014,7 +4014,12 @@ struct {u8 *value;} v3_storage;
 p_lbl_10_bss_0 = (struct fn_10_4D78_lbl_10_bss_0 *)&(*((Obj_10_bss_0 *)&lbl_10_bss_0));
 main_storage.value = &(*((struct fn_10_4D78_lbl_1_bss_8B3A0 *)&lbl_1_bss_8B3A0));
 v0 = main_storage.value ->unk_9E;
-if (main_storage.value ->unk_94 & 0x30) {
+if ((main_storage.value ->unk_94 & 0x30)
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    /* PAL (retail fn_10_4D78): in modes 20 and 16 the chosen machines are kept, not replaced by the defaults */
+    && lbl_1_bss_966 != 20 && lbl_1_bss_966 != 16
+#endif
+) {
 struct {s16 *value;} defaults;
 struct {u8 *value;} flags;
 defaults.value = &(*((s16 *)&lbl_10_data_554));

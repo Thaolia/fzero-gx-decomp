@@ -3412,6 +3412,11 @@ void fn_1_CFB28(s16 unused, f32 value) {
     f64 d;
     FontDrawPacket packet;
 
+#ifndef __MWERKS__
+    /* host only: no case sets index for venue 0 or past 19. Retail then slices with r31, which fn_1_D0428 left
+       holding fn_1_3F114(). */
+    index = fn_1_3F114();
+#endif
     switch (lbl_1_data_2A7E0.unk_0) {
     case 0:
         break;

@@ -19,8 +19,8 @@ declaration disagrees with the object the data unit or the owning .c file really
   H-shape   same size, but a member the TUs access sits at another LP64 offset in the definition's
             type (pointer slot vs word, a pointer member changing the offsets after it).
 
-Every extern declared in a header under include/rel/ or include/dol/ is compared with the single
-definition found anywhere in the tree (data units included), once per header and symbol; the
+Every extern declared in a header under include/rel/ or include/dol/ is compared with the
+definition of the version of the files that include it (declpick.py, r940), data units included, once per header and symbol; the
 verdict uses the member paths accessed by every TU that includes the header (`bad`), or only the
 declaration itself (`info`). Declarations the TU redeclares itself (local `extern`) and
 declarations of equal canonical type are skipped; so are `static`s.
@@ -81,14 +81,16 @@ import os
 import pickle
 import re
 import sys
+import tempfile
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from _clang import ARGS, K, ROOT, parse_memo, rel, scan, slotted, source_files  # noqa: E402
 import clang.cindex as ci  # noqa: E402
+import declpick  # noqa: E402
 from decl_audit import PPC_ARGS, _flatten, _strip, def_name, per_file  # noqa: E402
 
 HEADER_PREFIXES = ("include/rel/", "include/dol/")
-# r930: "the definition" of a symbol is the first one scanned; a JP-only file must not stand in for the USA / PAL object
+# r930: files of one definition or of one declaration's users are taken in scan order; JP-only ones go last
 JP_ONLY_RE = re.compile(r"/jp/|/GFZJ01/|_jp(_r\d+|\d+)?\.c$")
 
 
@@ -450,29 +452,33 @@ def extent_main(argv, arg):
             pickle.dump(scanned, open(cache, "wb"))
     scanned.sort(key=lambda r: bool(JP_ONLY_RE.search(r[0])))
     defs, best, wide = {}, {}, {}
-    for _, d, _a in scanned:
+    for path, d, _a in scanned:
         for key, size, f, line, ty, leaves, init in d:
-            defs.setdefault(key, (size, f, line, ty, leaves, init))
+            defs.setdefault(key, []).append((path, (size, f, line, ty, leaves, init)))
+    picker = declpick.Picker(ROOT)
     for path, _d, (a, w) in scanned:
+        # an access is measured against the definition of its own version: (name, index of that definition)
+        mine = {key: defs[key].index(picker.best(defs[key], path, lambda c: c[0])[0]) if key in defs else 0 for key in set(a) | set(w)}
         for key, v in a.items():
-            if key not in best or v[0] > best[key][0]:
-                best[key] = v + (path,)
+            k = key, mine[key]
+            if k not in best or v[0] > best[k][0]:
+                best[k] = v + (path,)
         for key, s in w.items():
-            wide.setdefault(key, set()).update(s)
+            wide.setdefault((key, mine[key]), set()).update(s)
     only = arg("--only")
     res = []
-    for key, (end, f, line, kind, tu) in sorted(best.items()):
-        d = defs.get(key)
+    for (key, i), (end, f, line, kind, tu) in sorted(best.items()):
+        d = defs[key][i][1] if key in defs else None
         if d is None or end <= d[0] or (only and only not in key):
             continue
         res.append(dict(kind="D-extent", verdict={"access": "bad", "lbaccess": "medium"}.get(kind, "info"), sym=key,
                         defined=d[3], defsize=d[0], deffile=d[1], defline=d[2], end=end, at=f"{f}:{line}", tu=tu,
                         how={"access": "an access ends at +%#x", "lbaccess": "an access through a local pointer ends at +%#x or later",
                              "ptr": "a pointer reaches +%#x"}[kind] % end))
-    for key, d in sorted(defs.items()):
+    for key, i, d in ((key, i, c[1]) for key, cands in sorted(defs.items()) for i, c in enumerate(cands)):
         if not d[5] or not d[4] or (only and only not in key):
             continue
-        for off, sz, var, scal, f, line in sorted(wide.get(key, ())):
+        for off, sz, var, scal, f, line in sorted(wide.get((key, i), ())):
             hit = [(lo, n) for lo, n in d[4] if (lo <= off < lo + n) or (var and off < lo)]
             if not hit or (var and not scal):
                 continue
@@ -492,7 +498,34 @@ def extent_main(argv, arg):
     print(f"{len(res)} finding(s)")
 
 
+def selftest(script=__file__):
+    """A header declaration and an access are judged against the definition of the version of the file that uses them (r940), for
+    the declaration rows and for `--extent`. `aa_pal.c` / `aa_japan.c` are scanned before the USA definition and JP has no `_jp`."""
+    head = {"rel/m/h.h": "extern int hy[4];\nextern int hz[2];\nextern int hp[4];\n"}
+    usa = {"rel/m/data/def_usa.c": "int hy[4];\nint hz[2];\nint hp[4];\nint e[4];\nint g[4];\n",
+           "rel/m/use_usa.c": '#include "rel/m/h.h"\nextern int e[];\nextern int g[];\nint f_usa(void) { return hy[3] + hz[1] + e[3] + g[0]; }\n'}
+    pal = {"rel/m/aa_pal.c": "int hz[4];\nint hp[1];\nint e[1];\nint g[1];\n",
+           "rel/m/use_pal.c": '#include "rel/m/h.h"\nextern int e[];\nextern int g[];\nint g_pal(void) { return hy[3] + hp[0] + e[0] + g[2]; }\n'}
+    jp = {"rel/m/aa_japan.c": "int hy[1];\n"}
+    failed = []
+    with tempfile.TemporaryDirectory(prefix="hdr_selftest_") as tmp:
+        declpick.mini_tree(tmp, usa, pal, jp, head)
+        rows = declpick.run_on_tree(script, tmp, "--regional")
+        got = sorted((r["sym"], r["deffile"]) for r in rows)
+        want = [("hp", "src/rel/m/aa_pal.c")]       # PAL defines hp[1] under a header's int[4]
+        if got != want:
+            failed.append(f"declarations: rows {got}, expected {want}")
+        rows = declpick.run_on_tree(script, tmp, "--extent", "--regional")
+        got = sorted((r["sym"], r["deffile"]) for r in rows if r["kind"] == "D-extent")
+        want = [("g", "src/rel/m/aa_pal.c")]        # PAL reads g[2] of its int[1]; USA's e[3] and PAL's e[0] fit their own
+        if got != want:
+            failed.append(f"--extent: rows {got}, expected {want}")
+    return declpick.report("hdr_audit", 2, failed)
+
+
 def main(argv):
+    if "--selftest" in argv:
+        return selftest()
     if "-h" in argv or "--help" in argv:
         print(__doc__)
         return
@@ -516,8 +549,9 @@ def main(argv):
                 if d["file"] == path:
                     local.add((path, d["name"]))
             elif d["file"]:
-                defs.setdefault(d["name"], d)
-    groups = {}  # (header, name) -> [first TU, decl, uses]
+                defs.setdefault(d["name"], []).append((path, d))    # the unit that was parsed: d["file"] drops its version
+    picker = declpick.Picker(ROOT)
+    groups = {}  # (header, name, unit of the definition) -> [first TU, decl, uses, definition]
     for path, decls, paths in scanned:
         for d in decls:
             if not (d.get("ext") and d["file"] and d["file"].startswith(HEADER_PREFIXES) and not d.get("static")):
@@ -525,30 +559,38 @@ def main(argv):
             name = d["name"]
             if name not in paths or (path, name) in local or (path, name) in statics:
                 continue
-            df = defs.get(name)
-            if df is None or d["incomplete"] or df["incomplete"] or df["ty"] == d["ty"]:
+            if name not in defs or d["incomplete"]:
+                continue
+            unit, df = picker.best(defs[name], path, lambda c: c[0])[0]
+            if df["incomplete"] or df["ty"] == d["ty"]:
                 continue
             blob = ("char[", "u8[", "s8[", "u8 [", "const char[")
             if d["size"] == df["size"] and (df["tspell"].startswith(blob) or d["tspell"].startswith(blob)):
                 continue
-            g = groups.setdefault((d["file"], name), [path, d, set()])
+            g = groups.setdefault((d["file"], name, unit), [path, d, set(), df])
             g[2].update(paths[name])
     only = arg("--only")
     todo = [(k, g) for k, g in sorted(groups.items()) if not only or only in k[0] or only in k[1]]
     import multiprocessing
     jobs = int(arg("--jobs") or os.cpu_count() or 1)
     print(f"{len(todo)} header declarations to judge", file=sys.stderr)
-    work = [(g[0], k[1], k[0], defs[k[1]]["file"], sorted(g[2])) for k, g in todo]
+    work = [(g[0], k[1], k[0], k[2], sorted(g[2])) for k, g in todo]
     with multiprocessing.get_context("fork").Pool(jobs) as pool:
         verdicts = pool.map(_job, work, chunksize=1)
-    res = []
-    for ((hdr, name), g), (kind, verdict, notes, sizes) in zip(todo, verdicts):
+    res, rows = [], {}
+    for ((hdr, name, _unit), g), (kind, verdict, notes, sizes) in zip(todo, verdicts):
         if verdict == "ok":
             continue
-        df = defs[name]
-        res.append(dict(kind=kind, verdict=verdict, header=hdr, line=g[1]["line"], sym=name, declared=g[1]["tspell"],
-                        dsize=g[1]["size"], defined=df["tspell"], defsize=df["size"], deffile=df["file"], tu=g[0],
-                        fns=sorted({u[0] for u in g[2]}), notes=notes))
+        df = g[3]
+        row = dict(kind=kind, verdict=verdict, header=hdr, line=g[1]["line"], sym=name, declared=g[1]["tspell"],
+                   dsize=g[1]["size"], defined=df["tspell"], defsize=df["size"], deffile=df["file"], tu=g[0],
+                   fns=sorted({u[0] for u in g[2]}), notes=notes)
+        # two versions whose definitions read the same give one row, with the worse verdict
+        same = rows.setdefault((hdr, name, kind, df["tspell"], df["size"], tuple(notes)), row)
+        if same is row:
+            res.append(row)
+        elif verdict == "bad":
+            same.update(verdict="bad", fns=sorted(set(same["fns"]) | set(row["fns"])))
     if arg("--json"):
         open(arg("--json"), "w").write(json.dumps(res, indent=1))
     if arg("--md"):
@@ -566,4 +608,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv)
+    sys.exit(main(sys.argv))

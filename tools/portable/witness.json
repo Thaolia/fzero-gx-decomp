@@ -2536,6 +2536,95 @@
    "min_sev": "high",
    "expect_head_silent": true,
    "note": "the six files before 42d454bf (P5): ten host callers pass USA's flag word to PAL's fn_1_13ABA8; needs build/GFZP01 of the repository the tree's orig link points into"
+  },
+  {
+   "id": "armcalls-IVJP",
+   "tool": "armcalls",
+   "class": 82,
+   "request": "r940",
+   "fix": "fb601268",
+   "files": [
+    "src/rel/interview/interview.c"
+   ],
+   "args": [
+    "src/rel/interview/interview.c"
+   ],
+   "keys": [
+    "^armcalls\\|A-calls\\|src/rel/interview/interview\\.c\\|fn_17_1798\\|GFZJ01 calls: ",
+    "^armcalls\\|A-str\\|src/rel/interview/interview\\.c\\|fn_17_8870\\|GFZJ01 str: ",
+    "^armcalls\\|A-const\\|src/rel/interview/interview\\.c\\|fn_17_6C8\\|GFZJ01 const: version adds 11; version drops 12"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "interview.c before fb601268: statements under IV_JP (MWCC only), a Japanese host ran the USA ones"
+  },
+  {
+   "id": "protowidth-fader",
+   "tool": "protowidth",
+   "class": 83,
+   "request": "r940",
+   "fix": "PENDING",
+   "files": [
+    "src/dol/sasnd/sasnd_voice.c",
+    "src/dol/sasnd/regional/sasnd_voice_pal42_r1.c",
+    "src/dol/sasnd/regional/sasnd_voice_pal42_r2.c",
+    "src/dol/sasnd/regional/sasnd_voice_pal42_r3.c",
+    "src/dol/sasnd/regional/sasnd_voice_pal42_r4.c"
+   ],
+   "args": [
+    "--version",
+    "GFZP01",
+    "--asm",
+    "--no-triage"
+   ],
+   "keys": [
+    "^protowidth\\|W-arg\\|src/dol/sasnd/.*fn_80026FB8: parameter 2"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "the sasnd note-on declared MIXSetFader's attenuation s16 over a u32 definition: the host argument was 64636 (the port's own MIXSetFader cuts it back)"
+  },
+  {
+   "id": "rowcount-DCD4",
+   "tool": "rowcount",
+   "class": 84,
+   "request": "r940",
+   "fix": "d7054f7d",
+   "files": [
+    "src/rel/main_rel/data/lbl_1_rodata_DAF8.c"
+   ],
+   "args": [
+    "--no-triage"
+   ],
+   "keys": [
+    "^rowcount\\|R-rows\\|src/rel/main_rel/game\\.c\\|fn_1_36330\\|`lbl_1_rodata_DCD4`"
+   ],
+   "min_sev": "high",
+   "expect_head_silent": true,
+   "note": "d7054f7d~1: the story machine stock table had 4 rows and Story uses classes above 3"
+  },
+  {
+   "id": "twin-r940-interview",
+   "tool": "twin",
+   "class": 24,
+   "request": "r940",
+   "fix": "PENDING",
+   "files": [
+    "src/rel/interview/interview_pal_regional.c"
+   ],
+   "args": [
+    "--rev",
+    "{pre}",
+    "--only",
+    "interview_pal"
+   ],
+   "keys": [
+    "^twin\\|T-type-differs\\|src/rel/interview/interview_pal_regional\\.c\\|fn_17_DB4\\|IV_P_629B8$"
+   ],
+   "min_sev": "med",
+   "expect_head_silent": true,
+   "note": "the PAL interview fragment printed GER/FRA/SPA/ITA for the class names; the key exists only with the r940 twin audit",
+   "mode": "rev"
   }
  ],
  "no_witness": {

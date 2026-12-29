@@ -359,7 +359,7 @@ def parse_proto(proto, names):
     inner = m.group(2).strip()
     if inner in ("", "void"):
         return [], False
-    names, variadic = [], False
+    callee, names, variadic = names[-1], [], False
     depth, cur = 0, ""
     parts = []
     for ch in inner:
@@ -378,11 +378,33 @@ def parse_proto(proto, names):
         if p == "...":
             variadic = True
             continue
-        ids = re.findall(r"[A-Za-z_]\w*", re.sub(r"\[.*?\]", "", p))
-        if len(ids) < 2:
-            raise SpecError("callee %s: proto parameter %r has no name" % (name, p))
-        names.append(ids[-1])
+        name = param_name(p)
+        if name is None:
+            raise SpecError("callee %s: proto parameter %r has no name" % (callee, p))
+        names.append(name)
     return names, variadic
+
+
+TYPE_WORDS = {"void", "char", "short", "int", "long", "float", "double", "signed", "unsigned", "_Bool", "bool"}
+QUALIFIERS = {"const", "volatile", "restrict", "__restrict", "register"}
+
+
+def param_name(p):
+    """The name a C parameter declaration gives, or None: a type written in several words (`unsigned int`, `struct Foo *`,
+    `const u8 *`) is not a name."""
+    m = re.search(r"\(\s*(?:\*\s*(?:(?:const|volatile)\s+)*)+(\w*)\s*(?:\[[^\]]*\]\s*)*\)", p)    # (*cb)(...), (*rows)[4]
+    if m:
+        return m.group(1) or None
+    ids = [w for w in re.findall(r"[A-Za-z_]\w*", re.sub(r"\[.*?\]", "", p)) if w not in QUALIFIERS]
+    typed = False
+    for i, w in enumerate(ids):
+        if w in ("struct", "union", "enum"):
+            del ids[i:i + 2]        # the keyword and its tag are the type
+            typed = True
+            break
+    if not ids or ids[-1] in TYPE_WORDS or (len(ids) < 2 and not typed):
+        return None
+    return ids[-1]
 
 
 class Spec:
@@ -1706,7 +1728,42 @@ def skeleton(retail, module, name, info, mod):
     return {"function": {"host": name, "args": [], "ret": "void"}, "inputs": {"TODO": [0]}, "objects": objs, "callees": callees, "notes": note}
 
 
+def selftest():
+    """A callee "proto" goes through Spec() as main() loads it: every parameter must be named, and the refusal is a SpecError that names
+    the callee (r940: it was a NameError, and a type of several words was taken for a name)."""
+    def load(proto, n):
+        return Spec({"callees": {"f": {"module": "main", "args": ["ptr"] * n, "proto": proto}}}, "fn", "main").callees["f"].fixed_names
+
+    named = [("void f(u32 x[4])", ["x"]), ("void f(struct Foo *p)", ["p"]), ("void f(const void * const p, unsigned n)", ["p", "n"]),
+             ("void f(void (*cb)(int), int n)", ["cb", "n"]), ("u8 *f(unsigned long n, union U u)", ["n", "u"]),
+             ("void f(void *d, const u8 (*rows)[4])", ["d", "rows"]), ("void f(Foo_t *a, s32 (*tbl[2])(void))", ["a", "tbl"]), ("void f(void)", [])]
+    unnamed = [("void f(u32 a0, f32)", 2), ("void f(u8 *)", 1), ("void f(int, int)", 2), ("void f(unsigned int)", 1),
+               ("void f(struct Foo *)", 1), ("void f(const u8 *)", 1), ("void f(void (*)(int))", 1), ("void f(unsigned long long)", 1)]
+    bad = []
+    for proto, want in named:
+        try:
+            got = load(proto, len(want))
+        except Exception as e:  # noqa: BLE001
+            got = "%s: %s" % (type(e).__name__, e)
+        if got != want:
+            bad.append("%r: expected names %s, got %s" % (proto, want, got))
+    for proto, n in unnamed:
+        try:
+            bad.append("%r: expected a SpecError, got names %s" % (proto, load(proto, n)))
+        except SpecError as e:
+            if "callee f" not in str(e) or "has no name" not in str(e):
+                bad.append("%r: SpecError without the callee or the reason: %s" % (proto, e))
+        except Exception as e:  # noqa: BLE001
+            bad.append("%r: crashed with %s: %s" % (proto, type(e).__name__, e))
+    for x in bad:
+        print("FAIL " + x)
+    print("asmcheck: --selftest: %d checks, %d failed" % (len(named) + len(unnamed), len(bad)))
+    return 1 if bad else 0
+
+
 def main(argv=None):
+    if "--selftest" in (sys.argv[1:] if argv is None else argv):
+        return selftest()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("function")
     ap.add_argument("--module", required=True)

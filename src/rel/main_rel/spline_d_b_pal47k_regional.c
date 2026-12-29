@@ -187,6 +187,14 @@ s32 fn_1_F7954(void) {
     if (memcmp(buffer, &lbl_1_bss_7F0C0, 0x5360) == 0) {
         return 0;
     }
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+    {
+        extern s32 lbl_801A66B4;
+
+        /* PAL (retail fn_1_F7954): the save records the current language (byte 0x86), which fn_1_F79C8 restores */
+        ((u8 *)lbl_1_bss_84420)[0x86] = lbl_801A66B4;
+    }
+#endif
     fn_1_F85A0(&lbl_1_bss_7F0C0, workspace);
     return 1;
 }

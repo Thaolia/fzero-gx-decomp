@@ -1,0 +1,179 @@
+[
+ {
+  "file": "src/rel/main_rel/font_c_regional.c",
+  "fn": "fn_1_541A8",
+  "class": "A-str",
+  "msg": "version drops \"\"",
+  "why": "r940: MWCC returns &lbl_1_data_1C5DC and reads lbl_1_data_1C5EC where the host returns \"\" and reads font_ordinal_suffix: retail lbl_1_data_1C5DC is one zero byte; the USA and JP tables equal the host one, the PAL table is in sprite_pal56w/59w (fixed here, fnharness_examples/pal_font_ordinal_suffix.json)"
+ },
+ {
+  "file": "src/rel/main_rel/load_regional.c",
+  "fn": "fn_1_45E98",
+  "class": "A-calls",
+  "msg": "version drops fn_1_45AD4",
+  "why": "r940: the MWCC arm inlines is_busy(base), base = lbl_1_bss_384C0: base+0x10 and the 16 words at base+0x5824 are lbl_1_bss_384D0.busy and lbl_1_bss_3DCE4.pending, which the host reads through fn_1_45AD4 (same file): same test"
+ },
+ {
+  "file": "src/rel/main_rel/load_regional.c",
+  "fn": "fn_1_45E98",
+  "class": "A-const",
+  "msg": "version adds 1, 16",
+  "why": "r940: the MWCC arm inlines is_busy(base), base = lbl_1_bss_384C0: base+0x10 and the 16 words at base+0x5824 are lbl_1_bss_384D0.busy and lbl_1_bss_3DCE4.pending, which the host reads through fn_1_45AD4 (same file): same test; the constants 1 and 16 are its return value and loop bound"
+ },
+ {
+  "file": "src/rel/main_rel/load_regional.c",
+  "fn": "fn_1_469BC",
+  "class": "A-const",
+  "msg": "version adds 4",
+  "why": "r940: the MWCC arm walks the 16-byte entries as u32 words (entry += 4), the host arm as LoadEntry (entry++): same entries and fields"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_DB4",
+  "class": "A-calls",
+  "version": "GFZJ01",
+  "msg": "version drops fn_1_A8DD4",
+  "why": "r940: the Japanese menu has no Language row (i < 4, % 4); fb601268 keeps the row and the USA tables on a Japanese host, which has no NRO"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_DB4",
+  "class": "A-const",
+  "msg": "version drops 3, 5",
+  "why": "r940: the same Language row (the modulo 5 and the case of 6 languages), kept by fb601268 on a Japanese host"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_4FE0",
+  "class": "A-const",
+  "why": "r940: MWCC passes VERSION_SELECT(3134|3139|3152, .., 3079|3084|3097), the host arm the USA literals: the line argument of the heap free fn_1_46B4, read only by its OSPanic and fn_80009AA8's diagnostic"
+ },
+ {
+  "file": "src/rel/interview/interview.c",
+  "fn": "fn_17_72C0",
+  "class": "A-const",
+  "why": "r940: the switch on lbl_17_bss_54 is removed for Japanese on both sides; the numbers the host drops are the offsets of its offset-to-symbol chain inside that switch"
+ },
+ {
+  "file": "src/dol/axfx/regional/delay_pal36_r1.c",
+  "fn": "fn_80025A24",
+  "msg": "host adds OSRestoreInterrupts",
+  "why": "r940: host-only OSRestoreInterrupts on the allocation-failure return, commented in the source (retail returns with interrupts disabled, the host lock is real)"
+ },
+ {
+  "file": "src/dol/regional/fn_8008596C_pal65_r1.c",
+  "fn": "fn_8008596C",
+  "class": "A-calls",
+  "msg": "version drops __frsqrte",
+  "why": "r940: retail PAL/JP call an out-of-line software sqrt (PAL fn_8008A000 -> fn_80089D4C, the bit-by-bit fdlibm __ieee754_sqrt; JP fn_80087BF0 -> fn_800878BC) where USA inlines the frsqrte sequence; the host calls sqrt / fn_80087BF0 as retail does, and a correctly rounded sqrt gives the same values"
+ },
+ {
+  "file": "src/dol/regional/fn_8008596C_pal65_r1.c",
+  "fn": "fn_8008596C",
+  "class": "A-const",
+  "msg": "host drops 1, 4503599627370496",
+  "why": "r940: retail PAL/JP call an out-of-line software sqrt (PAL fn_8008A000 -> fn_80089D4C, the bit-by-bit fdlibm __ieee754_sqrt; JP fn_80087BF0 -> fn_800878BC) where USA inlines the frsqrte sequence; the host calls sqrt / fn_80087BF0 as retail does, and a correctly rounded sqrt gives the same values; the constants are those of the frsqrte table helper the USA text inlines"
+ },
+ {
+  "file": "src/dol/regional/fn_8008596C_jp_r1.c",
+  "fn": "fn_8008596C",
+  "class": "A-calls",
+  "msg": "version drops __frsqrte",
+  "why": "r940: retail PAL/JP call an out-of-line software sqrt (PAL fn_8008A000 -> fn_80089D4C, the bit-by-bit fdlibm __ieee754_sqrt; JP fn_80087BF0 -> fn_800878BC) where USA inlines the frsqrte sequence; the host calls sqrt / fn_80087BF0 as retail does, and a correctly rounded sqrt gives the same values"
+ },
+ {
+  "file": "src/dol/regional/fn_8008596C_jp_r1.c",
+  "fn": "fn_8008596C",
+  "class": "A-const",
+  "msg": "host drops 1, 4503599627370496",
+  "why": "r940: retail PAL/JP call an out-of-line software sqrt (PAL fn_8008A000 -> fn_80089D4C, the bit-by-bit fdlibm __ieee754_sqrt; JP fn_80087BF0 -> fn_800878BC) where USA inlines the frsqrte sequence; the host calls sqrt / fn_80087BF0 as retail does, and a correctly rounded sqrt gives the same values; the constants are those of the frsqrte table helper the USA text inlines"
+ },
+ {
+  "file": "src/dol/regional/fn_80086008_pal65_r1.c",
+  "fn": "fn_80086008",
+  "class": "A-calls",
+  "msg": "version drops __frsqrte",
+  "why": "r940: retail PAL/JP call an out-of-line software sqrt (PAL fn_8008A000 -> fn_80089D4C, the bit-by-bit fdlibm __ieee754_sqrt; JP fn_80087BF0 -> fn_800878BC) where USA inlines the frsqrte sequence; the host calls sqrt / fn_80087BF0 as retail does, and a correctly rounded sqrt gives the same values"
+ },
+ {
+  "file": "src/dol/regional/fn_80086008_pal65_r1.c",
+  "fn": "fn_80086008",
+  "class": "A-const",
+  "msg": "host drops 1, 4503599627370496",
+  "why": "r940: retail PAL/JP call an out-of-line software sqrt (PAL fn_8008A000 -> fn_80089D4C, the bit-by-bit fdlibm __ieee754_sqrt; JP fn_80087BF0 -> fn_800878BC) where USA inlines the frsqrte sequence; the host calls sqrt / fn_80087BF0 as retail does, and a correctly rounded sqrt gives the same values; the constants are those of the frsqrte table helper the USA text inlines"
+ },
+ {
+  "file": "src/dol/regional/fn_80086008_jp_r1.c",
+  "fn": "fn_80086008",
+  "class": "A-calls",
+  "msg": "version drops __frsqrte",
+  "why": "r940: retail PAL/JP call an out-of-line software sqrt (PAL fn_8008A000 -> fn_80089D4C, the bit-by-bit fdlibm __ieee754_sqrt; JP fn_80087BF0 -> fn_800878BC) where USA inlines the frsqrte sequence; the host calls sqrt / fn_80087BF0 as retail does, and a correctly rounded sqrt gives the same values"
+ },
+ {
+  "file": "src/dol/regional/fn_80086008_jp_r1.c",
+  "fn": "fn_80086008",
+  "class": "A-const",
+  "msg": "host drops 1, 4503599627370496",
+  "why": "r940: retail PAL/JP call an out-of-line software sqrt (PAL fn_8008A000 -> fn_80089D4C, the bit-by-bit fdlibm __ieee754_sqrt; JP fn_80087BF0 -> fn_800878BC) where USA inlines the frsqrte sequence; the host calls sqrt / fn_80087BF0 as retail does, and a correctly rounded sqrt gives the same values; the constants are those of the frsqrte table helper the USA text inlines"
+ },
+ {
+  "file": "src/dol/runtime/regional/strtold_jp_r3.c",
+  "fn": "fn_800842A4",
+  "class": "A-only",
+  "why": "r940: MWCC __fabs against the port's __fabs, which is __builtin_fabs: the same operation"
+ },
+ {
+  "file": "src/rel/profile/profile.c",
+  "fn": "fn_16_1038",
+  "class": "A-calls",
+  "version": "GFZJ01",
+  "why": "r940: retail JP fn_1_4D380 (Japanese word wrap) has no C; the source substitutes fn_1_4D784 without hyphenation by a commented host macro"
+ },
+ {
+  "file": "src/rel/main_rel/bg_common.c",
+  "fn": "fn_1_10576C",
+  "class": "A-const",
+  "why": "r930: `VERSION == VERSION_JPN ||` is MWCC only on purpose: retail JP has no null test and reads low memory, the host tests (fnharness_examples/fn_1_10576C.json)"
+ },
+ {
+  "file": "src/rel/title/operation_c_pal_regional.c",
+  "fn": "fn_8_DD64",
+  "class": "A-const",
+  "version": "GFZP01",
+  "why": "r940: M(V) and H(V) differ only in the address base (retail base register + offset; the host offset-to-symbol chain) and the spelling of offsetof: the numbers are those of the chain"
+ },
+ {
+  "file": "src/rel/title/operation_c_pal_regional.c",
+  "fn": "fn_8_E440",
+  "class": "A-const",
+  "version": "GFZP01",
+  "why": "r940: M(V) and H(V) differ only in the address base (retail base register + offset; the host offset-to-symbol chain) and the spelling of offsetof: the numbers are those of the chain"
+ },
+ {
+  "file": "src/rel/title/operation_c_pal_regional.c",
+  "fn": "fn_8_FC5C",
+  "class": "A-const",
+  "version": "GFZP01",
+  "why": "r940: M(V) and H(V) differ only in the address base (retail base register + offset; the host offset-to-symbol chain) and the spelling of offsetof: the numbers are those of the chain"
+ },
+ {
+  "file": "src/dol/runtime/regional/ansi_fp_jp_r6.c",
+  "fn": "fn_8007B338",
+  "class": "A-const",
+  "msg": "version drops 1",
+  "why": "r940: MWCC writes `*p++ |= c`, the host `*p |= c; p += 1;`: the same store"
+ },
+ {
+  "file": "src/dol/runtime/regional/mem_funcs_jp_r2.c",
+  "fn": "__copy_longs_rev_aligned",
+  "class": "A-const",
+  "why": "r940: the JP bodies of MWCC and host are token for token the same; only the USA host text is a portable variant of the USA MWCC one"
+ },
+ {
+  "file": "src/rel/main_rel/font_b_regional.c",
+  "fn": "fn_1_4E638",
+  "class": "A-const",
+  "msg": "host adds 1",
+  "why": "r940: the 1 is the array size of a host compile-time type check (`? 1 : -1`) in the pool read casts"
+ }
+]

@@ -431,7 +431,16 @@ def selftest(root):
             ("lbl_1_rodata_DCD4", 5, "Story classes 5 to 7 read retail's machine stocks"),
             ("fn_1_A02F0_wait", 12, "a 100 ms sound wait on the host neither sets the time-out flag nor restarts the sound system"),
             ("fn_12_3C4A8", 1, "the table-driven YUYV converter writes the planes' bytes in retail order"),
-            ("fn_12_3C8CC", 1, "the second YUYV converter writes the planes' bytes in retail order")):
+            ("fn_12_3C8CC", 1, "the second YUYV converter writes the planes' bytes in retail order"),
+            ("fn_1_CFB28", 4, "venue 0 and 20 slice the venue name with the status byte retail leaves in r31"),
+            ("fn_1_5B578", 2, "the ring effect keeps its size: the three stack words no code writes are zero on the host"),
+            ("fn_1_8DD54", 3, "the 30th car hidden at LOD 5 subtracts nothing from past the LOD time table"),
+            ("fn_10_4D78_pal", 3, "the PAL selection keeps the chosen machines in modes 20 and 16"),
+            ("fn_1_2F294_pal", 3, "the PAL pause confirmation box draws PAL's line order and positions"),
+            ("fn_1_F7954_pal", 3, "the PAL save holds the chosen language"),
+            ("memcard_pal_files", 14, "German, French, Spanish and Italian write their own banner files, not the English ones"),
+            ("jp_font_ordinal_suffix", 2, "a Japanese host of the PAL sprite copies keeps the USA/JP ordinal suffix table"),
+            ("pal_font_ordinal_suffix", 2, "the PAL host ordinal suffix table is retail PAL's, column 2 empty")):
         fx = FIXTURES / (name + ".json")
         try:
             res = run_spec(load_spec(fx), root)

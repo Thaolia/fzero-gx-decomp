@@ -1890,9 +1890,18 @@ static struct { void *p_0[6]; u32 w_18[9]; } fzgx_pool_init_test_b = {  /* fzgx-
         0x0
     }
 };
-static struct { void *p_0[4]; } fzgx_pool_init_test_c = {  /* fzgx-allow: A1 retail data bytes and bindings */
+static struct {
+#ifdef __MWERKS__
+    void *p_0[4];
+#else
+    void *p_0[6]; /* retail's table (lbl_8_data_8420) has six entries, one per language; PAL reads the fifth */
+#endif
+} fzgx_pool_init_test_c = {  /* fzgx-allow: A1 retail data bytes and bindings */
     {
         lbl_8_data_83FC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0
+#ifndef __MWERKS__
+        , lbl_8_data_81AC__fzgx_offset_0, lbl_8_data_81AC__fzgx_offset_0
+#endif
     }
 };
 

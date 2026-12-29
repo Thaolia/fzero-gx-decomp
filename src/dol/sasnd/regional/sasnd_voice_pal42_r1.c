@@ -165,7 +165,12 @@ extern void fn_80026E04(void *);
 extern void fn_80026DD4(void *);
 extern void fn_80026E84(void *);
 extern void fn_80026E54(void *);
+#ifdef __MWERKS__
 extern void fn_80026FB8(void *, s16);
+#else
+/* MIXSetFader: mix.c reads 32 bits of the fader. With an s16 prototype GCC hands the bend on with ldrh (-900 as 64636). */
+extern void fn_80026FB8(void *, u32);
+#endif
 extern void fn_80023168(void *, u16);
 extern void fn_80020CB0(void *, u32);
 extern void fn_80026D70(void *);

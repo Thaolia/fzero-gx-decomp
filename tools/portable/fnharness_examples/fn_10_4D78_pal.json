@@ -1,0 +1,55 @@
+{
+ "name": "fn_10_4D78_pal",
+ "about": "PAL (retail fn_10_4D78) skips the default-machine branch in modes 20 and 16 (`(flags & 0x30) && mode != 20 && mode != 16`); the host copy the PAL port links ran the USA test (`flags & 0x30` alone) and replaced a chosen machine 54..57 by the default. Not executed on hardware.",
+ "cflags": ["-O2", "-w", "-std=gnu11", "-fwrapv", "-fno-strict-aliasing", "-fsigned-char", "-DVERSION_GFZP01"],
+ "targets": [
+  {"label": "pal43k", "file": "src/rel/sel/sel_pal43k_regional.c", "start": "^void fn_10_4D78\\(void\\) \\{$", "end": "^#undef FZGX_SC$"}
+ ],
+ "prelude": {
+  "includes": ["stdint.h", "stdio.h", "stdlib.h", "string.h"],
+  "types": [
+   "typedef uint8_t u8; typedef int16_t s16; typedef uint16_t u16; typedef int32_t s32; typedef uint32_t u32;",
+   "#define SEL_BSS(view, object) (object)",
+   "#define SEL_PAST_A4(off) (off)",
+   "typedef struct Sig_fn_1_152840_Entry { s16 id; u8 pad[2]; u32 flags; } Sig_fn_1_152840_Entry;",
+   "typedef Sig_fn_1_152840_Entry fn_10_4AE0_Sig_fn_1_152840_Entry;",
+   "typedef struct { s16 key; u16 pad; u32 mask; } Sig_fn_1_152970_Fn152970Entry;",
+   "typedef struct { s16 cell; } SelCell;",
+   "typedef struct { int unused; } Obj_10_bss_0;",
+   "struct fn_10_4D78_lbl_10_bss_0 { u8 pad[0x18]; s16 unk_18; s16 unk_1A; Sig_fn_1_152840_Entry unk_1C[1]; };",
+   "struct fn_10_4D78_lbl_1_bss_8B3A0 { u8 pad_0[4]; s16 unk_4; u8 pad_6[8]; s16 unk_E; u8 pad_10[0x1E]; s16 unk_2E; u8 pad_30[0x1E]; s16 unk_4E; u8 pad_50[0x1E]; s16 unk_6E; u8 pad_70[0x24]; u32 unk_94; u8 pad_98[6]; u8 unk_9E; };"
+  ],
+  "globals": [
+   "static union { struct fn_10_4D78_lbl_1_bss_8B3A0 s; u8 b[0x200]; } bss_8B3A0;",
+   "#define lbl_1_bss_8B3A0 bss_8B3A0.s",
+   "static union { struct fn_10_4D78_lbl_10_bss_0 s; u8 b[0x200]; } bss_10;",
+   "#define lbl_10_bss_0 bss_10.s",
+   "static Sig_fn_1_152840_Entry lbl_10_bss_1C[1][4]; static s16 lbl_10_bss_1A, lbl_10_bss_18;",
+   "s16 lbl_10_data_554[4] = {6, 2, 5, 4}, lbl_10_data_55C[4] = {6, 2, 5, 4};",
+   "static s16 lbl_1_bss_966;"
+  ],
+  "stubs": [
+   "s32 fn_1_152840(s16 id, void *table, s16 a, s16 b) { (void)table; (void)a; (void)b; return id >= 0 && id <= 40; }",
+   "static int calls; void fn_1_A5330(int kind, int player) { if (kind == 50) calls++; (void)player; }",
+   "u32 fn_10_4AE0(int player, u32 bits) { return bits + (*(s16 *)(bss_8B3A0.b + player * 32 + 14) != -1); }",
+   "void fn_1_152970(s16 *a, s16 *b, s16 c, u32 d, SelCell *e, s16 f, s16 g) { (void)a; (void)b; (void)c; (void)d; (void)e; (void)f; (void)g; }",
+   "void fn_80008BEC(void *p, int v, int n) { memset(p, v, n); }",
+   "void fn_80008BA8(void *d, const void *s, int n) { memcpy(d, s, n); }"
+  ]
+ },
+ "main": [
+  "    int mode = argc > 1 ? atoi(argv[1]) : 20;",
+  "    lbl_1_bss_966 = mode;",
+  "    lbl_1_bss_8B3A0.unk_94 = 0x10;",
+  "    lbl_1_bss_8B3A0.unk_4 = 4;",
+  "    lbl_1_bss_8B3A0.unk_E = 55; lbl_1_bss_8B3A0.unk_2E = 56; lbl_1_bss_8B3A0.unk_4E = 7; lbl_1_bss_8B3A0.unk_6E = -1;",
+  "    fn_10_4D78();",
+  "    printf(\"mode %d machines %d %d %d %d kind50 %d\\n\", mode, lbl_1_bss_8B3A0.unk_E, lbl_1_bss_8B3A0.unk_2E, lbl_1_bss_8B3A0.unk_4E, lbl_1_bss_8B3A0.unk_6E, calls);",
+  "    return 0;"
+ ],
+ "runs": [
+  {"name": "mode20-keeps", "args": ["20"], "expect": {"stdout": ["mode 20 machines 55 56 7 "]}},
+  {"name": "mode16-keeps", "args": ["16"], "expect": {"stdout": ["mode 16 machines 55 56 7 "]}},
+  {"name": "mode3-defaults", "args": ["3"], "expect": {"stdout": ["mode 3 machines 6 2 7 "]}}
+ ]
+}

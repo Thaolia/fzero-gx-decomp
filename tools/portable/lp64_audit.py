@@ -99,12 +99,14 @@ import multiprocessing
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 import clang.cindex as ci
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _clang  # noqa: E402  (sets up the libclang library)
+import declpick  # noqa: E402
 import portflags  # noqa: E402
 from _clang import K, ROOT  # noqa: E402
 
@@ -2089,7 +2091,6 @@ class XScan:
                         yield x, f"{name} size", f"{c:#x} bytes", r, (c, c)
 
 
-JP_ONLY_RE = re.compile(r"/jp/|/GFZJ01/|_jp(_r\d+|\d+)?\.c$")
 XCOPY_RE = re.compile(r"__(?:\w*?fzgx_obj_)?((?:lbl|gap)_\w+|[A-Za-z]\w*)$")
 
 
@@ -2416,16 +2417,25 @@ def scan_P_decl(fs, a64_tu, path):
     return out
 
 
-def eval_P_decl(decls, pdefs, report_module):
+def definition_for(cands, user, module, picker):
+    """The definition that a call or a declaration in the file `user` meets: one of its module, else of the DOL, else of the only
+    module that has one; within that, the definition of its own version (declpick), not the first one read."""
+    here = module(user)
+    for scope in (here, "main(dol)"):
+        hit = [x for x in cands if module(x["file"]) == scope]
+        if hit:
+            return picker.best(hit, user, lambda x: x["file"])[0]
+    best = picker.best(cands, user, lambda x: x["file"])
+    return best[0] if len({module(x["file"]) for x in best}) == 1 else None
+
+
+def eval_P_decl(decls, pdefs, report_module, picker):
     out = []
     for dc in decls:
         cands = pdefs.get(dc["name"]) or []
         if not cands:
             continue
-        mod = report_module(dc["file"])
-        d = next((x for x in cands if report_module(x["file"]) == mod), None) or \
-            next((x for x in cands if report_module(x["file"]) == "main(dol)"), None) or \
-            (cands[0] if len(cands) == 1 else None)
+        d = definition_for(cands, dc["file"], report_module, picker)
         if d is None or (d["file"], d["line"]) == (dc["file"], dc["line"]):
             continue
         why = []
@@ -2496,7 +2506,7 @@ def p_ret(decl, d):
     return None
 
 
-def eval_P(calls, pdefs, report_module):
+def eval_P(calls, pdefs, report_module, picker):
     out = []
     for c in calls:
         d = c["local_def"]
@@ -2504,10 +2514,7 @@ def eval_P(calls, pdefs, report_module):
             cands = pdefs.get(c["callee"]) or []
             if not cands:
                 continue
-            mod = report_module(c["file"])
-            d = next((x for x in cands if report_module(x["file"]) == mod), None) or \
-                next((x for x in cands if report_module(x["file"]) == "main(dol)"), None) or \
-                (cands[0] if len(cands) == 1 else None)
+            d = definition_for(cands, c["file"], report_module, picker)
             if d is None:
                 continue
         if c["mode"] == "proto" and c["dparams"] == d["params"] and c["dret"] == d["ret"] and \
@@ -2580,7 +2587,7 @@ def read_symbols():
     return by_name, by_sec
 
 
-def eval_X(uses, copies, xdefs, report_module):
+def eval_X(uses, copies, xdefs, report_module, picker):
     import bisect
     by_name, by_sec = read_symbols()
     out = []
@@ -2594,8 +2601,9 @@ def eval_X(uses, copies, xdefs, report_module):
 
     def defn(g, file):
         cands = xdefs.get(g) or []
+        shared = [d for d in cands if not d["static"]]
         return next((d for d in cands if d["file"] == file), None) or \
-            next((d for d in cands if not d["static"]), None)
+            (picker.best(shared, file, lambda d: d["file"])[0] if shared else None)
 
     def lands_on(rs, g, lo, hi):
         """Other retail objects inside [lo, hi) of g's address."""
@@ -2844,7 +2852,29 @@ def module_of(rel):
     return "main(dol)" if "dol/" in rel else parts[0]
 
 
+def selftest(script=__file__):
+    """A function and a global defined by the USA, PAL and JP files, each its own way: the cross-file rows (P, X) judge a file against
+    its own version's definition (r940). Only the PAL call of `k`, which really disagrees with the PAL `k`, must be reported."""
+    usa = {"rel/m/def_usa.c": "void g(int a) { (void)a; }\nvoid k(int a) { (void)a; }\nint v[4];\n",
+           "rel/m/use_usa.c": "void g(int);\nextern int v[];\nvoid f_usa(void) { g(1); v[3] = 1; }\n"}
+    pal = {"rel/m/aa_pal.c": "void g(char *a) { (void)a; }\nvoid k(char *a) { (void)a; }\nint v[2];\n",
+           "rel/m/use_pal.c": "void g(char *);\nvoid k(int);\nextern int v[];\nvoid h_pal(char *p) { g(p); k(1); v[1] = 1; }\n"}
+    jp = {"rel/m/aa_japan.c": "void g(double a) { (void)a; }\n"}
+    port = Path(__file__).resolve().parents[2] / ".fzgx/portable/port"
+    with tempfile.TemporaryDirectory(prefix="lp64_selftest_") as tmp:
+        declpick.mini_tree(tmp, usa, pal, jp)
+        rows = declpick.run_on_tree(script, tmp, "--regional", *(["--port", str(port)] if port.exists() else []))
+    cross = [r for r in rows["findings"] if r["check"][0] in "PX"]
+    want = [r for r in cross if r["file"] == "src/rel/m/use_pal.c" and ("`k`" in r["why"] or "void k(char *)" in r["why"])]
+    failed = [f"unexpected row {r['check']} {r['file']}:{r['line']}: {r['why'][:160]}" for r in cross if r not in want]
+    if not any(r["check"] == "P-decl" for r in want):
+        failed.append("no P-decl row for the PAL declaration of k")
+    return declpick.report("lp64_audit", 2, failed)
+
+
 def main():
+    if "--selftest" in sys.argv:
+        return selftest()
     port = Path(opt("--port", str(Path.home() / "dev/claude/fzero-gx-port")))
     root = Path(opt("--root", str(ROOT))).resolve()
     cg = opt("--compile-game")
@@ -2951,14 +2981,13 @@ def report(results):
             xdefs[name].append(d)
         for name, d in (r.get("pdefs") or {}).items():
             pdefs[name].append(d)
-    # r930: eval_X / eval_P take the first fitting definition; a JP-only file must not stand in for the USA / PAL object
-    for defs in (xdefs, pdefs):
-        for rows in defs.values():
-            rows.sort(key=lambda d: bool(JP_ONLY_RE.search(d["file"])))
+    # r940: each cross-file row judges a file against its own version's definition (declpick)
+    picker = declpick.Picker(ROOT)
+    module = lambda f: module_of(_clang.rel(str(ROOT / f)) or f)  # noqa: E731  (a fragment unit: its TU's module)
     xp = eval_X([u for r in results for u in r.get("xuses") or []],
-                [c for r in results for c in r.get("xcopies") or []], xdefs, module_of)
-    xp += eval_P([c for r in results for c in r.get("pcalls") or []], pdefs, module_of)
-    xp += eval_P_decl([d for r in results for d in r.get("pdecls") or []], pdefs, module_of)
+                [c for r in results for c in r.get("xcopies") or []], xdefs, module_of, picker)
+    xp += eval_P([c for r in results for c in r.get("pcalls") or []], pdefs, module, picker)
+    xp += eval_P_decl([d for r in results for d in r.get("pdecls") or []], pdefs, module, picker)
     xp += eval_I(results + headers)
     xp += eval_C_infer(results)
     for row in xp:
@@ -3117,4 +3146,4 @@ def report(results):
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

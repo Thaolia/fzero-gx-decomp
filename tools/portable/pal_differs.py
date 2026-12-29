@@ -839,6 +839,8 @@ def twin_gap_reason(name, info, min_size=TWIN_MIN_SIZE):
     names, dropped same-name pairs) as unlisted_twins keeps them, or the string status of a module paltwin could not open."""
     if isinstance(info, str):
         return info
+    if info is None:
+        return "paltwin did not run on the module: not compared"
     pal_n, usa_n, pal_bad, usa_bad, dropped = info
     if name in pal_bad or name in usa_bad:
         return "the retail object of that name disagrees with symbols.txt (stale content): not compared"
@@ -1612,6 +1614,9 @@ def selftest(only=None):
         # has 10 instructions and is not named by a row (so it pairs with `e`). f: a row names the PAL side only. p_low: the USA twin is too small.
         check(got == [("a", "a", "name"), ("c", "c", "name"), ("e", "u_cov", "orphan twin"), ("p_orph", "u_orph", "orphan twin")], repr(got))
 
+    def gap_without_info():
+        check(twin_gap_reason("fn_x", None) == "paltwin did not run on the module: not compared", repr(twin_gap_reason("fn_x", None)))
+
     def pair_cands_bad():
         got = twin_candidates({"a": 10, "g": 10}, {"a": 10, "g": 10}, {"a"}, {"g"}, set(), {}, set())
         check(got == [], "a name whose object disagrees with symbols.txt must be left out: %r" % (got,))
@@ -1897,6 +1902,7 @@ void mixed(void) { }
                      ("[round 15] fallback_units per unit", fallback_cases),
                      ("[round 15] check_fallback_units names", fallback_named),
                      ("[round 15] the title data unit has 13 host-only names", title_unit_real),
+                     ("[r940] twin_gap_reason: a module paltwin did not run on", gap_without_info),
                      ("[gap B] apply_triage: blank digest, with and without --fill-digests", fill_mode),
                      ("[gap B] fill_digests: only `asm` changes", fill_text),
                      ("[gap B] fill_digests: refuses another layout", fill_refuses_layout)):

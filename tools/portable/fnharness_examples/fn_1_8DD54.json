@@ -1,0 +1,102 @@
+{
+ "name": "fn_1_8DD54",
+ "about": "car LOD budget, pass that hides flagged cars: a car already at LOD 5 subtracts entry [i][5] of the u16[30][5] table, the next car's first entry, but past the table for the 30th car. Retail reads the high half of lbl_1_bss_6E958.list there (0 outside story mode); the host takes 0. The guard words after the table stand for whatever the host link puts there. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-ftrivial-auto-var-init=pattern"
+ ],
+ "targets": [
+  {
+   "label": "all",
+   "file": "src/rel/main_rel/car.c",
+   "marker": "fn_1_8DD54"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h",
+   "math.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef int8_t s8; typedef int16_t s16; typedef uint16_t u16; typedef int32_t s32; typedef uint32_t u32; typedef float f32; typedef double f64; typedef uintptr_t uptr;",
+   "typedef struct { u32 unk_0; u8 unk_9; } CarTestInfo;",
+   "typedef struct { s8 lod; } Car;",
+   "typedef struct { u8 unk_50D; } CarRuntime;"
+  ],
+  "globals": [
+   "static struct { u16 t[30][5]; u16 after[5]; } table;",
+   "#define lbl_1_bss_6E82C table.t",
+   "static Car cars[30]; static CarRuntime runtime[30]; static CarRuntime *lbl_1_bss_6D838 = runtime; static Car *lbl_1_bss_6D83C = cars;",
+   "static s8 lbl_1_bss_6D84A = 30; static u8 lbl_1_bss_6D980[32], lbl_1_bss_6D854; static f32 lbl_1_data_1FFE0;"
+  ],
+  "stubs": [
+   "void fn_1_3EF14(CarTestInfo *i) { i->unk_0 = 0; i->unk_9 = 30; }",
+   "s32 fn_1_58C4(void) { return 1; } s32 fn_1_7B054(void) { return 0; } s32 fn_1_3F0C8(void) { return 0; } s32 fn_1_3FC18(void) { return 0; }",
+   "s32 fn_1_84408(void *car) { s32 i = (Car *)car - cars; return i == 29 || i == 3 ? 5 : i == 0 ? 1 : 0; }",
+   "void fn_1_8E084(void *car, u32 *total, s32 i) { if (i == 0) printf(\"total=%u\\n\", *total); }"
+  ]
+ },
+ "main": [
+  "    s32 i;",
+  "    for (i = 0; i < 5; i++) table.after[i] = 0xBEEF;",
+  "    table.t[0][1] = 5000; table.t[4][0] = 100;",
+  "    lbl_1_bss_6D980[atoi(argv[1])] = 1;",
+  "    fn_1_8DD54();",
+  "    return 0;"
+ ],
+ "variants": {
+  "preguard": {
+   "strip": [
+    "#ifdef __MWERKS__\\n(?=total -= lbl_1_bss_6E82C)",
+    "#else\\n[^#]*i == 29[^#]*#endif\\n(?=car->lod = 5;)"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "last-car-hidden-at-lod-5",
+   "args": [
+    29
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "total=5100"
+    ]
+   }
+  },
+  {
+   "name": "earlier-car-still-reads-the-next-row",
+   "args": [
+    3
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "total=5000"
+    ]
+   }
+  },
+  {
+   "name": "preguard-last-car",
+   "args": [
+    29
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "total=4294923517"
+    ]
+   },
+   "variant": "preguard"
+  }
+ ]
+}

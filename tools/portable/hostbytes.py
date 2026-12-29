@@ -56,7 +56,8 @@ accepted, or open, by (file, object, member, kind);
 fragment, valid while the tool, the fragment, the headers GCC read (-MD), the symbol tables and the REL files are byte-identical.
 `--version GFZJ01` reads the regional_split data fragments too (--all-data is implied). A host branch that is another view of the
 retail bytes (another list of members, or an object only the host defines) and holds no pointer is compared member by member
-with the retail bytes over its own extent. A known row without `version` is a GFZP01 row. For GFZJ01 every object whose retail bytes are those of the USA object of the same
+with the retail bytes over its own extent. An object only the host defines is compared with the retail bytes too when its name gives a retail
+address (PAL symbol or dtk auto name), its members laid out with 4-byte pointers as retail holds them (r940). A known row without `version` is a GFZP01 row. For GFZJ01 every object whose retail bytes are those of the USA object of the same
 name is also compared with that USA object's host image (`[twin]` rows: the USA code of the port reads it as USA's). DOL data fragments are not covered.
 Needs `configure.py --version V` and `ninja` (build/<version>/config.yml and the rebuilt RELs / dtk objects), the port's GCC
 (DEVKITA64), libclang (python3-clang) and the link `.fzgx/portable/port`. Measured on the 105 fragments of GFZP01, 8 jobs, on a machine at
@@ -71,6 +72,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import types
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -762,15 +764,31 @@ def check_fragment(task):
         # --- bytes and relocations of every host object
         ctx = Ctx(world, module, sim)
         by_mw = {x.name: x for x in mws}
-        views = []
+        views, retail_layout = [], None
         for name, (hdata, hrel) in host.objs.items():
             hso = hs.get(name)
             # a host branch that is another view of the retail bytes (a regional fragment's table put back together, a longer
             # array, an object only the host defines) with no pointer in it has the retail layout: its own members are compared
             # with the retail bytes over its whole extent (r900: such a host copy of USA values would pass unseen)
             plain = hso is not None and not any(l.kind == "p" for l in hso.leaves)
-            view = plain and not explicit and (name not in by_mw or not same_leaves(by_mw[name].leaves, hso.leaves))
-            if view and name not in sim:
+            view = plain and not explicit and name in by_mw and not same_leaves(by_mw[name].leaves, hso.leaves)
+            # an object the MWCC branch does not define (r940: never compared in a pal_split fragment) is compared as a view too when
+            # its name gives a retail address; retail_layout = the host branch laid out with 4-byte pointers, as retail holds it
+            alone = None
+            if hso is not None and name not in by_mw:
+                if name not in sim:
+                    hit = world.lookup(name, module)
+                    if hit and hit[0] == module and hit[1] in DATA_SECS:
+                        if retail_layout is None:
+                            retail_layout = {x.name: x for x in parse_objects(src, "powerpc-none-eabi", version, root, False)}
+                        if name in retail_layout:
+                            sim[name] = (hit[1], hit[2], retail_layout[name].size)
+                if name in sim:
+                    if retail_layout is None:
+                        retail_layout = {x.name: x for x in parse_objects(src, "powerpc-none-eabi", version, root, False)}
+                    alone = retail_layout.get(name)
+                view = alone is not None
+            elif view and name not in sim:
                 sym = next((x for x in table.by_name.get(name, []) if x.sec in DATA_SECS), None)
                 if sym is not None:
                     sim[name] = (sym.sec, sym.addr, hso.size)
@@ -782,8 +800,9 @@ def check_fragment(task):
                 rows.add("INFO", name, "-", 0, "-", "%d bytes" % len(hdata), "info", "no PAL symbol and no layout position: not located in the retail data")
                 continue
             sec, addr, size = sim[name]
+            retail_side = alone if alone is not None else by_mw.get(name)
             if view:
-                size = hso.size
+                size = alone.size if alone is not None else hso.size
                 views.append(name)
             rbytes = rel.read(REL_SEC[sec], addr, size)
             if hso is None or rbytes is None:
@@ -800,13 +819,14 @@ def check_fragment(task):
             n0 = len(rows.rows)
             if len(hdata) != hso.size:
                 rows.add("ERROR", name, "-", 0, "size %d" % hso.size, "%d bytes in the object" % len(hdata), "layout", "the host object is not the size of its type")
-            compare_object(rows, ctx, name, (hdata, hrel), hso.leaves if view else by_mw[name].leaves, hso.leaves, rbytes, rrel, ol,
-                           "FZGX_" in hso.text, explicit)
+            mw_leaves = retail_side.leaves if alone is not None or not view else hso.leaves
+            compare_object(rows, ctx, name, (hdata, hrel), mw_leaves, hso.leaves, rbytes, rrel, ol,
+                           "FZGX_" in hso.text, explicit and alone is None)
             if len(hdata) != size and len(rows.rows) == n0:
-                ptrs = sum(l.count for l in by_mw[name].leaves if l.kind == "p")
+                ptrs = sum(l.count for l in retail_side.leaves if l.kind == "p")
                 if ptrs:
                     rows.add("INFO", name, "-", 0, "size %d" % size, "size %d" % len(hdata), "info", "%d pointer member(s): 8 bytes on the host" % ptrs)
-                elif len(hdata) > size and all(l.kind == "b" for l in by_mw[name].leaves):
+                elif len(hdata) > size and all(l.kind == "b" for l in retail_side.leaves):
                     rows.add("INFO", name, "-", 0, "size %d" % size, "size %d" % len(hdata), "info", "the string continues in the next retail object")
                 else:
                     rows.add("ERROR", name, "-", 0, "size %d" % size, "size %d" % len(hdata), "layout",
@@ -906,8 +926,73 @@ def usa_twins(world, frags, version, root, port, outdir):
     return rows, n
 
 
+# ---- selftest ---------------------------------------------------------------------------------------------------------------
+
+SELFTEST_SOURCE = """unsigned int lbl_1_data_100[2] = {1, 2};
+#ifndef __MWERKS__
+/* host-only objects of a pal_split fragment: located by their PAL name, they must hold the retail values too (r940) */
+unsigned int lbl_1_data_200[2] = {3, 999};
+unsigned int lbl_1_data_210[2] = {5, 6};
+void *lbl_1_data_300[2] = {lbl_1_data_100, 0};
+void *lbl_1_data_310[2] = {lbl_1_data_200, 0};
+unsigned int hostOnlyScratch[2] = {7, 7};
+#endif
+"""
+
+
+def selftest(port):
+    """check_fragment on a small fragment (the port's GCC and libclang), the retail side given in memory."""
+    words = lambda *v: struct.pack(">%dI" % len(v), *v)  # noqa: E731
+    data = {0x100: words(1, 2), 0x200: words(3, 4), 0x210: words(5, 6), 0x300: words(0, 0), 0x310: words(0, 0)}
+    at = lambda name: types.SimpleNamespace(sec=".data", addr=int(name.rsplit("_", 1)[1], 16), name=name)  # noqa: E731
+
+    class Retail(World):
+        def __init__(self):
+            names = ["lbl_1_data_%X" % a for a in (0x100, 0x200, 0x210, 0x300)]      # 0x310 is a dtk auto name: not listed
+            table = types.SimpleNamespace(by_name={n: [at(n)] for n in names}, by_sec={".data": [at(n) for n in names]})
+            self.tables, self.used, self.usa = {"m": table, "dol": types.SimpleNamespace(by_name={}, by_sec={})}, set(), {}
+            relocs = {(5, 0x300): (1, 5, 0x200), (5, 0x310): (1, 5, 0x200)}        # both retail pointers go to lbl_1_data_200
+            self.retail = types.SimpleNamespace(relocs=relocs, read=lambda sec, a, n: data.get(a, b"")[:n] if a in data else None)
+
+        def rel(self, module):
+            return self.retail
+
+        def module_of_id(self, mid):
+            return "m" if mid == 1 else None
+
+        def dtk_sizes(self, module):
+            return {}
+
+    with tempfile.TemporaryDirectory(prefix="hostbytes_selftest_") as tmp:
+        root = Path(tmp)
+        for d in ("src", "include", "config/GFZP01/m"):
+            (root / d).mkdir(parents=True)
+        (root / "src/frag.c").write_text(SELFTEST_SOURCE)
+        for p in ("config/GFZP01/symbols.txt", "config/GFZP01/m/symbols.txt"):
+            (root / p).write_text("")
+        build = root / "build/GFZP01"
+        _WORLDS["GFZP01", str(root), str(build)] = Retail()
+        frag = dict(source="src/frag.c", module="m", key="pal_split", ranges={".data": (0x100, 0x108, 4)})
+        loads = {"lfd": frozenset(), "lfs": frozenset(), "int": frozenset()}
+        res = check_fragment((frag, "GFZP01", root, build, port, loads, root / "cache", False, "selftest", "gcc"))
+    errors = sorted((r["object"], r["kind"]) for r in res["rows"] if r["sev"] == "ERROR")
+    want = [("lbl_1_data_200", "bytes"), ("lbl_1_data_300", "reloc")]
+    bad = []
+    if errors != want:
+        bad.append(f"ERROR rows {errors}, expected {want}")
+    if not any(r["sev"] == "INFO" and r["object"] == "hostOnlyScratch" for r in res["rows"]):
+        bad.append("hostOnlyScratch (no retail address) is not reported as not compared")
+    for b in bad:
+        print("FAIL " + b)
+    for r in res["rows"] if bad else []:
+        print("  ", r["sev"], r["object"], r["member"], r["kind"], r["note"])
+    print(f"hostbytes: --selftest: 2 checks, {len(bad)} failed")
+    return 1 if bad else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--selftest", action="store_true", help="the host-only objects of a fragment, on a synthetic retail side")
     ap.add_argument("--version", default="GFZP01")
     ap.add_argument("--source", action="append", nargs="+", default=[], help="fragment source file(s) (path or suffix), repeatable")
     ap.add_argument("--check", action="store_true")
@@ -923,6 +1008,8 @@ def main():
     ap.add_argument("--strict", action="store_true", help="with --check, a KNOWN row whose verdict is `open` fails too (the state to reach: no open row)")
     ap.add_argument("--write-known", metavar="FILE", help="write the current problem rows as a known file (verdicts of the rows already known are kept)")
     a = ap.parse_args()
+    if a.selftest:
+        return selftest(a.port)
     root = ROOT
     build = Path(a.build).resolve() if a.build else root / "build" / a.version
     a.source = [x for g in a.source for x in g]

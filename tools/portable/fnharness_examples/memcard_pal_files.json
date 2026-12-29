@@ -1,0 +1,124 @@
+{
+ "name": "memcard_pal_files",
+ "about": "PAL retail reads one memory card file per language (emb/gho/rep _e, _g, _f, _s, _i, then emb.bin/gho.bin/rep.bin for language 5); the PAL host copy kept the USA tables, so German, French, Spanish and Italian consoles wrote the English banner into their saves (fn_1_B9DE8, fn_1_C062C, fn_1_C0E00). Expected strings are the pointer tables of the PAL main.rel. Not executed on hardware.",
+ "cflags": [
+  "-O2",
+  "-w",
+  "-std=gnu11",
+  "-fsigned-char",
+  "-DVERSION_GFZP01"
+ ],
+ "targets": [
+  {
+   "label": "usa_file_arm",
+   "file": "src/rel/main_rel/memcard.c",
+   "start": "^static char lbl_1_data_35B34\\[20\\]",
+   "end": "^/\\* end of the per-language file tables \\*/$"
+  },
+  {
+   "label": "pal56w",
+   "file": "src/rel/main_rel/memcard_pal56w_regional.c",
+   "start": "^static char lbl_1_data_35B34\\[20\\]",
+   "end": "^/\\* end of the per-language file tables \\*/$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdio.h",
+   "stdlib.h"
+  ]
+ },
+ "main": [
+  "    int lang = argc > 1 ? atoi(argv[1]) : 1;",
+  "    printf(\"%d %s %s %s\\n\", lang, lbl_1_data_35B5C[lang], lbl_1_data_35B9C[lang], lbl_1_data_35BDC[lang]);",
+  "    return 0;"
+ ],
+ "runs": [
+  {
+   "name": "en",
+   "args": [
+    "0"
+   ],
+   "expect": {
+    "stdout": [
+     "0 ./memcard/emb_e.bin ./memcard/gho_e.bin ./memcard/rep_e.bin"
+    ]
+   }
+  },
+  {
+   "name": "de",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "stdout": [
+     "1 ./memcard/emb_g.bin ./memcard/gho_g.bin ./memcard/rep_g.bin"
+    ]
+   }
+  },
+  {
+   "name": "fr",
+   "args": [
+    "2"
+   ],
+   "expect": {
+    "stdout": [
+     "2 ./memcard/emb_f.bin ./memcard/gho_f.bin ./memcard/rep_f.bin"
+    ]
+   }
+  },
+  {
+   "name": "es",
+   "args": [
+    "3"
+   ],
+   "expect": {
+    "stdout": [
+     "3 ./memcard/emb_s.bin ./memcard/gho_s.bin ./memcard/rep_s.bin"
+    ]
+   }
+  },
+  {
+   "name": "it",
+   "args": [
+    "4"
+   ],
+   "expect": {
+    "stdout": [
+     "4 ./memcard/emb_i.bin ./memcard/gho_i.bin ./memcard/rep_i.bin"
+    ]
+   }
+  },
+  {
+   "name": "jp",
+   "args": [
+    "5"
+   ],
+   "expect": {
+    "stdout": [
+     "5 ./memcard/emb.bin ./memcard/gho.bin ./memcard/rep.bin"
+    ]
+   }
+  },
+  {
+   "name": "old-text-de",
+   "variant": "usa_tables",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "stdout": [
+     "1 ./memcard/emb_e.bin ./memcard/gho_e.bin ./memcard/rep_e.bin"
+    ]
+   }
+  }
+ ],
+ "variants": {
+  "usa_tables": {
+   "strip": [
+    "#if defined\\(VERSION_GFZP01\\) && !defined\\(__MWERKS__\\)\\n(?:/\\*[^\\n]*\\*/\\n)?static char \\*lbl_1_data_35[^\\n]*\\n#else\\n",
+    "#endif\\n"
+   ]
+  }
+ }
+}

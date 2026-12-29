@@ -19,6 +19,7 @@ OPAQUE = re.compile(r"^(pad|_pad|unused|fill|gap|reserved|dummy|padding|_)", re.
 ANON = ("(anonymous", "(unnamed")
 ARRAYS = (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY, TK.VARIABLEARRAY)
 _REAL = {}
+_TEXT = {}
 
 
 def _scan_env(salt, shared=None):
@@ -73,12 +74,33 @@ def ptr_code(ft):
     return 2 if ft.get_pointee().get_canonical().kind in (TK.FUNCTIONPROTO, TK.FUNCTIONNOPROTO) else 1
 
 
+def text_digest(record):
+    """Digest of the source text of a record definition: the same under both ABIs (offsets and type sizes are not)."""
+    start, end = record.extent.start, record.extent.end
+    k = (start.file.name if start.file else None, start.offset, end.offset)
+    if k not in _TEXT:
+        text = " ".join(t.spelling for t in record.get_tokens())
+        _TEXT[k] = hashlib.sha1(text.encode()).hexdigest()[:12]
+    return _TEXT[k]
+
+
 def rloc(cur):
-    """(file, line, column) of a record definition or of a field: the key shared by every translation unit."""
+    """(file, line, column) of a record definition or of a field: the key shared by every translation unit. A generated
+    PAL/JP fragment unit (tools/portable/regunits.py) reads as its TU but has line numbers of its own, so two different
+    records of two units sit at one position: a key of a unit carries a digest of the record's text as well, and only
+    equal definitions are one record."""
+    record = None
     if cur.kind in (K.STRUCT_DECL, K.UNION_DECL):
-        cur = cur.get_definition() or cur
+        cur = record = cur.get_definition() or cur
+    elif cur.kind == K.FIELD_DECL:
+        record = cur.semantic_parent
     loc = cur.location
-    return (real(loc.file.name) if loc.file else None, loc.line, loc.column)
+    if not loc.file:
+        return (None, loc.line, loc.column)
+    key = (real(loc.file.name), loc.line, loc.column)
+    if record is not None and "/regfrag/" in loc.file.name:
+        key += (text_digest(record),)
+    return key
 
 
 def clean(sp):
@@ -323,7 +345,7 @@ def records(tu, main):
         t = c.type.get_canonical()
         if t.get_size() <= 0:
             return
-        key = (f, loc.line, loc.column)
+        key = rloc(c)
         if key in out:
             return
         cont = set()

@@ -1415,6 +1415,28 @@ matches when the data unit itself holds pointers (`lbl_8_data_8224` does). Typin
   single answer table). Before, the host mixed the Japanese `VERSION_SELECT` phase bound with USA statements. The
   layout stays under `IV_JP` (MWCC only). Checked by preprocessing: the call sequence of each function equals what
   MWCC compiles for GFZJ01, except the language row of `fn_17_DB4`; USA and PAL text is unchanged.
+- Round 940 (2026-12-29, five lots, host only, not run on hardware):
+  - PAL copies the port links were compared with no retail. Fixed: the memory card banner files per language (German,
+    French, Spanish and Italian wrote the English ones), the language kept in the save (`fn_1_F7954`), the machines of
+    modes 20 / 16 of the selection (`fn_10_4D78`), the pause confirmation box (`fn_1_2F294`). `differs_on_copy`: 104 rows
+    with 75 untriaged -> 69 with 10. Four held, seven unread (`fn_8005DCEC`, `fn_8005FDE0`, `fn_80060C54`, `fn_7_520`,
+    `fn_7_1710`, `fn_7_31F4`, `fn_7_33F0`). `pal_copycmp.py` tells which version a regional copy's text is.
+  - Leftovers of the upstream comparison: `fn_1_CFB28` takes for venues 0 and 20 the value retail leaves in r31;
+    `fn_1_5B578` zeroes three stack words no code writes (our choice: the console value is undetermined); `fn_1_8DD54` no
+    longer reads `[29][5]` past the LOD time table (story mode: retail subtracts half an address there, the host 0).
+    `game.c` `DCDC[cup]` and the `s16` of `story_mode_b.c`, listed as open before, are not defects. Held for the owner:
+    the release division by zero (keep -1 as the console or cut at -960) and the car drawing time budget.
+  - Argument widths (class 83): the sasnd note-on passed its attenuation (-900..0) to `MIXSetFader` through an `s16`
+    prototype, so the host argument was 64636 (USA and PAL). No audible change in the port, whose own `MIXSetFader` cuts
+    the value back to `s16` (`platform/ax/mix.c`); `camera_b.c` turned a car index -1 into 65535.
+  - Table rows (class 84): the PAL title screen indexed a 4-entry pool copy of a six-language table (`fn_8_7484`).
+  - Version-aware tools: `twin_audit` read unknown macros as true; `decl` / `hdr` / `lp64` judged a file against any
+    version's definition (`declpick.py`); `hostbytes` skipped host-only objects of `pal_split` fragments; `asmcheck`
+    crashed on an unnamed parameter. Found by the repaired twin audit and fixed: the PAL interview screen printed
+    "GER" / "FRA" / "SPA" / "ITA" for the class names.
+  - `armcalls.py` (class 82), which also found the PAL ordinal suffix table holding the USA strings. `linkcheck
+    --fallback` takes `--rev` / `--tree` / `--staged`. `ctxview` no longer merges two fragment records at one position
+    (the r920 rows were that artefact). A source the port replaces that fails to compile is INFO (`mmu.c`).
 - Ownership of these rules: the port never defines a symbol the decomp defines (`game_archive.py` drops the decomp object that does, which cost
   216 undefined references at `08ba5852`); `linkcheck.py --staged` before each commit.
 

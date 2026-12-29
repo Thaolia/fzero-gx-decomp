@@ -225,7 +225,12 @@ typedef struct {
     u8 pad_1F8[0x2];
     s16 unk_1FA;
 } Camera;
+#ifdef __MWERKS__
 extern void fn_1_862D4(s16, fn_1_8D08_Vec *);
+#else
+/* car.c takes an int. With an s16 prototype GCC hands the camera's car index on with ldrh: its -1 arrives as 65535. */
+extern void fn_1_862D4(int, fn_1_8D08_Vec *);
+#endif
 extern void fn_8006F038(fn_1_90E0_Vec3 *arg0, fn_1_90E0_Vec3 *arg1, s16 arg2);
 extern u32 fn_8006E250(void *, void *);
 extern void lbl_8006DBAC(fn_1_90E0_Vec3 *a);

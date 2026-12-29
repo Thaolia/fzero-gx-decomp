@@ -1,0 +1,26 @@
+[
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_2CBAC",
+  "table": "lbl_1_rodata_DCDC",
+  "why": "fn_1_2CBAC returns at once unless lbl_1_bss_3C30.unk_5 == 1 (Grand Prix); there fn_1_C3A0C keeps the class in 0..3 (5..7 only when lbl_1_bss_960 == 9), so the 4 rows cover it"
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "fn_1_2CBAC",
+  "table": "lbl_1_rodata_DBE4",
+  "why": "fn_1_2CBAC returns at once unless lbl_1_bss_3C30.unk_5 == 1 (Grand Prix); there fn_1_C3A0C keeps the class in 0..3 (5..7 only when lbl_1_bss_960 == 9), so the 4 rows cover it"
+ },
+ {
+  "file": "src/rel/main_rel/game_pal32k_regional.c",
+  "fn": "fn_1_2CBAC",
+  "table": "lbl_1_rodata_DCDC",
+  "why": "fn_1_2CBAC returns at once unless lbl_1_bss_3C30.unk_5 == 1 (Grand Prix); there fn_1_C3A0C keeps the class in 0..3 (5..7 only when lbl_1_bss_960 == 9), so the 4 rows cover it"
+ },
+ {
+  "file": "src/rel/main_rel/game_pal32k_regional.c",
+  "fn": "fn_1_2CBAC",
+  "table": "lbl_1_rodata_DBE4",
+  "why": "fn_1_2CBAC returns at once unless lbl_1_bss_3C30.unk_5 == 1 (Grand Prix); there fn_1_C3A0C keeps the class in 0..3 (5..7 only when lbl_1_bss_960 == 9), so the 4 rows cover it"
+ }
+]

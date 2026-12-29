@@ -822,7 +822,8 @@ def ad_stream(d):
 
 
 def ad_ctxview(d):
-    sev = {"proved": "high", "likely": "med"}     # coincidence and triaged rows only come with --all
+    """--all so that the triaged rows come too (info): a tree whose only rows are triaged is a run that worked, not a crash"""
+    sev = {"proved": "high", "likely": "med", "triaged": "info"}
     return [F("C-" + r["rank"], r["file"], r.get("fn"), f"{r['view']} vs {r['other']} ({r['other_file']}): "
               f"{' '.join(r.get('members', []))}", sev[r["rank"]], r.get("line")) for r in d if r["rank"] in sev]
 
@@ -1021,7 +1022,7 @@ TOOLS = {
     "textobj": ("textword_audit.py", ["--objects", "--from-source"], ad_textobj, None),
     "imgaddr": ("imgaddr_audit.py", [], ad_imgaddr, None),
     "stream": ("stream_audit.py", [], ad_stream, None),
-    "ctxview": ("ctxview_audit.py", [], ad_ctxview, None),
+    "ctxview": ("ctxview_audit.py", ["--all"], ad_ctxview, None),
     "sibview": ("sibview_audit.py", [], ad_sibview, None),
     "rawaddr": ("rawaddr_audit.py", [], ad_rawaddr, "pos"),
     "shadowpad": ("shadowpad_audit.py", ["--all"], ad_shadowpad, None),
@@ -1633,6 +1634,44 @@ REGIONAL.add("countread")
 ORDER.insert(ORDER.index("usalabel") + 1, "countread")      # ~10 min cold with --regional, two workers on a loaded machine
 _KEY_RULES.append(({"countread"}, re.compile(r"^S-count-"), re.compile(r"\s*<-.*$"), ""))
 KEY_RULES.append(("countread", r"^S-count-", r"\s*<-.*$", ""))
+
+def ad_armcalls(d):
+    """armcalls.py: a PAL/JP host build that does not follow the version's code (a statement behind a macro only MWCC
+    defines). key = A-calls|A-str|A-const|A-only|A-usa|A-pp, file, function, "<version> <signal>: what differs"; a row of
+    armcalls_triage.json is info."""
+    return [F(r["cls"], r["file"], r["fn"], r["msg"], "info" if r["rank"] == "triaged" else r["rank"]) for r in d]
+
+
+TOOLS["armcalls"] = ("armcalls.py", [], ad_armcalls, "pos")
+DEPS["armcalls"] = ["armcalls_triage.json", "linkcheck.py", "regunits.py", "version_manifest.py"]
+ORDER.insert(ORDER.index("linkcheck") + 1, "armcalls")      # ~3 min cold, gcc -E only
+KEY_GUARD_OK.append(("armcalls", r"^A-", "digits", "the constants a version adds or drops are the finding itself"))
+_KEY_RULES.append(({"armcalls"}, re.compile(r"^A-pp$"), re.compile(r"failed: .*$"), "failed"))     # gcc's file:line and text
+KEY_RULES.append(("armcalls", r"^A-pp$", r"failed: .*$", "failed"))
+
+def ad_protowidth(d):
+    """protowidth_audit.py: the integer width / signedness of a call as declared at the call against the definition.
+    key = W-*|C-*, file of the call, caller, "callee: why"; a row of protowidth_triage.json is info. The N-* and S-* rows
+    (about 1,700: nothing to fix by themselves) are the tool's own listing."""
+    return [F(r["check"], r["file"], r["caller"], f"{r['fn']}: {r['why']}", r["severity"], r["line"]) for r in d
+            if r["check"].startswith(("W-", "C-"))]
+
+
+def ad_rowcount(d):
+    """rowcount_audit.py: a table indexed by the language word or the machine class with fewer host rows than the
+    version's largest value; a row of rowcount_triage.json is info."""
+    return [F(r["check"], r["file"], r["fn"], r["why"], r["severity"], r["line"]) for r in d]
+
+
+TOOLS["protowidth"] = ("protowidth_audit.py", ["--version", "GFZP01", "--asm"], ad_protowidth, None)
+TOOLS["rowcount"] = ("rowcount_audit.py", ["--version", "GFZP01"], ad_rowcount, None)
+DEPS["protowidth"] = ["protowidth_triage.json", "regunits.py", "portflags.py", "portflags.json"]
+DEPS["rowcount"] = ["rowcount_triage.json", "regunits.py", "portflags.py", "portflags.json"]
+OK_RC["protowidth"] = OK_RC["rowcount"] = (0, 1)      # exit 1 while a row is open
+ORDER.insert(ORDER.index("armcalls") + 1, "protowidth")      # ~100 s, GCC -S of the call sites with --asm
+ORDER.insert(ORDER.index("armcalls") + 2, "rowcount")        # ~45 s
+KEY_GUARD_OK.append(("protowidth", r"^[WCNS]-", "digits", "the parameter number and the widths are the finding itself"))
+KEY_GUARD_OK.append(("rowcount", r"^R-", "digits", "the row counts are the finding itself"))
 
 # --- seeded triage of docs/PORTABLE_TYPES.md (applied to keys that are new to the baseline file) ---------------
 # (tool, class regex, file regex, severity or None, verdict, reason)

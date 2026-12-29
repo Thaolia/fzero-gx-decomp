@@ -257,5 +257,12 @@
   "key": "fn_7_3AB0",
   "verdict": "fixed",
   "why": "Retail PAL fits the mission text with fn_1_4CF3C, shifts it by strstr and has per-language difficulty names; the kept fragment held the USA text. Host-only PAL code added in story_mode_pal63w_regional.c. asmcheck against retail PAL: 1800/1800 cases differed before; 0 after with retail mission strings (the chapter table's own English text is a separate open defect)."
+ },
+ {
+  "file": "src/rel/main_rel/game.c",
+  "fn": "",
+  "key": "fn_1_2F294",
+  "verdict": "fixed",
+  "why": "r940: retail PAL fn_1_2F430 draws the confirm box in another order and position; the kept copy of game_pal32k_regional.c held the USA text and now has a host PAL arm (fnharness fn_1_2F294_pal fails on the old text). game.c's body is weak on PAL."
  }
 ]

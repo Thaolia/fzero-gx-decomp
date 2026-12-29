@@ -1715,10 +1715,17 @@ f32 fn_1_519AC(u32 format) {
     }
 }
 char *font_ordinal_suffix[4][6] = {
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__) /* PAL host: retail lbl_1_data_1C5EC has "" in column 2 */
+    {"st", ".", "", ".", ".", ""},
+    {"nd", ".", "", ".", ".", ""},
+    {"rd", ".", "", ".", ".", ""},
+    {"th", ".", "", ".", ".", ""},
+#else
     {"st", ".", ".", ".", ".", ""},
     {"nd", ".", ".", ".", ".", ""},
     {"rd", ".", ".", ".", ".", ""},
     {"th", ".", ".", ".", ".", ""},
+#endif
 };
 #undef FZGX_SC
 #if !FZGX_IN(47)

@@ -10063,7 +10063,12 @@ if (total > limit || lbl_1_bss_6D854) {
 for (i = 0; i < info.unk_9; i++) {
 car = get_car_8DD54(i);
 if (lbl_1_bss_6D980[i]) {
+#ifdef __MWERKS__
 total -= lbl_1_bss_6E82C[i][car->lod];
+#else
+/* host only: [29][5] is past the table. Retail reads the high half of lbl_1_bss_6E958.list there, 0 outside story mode. */
+total -= i == 29 && car->lod == 5 ? 0 : lbl_1_bss_6E82C[i][car->lod];
+#endif
 car->lod = 5;
 }
 }

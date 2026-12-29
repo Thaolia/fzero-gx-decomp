@@ -1085,13 +1085,27 @@ static char lbl_1_data_35B10[4] = "LAP";
 static char *lbl_1_data_35B14[8] = {lbl_1_data_35ACC, lbl_1_data_35AD8, lbl_1_data_35AE0, lbl_1_data_35AEC, lbl_1_data_35AF4, lbl_1_data_35B00, lbl_1_data_35B08, lbl_1_data_35B10};
 static char lbl_1_data_35B34[20] = "./memcard/emb_e.bin";
 static char lbl_1_data_35B48[20] = "./memcard/emb.bin";
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+/* PAL (retail .data): one memory card file per language (EN, DE, FR, ES, IT, JP), where USA has the English one five times */
+static char *lbl_1_data_35B5C[6] = {"./memcard/emb_e.bin", "./memcard/emb_g.bin", "./memcard/emb_f.bin", "./memcard/emb_s.bin", "./memcard/emb_i.bin", "./memcard/emb.bin"};
+#else
 static char *lbl_1_data_35B5C[6] = {lbl_1_data_35B34, lbl_1_data_35B34, lbl_1_data_35B34, lbl_1_data_35B34, lbl_1_data_35B34, lbl_1_data_35B48};
+#endif
 static char lbl_1_data_35B74[20] = "./memcard/gho_e.bin";
 static char lbl_1_data_35B88[20] = "./memcard/gho.bin";
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+static char *lbl_1_data_35B9C[6] = {"./memcard/gho_e.bin", "./memcard/gho_g.bin", "./memcard/gho_f.bin", "./memcard/gho_s.bin", "./memcard/gho_i.bin", "./memcard/gho.bin"};
+#else
 static char *lbl_1_data_35B9C[6] = {lbl_1_data_35B74, lbl_1_data_35B74, lbl_1_data_35B74, lbl_1_data_35B74, lbl_1_data_35B74, lbl_1_data_35B88};
+#endif
 static char lbl_1_data_35BB4[20] = "./memcard/rep_e.bin";
 static char lbl_1_data_35BC8[20] = "./memcard/rep.bin";
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+static char *lbl_1_data_35BDC[6] = {"./memcard/rep_e.bin", "./memcard/rep_g.bin", "./memcard/rep_f.bin", "./memcard/rep_s.bin", "./memcard/rep_i.bin", "./memcard/rep.bin"};
+#else
 static char *lbl_1_data_35BDC[6] = {lbl_1_data_35BB4, lbl_1_data_35BB4, lbl_1_data_35BB4, lbl_1_data_35BB4, lbl_1_data_35BB4, lbl_1_data_35BC8};
+#endif
+/* end of the per-language file tables */
 #if defined(VERSION_GFZP01) && !defined(__MWERKS__)
 extern char *lbl_1_data_3B74C[113][6]; /* PAL host: the PAL text table in USA row order, defined once in memcard.c */
 #else

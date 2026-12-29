@@ -3114,10 +3114,31 @@ void fn_1_2F294(void) {
             }
             fn_1_495A0(fade);
             shift = 1.0f - fade;
+#if defined(VERSION_GFZP01) && !defined(__MWERKS__)
+            {
+                /* PAL (retail fn_1_2F430): the question first, skipped when its translation starts with a space; a message of
+                 * 50 bytes or more (it wraps) starts 10 higher */
+                extern void fn_1_4966C(f32, f32);
+                char *question = fn_1_15BA78("Is this OK?");
+                char *message;
+
+                if (question[0] != ' ') {
+                    fn_1_496FC(lbl_1_data_5B74, (60.0f + lbl_1_data_5B78) + 20.0f * shift);
+                    fn_1_4A0D8(question);
+                } else {
+                    fn_1_4966C(0.0f, 10.0f);
+                }
+                message = fn_1_15BA78(lbl_1_bss_25C3C);
+                fn_1_496FC(lbl_1_data_5B74, ((__builtin_strlen(message) < 50 ? 30.0f : 20.0f) + lbl_1_data_5B78) + 50.0f * shift);
+                fn_1_4A0D8(message);
+                fn_1_4966C(0.0f, 0.0f);
+            }
+#else
             fn_1_496FC(lbl_1_data_5B74, (30.0f + lbl_1_data_5B78) + 50.0f * shift);
             fn_1_4A0D8(fn_1_15BA78(lbl_1_bss_25C3C));
             fn_1_496FC(lbl_1_data_5B74, (60.0f + lbl_1_data_5B78) + 20.0f * shift);
             fn_1_4A0D8(fn_1_15BA78("Is this OK?"));
+#endif
             for (i = 0; i < 2; i++) {
                 char *answers[2] = {"YES", "NO"};
                 GXColor color = lbl_1_bss_25C28[i];

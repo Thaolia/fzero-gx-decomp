@@ -2,6 +2,15 @@
  "_doc": "hostbytes.py known rows: (file, object, member, kind) accepted with a verdict; `untriaged` = reported by the tool, not yet judged",
  "rows": [
   {
+   "file": "src/rel/customize/data/regional/lbl_3_data_3780_jp.c",
+   "object": "lbl_3_data_3618",
+   "member": "-[4]",
+   "kind": "bytes",
+   "verdict": "harmless",
+   "why": "host copy of the JP menu rows stores the kind column as u32 words like toolkit.c's host table; retail holds a u16 kind and a u16 0 and the only reader of +0 is MenuEntry.unk_0 (u16); Tool.id is never read; image, image2 and fade match retail",
+   "version": "GFZJ01"
+  },
+  {
    "file": "src/rel/customize/data/regional/lbl_3_rodata_288_jp.c",
    "object": "lbl_3_rodata_288",
    "member": "-[18]",

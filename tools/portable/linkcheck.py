@@ -30,6 +30,10 @@ with its Switch flags and their `nm` is the set of symbols the port provides; th
 libc.a/libm.a/libgcc.a; the linker script names are those of the decomp's config/GFZE01/ldscript.tpl. Which TUs the port
 replaces is read from probe_build.PORT_REPLACED and from the same clash rule as game_archive.py.
 
+Before / after: `--rev REV` (or `--tree DIR`) works with a region and with --fallback: the version's sources, fragments,
+owners and the port's generated headers are those of that tree (its own tools/portable and configure.py, exported with it);
+only build/<version>/include stays the working tree's. Compare two --json results with lcdiff.py.
+
 Regions: `--version GFZP01|GFZJ01` alone links what the decomp has C for that version (units.json and the fragments): its L-undef
 rows are what a self-contained build of the version would miss. `--fallback` links as the port's Makefile does for a non-USA version
 (probe_build.unit_sources: the version's files compiled whole, the USA files with an arm for it, dol/gx; `--whole-archive`; the USA
@@ -58,6 +62,7 @@ Usage (decomp root): python3 tools/portable/linkcheck.py [--version GFZE01|GFZP0
   --staged      analyse the index (git write-tree + git archive), report what the index adds compared with HEAD, and for
                 every undefined symbol say if the working tree defines it (the file to stage)
   --rev REV     analyse the tree of a revision;  --tree DIR  an exported tree (git archive REV | tar -x -C DIR)
+  --selftest    the analysis and the tree handling on a throw-away tree
   --fzgx        list the fzgx_* helpers the decomp references (also from the TUs the port drops): provided by the port, by the
                 decomp, or by nobody
   --all         also list the INFO rows (the port-provided symbols and where they are used)
@@ -156,26 +161,34 @@ def selection(tree, version, port_replaced):
     return sorted(seen.items())
 
 
+_UNIT_TU = {}       # "frag/<unit>.c" -> the TU it was cut from, of the trees scanned so far
+
+
 def fragment_files(tree, version, scratch):
-    """[(file to compile, module, key)] of the PAL/JP fragments of the version (working tree only). A unit cut from a TU
-    (tools/portable/regunits.py) is keyed `frag/<unit>.c`; a `compile_source` or whole-file fragment is plain compilable C that
+    """[(file to compile, module, key)] of the PAL/JP fragments of the version of `tree`. A unit cut from a TU (the tree's
+    tools/portable/regunits.py) is keyed `frag/<unit>.c`; a `compile_source` or whole-file fragment is plain compilable C that
     units.json may not list: keyed by its path under src/, so that it dedupes against `selection`, gets the renames of its
-    directory (game_main.c's `main`, a module's _prolog) and answers to --files (r900: keyed `frag/` it did none of the three)."""
+    directory (game_main.c's `main`, a module's _prolog) and answers to --files (r900: keyed `frag/` it did none of the three).
+    `scratch` is relative to the tree, so that a unit's cached compile holds for every tree with the same text."""
     if version == "GFZE01":
-        return []
-    if tree != ROOT:
-        print(f"linkcheck: regional fragments need the working tree; {version} is analysed without them", file=sys.stderr)
         return []
     frags = json.loads((tree / "config/GFZE01/regional_fragments.json").read_text())
     mine = [u for u in frags if version in u.get("matching_for", [])]
     modules = {u["tu"]: u["module"] for u in mine if u.get("tu")}
     out = []
+    script = tree / "tools/portable/regunits.py"
+    if tree != ROOT and Path(scratch).is_absolute() and Path(scratch).is_relative_to(ROOT):
+        scratch = Path(scratch).relative_to(ROOT)       # gccsweep's: another tree's units must not land in this checkout's
+    if modules and not script.exists():
+        raise SystemExit(f"linkcheck: {tree} has no tools/portable/regunits.py (export the whole revision, or use --rev)")
     for tu in sorted(modules):
-        r = sh([sys.executable, str(ROOT / "tools/portable/regunits.py"), str(scratch / version), version, f"src/{tu}"],
-               cwd=ROOT)
+        r = sh([sys.executable, "-B", str(script), f"{scratch}/{version}", version, f"src/{tu}"], cwd=tree)
         if r.returncode:
             raise SystemExit(f"linkcheck: regunits.py failed on {tu}: {r.stderr[-300:]}")
-        out += [(p, modules[tu], "frag/" + os.path.basename(p)) for p in r.stdout.split()]
+        for p in r.stdout.split():
+            key = "frag/" + os.path.basename(p)
+            _UNIT_TU[key] = tu
+            out.append((p, modules[tu], key))
     for u in mine:
         if u.get("tu"):
             continue
@@ -316,12 +329,12 @@ def bare(f):
     return f[len(USA):] if f.startswith(USA) else f
 
 
-def port_selection(probe, version):
+def port_selection(probe, version, tree):
     """(the sources the port compiles with the version's defines, the USA sources it links behind them, each [(source, module)];
     the arm files among the first): compile_game.py and game_archive.py of the port."""
-    primary = probe.unit_sources(ROOT, version)
+    primary = probe.unit_sources(tree, version)
     have = {e["source"] for e in primary}
-    usa = probe.unit_sources(ROOT, "GFZE01")
+    usa = probe.unit_sources(tree, "GFZE01")
     primary = primary + [e for e in usa if e["source"].startswith("dol/gx/") and e["source"] not in have]
     have = {e["source"] for e in primary}
     return ([(e["source"], e["module"]) for e in primary],
@@ -338,11 +351,11 @@ class Scan:
         replaced = set(getattr(probe, "PORT_REPLACED", {})) if probe else set()
         usa, frag, self.arms = [], [], set()
         if self.fallback:
-            self.files, usa, self.arms = port_selection(probe, version)
+            self.files, usa, self.arms = port_selection(probe, version, tree)
         else:
             self.files = selection(tree, version, replaced)
-            # a stable path: the fragment dependencies hit the cache
-            frag = fragment_files(tree, version, ROOT / ".fzgx/portable/linkcheck_frag")
+            # a path relative to the tree: the fragment dependencies hit the cache
+            frag = fragment_files(tree, version, ".fzgx/portable/linkcheck_frag")
         self.module = dict(self.files)
         self.compile_file = {}          # key of a fragment unit -> the TU the port compiles it in
         flags = game_flags(port, version, tree)
@@ -385,7 +398,7 @@ def one_owner(scan, port, version):
     spec = importlib.util.spec_from_file_location("fzgx_port_game_archive", port / "src/tools/game_archive.py")
     ga = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ga)
-    owners, fragment_sources = ga.owners_of(ROOT, version)
+    owners, fragment_sources = ga.owners_of(scan.tree, version)
     definers = collections.defaultdict(list)
     for f, r in sorted(scan.res.items()):
         if not r["ok"]:
@@ -444,7 +457,7 @@ def port_sources(port, version="GFZE01"):
     return sorted(found)
 
 
-def port_headers(port):
+def port_headers(port, tree):
     """The headers the port's Makefile writes before it compiles (`X := $(BUILD_DIR)/include/x.h` and the rule that runs a
     src/tools script on the decomp): written here the same way, so that a port source that includes one compiles and the real
     link runs (r900: without cpu_rates.h the link was silently replaced by the replay). -> the include directory"""
@@ -454,7 +467,7 @@ def port_headers(port):
         m = re.search(r"^\$\(%s\):.*\n\tpython3 (?:-I )?(src/tools/\w+\.py) \$\(FZGX_DECOMP\) \$@\s*$" % var, mk, re.M)
         if m:
             out.mkdir(parents=True, exist_ok=True)
-            r = sh([sys.executable, "-I", "-B", m[1], str(ROOT), str(out / name)], cwd=port)
+            r = sh([sys.executable, "-I", "-B", m[1], str(tree), str(out / name)], cwd=port)
             if r.returncode:
                 print(f"linkcheck: the port's {m[1]} failed: {r.stderr[-300:]}", file=sys.stderr)
     return out
@@ -464,7 +477,7 @@ def port_defs(port, tree, version, nproc, gcc_id, fallback=False):
     """(name -> port source, [sources that failed to compile], roots, objects) from nm of the port's own Switch objects: roots are
     the symbols the port's objects reference and no port object defines (what the archive link starts from)."""
     files = port_sources(port, version if fallback else "GFZE01")
-    flags = port_flags(port, tree, version) + ["-I", str(port_headers(port))]
+    flags = port_flags(port, tree, version) + ["-I", str(port_headers(port, tree))]
     # the Makefile compiles pal_stubs.c as PAL whatever the region
     extra = {"src/compat/pal_stubs.c": ["-DBUILD_VERSION=VERSION_PAL"]}
     jobs = [dict(cwd=str(port), src=f, flags=flags + extra.get(f, []), key_path="port:" + f, tag="port", gcc_id=gcc_id)
@@ -682,8 +695,18 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
         return (f in ld_undef.get(sym, ())) if ld is not None else f in pulled
 
     # compile failures
+    (owner, usa_only), cfg = unit_owners(tree, scan.version), config_names(tree, scan.version)
     for f, r in sorted(res.items()):
         if not r["ok"]:
+            # the port's own (inline asm it rewrote, e.g. dol/av/mmu.c against platform/os/os_mmu.c): its archive leaves a
+            # failing object out and links the port's definitions. Only inside dol/, as for L-dropped; what it lacks still
+            # shows as L-undef
+            mine = sorted(n for n, (src, _asm) in owner.items() if src == bare(f) and n in pdefs)
+            if mine and bare(f).startswith("dol/"):
+                rows.append(dict(cls="L-compile", rank="INFO", sym="", file=f, cause="port_replaced",
+                                 note=f"the port replaces it ({pdefs[mine[0]]} defines " + ", ".join(mine[:6])
+                                 + ") and leaves its failing object out"))
+                continue
             # with the real link a failed source is only a risk (it hides its own references): MEDIUM unless ld misses a symbol.
             # For a region it is HIGH: nothing else ever compiles some of these files
             rows.append(dict(cls="L-compile", rank="HIGH" if ld is None or scan.version != "GFZE01" else "MEDIUM", sym="", file=f, cause="gcc_fail",
@@ -691,7 +714,6 @@ def analyse(scan, pdefs, roots, libc, ldnames, tree, ld=None):
     failed = {f for f, r in res.items() if not r["ok"]}
 
     # undefined references
-    (owner, usa_only), cfg = unit_owners(tree, scan.version), config_names(tree, scan.version)
     users = collections.defaultdict(set)
     for f in linked:
         for n in undefs_of[f]:
@@ -897,13 +919,95 @@ def json_rows(rows, show_all):
     return out
 
 
+# --- selftest --------------------------------------------------------------------------------------------------------
+
+def selftest():
+    """The analysis and the tree handling on a throw-away tree: no compiler, no port checkout."""
+    bad = 0
+
+    def check(what, get, want):
+        nonlocal bad
+        try:
+            got = get()
+        except Exception as e:  # noqa: BLE001 - an old signature or a path read from the wrong tree is a failure too
+            got = f"raised {type(e).__name__}: {e}"
+        ok = got == want
+        bad += not ok
+        print(("ok   " if ok else "FAIL ") + what + ("" if ok else f": got {got!r}, want {want!r}"))
+
+    with tempfile.TemporaryDirectory(prefix="linkcheck_self_") as tmp:
+        t = Path(tmp).resolve() / "tree"
+        for d in ("src/rel/x", "src/dol/av", "config/GFZE01", "tools/portable", "tools/fzgx", "port/src/tools"):
+            (t / d).mkdir(parents=True)
+        units = [dict(source="dol/av/mmu.c", module="main", symbols=["fn_map", "fn_own"], status="matching"),
+                 dict(source="dol/av/other.c", module="main", symbols=["fn_other"], status="matching"),
+                 dict(source="rel/x/y.c", module="x", symbols=["fn_game"], status="matching")]
+        (t / "config/GFZE01/units.json").write_text(json.dumps(units))
+        for v in ("GFZE01", "GFZP01"):
+            (t / "config" / v).mkdir(exist_ok=True)
+            (t / "config" / v / "symbols.txt").write_text("")
+        (t / "config/GFZE01/regional_fragments.json").write_text(json.dumps(
+            [dict(tu="rel/x/y_regional.c", source="rel/x/y/fn_pal.c", module="x", symbols=["fn_pal"], status="matching",
+                  matching_for=["GFZP01"])]))
+        (t / "src/rel/x/y_regional.c").write_text("/* fzgx:begin fn_pal */\n/* noprologue */\nvoid fn_pal(void) {}\n"
+                                                  "/* fzgx:end fn_pal */\n")
+        here = Path(__file__).resolve().parent
+        shutil.copy(here / "regunits.py", t / "tools/portable/regunits.py")
+        shutil.copytree(here.parent / "fzgx", t / "tools/fzgx", ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)
+
+        # a source that does not compile: the port's own when it replaces it, a link hole otherwise
+        scan = Scan.__new__(Scan)
+        scan.version, scan.fallback, scan.compile_file, scan.weaken, scan.module = "GFZE01", False, {}, {}, {}
+        fail = dict(ok=False, err=["x.c:1:1: error: asm"], defs=[], undefs=[])
+        scan.res = {f: dict(fail) for f in ("dol/av/mmu.c", "dol/av/other.c", "rel/x/y.c")}
+        pdefs = {"fn_map": "src/platform/os/os_mmu.c", "fn_game": "src/platform/os/os_mmu.c"}
+        scan.version = "GFZP01"
+        check("a failing dol/ source the port replaces is no defect; a game file or one the port has nothing of is",
+              lambda: sorted((r["file"], r["rank"], r["cause"])
+                             for r in analyse(scan, pdefs, set(), {}, set(), t) if r["cls"] == "L-compile"),
+              [("dol/av/mmu.c", "INFO", "port_replaced"), ("dol/av/other.c", "HIGH", "gcc_fail"),
+               ("rel/x/y.c", "HIGH", "gcc_fail")])
+
+        # a tree that is not the working tree: its fragments are cut, its manifest and owners are read
+        check("the fragments of an exported tree are cut from that tree",
+              lambda: [(os.path.isabs(p), (t / p).exists(), m, k)
+                       for p, m, k in fragment_files(t, "GFZP01", ".fzgx/portable/linkcheck_frag")],
+              [(False, True, "x", "frag/y_regional__fn_pal.c")])
+        check("a caller's scratch directory of this checkout is taken inside the other tree",
+              lambda: [os.path.isabs(p) for p, _m, _k in fragment_files(t, "GFZP01", ROOT / ".fzgx/portable/selftest_frag")],
+              [False])
+        check("a row of such a unit is a row of the tree's TU", lambda: regional_name("frag/y_regional__fn_pal.c"),
+              "rel/x/y_regional.c")
+
+        class Probe:
+            seen = []
+
+            def unit_sources(self, decomp, version="GFZE01"):
+                self.seen.append(Path(decomp))
+                return []
+        check("the port's source list is the tree's",
+              lambda: (port_selection(Probe(), "GFZP01", t), set(Probe.seen))[1], {t})
+        (t / "port/src/tools/game_archive.py").write_text(
+            "def owners_of(decomp, version):\n    (decomp / 'asked').write_text(version)\n    return {}, set()\n")
+        one = Scan.__new__(Scan)
+        one.tree, one.res, one.arms, one.weaken = t, {}, set(), {}
+        check("the owners are the tree's", lambda: (one_owner(one, t / "port", "GFZP01"), (t / "asked").exists())[1], True)
+        check("an export holds what a region needs", lambda: {"tools", "configure.py"} <= set(EXPORT), True)
+    print(f"linkcheck --selftest: {'PASS' if not bad else 'FAIL'} ({bad} failure(s))")
+    return 1 if bad else 0
+
+
 # --- trees: working tree, revision, index -----------------------------------------------------------------------------
 
+# tools and configure.py: a region's fragments, manifest and owners are read with the tree's own scripts
+EXPORT = ("src", "include", "config", "tools", "configure.py")
+
+
 def export_tree(rev_or_tree, scratch, name):
-    """git archive of src include config into scratch/name; returns its path."""
+    """git archive of EXPORT into scratch/name; returns its path."""
     dst = scratch / name
     dst.mkdir(parents=True)
-    p1 = subprocess.Popen(["git", "archive", rev_or_tree, "src", "include", "config"], cwd=ROOT, stdout=subprocess.PIPE)
+    p1 = subprocess.Popen(["git", "archive", rev_or_tree, *EXPORT], cwd=ROOT, stdout=subprocess.PIPE)
     p2 = subprocess.run(["tar", "-x", "-C", str(dst)], stdin=p1.stdout)
     p1.stdout.close()
     if p1.wait() or p2.returncode:
@@ -936,11 +1040,14 @@ def main():
     ap.add_argument("--port")
     ap.add_argument("--causes", action="store_true")
     ap.add_argument("--no-ld", action="store_true", help="skip the real link: replay the archive selection from nm only")
+    ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
     if a.positional:
         a.files = (a.files or []) + a.positional
-    if a.fallback and (a.version == "GFZE01" or a.rev or a.tree or a.staged):
-        raise SystemExit("linkcheck: --fallback is for --version GFZP01 | GFZJ01 on the working tree")
+    if a.fallback and a.version == "GFZE01":
+        raise SystemExit("linkcheck: --fallback is for --version GFZP01 | GFZJ01")
     if a.causes:
         print(CAUSES)
         return 0
@@ -963,6 +1070,8 @@ def regional_name(f):
     are (relative to src/): a row of a fragment is then a row of its TU, whatever the unit's name (r340)."""
     if not f.startswith("frag/"):
         return f
+    if f in _UNIT_TU:
+        return _UNIT_TU[f]
     here = str(Path(__file__).resolve().parent)
     if here not in sys.path:
         sys.path.insert(0, here)

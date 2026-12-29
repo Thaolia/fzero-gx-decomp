@@ -11,7 +11,8 @@ host build later reads the wrong bytes. Twins are paired by fzgx block name (reg
 USA symbol names; the twin may live in a different USA file, e.g. font_b_regional.c -> sprite.c).
 
 Both sides are reduced to their host view (`__MWERKS__` undefined, `FZGX_RETAIL_LAYOUT` 0, comments
-removed). For each function the declarations it reaches (typedefs, structs, #defines, externs of the
+removed). A `#if` expression is evaluated as C does: a name that is no macro is 0; the macros of the headers and of the file prologue
+count in its blocks (r940: every unknown name was read as 1). `#ifdef`, `#ifndef` and `defined()` see only DEFINED. For each function the declarations it reaches (typedefs, structs, #defines, externs of the
 file prologue and of the block itself, followed transitively) are collected, and then:
 
   HIGH    the USA twin uses a host marker the regional copy does not (or fewer times): FZGX_* helpers
@@ -143,23 +144,83 @@ def strip_comments(text):
     return COMMENT_RE.sub(repl, text)
 
 
+# what the port's GCC (little-endian LP64) predefines and the sources test by value
+HOST_MACROS = {"__BYTE_ORDER__": "1234", "__ORDER_LITTLE_ENDIAN__": "1234", "__ORDER_BIG_ENDIAN__": "4321", "__SIZEOF_POINTER__": "8"}
+UNEVALUATED = set()     # conditions eval_cond could not read; run() lists them (their arm is taken, as before)
+NAME_RE = re.compile(r"\b[A-Za-z_]\w*")
+
+
+def call_arguments(text, pos):
+    """([arguments], end) of the parenthesised list that starts at or after `pos` (white space aside), else (None, pos)."""
+    m = re.compile(r"\s*\(").match(text, pos)
+    if not m:
+        return None, pos
+    depth, parts, start = 0, [], m.end()
+    for i in range(m.end(), len(text)):
+        c = text[i]
+        if c == "(":
+            depth += 1
+        elif c == ")" and depth:
+            depth -= 1
+        elif c == ")":
+            return parts + [text[start:i]], i + 1
+        elif c == "," and not depth:
+            parts.append(text[start:i])
+            start = i + 1
+    return None, pos
+
+
+def expand_cond(e, macros, depth=0):
+    """The macros of a #if expression expanded as the preprocessor does; a name that is no macro is 0 (C11 6.10.1p4)."""
+    out, pos = [], 0
+    for m in NAME_RE.finditer(e):
+        if m.start() < pos:
+            continue
+        out.append(e[pos:m.start()])
+        name, pos = m.group(0), m.end()
+        value = macros.get(name) if depth < 16 else None
+        if isinstance(value, tuple):                    # function-like: (parameters, body)
+            args, end = call_arguments(e, pos)
+            if args is None:
+                out.append("0")
+                continue
+            given = dict(zip(value[0], args))
+            body = NAME_RE.sub(lambda w: "(" + given[w.group(0)] + ")" if w.group(0) in given else w.group(0), value[1])
+            out.append("(" + expand_cond(body, macros, depth + 1) + ")")
+            pos = end
+        elif value is None:
+            out.append("0")
+            args, end = call_arguments(e, pos)
+            if args is not None:
+                pos = end
+        else:
+            out.append("(" + expand_cond(str(value) or "0", macros, depth + 1) + ")")
+    out.append(e[pos:])
+    return "".join(out)
+
+
 def eval_cond(expr, macros, defined=DEFINED):
     e = re.sub(r"defined\s*\(\s*(\w+)\s*\)|defined\s+(\w+)",
                lambda m: "1" if (m.group(1) or m.group(2)) in defined else "0", expr)
-
-    def sub(m):
-        w = m.group(0)
-        if w in macros:
-            return str(macros[w])
-        return w if w[0].isdigit() else "1"
-
-    e = re.sub(r"\b\w+\b", sub, e)
-    e = e.replace("&&", " and ").replace("||", " or ")
+    e = expand_cond(e, macros)
+    e = re.sub(r"\b(0[xX][0-9a-fA-F]+|\d+)[uUlL]+\b", r"\1", e)
+    e = re.sub(r"\b0([0-7]+)\b", r"0o\1", e)
+    e = e.replace("&&", " and ").replace("||", " or ").replace("/", "//")
     e = re.sub(r"!(?!=)", " not ", e)
     try:
-        return bool(eval(e, {"__builtins__": {}}, {}))
+        return bool(eval(e.strip(), {"__builtins__": {}}, {}))
     except Exception:
+        UNEVALUATED.add(expr.strip())
         return True
+
+
+def base_env(version):
+    """The macros every unit of `version` starts with on the host."""
+    env = dict(HOST_MACROS, **KNOWN_MACROS, VERSION=VERSIONS[version], BUILD_VERSION=VERSIONS[version],
+               VERSION_USA=0, VERSION_PAL=1, VERSION_JPN=2)
+    env["VERSION_" + version] = 1
+    env.pop("__MWERKS__")
+    return env
 
 
 VERSIONS = {"GFZE01": 0, "GFZP01": 1, "GFZJ01": 2}     # include/version.h
@@ -172,8 +233,9 @@ def version_value(d, rest, version, mw):
     defined = DEFINED | {"VERSION_" + version} | ({"__MWERKS__"} if mw else set())
     if d in ("ifdef", "ifndef"):
         return (rest.split()[0] in defined) == (d == "ifdef")
-    macros = dict(KNOWN_MACROS, __MWERKS__=int(mw), VERSION=VERSIONS[version], BUILD_VERSION=VERSIONS[version],
-                  VERSION_USA=0, VERSION_PAL=1, VERSION_JPN=2)
+    macros = base_env(version)
+    if mw:
+        macros["__MWERKS__"] = 1
     return eval_cond(rest, macros, defined)
 
 
@@ -230,16 +292,24 @@ def version_view(text, version):
     return "\n".join(out)
 
 
-def host_view(text, version="GFZE01"):
-    """Resolve #if/#ifdef/#ifndef/#else/#elif for the host (KNOWN_MACROS, the version's macros); other directives are kept."""
+def host_view(text, version="GFZE01", env=None, include=None):
+    """Resolve #if/#ifdef/#ifndef/#else/#elif for the host (KNOWN_MACROS, the version's macros); other directives are kept.
+    `env` holds the macros a #if expression may name; the #define / #undef of the live lines update it, and `include(name)`
+    (default: the headers of include/ and src/) adds those of a header. #ifdef, #ifndef and defined() still only see DEFINED."""
     text = version_view(text, version)
     defined = DEFINED
-    macros = dict(KNOWN_MACROS)
+    macros = base_env(version) if env is None else env
+    if include is None:
+        include = include_into(macros, version, None, ROOT, frozenset())
     stack, out = [], []                       # stack entries: [active, taken]
-    for ln in text.split("\n"):
+    lines = text.split("\n")
+    for n, ln in enumerate(lines):
         m = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", ln)
         if not m:
-            out.append(ln if all(s[0] for s in stack) else "")
+            live = all(s[0] for s in stack)
+            out.append(ln if live else "")
+            if live and "#" in ln:
+                track_macro(lines, n, macros, include)
             continue
         d, rest = m.group(1), m.group(2)
         if d == "ifdef":
@@ -260,6 +330,54 @@ def host_view(text, version="GFZE01"):
             stack.pop()
         out.append("")
     return "\n".join(out)
+
+
+DEFINE_HEAD_RE = re.compile(r"\s*#\s*(define|undef|include)\s+(?:\"([^\"]+)\"|([A-Za-z_]\w*)(\(([^)]*)\))?(.*))")
+
+
+def track_macro(lines, n, macros, include):
+    """The effect on `macros` of the live directive that starts at lines[n] (#define, #undef, #include "x")."""
+    m = DEFINE_HEAD_RE.match(lines[n])
+    if not m:
+        return
+    what, header, name, paren, params, body = m.groups()
+    if what == "include":
+        if header:
+            include(header)
+    elif not name:
+        return
+    elif what == "undef":
+        macros.pop(name, None)
+    else:
+        while body.rstrip().endswith("\\") and n + 1 < len(lines):
+            n += 1
+            body = body.rstrip()[:-1] + " " + lines[n]
+        macros[name] = ([p.strip() for p in params.split(",")], body.strip()) if paren else body.strip()
+
+
+HEADER_MACROS = {}      # (header, version) -> the macros it and its includes define
+
+
+def include_into(macros, version, here, root, seen):
+    """include(name) of host_view: add the macros of the header `name`, resolved as Headers.resolve does."""
+    def include(name):
+        for base in (here.parent if here else None, root / "include", root / "src"):
+            if base and (base / name).is_file():
+                path = base / name
+                break
+        else:
+            return
+        if path in seen:
+            return
+        key = (path, version)
+        if key not in HEADER_MACROS:
+            start = base_env(version)
+            env = dict(start)
+            text = strip_comments(path.read_text(errors="replace"))
+            host_view(text, version, env, include_into(env, version, path, root, seen | {path}))
+            HEADER_MACROS[key] = {k: v for k, v in env.items() if start.get(k) != v}
+        macros.update(HEADER_MACROS[key])
+    return include
 
 
 def is_function_head(head):
@@ -397,10 +515,10 @@ def unit_name(unit):
 class Block:
     in_prologue = False
 
-    def __init__(self, name, text):
+    def __init__(self, name, text, version="GFZE01", env=None):
         self.name = name
         self.raw = text
-        self.units = top_level(host_view(strip_comments(text)))
+        self.units = top_level(host_view(strip_comments(text), version, None if env is None else dict(env)))
         self.body = [u for u in self.units if is_function_def(u)]
         self.decls = index_units(self.units)
 
@@ -409,8 +527,9 @@ class TuFile:
     """A TU file split into prologue and fzgx blocks; blocks and the prologue index are parsed on demand.
     The text is the one `version` builds (default: the first version that builds a regional copy, else USA)."""
 
-    def __init__(self, path, text, version=None):
+    def __init__(self, path, text, version=None, root=None):
         self.path = path
+        self.root, self._env, self._pview = root or ROOT, None, None
         self.version = version or (versions_of(path)[0] if is_regional(path) else "GFZE01")
         text = version_view(text, self.version)
         pro, self.raw, cur, buf = [], {}, None, []
@@ -432,9 +551,19 @@ class TuFile:
         self._index, self._blocks, self._hunits, self._pdefs, self._pguard, self._ctx = None, {}, None, None, None, None
         self._hdefs = None
 
+    def prologue_env(self):
+        """The macros the prologue leaves defined (its own and its headers'): what a #if of a block may name."""
+        if self._env is None:
+            env = base_env(self.version)
+            include = include_into(env, self.version, self.root / self.path, self.root, frozenset())
+            self._pview = host_view(strip_comments(self.pro), self.version, env, include)
+            self._env = env
+        return self._env
+
     def host_units(self):
         if self._hunits is None:
-            self._hunits = top_level(host_view(strip_comments(self.pro)))
+            self.prologue_env()
+            self._hunits = top_level(self._pview)
         return self._hunits
 
     @property
@@ -480,7 +609,7 @@ class TuFile:
         # braces that differ between the two arms of a conditional unbalance the raw split: a definition is then swallowed by the one
         # before it (missing here) or swallows the next ones (several functions in one host view); the host view's text is used then
         # r930: a stray `}` (a closing brace written in both arms earlier) can also truncate a definition at its first `;`
-        if name in self.host_defs() and (not defs or any(truncated(u) or sum(map(is_function_def, top_level(host_view(u, self.version)))) > 1
+        if name in self.host_defs() and (not defs or any(truncated(u) or sum(map(is_function_def, top_level(host_view(u, self.version, dict(self.prologue_env()))))) > 1
                                                          for u in defs)):
             defs = self.host_defs()[name]
         if len(defs) > 1:
@@ -506,9 +635,13 @@ class TuFile:
 
     def block(self, name):
         if name not in self._blocks:
-            b = Block(name, self.raw[name])
+            raw = self.raw[name]
+            env = None
+            if name not in self.noprologue and re.search(r"^\s*#\s*(?:if|elif)\b", raw + "\n".join(self.pro_defs(name)), re.M):
+                env = self.prologue_env()
+            b = Block(name, raw, self.version, env)
             if not b.body and self.pro_defs(name):
-                b = Block(name, "\n".join(self.pro_defs(name)))
+                b = Block(name, "\n".join(self.pro_defs(name)), self.version, env)
                 b.in_prologue = True
             self._blocks[name] = b
         return self._blocks[name]
@@ -560,22 +693,27 @@ class Headers:
                 return base / name
         return None
 
+    def view(self, text, here):
+        """host_view with the headers of this tree (a `--rev` run reads a copy)."""
+        env = base_env("GFZE01")
+        return host_view(text, env=env, include=include_into(env, "GFZE01", here, self.tree.root, frozenset()))
+
     def parse(self, path):
         if path not in self.cache:
-            view = host_view(strip_comments(path.read_text(errors="replace")))
+            view = self.view(strip_comments(path.read_text(errors="replace")), path)
             self.cache[path] = (INCLUDE_RE.findall(view), {m.group(1): m.group(2).strip() for m in DEFINE_RE.finditer(view)})
         return self.cache[path]
 
     def parse_decls(self, path):
         """Declarations (index_units form) and includes of one header, host view."""
         if path not in self.decl_cache:
-            view = host_view(strip_comments(path.read_text(errors="replace")))
+            view = self.view(strip_comments(path.read_text(errors="replace")), path)
             self.decl_cache[path] = (INCLUDE_RE.findall(view), index_units(top_level(view)))
         return self.decl_cache[path]
 
     def decls(self, text, here):
         """Declarations and macros of every header text includes (transitively): {name: [text]}."""
-        incs = tuple(INCLUDE_RE.findall(host_view(strip_comments(text))))
+        incs = tuple(INCLUDE_RE.findall(self.view(strip_comments(text), here)))
         key = (incs, here.parent if here else None)
         if key in self.merged:
             return self.merged[key]
@@ -597,7 +735,7 @@ class Headers:
     def defines(self, text, here):
         """Object-like macros visible through the includes of text (transitively, host view)."""
         out, seen = {}, set()
-        work = [(n, here) for n in INCLUDE_RE.findall(host_view(strip_comments(text)))]
+        work = [(n, here) for n in INCLUDE_RE.findall(self.view(strip_comments(text), here))]
         while work:
             name, where = work.pop()
             path = self.resolve(name, where)
@@ -608,7 +746,7 @@ class Headers:
             for k, v in defs.items():
                 out.setdefault(k, v)
             work.extend((n, path) for n in inc)
-        for m in DEFINE_RE.finditer(host_view(strip_comments(text))):
+        for m in DEFINE_RE.finditer(self.view(strip_comments(text), here)):
             out.setdefault(m.group(1), m.group(2).strip())
         return out
 
@@ -1188,7 +1326,7 @@ def usa_index(tree, version="GFZE01"):
         text = tree.read(p)
         if "fzgx:begin" not in text:
             continue
-        tf = TuFile(s, text, version)
+        tf = TuFile(s, text, version, tree.root)
         for nm in tf.raw:
             idx.setdefault(nm, []).append(tf)
     return idx
@@ -1217,11 +1355,13 @@ def run(args):
         for version in versions_of(rel, tree.root):
             if version not in usa:
                 usa[version] = usa_index(tree, version)
-            for r in compare_file(tree, hdr, htypes, usa[version], rel, TuFile(rel, text, version)):
+            for r in compare_file(tree, hdr, htypes, usa[version], rel, TuFile(rel, text, version, tree.root)):
                 key = (r["function"], r["kind"], r["item"])
                 if key not in seen:
                     seen.add(key)
                     results.append(r)
+    for expr in sorted(UNEVALUATED):
+        print(f"twin_audit: condition not evaluated (its arm is taken): #if {expr}", file=sys.stderr)
     if tree.tmp:
         tree.tmp.cleanup()
     return results
@@ -1373,7 +1513,10 @@ def explain(rows, key):
 def selftest():
     """The version conditionals: a mini tree with one USA file and its PAL and JP copies."""
     global ROOT
-    head = '#include "version.h"\nextern u32 lbl[2];\nvoid use(u32 v);\n'
+    head = ('#include "version.h"\n#include "t.h"\nextern u32 lbl[2];\nvoid use(u32 v);\n'
+            # r940: macros a #if names: the shapes of interview.c (IV_JP) and of the *_pal63w fragments (FZGX_IN)
+            "#if defined(__MWERKS__) && VERSION == VERSION_JPN\n#define IV_JP 1\n#else\n#define IV_JP 0\n#endif\n"
+            "#ifndef T_LO\n#define T_LO 1\n#define T_HI 0\n#endif\n#define T_IN(i) ((i) >= T_LO && (i) <= T_HI)\n")
 
     def block(name, body):
         return f"/* fzgx:begin {name} */\nvoid {name}(void) {{\n{body}}}\n/* fzgx:end {name} */\n"
@@ -1387,6 +1530,13 @@ def selftest():
         "jp_mwcc_block": ("#if VERSION == VERSION_JPN && defined(__MWERKS__)\n    use(1);\n#else\n" + plain + "#endif\n", False, True),   # JP has a real compiler split there: the copy lacks it
         "plain_marker": (host, True, True),
     }
+    # r940: the value of a name in a #if. A marker in the arm the host compiles gives a row for both copies, in the dead arm none.
+    for name, cond, live in (("macro_false", "IV_JP", False), ("macro_not", "!IV_JP", True), ("macro_unknown", "NOT_DEFINED_ANYWHERE", False),
+                             ("macro_header_zero", "T_HI_IDX == 0", False), ("macro_header_one", "T_HI_IDX == 1", True),
+                             ("macro_call_false", "T_IN(3)", False), ("macro_call_not", "!T_IN(3)", True), ("macro_call_unknown", "NO_SUCH(3)", False),
+                             ("macro_big_endian", "__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__", False), ("macro_lp64", "__SIZEOF_POINTER__ == 8", True),
+                             ("macro_suffix", "0x10u == 16UL", True)):
+        cases[name] = (f"#if {cond}\n" + host + "#else\n" + plain + "#endif\n", live, live)
     # declarations: an array size written as a macro, or left to the initialiser, is the same type when the count is the same
     usa_decls = ("#define LANGS 5\ntypedef struct { u8 m[LANGS][3]; } DimSame;\ntypedef struct { u8 m[LANGS][3]; } DimOther;\n"
                  "typedef struct { s32 a, b; } Pair;\nPair lenSame[] = { {1, 2}, {3, 4}, {5, 6} };\nPair lenOther[] = { {1, 2}, {3, 4} };\n"
@@ -1410,6 +1560,7 @@ def selftest():
             (ROOT / "config/GFZE01").mkdir(parents=True)
             (ROOT / "include/version.h").write_text("#define VERSION_USA 0\n#define VERSION_PAL 1\n#define VERSION_JPN 2\n")
             (ROOT / "include/t.inc").write_text("    marked,\n")
+            (ROOT / "include/t.h").write_text("#ifndef T_H\n#define T_H\n#ifdef __MWERKS__\n#define T_HI_IDX 0\n#else\n#define T_HI_IDX 1\n#endif\n#endif\n")
             # a regional copy whose function sits in the prologue, after a body whose braces differ between the arms
             # r930: a closing brace in both compiler arms leaves a stray `}` that truncates the next raw definition
             stray = ("void two_tails(void) {\n    use(1);\n#ifdef __MWERKS__\n}\n#endif\n#ifndef __MWERKS__\n}\n#endif\n"
@@ -1427,6 +1578,9 @@ def selftest():
                 {"source": "rel/m/a_pal_regional.c", "matching_for": ["GFZP01"]},
                 {"source": "rel/m/a_jp_regional.c", "matching_for": ["GFZJ01"]}]))
             rows = run(argparse.Namespace(rev=None, only=None))
+            # armshadow / verdicts_merge hand host_view a file's text alone: the headers it includes still count
+            if "arm_b" in host_view('#include "t.h"\n#if T_HI_IDX == 0\narm_b\n#endif\n'):
+                bad.append("host_view alone: a macro of an included header was read as 0")
         finally:
             ROOT = saved
     for name, (_, pal, jp) in cases.items():
@@ -1442,7 +1596,7 @@ def selftest():
             if r["function"] in ("swallowed", "after_macro", "after_stray") and r["level"] in ("HIGH", "MEDIUM")]
     for x in bad:
         print("FAIL " + x)
-    print(f"twin_audit: --selftest: {len(cases) * 2 + 6 + len(decls)} checks, {len(bad)} failed")
+    print(f"twin_audit: --selftest: {len(cases) * 2 + 7 + len(decls)} checks, {len(bad)} failed")
     return 1 if bad else 0
 
 

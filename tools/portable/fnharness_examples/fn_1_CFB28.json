@@ -1,0 +1,114 @@
+{
+ "name": "fn_1_CFB28",
+ "about": "course view venue name: no case sets `index` for venue 0 or 20 (courses 46 to 58 of lbl_1_data_2B0D4). Retail then slices the sprite with r31, which fn_1_D0428 left holding fn_1_3F114(); the host takes the same value. -ftrivial-auto-var-init=pattern makes the unset value of the old text deterministic. Not executed on hardware.",
+ "cflags": [
+  "-O0",
+  "-w",
+  "-std=gnu11",
+  "-fwrapv",
+  "-fno-strict-aliasing",
+  "-fsigned-char",
+  "-ftrivial-auto-var-init=pattern"
+ ],
+ "targets": [
+  {
+   "label": "all",
+   "file": "src/rel/main_rel/enemy_ctrl_b.c",
+   "start": "^void fn_1_CFB28\\(s16 unused, f32 value\\) \\{",
+   "end": "^\\}$"
+  }
+ ],
+ "prelude": {
+  "includes": [
+   "stdint.h",
+   "stdio.h",
+   "stdlib.h",
+   "string.h",
+   "math.h"
+  ],
+  "types": [
+   "typedef uint8_t u8; typedef int8_t s8; typedef int16_t s16; typedef uint16_t u16; typedef int32_t s32; typedef uint32_t u32; typedef float f32; typedef double f64; typedef uintptr_t uptr;",
+   "typedef struct { u32 image; u8 rest[0x54]; } FontDrawPacket;",
+   "typedef struct { s16 unk_0; } Venue;"
+  ],
+  "globals": [
+   "Venue lbl_1_data_2A7E0; f32 lbl_1_data_3D554; u32 lbl_1_rodata_26F8[64]; static u8 status;"
+  ],
+  "stubs": [
+   "u8 fn_1_3F114(void) { return status; }",
+   "u32 fn_1_48690(u32 image) { return 512; }",
+   "void fn_1_51678(FontDrawPacket *p, u32 image, s32 x, s32 y, u32 w, s32 h) { printf(\"venue=%d y=%d\\n\", lbl_1_data_2A7E0.unk_0, y); }",
+   "void fn_1_4F734(FontDrawPacket *p) {}"
+  ]
+ },
+ "main": [
+  "    lbl_1_data_2A7E0.unk_0 = (s16)atoi(argv[1]); status = (u8)atoi(argv[2]);",
+  "    fn_1_CFB28(0, 1.0f);",
+  "    return 0;"
+ ],
+ "variants": {
+  "preguard": {
+   "strip": [
+    "#ifndef __MWERKS__\\n[^#]*?index = fn_1_3F114\\(\\);[^#]*#endif\\n"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "venue-20-takes-r31",
+   "args": [
+    20,
+    3
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "venue=20 y=108"
+    ]
+   }
+  },
+  {
+   "name": "venue-0-takes-r31",
+   "args": [
+    0,
+    2
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "venue=0 y=72"
+    ]
+   }
+  },
+  {
+   "name": "venue-15-own-case",
+   "args": [
+    15,
+    3
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "venue=15 y=324"
+    ]
+   }
+  },
+  {
+   "name": "preguard-venue-20",
+   "args": [
+    20,
+    3
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": [
+     "venue=20 y="
+    ],
+    "stdout_absent": [
+     "y=108"
+    ]
+   },
+   "variant": "preguard"
+  }
+ ]
+}
